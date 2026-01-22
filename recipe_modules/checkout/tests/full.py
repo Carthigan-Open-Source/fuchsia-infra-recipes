@@ -90,7 +90,8 @@ def RunSteps(api, props):
     # Allow pointless statements.
     # ruff: noqa: B018
     checkout.resultdb_sources
-    checkout.integration_revision
+    checkout.contains_integration_patch
+    checkout.integration_base_revision
     checkout.corresponding_internal_integration_revision
     checkout.release_branch
     checkout.release_version
@@ -112,19 +113,7 @@ def RunSteps(api, props):
 
 
 def GenTests(api):
-    yield (
-        api.buildbucket_util.test("default", tryjob=True)
-        + api.checkout.source_info(
-            [
-                {
-                    "name": "integration",
-                    "remote": "https://fuchsia.googlesource.com/integration",
-                    "revision": "a491082dc1b632bbcd60ba3618d20b503c2de738",
-                    "relativePath": "integration",
-                }
-            ],
-        )
-    )
+    yield (api.buildbucket_util.test("default", tryjob=True))
 
     yield (
         api.buildbucket_util.test(

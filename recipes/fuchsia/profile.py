@@ -179,7 +179,7 @@ def RunSteps(api, props):
             api.cipd_util.upload_package(
                 props.cipd_package,
                 profile_dir,
-                search_tag={"git_revision": checkout.integration_revision},
+                search_tag={"git_revision": checkout.integration_base_revision},
             )
 
         api.cas_util.upload(profile_dir, [profile_path])

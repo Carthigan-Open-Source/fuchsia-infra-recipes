@@ -90,14 +90,6 @@ def RunSteps(api, props):
 
     pave = not props.no_pave
     unit_tests(api)
-    source_info = [
-        {
-            "name": "integration",
-            "remote": props.remote,
-            "revision": "a491082dc1b632bbcd60ba3618d20b503c2de738",
-            "relativePath": "integration",
-        },
-    ]
 
     # Intended to be a minimal amount of code to create a valid FuchsiaBuildResults object.
     checkout_root = api.path.start_dir
@@ -107,8 +99,8 @@ def RunSteps(api, props):
         snapshot_file=api.path.start_dir / "snapshot",
         release_branch=None,
         release_version="0.20200531.0.1",
-        source_info=source_info,
         remote=props.remote,
+        base_manifest_revision="abc123",
     )
     build_dir = checkout_root.joinpath("out", "not-default")
     gn_results = api.build.gn_results(

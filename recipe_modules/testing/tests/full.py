@@ -46,14 +46,6 @@ def RunSteps(api, props):
     props.gcs_bucket = props.gcs_bucket or "fuchsia_infra"
     props.max_attempts = props.max_attempts or 1
     remote = "https://fuchsia.googlesource.com/integration"
-    source_info = [
-        {
-            "name": "integration",
-            "remote": remote,
-            "revision": "a491082dc1b632bbcd60ba3618d20b503c2de738",
-            "relativePath": "integration",
-        },
-    ]
 
     # Intended to be a minimal amount of code to create a valid FuchsiaBuildResults object.
     checkout_root = api.path.start_dir
@@ -63,8 +55,8 @@ def RunSteps(api, props):
         snapshot_file=api.path.start_dir / "snapshot",
         release_branch=None,
         release_version=None,
-        source_info=source_info,
         remote=remote,
+        base_manifest_revision="abc123",
     )
     build_dir = checkout_root.joinpath("out", "not-default")
     gn_results = api.build.gn_results(

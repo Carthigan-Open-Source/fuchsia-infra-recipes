@@ -637,8 +637,8 @@ def run_with_local_build(api, spec, props):
         snapshot_file="",
         release_branch="",
         release_version="",
-        source_info="",
         remote=spec.checkout.remote,
+        base_manifest_revision="",
     )
 
     assert spec.build.run_tests, "this builder doesn't run tests"

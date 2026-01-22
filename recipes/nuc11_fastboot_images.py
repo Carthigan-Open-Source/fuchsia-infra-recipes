@@ -47,7 +47,7 @@ def RunSteps(api, props):
         pkg_name="gpt.bin",
         pkg_root=gpt_bin_path,
         pkg_paths=[gpt_bin_path],
-        search_tag={"git_revision": checkout.integration_revision},
+        search_tag={"git_revision": checkout.integration_base_revision},
         repository=props.remote,
         name="fuchsia_internal/images/nuc11/gpt.bin",
     )
@@ -57,7 +57,7 @@ def RunSteps(api, props):
         pkg_name="bootx64_glb.efi",
         pkg_root=fastboot_tcp_gbl_path,
         pkg_paths=[fastboot_tcp_gbl_path],
-        search_tag={"git_revision": checkout.integration_revision},
+        search_tag={"git_revision": checkout.integration_base_revision},
         repository=props.remote,
         name="fuchsia_internal/images/nuc11/bootx64_glb.efi",
     )

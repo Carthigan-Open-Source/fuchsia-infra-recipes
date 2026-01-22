@@ -44,7 +44,7 @@ def RunSteps(api, props):
     if changes := api.buildbucket.build.input.gerrit_changes:
         gerrit_project = changes[0].project
 
-    with api.autocorrelator.context(ci_base_commit=checkout.integration_revision):
+    with api.autocorrelator.context(ci_base_commit=checkout.integration_base_revision):
         build_results = api.build.with_options(
             checkout=checkout,
             fint_params_path=props.fint_params_path,

@@ -37,6 +37,7 @@ DEPS = [
     "fuchsia/gce",
     "fuchsia/gerrit",
     "fuchsia/git",
+    "fuchsia/jiri",
     "fuchsia/recipe_testing",
     "fuchsia/release",
     "fuchsia/sso",
@@ -102,14 +103,15 @@ def RunSteps(api, props):
         # TODO(olivernewman): Move this into the checkout recipe module, as it's
         # not specific to this recipe.
         presentation.properties[api.checkout.GOT_REVISION_PROPERTY] = (
-            checkout.integration_revision
+            checkout.integration_base_revision
         )
 
     # Load test modifiers before building so we can fail fast if the message is
     # malformed, which avoids wasting a build.
     multipliers = []
     if bb_input.gerrit_changes:
-        commit_msg = get_commit_msg(api, bb_input, checkout)
+        with api.step.nest("read commit message"):
+            commit_msg = get_commit_msg(api, bb_input, checkout)
         # Don't skip unaffected tests if collecting absolute coverage or if the
         # commit message says to run all tests.
         if (
@@ -146,7 +148,7 @@ def RunSteps(api, props):
 
     try:
         with api.autocorrelator.context(
-            ci_base_commit=checkout.integration_revision, ignore_skipped_build=True
+            ci_base_commit=checkout.integration_base_revision, ignore_skipped_build=True
         ):
             run_build_steps(
                 api,
@@ -695,13 +697,13 @@ def run_build_steps(
         # baseline CI build is found.
         build_results.diff_product_size(
             api.sso.sso_to_https(spec.checkout.remote),
-            checkout.integration_revision,
+            checkout.integration_base_revision,
             spec.build.size_diff_ci_bucket,
             ci_builder=spec.build.size_diff_ci_builder,
         )
         build_results.check_size_creep(
             api.sso.sso_to_https(spec.checkout.remote),
-            checkout.integration_revision,
+            checkout.integration_base_revision,
             spec.build.size_diff_ci_bucket,
             ci_builder=spec.build.size_diff_ci_builder,
             gerrit_changes=bb_input.gerrit_changes,
@@ -732,7 +734,7 @@ def publish_tree(
             refs=[cipd_ref] if cipd_ref else None,
             metadata=[("version", str(checkout.release_version))],
             search_tag={
-                "git_revision": checkout.integration_revision,
+                "git_revision": checkout.integration_base_revision,
                 "version": str(checkout.release_version),
             },
         )
@@ -773,8 +775,10 @@ def get_commit_msg(api, bb_input, checkout):
     change_remote = (
         f"https://{gerrit_change.host.replace('-review', '')}/{gerrit_change.project}"
     )
+    with api.context(cwd=checkout.root_dir):
+        source_info = api.jiri.project(name="source-info").json.output
     project_dir = None
-    for repo in checkout.source_info:
+    for repo in source_info:
         relpath = repo["relativePath"]
         if api.sso.sso_to_https(repo["remote"]) == change_remote:
             if relpath == ".":
@@ -785,7 +789,7 @@ def get_commit_msg(api, bb_input, checkout):
     if not project_dir:
         return ""
     with api.context(cwd=project_dir):
-        commit_msg = api.git.get_commit_message(step_name="get commit msg")
+        commit_msg = api.git.get_commit_message()
     return commit_msg
 
 
@@ -955,23 +959,23 @@ def GenTests(api):
 
     def test(name, status="SUCCESS", tryjob=True, source_info=True, **kwargs):
         ret = api.buildbucket_util.test(name, tryjob=tryjob, status=status, **kwargs)
-        if source_info:
-            ret += api.checkout.source_info(
-                [
-                    {
-                        "name": "integration",
-                        "remote": integration_remote,
-                        "revision": "a491082dc1b632bbcd60ba3618d20b503c2de738",
-                        "relativePath": "integration",
-                    },
-                    {
-                        "name": "fuchsia",
-                        "remote": "https://fuchsia.googlesource.com/fuchsia",
-                        "revision": "a491082dc1b632bbcd60ba3618d20b503c2de738",
-                        "relativePath": ".",
-                    },
-                ]
+        if source_info and tryjob:
+            ret += api.step_data(
+                "read commit message.source-info",
+                api.json.output(
+                    [
+                        {
+                            "remote": integration_remote,
+                            "relativePath": "integration",
+                        },
+                        {
+                            "remote": "https://fuchsia.googlesource.com/fuchsia",
+                            "relativePath": ".",
+                        },
+                    ]
+                ),
             )
+
         return ret
 
     yield (
@@ -1117,7 +1121,7 @@ def GenTests(api):
         + properties(run_tests=True, coverage_collection=CoverageCollectionType.NONE)
         + api.build.create_shards(with_multipliers=True)
         + api.step_data(
-            "get commit msg",
+            "read commit message.get commit msg",
             api.raw_io.stream_output_text("Foo\n\nMultiply: foo_tests: 123"),
         )
         + api.step_data(
@@ -1152,7 +1156,7 @@ def GenTests(api):
         )
         + api.build.create_shards(with_multipliers=True)
         + api.step_data(
-            "get commit msg",
+            "read commit message.get commit msg",
             api.raw_io.stream_output_text(
                 "Foo\n\nRun-All-Tests: True\nMultiply: foo_tests: 123"
             ),

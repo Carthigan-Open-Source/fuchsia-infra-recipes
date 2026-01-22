@@ -50,6 +50,7 @@ class _CheckoutResults:
         root_dir: config_types.Path,
         project: str,
         remote: str,
+        base_manifest_revision: str,
         project_base_revisions: dict[str, str] = None,
         cache_enabled: bool = False,
     ):
@@ -59,6 +60,7 @@ class _CheckoutResults:
         self._project = project
         self._remote = remote
         self._project_base_revisions = project_base_revisions
+        self._base_manifest_revision = base_manifest_revision
         self._cache_enabled = cache_enabled
         self._changed_files_cache = None
 
@@ -186,7 +188,6 @@ class _FuchsiaCheckoutResults(_CheckoutResults):
         snapshot_file,
         release_branch,
         release_version,
-        source_info,
         clang_toolchain_dir="",
         gcc_toolchain_dir="",
         qemu_dir="",
@@ -198,7 +199,6 @@ class _FuchsiaCheckoutResults(_CheckoutResults):
         self._snapshot_file = snapshot_file
         self._release_branch = release_branch
         self._release_version = release_version
-        self.source_info = source_info
         self._clang_toolchain_dir = clang_toolchain_dir
         self._gcc_toolchain_dir = gcc_toolchain_dir
         self._qemu_dir = qemu_dir
@@ -252,23 +252,11 @@ class _FuchsiaCheckoutResults(_CheckoutResults):
         self._pgo_profile_path = value
 
     @property
-    def integration_revision(self):
-        # If triggered by integration CQ, then recipe_wrapper will ensure the
-        # input gitiles_commit is what we want.
-        if self.contains_integration_patch:
-            return self._api.buildbucket.build.input.gitiles_commit.id
-        # Otherwise just use the revision that we actually checked out.
-        repos = [repo for repo in self.source_info if repo["name"] == self._project]
-        if not repos:
-            # It's annoying to need to provide mock data for the integration
-            # revision in every recipe unit test, so provide a default if it's
-            # not set.
-            if self._recipe_unit_testing_enabled:
-                return "abc123"
-            raise self._api.step.InfraFailure(
-                f"No such repo in checkout: {self._project!r}"
-            )  # pragma: no cover
-        return repos[0]["revision"]
+    def integration_base_revision(self):
+        """Returns the base revision of the integration repo on top of which any
+        patches were applied.
+        """
+        return self._base_manifest_revision
 
     @property
     def contains_integration_patch(self):
@@ -294,7 +282,7 @@ class _FuchsiaCheckoutResults(_CheckoutResults):
                 # Even if the triggering commit isn't in the integration repo,
                 # the ref should always match the integration ref.
                 ref=commit.ref,
-                commit_hash=self.integration_revision,
+                commit_hash=self.integration_base_revision,
                 position=self._integration_revision_count,
             ),
             changelists=[
@@ -312,7 +300,7 @@ class _FuchsiaCheckoutResults(_CheckoutResults):
     def _integration_revision_count(self):
         with self._api.context(cwd=self._root_dir / "integration"):
             return self._api.git.rev_list_count(
-                self.integration_revision,
+                self.integration_base_revision,
                 step_name="get integration revision count",
                 test_data="1",
             )
@@ -328,7 +316,9 @@ class _FuchsiaCheckoutResults(_CheckoutResults):
         """
         # We'll need to parse the commit message to get the "GitOrigin-RevId" tag.
         with self._api.context(cwd=self._root_dir / "integration"):
-            message = self._api.git.get_commit_message(commit=self.integration_revision)
+            message = self._api.git.get_commit_message(
+                commit=self.integration_base_revision
+            )
         # Public integration commits include a "GitOrigin-RevId" tag which
         # indicates the internal integration revision they are based on. The
         # "GitOrigin-RevId" tag is added by Copybara, so grabbing the
@@ -522,8 +512,6 @@ class CheckoutApi(recipe_api.RecipeApi):
             )
 
         with self.m.context(infra_steps=True, cwd=base_checkout.root_dir):
-            source_info = self.m.jiri.project(name="source-info").json.output
-
             snapshot_file = self.m.path.cleanup_dir / "jiri_snapshot.xml"
             self.m.jiri.snapshot(snapshot_file)
             # Always log snapshot contents (even if uploading to GCS) to help debug
@@ -543,7 +531,6 @@ class CheckoutApi(recipe_api.RecipeApi):
             snapshot_file=snapshot_file,
             release_branch=release_branch,
             release_version=release_version,
-            source_info=source_info,
             remote=remote,
             clang_toolchain_dir=self._clang_toolchain_dir,
             gcc_toolchain_dir=self._gcc_toolchain_dir,
@@ -551,6 +538,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             rust_toolchain_dir=self._rust_toolchain_dir,
             pgo_profile_path=self._pgo_profile_path,
             project_base_revisions=base_checkout._project_base_revisions,
+            base_manifest_revision=base_checkout._base_manifest_revision,
             cache_enabled=use_incremental_cache,
         )
 
@@ -946,6 +934,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             project=project,
             remote=remote,
             project_base_revisions=project_base_revisions,
+            base_manifest_revision=base_manifest_revision,
             cache_enabled=use_incremental_cache,
         )
 

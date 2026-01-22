@@ -124,12 +124,14 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 going to orchestrate testing.
             test_spec (fuchsia_pb2.Fuchsia.Test): Testing configuration.
         """
+        checkout = build_results.checkout
+
         # Some artifacts are within the checkout root directory but not in the
         # build directory. Thus we need to map the task input tree root to the
         # checkout root directory instead. However, since the paths in the test
         # manifest are relative to the build directory, we use the relative
         # build directory as the relative cwd of the swarming task.
-        root_dir = build_results.checkout.root_dir
+        root_dir = checkout.root_dir
         relative_cwd = shard.relative_cwd
 
         upload_paths = []
@@ -321,30 +323,28 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         # TL;DR: We'll always have an internal integration revision. If this is a commit from the
         # public integration or smart-integration, we include both the public/smart revision and the
         # internal revision.
-        remote = build_results.checkout.remote
-
         if use_local_build:  # pragma: no cover
             internal_integration_revision = None
-        elif remote == "sso://turquoise-internal/integration":
-            internal_integration_revision = build_results.checkout.integration_revision
-        elif remote == "https://fuchsia.googlesource.com/integration":
+        elif checkout.remote == "sso://turquoise-internal/integration":
+            internal_integration_revision = checkout.integration_base_revision
+        elif checkout.remote == "https://fuchsia.googlesource.com/integration":
             internal_integration_revision = (
-                build_results.checkout.corresponding_internal_integration_revision
+                checkout.corresponding_internal_integration_revision
             )
-            public_integration_revision = build_results.checkout.integration_revision
-        elif remote == "sso://turquoise-internal/smart-integration":
+            public_integration_revision = checkout.integration_base_revision
+        elif checkout.remote == "sso://turquoise-internal/smart-integration":
             internal_integration_revision = (
-                build_results.checkout.corresponding_internal_integration_revision
+                checkout.corresponding_internal_integration_revision
             )
-            smart_integration_revision = build_results.checkout.integration_revision
+            smart_integration_revision = checkout.integration_base_revision
 
         env_vars = self._test_task_env_vars(
             buildbucket_build,
             shard.device_type,
             catapult_dashboard_master=test_spec.catapult_dashboard_master,
             catapult_dashboard_bot=test_spec.catapult_dashboard_bot,
-            release_branch=build_results.checkout.release_branch,
-            release_version=build_results.checkout.release_version,
+            release_branch=checkout.release_branch,
+            release_version=checkout.release_version,
             llvm_symbolizer_path=(
                 # Relevant for automatic symbolization of things running on
                 # host. Only the x64 variation is available in the checkout and
@@ -355,10 +355,12 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             internal_integration_revision=internal_integration_revision,
             public_integration_revision=public_integration_revision,
             smart_integration_revision=smart_integration_revision,
-            is_internal=remote
-            in (
-                "sso://turquoise-internal/integration",
-                "sso://turquoise-internal/smart-integration",
+            is_internal=(
+                checkout.remote
+                in (
+                    "sso://turquoise-internal/integration",
+                    "sso://turquoise-internal/smart-integration",
+                )
             ),
         )
 

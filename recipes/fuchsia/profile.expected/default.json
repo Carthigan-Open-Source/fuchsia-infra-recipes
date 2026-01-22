@@ -706,41 +706,6 @@
       "-timefile",
       "/path/to/tmp/",
       "-j=8",
-      "project",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.source-info",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
-      "@@@STEP_LOG_LINE@json.output@[]@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
-      "-vv",
-      "-time",
-      "-timefile",
-      "/path/to/tmp/",
-      "-j=8",
       "snapshot",
       "[CLEANUP]/jiri_snapshot.xml"
     ],
@@ -801,7 +766,7 @@
       "git",
       "rev-list",
       "--count",
-      "abc123"
+      "h3ll0"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
     "env": {
@@ -854,7 +819,7 @@
       }
     },
     "name": "checkout.set resultdb sources",
-    "stdin": "{\"invocation\": {\"isSourceSpecFinal\": true, \"name\": \"invocations/build:8945511751514863184\", \"sourceSpec\": {\"sources\": {\"gitilesCommit\": {\"commitHash\": \"abc123\", \"host\": \"fuchsia.googlesource.com\", \"position\": \"1\", \"project\": \"manifest\", \"ref\": \"refs/heads/main\"}}}}, \"updateMask\": \"sourceSpec,isSourceSpecFinal\"}",
+    "stdin": "{\"invocation\": {\"isSourceSpecFinal\": true, \"name\": \"invocations/build:8945511751514863184\", \"sourceSpec\": {\"sources\": {\"gitilesCommit\": {\"commitHash\": \"h3ll0\", \"host\": \"fuchsia.googlesource.com\", \"position\": \"1\", \"project\": \"manifest\", \"ref\": \"refs/heads/main\"}}}}, \"updateMask\": \"sourceSpec,isSourceSpecFinal\"}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",
@@ -866,7 +831,7 @@
       "@@@STEP_LOG_LINE@json.input@    \"sourceSpec\": {@@@",
       "@@@STEP_LOG_LINE@json.input@      \"sources\": {@@@",
       "@@@STEP_LOG_LINE@json.input@        \"gitilesCommit\": {@@@",
-      "@@@STEP_LOG_LINE@json.input@          \"commitHash\": \"abc123\",@@@",
+      "@@@STEP_LOG_LINE@json.input@          \"commitHash\": \"h3ll0\",@@@",
       "@@@STEP_LOG_LINE@json.input@          \"host\": \"fuchsia.googlesource.com\",@@@",
       "@@@STEP_LOG_LINE@json.input@          \"position\": \"1\",@@@",
       "@@@STEP_LOG_LINE@json.input@          \"project\": \"manifest\",@@@",
@@ -2218,7 +2183,7 @@
     "name": "merge profile data and upload to CAS and CIPD.cipd",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@SET_BUILD_PROPERTY@git_revision@\"abc123\"@@@",
+      "@@@SET_BUILD_PROPERTY@git_revision@\"h3ll0\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/instrumentation/profile/test\"@@@"
     ]
@@ -2267,7 +2232,7 @@
       "search",
       "fuchsia/instrumentation/profile/test",
       "-tag",
-      "git_revision:abc123",
+      "git_revision:h3ll0",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -2284,7 +2249,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "merge profile data and upload to CAS and CIPD.cipd.cipd search fuchsia/instrumentation/profile/test git_revision:abc123",
+    "name": "merge profile data and upload to CAS and CIPD.cipd.cipd search fuchsia/instrumentation/profile/test git_revision:h3ll0",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -2301,7 +2266,7 @@
       "-ref",
       "latest",
       "-tag",
-      "git_revision:abc123",
+      "git_revision:h3ll0",
       "-metadata",
       "build_id:8945511751514863184",
       "-json-output",
