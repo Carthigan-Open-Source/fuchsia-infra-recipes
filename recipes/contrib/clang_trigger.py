@@ -42,15 +42,16 @@ def RunSteps(api, props):
         props.start_time_delta_days = 1
     # Read repo commit history.
     parsed = urlparse(props.repo)
-    git_host, git_project = parsed.hostname, parsed.path.strip("/")
+    git_host, git_project, git_ref = parsed.hostname, parsed.path.strip("/"), props.ref
     if not props.repo:
         gitiles_commit = api.buildbucket.build.input.gitiles_commit
         git_host = gitiles_commit.host
         git_project = gitiles_commit.project
+        git_ref = gitiles_commit.ref
     repo_url = f"https://{git_host}/{git_project}"
     output = api.gitiles.log(
         url=repo_url,
-        treeish="refs/heads/main",
+        treeish=git_ref,
         limit=256,
         step_name="read commit history",
     )
@@ -142,7 +143,7 @@ def RunSteps(api, props):
         host=git_host,
         project=git_project,
         id=candidate_commit,
-        ref="refs/heads/main",
+        ref=git_ref,
     )
 
     build_results = api.buildbucket.run(

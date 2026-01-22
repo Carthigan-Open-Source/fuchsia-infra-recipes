@@ -22,18 +22,21 @@ message InputProperties {
   // URL for remote git repo.
   string repo = 5;
 
+  // A ref that changed.
+  string ref = 6;
+
   // Delay between requests when waiting.
-  int32 interval_secs = 6;
+  int32 interval_secs = 7;
 
   // Time to wait for the builds to end.
-  int32 timeout_secs = 7;
+  int32 timeout_secs = 8;
 
   // Set to true to use exact revision used by the input_builders.
-  bool exact_match = 8;
+  bool exact_match = 9;
 
   // Earliest build from today.
-  int32 start_time_delta_days = 9;
+  int32 start_time_delta_days = 10;
 
   // Re-trigger the builders if previous run has failures.
-  bool retrigger_on_failures = 10;
+  bool retrigger_on_failures = 11;
 }
