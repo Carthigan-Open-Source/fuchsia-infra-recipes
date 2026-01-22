@@ -1156,8 +1156,8 @@ class CheckoutApi(recipe_api.RecipeApi):
             commit_message, gerrit_host
         )
         for host, change_id in dependencies:
+            host_id = self.m.gerrit.host_basename(host)
             try:
-                host_id = self.m.gerrit.host_basename(host)
                 changes = self.m.gerrit.change_query(
                     f"get dependency status for {host_id}:{change_id}",
                     # The same Change-Id may appear on multiple branches. Make
@@ -1196,6 +1196,8 @@ class CheckoutApi(recipe_api.RecipeApi):
                 # dependencies since the internal dependencies won't be
                 # included in the public builders' checkouts anyway, only for
                 # the internal builders that run on the public CL.
+                self.m.step.active_result.presentation.status = "SUCCESS"
+                self.m.step.active_result.presentation.step_text = "no access"
                 continue
 
             if not changes:  # pragma: no cover
