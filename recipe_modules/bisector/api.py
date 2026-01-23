@@ -756,15 +756,18 @@ class BisectorApi(recipe_api.RecipeApi):
             )
 
         result.append("")
+        attributed: bool | None = None
         if status == common_pb.SUCCESS:
             if len(self._props.passing_blamelist) == 1:
                 result.append(
                     "The commit responsible for the original failure appears to be:"
                 )
+                attributed = True
             elif len(self._props.passing_blamelist) > 1:
                 result.append(
                     "The commit responsible for the original failure is likely among:"
                 )
+                attributed = False
             for blame in self._props.passing_blamelist:
                 result.append(f"* {format_commit(blame)}")
 
@@ -773,12 +776,24 @@ class BisectorApi(recipe_api.RecipeApi):
                 result.append(
                     "The commit responsible for the original failure appears to be:"
                 )
+                attributed = True
             elif len(self._props.failing_blamelist) > 1:
                 result.append(
                     "The commit responsible for the original failure is likely among:"
                 )
+                attributed = False
             for blame in self._props.failing_blamelist:
                 result.append(f"* {format_commit(blame)}")
+
+        if attributed is True:
+            result.append("")
+            result.append("Bisection is complete.")
+
+        elif attributed is False:
+            result.append("")
+            result.append(
+                "Bisection will continue unless the builder starts passing on its own."
+            )
 
         return "\n".join(result)
 
