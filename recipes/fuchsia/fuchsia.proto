@@ -80,4 +80,7 @@ message InputProperties {
   // Whether to skip running previously passed test shards on the first retry of this builder in CQ.
   // A retry is the same builder run on the same patchset a second time.
   bool skip_test_shards_on_cq_retry = 13;
+
+  // The previous build id when running a CQ retry.
+  string previous_build_id = 14;
 }

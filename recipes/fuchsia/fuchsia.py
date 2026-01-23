@@ -119,7 +119,7 @@ def RunSteps(api, props):
     ):
         return build_and_run_tests(api, spec, props, child_build_id)
 
-    id_of_child_build_to_reuse = get_reusable_child_build_id(api)
+    id_of_child_build_to_reuse, previous_build_id = get_reusable_child_build_id(api)
     if not id_of_child_build_to_reuse:
         return build_and_run_tests(api, spec, props, child_build_id)
 
@@ -128,6 +128,7 @@ def RunSteps(api, props):
         api,
         id_of_child_build_to_reuse,
         props.skip_test_shards_on_cq_retry,
+        previous_build_id,
     )
     build_fuchsia_future = api.futures.spawn(
         build_and_run_tests,
@@ -169,12 +170,12 @@ def RunSteps(api, props):
             return build_fuchsia_future.result()
 
 
-def get_reusable_child_build_id(api) -> int | None:
+def get_reusable_child_build_id(api) -> tuple[int, int] | tuple[None, None]:
     """
-    Return the id of a previous build of Fuchsia that can be reused.
+    Return the ids of the previous child build and previous build and that used the same patchset.
 
     A previous child build can be reused if this is a CQ retry
-    (running the same builder on the same patchset). Return None if no
+    (running the same builder on the same patchset). Return (None, None) if no
     reusable child build can be found or if this builder was run more than
     once on this patchset.
     """
@@ -184,7 +185,7 @@ def get_reusable_child_build_id(api) -> int | None:
             not previous_build
             or "child_build_id" not in previous_build.output.properties.keys()
         ):
-            return None
+            return None, None
         id_of_potential_child_build_to_reuse = int(
             previous_build.output.properties["child_build_id"]
         )
@@ -196,10 +197,10 @@ def get_reusable_child_build_id(api) -> int | None:
             potential_child_build_to_reuse is None
             or potential_child_build_to_reuse.status != common_pb2.Status.SUCCESS
         ):
-            return None
+            return None, None
         presentation.properties["reused_subbuild"] = True
         presentation.properties["retried_build_id"] = str(previous_build.id)
-        return id_of_potential_child_build_to_reuse
+        return id_of_potential_child_build_to_reuse, previous_build.id
 
 
 def get_reusable_previous_build_on_same_patchset(api) -> build_pb2.Build | None:
@@ -210,6 +211,13 @@ def get_reusable_previous_build_on_same_patchset(api) -> build_pb2.Build | None:
     or if the previous build has modified request properties.
     """
     previous_builds = previous_runs_on_patchset(api)
+    # If testing with led, use the oldest previous build if it has no modified request properties.
+    if (
+        api.led.launched_by_led
+        and len(previous_builds) > 0
+        and has_unmodified_request_properties(previous_builds[-1])
+    ):  # pragma: no cover; this is only used for testing with led
+        return previous_builds[-1]
     # To limit the scope to the most anticipated use case:
     # a CQ builder has a test failure due to a flake and rerunning the builder
     # on the same patchset should result in the previously failing test passing,
@@ -224,8 +232,10 @@ def get_reusable_previous_build_on_same_patchset(api) -> build_pb2.Build | None:
 def previous_runs_on_patchset(api) -> list[build_pb2.Build]:
     if len(api.buildbucket.build.input.gerrit_changes) == 0:
         return []
-    tp_proto = timestamp_pb2.Timestamp()
-    tp_proto.FromDatetime(api.time.utcnow() - datetime.timedelta(days=1))
+    one_day_ago = timestamp_pb2.Timestamp()
+    one_day_ago.FromDatetime(api.time.utcnow() - datetime.timedelta(days=1))
+    one_week_ago = timestamp_pb2.Timestamp()
+    one_week_ago.FromDatetime(api.time.utcnow() - datetime.timedelta(days=7))
     builds = api.buildbucket.search(
         builds_service_pb2.BuildPredicate(
             builder=builder_common_pb2.BuilderID(
@@ -234,8 +244,9 @@ def previous_runs_on_patchset(api) -> list[build_pb2.Build]:
                 builder=api.buildbucket.build.builder.builder,
             ),
             gerrit_changes=api.buildbucket.build.input.gerrit_changes,
+            # Extend the lookback period from 24 hours to one week if testing with led.
             create_time=common_pb2.TimeRange(
-                start_time=tp_proto,
+                start_time=one_week_ago if api.led.launched_by_led else one_day_ago,
             ),
         ),
         fields=api.buildbucket.DEFAULT_FIELDS.union(
@@ -267,7 +278,7 @@ def has_unmodified_request_properties(build: build_pb2.Build):
 
 
 def run_tests_on_previous_child_build_in_subbuild(
-    api, child_build_id: int, skip_test_shards_on_cq_retry: bool
+    api, child_build_id: int, skip_test_shards_on_cq_retry: bool, previous_build_id: int
 ):
     with api.step.nest("run tests reusing previous child build") as presentation:
         builder_name = api.buildbucket.build.builder.builder
@@ -277,6 +288,7 @@ def run_tests_on_previous_child_build_in_subbuild(
             extra_properties=json_format.MessageToDict(
                 InputProperties(
                     child_build_id=str(child_build_id),
+                    previous_build_id=str(previous_build_id),
                     skip_building_fuchsia_on_cq_retry=True,
                     skip_test_shards_on_cq_retry=skip_test_shards_on_cq_retry,
                 ),
@@ -696,13 +708,21 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
         props.child_build_id
         and props.skip_building_fuchsia_on_cq_retry
         and props.skip_test_shards_on_cq_retry
+        and props.previous_build_id
     )
     previous_failed_test_shards = []
     if should_skip_passed_test_shards:
-        previous_build = get_reusable_previous_build_on_same_patchset(api)
-        if previous_build:
-            shards_to_rerun = get_shards_to_rerun(previous_build)
-            previous_failed_test_shards.extend(shards_to_rerun)
+        with api.step.nest("get previously failed test shards") as presentation:
+            previous_build = api.buildbucket.get(
+                int(props.previous_build_id),
+                fields=api.buildbucket.DEFAULT_FIELDS.union({"steps"}),
+            )
+            if previous_build:
+                shards_to_rerun = get_shards_to_rerun(previous_build)
+                previous_failed_test_shards.extend(shards_to_rerun)
+            presentation.properties["previously failed shards"] = (
+                previous_failed_test_shards
+            )
 
     skipped_results = get_skipped_results(
         api, orchestration_inputs, previous_failed_test_shards
@@ -1263,13 +1283,15 @@ def GenTests(api):
             skip_building_fuchsia_on_cq_retry=True,
             skip_test_shards_on_cq_retry=True,
             child_build_id=str(previous_child_build.id),
+            previous_build_id=str(previous_build_with_failed_tests.id),
         )
         + api.buildbucket.simulated_get(
             previous_child_build,
             step_name="build.buildbucket.get",
         )
-        + api.buildbucket.simulated_search_results(
-            [previous_build_with_failed_tests],
+        + api.buildbucket.simulated_get(
+            previous_build_with_failed_tests,
+            step_name="get previously failed test shards.buildbucket.get",
         )
         + test_step_data()
         + api.testing.task_requests_step_data(
@@ -1381,13 +1403,11 @@ def GenTests(api):
             skip_building_fuchsia_on_cq_retry=True,
             skip_test_shards_on_cq_retry=True,
             child_build_id=str(previous_child_build.id),
+            previous_build_id=str(previous_build.id),
         )
         + api.buildbucket.simulated_get(
             previous_child_build,
             step_name="build.buildbucket.get",
-        )
-        + api.buildbucket.simulated_search_results(
-            [previous_build],
         )
         + test_step_data()
     )
