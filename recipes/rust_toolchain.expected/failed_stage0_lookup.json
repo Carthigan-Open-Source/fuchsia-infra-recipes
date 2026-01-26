@@ -905,7 +905,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia-third_party-rust/src/stage0.json",
+      "[START_DIR]/fuchsia-third_party-rust/src/stage0",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -923,13 +923,10 @@
     },
     "name": "read stage0 version info",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@stage0.json@{@@@",
-      "@@@STEP_LOG_LINE@stage0.json@  \"compiler\": {@@@",
-      "@@@STEP_LOG_LINE@stage0.json@    \"date\": \"01-01-1970\",@@@",
-      "@@@STEP_LOG_LINE@stage0.json@    \"version\": \"beta\"@@@",
-      "@@@STEP_LOG_LINE@stage0.json@  }@@@",
-      "@@@STEP_LOG_LINE@stage0.json@}@@@",
-      "@@@STEP_LOG_END@stage0.json@@@"
+      "@@@STEP_LOG_LINE@stage0@# comment@@@",
+      "@@@STEP_LOG_LINE@stage0@compiler_date=01-01-1970@@@",
+      "@@@STEP_LOG_LINE@stage0@compiler_version=beta@@@",
+      "@@@STEP_LOG_END@stage0@@@"
     ]
   },
   {

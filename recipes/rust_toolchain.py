@@ -7,7 +7,6 @@
 from __future__ import annotations
 
 import datetime
-import re
 from collections import namedtuple
 
 from PB.recipes.fuchsia.rust_toolchain import BuildType, InputProperties
@@ -1112,15 +1111,24 @@ def get_stage0_rust_commit_hash(api, rust_dir):
         api.path.mock_remove_paths(stage0_file)
 
     if api.path.exists(stage0_file):
-        stage0_date_re = re.compile("compiler_date=(.*)")
-        stage0_version_re = re.compile("compiler_version=(.*)")
         stage0_data = api.file.read_text(
             "read stage0 version info",
             stage0_file,
-            test_data="compiler_date=01-01-1970\ncompiler_version=beta\n",
+            test_data="compiler_git_commit_hash=abad1dea",
         )
-        stage0_date = stage0_date_re.search(stage0_data).group(1)
-        stage0_version = stage0_version_re.search(stage0_data).group(1)
+        stage0_props = {}
+        for line in stage0_data.splitlines():
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            key, _, value = line.partition("=")
+            stage0_props[key.strip()] = value.strip()
+
+        if "compiler_git_commit_hash" in stage0_props:
+            return stage0_props["compiler_git_commit_hash"]
+
+        stage0_date = stage0_props["compiler_date"]
+        stage0_version = stage0_props["compiler_version"]
     else:
         stage0_compiler = api.file.read_json(
             "read stage0 version info",
@@ -1530,6 +1538,18 @@ endif()"""
             0,
         )
     )
+
+    # Test that if `src/stage0` doesn't include compiler_git_commit_hash we will fall back to
+    # looking up the manifest in the channel manifest.
+    failed_stage0_lookup_test += api.path.exists(
+        api.path.start_dir / "mock_stage0"
+    ) + api.step_data(
+        "read stage0 version info",
+        api.file.read_text(
+            "# comment\ncompiler_date=01-01-1970\ncompiler_version=beta\n"
+        ),
+    )
+
     for i in range(2, 11):
         failed_stage0_lookup_test += stage0_test_data(
             "linux",

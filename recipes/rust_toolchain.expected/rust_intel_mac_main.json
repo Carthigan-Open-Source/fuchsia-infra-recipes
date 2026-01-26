@@ -923,64 +923,8 @@
     },
     "name": "read stage0 version info",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@stage0@compiler_date=01-01-1970@@@",
-      "@@@STEP_LOG_LINE@stage0@compiler_version=beta@@@",
+      "@@@STEP_LOG_LINE@stage0@compiler_git_commit_hash=abad1dea@@@",
       "@@@STEP_LOG_END@stage0@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::url]/resources/pycurl.py",
-      "--url",
-      "https://static.rust-lang.org/dist/01-01-1970/channel-rust-beta.toml",
-      "--status-json",
-      "/path/to/tmp/json",
-      "--outfile",
-      "stage0.toml"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "download corresponding rust manifest"
-  },
-  {
-    "cmd": [
-      "RECIPE_MODULE[fuchsia::toml]/resources/parse_toml.py",
-      "stage0.toml"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "parse commit_hash from manifest",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"pkg\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"rust\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"git_commit_hash\": \"abad1dea\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
