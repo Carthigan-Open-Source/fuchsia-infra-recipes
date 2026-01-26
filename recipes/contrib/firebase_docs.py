@@ -267,6 +267,7 @@ def gen_clang_doc(api, docs_dir, build_results):
         docs_dir (Path): The output directory for documentation.
         build_results (FuchsiaBuildResults): Result of a fuchsia build.
     """
+    clang_doc_output = api.path.start_dir / "clang-doc"
     with api.context(cwd=build_results.checkout.root_dir):
         api.step(
             "run clang-doc",
@@ -274,7 +275,7 @@ def gen_clang_doc(api, docs_dir, build_results):
                 build_results.tool("clang-doc"),
                 "--executor=all-TUs",
                 "--output",
-                docs_dir.joinpath("public", "cpp"),
+                clang_doc_output,
                 "--public",
                 "--filter=(.*fuchsia.(sdk|src|zircon).*)",
                 "--format=html",
@@ -282,6 +283,14 @@ def gen_clang_doc(api, docs_dir, build_results):
                 build_results.compdb_path,
             ],
         )
+
+    # clang-doc creates an 'html' subfolder in the output directory, so move it
+    # to the correct location for firebase to publish.
+    api.file.move(
+        "move clang-doc html to destination",
+        clang_doc_output.joinpath("html"),
+        docs_dir.joinpath("public", "cpp"),
+    )
 
 
 def GenTests(api):
