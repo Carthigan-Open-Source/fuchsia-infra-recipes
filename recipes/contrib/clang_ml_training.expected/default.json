@@ -12523,7 +12523,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/arm64\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\ncache_dir: \"[CACHE]\"\nrelease_version: \"8945511751514863184\"\nclang_toolchain_dir: \"[START_DIR]/clang\"\njob_count: 80\n",
+      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/arm64\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nrelease_version: \"8945511751514863184\"\nclang_toolchain_dir: \"[START_DIR]/clang\"\njob_count: 80\n",
       "[CLEANUP]/tmp_tmp_1"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -13100,7 +13100,6 @@
       "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]/fuchsia\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/arm64\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@release_version: \"8945511751514863184\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@clang_toolchain_dir: \"[START_DIR]/clang\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@job_count: 80@@@",
@@ -13548,7 +13547,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/arm64\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\ncache_dir: \"[CACHE]\"\nrelease_version: \"8945511751514863184\"\nclang_toolchain_dir: \"[START_DIR]/clang\"\njob_count: 80\n",
+      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/arm64\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nrelease_version: \"8945511751514863184\"\nclang_toolchain_dir: \"[START_DIR]/clang\"\njob_count: 80\n",
       "[CLEANUP]/tmp_tmp_3"
     ],
     "env": {
@@ -14301,7 +14300,6 @@
       "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]/fuchsia\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/arm64\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@release_version: \"8945511751514863184\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@clang_toolchain_dir: \"[START_DIR]/clang\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@job_count: 80@@@",
@@ -15717,7 +15715,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/x64\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_2\"\ncache_dir: \"[CACHE]\"\nrelease_version: \"8945511751514863184\"\nclang_toolchain_dir: \"[START_DIR]/clang\"\njob_count: 80\n",
+      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/x64\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_2\"\nrelease_version: \"8945511751514863184\"\nclang_toolchain_dir: \"[START_DIR]/clang\"\njob_count: 80\n",
       "[CLEANUP]/tmp_tmp_5"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -15954,7 +15952,6 @@
       "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]/fuchsia\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/x64\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_2\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@release_version: \"8945511751514863184\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@clang_toolchain_dir: \"[START_DIR]/clang\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@job_count: 80@@@",
@@ -16402,7 +16399,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/x64\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_2\"\ncache_dir: \"[CACHE]\"\nrelease_version: \"8945511751514863184\"\nclang_toolchain_dir: \"[START_DIR]/clang\"\njob_count: 80\n",
+      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/x64\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_2\"\nrelease_version: \"8945511751514863184\"\nclang_toolchain_dir: \"[START_DIR]/clang\"\njob_count: 80\n",
       "[CLEANUP]/tmp_tmp_7"
     ],
     "env": {
@@ -16799,7 +16796,6 @@
       "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]/fuchsia\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/x64\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_2\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@release_version: \"8945511751514863184\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@clang_toolchain_dir: \"[START_DIR]/clang\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@job_count: 80@@@",
@@ -21370,7 +21366,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/arm64\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\ncache_dir: \"[CACHE]\"\nrelease_version: \"8945511751514863184\"\nclang_toolchain_dir: \"[START_DIR]/clang\"\njob_count: 80\n",
+      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/arm64\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nrelease_version: \"8945511751514863184\"\nclang_toolchain_dir: \"[START_DIR]/clang\"\njob_count: 80\n",
       "[CLEANUP]/tmp_tmp_9"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -21607,7 +21603,6 @@
       "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]/fuchsia\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/arm64\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@release_version: \"8945511751514863184\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@clang_toolchain_dir: \"[START_DIR]/clang\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@job_count: 80@@@",
@@ -22055,7 +22050,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/arm64\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\ncache_dir: \"[CACHE]\"\nrelease_version: \"8945511751514863184\"\nclang_toolchain_dir: \"[START_DIR]/clang\"\njob_count: 80\n",
+      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/arm64\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nrelease_version: \"8945511751514863184\"\nclang_toolchain_dir: \"[START_DIR]/clang\"\njob_count: 80\n",
       "[CLEANUP]/tmp_tmp_11"
     ],
     "env": {
@@ -22452,7 +22447,6 @@
       "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]/fuchsia\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/arm64\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@release_version: \"8945511751514863184\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@clang_toolchain_dir: \"[START_DIR]/clang\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@job_count: 80@@@",
@@ -23597,7 +23591,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/x64\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_2\"\ncache_dir: \"[CACHE]\"\nrelease_version: \"8945511751514863184\"\nclang_toolchain_dir: \"[START_DIR]/clang\"\njob_count: 80\n",
+      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/x64\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_2\"\nrelease_version: \"8945511751514863184\"\nclang_toolchain_dir: \"[START_DIR]/clang\"\njob_count: 80\n",
       "[CLEANUP]/tmp_tmp_13"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -23834,7 +23828,6 @@
       "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]/fuchsia\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/x64\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_2\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@release_version: \"8945511751514863184\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@clang_toolchain_dir: \"[START_DIR]/clang\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@job_count: 80@@@",
@@ -24282,7 +24275,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/x64\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_2\"\ncache_dir: \"[CACHE]\"\nrelease_version: \"8945511751514863184\"\nclang_toolchain_dir: \"[START_DIR]/clang\"\njob_count: 80\n",
+      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/x64\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_2\"\nrelease_version: \"8945511751514863184\"\nclang_toolchain_dir: \"[START_DIR]/clang\"\njob_count: 80\n",
       "[CLEANUP]/tmp_tmp_15"
     ],
     "env": {
@@ -24679,7 +24672,6 @@
       "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]/fuchsia\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/x64\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_2\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@cache_dir: \"[CACHE]\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@release_version: \"8945511751514863184\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@clang_toolchain_dir: \"[START_DIR]/clang\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@job_count: 80@@@",

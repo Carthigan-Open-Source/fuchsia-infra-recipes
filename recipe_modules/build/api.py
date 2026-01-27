@@ -1667,7 +1667,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 )
                 for path in checkout.changed_files()
             ],
-            cache_dir=str(self.m.path.cache_dir),
             release_version=release_version,
             clang_toolchain_dir=str(checkout.clang_toolchain_dir),
             gcc_toolchain_dir=str(checkout.gcc_toolchain_dir),
