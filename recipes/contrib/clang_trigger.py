@@ -40,17 +40,23 @@ MAX_NUMBER_OF_BUILD = 30
 def RunSteps(api, props):
     if not props.start_time_delta_days:
         props.start_time_delta_days = 1
-    # Read repo commit history.
-    parsed = urlparse(props.repo)
-    git_host, git_project = parsed.hostname, parsed.path.strip("/")
-    if not props.repo:
+    # Read commit history.
+    if api.buildbucket.build.input.gitiles_commit.id:
         gitiles_commit = api.buildbucket.build.input.gitiles_commit
         git_host = gitiles_commit.host
         git_project = gitiles_commit.project
+        git_ref = gitiles_commit.ref
+        git_treeish = gitiles_commit.id
+    else:  # pragma: no cover
+        parsed = urlparse(props.repo or props.remote)
+        git_host = parsed.hostname
+        git_project = parsed.path.strip("/")
+        git_ref = props.ref or "refs/heads/main"
+        git_treeish = props.revision or git_ref
     repo_url = f"https://{git_host}/{git_project}"
     output = api.gitiles.log(
         url=repo_url,
-        treeish="refs/heads/main",
+        treeish=git_treeish,
         limit=256,
         step_name="read commit history",
     )
@@ -142,7 +148,7 @@ def RunSteps(api, props):
         host=git_host,
         project=git_project,
         id=candidate_commit,
-        ref="refs/heads/main",
+        ref=git_ref,
     )
 
     build_results = api.buildbucket.run(

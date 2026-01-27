@@ -19,21 +19,30 @@ message InputProperties {
   // Bucket for builders to trigger.
   string bucket = 4;
 
-  // URL for remote git repo.
+  // Git repository URL.
   string repo = 5;
 
+  // Git repository URL.
+  string remote = 6;
+
+  // Git revision.
+  string revision = 7;
+
+  // Git ref.
+  string ref = 8;
+
   // Delay between requests when waiting.
-  int32 interval_secs = 6;
+  int32 interval_secs = 9;
 
   // Time to wait for the builds to end.
-  int32 timeout_secs = 7;
+  int32 timeout_secs = 10;
 
   // Set to true to use exact revision used by the input_builders.
-  bool exact_match = 8;
+  bool exact_match = 11;
 
   // Earliest build from today.
-  int32 start_time_delta_days = 9;
+  int32 start_time_delta_days = 12;
 
   // Re-trigger the builders if previous run has failures.
-  bool retrigger_on_failures = 10;
+  bool retrigger_on_failures = 13;
 }

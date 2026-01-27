@@ -129,7 +129,7 @@
       "-limit",
       "256",
       "https://fuchsia.googlesource.com/fuchsia",
-      "refs/heads/main"
+      "2d72510e447ab60a9728aeea2362d8be2cbd7789"
     ],
     "infra_step": true,
     "luci_context": {
