@@ -139,8 +139,10 @@ DEFAULT_COMPONENTS = [
 
 FUCHSIA_COMPONENTS_DROP_LIST = [
     "LLVMDebugInfoDWARFLowLevel",
+    "LLVMCGData",
     "LLVMFrontendAtomic",
     "LLVMFrontendDirective",
+    "LLVMSandboxIR",
 ]
 
 PROPERTIES = InputProperties
@@ -150,6 +152,9 @@ FUCHSIA_PROJECT = "fuchsia"
 FUCHSIA_REF = "4168b74d0335907395ad94bb37fb2bb5acc61ada"
 FUCHSIA_CMAKE_GEN_PATH = "scripts/clang/generate_cmake_sdk.py"
 FUCHSIA_TEST_RUNNER_PATH = "scripts/clang/fuchsia_test_runner.py"
+
+LLVM_FUCHSIA_FORK_REPO = "https://fuchsia.googlesource.com/third_party/llvm-project"
+LLVM_FUCHSIA_FORK_REVISION = "5891d2c6e70db348cd7fab759bc03e85939a4601"
 
 
 def RunSteps(api, props):
@@ -165,6 +170,11 @@ def RunSteps(api, props):
         for item in FUCHSIA_COMPONENTS_DROP_LIST:
             if item in DEFAULT_COMPONENTS:
                 DEFAULT_COMPONENTS.remove(item)
+        # TODO(fxbug.dev/475389377): Pin the LLVM revision to
+        # the current revision used in Fuchsia until we pushed
+        # all the Fuchsia LLVM changes to the upstream.
+        props.remote = LLVM_FUCHSIA_FORK_REPO
+        props.revision = LLVM_FUCHSIA_FORK_REVISION
 
     if not props.components:
         props.components.extend(DEFAULT_COMPONENTS)

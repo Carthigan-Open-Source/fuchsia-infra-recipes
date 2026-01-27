@@ -135,7 +135,7 @@
     "cmd": [],
     "name": "checkout",
     "~followup_annotations": [
-      "@@@STEP_TEXT@https://llvm.googlesource.com/llvm-project@@@"
+      "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/llvm-project@@@"
     ]
   },
   {
@@ -148,7 +148,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[START_DIR]/llvm-llvm-project"
+      "[START_DIR]/fuchsia-third_party-llvm-project"
     ],
     "infra_step": true,
     "luci_context": {
@@ -173,7 +173,7 @@
       "git",
       "init"
     ],
-    "cwd": "[START_DIR]/llvm-llvm-project",
+    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -209,9 +209,9 @@
       "remote",
       "add",
       "origin",
-      "https://llvm.googlesource.com/llvm-project"
+      "https://fuchsia.googlesource.com/third_party/llvm-project"
     ],
-    "cwd": "[START_DIR]/llvm-llvm-project",
+    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -248,7 +248,7 @@
       "core.longpaths",
       "true"
     ],
-    "cwd": "[START_DIR]/llvm-llvm-project",
+    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -285,7 +285,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[START_DIR]/llvm-llvm-project",
+    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -334,7 +334,7 @@
       "0o777",
       "[CACHE]/git"
     ],
-    "cwd": "[START_DIR]/llvm-llvm-project",
+    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -364,7 +364,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/llvm-llvm-project",
+    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -393,9 +393,9 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[CACHE]/git/llvm.googlesource.com-llvm--project"
+      "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project"
     ],
-    "cwd": "[START_DIR]/llvm-llvm-project",
+    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -420,7 +420,7 @@
       "init",
       "--bare"
     ],
-    "cwd": "[CACHE]/git/llvm.googlesource.com-llvm--project",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -455,9 +455,9 @@
       "git",
       "config",
       "remote.origin.url",
-      "https://llvm.googlesource.com/llvm-project"
+      "https://fuchsia.googlesource.com/third_party/llvm-project"
     ],
-    "cwd": "[CACHE]/git/llvm.googlesource.com-llvm--project",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -494,7 +494,7 @@
       "core.longpaths",
       "true"
     ],
-    "cwd": "[CACHE]/git/llvm.googlesource.com-llvm--project",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -531,7 +531,7 @@
       "fetch.uriprotocols",
       "https"
     ],
-    "cwd": "[CACHE]/git/llvm.googlesource.com-llvm--project",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -570,7 +570,7 @@
       "+refs/heads/*:refs/heads/*",
       "\\+refs/heads/\\*:.*"
     ],
-    "cwd": "[CACHE]/git/llvm.googlesource.com-llvm--project",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -610,7 +610,7 @@
       "4",
       "origin"
     ],
-    "cwd": "[CACHE]/git/llvm.googlesource.com-llvm--project",
+    "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -650,9 +650,9 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[START_DIR]/llvm-llvm-project/.git/objects/info"
+      "[START_DIR]/fuchsia-third_party-llvm-project/.git/objects/info"
     ],
-    "cwd": "[START_DIR]/llvm-llvm-project",
+    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -679,10 +679,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CACHE]/git/llvm.googlesource.com-llvm--project/objects\n",
-      "[START_DIR]/llvm-llvm-project/.git/objects/info/alternates"
+      "[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project/objects\n",
+      "[START_DIR]/fuchsia-third_party-llvm-project/.git/objects/info/alternates"
     ],
-    "cwd": "[START_DIR]/llvm-llvm-project",
+    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -699,7 +699,7 @@
     "name": "checkout.cache.alternates",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/llvm.googlesource.com-llvm--project/objects@@@",
+      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-llvm--project/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
   },
@@ -713,7 +713,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/llvm-llvm-project",
+    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -741,7 +741,7 @@
       "4",
       "origin"
     ],
-    "cwd": "[START_DIR]/llvm-llvm-project",
+    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -776,9 +776,9 @@
       "git",
       "checkout",
       "-f",
-      "75b05681239cb309a23fcb4f8864f177e5aa62da"
+      "5891d2c6e70db348cd7fab759bc03e85939a4601"
     ],
-    "cwd": "[START_DIR]/llvm-llvm-project",
+    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -814,7 +814,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/llvm-llvm-project",
+    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -852,7 +852,7 @@
       "-d",
       "-x"
     ],
-    "cwd": "[START_DIR]/llvm-llvm-project",
+    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -902,7 +902,7 @@
       "submodule",
       "sync"
     ],
-    "cwd": "[START_DIR]/llvm-llvm-project",
+    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -941,7 +941,7 @@
       "--jobs",
       "4"
     ],
-    "cwd": "[START_DIR]/llvm-llvm-project",
+    "cwd": "[START_DIR]/fuchsia-third_party-llvm-project",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "3",
@@ -5300,7 +5300,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/cmake",
       "-S",
-      "[START_DIR]/llvm-llvm-project/llvm",
+      "[START_DIR]/fuchsia-third_party-llvm-project/llvm",
       "-B",
       "[START_DIR]/staging/llvm_build_dir",
       "-G",
@@ -5308,7 +5308,7 @@
       "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
       "-DLLVM_HOST_TRIPLE=x86_64-linux-gnu",
       "-DLLVM_TARGETS_TO_BUILD=AArch64;RISCV;X86;ARM",
-      "-DLLVM_DISTRIBUTION_COMPONENTS=llvm-headers;LLVMAArch64CodeGen;LLVMAArch64Desc;LLVMAArch64Disassembler;LLVMAArch64Info;LLVMAArch64Utils;LLVMAnalysis;LLVMAggressiveInstCombine;LLVMARMCodeGen;LLVMARMDesc;LLVMARMDisassembler;LLVMARMInfo;LLVMARMUtils;LLVMAsmParser;LLVMAsmPrinter;LLVMBinaryFormat;LLVMBitReader;LLVMBitWriter;LLVMBitstreamReader;LLVMCFGuard;LLVMCGData;LLVMCodeGen;LLVMCodeGenTypes;LLVMCore;LLVMCoroutines;LLVMDebugInfoBTF;LLVMDebugInfoCodeView;LLVMDebugInfoDWARF;LLVMDebugInfoGSYM;LLVMDebugInfoMSF;LLVMDebugInfoPDB;LLVMDemangle;LLVMExecutionEngine;LLVMFrontendHLSL;LLVMFrontendOffloading;LLVMFrontendOpenMP;LLVMGlobalISel;LLVMHipStdPar;LLVMInstCombine;LLVMInstrumentation;LLVMipo;LLVMIRPrinter;LLVMIRReader;LLVMLinker;LLVMMC;LLVMMCDisassembler;LLVMMCJIT;LLVMMCParser;LLVMObjCARCOpts;LLVMObject;LLVMObjectYAML;LLVMOrcShared;LLVMOrcTargetProcess;LLVMPasses;LLVMProfileData;LLVMRemarks;LLVMRISCVCodeGen;LLVMRISCVDesc;LLVMRISCVDisassembler;LLVMRISCVInfo;LLVMRuntimeDyld;LLVMSandboxIR;LLVMScalarOpts;LLVMSelectionDAG;LLVMSupport;LLVMSymbolize;LLVMTarget;LLVMTargetParser;LLVMTextAPI;LLVMTransformUtils;LLVMVectorize;LLVMX86CodeGen;LLVMX86Desc;LLVMX86Disassembler;LLVMX86Info",
+      "-DLLVM_DISTRIBUTION_COMPONENTS=llvm-headers;LLVMAArch64CodeGen;LLVMAArch64Desc;LLVMAArch64Disassembler;LLVMAArch64Info;LLVMAArch64Utils;LLVMAnalysis;LLVMAggressiveInstCombine;LLVMARMCodeGen;LLVMARMDesc;LLVMARMDisassembler;LLVMARMInfo;LLVMARMUtils;LLVMAsmParser;LLVMAsmPrinter;LLVMBinaryFormat;LLVMBitReader;LLVMBitWriter;LLVMBitstreamReader;LLVMCFGuard;LLVMCodeGen;LLVMCodeGenTypes;LLVMCore;LLVMCoroutines;LLVMDebugInfoBTF;LLVMDebugInfoCodeView;LLVMDebugInfoDWARF;LLVMDebugInfoGSYM;LLVMDebugInfoMSF;LLVMDebugInfoPDB;LLVMDemangle;LLVMExecutionEngine;LLVMFrontendHLSL;LLVMFrontendOffloading;LLVMFrontendOpenMP;LLVMGlobalISel;LLVMHipStdPar;LLVMInstCombine;LLVMInstrumentation;LLVMipo;LLVMIRPrinter;LLVMIRReader;LLVMLinker;LLVMMC;LLVMMCDisassembler;LLVMMCJIT;LLVMMCParser;LLVMObjCARCOpts;LLVMObject;LLVMObjectYAML;LLVMOrcShared;LLVMOrcTargetProcess;LLVMPasses;LLVMProfileData;LLVMRemarks;LLVMRISCVCodeGen;LLVMRISCVDesc;LLVMRISCVDisassembler;LLVMRISCVInfo;LLVMRuntimeDyld;LLVMScalarOpts;LLVMSelectionDAG;LLVMSupport;LLVMSymbolize;LLVMTarget;LLVMTargetParser;LLVMTextAPI;LLVMTransformUtils;LLVMVectorize;LLVMX86CodeGen;LLVMX86Desc;LLVMX86Disassembler;LLVMX86Info",
       "-DLLVM_BUILD_LLVM_DYLIB=ON",
       "-DLLVM_ENABLE_PROJECTS=llvm",
       "-DLLVM_EXTERNALIZE_DEBUGINFO=ON",
