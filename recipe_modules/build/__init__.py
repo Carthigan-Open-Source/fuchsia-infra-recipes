@@ -21,6 +21,7 @@ DEPS = [
     "fuchsia/rbe",
     "fuchsia/recipe_testing",
     "fuchsia/reported_step",
+    "fuchsia/resultstore",
     "fuchsia/testsharder",
     "recipe_engine/buildbucket",
     "recipe_engine/context",

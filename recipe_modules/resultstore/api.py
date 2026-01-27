@@ -1,0 +1,48 @@
+# Copyright 2026 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+from __future__ import annotations
+
+from recipe_engine import recipe_api
+
+
+class ResultStoreApi(recipe_api.RecipeApi):
+    """ResultStoreApi contains functions for using the ResultStore service.
+
+    Specifically, this configures and uses tools from the 'rsclient' package.
+    """
+
+    def __init__(self, props, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self._resultstore_instance = props.resultstore_instance
+        self._cas_instance = props.cas_instance
+        self._project_id = props.project_id
+        self._results_url = props.results_url
+
+    def env(self, working_dir, rs_service, cas_service):
+        # These environment variable influence the operation of the 'rsproxy'
+        # tool (from the 'rsclient' package).
+        # The RS_* environment variables override the corresponding
+        # config flags with the same base name.
+        # For security, prevent co-opting endpoints by taking values from
+        # the properties controlled in infra configs, rather than source files.
+        env = {
+            "RS_rs_service": rs_service,
+            "RS_rs_instance": self._resultstore_instance,
+            "RS_cas_service": cas_service,
+            "RS_cas_instance": self._cas_instance,
+            "RS_project_id": self._project_id,
+            "RS_results_url": self._results_url,
+            # Set log paths within the task working directory.
+            # The eventual consumer of this path needs to ensure
+            # that the log dir is unique per invocation.
+            "RS_log_dir": f"{working_dir}/rsproxy_logs",
+            # Use GCE credentials by default. Infrastructure presents an
+            # emulated GCE metadata server in all environments for uniformity.
+            "RS_use_application_default_credentials": "false",
+            "RS_use_gce_credentials": "true",
+            "RS_experimental_credentials_helper": "",  # disable, override cfg
+        }
+        return env

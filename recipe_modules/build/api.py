@@ -1436,6 +1436,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 timeout=timeout_secs,
                 use_sandboxing=(use_sandboxing),
                 use_buildproxywrap=True,
+                build_event_service=build_event_service,
             )
 
             prepared_step = self.m.reported_step.prepare_step("ninja", fint_build_step)
@@ -1701,6 +1702,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         timeout=None,
         use_sandboxing=False,
         use_buildproxywrap=False,
+        build_event_service=None,
         **kwargs,
     ):
         context_textproto = self.m.proto.encode(context, self.m.proto.TEXTPB)
@@ -1731,8 +1733,22 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         bpw = None
         if use_buildproxywrap:
             bpw = self.m.buildproxywrap.new_instance()
-            env.update(bpw.env())
+            bpw_env = bpw.env()
+            env.update(bpw_env)
             fint_cmd = bpw.auth_proxied_cmd(fint_cmd)
+
+            if build_event_service:
+                # Take resultstore environment variables from buildproxywrap.
+                env.update(
+                    self.m.resultstore.env(
+                        working_dir=context.build_dir,
+                        rs_service="unix://"
+                        + str(bpw_env.get("RSCLIENT_resultstore_socket_path", "")),
+                        cas_service="unix://"
+                        + str(bpw_env.get("BAZEL_rbe_socket_path", "")),
+                    )
+                )
+
         # Never sandbox on macOS, because nsjail is Linux-specific.
         if use_sandboxing and not self.m.platform.is_mac:
             self.m.file.ensure_directory(
