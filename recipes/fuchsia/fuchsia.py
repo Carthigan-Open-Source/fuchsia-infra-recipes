@@ -735,6 +735,30 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
                 )
 
     use_local_build = bool(props.local_build_artifacts_cas_digest)
+
+    # Whether uploading performance results to Catapult (Chromeperf) is enabled.
+    upload_to_catapult = (
+        # Normally only CI builds upload to Catapult. For the purpose of
+        # testing uploads, we allow uploading from try builds, but only if
+        # the uploads have appropriate names, to ensure that try build
+        # results don't get accidentally mixed in with CI results.
+        (
+            not tryjob
+            or (
+                spec.test.catapult_dashboard_master
+                in ("fuchsia.try", "turquoise-internal.integration.global.try")
+                and spec.test.catapult_dashboard_bot.endswith("-chromeperf-upload-test")
+            )
+        )
+        and not use_local_build
+        # Don't upload results for bisector-launched builds because the
+        # commits these builds are run on are out-of-order, which is not
+        # supported. See https://fxbug.dev/445994940.
+        and not api.bisector.enabled
+        and spec.test.catapult_dashboard_master
+        and spec.test.catapult_dashboard_bot
+    )
+
     testing_tasks = api.testing.run_test_tasks(
         debug_symbol_url=api.artifacts.debug_symbol_url(),
         orchestration_inputs=orchestration_inputs,
@@ -743,16 +767,7 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
         retry_task_on_test_failure=spec.test.retry_task_on_test_failure,
         abort_early_if_failed=not props.coverage_collection,
         gcs_bucket=None if use_local_build else spec.artifact_gcs_bucket,
-        upload_to_catapult=(
-            not tryjob
-            and not use_local_build
-            # Don't upload results for bisector-launched builds because the
-            # commits these builds are run on are out-of-order, which is not
-            # supported. See https://fxbug.dev/445994940.
-            and not api.bisector.enabled
-            and spec.test.catapult_dashboard_master
-            and spec.test.catapult_dashboard_bot
-        ),
+        upload_to_catapult=upload_to_catapult,
         shards_to_rerun=previous_failed_test_shards,
     )
     with api.step.nest("record failed_shard_names") as presentation:
