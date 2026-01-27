@@ -24,21 +24,6 @@ message NinjaActionMetrics {
   map<string, int32> actions_by_type = 3;
 }
 
-// Collection of RBE-related metrics.
-message RbeMetrics {
-  message CountEntry {
-    // key is a status or field name, value is an integer count.
-    map<string, int64> counts = 1;
-  }
-  // Table of remote execution/cache statistics.
-  // Key is action type, any string.
-  map<string, CountEntry> execution_statuses = 1;
-
-  // Table of remote execution data sizes in bytes, e.g. upload/download.
-  // Key is action type, any string.
-  map<string, CountEntry> data_sizes_bytes = 2;
-}
-
 message DebugFile {
   // Absolute path to the file.
   string path = 1;
@@ -95,7 +80,4 @@ message BuildArtifacts {
   // tests. This is determined by doing a build graph analysis of the files
   // reported in the `changed_files` context spec field.
   repeated string affected_tests = 11;
-
-  // Summary of RBE metrics, collected after a build finishes.
-  RbeMetrics rbe_metrics = 12;
 }
