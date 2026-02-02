@@ -7,16 +7,18 @@ from __future__ import annotations
 from PB.recipe_modules.fuchsia.resultstore.properties import InputProperties
 
 DEPS = [
+    "fuchsia/buildproxywrap",
     "fuchsia/resultstore",
     "recipe_engine/buildbucket",
     "recipe_engine/properties",
+    "recipe_engine/step",
 ]
 
 
 def RunSteps(api):
-    api.resultstore.env(
-        working_dir="/tmp-foo", rs_service="/tmp/rs.sock", cas_service="/tmp/cas.sock"
-    )
+    bpw = api.buildproxywrap.new_instance()
+    with api.resultstore(bpw.env()):
+        api.step("build", ["echo", "Mission accomplished."])
 
 
 def GenTests(api):

@@ -1404,13 +1404,17 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         Returns:
             A FuchsiaBuildResults, representing the build.
         """
+        bpw = self.m.buildproxywrap.new_instance()
 
         # The search links to bazel build results are valid even before
         # the build begins.  Results stream and appear in search results
         # as bazel invocations launch.
         build_event_service = gn_results.fint_set_artifacts.build_event_service
-        if build_event_service:
+        if build_event_service and bpw:
             self._show_build_event_service_search_links(build_event_service)
+            bes_context = self.m.resultstore(bpw.env())
+        else:
+            bes_context = contextlib.nullcontext()
 
         if gn_results.fint_set_artifacts.enable_rbe:
             rbe_context = self.m.rbe(
@@ -1426,7 +1430,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         context = copy.deepcopy(gn_results._fint_context)
         context.skip_ninja_noop_check = allow_dirty
 
-        with rbe_context:
+        with bes_context, rbe_context:
             fint_build_step = self._run_fint(
                 step_name="ninja",
                 command="build",
@@ -1435,8 +1439,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 context=context,
                 timeout=timeout_secs,
                 use_sandboxing=(use_sandboxing),
-                use_buildproxywrap=True,
-                build_event_service=build_event_service,
+                # This is the only fint invocation that might use build
+                # services.
+                bpw=bpw,
             )
 
             prepared_step = self.m.reported_step.prepare_step("ninja", fint_build_step)
@@ -1701,8 +1706,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         context,
         timeout=None,
         use_sandboxing=False,
-        use_buildproxywrap=False,
-        build_event_service=None,
+        bpw=None,  # buildproxywrap instance
         **kwargs,
     ):
         context_textproto = self.m.proto.encode(context, self.m.proto.TEXTPB)
@@ -1720,6 +1724,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             "XDG_STATE_HOME",
         ]
         env = self.m.context.env
+        # Build tools may use BUILDBUCKET_ID in invocation metadata.
         env["BUILDBUCKET_ID"] = str(self.m.buildbucket.build.id)
         env["BUILDBUCKET_BUILDER"] = self.m.buildbucket_util.full_builder_name()
         fint_cmd = [
@@ -1730,24 +1735,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             "-context",
             context_path,
         ]
-        bpw = None
-        if use_buildproxywrap:
-            bpw = self.m.buildproxywrap.new_instance()
-            bpw_env = bpw.env()
-            env.update(bpw_env)
+        if bpw:
+            env.update(bpw.env())
             fint_cmd = bpw.auth_proxied_cmd(fint_cmd)
-
-            if build_event_service:
-                # Take resultstore environment variables from buildproxywrap.
-                env.update(
-                    self.m.resultstore.env(
-                        working_dir=context.build_dir,
-                        rs_service="unix://"
-                        + str(bpw_env.get("RSCLIENT_resultstore_socket_path", "")),
-                        cas_service="unix://"
-                        + str(bpw_env.get("BAZEL_rbe_socket_path", "")),
-                    )
-                )
 
         # Never sandbox on macOS, because nsjail is Linux-specific.
         if use_sandboxing and not self.m.platform.is_mac:
@@ -1778,7 +1768,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                         # would be nice if we could have it invoke a vendored
                         # version instead, at which point we can remove this mount.
                         "/usr/bin/openssl",
-                        *(bpw.ro_mounts() if use_buildproxywrap else []),
+                        *(bpw.ro_mounts() if bpw else []),
                         str(context.clang_toolchain_dir),
                     ],
                 ),
@@ -1795,7 +1785,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                         "/dev/null",
                         "/dev/urandom",
                         env.get("RBE_socket_path"),
-                        *(bpw.rw_mounts() if use_buildproxywrap else []),
+                        *(bpw.rw_mounts() if bpw else []),
                     ],
                 ),
                 use_linux_tools=True,
@@ -1808,7 +1798,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             ctx = self.m.context(env=env)
 
         with ctx:
-            if use_buildproxywrap:
+            if bpw:
                 step = bpw.proxied_step(
                     step_name,
                     inner_cmd=fint_cmd,

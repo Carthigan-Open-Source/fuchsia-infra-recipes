@@ -8,7 +8,10 @@ from PB.recipe_modules.fuchsia.resultstore.properties import InputProperties
 
 from .api import ResultStoreApi as API
 
-DEPS = []
+DEPS = [
+    "recipe_engine/context",
+    "recipe_engine/path",
+]
 
 PROPERTIES = InputProperties
 

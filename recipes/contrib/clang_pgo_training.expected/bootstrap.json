@@ -4341,6 +4341,325 @@
     ]
   },
   {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
+      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/render_config.py",
+      "--input",
+      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/config.json",
+      "--output",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "LLD_IN_TEST": "1",
+      "LLVM_PROFILE_FILE": "[START_DIR]/fuchsia/out/profiles/%8m.profraw"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "profiles.arm64.build.render buildproxywrap config",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"foo\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"server_address\": \"foobar.com\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"socket_file_name\": \"foo.sock\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"socket_path_env_var\": \"FOO\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "profiles.arm64.build.ensure fuchsia/infra/buildproxywrap/${platform}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "profiles.arm64.build.ensure fuchsia/infra/buildproxywrap/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/buildproxywrap/cipd.ensure",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "LLD_IN_TEST": "1",
+      "LLVM_PROFILE_FILE": "[START_DIR]/fuchsia/out/profiles/%8m.profraw"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "profiles.arm64.build.ensure fuchsia/infra/buildproxywrap/${platform}.get packages.read ensure file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/infra/buildproxywrap/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "profiles.arm64.build.ensure fuchsia/infra/buildproxywrap/${platform}.install fuchsia/infra/buildproxywrap",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/cipd_tool/fuchsia/infra/buildproxywrap/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "LLD_IN_TEST": "1",
+      "LLVM_PROFILE_FILE": "[START_DIR]/fuchsia/out/profiles/%8m.profraw"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "profiles.arm64.build.ensure fuchsia/infra/buildproxywrap/${platform}.install fuchsia/infra/buildproxywrap.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/fuchsia/infra/buildproxywrap/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
+      "-ensure-file",
+      "fuchsia/infra/buildproxywrap/${platform} version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "LLD_IN_TEST": "1",
+      "LLVM_PROFILE_FILE": "[START_DIR]/fuchsia/out/profiles/%8m.profraw"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "profiles.arm64.build.ensure fuchsia/infra/buildproxywrap/${platform}.install fuchsia/infra/buildproxywrap.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/buildproxywrap/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "profiles.arm64.build.ensure fuchsia/third_party/socat/${platform}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "profiles.arm64.build.ensure fuchsia/third_party/socat/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/socat/cipd.ensure",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "LLD_IN_TEST": "1",
+      "LLVM_PROFILE_FILE": "[START_DIR]/fuchsia/out/profiles/%8m.profraw"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "profiles.arm64.build.ensure fuchsia/third_party/socat/${platform}.get packages.read ensure file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/third_party/socat/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "profiles.arm64.build.ensure fuchsia/third_party/socat/${platform}.install fuchsia/third_party/socat",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/socat/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "LLD_IN_TEST": "1",
+      "LLVM_PROFILE_FILE": "[START_DIR]/fuchsia/out/profiles/%8m.profraw"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "profiles.arm64.build.ensure fuchsia/third_party/socat/${platform}.install fuchsia/third_party/socat.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/socat/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
+      "-ensure-file",
+      "fuchsia/third_party/socat/${platform} version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "LLD_IN_TEST": "1",
+      "LLVM_PROFILE_FILE": "[START_DIR]/fuchsia/out/profiles/%8m.profraw"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "profiles.arm64.build.ensure fuchsia/third_party/socat/${platform}.install fuchsia/third_party/socat.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/socat/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "profiles.arm64.build.resultstore links",
     "~followup_annotations": [
@@ -4511,7 +4830,17 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "LLD_IN_TEST": "1",
-      "LLVM_PROFILE_FILE": "[START_DIR]/fuchsia/out/profiles/%8m.profraw"
+      "LLVM_PROFILE_FILE": "[START_DIR]/fuchsia/out/profiles/%8m.profraw",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_1/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -4563,7 +4892,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_1/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -4613,7 +4952,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_1/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -4631,437 +4980,6 @@
     "name": "profiles.arm64.build.write fint context (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
-      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/render_config.py",
-      "--input",
-      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/config.json",
-      "--output",
-      "/path/to/tmp/json"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "LLD_IN_TEST": "1",
-      "LLVM_PROFILE_FILE": "[START_DIR]/fuchsia/out/profiles/%8m.profraw",
-      "RBE_cache_dir": "[CACHE]/rbe/deps",
-      "RBE_deps_cache_max_mb": "512",
-      "RBE_enable_deps_cache": "true",
-      "RBE_experimental_credentials_helper": "",
-      "RBE_instance": "fake_rbe_instance",
-      "RBE_invocation_id": "bbid:8945511751514863184",
-      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
-      "RBE_log_format": "reducedtext",
-      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
-      "RBE_platform": "fake_rbe_platform",
-      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
-      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_service": "remotebuildexecution.googleapis.com:443",
-      "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "profiles.arm64.build.render buildproxywrap config",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"foo\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"server_address\": \"foobar.com\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"socket_file_name\": \"foo.sock\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"socket_path_env_var\": \"FOO\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "profiles.arm64.build.ensure fuchsia/infra/buildproxywrap/${platform}",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "profiles.arm64.build.ensure fuchsia/infra/buildproxywrap/${platform}.get packages",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/buildproxywrap/cipd.ensure",
-      "/path/to/tmp/"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "LLD_IN_TEST": "1",
-      "LLVM_PROFILE_FILE": "[START_DIR]/fuchsia/out/profiles/%8m.profraw",
-      "RBE_cache_dir": "[CACHE]/rbe/deps",
-      "RBE_deps_cache_max_mb": "512",
-      "RBE_enable_deps_cache": "true",
-      "RBE_experimental_credentials_helper": "",
-      "RBE_instance": "fake_rbe_instance",
-      "RBE_invocation_id": "bbid:8945511751514863184",
-      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
-      "RBE_log_format": "reducedtext",
-      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
-      "RBE_platform": "fake_rbe_platform",
-      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
-      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_service": "remotebuildexecution.googleapis.com:443",
-      "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "profiles.arm64.build.ensure fuchsia/infra/buildproxywrap/${platform}.get packages.read ensure file",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@5@@@",
-      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/infra/buildproxywrap/${platform} version:pinned-version@@@",
-      "@@@STEP_LOG_END@cipd.ensure@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "profiles.arm64.build.ensure fuchsia/infra/buildproxywrap/${platform}.install fuchsia/infra/buildproxywrap",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0o777",
-      "[START_DIR]/cipd_tool/fuchsia/infra/buildproxywrap/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "LLD_IN_TEST": "1",
-      "LLVM_PROFILE_FILE": "[START_DIR]/fuchsia/out/profiles/%8m.profraw",
-      "RBE_cache_dir": "[CACHE]/rbe/deps",
-      "RBE_deps_cache_max_mb": "512",
-      "RBE_enable_deps_cache": "true",
-      "RBE_experimental_credentials_helper": "",
-      "RBE_instance": "fake_rbe_instance",
-      "RBE_invocation_id": "bbid:8945511751514863184",
-      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
-      "RBE_log_format": "reducedtext",
-      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
-      "RBE_platform": "fake_rbe_platform",
-      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
-      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_service": "remotebuildexecution.googleapis.com:443",
-      "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "profiles.arm64.build.ensure fuchsia/infra/buildproxywrap/${platform}.install fuchsia/infra/buildproxywrap.ensure package directory",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@5@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/cipd_tool/fuchsia/infra/buildproxywrap/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
-      "-ensure-file",
-      "fuchsia/infra/buildproxywrap/${platform} version:pinned-version",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "LLD_IN_TEST": "1",
-      "LLVM_PROFILE_FILE": "[START_DIR]/fuchsia/out/profiles/%8m.profraw",
-      "RBE_cache_dir": "[CACHE]/rbe/deps",
-      "RBE_deps_cache_max_mb": "512",
-      "RBE_enable_deps_cache": "true",
-      "RBE_experimental_credentials_helper": "",
-      "RBE_instance": "fake_rbe_instance",
-      "RBE_invocation_id": "bbid:8945511751514863184",
-      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
-      "RBE_log_format": "reducedtext",
-      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
-      "RBE_platform": "fake_rbe_platform",
-      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
-      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_service": "remotebuildexecution.googleapis.com:443",
-      "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "profiles.arm64.build.ensure fuchsia/infra/buildproxywrap/${platform}.install fuchsia/infra/buildproxywrap.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@5@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/buildproxywrap/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "profiles.arm64.build.ensure fuchsia/third_party/socat/${platform}",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "profiles.arm64.build.ensure fuchsia/third_party/socat/${platform}.get packages",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/socat/cipd.ensure",
-      "/path/to/tmp/"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "LLD_IN_TEST": "1",
-      "LLVM_PROFILE_FILE": "[START_DIR]/fuchsia/out/profiles/%8m.profraw",
-      "RBE_cache_dir": "[CACHE]/rbe/deps",
-      "RBE_deps_cache_max_mb": "512",
-      "RBE_enable_deps_cache": "true",
-      "RBE_experimental_credentials_helper": "",
-      "RBE_instance": "fake_rbe_instance",
-      "RBE_invocation_id": "bbid:8945511751514863184",
-      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
-      "RBE_log_format": "reducedtext",
-      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
-      "RBE_platform": "fake_rbe_platform",
-      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
-      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_service": "remotebuildexecution.googleapis.com:443",
-      "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "profiles.arm64.build.ensure fuchsia/third_party/socat/${platform}.get packages.read ensure file",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@5@@@",
-      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/third_party/socat/${platform} version:pinned-version@@@",
-      "@@@STEP_LOG_END@cipd.ensure@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "profiles.arm64.build.ensure fuchsia/third_party/socat/${platform}.install fuchsia/third_party/socat",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0o777",
-      "[START_DIR]/cipd_tool/fuchsia/third_party/socat/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "LLD_IN_TEST": "1",
-      "LLVM_PROFILE_FILE": "[START_DIR]/fuchsia/out/profiles/%8m.profraw",
-      "RBE_cache_dir": "[CACHE]/rbe/deps",
-      "RBE_deps_cache_max_mb": "512",
-      "RBE_enable_deps_cache": "true",
-      "RBE_experimental_credentials_helper": "",
-      "RBE_instance": "fake_rbe_instance",
-      "RBE_invocation_id": "bbid:8945511751514863184",
-      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
-      "RBE_log_format": "reducedtext",
-      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
-      "RBE_platform": "fake_rbe_platform",
-      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
-      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_service": "remotebuildexecution.googleapis.com:443",
-      "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "profiles.arm64.build.ensure fuchsia/third_party/socat/${platform}.install fuchsia/third_party/socat.ensure package directory",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@5@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "ensure",
-      "-root",
-      "[START_DIR]/cipd_tool/fuchsia/third_party/socat/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
-      "-ensure-file",
-      "fuchsia/third_party/socat/${platform} version:pinned-version",
-      "-max-threads",
-      "0",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "LLD_IN_TEST": "1",
-      "LLVM_PROFILE_FILE": "[START_DIR]/fuchsia/out/profiles/%8m.profraw",
-      "RBE_cache_dir": "[CACHE]/rbe/deps",
-      "RBE_deps_cache_max_mb": "512",
-      "RBE_enable_deps_cache": "true",
-      "RBE_experimental_credentials_helper": "",
-      "RBE_instance": "fake_rbe_instance",
-      "RBE_invocation_id": "bbid:8945511751514863184",
-      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
-      "RBE_log_format": "reducedtext",
-      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
-      "RBE_platform": "fake_rbe_platform",
-      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
-      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_service": "remotebuildexecution.googleapis.com:443",
-      "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "profiles.arm64.build.ensure fuchsia/third_party/socat/${platform}.install fuchsia/third_party/socat.ensure_installed",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@5@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/socat/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      }@@@",
-      "@@@STEP_LOG_LINE@json.output@    ]@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
@@ -5095,7 +5013,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_1/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -5320,7 +5248,7 @@
       "--env",
       "RS_experimental_credentials_helper=",
       "--env",
-      "RS_log_dir=[START_DIR]/fuchsia/out/arm64/rsproxy_logs",
+      "RS_log_dir=[CLEANUP]/resultstore_tmp_1/rsproxy_logs",
       "--env",
       "RS_project_id=",
       "--env",
@@ -5375,7 +5303,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_1/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "luci_context": {
       "realm": {
@@ -5441,7 +5379,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_1/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -5491,7 +5439,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_1/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -5542,7 +5500,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_1/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -5593,7 +5561,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_1/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -5644,7 +5622,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_1/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -5695,7 +5683,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_1/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -5746,7 +5744,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_1/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -5797,7 +5805,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_1/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -5842,7 +5860,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_1/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -5895,7 +5923,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_1/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -5957,7 +5995,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_1/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -6009,7 +6057,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_1/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -6073,7 +6131,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_1/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -6133,7 +6201,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_1/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -6185,7 +6263,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_1/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -6241,7 +6329,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_1/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -6298,7 +6396,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_1/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -6348,7 +6456,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_1/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -7244,6 +7362,47 @@
     ]
   },
   {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
+      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/render_config.py",
+      "--input",
+      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/config.json",
+      "--output",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "LLD_IN_TEST": "1",
+      "LLVM_PROFILE_FILE": "[START_DIR]/fuchsia/out/profiles/%8m.profraw"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "profiles.x64.build.render buildproxywrap config",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"foo\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"server_address\": \"foobar.com\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"socket_file_name\": \"foo.sock\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"socket_path_env_var\": \"FOO\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "profiles.x64.build.resultstore links",
     "~followup_annotations": [
@@ -7414,7 +7573,17 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "LLD_IN_TEST": "1",
-      "LLVM_PROFILE_FILE": "[START_DIR]/fuchsia/out/profiles/%8m.profraw"
+      "LLVM_PROFILE_FILE": "[START_DIR]/fuchsia/out/profiles/%8m.profraw",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_2/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -7466,7 +7635,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_2/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -7516,7 +7695,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_2/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -7534,63 +7723,6 @@
     "name": "profiles.x64.build.write fint context (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
-      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/render_config.py",
-      "--input",
-      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/config.json",
-      "--output",
-      "/path/to/tmp/json"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "LLD_IN_TEST": "1",
-      "LLVM_PROFILE_FILE": "[START_DIR]/fuchsia/out/profiles/%8m.profraw",
-      "RBE_cache_dir": "[CACHE]/rbe/deps",
-      "RBE_deps_cache_max_mb": "512",
-      "RBE_enable_deps_cache": "true",
-      "RBE_experimental_credentials_helper": "",
-      "RBE_instance": "fake_rbe_instance",
-      "RBE_invocation_id": "bbid:8945511751514863184",
-      "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
-      "RBE_log_format": "reducedtext",
-      "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
-      "RBE_platform": "fake_rbe_platform",
-      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
-      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
-      "RBE_service": "remotebuildexecution.googleapis.com:443",
-      "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
-      "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "profiles.x64.build.render buildproxywrap config",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"foo\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"server_address\": \"foobar.com\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"socket_file_name\": \"foo.sock\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"socket_path_env_var\": \"FOO\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
@@ -7624,7 +7756,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_2/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -7849,7 +7991,7 @@
       "--env",
       "RS_experimental_credentials_helper=",
       "--env",
-      "RS_log_dir=[START_DIR]/fuchsia/out/x64/rsproxy_logs",
+      "RS_log_dir=[CLEANUP]/resultstore_tmp_2/rsproxy_logs",
       "--env",
       "RS_project_id=",
       "--env",
@@ -7904,7 +8046,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_2/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "luci_context": {
       "realm": {
@@ -7970,7 +8122,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_2/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -8020,7 +8182,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_2/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -8071,7 +8243,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_2/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -8122,7 +8304,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_2/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -8173,7 +8365,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_2/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -8224,7 +8426,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_2/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -8275,7 +8487,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_2/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -8326,7 +8548,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_2/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -8371,7 +8603,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_2/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -8424,7 +8666,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_2/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -8486,7 +8738,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_2/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -8538,7 +8800,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_2/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -8583,7 +8855,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_2/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -8640,7 +8922,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_2/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {
@@ -8690,7 +8982,17 @@
       "RBE_service": "remotebuildexecution.googleapis.com:443",
       "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
       "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
+      "RBE_use_gce_credentials": "true",
+      "RS_cas_instance": "",
+      "RS_cas_service": "unix://",
+      "RS_experimental_credentials_helper": "",
+      "RS_log_dir": "[CLEANUP]/resultstore_tmp_2/rsproxy_logs",
+      "RS_project_id": "",
+      "RS_results_url": "",
+      "RS_rs_instance": "",
+      "RS_rs_service": "unix://",
+      "RS_use_application_default_credentials": "false",
+      "RS_use_gce_credentials": "true"
     },
     "infra_step": true,
     "luci_context": {

@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+from contextlib import contextmanager
+
 from recipe_engine import recipe_api
 
 
@@ -21,13 +23,36 @@ class ResultStoreApi(recipe_api.RecipeApi):
         self._project_id = props.project_id
         self._results_url = props.results_url
 
-    def env(self, working_dir, rs_service, cas_service):
+    @contextmanager
+    def __call__(self, proxy_env):
+        """Modifies context environment before executing wrapped steps.
+
+        Args:
+          proxy_env: environment dictionary from a buildproxywrap instance.
+        """
+        working_dir = self.m.path.mkdtemp(prefix="resultstore")
+        with self.m.context(env=self._env(working_dir, proxy_env)):
+            try:
+                # no steps
+                yield  # e.g. back to fint/ninja build
+            finally:
+                # no steps
+                pass
+
+    def _env(self, working_dir, proxy_env):
         # These environment variable influence the operation of the 'rsproxy'
         # tool (from the 'rsclient' package).
         # The RS_* environment variables override the corresponding
         # config flags with the same base name.
         # For security, prevent co-opting endpoints by taking values from
         # the properties controlled in infra configs, rather than source files.
+
+        # The proxy_env comes from buildproxywrap, which plumbs sockets
+        # to the sandboxed build environment.
+        rs_service = "unix://" + str(
+            proxy_env.get("RSCLIENT_resultstore_socket_path", "")
+        )
+        cas_service = "unix://" + str(proxy_env.get("BAZEL_rbe_socket_path", ""))
         env = {
             "RS_rs_service": rs_service,
             "RS_rs_instance": self._resultstore_instance,
