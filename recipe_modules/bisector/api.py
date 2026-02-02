@@ -797,6 +797,15 @@ class BisectorApi(recipe_api.RecipeApi):
 
         return "\n".join(result)
 
+    def raw_result(self, raw_result: result_pb.RawResult | None):
+        summary = raw_result.summary_markdown if raw_result else ""
+        status = raw_result.status if raw_result else common_pb.SUCCESS
+
+        return result_pb.RawResult(
+            summary_markdown=self.summary(summary, status=status),
+            status=status,
+        )
+
     def wrap_exception(self, exc: recipe_api.StepFailure) -> recipe_api.StepFailure:
         """Append a bisector summary to the end of an exception's text."""
         # FAILURE may not be the correct status but all that matters is that it's not
