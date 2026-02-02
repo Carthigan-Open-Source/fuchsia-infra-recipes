@@ -152,6 +152,14 @@ def RunSteps(
                 for pin in pins:
                     directory.cipd_package[pin.package].instance_id = pin.instance_id
 
+    if props.ml_inliner_cas_digest:
+        with api.step.nest("Override ML Inliner model"):
+            model_dir = cipd_dir / "model"
+            api.file.rmtree("Remove existing ml-inliner model", model_dir)
+            api.cas_util.download(
+                digest=props.ml_inliner_cas_digest, output_dir=model_dir
+            )
+
     with api.step.nest("update sdk"):
         sdk_dir = api.path.start_dir / "sdk"
         api.file.copytree("copy sdk", cipd_dir / "sdk", sdk_dir)
@@ -1276,6 +1284,7 @@ def GenTests(api):
             builders=builders,
             tot_builders=tot_builders,
             upload_package=True,
+            ml_inliner_cas_digest="hash" * 4,
         )
     )
 

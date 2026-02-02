@@ -9,7 +9,7 @@ from urllib.parse import urlparse
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
-from PB.recipes.fuchsia.contrib.clang_ml_training import InputProperties
+from PB.recipes.fuchsia.contrib.clang_ml_training import InputProperties, TrainingMode
 
 DEPS = [
     "fuchsia/build",
@@ -50,7 +50,7 @@ PLATFORM_TO_TARGET = {
     "windows-arm64": "aarch64-pc-windows-msvc",
 }
 
-ML_COMPILER_OPT_TAG = "d200783933197b35d487eeb554123a8f4f094e30"
+ML_COMPILER_OPT_TAG = "c00eebcc23f503f4fb875d0d3e3bdb42d3d1ff1c"
 
 REGISTRY_URL = "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo"
 
@@ -108,6 +108,8 @@ def RunSteps(api, props):
         )
         assert len(package_data) == 1
         clang_version = package_data[0]["version"].split(":", 1)[1]
+        if props.clang_revision:
+            clang_version = props.clang_revision
 
     with api.step.nest("prerequisites"):
         cipd_dir = api.path.start_dir / "cipd"
@@ -429,32 +431,81 @@ def RunSteps(api, props):
         # Starting from the 'warmstart' model, train the optimized model.
         model_dir = api.path.start_dir / "model"
 
-        args = [
-            f"--root_dir={model_dir}",
-            f"--data_path={corpus_dir}",
-            f"--gin_files={'/ml-compiler-opt/compiler_opt/rl/inlining/gin_configs/ppo_nn_agent.gin'}",
-            f"--gin_bindings=clang_path='{clang_dir.joinpath('bin', 'clang')}'",
-            f"--gin_bindings=llvm_size_path='{clang_dir.joinpath('bin', 'llvm-size')}'",
-            f"--gin_bindings=train_eval.warmstart_policy_dir='{warmstart_dir / 'saved_policy'}'",
-        ]
-        if props.num_iterations:
-            args.append(
-                f"--gin_bindings=train_eval.num_policy_iterations={int(props.num_iterations)}"
+        if props.training_mode == TrainingMode.RL:
+            args = [
+                f"--root_dir={model_dir}",
+                f"--data_path={corpus_dir}",
+                f"--gin_files={'/ml-compiler-opt/compiler_opt/rl/inlining/gin_configs/ppo_nn_agent.gin'}",
+                f"--gin_bindings=clang_path='{clang_dir.joinpath('bin', 'clang')}'",
+                f"--gin_bindings=llvm_size_path='{clang_dir.joinpath('bin', 'llvm-size')}'",
+                f"--gin_bindings=train_eval.warmstart_policy_dir='{warmstart_dir / 'saved_policy'}'",
+                "--gin_bindings=train_eval.use_random_network_distillation=False",
+            ]
+            if props.num_iterations:
+                args.append(
+                    f"--gin_bindings=train_eval.num_policy_iterations={int(props.num_iterations)}"
+                )
+            docker_run(
+                api,
+                pyscript="compiler_opt/rl/train_locally.py",
+                step_name="train locally",
+                args=args,
+                env={"TF_CPP_MIN_LOG_LEVEL": 2},
             )
-        # TODO(phosek): Re-enable this once the issue we've seen on bots is addressed.
-        args.append("--gin_bindings=train_eval.use_random_network_distillation=False")
 
-        docker_run(
-            api,
-            pyscript="compiler_opt/rl/train_locally.py",
-            step_name="train locally",
-            args=args,
-            env={"TF_CPP_MIN_LOG_LEVEL": 2},
-        )
+        elif props.training_mode == TrainingMode.ES:
+            args = [
+                f"--output_path={model_dir}",
+                f"--train_corpora={corpus_dir}",
+                "--gin_files=/ml-compiler-opt/compiler_opt/es/inlining/gin_configs/inlining.gin",
+                "--gin_files=/ml-compiler-opt/compiler_opt/es/inlining/gin_configs/blackbox_learner.gin",
+                f"--gin_bindings=clang_path='{clang_dir.joinpath('bin', 'clang')}'",
+                f"--gin_bindings=llvm_size_path='{clang_dir.joinpath('bin', 'llvm-size')}'",
+                f"--gin_bindings=inlining.config.get_observation_processing_layer_creator.quantile_file_dir='{vocab_dir}'",
+            ]
+            num_iterations = 100
+            if props.num_iterations:
+                num_iterations = props.num_iterations
+            args.append(
+                f"--gin_bindings=BlackboxLearnerConfig.total_steps={num_iterations}"
+            )
+            docker_run(
+                api,
+                pyscript="compiler_opt/es/es_trainer.py",
+                step_name="train locally",
+                args=args,
+                env={"TF_CPP_MIN_LOG_LEVEL": 2},
+            )
+
+        else:
+            raise api.step.InfraFailure("Unsupported training mode")  # pragma no cover
 
         api.cas_util.upload(model_dir, step_name="archive model")
 
-    saved_policy_dir = model_dir / "saved_policy"
+    if props.training_mode == TrainingMode.RL:
+        saved_policy_dir = model_dir / "saved_policy"
+    elif props.training_mode == TrainingMode.ES:
+        # In ES traner's output, instead of containing a single trained
+        # model, it now contains model generated from every iteration
+        # 1 or 2 optimal models.
+        # Find the best_policy directory by using "best_policy_" keyword.
+        policies_dir = model_dir / "saved_policies"
+        best_policy_paths = api.file.glob_paths(
+            "look for best policy_paths",
+            policies_dir,
+            "best_policy_*_step_*",
+            test_data=[
+                policies_dir / "best_policy_0.21223158265447029_step_0",
+            ],
+        )
+        if not best_policy_paths:
+            raise api.step.InfraFailure(
+                "best_policy directory not found"
+            )  # pragma: no cover
+
+        saved_policy_dir = best_policy_paths[0]
+    else:
+        raise api.step.InfraFailure("Unsupported training mode")  # pragma no cover
 
     if api.buildbucket.build.builder.bucket == "prod":
         api.cipd_util.upload_package(
@@ -534,7 +585,7 @@ def RunSteps(api, props):
             step_name="evaluate trained policy",
             args=[
                 f"--data_path={corpus_dir}",
-                f"--policy_path={model_dir / 'saved_policy'}",
+                f"--policy_path={saved_policy_dir}",
                 f"--output_performance_path={performance_report}",
                 f"--gin_files={'/ml-compiler-opt/compiler_opt/rl/inlining/gin_configs/common.gin'}",
                 f"--gin_bindings=clang_path='{clang_dir.joinpath('bin', 'clang')}'",
@@ -637,5 +688,19 @@ def GenTests(api):
                 "x64": "specs/clang-ml-training-x64.fint.textproto",
             },
             num_iterations=5000,
+        )
+    )
+    yield (
+        api.buildbucket_util.test("num_iterations_es", bucket="prod")
+        + api.properties(
+            manifest="fuchsia",
+            remote="https://fuchsia.googlesource.com/fuchsia",
+            fint_params_paths={
+                "arm64": "specs/clang-ml-training-arm64.fint.textproto",
+                "x64": "specs/clang-ml-training-x64.fint.textproto",
+            },
+            num_iterations=50,
+            clang_revision="62adc83c918b1b55f70e4ee33c727b040da2a9ed",
+            training_mode="ES",
         )
     )

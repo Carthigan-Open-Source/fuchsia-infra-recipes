@@ -18374,7 +18374,7 @@
       "PYTHONPATH=/ml-compiler-opt",
       "-w",
       "/ml-compiler-opt",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:d200783933197b35d487eeb554123a8f4f094e30",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:c00eebcc23f503f4fb875d0d3e3bdb42d3d1ff1c",
       "python3",
       "/ml-compiler-opt/compiler_opt/tools/generate_default_trace.py",
       "--data_path=[START_DIR]/corpus",
@@ -18448,7 +18448,7 @@
       "PYTHONPATH=/ml-compiler-opt",
       "-w",
       "/ml-compiler-opt",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:d200783933197b35d487eeb554123a8f4f094e30",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:c00eebcc23f503f4fb875d0d3e3bdb42d3d1ff1c",
       "python3",
       "/ml-compiler-opt/compiler_opt/tools/generate_vocab.py",
       "--gin_files=/ml-compiler-opt/compiler_opt/rl/inlining/gin_configs/common.gin",
@@ -18523,7 +18523,7 @@
       "PYTHONPATH=/ml-compiler-opt",
       "-w",
       "/ml-compiler-opt",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:d200783933197b35d487eeb554123a8f4f094e30",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:c00eebcc23f503f4fb875d0d3e3bdb42d3d1ff1c",
       "python3",
       "/ml-compiler-opt/compiler_opt/rl/train_bc.py",
       "--root_dir=[START_DIR]/warmstart",
@@ -18600,7 +18600,7 @@
       "TF_CPP_MIN_LOG_LEVEL=2",
       "-w",
       "/ml-compiler-opt",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:d200783933197b35d487eeb554123a8f4f094e30",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:c00eebcc23f503f4fb875d0d3e3bdb42d3d1ff1c",
       "python3",
       "/ml-compiler-opt/compiler_opt/rl/train_locally.py",
       "--root_dir=[START_DIR]/model",
@@ -18609,8 +18609,8 @@
       "--gin_bindings=clang_path='[START_DIR]/clang/bin/clang'",
       "--gin_bindings=llvm_size_path='[START_DIR]/clang/bin/llvm-size'",
       "--gin_bindings=train_eval.warmstart_policy_dir='[START_DIR]/warmstart/saved_policy'",
-      "--gin_bindings=train_eval.num_policy_iterations=5000",
-      "--gin_bindings=train_eval.use_random_network_distillation=False"
+      "--gin_bindings=train_eval.use_random_network_distillation=False",
+      "--gin_bindings=train_eval.num_policy_iterations=5000"
     ],
     "luci_context": {
       "realm": {
@@ -18836,7 +18836,7 @@
       "PYTHONPATH=/ml-compiler-opt",
       "-w",
       "/ml-compiler-opt",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:d200783933197b35d487eeb554123a8f4f094e30",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:c00eebcc23f503f4fb875d0d3e3bdb42d3d1ff1c",
       "python3",
       "/ml-compiler-opt/../usr/local/bin/saved_model_cli",
       "aot_compile_cpu",
@@ -18869,7 +18869,7 @@
     "cmd": [
       "docker",
       "pull",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:d200783933197b35d487eeb554123a8f4f094e30"
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:c00eebcc23f503f4fb875d0d3e3bdb42d3d1ff1c"
     ],
     "luci_context": {
       "realm": {
@@ -18883,7 +18883,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.linux-amd64.pull docker image us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:d200783933197b35d487eeb554123a8f4f094e30",
+    "name": "generate.linux-amd64.pull docker image us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:c00eebcc23f503f4fb875d0d3e3bdb42d3d1ff1c",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -18892,7 +18892,7 @@
     "cmd": [
       "docker",
       "create",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:d200783933197b35d487eeb554123a8f4f094e30",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:c00eebcc23f503f4fb875d0d3e3bdb42d3d1ff1c",
       "python3",
       "-c",
       "import importlib.util, os; print(os.path.dirname(importlib.util.find_spec('tensorflow').origin))"
@@ -19251,7 +19251,7 @@
       "PYTHONPATH=/ml-compiler-opt",
       "-w",
       "/ml-compiler-opt",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:d200783933197b35d487eeb554123a8f4f094e30",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:c00eebcc23f503f4fb875d0d3e3bdb42d3d1ff1c",
       "python3",
       "/ml-compiler-opt/../usr/local/bin/saved_model_cli",
       "aot_compile_cpu",
@@ -19284,7 +19284,7 @@
     "cmd": [
       "docker",
       "pull",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:d200783933197b35d487eeb554123a8f4f094e30"
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:c00eebcc23f503f4fb875d0d3e3bdb42d3d1ff1c"
     ],
     "luci_context": {
       "realm": {
@@ -19298,7 +19298,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.linux-arm64.pull docker image us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:d200783933197b35d487eeb554123a8f4f094e30",
+    "name": "generate.linux-arm64.pull docker image us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:c00eebcc23f503f4fb875d0d3e3bdb42d3d1ff1c",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -19307,7 +19307,7 @@
     "cmd": [
       "docker",
       "create",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:d200783933197b35d487eeb554123a8f4f094e30",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:c00eebcc23f503f4fb875d0d3e3bdb42d3d1ff1c",
       "python3",
       "-c",
       "import importlib.util, os; print(os.path.dirname(importlib.util.find_spec('tensorflow').origin))"
@@ -19666,7 +19666,7 @@
       "PYTHONPATH=/ml-compiler-opt",
       "-w",
       "/ml-compiler-opt",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:d200783933197b35d487eeb554123a8f4f094e30",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:c00eebcc23f503f4fb875d0d3e3bdb42d3d1ff1c",
       "python3",
       "/ml-compiler-opt/../usr/local/bin/saved_model_cli",
       "aot_compile_cpu",
@@ -19699,7 +19699,7 @@
     "cmd": [
       "docker",
       "pull",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:d200783933197b35d487eeb554123a8f4f094e30"
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:c00eebcc23f503f4fb875d0d3e3bdb42d3d1ff1c"
     ],
     "luci_context": {
       "realm": {
@@ -19713,7 +19713,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.mac-amd64.pull docker image us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:d200783933197b35d487eeb554123a8f4f094e30",
+    "name": "generate.mac-amd64.pull docker image us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:c00eebcc23f503f4fb875d0d3e3bdb42d3d1ff1c",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -19722,7 +19722,7 @@
     "cmd": [
       "docker",
       "create",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:d200783933197b35d487eeb554123a8f4f094e30",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:c00eebcc23f503f4fb875d0d3e3bdb42d3d1ff1c",
       "python3",
       "-c",
       "import importlib.util, os; print(os.path.dirname(importlib.util.find_spec('tensorflow').origin))"
@@ -20081,7 +20081,7 @@
       "PYTHONPATH=/ml-compiler-opt",
       "-w",
       "/ml-compiler-opt",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:d200783933197b35d487eeb554123a8f4f094e30",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:c00eebcc23f503f4fb875d0d3e3bdb42d3d1ff1c",
       "python3",
       "/ml-compiler-opt/../usr/local/bin/saved_model_cli",
       "aot_compile_cpu",
@@ -20114,7 +20114,7 @@
     "cmd": [
       "docker",
       "pull",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:d200783933197b35d487eeb554123a8f4f094e30"
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:c00eebcc23f503f4fb875d0d3e3bdb42d3d1ff1c"
     ],
     "luci_context": {
       "realm": {
@@ -20128,7 +20128,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.mac-arm64.pull docker image us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:d200783933197b35d487eeb554123a8f4f094e30",
+    "name": "generate.mac-arm64.pull docker image us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:c00eebcc23f503f4fb875d0d3e3bdb42d3d1ff1c",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -20137,7 +20137,7 @@
     "cmd": [
       "docker",
       "create",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:d200783933197b35d487eeb554123a8f4f094e30",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:c00eebcc23f503f4fb875d0d3e3bdb42d3d1ff1c",
       "python3",
       "-c",
       "import importlib.util, os; print(os.path.dirname(importlib.util.find_spec('tensorflow').origin))"
@@ -20496,7 +20496,7 @@
       "PYTHONPATH=/ml-compiler-opt",
       "-w",
       "/ml-compiler-opt",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:d200783933197b35d487eeb554123a8f4f094e30",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:c00eebcc23f503f4fb875d0d3e3bdb42d3d1ff1c",
       "python3",
       "/ml-compiler-opt/../usr/local/bin/saved_model_cli",
       "aot_compile_cpu",
@@ -20529,7 +20529,7 @@
     "cmd": [
       "docker",
       "pull",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:d200783933197b35d487eeb554123a8f4f094e30"
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:c00eebcc23f503f4fb875d0d3e3bdb42d3d1ff1c"
     ],
     "luci_context": {
       "realm": {
@@ -20543,7 +20543,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.windows-amd64.pull docker image us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:d200783933197b35d487eeb554123a8f4f094e30",
+    "name": "generate.windows-amd64.pull docker image us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:c00eebcc23f503f4fb875d0d3e3bdb42d3d1ff1c",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -20552,7 +20552,7 @@
     "cmd": [
       "docker",
       "create",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:d200783933197b35d487eeb554123a8f4f094e30",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:c00eebcc23f503f4fb875d0d3e3bdb42d3d1ff1c",
       "python3",
       "-c",
       "import importlib.util, os; print(os.path.dirname(importlib.util.find_spec('tensorflow').origin))"
@@ -20911,7 +20911,7 @@
       "PYTHONPATH=/ml-compiler-opt",
       "-w",
       "/ml-compiler-opt",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:d200783933197b35d487eeb554123a8f4f094e30",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:c00eebcc23f503f4fb875d0d3e3bdb42d3d1ff1c",
       "python3",
       "/ml-compiler-opt/../usr/local/bin/saved_model_cli",
       "aot_compile_cpu",
@@ -20944,7 +20944,7 @@
     "cmd": [
       "docker",
       "pull",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:d200783933197b35d487eeb554123a8f4f094e30"
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:c00eebcc23f503f4fb875d0d3e3bdb42d3d1ff1c"
     ],
     "luci_context": {
       "realm": {
@@ -20958,7 +20958,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "generate.windows-arm64.pull docker image us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:d200783933197b35d487eeb554123a8f4f094e30",
+    "name": "generate.windows-arm64.pull docker image us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:c00eebcc23f503f4fb875d0d3e3bdb42d3d1ff1c",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -20967,7 +20967,7 @@
     "cmd": [
       "docker",
       "create",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:d200783933197b35d487eeb554123a8f4f094e30",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:c00eebcc23f503f4fb875d0d3e3bdb42d3d1ff1c",
       "python3",
       "-c",
       "import importlib.util, os; print(os.path.dirname(importlib.util.find_spec('tensorflow').origin))"
@@ -21295,7 +21295,7 @@
       "TF_CPP_MIN_LOG_LEVEL=2",
       "-w",
       "/ml-compiler-opt",
-      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:d200783933197b35d487eeb554123a8f4f094e30",
+      "us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo/ml-compiler-opt:c00eebcc23f503f4fb875d0d3e3bdb42d3d1ff1c",
       "python3",
       "/ml-compiler-opt/compiler_opt/tools/generate_default_trace.py",
       "--data_path=[START_DIR]/corpus",

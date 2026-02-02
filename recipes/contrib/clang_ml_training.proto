@@ -6,6 +6,11 @@ syntax = "proto3";
 
 package recipes.fuchsia.contrib.clang_ml_training;
 
+enum TrainingMode {
+  RL = 0;
+  ES = 1;
+}
+
 message InputProperties {
   // Manifest project name.
   string project = 1;
@@ -30,4 +35,10 @@ message InputProperties {
 
   // Skip building the llvm and evaluation after the training.
   bool skip_evaluation = 8;
+
+  // Option to override clang revision
+  string clang_revision = 9;
+
+  // Training mode to train the inliner model
+  TrainingMode training_mode = 10;
 }
