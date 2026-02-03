@@ -17,7 +17,6 @@ DEPS = [
     "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
-    "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
 
@@ -81,7 +80,10 @@ def gn_args_json(step_name, api, gn_results, build_dir):
     api.step(
         step_name,
         cmd,
-        stdout=api.raw_io.output_text(leak_to=path),
+        # The recipe doesn't really need to parse the JSON itself, but using
+        # api.json instead of api.raw_io is an easy way to make the JSON
+        # contents available in the logs for the step.
+        stdout=api.json.output(leak_to=path),
         step_test_data=lambda: api.json.test_api.output_stream({}),
     )
     return path
