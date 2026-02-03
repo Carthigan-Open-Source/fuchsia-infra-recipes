@@ -791,12 +791,13 @@ def RunSteps(
                 clang_version = api.toolchain.read_clang_version_from_build(
                     build_dir, props.do_2stage, is_instrumented
                 )
+                clang_version_major, _, _ = clang_version.split(".", 2)
                 generate_clang_runtime_json(
                     api,
                     pkg_dir,
                     cipd_dir,
                     use_breakpad,
-                    clang_version,
+                    clang_version_major,
                 )
                 api.toolchain.generate_license(
                     llvm_dir=llvm_dir,

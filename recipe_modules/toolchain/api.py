@@ -298,9 +298,9 @@ class ToolchainApi(recipe_api.RecipeApi):
             / "clang"
             / "Basic"
             / "Version.inc",
-            test_data='#define CLANG_VERSION_MAJOR_STRING "8"',
+            test_data='#define CLANG_VERSION_STRING "8.0.0git"',
         )
-        m = re.search(r'CLANG_VERSION_MAJOR_STRING "([a-zA-Z0-9]+)"', step_result)
+        m = re.search(r'CLANG_VERSION_STRING "([a-zA-Z0-9.]+)"', step_result)
         assert m, "Cannot determine Clang version"
         return m.group(1)
 
