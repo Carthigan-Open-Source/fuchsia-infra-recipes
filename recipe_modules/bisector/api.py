@@ -743,11 +743,18 @@ class BisectorApi(recipe_api.RecipeApi):
             return message
 
         result: list[str] = []
+
+        launched_by_bisector = (
+            "**This build was launched by the bisector on an older commit.**"
+        )
+
         if message:
+            if launched_by_bisector in message:
+                return message
             result.append(message)
             result.append("")
 
-        result.append("**This build was launched by the bisector on an older commit.**")
+        result.append(launched_by_bisector)
 
         def format_commit(commit: Commit) -> str:
             return (

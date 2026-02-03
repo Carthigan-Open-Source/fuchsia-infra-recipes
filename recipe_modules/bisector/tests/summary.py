@@ -31,9 +31,13 @@ DEPS = [
 def RunSteps(api: recipe_api.RecipeApi, props: InputProperties):
     status = common_pb.SUCCESS if props.success else common_pb.FAILURE
 
+    # Deliberately call api.bisector.summary() twice for coverage.
     return result_pb.RawResult(
         summary_markdown=api.bisector.summary(
-            "original summary",
+            api.bisector.summary(
+                "original summary",
+                status=status,
+            ),
             status=status,
         ),
         status=status,
