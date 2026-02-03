@@ -18,6 +18,8 @@ from __future__ import annotations
 
 from urllib.parse import urlparse
 
+from recipe_engine import config_types
+
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_engine.result import RawResult
@@ -158,12 +160,14 @@ def RunSteps(api, props):
                 api,
                 settings_name="incremental",
                 settings_path=integration_root / props.incremental_settings_path,
+                settings_dict={"disabled": True},
             )
         if props.size_creep_settings_path:
             disable_builder_settings(
                 api,
                 settings_name="size creep",
                 settings_path=integration_root / props.size_creep_settings_path,
+                settings_dict={"is_release_branch": True},
             )
         if props.incremental_settings_path or props.size_creep_settings_path:
             api.step(
@@ -214,7 +218,12 @@ def RunSteps(api, props):
         )
 
 
-def disable_builder_settings(api, settings_name, settings_path):
+def disable_builder_settings(
+    api,
+    settings_name: str,
+    settings_path: config_types.Path,
+    settings_dict: dict[str, str | bool | int],
+):
     """Disable builder settings for a single settings file."""
     api.path.mock_add_paths(settings_path)
     # The settings file may not exist depending on the branch point.
@@ -223,11 +232,12 @@ def disable_builder_settings(api, settings_name, settings_path):
             f"read {settings_name} settings",
             settings_path,
         )
-        settings["disabled"] = True
+        settings.update(settings_dict)
         api.file.write_json(
             f"write {settings_name} settings",
             settings_path,
             settings,
+            indent=2,
         )
 
 

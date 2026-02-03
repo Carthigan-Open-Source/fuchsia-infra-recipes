@@ -583,7 +583,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\"disabled\": true}",
+      "{\n  \"disabled\": true\n}",
       "[START_DIR]/fuchsia/integration/incremental_settings.json"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
@@ -591,7 +591,9 @@
     "name": "create release branch.write incremental settings",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@incremental_settings.json@{\"disabled\": true}@@@",
+      "@@@STEP_LOG_LINE@incremental_settings.json@{@@@",
+      "@@@STEP_LOG_LINE@incremental_settings.json@  \"disabled\": true@@@",
+      "@@@STEP_LOG_LINE@incremental_settings.json@}@@@",
       "@@@STEP_LOG_END@incremental_settings.json@@@"
     ]
   },
@@ -625,7 +627,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\"disabled\": true}",
+      "{\n  \"disabled\": false,\n  \"is_release_branch\": true\n}",
       "[START_DIR]/fuchsia/integration/size_creep_settings.json"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
@@ -633,7 +635,10 @@
     "name": "create release branch.write size creep settings",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@size_creep_settings.json@{\"disabled\": true}@@@",
+      "@@@STEP_LOG_LINE@size_creep_settings.json@{@@@",
+      "@@@STEP_LOG_LINE@size_creep_settings.json@  \"disabled\": false,@@@",
+      "@@@STEP_LOG_LINE@size_creep_settings.json@  \"is_release_branch\": true@@@",
+      "@@@STEP_LOG_LINE@size_creep_settings.json@}@@@",
       "@@@STEP_LOG_END@size_creep_settings.json@@@"
     ]
   },
