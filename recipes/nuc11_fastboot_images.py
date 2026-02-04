@@ -49,7 +49,7 @@ def RunSteps(api, props):
         pkg_paths=[gpt_bin_path],
         search_tag={"git_revision": checkout.integration_base_revision},
         repository=props.remote,
-        name="fuchsia_internal/images/nuc11/gpt.bin",
+        name="fuchsia_internal/infra/images/nuc11/gpt.bin",
     )
 
     # Upload bootx64_glb.efi to cipd
@@ -59,7 +59,7 @@ def RunSteps(api, props):
         pkg_paths=[fastboot_tcp_gbl_path],
         search_tag={"git_revision": checkout.integration_base_revision},
         repository=props.remote,
-        name="fuchsia_internal/images/nuc11/bootx64_glb.efi",
+        name="fuchsia_internal/infra/images/nuc11/bootx64_glb.efi",
     )
 
 
