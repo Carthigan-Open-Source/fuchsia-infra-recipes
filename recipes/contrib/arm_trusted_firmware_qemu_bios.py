@@ -136,6 +136,13 @@ def RunSteps(api):
                 api.resource("arm-trusted-firmware.fiptool-ccflags.patch")
             )
 
+            # Defines the PLAT_QEMU_TRNG_SOURCES variable and includes the
+            # value among BL31 sources. This enables us to conveniently
+            # implement the stubs required for TRNG support.
+            api.git.apply_patchfile(
+                api.resource("arm-trusted-firmware.trng-sources.patch")
+            )
+
             api.step(
                 "make",
                 [
@@ -155,7 +162,9 @@ def RunSteps(api):
                     f"BL33={uboot}",
                     "NEED_BL33=yes",  # Not autoconfigured when BL33 is set
                     "LOG_LEVEL=LOG_LEVEL_INFO",  # A logging nice-to-have
-                    "TRNG_SUPPORT=0",  # TODO(https://fxbug.dev/475305756): =1
+                    "TRNG_SUPPORT=1",
+                    # Variable introduced by a git patch above.
+                    f"PLAT_QEMU_TRNG_SOURCES={api.resource('qemu_trng.c')}",
                     "qemu_fw.bios",
                 ],
             )

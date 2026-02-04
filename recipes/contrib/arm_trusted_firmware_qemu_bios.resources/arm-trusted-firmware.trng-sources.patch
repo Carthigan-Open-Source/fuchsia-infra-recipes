@@ -1,0 +1,29 @@
+diff --git a/plat/qemu/qemu/platform.mk b/plat/qemu/qemu/platform.mk
+index acd8e0f99..3b9892afb 100644
+--- a/plat/qemu/qemu/platform.mk
++++ b/plat/qemu/qemu/platform.mk
+@@ -160,20 +160,24 @@ BL31_SOURCES		+=	plat/qemu/common/qemu_sdei.c
+ endif
+ 
+ ifeq (${SPD},spmd)
+ BL31_SOURCES		+=	plat/common/plat_spmd_manifest.c	\
+ 				common/uuid.c				\
+ 				${LIBFDT_SRCS} 				\
+ 				${FDT_WRAPPERS_SOURCES}
+ endif
+ endif
+ 
++PLAT_QEMU_TRNG_SOURCES :=
++BL31_SOURCES += ${PLAT_QEMU_TRNG_SOURCES}
++
++
+ # Add the build options to pack Trusted OS Extra1 and Trusted OS Extra2 images
+ # in the FIP if the platform requires.
+ ifneq ($(BL32_EXTRA1),)
+ ifneq (${DECRYPTION_SUPPORT},none)
+ $(eval $(call TOOL_ADD_IMG,bl32_extra1,--tos-fw-extra1,,$(ENCRYPT_BL32)))
+ else
+ $(eval $(call TOOL_ADD_IMG,bl32_extra1,--tos-fw-extra1))
+ endif
+ endif
+ ifneq ($(BL32_EXTRA2),)

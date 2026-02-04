@@ -20,6 +20,15 @@ project. Although it is worth noting here that it was created out of the
 [ARM Trusted Firmware-A][tf-a] reference project, using the "QEMU" platform and
 embedding [u-boot][u-boot] as a BL33.
 
+## Virt machine requirements
+
+The implementation makes the following two assumptions about the QEMU virt
+machine configuration in which it is run:
+
+* It uses a GICv3 for its interrupt controller;
+
+* FEAT_RNG must be enabled, which is optional from ARM v8.4 onward.
+
 [trng]: https://developer.arm.com/documentation/100685/0000/Overview-of-Arm-True-Random-Number-Generator--TRNG-
 [tf-a]: https://github.com/ARM-software/arm-trusted-firmware
 [u-boot]: https://github.com/u-boot/u-boot
