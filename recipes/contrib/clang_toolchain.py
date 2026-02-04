@@ -724,6 +724,10 @@ def RunSteps(
             output_property="deps_isolated",
         )
 
+        # TODO(fxbug.dev/476039801): Remove it once we understand why python3
+        # binary was missing.
+        look_for_python3_bin(api)
+
         with api.step.nest("clang"), api.context(env=env):
             api.cmake(
                 step_name="configure",
@@ -924,11 +928,17 @@ def RunSteps(
                 )
             env = {
                 "LIT_FILTER_OUT": "|".join(filter_out_regexps),
+                "VPYTHON_LOG_TRACE": "debug",
             }
             if api.platform.is_mac and api.platform.arch == "intel":
                 env["LIT_USE_INTERNAL_SHELL"] = 0
             with api.context(env=env):
-                maybe_run_tests("test", projects, ninja_jobs=ninja_jobs)
+                try:
+                    maybe_run_tests("test", projects, ninja_jobs=ninja_jobs)
+                finally:
+                    # TODO(fxbug.dev/476039801): Remove it once we understand why python3
+                    # binary was missing.
+                    look_for_python3_bin(api)
             # Trigger Rust builders
             if (
                 props.rust_builders
@@ -1057,6 +1067,44 @@ def make_runtimes_spec(clang_version):
                 )
 
     return runtimes
+
+
+def look_for_python3_bin(api):
+    # Some Clang builders is seeing failures related to python3 binary cannot
+    # be found. This helper function will find all python binaries in the
+    # build/prebuilts directories.
+    with api.step.nest("Debug: Look For Python3"):
+        python3_bin_pattern = "**/*python3*"
+        api.file.glob_paths(
+            f"look for python3 in start_dir {api.path.start_dir}",
+            api.path.start_dir,
+            python3_bin_pattern,
+            include_hidden=True,
+        )
+        api.file.glob_paths(
+            f"look for python3 in cache_dir {api.path.cache_dir}",
+            api.path.cache_dir,
+            python3_bin_pattern,
+            include_hidden=True,
+        )
+        api.file.glob_paths(
+            f"look for python3 in home_dir {api.path.home_dir}",
+            api.path.home_dir,
+            python3_bin_pattern,
+            include_hidden=True,
+        )
+        api.file.glob_paths(
+            f"look for python3 in cleanup_dir {api.path.cleanup_dir}",
+            api.path.cleanup_dir,
+            python3_bin_pattern,
+            include_hidden=True,
+        )
+        api.file.glob_paths(
+            f"look for python3 in tmp_base_dir {api.path.tmp_base_dir}",
+            api.path.tmp_base_dir,
+            python3_bin_pattern,
+            include_hidden=True,
+        )
 
 
 def extract_trace_filename(api, build_dir, trace):
