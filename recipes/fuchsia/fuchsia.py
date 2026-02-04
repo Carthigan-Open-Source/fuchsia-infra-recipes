@@ -928,6 +928,19 @@ def display_performance_results(
         # stored on.
         presentation.properties["cas_instance"] = api.cas.instance
 
+    has_multiplied_tests = any(
+        api.testing.shard_is_multiplied(test_results.shard_name)
+        for test_results in results_with_cl
+    )
+    # "--expected_sample_size" causes the following invocation to check
+    # that we don't get more instances of a performance metric in the
+    # results than expected.  We disable that check if any tests are
+    # multiplied, because that can cause performance tests to get run more
+    # times.  This is a fix for b/477975823.
+    sample_size_arg_list = (
+        [] if has_multiplied_tests else ["--expected_sample_size=%d" % runs_per_shard]
+    )
+
     api.step(
         display_step_name,
         [
@@ -937,8 +950,8 @@ def display_performance_results(
             "vpython3",
             perfcompare_tool_dir / "perfcompare.py",
             "compare_perf",
-            "--expected_sample_size=%d" % runs_per_shard,
         ]
+        + sample_size_arg_list
         + dirs_to_display,
     )
 

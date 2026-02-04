@@ -443,7 +443,7 @@ class Task(swarming_retry_api.TriggeredTask):
         # specifically created to run a test or set of tests many times to look
         # for flakes. It doesn't make sense to retry these when they fail--the
         # goal is to see if they fail not to get them to pass.
-        if self.name.startswith("multiplied:"):
+        if api.testing.shard_is_multiplied(self.name):
             self.max_attempts = 1
             self.abort_early_if_failed = True
 
@@ -800,6 +800,9 @@ class TestingApi(recipe_api.RecipeApi):
         for providing extra information on the swarming UI.
         """
         return shard_name.split("|")[0]
+
+    def shard_is_multiplied(self, shard_name: str) -> bool:
+        return shard_name.startswith("multiplied:")
 
     def extract_test_results(self, step_name, task_result):
         """Extracts test results from task_result.
