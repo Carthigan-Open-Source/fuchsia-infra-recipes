@@ -197,8 +197,10 @@ def RunSteps(api):
             search_tag={
                 "version": f"arm-trusted-firmware={tf_revision};u-boot={uboot_revision}"
                 + (f",{RECIPE_SALT}" if RECIPE_SALT else ""),
-                "git_repository,arm-trusted-firmware": TRUSTED_FIRMWARE_REPO,
-                "git_repository,u-boot": UBOOT_REPO,
+            },
+            tags={
+                "git_repository_arm-trusted-firmware": TRUSTED_FIRMWARE_REPO,
+                "git_repository_u-boot": UBOOT_REPO,
             },
         )
 

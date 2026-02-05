@@ -3310,8 +3310,6 @@
     "cmd": [],
     "name": "cipd",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@git_repository,arm-trusted-firmware@\"https://fuchsia.googlesource.com/third_party/github.com/ARM-software/arm-trusted-firmware\"@@@",
-      "@@@SET_BUILD_PROPERTY@git_repository,u-boot@\"https://third-party-mirror.googlesource.com/u-boot\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/firmware/arm-trusted-firmware-qemu-bios\"@@@",
       "@@@SET_BUILD_PROPERTY@version@\"arm-trusted-firmware=deadbeef;u-boot=deadbeef\"@@@"
@@ -3390,78 +3388,14 @@
   {
     "cmd": [
       "cipd",
-      "search",
-      "fuchsia/firmware/arm-trusted-firmware-qemu-bios",
-      "-tag",
-      "git_repository,arm-trusted-firmware:https://fuchsia.googlesource.com/third_party/github.com/ARM-software/arm-trusted-firmware",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "cipd.cipd search fuchsia/firmware/arm-trusted-firmware-qemu-bios git_repository,arm-trusted-firmware:https://fuchsia.googlesource.com/third_party/github.com/ARM-software/arm-trusted-firmware",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "search",
-      "fuchsia/firmware/arm-trusted-firmware-qemu-bios",
-      "-tag",
-      "git_repository,u-boot:https://third-party-mirror.googlesource.com/u-boot",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "cipd.cipd search fuchsia/firmware/arm-trusted-firmware-qemu-bios git_repository,u-boot:https://third-party-mirror.googlesource.com/u-boot",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_1/firmware.pkg",
       "-ref",
       "latest",
       "-tag",
-      "git_repository,arm-trusted-firmware:https://fuchsia.googlesource.com/third_party/github.com/ARM-software/arm-trusted-firmware",
+      "git_repository_arm-trusted-firmware:https://fuchsia.googlesource.com/third_party/github.com/ARM-software/arm-trusted-firmware",
       "-tag",
-      "git_repository,u-boot:https://third-party-mirror.googlesource.com/u-boot",
+      "git_repository_u-boot:https://third-party-mirror.googlesource.com/u-boot",
       "-tag",
       "version:arm-trusted-firmware=deadbeef;u-boot=deadbeef",
       "-metadata",
