@@ -13952,7 +13952,7 @@
     "name": "clang.Version.inc",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@Version.inc@#define CLANG_VERSION_STRING \"8.0.0git\"@@@",
+      "@@@STEP_LOG_LINE@Version.inc@#define CLANG_VERSION_STRING \"8.0.0-rc1\"@@@",
       "@@@STEP_LOG_END@Version.inc@@@"
     ]
   },

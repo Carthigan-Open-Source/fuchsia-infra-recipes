@@ -16762,7 +16762,7 @@
     "name": "build and install lldb.Version.inc",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@Version.inc@#define CLANG_VERSION_STRING \"8.0.0git\"@@@",
+      "@@@STEP_LOG_LINE@Version.inc@#define CLANG_VERSION_STRING \"8.0.0-rc1\"@@@",
       "@@@STEP_LOG_END@Version.inc@@@"
     ]
   },
@@ -17305,7 +17305,7 @@
       "-metadata",
       "git_repository:https://llvm.googlesource.com/llvm-project",
       "-metadata",
-      "version:8.0.0git",
+      "version:8.0.0-rc1",
       "-json-output",
       "/path/to/tmp/json"
     ],
