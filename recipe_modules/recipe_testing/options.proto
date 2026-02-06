@@ -46,4 +46,23 @@ message Options {
   // Launch tryjobs through Buildbucket API instead of led. Tryjobs will be
   // buildbucket builds either way, this only affects how they're launched.
   bool use_buildbucket = 2;
+
+  // A single builder to trigger if the "recipes.py" recipe is affected but no
+  // builders are affected, to guarantee that we exercise the full recipe
+  // testing codepath to catch any issues that affect the "recipes.py" recipe
+  // itself. Must be an absolute builder name (in "project/bucket/builder"
+  // form).
+  string self_test_builder = 3;
+
+  // If this build is being triggered from a change to this recipe, we need to
+  // explicitly pass a CL. The most recent passing run of the recipes tryjob
+  // could take anywhere from about three to 200 minutes, and the unit-test-only
+  // version does not test much of what this recipe actually does. In that case
+  // we should use a recipe that is used by a slightly more interesting builder.
+  //
+  // Note that this is only accepted if `use_buildbucket` is False. If using
+  // Buildbucket then the top-level recipe testing build can safely be assumed
+  // to already be using the CL under test and so the recipe testing codepath is
+  // being exercised with no need to launch a subbuild.
+  string self_test_cl = 4;
 }

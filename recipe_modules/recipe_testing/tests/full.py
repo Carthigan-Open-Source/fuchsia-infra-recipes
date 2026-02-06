@@ -42,14 +42,7 @@ def RunSteps(api, props):
     api.recipe_testing.run_lint(recipes_path, allowlist=r"allowed_module")
     api.recipe_testing.run_unit_tests(recipes_path)
 
-    selftest_cl = "https://fuchsia-review.googlesource.com/c/fuchsia/+/123456"
-    selftest_builder = "fuchsia/try/recipes"
-    api.recipe_testing.run_tests(
-        recipes_path,
-        selftest_cl,
-        props.recipe_testing_options,
-        selftest_builder=selftest_builder,
-    )
+    api.recipe_testing.run_tests(recipes_path, opts=props.recipe_testing_options)
 
 
 def GenTests(api):
@@ -245,6 +238,7 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test("depth", status="INFRA_FAILURE")
+        + api.recipe_testing.options()
         + api.properties(**{"$fuchsia/recipe_testing": {"recipe_depth": 2}})
     )
 

@@ -291,14 +291,21 @@ class RecipeTestingTestApi(recipe_test_api.RecipeTestApi):
         self,
         projects: Sequence[options_pb2.Project] = (),
         use_buildbucket: bool = False,
+        self_test_builder: str = "fuchsia/try/recipes",
         **kwargs: Any,
     ) -> recipe_test_api.TestData:
         if not projects:
             projects = [self.project()]
+        if not use_buildbucket:
+            kwargs.setdefault(
+                "self_test_cl",
+                "https://example-review.googlesource.com/c/example/+/123456",
+            )
         return self.m.properties(
             recipe_testing_options=options_pb2.Options(
                 projects=list(projects),
                 use_buildbucket=use_buildbucket,
+                self_test_builder=self_test_builder,
                 **kwargs,
             )
         )

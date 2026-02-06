@@ -17,22 +17,6 @@ DEPS = [
 
 PROPERTIES = InputProperties
 
-# If this build is being triggered from a change to this recipe, we need
-# to explicitly pass a CL. The most recent passing run of
-# fuchsia.try/recipes could take anywhere from about three to 200 minutes,
-# and the three minute version does not test much of what this recipe
-# actually does. In that case alter the recipes build to run on a specific
-# CL that modifies the cobalt recipe alone. (The cobalt build usually
-# takes less than 10 minutes.)
-SELFTEST_CL = "https://fuchsia-review.googlesource.com/c/infra/recipes/+/303171"
-
-# If this build is being triggered from a change to this recipe, and we're
-# using the Buildbucket testing codepath, then we need to explicitly pass a
-# builder. This builder will run in the case that the only affected recipe is
-# this one, so we are guaranteed to exercise the scheduling codepath without
-# recursing infinitely.
-SELFTEST_BUILDER = "fuchsia/try/bringup.x64-debug-no_opt-build_only"
-
 
 def RunSteps(api, props):
     """Run tests for recipes."""
@@ -52,12 +36,7 @@ def RunSteps(api, props):
     api.defer.collect(deferred)
 
     if not props.unittest_only:
-        api.recipe_testing.run_tests(
-            recipes_path,
-            SELFTEST_CL,
-            props.recipe_testing_options,
-            selftest_builder=SELFTEST_BUILDER,
-        )
+        api.recipe_testing.run_tests(recipes_path, opts=props.recipe_testing_options)
 
 
 def GenTests(api):

@@ -23,6 +23,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
 )
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.cv.api.config.v2 import config as config_pb2
+from PB.recipe_modules.fuchsia.recipe_testing import options as options_pb2
 from PB.recipe_modules.fuchsia.recipe_testing import properties as properties_pb2
 
 
@@ -234,7 +235,9 @@ class RecipeTestingApi(recipe_api.RecipeApi):
             return None
         return build
 
-    def _create_led_build(self, orig_build: build_pb2.Build, selftest_cl: str) -> Build:
+    def _create_led_build(
+        self, orig_build: build_pb2.Build, self_test_cl: str
+    ) -> Build:
         builder = orig_build.builder
         builder_lookup_name = f"{builder.project}/{builder.bucket}/{builder.builder}"
         # Using `led get-builder` instead of `led get-build` ensures that we
@@ -253,7 +256,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         build = Build(api=self.m, name=builder.builder, led_data=led_data)
 
         if orig_build.input.properties["recipe"] == "recipes":
-            build.include_cl(selftest_cl)
+            build.include_cl(self_test_cl)
         elif orig_build.input.gerrit_changes:
             orig_cl = orig_build.input.gerrit_changes[0]
             cl_id, patchset = self._get_latest_cl(orig_cl.host, orig_cl.project)
@@ -348,25 +351,30 @@ class RecipeTestingApi(recipe_api.RecipeApi):
     def run_tests(
         self,
         recipes_path: config_types.Path,
-        selftest_cl: str,
-        config: properties_pb2.RecipeTesting,
-        selftest_builder: str | None = None,
+        # TODO(olivernewman): Delete after pigweed recipes no longer use this.
+        selftest_cl: str = "",
+        opts: options_pb2.Options = None,
+        # TODO(olivernewman): Delete after pigweed recipes no longer use this.
+        selftest_builder: str = "",
     ) -> None:
         """Launch CQ builders.
 
         Args:
           recipes_path (Path): Path to recipes repo checkout.
-          selftest_cl (str): The CL to use to test a recursive recipe testing
-            invocation.
-          config (RecipeTesting proto): Many options for led/bb tests.
-          selftest_builder (str|None): Builder to use to guarantee that we
-            exercise the scheduling codepath when `use_buildbucket` is True.
+          opts (Options proto): Options for running recipe tests.
         """
+        opts.self_test_builder = opts.self_test_builder or selftest_builder
+        opts.self_test_cl = opts.self_test_cl or selftest_cl
+
+        assert opts.use_buildbucket != bool(opts.self_test_cl), (
+            "self_test_cl is only valid for led-based testing"
+        )
+
         # When run against a change to the recipes recipe, this is what the
         # swarming task stack should look like:
         #
         # * recipes.py from current recipe bundle, run against current CL
-        # * recipes.py from current CL, run against SELFTEST_CL
+        # * recipes.py from current CL, run against opts.self_test_cl
         # * cobalt.py from current CL, run against current CL
         #
         # This works, but in case something goes wrong we need to make sure we
@@ -376,7 +384,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
             raise self.m.step.InfraFailure("recursion limit reached")
 
         builders = set()
-        for project_config in config.projects:
+        for project_config in opts.projects:
             project_builders = self._all_tryjobs(project_config)
 
             # Mapping from "<project>/<bucket>" to set of
@@ -414,7 +422,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         recipes_is_affected = False
 
         with self.m.step.nest("get builders"), self.m.context(infra_steps=True):
-            green_tryjobs = self._get_green_tryjobs(shadow=not config.use_buildbucket)
+            green_tryjobs = self._get_green_tryjobs(shadow=not opts.use_buildbucket)
             builders = [b for b in builders if b not in green_tryjobs]
             for builder in builders:
                 with self.m.step.nest(builder) as presentation:
@@ -434,17 +442,17 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         # then we should schedule one self-test builder so we can still exercise
         # the scheduling codepath.
         if not affected_builders and recipes_is_affected:
-            assert selftest_builder
-            affected_builders = [selftest_builder]
+            assert opts.self_test_builder
+            affected_builders = [opts.self_test_builder]
 
         with self.m.step.nest("launch builds") as presentation:
-            if not config.use_buildbucket:
+            if not opts.use_buildbucket:
                 build_ids = []
 
                 for builder in affected_builders:
                     with self.m.step.nest(builder) as build_pres:
                         orig_build = self._get_last_green_build(builder)
-                        build = self._create_led_build(orig_build, selftest_cl)
+                        build = self._create_led_build(orig_build, opts.self_test_cl)
                         build.include_recipe_bundle(recipes_path)
                         launched = build.launch()
                         build_ids.append(launched.build_id)
