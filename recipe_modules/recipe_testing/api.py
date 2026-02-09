@@ -351,11 +351,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
     def run_tests(
         self,
         recipes_path: config_types.Path,
-        # TODO(olivernewman): Delete after pigweed recipes no longer use this.
-        selftest_cl: str = "",
-        opts: options_pb2.Options = None,
-        # TODO(olivernewman): Delete after pigweed recipes no longer use this.
-        selftest_builder: str = "",
+        opts: options_pb2.Options,
     ) -> None:
         """Launch CQ builders.
 
@@ -363,9 +359,6 @@ class RecipeTestingApi(recipe_api.RecipeApi):
           recipes_path (Path): Path to recipes repo checkout.
           opts (Options proto): Options for running recipe tests.
         """
-        opts.self_test_builder = opts.self_test_builder or selftest_builder
-        opts.self_test_cl = opts.self_test_cl or selftest_cl
-
         assert opts.use_buildbucket != bool(opts.self_test_cl), (
             "self_test_cl is only valid for led-based testing"
         )
