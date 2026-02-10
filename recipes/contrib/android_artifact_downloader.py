@@ -96,9 +96,13 @@ def RunSteps(api, props):
         "turquoise_internal/infra/android-build-downloader/${platform}",
     )
 
-    # Check the latest Android BuildID (bid) from go/ab that contains all
-    # targets.
-    bid = find_bid(api, ad_artifacts, props.git_branch, luci_auth, ab_downloader)
+    if props.build_id:
+        # Caller has specified an exact build to use.
+        bid = str(props.build_id)
+    else:
+        # Check the latest Android BuildID (bid) from go/ab that contains all
+        # targets.
+        bid = find_bid(api, ad_artifacts, props.git_branch, luci_auth, ab_downloader)
 
     cipd_tag = str(bid)
     if props.patch_version:
@@ -496,6 +500,15 @@ def GenTests(api):
         + properties(patch_version=1)
         + api.step_data(
             "check if CIPD packages already exist for this bid.cipd search path/to/pkg bid:1@1234567",
+            api.cipd.example_search("path/to/pkg", []),
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test("fixed_build_id")
+        + properties(build_id=4000)
+        + api.step_data(
+            "check if CIPD packages already exist for this bid.cipd search path/to/pkg bid:4000",
             api.cipd.example_search("path/to/pkg", []),
         )
     )

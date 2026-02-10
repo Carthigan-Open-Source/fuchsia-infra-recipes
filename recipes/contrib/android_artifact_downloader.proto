@@ -79,4 +79,9 @@ message InputProperties {
   // `artifact_specs` that should take effect even when the published artifacts
   // haven't changed.
   int64 patch_version = 4;
+
+  // If provided, the recipe pulls artifacts from this specific build ID rather
+  // than finding the latest build. The given build ID must contain all
+  // requested `artifact_specs`.
+  int64 build_id = 5;
 }
