@@ -10,7 +10,6 @@ import functools
 import json
 
 import attr
-from google import protobuf
 from google.protobuf import json_format as jsonpb
 
 from recipe_engine import recipe_api
@@ -30,16 +29,6 @@ from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
 )
 
 from .orchestration_inputs import TestOrchestrationInputs
-
-# Protobuf 4 and protobuf 6 spell this MessageToDict argument differently.
-# This lets us have the same code work under both versions until recipe_engine
-# updates to protobuf 6.
-#
-# TODO(crbug.com/446918207): Once the engine is past protobuf 4.x, delete all
-# this and just use always_print_fields_with_no_presence directly.
-ALWAYS_PRINT_FIELDS_WITH_NO_PRESENCE = "always_print_fields_with_no_presence"
-if protobuf.__version__.startswith("4."):  # pragma: no cover
-    ALWAYS_PRINT_FIELDS_WITH_NO_PRESENCE = "including_default_value_fields"
 
 # `fint set` and `fint build`, respectively, will write these files to the
 # artifact directory specified by the context spec.
@@ -1517,9 +1506,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             presentation.properties["ninja_action_metrics"] = jsonpb.MessageToDict(
                 fint_build_artifacts.ninja_action_metrics,
                 preserving_proto_field_name=True,
-                **{
-                    ALWAYS_PRINT_FIELDS_WITH_NO_PRESENCE: False,
-                },  # avoid breaking tests on proto-update
+                always_print_fields_with_no_presence=False,
             )
             self._emitted_output_properties = True
 
@@ -1586,9 +1573,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         artifacts_dict = jsonpb.MessageToDict(
             fint_build_artifacts,
             preserving_proto_field_name=True,
-            **{
-                ALWAYS_PRINT_FIELDS_WITH_NO_PRESENCE: True,
-            },  # avoid breaking tests on proto-update
+            always_print_fields_with_no_presence=True,
         )
 
         return self.build_results(
