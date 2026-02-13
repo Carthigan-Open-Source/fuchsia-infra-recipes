@@ -21,6 +21,20 @@ DEPS = [
 def RunSteps(api):
     api.rbe.jobs  # noqa: B018
     api.rbe.is_supported  # noqa: B018
+    with api.rbe(
+        log_dir=api.path.cleanup_dir / "logs",
+        reclient_path=api.path.cleanup_dir / "rbe",
+    ):
+        # build something using rbe.
+        api.step("build", ["echo", "Mission Complete!"])
+        api.step(
+            "cmake",
+            [
+                f"cmake -DCMAKE_CXX_COMPILER_LAUNCHER={api.rbe.cxx_compiler_wrapper()}",
+                "C++ compiler wrapped!",
+            ],
+        )
+
     with api.rbe(reclient_path=api.path.cleanup_dir / "rbe"):
         # build something using rbe.
         api.step("build", ["echo", "Mission Complete!"])

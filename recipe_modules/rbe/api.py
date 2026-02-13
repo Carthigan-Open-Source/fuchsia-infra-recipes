@@ -151,6 +151,7 @@ class RbeApi(recipe_api.RecipeApi):
     @contextmanager
     def __call__(
         self,
+        log_dir=None,
         reclient_path=None,
         config_path=None,
         metrics_script_path=None,
@@ -159,6 +160,7 @@ class RbeApi(recipe_api.RecipeApi):
         """Make context wrapping reproxy start/stop.
 
         Args:
+          log_dir (Path): root build log dir.
           reclient_path (Path): if set, use this Path to reclient tools,
             otherwise, automatically use the Path to a loaded CIPD package.
           config_path (Path): The config file within the checkout.
@@ -188,7 +190,11 @@ class RbeApi(recipe_api.RecipeApi):
 
         # Separate invocations of RBE tools should use unique paths to avoid
         # conflicts between log/metric files.
-        working_dir = self.m.path.mkdtemp(prefix="rbe")
+        if log_dir:
+            working_dir = log_dir / "rbe"
+            self.m.file.ensure_directory("reclient log dir", working_dir)
+        else:
+            working_dir = self.m.path.mkdtemp(prefix="rbe")
 
         self._metrics_script_path = metrics_script_path
 

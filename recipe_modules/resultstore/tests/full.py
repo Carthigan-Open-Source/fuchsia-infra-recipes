@@ -10,6 +10,7 @@ DEPS = [
     "fuchsia/buildproxywrap",
     "fuchsia/resultstore",
     "recipe_engine/buildbucket",
+    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/step",
 ]
@@ -17,7 +18,8 @@ DEPS = [
 
 def RunSteps(api):
     bpw = api.buildproxywrap.new_instance()
-    with api.resultstore(bpw.env()):
+    log_dir = api.path.mkdtemp(prefix="build_logs")
+    with api.resultstore(log_dir, bpw.env()):
         api.step("build", ["echo", "Mission accomplished."])
 
 

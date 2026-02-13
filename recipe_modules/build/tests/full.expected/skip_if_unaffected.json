@@ -678,6 +678,8 @@
       "[CLEANUP]/fint_artifacts_tmp_1",
       "--bindmount_ro",
       "[CLEANUP]/fint_tmp_1/fint",
+      "--bindmount",
+      "[CLEANUP]/fint_tmp_2",
       "--bindmount_ro",
       "[CLEANUP]/tmp_tmp_1",
       "--bindmount_ro",

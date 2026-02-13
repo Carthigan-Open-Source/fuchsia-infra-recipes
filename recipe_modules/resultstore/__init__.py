@@ -10,7 +10,7 @@ from .api import ResultStoreApi as API
 
 DEPS = [
     "recipe_engine/context",
-    "recipe_engine/path",
+    "recipe_engine/file",
 ]
 
 PROPERTIES = InputProperties

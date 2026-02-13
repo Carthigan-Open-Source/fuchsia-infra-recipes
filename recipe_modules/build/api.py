@@ -1395,18 +1395,21 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         """
         bpw = self.m.buildproxywrap.new_instance()
 
+        build_logs_dir = self.m.path.mkdtemp("build_logs_")
+
         # The search links to bazel build results are valid even before
         # the build begins.  Results stream and appear in search results
         # as bazel invocations launch.
         build_event_service = gn_results.fint_set_artifacts.build_event_service
         if build_event_service and bpw:
             self._show_build_event_service_search_links(build_event_service)
-            bes_context = self.m.resultstore(bpw.env())
+            bes_context = self.m.resultstore(build_logs_dir, bpw.env())
         else:
             bes_context = contextlib.nullcontext()
 
         if gn_results.fint_set_artifacts.enable_rbe:
             rbe_context = self.m.rbe(
+                log_dir=build_logs_dir,
                 config_path=gn_results.rbe_config_path,
                 metrics_script_path=gn_results.tool("rbe_metrics_summary_json"),
                 reclient_path=self.m.path.dirname(gn_results.tool("rewrapper")),
@@ -1426,6 +1429,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 fint_path=gn_results._fint_path,
                 static_path=gn_results._fint_params_path,
                 context=context,
+                log_dir=build_logs_dir,
                 timeout=timeout_secs,
                 use_sandboxing=(use_sandboxing),
                 # This is the only fint invocation that might use build
@@ -1689,11 +1693,13 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         fint_path,
         static_path,
         context,
+        log_dir=None,
         timeout=None,
         use_sandboxing=False,
         bpw=None,  # buildproxywrap instance
         **kwargs,
     ):
+        log_dir = log_dir or self.m.path.mkdtemp("fint")
         context_textproto = self.m.proto.encode(context, self.m.proto.TEXTPB)
         context_path = self.m.path.mkstemp()
         self.m.file.write_raw("write fint context", context_path, context_textproto)
@@ -1767,6 +1773,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                         str(self.m.path.cache_dir),
                         context.artifact_dir,
                         context.build_dir,
+                        str(log_dir),
                         "/dev/null",
                         "/dev/urandom",
                         env.get("RBE_socket_path"),

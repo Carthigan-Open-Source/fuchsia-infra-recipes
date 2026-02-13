@@ -24,13 +24,17 @@ class ResultStoreApi(recipe_api.RecipeApi):
         self._results_url = props.results_url
 
     @contextmanager
-    def __call__(self, proxy_env):
+    def __call__(self, log_dir, proxy_env):
         """Modifies context environment before executing wrapped steps.
 
         Args:
-          proxy_env: environment dictionary from a buildproxywrap instance.
+          log_dir (Path): root build log dir.
+          proxy_env (dict[str,str]): environment dictionary from a
+              buildproxywrap instance.
         """
-        working_dir = self.m.path.mkdtemp(prefix="resultstore")
+        working_dir = log_dir / "resultstore"
+        self.m.file.ensure_directory("rsclient log dir", working_dir)
+
         with self.m.context(env=self._env(working_dir, proxy_env)):
             try:
                 # no steps

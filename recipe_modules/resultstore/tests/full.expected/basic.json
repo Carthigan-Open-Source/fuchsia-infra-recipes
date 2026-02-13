@@ -399,6 +399,33 @@
   },
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]/build_logs_tmp_1/resultstore"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "test:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "rsclient log dir"
+  },
+  {
+    "cmd": [
       "echo",
       "Mission accomplished."
     ],
@@ -406,7 +433,7 @@
       "RS_cas_instance": "projects/fuchsia-infra/instance/default",
       "RS_cas_service": "unix://",
       "RS_experimental_credentials_helper": "",
-      "RS_log_dir": "[CLEANUP]/resultstore_tmp_1/rsproxy_logs",
+      "RS_log_dir": "[CLEANUP]/build_logs_tmp_1/resultstore/rsproxy_logs",
       "RS_project_id": "smooshya",
       "RS_results_url": "http://results-go-here.com",
       "RS_rs_instance": "projects/fuchsia-infra/instance/default",

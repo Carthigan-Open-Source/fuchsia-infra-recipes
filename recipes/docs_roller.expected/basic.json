@@ -1014,7 +1014,7 @@
     "cmd": [
       "[START_DIR]/fuchsia/tools/integration/bootstrap.sh",
       "-o",
-      "[CLEANUP]/fint_tmp_2/fint"
+      "[CLEANUP]/fint_tmp_3/fint"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "luci_context": {
@@ -1066,7 +1066,7 @@
   },
   {
     "cmd": [
-      "[CLEANUP]/fint_tmp_2/fint",
+      "[CLEANUP]/fint_tmp_3/fint",
       "set",
       "-static",
       "[START_DIR]/fuchsia/fint_params/docs-roller-x64.textproto",
