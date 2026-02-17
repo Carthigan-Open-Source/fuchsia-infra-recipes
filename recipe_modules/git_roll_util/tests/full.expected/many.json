@@ -127,7 +127,7 @@
       "-json-output",
       "/path/to/tmp/json",
       "-limit",
-      "1000",
+      "500",
       "http://foobaz.googlesource.com/test_repo",
       "456..123"
     ],

@@ -261,7 +261,7 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
         old_rev: str,
         new_rev: str,
         gerrit_host: str | None = None,
-        log_limit: int = 1000,
+        log_limit: int = 500,
     ) -> Roll:
         log = self.m.gitiles.log(
             repo_url,
