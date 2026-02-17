@@ -1090,9 +1090,10 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
         now = self.m.time.utcnow()
         for build in search_result:
-            start_time = build.start_time.ToDatetime()
-            if now - start_time > datetime.timedelta(hours=24):
-                continue
+            if build.start_time:
+                start_time = build.start_time.ToDatetime()
+                if now - start_time > datetime.timedelta(hours=24):
+                    continue
 
             name = "/".join(
                 (build.builder.project, build.builder.bucket, build.builder.builder),
