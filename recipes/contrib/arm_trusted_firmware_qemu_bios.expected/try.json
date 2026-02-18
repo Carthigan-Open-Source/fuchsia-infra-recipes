@@ -3285,11 +3285,14 @@
   },
   {
     "cmd": [
-      "python3",
+      "vpython3",
       "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
-      "--link-json",
-      "{\"RECIPE[fuchsia::contrib/arm_trusted_firmware_qemu_bios].resources/README.md\": [\"[CLEANUP]/staging_tmp_1/README.md\"], \"[START_DIR]/fuchsia-third_party-github.com-ARM-software-arm-trusted-firmware/build/qemu/release/qemu_fw.bios\": [\"[CLEANUP]/staging_tmp_1/qemu_fw.bios\"], \"[START_DIR]/fuchsia-third_party-github.com-ARM-software-arm-trusted-firmware/docs/license.rst\": [\"[CLEANUP]/staging_tmp_1/licenses/arm-trusted-firmware/license.rst\"], \"[START_DIR]/third-party-mirror-u-boot/COPYING\": [\"[CLEANUP]/staging_tmp_1/licenses/u-boot/COPYING\"]}"
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia-third_party-github.com-ARM-software-arm-trusted-firmware/build/qemu/release/qemu_fw.bios",
+      "[CLEANUP]/staging_tmp_1/qemu_fw.bios"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3304,7 +3307,139 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "create links"
+    "name": "staging qemu_fw.bios"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE[fuchsia::contrib/arm_trusted_firmware_qemu_bios].resources/README.md",
+      "[CLEANUP]/staging_tmp_1/README.md"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "staging README.md"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]/staging_tmp_1/licenses/arm-trusted-firmware"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "mkdir licenses/arm-trusted-firmware"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia-third_party-github.com-ARM-software-arm-trusted-firmware/docs/license.rst",
+      "[CLEANUP]/staging_tmp_1/licenses/arm-trusted-firmware/license.rst"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "staging licenses/arm-trusted-firmware/license.rst"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]/staging_tmp_1/licenses/u-boot"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "mkdir licenses/u-boot"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/third-party-mirror-u-boot/COPYING",
+      "[CLEANUP]/staging_tmp_1/licenses/u-boot/COPYING"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "staging licenses/u-boot/COPYING"
   },
   {
     "cmd": [

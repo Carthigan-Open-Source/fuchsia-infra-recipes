@@ -22,7 +22,7 @@ DEPS = [
 
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
-RECIPE_SALT = ""
+RECIPE_SALT = "1"
 
 TRUSTED_FIRMWARE_REPO = "https://fuchsia.googlesource.com/third_party/github.com/ARM-software/arm-trusted-firmware"
 TRUSTED_FIRMWARE_REF = "refs/tags/v2.13"
@@ -169,31 +169,30 @@ def RunSteps(api):
                 ],
             )
 
-    staging = api.file.symlink_tree(api.path.mkdtemp(prefix="staging"))
-    staging.register_link(
-        target=tf_root / "build" / "qemu" / "release" / "qemu_fw.bios",
-        linkname=staging.root / "qemu_fw.bios",
-    )
-    staging.register_link(
-        target=api.resource("README.md"),
-        linkname=staging.root / "README.md",
-    )
-    staging.register_link(
-        target=tf_root / "docs" / "license.rst",
-        linkname=staging.root / "licenses" / "arm-trusted-firmware" / "license.rst",
-    )
-    staging.register_link(
-        target=uboot_root / "COPYING",
-        linkname=staging.root / "licenses" / "u-boot" / "COPYING",
-    )
-    staging.create_links("create links")
+    staging_root = api.path.mkdtemp(prefix="staging")
+    for src, dest_dir in [
+        (tf_root / "build" / "qemu" / "release" / "qemu_fw.bios", staging_root),
+        (api.resource("README.md"), staging_root),
+        (
+            tf_root / "docs" / "license.rst",
+            staging_root / "licenses" / "arm-trusted-firmware",
+        ),
+        (uboot_root / "COPYING", staging_root / "licenses" / "u-boot"),
+    ]:
+        if dest_dir != staging_root:
+            dest_dir_rel = api.path.relpath(dest_dir, staging_root)
+            api.file.ensure_directory(f"mkdir {dest_dir_rel}", dest_dir)
+
+        dest = dest_dir / api.path.basename(src)
+        dest_rel = api.path.relpath(dest, staging_root)
+        api.file.copy(f"staging {dest_rel}", src, dest)
 
     if api.buildbucket_util.is_dev_or_try:
-        api.cas_util.upload(staging.root)
+        api.cas_util.upload(staging_root)
     else:
         api.cipd_util.upload_package(
             "fuchsia/firmware/arm-trusted-firmware-qemu-bios",
-            staging.root,
+            staging_root,
             search_tag={
                 "version": f"arm-trusted-firmware={tf_revision};u-boot={uboot_revision}"
                 + (f",{RECIPE_SALT}" if RECIPE_SALT else ""),
