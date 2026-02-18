@@ -85,8 +85,13 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
         #      infrastructure.
         if opts.generated_dir and self.m.buildbucket_util.triggering_branch == "main":
             with self.m.step.nest("check for config deployment race conditions"):
-                self._check_for_deployment_race_conditions(
-                    checkout_root / opts.generated_dir
+                self.m.utils.retry(
+                    lambda: self._check_for_deployment_race_conditions(
+                        checkout_root / opts.generated_dir,
+                    ),
+                    max_attempts=4,
+                    sleep=60 * 5,
+                    backoff_factor=1,
                 )
 
     def _validate(

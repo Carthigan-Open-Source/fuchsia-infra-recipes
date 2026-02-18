@@ -9,6 +9,7 @@ from .test_api import ValidateLucicfgTestApi as TEST_API
 
 DEPS = [
     "fuchsia/buildbucket_util",
+    "fuchsia/utils",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/defer",
