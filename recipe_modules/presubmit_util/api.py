@@ -26,6 +26,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         file_edits=None,
         package_overrides=None,
         gclient_variables=None,
+        extra_downstream_tests: list[str] | None = None,
     ):
         """Orchestrate a presubmit run in an external project.
 
@@ -42,6 +43,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
             digest to populate package_overrides.json.
           gclient_variables (dict): Variables to pass to gclient.
             Unused for gerrit-CQ based (non-tryjob-explicit) presubmit targets.
+          extra_downstream_tests (list[str] | None): Extra arguments to pass to tests.
         """
         file_edits = file_edits or []
 
@@ -61,6 +63,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                     gclient_variables=gclient_variables,
                     file_edits=file_edits,
                     cl_subject=cl_subject,
+                    extra_downstream_tests=extra_downstream_tests,
                 )
                 triggered_presubmits.append(
                     (downstream_project, change_num, buildbucket_ids)
@@ -119,6 +122,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         gclient_variables,
         file_edits,
         cl_subject,
+        extra_downstream_tests,
     ):
         """Start a presubmit against a downstream project.
 
@@ -134,6 +138,9 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         ), "Either both gerrit_host and gerrit_projects must be supplied, or neither."
         assert file_edits or gclient_variables or downstream_project.update_script, (
             "Either file_edits, package_overrides, gclient_variables, or update_script must be specified to meaningfully run a presubmit."
+        )
+        assert not extra_downstream_tests or downstream_project.tryjobs, (
+            "extra_downstream_tests is only supported if downstream_project.tryjobs is set."
         )
         assert not downstream_project.change_number or not (
             file_edits or downstream_project.update_script
@@ -232,6 +239,10 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
             properties = {}
             if gclient_variables:
                 properties["gclient_variables"] = gclient_variables
+            if extra_downstream_tests:
+                # Some fuchsia-owned recipes allow this property, and it only works
+                # for builders that use those recipes.
+                properties["extra_downstream_tests"] = list(extra_downstream_tests)
             buildbucket_ids = self._trigger_tryjobs(
                 downstream_project,
                 change_num=change_num,

@@ -26,6 +26,7 @@ message InputProperties {
     bool use_file_edits = 2;
     bool use_gclient_override = 3;
     bool use_package_overrides = 4;
+    repeated string extra_downstream_tests = 5;
 }
 """
 
@@ -52,6 +53,7 @@ def RunSteps(api, props):
         gclient_variables={"override": "foobar"}
         if props.use_gclient_override
         else None,
+        extra_downstream_tests=props.extra_downstream_tests,
     )
 
 
@@ -122,6 +124,26 @@ def GenTests(api):
         api.test("tryjobs_with_hardcoded_change_num_and_patchset_num")
         + api.properties(
             use_gclient_override=True,
+            downstream_projects=[
+                downstream_project(
+                    tryjobs=tryjobs, change_number=123456, patchset_number=1
+                )
+            ],
+        )
+        + api.presubmit_util.trigger_tryjobs(
+            "foo_external_presubmit",
+            tryjob_msgs=passed_tryjob_msgs,
+        )
+        + api.presubmit_util.collect_tryjobs(
+            "foo_external_presubmit",
+            tryjob_msgs=passed_tryjob_msgs,
+        )
+    )
+    yield (
+        api.test("extra_downstream_tests")
+        + api.properties(
+            use_gclient_override=True,
+            extra_downstream_tests=["foo", "bar"],
             downstream_projects=[
                 downstream_project(
                     tryjobs=tryjobs, change_number=123456, patchset_number=1
