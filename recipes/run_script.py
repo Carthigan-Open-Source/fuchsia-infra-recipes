@@ -114,6 +114,12 @@ def process_script(api, script_config, props, checkout_dir):
     cmd = [checkout_dir / script_config.script]
 
     cmd.extend(script_config.script_args)
+    if props.extra_downstream_tests:
+        # We use --extra-tests to send extra downstream tests to the targeted
+        # script (e.g., test.sh in mosscap). This is a specialized use case
+        # because it doesn't generalize to most uses of run_script.py. In the
+        # future we should consider moving this to a separate recipe.
+        cmd.extend(["--extra-tests", ",".join(props.extra_downstream_tests)])
 
     if script_config.upload_to_cipd:
         # Script must emit a newline-separated txt file of CIPD yaml paths,
@@ -241,6 +247,7 @@ def GenTests(api):
             remote=remote,
             checkout_with_repo=True,
             set_repo_tags=True,
+            extra_downstream_tests=["foo", "bar"],
         )
         + api.buildbucket.ci_build(git_repo=remote)
         + api.repo.snapshot("repo snapshot", ["project/a", "project/b"])

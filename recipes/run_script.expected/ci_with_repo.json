@@ -220,6 +220,8 @@
       "stream",
       "--",
       "[START_DIR]/checkout/run-tests.sh",
+      "--extra-tests",
+      "foo,bar",
       "--cipd-yaml-manifest",
       "[CLEANUP]/cipd_manifest_tmp_1"
     ],

@@ -53,6 +53,9 @@ message InputProperties {
   // repositories with very large histories. Doesn't support Jiri-based
   // checkouts.
   bool shallow_checkout = 13;
+
+  // Extra test names to pass to scripts for downstream testing.
+  repeated string extra_downstream_tests = 14;
 }
 
 message ScriptConfig {

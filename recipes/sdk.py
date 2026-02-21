@@ -242,6 +242,7 @@ def RunSteps(api, props):
                 package_overrides=package_overrides,
                 sdk_override_configs=props.sdk_override_configs,
                 external_testing=props.external_testing,
+                extra_downstream_tests=props.extra_downstream_tests,
             )
 
     run_fxt_tests = any(
@@ -540,6 +541,7 @@ def run_external_tests(
     package_overrides,
     sdk_override_configs,
     external_testing,
+    extra_downstream_tests,
 ):
     """Dry-run SDK in an external Buildbucket-based presubmit."""
     file_edits = None
@@ -567,6 +569,7 @@ def run_external_tests(
         file_edits=file_edits,
         package_overrides=final_package_overrides,
         gclient_variables=gclient_variables,
+        extra_downstream_tests=extra_downstream_tests,
     )
 
 

@@ -94,4 +94,7 @@ message InputProperties {
 
   // The name of the bazel sdk to use.
   string bazel_sdk_name = 14;
+
+  // Extra downstream tests to trigger through tryjobs.
+  repeated string extra_downstream_tests = 15;
 }
