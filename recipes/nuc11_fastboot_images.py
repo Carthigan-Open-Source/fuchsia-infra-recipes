@@ -38,28 +38,27 @@ def RunSteps(api, props):
         "read fastboot images paths json", fastboot_images_path
     )
 
-    gpt_bin_path = (build_results.build_dir / paths_json["gpt_bin_path"]).parent
+    gpt_bin_path = build_results.build_dir / paths_json["gpt_bin_path"]
     fastboot_tcp_gbl_path = (
         build_results.build_dir / paths_json["fastboot_tcp_gbl_path"]
-    ).parent
+    )
     # Upload gpt.bin to cipd
     api.cipd_util.upload_package(
-        pkg_name="gpt.bin",
-        pkg_root=gpt_bin_path,
-        pkg_paths=[gpt_bin_path],
+        "fuchsia_internal/infra/images/nuc11/gpt.bin",
+        gpt_bin_path.parent,
         search_tag={"git_revision": checkout.integration_base_revision},
         repository=props.remote,
-        name="fuchsia_internal/infra/images/nuc11/gpt.bin",
+        name="gpt.bin",
     )
 
     # Upload bootx64_glb.efi to cipd
     api.cipd_util.upload_package(
-        pkg_name="bootx64_glb.efi",
-        pkg_root=fastboot_tcp_gbl_path,
+        "fuchsia_internal/infra/images/nuc11/bootx64_glb.efi",
+        fastboot_tcp_gbl_path.parent,
         pkg_paths=[fastboot_tcp_gbl_path],
         search_tag={"git_revision": checkout.integration_base_revision},
         repository=props.remote,
-        name="fuchsia_internal/infra/images/nuc11/bootx64_glb.efi",
+        name="bootx64_glb.efi",
     )
 
 
