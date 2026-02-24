@@ -1197,10 +1197,13 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
         # By now we have passed all the non-CQ labels, so if we're not in a dry run
         # then the change should be submittable. If not, then we're not going to be
-        # able to submit. The most likely case for this would be a drive-by CR-2
-        # vote.
+        # able to submit. The most likely cases for this would be a drive-by CR-2
+        # vote, or an otherwise submittable change in a topic where not all changes
+        # are submittable.
         # In case "submittable" doesn't show up when expected, don't exit early.
         if not opts.dry_run and not details.get("submittable", True):
+            if opts.wait_for_submittable:
+                return None
             return PresubmitResult.FAILURE
 
         set_cq = opts.labels_to_set.get("Commit-Queue")

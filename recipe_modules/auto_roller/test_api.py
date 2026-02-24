@@ -64,7 +64,7 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
         output = {
             "status": "NEW",
             "labels": kwargs.pop("labels", _CQ_NO_VOTE),
-            "submittable": True,
+            "submittable": kwargs.pop("submittable", True),
         }
         return self.check_done_step_data(output, *args, **kwargs)
 
@@ -81,7 +81,7 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
                     },
                 },
             ],
-            "submittable": False,
+            "submittable": kwargs.pop("submittable", False),
         }
         return self.check_done_step_data(output, *args, **kwargs)
 
@@ -112,7 +112,7 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
                     },
                 },
             ],
-            "submittable": False,
+            "submittable": kwargs.pop("submittable", False),
         }
         return self.check_done_step_data(output, *args, **kwargs)
 
@@ -135,7 +135,7 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
                     },
                 },
             ],
-            "submittable": False,
+            "submittable": kwargs.pop("submittable", False),
         }
         return self.check_done_step_data(output, *args, **kwargs)
 
@@ -144,7 +144,7 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
         output = {
             "status": "NEW",
             "labels": kwargs.pop("labels", _CQ_FULL_RUN),
-            "submittable": True,
+            "submittable": kwargs.pop("submittable", True),
         }
         return self.check_done_step_data(output, *args, **kwargs)
 

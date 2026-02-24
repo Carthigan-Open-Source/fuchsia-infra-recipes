@@ -83,6 +83,7 @@ def GenTests(api):
         permit_recommended=False,
         wait_for_merge=False,
         push_timeout_secs=0,
+        wait_for_submittable=False,
         **kwargs,
     ):
         remote = "https://fuchsia.googlesource.com/integration"
@@ -110,6 +111,7 @@ def GenTests(api):
                 wait_for_merge=wait_for_merge,
                 push_options=["opt1"],
                 push_timeout_secs=push_timeout_secs,
+                wait_for_submittable=wait_for_submittable,
             ),
         }
         props.update(kwargs)
@@ -468,6 +470,18 @@ def GenTests(api):
         test("unsubmittable", status="FAILURE")
         + properties(dry_run=False)
         + api.auto_roller.dry_run_success()
+    )
+
+    # Non-dry run roller waits for submittable=True.
+    yield (
+        test("unsubmittable-wait", status="SUCCESS")
+        + properties(
+            dry_run=False,
+            labels_to_set={"Commit-Queue": 0},
+            wait_for_submittable=True,
+        )
+        + api.auto_roller.dry_run_success()
+        + api.auto_roller.dry_run_success(submittable=True, iteration=1)
     )
 
     # Set extra labels on push, and wait for extra labels at end.

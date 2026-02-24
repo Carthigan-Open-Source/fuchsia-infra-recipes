@@ -101,4 +101,8 @@ message Options {
 
   // Add hashtags to the roll change.
   repeated string hashtags = 23;
+
+  // Wait for the change to be submittable even if the roller doesn't know why it's
+  // not submittable. This is designed for changes in topics.
+  bool wait_for_submittable = 24;
 }
