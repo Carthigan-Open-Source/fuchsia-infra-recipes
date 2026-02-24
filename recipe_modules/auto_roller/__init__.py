@@ -11,6 +11,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/gerrit",
     "fuchsia/git",
+    "fuchsia/sso",
     "fuchsia/utils",
     "recipe_engine/buildbucket",
     "recipe_engine/context",

@@ -930,7 +930,7 @@
       "nokeycheck",
       "--push-option",
       "banned-words~skip",
-      "origin",
+      "https://fuchsia.googlesource.com/infra/test",
       "HEAD:refs/for/main%l=Commit-Queue+1"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-test",

@@ -1951,7 +1951,7 @@
       "push",
       "--push-option",
       "nokeycheck",
-      "origin",
+      "https://fuchsia.googlesource.com/superproject",
       "HEAD:refs/for/refs/heads/main"
     ],
     "cwd": "[START_DIR]/fuchsia-superproject",

@@ -832,7 +832,7 @@
       "push",
       "--push-option",
       "nokeycheck",
-      "origin",
+      "https://fuchsia.googlesource.com/integration",
       "HEAD:refs/for/releases/targetbranch%l=Commit-Queue+1,r=foo@google.com"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",

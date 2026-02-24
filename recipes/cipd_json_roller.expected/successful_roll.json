@@ -2096,7 +2096,7 @@
       "push",
       "--push-option",
       "nokeycheck",
-      "origin",
+      "https://example.googlesource.com/foo",
       "HEAD:refs/for/main%l=Commit-Queue+2"
     ],
     "cwd": "[START_DIR]/example-foo",

@@ -1728,7 +1728,7 @@
       "push",
       "--push-option",
       "nokeycheck",
-      "origin",
+      "fuchsia.googlesource.com/fuchsia",
       "HEAD:refs/for/main%l=Commit-Queue+2"
     ],
     "cwd": "[START_DIR]/fuchsia",

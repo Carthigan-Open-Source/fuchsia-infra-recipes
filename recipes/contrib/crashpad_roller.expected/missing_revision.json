@@ -1326,7 +1326,7 @@
       "push",
       "--push-option",
       "nokeycheck",
-      "origin",
+      "https://fuchsia.googlesource.com/integration",
       "HEAD:refs/for/main%l=Commit-Queue+2"
     ],
     "cwd": "[START_DIR]/fuchsia-integration",

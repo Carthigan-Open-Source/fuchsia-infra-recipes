@@ -993,6 +993,10 @@ class AutoRollerApi(recipe_api.RecipeApi):
             timeout = datetime.timedelta(seconds=opts.push_timeout_secs)
 
         def do_push():
+            upload_kwargs = {}
+            if opts.remote:
+                upload_kwargs["remote"] = self.m.sso.sso_to_https(opts.remote)
+
             step = self.m.git.upload_cl(
                 upstream_ref=opts.upstream_ref,
                 labels=self._compute_labels(opts),
@@ -1007,6 +1011,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 stdout=self.m.raw_io.output_text(),
                 stderr=self.m.raw_io.output_text(),
                 ok_ret="any",
+                **upload_kwargs,
             )
             if step.retcode:
                 step.presentation.logs["stderr"] = step.stderr

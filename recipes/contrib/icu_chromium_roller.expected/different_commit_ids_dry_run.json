@@ -1100,7 +1100,7 @@
       "push",
       "--push-option",
       "nokeycheck",
-      "origin",
+      "foo",
       "HEAD:refs/for/main%l=Commit-Queue+1"
     ],
     "cwd": "[START_DIR]/foo-integration",

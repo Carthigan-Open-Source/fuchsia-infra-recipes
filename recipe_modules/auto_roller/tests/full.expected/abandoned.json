@@ -1289,7 +1289,7 @@
       "nokeycheck",
       "--push-option",
       "opt1",
-      "origin",
+      "https://fuchsia.googlesource.com/integration",
       "HEAD:refs/for/main%l=Bot-Commit+1,l=Commit-Queue+2,notify=ALL,cc=noreply@example.com"
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
