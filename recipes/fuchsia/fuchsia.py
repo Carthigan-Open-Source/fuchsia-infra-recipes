@@ -91,6 +91,8 @@ PROPERTIES = InputProperties
 
 FAILED_SHARDS_PROPERTY = "failed_shard_names"
 REUSED_SHARD_COUNT_PROPERTY = "reused_shard_count"
+SHARD_TO_FAILED_TESTS_PROPERTY = "shard_to_failed_tests"
+FAILED_TESTS_PROPERTY = "failed_test_names"
 
 
 def RunSteps(api, props):
@@ -770,13 +772,23 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
         upload_to_catapult=upload_to_catapult,
         shards_to_rerun=previous_failed_test_shards,
     )
-    with api.step.nest("record failed_shard_names") as presentation:
-        failed_tasks = [task for task in testing_tasks if task.failed]
-        if failed_tasks:
+
+    testing_metrics = api.testing.testing_metrics(testing_tasks)
+
+    # Expose these so tools can be used to re-run these failed tests/shards.
+    with api.step.nest("record failed shard test metrics") as presentation:
+        presentation.properties[FAILED_TESTS_PROPERTY] = sorted(
+            set(testing_metrics.failed_tests_no_tefmo)
+        )
+        if testing_metrics.failed_tasks:
             # consumed by CQ retries
-            presentation.properties[FAILED_SHARDS_PROPERTY] = [
-                task.name for task in failed_tasks
-            ]
+            presentation.properties[FAILED_SHARDS_PROPERTY] = (
+                testing_metrics.failed_tasks
+            )
+        if testing_metrics.shard_to_failed_tests:
+            presentation.properties[SHARD_TO_FAILED_TESTS_PROPERTY] = (
+                testing_metrics.shard_to_failed_tests
+            )
         if previous_failed_test_shards:
             passed_shards_skipped = [
                 task_request
@@ -789,24 +801,13 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
             presentation.properties[REUSED_SHARD_COUNT_PROPERTY] = len(
                 passed_shards_skipped
             )
-
-    successful_results = skipped_results.copy()
-    task_ids = []
-
-    for task in testing_tasks:
-        for attempt in task.attempts:
-            task_ids.append(attempt.task_id)
-            if attempt.success:
-                assert attempt.test_results, f"no results for task {attempt.task_id}"
-                successful_results.append(attempt.test_results)
-
+    # Consumed by the coverage recipe.
     with api.step.nest("report swarming task ids") as presentation:
-        # Consumed by the coverage recipe.
-        presentation.properties["test-swarming-task-ids"] = task_ids
+        presentation.properties["test-swarming-task-ids"] = testing_metrics.task_ids
 
-    api.testing.raise_failures(testing_tasks)
+    api.testing.raise_failures(testing_metrics)
 
-    return successful_results
+    return skipped_results + testing_metrics.successful_results
 
 
 def get_shards_to_rerun(build: build_pb2.Build) -> list[str]:

@@ -1302,9 +1302,10 @@
   },
   {
     "cmd": [],
-    "name": "build and run tests with latest source code.record failed_shard_names",
+    "name": "build and run tests with latest source code.record failed shard test metrics",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@failed_test_names@[]@@@"
     ]
   },
   {
@@ -1313,14 +1314,6 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@SET_BUILD_PROPERTY@test-swarming-task-ids@[]@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "build and run tests with latest source code.record failed_test_names",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@SET_BUILD_PROPERTY@failed_test_names@[]@@@"
     ]
   },
   {

@@ -1968,9 +1968,11 @@
   },
   {
     "cmd": [],
-    "name": "record failed_shard_names",
+    "name": "record failed shard test metrics",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@failed_shard_names@[\"QEMU\"]@@@"
+      "@@@SET_BUILD_PROPERTY@failed_shard_names@[\"QEMU\"]@@@",
+      "@@@SET_BUILD_PROPERTY@failed_test_names@[\"goodbye\", \"hello\"]@@@",
+      "@@@SET_BUILD_PROPERTY@shard_to_failed_tests@{\"QEMU\": [\"hello\", \"goodbye\"]}@@@"
     ]
   },
   {
@@ -1978,13 +1980,6 @@
     "name": "report swarming task ids",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@test-swarming-task-ids@[\"610\"]@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "record failed_test_names",
-    "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@failed_test_names@[\"goodbye\", \"hello\"]@@@"
     ]
   },
   {

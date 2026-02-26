@@ -8,6 +8,7 @@ import collections
 import hashlib
 
 import attr
+from attrs import Factory, frozen
 
 from recipe_engine import recipe_api
 from recipe_engine.config_types import Path
@@ -785,6 +786,17 @@ class Task(swarming_retry_api.TriggeredTask):
                 test_results.present_tests(show_failures_in_red=show_failures_in_red)
 
 
+@frozen
+class TestingMetrics:
+    task_ids: list[str] = Factory(list)
+    failed_tasks: list[str] = Factory(list)
+    failed_tests: list[str] = Factory(list)
+    failed_tests_no_tefmo: list[str] = Factory(list)
+    failed_infra_tests: list[str] = Factory(list)
+    shard_to_failed_tests: dict[str, list[str]] = Factory(dict)
+    successful_results: list[FuchsiaTestResults] = Factory(list)
+
+
 class TestingApi(recipe_api.RecipeApi):
     """API for running tests and processing test results."""
 
@@ -937,41 +949,58 @@ class TestingApi(recipe_api.RecipeApi):
 
         return tasks
 
-    def raise_failures(self, tasks):
+    def testing_metrics(self, tasks):
         failed_tasks = []
         failed_tests = []
         failed_tests_no_tefmo = []
         failed_infra_tests = []
+        shard_to_failed_tests = {}
+        successful_results = []
+        task_ids = []
         for task in tasks:
             if task.failed:
                 failed_tasks.append(task.name)
+                shard_to_failed_tests[task.name] = []
                 # Report the test failures from the last failed attempt.
                 attempt = [a for a in task.attempts if not a.success][-1]
                 if attempt.test_results:
                     failed_tests.extend(
                         t["name"] for t in attempt.test_results.failed_tests
                     )
+                    shard_failed_tests_no_tefmo = [
+                        t["name"]
+                        for t in attempt.test_results.failed_tests
+                        if not t.get("is_testing_failure_mode")
+                    ]
+                    shard_to_failed_tests[task.name] = shard_failed_tests_no_tefmo
+                    failed_tests_no_tefmo.extend(shard_failed_tests_no_tefmo)
                     failed_infra_tests.extend(
                         t["name"]
                         for t in attempt.test_results.failed_tests
                         if t.get("result") == self._TEST_RESULT_INFRA_FAILURE
                     )
-                    failed_tests_no_tefmo.extend(
-                        t["name"]
-                        for t in attempt.test_results.failed_tests
-                        if not t.get("is_testing_failure_mode")
+            for attempt in task.attempts:
+                task_ids.append(attempt.task_id)
+                if attempt.success:
+                    assert attempt.test_results, (
+                        f"no results for task {attempt.task_id}"
                     )
+                    successful_results.append(attempt.test_results)
+        return TestingMetrics(
+            task_ids=task_ids,
+            failed_tasks=failed_tasks,
+            failed_tests=failed_tests,
+            failed_tests_no_tefmo=failed_tests_no_tefmo,
+            failed_infra_tests=failed_infra_tests,
+            shard_to_failed_tests=shard_to_failed_tests,
+            successful_results=successful_results,
+        )
 
-        # Expose these so tools can be used to re-run these failed tests.
-        with self.m.step.nest("record failed_test_names") as presentation:
-            presentation.properties["failed_test_names"] = sorted(
-                set(failed_tests_no_tefmo)
-            )
-
-        if not failed_tests:
-            if failed_tasks:
+    def raise_failures(self, testing_metrics: TestingMetrics):
+        if not testing_metrics.failed_tests:
+            if testing_metrics.failed_tasks:
                 raise self.m.step.StepFailure(
-                    f"failed to process test results for {pluralize('task', failed_tasks)}: {', '.join(sorted(failed_tasks))}"
+                    f"failed to process test results for {pluralize('task', testing_metrics.failed_tasks)}: {', '.join(sorted(testing_metrics.failed_tasks))}"
                 )
             return
 
@@ -981,7 +1010,7 @@ class TestingApi(recipe_api.RecipeApi):
                 count_info = f" ({int(failure_count)} failures)"
             return f"`{test}`{count_info}"
 
-        failure_counts = collections.Counter(failed_tests)
+        failure_counts = collections.Counter(testing_metrics.failed_tests)
         header = f"{pluralize('test', failure_counts)} failed:"
 
         # Emit a one-line summary if only one test failed, instead of using a
@@ -989,7 +1018,7 @@ class TestingApi(recipe_api.RecipeApi):
         if len(failure_counts) == 1:
             test, failure_count = failure_counts.popitem()
             error_message = f"{header} {_test_description(test, failure_count)}"
-            if failed_infra_tests:
+            if testing_metrics.failed_infra_tests:
                 raise self.m.step.InfraFailure(error_message)
             raise self.m.step.StepFailure(error_message)
 
@@ -1021,7 +1050,7 @@ class TestingApi(recipe_api.RecipeApi):
 
         # Raise InfraFuilure to turn build purple if at least one test
         # failure was a result of infrastructure issues.
-        if failed_infra_tests:
+        if testing_metrics.failed_infra_tests:
             raise self.m.step.InfraFailure("\n".join(error_lines))
 
         raise self.m.step.StepFailure("\n".join(error_lines))

@@ -1696,20 +1696,16 @@
   },
   {
     "cmd": [],
-    "name": "record failed_shard_names"
+    "name": "record failed shard test metrics",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@failed_test_names@[]@@@"
+    ]
   },
   {
     "cmd": [],
     "name": "report swarming task ids",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@test-swarming-task-ids@[\"610\"]@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "record failed_test_names",
-    "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@failed_test_names@[]@@@"
     ]
   },
   {

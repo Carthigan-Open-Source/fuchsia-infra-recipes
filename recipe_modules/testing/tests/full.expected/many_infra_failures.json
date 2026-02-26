@@ -4049,13 +4049,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "record failed_test_names",
-    "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@failed_test_names@[]@@@"
-    ]
-  },
-  {
     "failure": {
       "humanReason": "20 tests failed:\n\n- `test00` (2 failures)\n- `test01`\n- `test02`\n- `test03`\n- `test04`\n- `test05`\n- `test06`\n- `test07`\n- `test08`\n- `test09`\n- (10 more)"
     },

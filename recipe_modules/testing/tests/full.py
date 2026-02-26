@@ -125,7 +125,7 @@ def RunSteps(api, props):
         if task.attempts[-1].test_results
     ] + skipped_shard_results
 
-    api.testing.raise_failures(testing_tasks)
+    api.testing.raise_failures(api.testing.testing_metrics(testing_tasks))
     api.testing.passed_test_msg(final_results)
 
 

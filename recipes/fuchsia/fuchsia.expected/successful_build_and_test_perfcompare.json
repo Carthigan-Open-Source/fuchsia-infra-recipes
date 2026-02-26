@@ -2638,20 +2638,16 @@
   },
   {
     "cmd": [],
-    "name": "record failed_shard_names"
+    "name": "record failed shard test metrics",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@failed_test_names@[]@@@"
+    ]
   },
   {
     "cmd": [],
     "name": "report swarming task ids",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@test-swarming-task-ids@[\"9900100\", \"9900101\"]@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "record failed_test_names",
-    "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@failed_test_names@[]@@@"
     ]
   },
   {
@@ -4127,9 +4123,10 @@
   },
   {
     "cmd": [],
-    "name": "test without CL.record failed_shard_names",
+    "name": "test without CL.record failed shard test metrics",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@failed_test_names@[]@@@"
     ]
   },
   {
@@ -4138,14 +4135,6 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@SET_BUILD_PROPERTY@test-swarming-task-ids@[\"9900200\", \"9900201\"]@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "test without CL.record failed_test_names",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@SET_BUILD_PROPERTY@failed_test_names@[]@@@"
     ]
   },
   {
