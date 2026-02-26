@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import textwrap
 from collections import defaultdict
 from dataclasses import dataclass
 from urllib.parse import urlparse
@@ -84,7 +85,7 @@ def RunSteps(api, props):
         # downloaded for any target that specifies a source artifact.
         if artifact_spec.HasField("source"):
             ad_artifacts[artifact_spec.target] += ["manifest_{bid}.xml"]
-        else:
+        elif artifact_spec.HasField("file") or artifact_spec.HasField("archive"):
             ad_artifacts[artifact_spec.target] += [artifact_spec.file_path]
 
     luci_auth = api.cipd_ensure(
@@ -272,6 +273,28 @@ def apply_transformations(api, artifacts, bid, download_root, pkg_to_path):
     projects: dict[str, Project] = {}
     with api.step.nest("apply transformations to downloaded files"):
         for artifact in artifacts:
+            # Special handling for `contents` spec which doesn't fetch anything.
+            if artifact.HasField("contents"):
+                # `target` and `file_path` fields are meaningless here since
+                # we aren't pulling anything from Android, error out if they
+                # are specified to avoid any confusion.
+                if artifact.target or artifact.file_path:
+                    raise api.step.InfraFailure(
+                        "Artifacts using ContentsSpec cannot specify `target` or `file_path`"
+                    )
+
+                relative_dest = artifact.contents.destination
+                absolute_dest = pkg_to_path[artifact.cipd_path] / relative_dest
+                api.file.ensure_directory(
+                    f"ensure destination {relative_dest}",
+                    api.path.dirname(absolute_dest),
+                )
+                api.file.write_text(
+                    f"write {relative_dest}", absolute_dest, artifact.contents.contents
+                )
+
+                continue
+
             # Populate the placeholder {bid} with the actual bid.
             fp = artifact.file_path.replace("{bid}", str(bid))
             artifact_dir = download_root / artifact.target
@@ -491,6 +514,22 @@ def GenTests(api):
                         "project": "myproject",
                     },
                 },
+                {
+                    "target": "",
+                    "file_path": "",
+                    "cipd_path": "path/to/pkg",
+                    "contents": {
+                        "destination": "README.md",
+                        "contents": textwrap.dedent(
+                            """\
+                            # Foo
+
+                            ## Bar
+                            Baz
+                            """
+                        ),
+                    },
+                },
             ],
         }
         return api.properties(**{**defaults, **kwargs})
@@ -588,6 +627,52 @@ def GenTests(api):
         + api.step_data(
             "find latest build containing all artifacts.get latest bid from Android build for android-branch",
             stdout=api.raw_io.output_text(""),
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "contents_spec_invalid_target", status="INFRA_FAILURE"
+        )
+        + properties(
+            artifact_specs=[
+                {
+                    "target": "invalid_target",
+                    "file_path": "",
+                    "cipd_path": "path/to/pkg",
+                    "contents": {
+                        "destination": "README.md",
+                        "contents": "test",
+                    },
+                },
+            ]
+        )
+        + api.step_data(
+            "check if CIPD packages already exist for this bid.cipd search path/to/pkg bid:1234567",
+            api.cipd.example_search("path/to/pkg", []),
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "contents_spec_invalid_file_path", status="INFRA_FAILURE"
+        )
+        + properties(
+            artifact_specs=[
+                {
+                    "target": "",
+                    "file_path": "invalid_file_path",
+                    "cipd_path": "path/to/pkg",
+                    "contents": {
+                        "destination": "README.md",
+                        "contents": "test",
+                    },
+                },
+            ]
+        )
+        + api.step_data(
+            "check if CIPD packages already exist for this bid.cipd search path/to/pkg bid:1234567",
+            api.cipd.example_search("path/to/pkg", []),
         )
     )
 
