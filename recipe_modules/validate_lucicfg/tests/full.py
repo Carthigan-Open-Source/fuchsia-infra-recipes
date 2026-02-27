@@ -92,7 +92,7 @@ def GenTests(api):
         api.buildbucket_util.test(
             "cq_new_builder", tryjob=True, git_repo=_REMOTE, status="FAILURE"
         )
-        + properties()
+        + properties(max_attempts=1)
         + api.luci_config.mock_local_config(
             "fuchsia",
             "commit-queue.cfg",
@@ -109,7 +109,7 @@ def GenTests(api):
         api.buildbucket_util.test(
             "deleting_cq_builder", tryjob=True, git_repo=_REMOTE, status="FAILURE"
         )
-        + properties()
+        + properties(max_attempts=1)
         + api.luci_config.mock_config(
             "fuchsia",
             "commit-queue.cfg",

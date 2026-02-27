@@ -41,6 +41,9 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
         """
         assert opts.starlark_paths, "starlark_paths must not be empty"
 
+        opts.max_attempts = opts.max_attempts or 4
+        opts.retry_sleep_secs = opts.retry_sleep_secs or 5 * 60
+
         if opts.lucicfg_ensure_file:
             # TODO(olivernewman): The cleanup directory is supposed to already
             # exist, so we shouldn't need to re-ensure it in order to call
@@ -89,8 +92,8 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
                     lambda: self._check_for_deployment_race_conditions(
                         checkout_root / opts.generated_dir,
                     ),
-                    max_attempts=4,
-                    sleep=60 * 5,
+                    max_attempts=opts.max_attempts,
+                    sleep=opts.retry_sleep_secs,
                     backoff_factor=1,
                 )
 
@@ -167,6 +170,7 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
         """
         self.m.path.mock_add_directory(generated_dir / "fuchsia")
         self.m.path.mock_add_directory(generated_dir / "fuchsia_internal")
+        self.m.luci_config.clear_cache()
 
         # Our luci configs are set up such that each LUCI project's config files
         # are in a subdirectory of the "generated" directory whose name is the same
