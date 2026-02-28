@@ -6,9 +6,9 @@ from __future__ import annotations
 
 import collections
 import hashlib
+from dataclasses import dataclass, field
 
 import attr
-from attrs import Factory, frozen
 
 from recipe_engine import recipe_api
 from recipe_engine.config_types import Path
@@ -21,6 +21,17 @@ from RECIPE_MODULES.fuchsia.utils import nice_duration, pluralize
 # Name of the file produced by a testing task that contains results and outputs
 # of the tests that were run.
 TEST_SUMMARY_JSON = "summary.json"
+
+# These env vars cause botanist to only run an explicitly specified list
+# of tests, skipping all others, for example when doing retries of
+# failed tests in presubmit. If the allowlist is empty, all tests will
+# be run.
+#
+# `TEST_ALLOWLIST_LENGTH` lists how many tests there are to run, and
+# `TEST_ALLOWLIST_INDEX_N` variables specify the test at each index in
+# the list of tests to run (starting from 0).
+CQ_RETRY_TESTS_TO_RERUN_COUNT = "TEST_ALLOWLIST_LENGTH"
+CQ_RETRY_TESTS_TO_RERUN_KEY = "TEST_ALLOWLIST_INDEX_{}"
 
 
 @attr.s
@@ -786,15 +797,14 @@ class Task(swarming_retry_api.TriggeredTask):
                 test_results.present_tests(show_failures_in_red=show_failures_in_red)
 
 
-@frozen
+@dataclass
 class TestingMetrics:
-    task_ids: list[str] = Factory(list)
-    failed_tasks: list[str] = Factory(list)
-    failed_tests: list[str] = Factory(list)
-    failed_tests_no_tefmo: list[str] = Factory(list)
-    failed_infra_tests: list[str] = Factory(list)
-    shard_to_failed_tests: dict[str, list[str]] = Factory(dict)
-    successful_results: list[FuchsiaTestResults] = Factory(list)
+    task_ids: list[str] = field(default_factory=list)
+    failed_tests: list[str] = field(default_factory=list)
+    failed_tests_no_tefmo: list[str] = field(default_factory=list)
+    failed_infra_tests: list[str] = field(default_factory=list)
+    shard_to_failed_tests: dict[str, list[str]] = field(default_factory=dict)
+    successful_results: list[FuchsiaTestResults] = field(default_factory=list)
 
 
 class TestingApi(recipe_api.RecipeApi):
@@ -811,7 +821,7 @@ class TestingApi(recipe_api.RecipeApi):
         This suffix is not meant to be shown on Buildbucket UI, only
         for providing extra information on the swarming UI.
         """
-        return shard_name.split("|")[0]
+        return shard_name.split("|")[0].strip()
 
     def shard_is_multiplied(self, shard_name: str) -> bool:
         return shard_name.startswith("multiplied:")
@@ -881,7 +891,8 @@ class TestingApi(recipe_api.RecipeApi):
         runs_per_shard: int = 1,
         retry_task_on_test_failure: bool = False,
         abort_early_if_failed: bool = True,
-        shards_to_rerun=None,
+        shard_to_failed_tests=None,
+        only_run_previously_failed_tests=False,
     ):
         """Tests a Fuchsia build by sharding.
 
@@ -899,9 +910,11 @@ class TestingApi(recipe_api.RecipeApi):
                 failures. If false, retry whole tasks on tefmocheck failures
                 but not on regular test failures.
             abort_early_if_failed (bool): Abort early if affected shards fail.
-            shards_to_rerun (list[str]): a list of shards to rerun that failed
-                in a previous build on the same patchset. A non empty list will
-                also mean skipping running shard not included in this list.
+            shard_to_failed_tests (dict[str, list[str]]): a mapping of shards to
+                tests to rerun that failed in a previous build on the same
+                patchset.
+            only_run_previously_failed_tests (bool): whether only previously
+                failed tests should be run on this CQ retry.
 
         Returns:
             A list of swarming_retry.Tasks representing the completed test
@@ -916,12 +929,24 @@ class TestingApi(recipe_api.RecipeApi):
 
         tasks = []
         for task_request in orchestration_inputs.task_requests:
+            shard_name = self.shard_name_from_task(task_request.name)
             # If shards to rerun are provided, only run those shards.
             # If no shards to rerun are provided, then run all the shards.
-            if (
-                not shards_to_rerun
-                or task_request.name.split("|")[0].strip() in shards_to_rerun
-            ):
+            if not shard_to_failed_tests or shard_name in shard_to_failed_tests:
+                tests_to_rerun = shard_to_failed_tests.get(shard_name, [])
+                if (
+                    only_run_previously_failed_tests
+                    and shard_to_failed_tests
+                    and tests_to_rerun
+                ):
+                    # Create a new slice with the updated env vars.
+                    new_env_vars = {
+                        CQ_RETRY_TESTS_TO_RERUN_COUNT: str(len(tests_to_rerun)),
+                    }
+                    for index, test in enumerate(tests_to_rerun):
+                        new_env_vars[CQ_RETRY_TESTS_TO_RERUN_KEY.format(index)] = test
+                    updated_slice = task_request[0].with_env_vars(**new_env_vars)
+                    task_request = task_request.with_slice(0, updated_slice)
                 tasks.append(
                     Task(
                         request=task_request,
@@ -950,7 +975,6 @@ class TestingApi(recipe_api.RecipeApi):
         return tasks
 
     def testing_metrics(self, tasks):
-        failed_tasks = []
         failed_tests = []
         failed_tests_no_tefmo = []
         failed_infra_tests = []
@@ -959,7 +983,6 @@ class TestingApi(recipe_api.RecipeApi):
         task_ids = []
         for task in tasks:
             if task.failed:
-                failed_tasks.append(task.name)
                 shard_to_failed_tests[task.name] = []
                 # Report the test failures from the last failed attempt.
                 attempt = [a for a in task.attempts if not a.success][-1]
@@ -972,7 +995,9 @@ class TestingApi(recipe_api.RecipeApi):
                         for t in attempt.test_results.failed_tests
                         if not t.get("is_testing_failure_mode")
                     ]
-                    shard_to_failed_tests[task.name] = shard_failed_tests_no_tefmo
+                    shard_to_failed_tests[task.name] = sorted(
+                        set(shard_failed_tests_no_tefmo)
+                    )
                     failed_tests_no_tefmo.extend(shard_failed_tests_no_tefmo)
                     failed_infra_tests.extend(
                         t["name"]
@@ -988,7 +1013,6 @@ class TestingApi(recipe_api.RecipeApi):
                     successful_results.append(attempt.test_results)
         return TestingMetrics(
             task_ids=task_ids,
-            failed_tasks=failed_tasks,
             failed_tests=failed_tests,
             failed_tests_no_tefmo=failed_tests_no_tefmo,
             failed_infra_tests=failed_infra_tests,
@@ -998,9 +1022,9 @@ class TestingApi(recipe_api.RecipeApi):
 
     def raise_failures(self, testing_metrics: TestingMetrics):
         if not testing_metrics.failed_tests:
-            if testing_metrics.failed_tasks:
+            if testing_metrics.shard_to_failed_tests:
                 raise self.m.step.StepFailure(
-                    f"failed to process test results for {pluralize('task', testing_metrics.failed_tasks)}: {', '.join(sorted(testing_metrics.failed_tasks))}"
+                    f"failed to process test results for {pluralize('task', len(testing_metrics.shard_to_failed_tests))}: {', '.join(sorted(testing_metrics.shard_to_failed_tests.keys()))}"
                 )
             return
 

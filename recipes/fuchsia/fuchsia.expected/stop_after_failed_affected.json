@@ -2972,9 +2972,8 @@
     "cmd": [],
     "name": "record failed shard test metrics",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@failed_shard_names@[\"affected:Shard1\"]@@@",
       "@@@SET_BUILD_PROPERTY@failed_test_names@[\"goodbye\", \"hello\"]@@@",
-      "@@@SET_BUILD_PROPERTY@shard_to_failed_tests@{\"affected:Shard1\": [\"hello\", \"goodbye\"]}@@@"
+      "@@@SET_BUILD_PROPERTY@shard_to_failed_tests@{\"affected:Shard1\": [\"goodbye\", \"hello\"]}@@@"
     ]
   },
   {

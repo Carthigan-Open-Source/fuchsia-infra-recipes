@@ -25,6 +25,8 @@ DEPS = [
 ]
 
 INLINE_PROPERTIES_PROTO = """
+import "google/protobuf/struct.proto";
+
 message InputProperties {
     // GCS bucket for uploading checkout, build, and test results.
     string gcs_bucket = 1;
@@ -36,6 +38,12 @@ message InputProperties {
 
     // A list of test shard names representing the subset of test shards that should be reran.
     repeated string shards_to_rerun = 4;
+
+    // A map of test shard names to the subset of tests that should be reran.
+    map<string, google.protobuf.ListValue> shard_to_failed_tests = 5;
+
+    // Whether only previously failed tests should be run on this CQ retry.
+    bool only_run_previously_failed_tests = 6;
 }
 """
 
@@ -112,7 +120,8 @@ def RunSteps(api, props):
         retry_task_on_test_failure=False,
         gcs_bucket=props.gcs_bucket,
         upload_to_catapult=props.upload_to_catapult,
-        shards_to_rerun=props.shards_to_rerun,
+        shard_to_failed_tests=props.shard_to_failed_tests,
+        only_run_previously_failed_tests=props.only_run_previously_failed_tests,
     )
 
     skipped_shard_results = api.testing.test_results_from_skipped_shards(
@@ -166,8 +175,44 @@ def GenTests(api):
     )
 
     yield (
+        api.buildbucket_util.test("test_only_running_previously_failed_tests")
+        + api.properties(
+            shards_to_rerun=["fuchsia-0000"],
+            shard_to_failed_tests={"fuchsia-0000": ["test1"]},
+            only_run_previously_failed_tests=True,
+        )
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000",
+                    dimensions=dict(device_type="QEMU"),
+                ),
+                api.testsharder.shard(
+                    name="fuchsia-skipped-0001",
+                    dimensions=dict(device_type="QEMU"),
+                    summary_if_skipped={"tests": [{"name": "test1", "result": "SKIP"}]},
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="610",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+            ]
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=0,
+        )
+    )
+
+    yield (
         api.buildbucket_util.test("test_skipping_previously_passed_test_shards")
-        + api.properties(shards_to_rerun=["fuchsia-0000"])
+        + api.properties(shard_to_failed_tests={"fuchsia-0000": []})
         + api.testsharder.execute(
             "load test shards",
             shards=[

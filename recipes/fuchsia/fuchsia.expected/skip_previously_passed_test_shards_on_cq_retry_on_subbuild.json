@@ -726,7 +726,8 @@
     "cmd": [],
     "name": "get previously failed test shards",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@previously failed shards@[\"QEMU\"]@@@"
+      "@@@SET_BUILD_PROPERTY@previously_failed_shards@[\"QEMU\"]@@@",
+      "@@@SET_BUILD_PROPERTY@previously_failed_tests@[\"fakeTest1\", \"fakeTest2\"]@@@"
     ]
   },
   {
@@ -794,9 +795,12 @@
       "@@@STEP_LOG_LINE@json.output@        \"output\": {@@@",
       "@@@STEP_LOG_LINE@json.output@          \"properties\": {@@@",
       "@@@STEP_LOG_LINE@json.output@            \"child_build_id\": \"8945511751514863183\",@@@",
-      "@@@STEP_LOG_LINE@json.output@            \"failed_shard_names\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@              \"QEMU\"@@@",
-      "@@@STEP_LOG_LINE@json.output@            ]@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"shard_to_failed_tests\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@              \"QEMU\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@                \"fakeTest1\",@@@",
+      "@@@STEP_LOG_LINE@json.output@                \"fakeTest2\"@@@",
+      "@@@STEP_LOG_LINE@json.output@              ]@@@",
+      "@@@STEP_LOG_LINE@json.output@            }@@@",
       "@@@STEP_LOG_LINE@json.output@          }@@@",
       "@@@STEP_LOG_LINE@json.output@        },@@@",
       "@@@STEP_LOG_LINE@json.output@        \"steps\": [@@@",

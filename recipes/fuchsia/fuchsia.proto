@@ -83,4 +83,9 @@ message InputProperties {
 
   // The previous build id when running a CQ retry.
   string previous_build_id = 14;
+
+  // This is a temporary property to gate running only previously failed tests.
+  // Whether to only run previously failed tests on a CQ retry. A retry is the
+  // same builder running on the same patchset a second time.
+  bool only_run_previously_failed_tests = 15;
 }
