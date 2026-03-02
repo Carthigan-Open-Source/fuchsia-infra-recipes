@@ -131,6 +131,8 @@ def gen_rustdoc(api, checkout_root, docs_dir, build_results):
                 "--verbose",  # make debugging failures easier
                 "--output-base",
                 rebased_rustdoc_link_output_base,
+                "--save-actions-to",
+                f"{rebased_rustdoc_link_output_base}/actions.json",
             ],
         )
 
@@ -138,7 +140,7 @@ def gen_rustdoc(api, checkout_root, docs_dir, build_results):
     # of the contents of the docs/rust/actions.json file.
     rustdoc_actions = api.file.read_json(
         "read the documentation plan that fx rustdoc-link --dry-run generated",
-        build_results.build_dir.joinpath("docs", "rust", "actions.json"),
+        rustdoc_link_output_base.joinpath("actions.json"),
         test_data={
             "host_action": {
                 "build_action": None,

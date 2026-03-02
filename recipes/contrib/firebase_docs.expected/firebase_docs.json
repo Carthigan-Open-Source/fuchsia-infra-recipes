@@ -5247,7 +5247,9 @@
       "--no-build",
       "--verbose",
       "--output-base",
-      "../../../../[CLEANUP]/rustdoc_link_output_base_tmp_1"
+      "../../../../[CLEANUP]/rustdoc_link_output_base_tmp_1",
+      "--save-actions-to",
+      "../../../../[CLEANUP]/rustdoc_link_output_base_tmp_1/actions.json"
     ],
     "cwd": "[START_DIR]/fuchsia/out/not-default",
     "env": {
@@ -5279,7 +5281,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/out/not-default/docs/rust/actions.json",
+      "[CLEANUP]/rustdoc_link_output_base_tmp_1/actions.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
