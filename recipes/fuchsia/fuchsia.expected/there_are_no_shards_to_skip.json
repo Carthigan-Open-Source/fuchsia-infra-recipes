@@ -673,8 +673,7 @@
     "cmd": [],
     "name": "get previously failed test shards",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@previously_failed_shards@[]@@@",
-      "@@@SET_BUILD_PROPERTY@previously_failed_tests@[]@@@"
+      "@@@SET_BUILD_PROPERTY@previously_failed_shards@[]@@@"
     ]
   },
   {

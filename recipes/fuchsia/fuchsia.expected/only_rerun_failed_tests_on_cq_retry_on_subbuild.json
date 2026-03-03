@@ -1821,6 +1821,7 @@
     "name": "record failed shard test metrics",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@failed_test_names@[]@@@",
+      "@@@SET_BUILD_PROPERTY@reran_test_count@2@@@",
       "@@@SET_BUILD_PROPERTY@reused_shard_count@1@@@"
     ]
   },

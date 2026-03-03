@@ -726,8 +726,7 @@
     "cmd": [],
     "name": "get previously failed test shards",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@previously_failed_shards@[\"QEMU\"]@@@",
-      "@@@SET_BUILD_PROPERTY@previously_failed_tests@[\"fakeTest1\", \"fakeTest2\"]@@@"
+      "@@@SET_BUILD_PROPERTY@previously_failed_shards@[\"QEMU\"]@@@"
     ]
   },
   {

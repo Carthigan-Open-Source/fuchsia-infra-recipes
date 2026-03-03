@@ -90,6 +90,7 @@ DEPS = [
 PROPERTIES = InputProperties
 
 REUSED_SHARD_COUNT_PROPERTY = "reused_shard_count"
+RERAN_TEST_COUNT_PROPERTY = "reran_test_count"
 SHARD_TO_FAILED_TESTS_PROPERTY = "shard_to_failed_tests"
 FAILED_TESTS_PROPERTY = "failed_test_names"
 
@@ -149,6 +150,10 @@ def RunSteps(api, props):
                 if REUSED_SHARD_COUNT_PROPERTY in output_build.output.properties.keys():
                     presentation.properties[REUSED_SHARD_COUNT_PROPERTY] = (
                         output_build.output.properties[REUSED_SHARD_COUNT_PROPERTY]
+                    )
+                if RERAN_TEST_COUNT_PROPERTY in output_build.output.properties.keys():
+                    presentation.properties[RERAN_TEST_COUNT_PROPERTY] = (
+                        output_build.output.properties[RERAN_TEST_COUNT_PROPERTY]
                     )
             if all_tests_passed:
                 build_fuchsia_future.cancel()
@@ -717,8 +722,9 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
         and props.skip_test_shards_on_cq_retry
         and props.previous_build_id
     )
-    previous_failed_test_shards = []
     shard_to_failed_tests_map = {}
+    previous_failed_test_shards = []
+    previous_failed_tests = []
     if should_skip_passed_test_shards:
         with api.step.nest("get previously failed test shards") as presentation:
             previous_build = api.buildbucket.get(
@@ -726,16 +732,20 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
                 fields=api.buildbucket.DEFAULT_FIELDS.union({"steps"}),
             )
             if previous_build:
-                previous_failed_test_shards.extend(get_shards_to_rerun(previous_build))
                 shard_to_failed_tests_map = get_shard_to_failed_tests_map(
                     previous_build
+                )
+                previous_failed_test_shards.extend(get_shards_to_rerun(previous_build))
+                previous_failed_tests.extend(
+                    get_failed_tests(shard_to_failed_tests_map)
                 )
             presentation.properties["previously_failed_shards"] = (
                 previous_failed_test_shards
             )
-            presentation.properties["previously_failed_tests"] = get_failed_tests(
-                shard_to_failed_tests_map
-            )
+            if props.only_run_previously_failed_tests:
+                presentation.properties["previously_failed_tests"] = (
+                    previous_failed_tests
+                )
 
     skipped_results = get_skipped_results(
         api, orchestration_inputs, previous_failed_test_shards
@@ -808,6 +818,10 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
             presentation.properties[REUSED_SHARD_COUNT_PROPERTY] = len(
                 passed_shards_skipped
             )
+            if props.only_run_previously_failed_tests and previous_failed_tests:
+                presentation.properties[RERAN_TEST_COUNT_PROPERTY] = len(
+                    previous_failed_tests
+                )
     # Consumed by the coverage recipe.
     with api.step.nest("report swarming task ids") as presentation:
         presentation.properties["test-swarming-task-ids"] = testing_metrics.task_ids
@@ -1170,6 +1184,15 @@ def GenTests(api):
         },
     )
 
+    subbuild_that_only_reruns_failed_tests = api.subbuild.try_build_message(
+        builder="builder",
+        status="SUCCESS",
+        output_props={
+            REUSED_SHARD_COUNT_PROPERTY: 3,
+            RERAN_TEST_COUNT_PROPERTY: 8,
+        },
+    )
+
     subbuild_that_runs_tests_on_reused_fuchsia_build_with_failed_tests = (
         api.subbuild.try_build_message(
             builder="builder",
@@ -1318,7 +1341,7 @@ def GenTests(api):
             step_name="check if building fuchsia can be skipped.buildbucket.search",
         )
         + api.subbuild.child_build_steps(
-            builds=[subbuild_that_skips_passed_test_shards],
+            builds=[subbuild_that_only_reruns_failed_tests],
             launch_step="run tests reusing previous child build",
             collect_step="run tests reusing previous child build",
         )

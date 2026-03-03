@@ -472,6 +472,7 @@
       "@@@STEP_LOG_LINE@json.output@        },@@@",
       "@@@STEP_LOG_LINE@json.output@        \"output\": {@@@",
       "@@@STEP_LOG_LINE@json.output@          \"properties\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"reran_test_count\": 8,@@@",
       "@@@STEP_LOG_LINE@json.output@            \"reused_shard_count\": 3@@@",
       "@@@STEP_LOG_LINE@json.output@          }@@@",
       "@@@STEP_LOG_LINE@json.output@        },@@@",
@@ -707,6 +708,7 @@
     "cmd": [],
     "name": "record CQ retry metrics",
     "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@reran_test_count@8.0@@@",
       "@@@SET_BUILD_PROPERTY@reused_shard_count@3.0@@@"
     ]
   },
