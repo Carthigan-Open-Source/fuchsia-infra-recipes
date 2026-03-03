@@ -38,12 +38,17 @@ provide helper functions for mocking results of various recipe steps.
 ## Running tests
 
 After making a code change, you can run unit tests by running
-`./recipes.py test train -x`.
+`./scripts/recipes-py-for-agent.sh test train -x`.
 
 Note that that command also automatically updates the "expectation" golden
 files. For pure refactorings with no expected behavior changes, such as function
-renamings, use `./recipes.py test run -x` instead, which not only runs the tests
-but also asserts that the expectation files are unaffected by the code changes.
+renamings, use `./scripts/recipes-py-for-agent.sh test run -x` instead, which
+not only runs the tests but also asserts that the expectation files are
+unaffected by the code changes.
+
+(`scripts/recipes-py-for-agent.sh` is a wrapper around `recipes.py` that adds
+necessary directories to `PATH` for running recipe commands locally. Agents
+should ALWAYS use `scripts/recipes-py-for-agent.sh` in place of `recipes.py`).
 
 ## Formatting
 
