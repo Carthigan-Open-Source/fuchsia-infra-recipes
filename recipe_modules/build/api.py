@@ -6,13 +6,14 @@ from __future__ import annotations
 
 import contextlib
 import copy
+import dataclasses
 import functools
 import json
 
-import attr
 from google.protobuf import json_format as jsonpb
 
 from recipe_engine import recipe_api
+from recipe_engine.config_types import Path
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builder_common as builder_common_pb2,
@@ -27,6 +28,8 @@ from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
 from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
     set_artifacts as fint_set_artifacts_pb2,
 )
+
+from RECIPE_MODULES.fuchsia.checkout.api import FuchsiaCheckoutResults
 
 from .orchestration_inputs import TestOrchestrationInputs
 
@@ -123,22 +126,19 @@ class NoSuchTool(Exception):
         )
 
 
-@attr.s
-class _FuchsiaBuildResults:
+@dataclasses.dataclass
+class FuchsiaBuildResults:
     """Represents the outputs of a completed build of Fuchsia."""
 
-    _api = attr.ib()
-    checkout = attr.ib()
-    build_dir = attr.ib()
-    gn_results = attr.ib()
-    images = attr.ib(factory=list)
-    archives = attr.ib(factory=list)
-    _size_check_failed = attr.ib(init=False, default=False)
-    fint_build_artifacts = attr.ib(
-        type=fint_build_artifacts_pb2.BuildArtifacts, default=None
-    )
-    product_bundle_override = attr.ib(type=str, default=None)
-    bazel_sdk_name = attr.ib(type=str, default=None)
+    _api: recipe_api.RecipeApi
+    checkout: FuchsiaCheckoutResults
+    build_dir: Path
+    gn_results: GNResults
+    images: list = dataclasses.field(default_factory=list)
+    archives: list = dataclasses.field(default_factory=list)
+    fint_build_artifacts: fint_build_artifacts_pb2.BuildArtifacts | None = None
+    product_bundle_override: str | None = None
+    bazel_sdk_name: str | None = None
 
     @property
     def set_metadata(self):
@@ -814,31 +814,30 @@ class _FuchsiaBuildResults:
             )
 
 
-@attr.s(frozen=True)
-class _GNResults:
-    """_GNResults represents the result of a `gn gen` invocation in the fuchsia build.
+@dataclasses.dataclass(frozen=True)
+class GNResults:
+    """GNResults represents the result of a `gn gen` invocation in the fuchsia build.
 
     It exposes the API of the build, which defines how one can invoke
     ninja.
     """
 
-    _api = attr.ib()
-    build_dir = attr.ib()
-    fint_set_artifacts = attr.ib(
+    _api: recipe_api.RecipeApi
+    build_dir: Path
+    fint_set_artifacts: fint_set_artifacts_pb2.SetArtifacts = dataclasses.field(
         # Optional for convenience when writing tests. Production recipe code
         # should always populate this field.
         default=None,
         # Proto objects are not hashable.
         hash=False,
     )
-    # The following attributes are private because they are only intended to be
-    # used from within this recipe module, not by any recipes that use this
-    # recipe module.
-    _fint_path = attr.ib(default=None)
-    _fint_params_path = attr.ib(default=None)
-    _fint_context = attr.ib(default=None)
+    # The following attributes are are only intended to be used from within this
+    # recipe module, not by any recipes that use this recipe module.
+    fint_path: Path | None = None
+    fint_params_path: Path | None = None
+    fint_context: context_pb2.Context | None = None
 
-    def __attrs_post_init__(self):
+    def __post_init__(self):
         # Eagerly read in the tools manifest so that it always has the same
         # step name regardless of when the caller first accesses the manifest.
         self._tools  # noqa: B018
@@ -1114,7 +1113,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         Fuchsia-the-operating-system (i.e. the Fuchsia images).
 
         Args:
-            checkout (CheckoutResult): The Fuchsia checkout result.
+            checkout (FuchsiaCheckoutResult): The Fuchsia checkout result.
             fint_params_path (str): The path, relative to the checkout root,
                 of a platform spec textproto to pass to fint.
             build_dir (Path): The build output directory.
@@ -1260,7 +1259,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 version.
 
         Returns:
-            A _GNResults object.
+            A GNResults object.
         """
         assert fint_params_path, "fint_params_path must be set"
 
@@ -1378,8 +1377,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         well as the fint params path to determine what targets to build.
 
         Args:
-            checkout (CheckoutResult): The Fuchsia checkout result.
-            gn_results (_GNResults): GN gen results.
+            checkout (FuchsiaCheckoutResults): The Fuchsia checkout result.
+            gn_results (GNResults): GN gen results.
             presentation (StepPresentation): Presentation to attach important
                 logs to.
             allow_dirty (bool): Skip the ninja no op check.
@@ -1419,15 +1418,18 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         else:
             rbe_context = contextlib.nullcontext()
 
-        context = copy.deepcopy(gn_results._fint_context)
+        context = copy.deepcopy(gn_results.fint_context)
+
+        # The `skip_ninja_noop_check` is only relevant for `fint build` and
+        # should not be set for `fint set`.
         context.skip_ninja_noop_check = allow_dirty
 
         with bes_context, rbe_context:
             fint_build_step = self._run_fint(
                 step_name="ninja",
                 command="build",
-                fint_path=gn_results._fint_path,
-                static_path=gn_results._fint_params_path,
+                fint_path=gn_results.fint_path,
+                static_path=gn_results.fint_params_path,
                 context=context,
                 log_dir=build_logs_dir,
                 timeout=timeout_secs,
@@ -1619,10 +1621,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         return False
 
     def gn_results(self, *args, **kwargs):
-        return _GNResults(self.m, *args, **kwargs)
+        return GNResults(self.m, *args, **kwargs)
 
     def build_results(self, *args, **kwargs):
-        return _FuchsiaBuildResults(self.m, *args, **kwargs)
+        return FuchsiaBuildResults(self.m, *args, **kwargs)
 
     def download_test_orchestration_inputs(self, digest):
         return TestOrchestrationInputs.download(self.m, digest)

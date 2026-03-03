@@ -4,8 +4,9 @@
 
 from __future__ import annotations
 
-import attr
+import dataclasses
 
+from recipe_engine import recipe_api
 from recipe_engine.config_types import Path
 
 from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
@@ -13,6 +14,7 @@ from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
 )
 
 from RECIPE_MODULES.fuchsia.testsharder.api import Shard
+from RECIPE_MODULES.recipe_engine.swarming.api import TaskRequest
 
 # The path to the generated sources dir within a CAS archive.
 GENERATED_SOURCES_DIR = "generated_sources"
@@ -26,7 +28,7 @@ TRIAGE_SOURCES_JSON = "triage_sources.json"
 CTF_FIDL_METHOD_SUMMARY_JSON = "ctf_fidl_method_summary.json"
 
 
-def tool_attrib(tool, linux_x64=False, **kwargs):
+def tool_field(tool, linux_x64=False, **kwargs):
     """Declare a tool to include in the test orchestration inputs.
 
     Args:
@@ -34,7 +36,7 @@ def tool_attrib(tool, linux_x64=False, **kwargs):
             the tool when uploading to CAS.
         linux_x64 (bool): Whether the tool is only run by the orchestrator
             builder, which always runs on a Linux x64 bot.
-        **kwargs (dict): Passed through to attr.ib().
+        **kwargs (dict): Passed through to dataclasses.field().
     """
     tool_kwargs = {"name": tool}
     if linux_x64:
@@ -43,42 +45,42 @@ def tool_attrib(tool, linux_x64=False, **kwargs):
         tool_kwargs.update(cpu="x64", os="linux")
 
     metadata = {"tool_kwargs": tool_kwargs}
-    return attr.ib(metadata=metadata, **kwargs)
+    return dataclasses.field(metadata=metadata, **kwargs)
 
 
-@attr.s
+@dataclasses.dataclass
 class TestOrchestrationInputs:
     """Data used to orchestrate testing."""
 
-    _api = attr.ib()
+    _api: recipe_api.RecipeApi
     # A list of swarming.TaskRequests that the orchestrator should launch.
     # It will be serialized to a JSON file for transfer via CAS.
-    task_requests = attr.ib(type=list)
-    fint_set_metadata = attr.ib(type=fint_set_artifacts_pb2.SetArtifacts.Metadata)
+    task_requests: list[TaskRequest]
+    fint_set_metadata: fint_set_artifacts_pb2.SetArtifacts.Metadata
     # generated_sources should be a list of file paths relative to the
     # generated_sources_root.
-    generated_sources = attr.ib(type=list)
-    generated_sources_root = attr.ib(type=Path)
-    triage_sources = attr.ib(type=list)
-    triage_sources_root = attr.ib(type=Path)
-    ctf_fidl_method_summary = attr.ib(type=list)
-    ctf_fidl_method_summary_root = attr.ib(type=Path)
-    shards = attr.ib(type=list)
+    generated_sources: list
+    generated_sources_root: Path
+    triage_sources: list
+    triage_sources_root: Path
+    ctf_fidl_method_summary: list
+    ctf_fidl_method_summary_root: Path
+    shards: list[Shard]
 
     # Tools that will be copied to the orchestrator via CAS.
     # These should really all be linux_x64=True, but on Mac builders we don't have
     # access to linux_x64 versions of some of the tools, and we get away with it
     # because the tools aren't actually needed by the orchestrator.
-    covargs = tool_attrib(tool="covargs", linux_x64=True)
-    fidl_coverage_tool = tool_attrib(tool="fidl_coverage")
-    llvm_cov = tool_attrib(tool="llvm-cov")
-    llvm_profdata = tool_attrib(tool="llvm-profdata")
-    llvm_symbolizer = tool_attrib(tool="llvm-symbolizer")
-    perfcompare = tool_attrib(tool="perfcompare")
-    symbolizer_tool = tool_attrib(tool="symbolizer")
-    resultdb = tool_attrib(tool="resultdb", linux_x64=True)
-    tefmocheck = tool_attrib(tool="tefmocheck", linux_x64=True)
-    triage = tool_attrib(tool="triage", linux_x64=True)
+    covargs: Path = tool_field(tool="covargs", linux_x64=True)
+    fidl_coverage_tool: Path = tool_field(tool="fidl_coverage")
+    llvm_cov: Path = tool_field(tool="llvm-cov")
+    llvm_profdata: Path = tool_field(tool="llvm-profdata")
+    llvm_symbolizer: Path = tool_field(tool="llvm-symbolizer")
+    perfcompare: Path = tool_field(tool="perfcompare")
+    symbolizer_tool: Path = tool_field(tool="symbolizer")
+    resultdb: Path = tool_field(tool="resultdb", linux_x64=True)
+    tefmocheck: Path = tool_field(tool="tefmocheck", linux_x64=True)
+    triage: Path = tool_field(tool="triage", linux_x64=True)
 
     # Constant shared between recipes that produce and consume.
     # Property that holds the CAS digest of the test orchestration inputs.
@@ -99,7 +101,7 @@ class TestOrchestrationInputs:
         include_generated_sources=False,
     ):
         kwargs = dict(
-            api=api,
+            _api=api,
             generated_sources=(
                 build_results.generated_sources if include_generated_sources else []
             ),
@@ -112,11 +114,11 @@ class TestOrchestrationInputs:
             ctf_fidl_method_summary=build_results.ctf_fidl_method_summary,
             ctf_fidl_method_summary_root=build_results.checkout.root_dir,
         )
-        for attrib in attr.fields(cls):
-            tool_kwargs = attrib.metadata.get("tool_kwargs")
+        for field in dataclasses.fields(cls):
+            tool_kwargs = field.metadata.get("tool_kwargs")
             if tool_kwargs is None:
                 continue
-            kwargs[attrib.name] = build_results.tool(**tool_kwargs)
+            kwargs[field.name] = build_results.tool(**tool_kwargs)
         return cls(**kwargs)
 
     @classmethod
@@ -130,7 +132,7 @@ class TestOrchestrationInputs:
         Returns:
             A TestOrchestrationInputs object.
         """
-        kwargs = dict(api=api)
+        kwargs = dict(_api=api)
 
         with api.step.nest("download test orchestration inputs"):
             download_dir = api.path.mkdtemp("test-orchestration-inputs")
@@ -213,11 +215,11 @@ class TestOrchestrationInputs:
                 ctf_fidl_method_summary_root=download_dir,
             )
 
-        for attrib in attr.fields(cls):
-            tool_kwargs = attrib.metadata.get("tool_kwargs")
+        for field in dataclasses.fields(cls):
+            tool_kwargs = field.metadata.get("tool_kwargs")
             if not tool_kwargs:
                 continue
-            kwargs[attrib.name.lstrip("_")] = download_dir / tool_kwargs["name"]
+            kwargs[field.name.lstrip("_")] = download_dir / tool_kwargs["name"]
 
         return cls(**kwargs)
 
@@ -297,9 +299,9 @@ class TestOrchestrationInputs:
             indent=2,
         )
 
-        for attrib in attr.fields(type(self)):
-            tool_kwargs = attrib.metadata.get("tool_kwargs")
-            target_path = getattr(self, attrib.name)
+        for field in dataclasses.fields(type(self)):
+            tool_kwargs = field.metadata.get("tool_kwargs")
+            target_path = getattr(self, field.name)
             if not target_path or not tool_kwargs:
                 continue
             self._api.path.mock_add_paths(target_path)

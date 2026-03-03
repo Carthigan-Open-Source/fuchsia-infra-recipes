@@ -14,6 +14,7 @@ DEPS = [
     "fuchsia/buildproxywrap",
     "fuchsia/cache",
     "fuchsia/cas_util",
+    "fuchsia/checkout",
     "fuchsia/gerrit",
     "fuchsia/gsutil",
     "fuchsia/macos_sdk",

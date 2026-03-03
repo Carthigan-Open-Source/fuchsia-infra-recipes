@@ -5,10 +5,9 @@
 from __future__ import annotations
 
 import collections
+import dataclasses
 import datetime
 from typing import Any
-
-import attr
 
 from recipe_engine import recipe_api
 
@@ -62,14 +61,17 @@ PASS_THROUGH_PROPERTIES = {
 }
 
 
-@attr.s
+@dataclasses.dataclass
 class SubbuildResult:
     """Subbuild result metadata."""
 
-    builder = attr.ib(type=str)
-    build_id = attr.ib(type=str, converter=str)
-    url = attr.ib(type=str, default=None)
-    build_proto = attr.ib(type=build_pb2.Build, default=None)
+    builder: str
+    build_id: str
+    url: str | None = None
+    build_proto: build_pb2.Build | None = None
+
+    def __post_init__(self):
+        self.build_id = str(self.build_id)
 
 
 class SubbuildApi(recipe_api.RecipeApi):

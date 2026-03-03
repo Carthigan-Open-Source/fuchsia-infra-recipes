@@ -6,14 +6,14 @@
 from __future__ import annotations
 
 import abc
+import dataclasses
 import itertools
 from urllib.parse import urlparse
-
-import attr
 
 from recipe_engine import recipe_api
 
 from RECIPE_MODULES.fuchsia.utils import pluralize
+from RECIPE_MODULES.recipe_engine.swarming import api as swarming_api
 
 DEFAULT_MAX_ATTEMPTS = 2
 
@@ -22,27 +22,27 @@ def _shard_name_from_task(shard_name):
     return shard_name.split("|")[0]
 
 
-@attr.s
+@dataclasses.dataclass
 class Attempt:
     """References a specific attempt of a task."""
 
-    task_id = attr.ib(type=str)
-    index = attr.ib(type=int, default=None)  # Number of prior attempts.
-    host = attr.ib(type=str, default=None)
-    task_ui_link = attr.ib(type=str, default=None)
+    task_id: str
+    index: int | None = None  # Number of prior attempts.
+    host: str | None = None
+    task_ui_link: str | None = None
     # api.swarming.TaskResult from api.swarming.collect() call.
-    result = attr.ib(default=None)
+    result: swarming_api.TaskResult | None = None
     # This attribute should be set by overrides of Task.process_result(). It
     # indicates that even though at the swarming level the task may have
     # passed something failed inside that larger task.
-    failure_reason = attr.ib(type=str, default="")
-    has_flakes = attr.ib(type=bool, default=False)
-    has_infra_failures = attr.ib(type=bool, default=False)
-    task_outputs_link = attr.ib(type=str, default=None)
-    controller_logs_link = attr.ib(type=str, default=None)
-    logs = attr.ib(type=dict, default=attr.Factory(dict))
+    failure_reason: str = ""
+    has_flakes: bool = False
+    has_infra_failures: bool = False
+    task_outputs_link: str | None = None
+    controller_logs_link: str | None = None
+    logs: dict[str, str] = dataclasses.field(default_factory=dict)
 
-    def __attrs_post_init__(self):
+    def __post_init__(self):
         # The led module gives the host and the id, but the swarming module
         # gives the link and the id. Require the id (since it has no default
         # above) and require either the host or task_ui_link attributes.

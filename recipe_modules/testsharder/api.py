@@ -12,90 +12,87 @@ https://fuchsia.googlesource.com/fuchsia/+/refs/heads/main/tools/integration/tes
 
 from __future__ import annotations
 
+import dataclasses
 import re
-
-import attr
 
 from recipe_engine import recipe_api
 
 
-@attr.s(frozen=True)
+@dataclasses.dataclass(frozen=True)
 class Shard:
     """Represents an immutable shard of several tests with one common environment."""
 
     # The name of the shard.
-    name = attr.ib(type=str)
+    name: str
 
     # Whether this shard can be skipped. If this shard has tests that should be
     # run, this will be false.
-    skippable = attr.ib(type=bool)
+    skippable: bool
 
     # The device type (or os for host tests) and target CPU architecture.
-    env_name = attr.ib(type=str)
+    env_name: str
 
     # A sequence of dicts representing tests.
-    tests = attr.ib(converter=tuple)
+    tests: list[dict]
 
     # A dictionary of Swarming dimensions, mapping name to value.
-    _dimensions = attr.ib(
-        type=dict, converter=lambda d: {k: str(v) for k, v in d.items()}
-    )
+    dimensions: dict[str, str]
 
     # The host CPU for this shard.
-    host_cpu = attr.ib(type=str)
+    host_cpu: str
 
     # The execution timeout to set for the task that runs this shard.
-    timeout_secs = attr.ib(type=int, default=0)
+    timeout_secs: int = 0
 
     # A service account to be attached to a swarming task when this shard is run.
-    service_account = attr.ib(type=str, default="")
+    service_account: str = ""
 
     # The runtime dependencies of the tests in the shard given as relative paths
     # within the build directory. This field only makes sense for Linux and Mac
     # tests.
-    deps = attr.ib(factory=tuple, converter=tuple)
+    deps: list[str] = dataclasses.field(default_factory=list)
 
     # Whether the test is expected to run against a product bundle that supports
     # SSH.
-    expects_ssh = attr.ib(type=bool, default=False)
+    expects_ssh: bool = False
 
     # Whether the test is a boot test.
-    is_boot_test = attr.ib(type=bool, default=False)
+    is_boot_test: bool = False
 
     # A summary containing the test results of this shard.
-    summary_if_skipped = attr.ib(factory=dict)
+    summary_if_skipped: dict = dataclasses.field(default_factory=dict)
 
     # The CIPD packages to install on the Swarming task that runs this shard.
-    cipd_packages = attr.ib(factory=tuple, converter=tuple)
+    cipd_packages: list[str] = dataclasses.field(default_factory=list)
 
     # The swarming bot dimensions to use for this shard.
-    bot_dimensions = attr.ib(factory=dict)
+    bot_dimensions: dict[str, str] = dataclasses.field(default_factory=dict)
 
     # The experiments from the testsharder_params.
-    experiment_specs = attr.ib(factory=tuple, converter=tuple)
+    experiment_specs: list[str] = dataclasses.field(default_factory=list)
 
     # The actual experiments enabled for this shard. The same set
     # of experiments should be enabled for every shard in a single build.
-    enabled_experiments = attr.ib(factory=tuple, converter=tuple)
+    enabled_experiments: list[str] = dataclasses.field(default_factory=list)
 
     # The base swarming command.
-    base_command = attr.ib(factory=tuple, converter=tuple)
+    base_command: list[str] = dataclasses.field(default_factory=list)
 
     # The relative cwd to use for the swarming task.
-    relative_cwd = attr.ib(type=str, default="")
+    relative_cwd: str = ""
 
     # The test manifest containing all the tests to run.
-    tests_json = attr.ib(type=str, default="")
+    tests_json: str = ""
 
     # The botanist config.
-    botanist_config = attr.ib(type=str, default="")
+    botanist_config: str = ""
 
     # The env_prefixes to set on the task request for this shard.
-    env_prefixes = attr.ib(factory=dict)
+    env_prefixes: dict[str, str] = dataclasses.field(default_factory=dict)
 
     # The fint set artifacts metadata attached to the shard when running with
     # local build artifacts.
-    build_metadata = attr.ib(factory=dict)
+    build_metadata: dict[str, str] = dataclasses.field(default_factory=dict)
 
     @classmethod
     def from_jsonish(cls, jsond):
@@ -128,29 +125,24 @@ class Shard:
 
     def to_jsonish(self):
         """Generates a JSON-compatible dictionary from this Shard."""
-        result = attr.asdict(self)
+        result = dataclasses.asdict(self)
         result["environment"] = {
             "dimensions": self.dimensions,
             "service_account": self.service_account,
         }
-        result.pop("_dimensions", None)
+        result.pop("dimensions", None)
         result.pop("service_account", None)
         return result
 
     @property
-    def dimensions(self):
-        """The Swarming dimensions (dict[str]str) specified by the shard."""
-        return self._dimensions.copy()
-
-    @property
     def os(self):
         """Returns the OS that the shard's tests should run on."""
-        return self._dimensions.get("os")
+        return self.dimensions.get("os")
 
     @property
     def device_type(self):
         """Returns the device type used by the shard."""
-        return self._dimensions.get("device_type")
+        return self.dimensions.get("device_type")
 
     @property
     def targets_fuchsia(self):
@@ -163,17 +155,17 @@ class Shard:
         return self.skippable
 
 
-@attr.s(frozen=True)
+@dataclasses.dataclass(frozen=True)
 class TestModifier:
-    name = attr.ib(type=str)
-    os = attr.ib(type=str, converter=lambda x: x or "", default="")
-    total_runs = attr.ib(type=int, converter=lambda x: int(x) if x else 0, default=0)
-    affected = attr.ib(type=bool, default=False)
-    max_attempts = attr.ib(type=int, default=1)
-    max_matches = attr.ib(type=int, default=50)
+    name: str
+    os: str = ""
+    total_runs: int = 0
+    affected: bool = False
+    max_attempts: int = 1
+    max_matches: int = 50
 
     def render_to_jsonish(self):
-        return attr.asdict(self)
+        return dataclasses.asdict(self)
 
     def merge(self, mod):
         """Returns a new TestModifier with merged fields from mod and self.
@@ -183,7 +175,7 @@ class TestModifier:
         larger value.
         """
         fields = {}
-        for field in attr.fields(TestModifier):
+        for field in dataclasses.fields(self):
             v1 = getattr(self, field.name)
             v2 = getattr(mod, field.name)
             if field.name in ["total_runs", "max_attempts"]:
@@ -196,7 +188,7 @@ class TestModifier:
                 "multiple modifiers have conflicting values for the same test"
             )
             fields[field.name] = v1 or v2
-        return TestModifier(**fields)
+        return type(self)(**fields)
 
 
 class TestsharderApi(recipe_api.RecipeApi):
@@ -417,6 +409,12 @@ class TestsharderApi(recipe_api.RecipeApi):
                     raise self.m.step.StepFailure(
                         f"invalid multiplier {raw_multiplier!r}"
                     )
-                multipliers.append(TestModifier(**match.groupdict()))
+                multipliers.append(
+                    TestModifier(
+                        name=match.group("name"),
+                        os=match.group("os") or "",
+                        total_runs=int(match.group("total_runs") or 0),
+                    )
+                )
 
         return multipliers

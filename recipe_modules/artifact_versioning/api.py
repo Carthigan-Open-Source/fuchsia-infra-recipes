@@ -4,9 +4,8 @@
 
 from __future__ import annotations
 
+import dataclasses
 import functools
-
-import attr
 
 from recipe_engine import config_types, recipe_api
 
@@ -16,7 +15,7 @@ SCOPES = [
 ]
 
 
-@attr.dataclass(frozen=True)
+@dataclasses.dataclass(frozen=True)
 class ArtifactMetadata:
     """Represents the metadata associated with a single artifact."""
 

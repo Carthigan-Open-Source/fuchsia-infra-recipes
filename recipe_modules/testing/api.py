@@ -5,10 +5,9 @@
 from __future__ import annotations
 
 import collections
+import dataclasses
 import hashlib
 from dataclasses import dataclass, field
-
-import attr
 
 from recipe_engine import recipe_api
 from recipe_engine.config_types import Path
@@ -34,7 +33,7 @@ CQ_RETRY_TESTS_TO_RERUN_COUNT = "TEST_ALLOWLIST_LENGTH"
 CQ_RETRY_TESTS_TO_RERUN_KEY = "TEST_ALLOWLIST_INDEX_{}"
 
 
-@attr.s
+@dataclasses.dataclass
 class FuchsiaTestResults:
     """Represents the result of testing of a Fuchsia build.
 
@@ -56,36 +55,42 @@ class FuchsiaTestResults:
       summary (dict): The contents of TEST_SUMMARY_JSON.
     """
 
-    from_fuchsia = attr.ib(type=bool)
-    results_dir = attr.ib(type=Path)
-    task_output_dir = attr.ib(type=Path)
-    task_output_link = attr.ib(type=str)
-    controller_logs_link = attr.ib(type=str)
-    swarming_bot_id = attr.ib(type=str)
-    swarming_task_id = attr.ib(type=str)
-    swarming_host = attr.ib(type=str)
-    env_name = attr.ib(type=str)
-    shard_name = attr.ib(type=str)
-    summary = attr.ib(type=bytes)
-    _api = attr.ib(type=recipe_api.RecipeApi)
+    from_fuchsia: bool
+    results_dir: Path
+    task_output_dir: Path
+    task_output_link: str
+    controller_logs_link: str
+    swarming_bot_id: str
+    swarming_task_id: str
+    swarming_host: str
+    env_name: str
+    shard_name: str
+    summary: bytes
+    _api: recipe_api.RecipeApi
     # A list of files to upload to resultdb as invocation-level artifacts.
     # These should be relative paths to the results_dir.
-    resultdb_artifacts = attr.ib(type=list)
+    resultdb_artifacts: list[str]
 
     # A mapping of relative paths to files in the results_dir containing
     # stdout+stderr data to strings containing those contents.
-    _outputs = attr.ib(factory=dict, init=False)
+    outputs: dict[str, str] = dataclasses.field(default_factory=dict)
 
     # True if this set of TestResults corresponds to a skipped test shard.
-    skipped = attr.ib(type=bool, default=False)
+    skipped: bool = False
 
     # Set lazily by `upload()`, not a parameter to __init__.
-    snapshot_url = attr.ib(type=str, init=False, default=None)
+    snapshot_url: str | None = None
 
     # Set lazily by `_separate_tests_by_result()`, not a parameter to __init__.
-    _pass_name_to_tests = attr.ib(factory=dict, init=False)
-    _fail_name_to_tests = attr.ib(factory=dict, init=False)
-    _all_name_to_tests = attr.ib(factory=dict, init=False)
+    _pass_name_to_tests: dict[str, list[dict]] = dataclasses.field(
+        init=False, default_factory=dict
+    )
+    _fail_name_to_tests: dict[str, list[dict]] = dataclasses.field(
+        init=False, default_factory=dict
+    )
+    _all_name_to_tests: dict[str, list[dict]] = dataclasses.field(
+        init=False, default_factory=dict
+    )
 
     # Constants representing the result of running a test. These enumerate the
     # values of the 'results' field of the entries in the summary.json file
@@ -121,7 +126,7 @@ class FuchsiaTestResults:
             swarming_host="",
             env_name=shard.env_name,
             shard_name=shard.name,
-            api=api,
+            _api=api,
             skipped=True,
             summary=shard.summary_if_skipped,
             resultdb_artifacts=[],
@@ -239,7 +244,7 @@ class FuchsiaTestResults:
                     log_name = self._api.path.basename(output_file)
                     if log_name not in self.logs_to_present:
                         continue
-                    output = self._outputs[output_file]
+                    output = self.outputs[output_file]
                     if not output.strip():
                         log_name += " (empty)"
                     step.presentation.logs[log_name] = output.splitlines()
@@ -298,15 +303,15 @@ class FuchsiaTestResults:
 
         The output_path should be a relative path to the results_dir.
         """
-        if output_path not in self._outputs:
-            self._outputs[output_path] = self._api.file.read_text(
+        if output_path not in self.outputs:
+            self.outputs[output_path] = self._api.file.read_text(
                 f"read {output_path}",
                 self.results_dir / output_path,
                 # We're returning the log contents to be attached to other
                 # steps, so no need to log them here.
                 include_log=False,
             )
-        return self._outputs[output_path]
+        return self.outputs[output_path]
 
     def upload_to_resultdb(
         self, oi: TestOrchestrationInputs, step_name="upload to resultdb"
@@ -492,11 +497,11 @@ class Task(swarming_retry_api.TriggeredTask):
         if result.cas_outputs:
             attempt.task_outputs_link = result.cas_outputs.url
 
-        @attr.s
+        @dataclasses.dataclass
         class _LogToProcess:
-            name = attr.ib(type=str)
-            data = attr.ib(type=str)
-            path = attr.ib(type=Path)
+            name: str
+            data: str
+            path: Path
 
         swarming_summary_path = self._api.path.mkstemp(result.id)
         self._api.file.write_raw(
@@ -635,7 +640,7 @@ class Task(swarming_retry_api.TriggeredTask):
             swarming_host=attempt.host,
             shard_name=self._api.testing.shard_name_from_task(result.name),
             env_name=env_name,
-            api=self._api,
+            _api=self._api,
             task_output_dir=result.output_dir,
             task_output_link=result.cas_outputs.url if result.cas_outputs else "",
             controller_logs_link=attempt.controller_logs_link,

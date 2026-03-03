@@ -51,7 +51,7 @@ class TestsharderTestApi(recipe_test_api.RecipeTestApi):
         shard_dict = shard.to_jsonish()
         shard_dict["environment"] = env
 
-        shard_dict["deps"] = shard.deps + ("linux_x64/botanist", "linux_x64/ssh")
+        shard_dict["deps"].extend(["linux_x64/botanist", "linux_x64/ssh"])
         shard_dict["cipd_packages"] = [
             {
                 "name": "emu_package",

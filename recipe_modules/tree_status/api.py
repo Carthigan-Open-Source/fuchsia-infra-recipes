@@ -4,11 +4,10 @@
 
 from __future__ import annotations
 
+import dataclasses
 import datetime
 import enum
 import re
-
-import attr
 
 from recipe_engine import recipe_api
 
@@ -24,14 +23,14 @@ class State(enum.Enum):
     MAINTENANCE = "MAINTENANCE"
 
 
-@attr.s
+@dataclasses.dataclass
 class TreeStatus:
-    state = attr.ib(type=str)
-    date = attr.ib(type=datetime.datetime)
+    state: str
+    date: datetime.datetime
     # Unique ID of this status.
-    key = attr.ib(type=str)
-    message = attr.ib(type=str)
-    username = attr.ib(type=str, default=None)
+    key: str
+    message: str
+    username: str | None = None
 
     @classmethod
     def from_dict(cls, **kwargs):

@@ -36,11 +36,11 @@ CACHED_REVISION_PROPERTY = "cached_revision"
 ALLOW_SKIP_PATCH_PROJECTS = ("infra/recipes",)
 
 
-class _CheckoutResults:
+class CheckoutResults:
     """Represents the results of a Jiri workspace checkout.
 
     This class is not specific to Fuchsia checkouts; any data that's specific to
-    checking out Fuchsia should go in `_FuchsiaCheckoutResults`.
+    checking out Fuchsia should go in `FuchsiaCheckoutResults`.
     """
 
     def __init__(
@@ -180,7 +180,7 @@ class _CheckoutResults:
             self._api.jiri.check_clean()
 
 
-class _FuchsiaCheckoutResults(_CheckoutResults):
+class FuchsiaCheckoutResults(CheckoutResults):
     """Represents a Fuchsia source checkout."""
 
     def __init__(
@@ -429,11 +429,11 @@ class CheckoutApi(recipe_api.RecipeApi):
         self._change_details_cache = {}
 
     def FuchsiaCheckoutResults(self, **kwargs):
-        """Return a _FuchsiaCheckoutResults object.
+        """Return a FuchsiaCheckoutResults object.
 
         Outside this module, should only be used in testing example recipes.
         """
-        return _FuchsiaCheckoutResults(
+        return FuchsiaCheckoutResults(
             api=self.m,
             recipe_unit_testing_enabled=self._test_data.enabled,
             **kwargs,
@@ -474,7 +474,7 @@ class CheckoutApi(recipe_api.RecipeApi):
     ):
         """Uses Jiri to check out a Fuchsia project.
 
-        The root of the checkout is returned via _FuchsiaCheckoutResults.root_dir.
+        The root of the checkout is returned via FuchsiaCheckoutResults.root_dir.
 
         Args:
             manifest (str): A path to the manifest in the remote (e.g.
@@ -490,7 +490,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             **kwargs (dict): Passed through to with_options().
 
         Returns:
-            A _FuchsiaCheckoutResults containing details of the checkout.
+            A FuchsiaCheckoutResults containing details of the checkout.
         """
         if path is None:
             path = self.m.path.start_dir / "fuchsia"
@@ -927,7 +927,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             "patches": patches,
         }
 
-        return _CheckoutResults(
+        return CheckoutResults(
             self.m,
             self._test_data.enabled,
             root_dir=path,

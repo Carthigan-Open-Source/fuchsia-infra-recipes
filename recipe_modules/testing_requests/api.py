@@ -6,8 +6,6 @@ from __future__ import annotations
 
 import hashlib
 
-import attr
-
 from recipe_engine import recipe_api
 
 from RECIPE_MODULES.fuchsia.gce import api as gce_api
@@ -526,7 +524,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             # Create unique hash for every test shard within the same build.
             "test_shard_hash": hashlib.sha256(
                 (
-                    str(buildbucket_build.id) + self.m.json.dumps(attr.asdict(shard))
+                    str(buildbucket_build.id) + self.m.json.dumps(shard.to_jsonish())
                 ).encode("utf-8")
             ).hexdigest(),
             # Consumed by google3 results uploader, and by the orchestrator

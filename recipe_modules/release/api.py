@@ -4,9 +4,8 @@
 
 from __future__ import annotations
 
+import dataclasses
 import re
-
-import attr
 
 from recipe_engine import recipe_api
 
@@ -19,24 +18,7 @@ RELEASE_PATTERN = r"[0-9]{1,10}"
 CANDIDATE_PATTERN = r"[1-9][0-9]{0,9}"
 
 
-def int_match(pattern):
-    """Constructs an attrs validator asserting that an int matches the pattern.
-
-    Conforms to the attrs validator API, raising an exception if the
-    given value does not match the validator's pattern.
-    """
-    regex = re.compile(r"^%s$" % pattern)
-
-    def validator(_, attribute, value):
-        match = regex.match(str(value))
-        assert match, (
-            f"{attribute.name!r} value {value!r} does not match regex {pattern!r}"
-        )
-
-    return validator
-
-
-@attr.s(eq=True, order=True)  # Set up __eq__() and __lt__() based on attribs.
+@dataclasses.dataclass(order=True)
 class ReleaseVersion:
     """Representation of a release version, versioned by major number > date > release
     number > candidate number.
@@ -50,12 +32,28 @@ class ReleaseVersion:
     # they are compared when doing less-than/greater-than comparisons. So it's
     # important that they be defined in order of "significance", most significant
     # first.
-    major = attr.ib(converter=int, validator=int_match(MAJOR_PATTERN))
-    date = attr.ib(converter=int, validator=int_match(DATE_PATTERN))
-    release = attr.ib(converter=int, validator=int_match(RELEASE_PATTERN))
-    candidate = attr.ib(converter=int, validator=int_match(CANDIDATE_PATTERN))
+    major: int
+    date: int
+    release: int
+    candidate: int
 
     _TEMPLATE = "{major}.{date}.{release}.{candidate}"
+
+    def __post_init__(self):
+        self.major = int(self.major)
+        self.date = int(self.date)
+        self.release = int(self.release)
+        self.candidate = int(self.candidate)
+
+        def validate_attribute(attribute_name, pattern, value):
+            assert re.match(r"^%s$" % pattern, str(value)), (
+                f"'{attribute_name}' value {value!r} does not match regex {pattern!r}"
+            )
+
+        validate_attribute("major", MAJOR_PATTERN, self.major)
+        validate_attribute("date", DATE_PATTERN, self.date)
+        validate_attribute("release", RELEASE_PATTERN, self.release)
+        validate_attribute("candidate", CANDIDATE_PATTERN, self.candidate)
 
     def __str__(self):
         """Returns the release version as a string, e.g. "8.20220503.1.1"."""
@@ -242,7 +240,7 @@ class ReleaseApi(recipe_api.RecipeApi):
             # If the latest release version on branch matches input date, increment
             # release number by 1.
             if latest_release_version.date == int(date):
-                release_version = attr.evolve(
+                release_version = dataclasses.replace(
                     release_version,
                     release=latest_release_version.release + 1,
                 )
@@ -288,7 +286,7 @@ class ReleaseApi(recipe_api.RecipeApi):
                 - (release_version.candidate % candidate_version_increment)
                 + candidate_version_increment
             )
-        return attr.evolve(release_version, candidate=next_candidate)
+        return dataclasses.replace(release_version, candidate=next_candidate)
 
     def get_release_versions(self, ref, repo_path, date=DATE_PATTERN):
         """Get release versions for a ref and date.

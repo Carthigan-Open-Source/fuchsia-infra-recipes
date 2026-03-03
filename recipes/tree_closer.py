@@ -5,12 +5,11 @@
 
 from __future__ import annotations
 
+import dataclasses
 import datetime
 import hashlib
 import re
 import textwrap
-
-import attr
 
 from recipe_engine import post_process
 
@@ -181,14 +180,14 @@ def RunSteps(api, props):
 
 
 class TreeClosureReason:  # pragma: no cover
-    def bug_title(self):
+    def bug_title(self) -> str:
         raise NotImplementedError()
 
-    def bug_description(self):
+    def bug_description(self) -> str:
         """Returns the description of the bug to file."""
         raise NotImplementedError()
 
-    def failed_builds(self):
+    def failed_builds(self) -> list[build_pb2.Build]:
         """Failed Buildbucket builds that triggered the closure.
 
         Returns: list of build.proto.
@@ -196,57 +195,57 @@ class TreeClosureReason:  # pragma: no cover
         raise NotImplementedError()
 
 
-@attr.s
+@dataclasses.dataclass
 class ReasonConsecutiveFailures(TreeClosureReason):
-    _builder = attr.ib(type=str)
-    _failed_builds = attr.ib(type=[build_pb2.Build])
+    builder: str
+    builds: list[build_pb2.Build]
 
-    def bug_title(self):
-        return f"{self._builder} failed {len(self._failed_builds)} times in a row"
+    def bug_title(self) -> str:
+        return f"{self.builder} failed {len(self.builds)} times in a row"
 
-    def bug_description(self):
-        description = f"""        The tree was closed because {self._builder} failed {len(self._failed_builds)} times in a row.
+    def bug_description(self) -> str:
+        description = f"""        The tree was closed because {self.builder} failed {len(self.builds)} times in a row.
 
-        Full builder history: {builder_link(self._failed_builds[0].builder, limit=200)}
+        Full builder history: {builder_link(self.builds[0].builder, limit=200)}
 
         Failed builds:
 
         """
         lines = textwrap.dedent(description).splitlines()
 
-        for build in self._failed_builds:
+        for build in self.builds:
             lines.append(f"- {build_link(build)}")
             if build.summary_markdown:
                 lines.extend(formatted_summary_lines(build))
 
         return "\n".join(lines)
 
-    def failed_builds(self):
-        return self._failed_builds
+    def failed_builds(self) -> list[build_pb2.Build]:
+        return self.builds
 
 
-@attr.s
+@dataclasses.dataclass
 class ReasonConcurrentFailures(TreeClosureReason):
-    _failed_builds_by_builder = attr.ib(type={str: build_pb2.Build})
+    failed_builds_by_builder: dict[str, build_pb2.Build]
 
-    def bug_title(self):
-        return f"{len(self._failed_builds_by_builder)} builders are failing"
+    def bug_title(self) -> str:
+        return f"{len(self.failed_builds_by_builder)} builders are failing"
 
-    def bug_description(self):
-        description = f"""        The tree was closed because {len(self._failed_builds_by_builder)} builders are failing.
+    def bug_description(self) -> str:
+        description = f"""        The tree was closed because {len(self.failed_builds_by_builder)} builders are failing.
 
         Failing builders:
 
         """
         lines = textwrap.dedent(description).splitlines()
-        for builder, latest_build in sorted(self._failed_builds_by_builder.items()):
+        for builder, latest_build in sorted(self.failed_builds_by_builder.items()):
             lines.append(f"- {builder}: {build_link(latest_build)}")
             if latest_build.summary_markdown:
                 lines.extend(formatted_summary_lines(latest_build))
         return "\n".join(lines)
 
-    def failed_builds(self):
-        return self._failed_builds_by_builder.values()
+    def failed_builds(self) -> list[build_pb2.Build]:
+        return list(self.failed_builds_by_builder.values())
 
 
 def build_link(build):
@@ -366,7 +365,7 @@ def get_tree_closure_reason(api, consoles, rules, summary_regexp_ignore):
                 if all(has_matching_failure(build, rule) for build in builds_to_check):
                     return ReasonConsecutiveFailures(
                         builder=builder_name,
-                        failed_builds=builds_to_check,
+                        builds=builds_to_check,
                     )
 
     total_builders = sum(len(c.builders) for c in consoles)
