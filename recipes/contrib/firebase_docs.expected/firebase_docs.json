@@ -5247,9 +5247,7 @@
       "--no-build",
       "--verbose",
       "--output-base",
-      "../../../../[CLEANUP]/rustdoc_link_output_base_tmp_1",
-      "--save-actions-to",
-      "../../../../[CLEANUP]/rustdoc_link_output_base_tmp_1/actions.json"
+      "../../../../[CLEANUP]/rustdoc_link_output_base_tmp_1"
     ],
     "cwd": "[START_DIR]/fuchsia/out/not-default",
     "env": {

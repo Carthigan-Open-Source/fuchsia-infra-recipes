@@ -131,8 +131,6 @@ def gen_rustdoc(api, checkout_root, docs_dir, build_results):
                 "--verbose",  # make debugging failures easier
                 "--output-base",
                 rebased_rustdoc_link_output_base,
-                "--save-actions-to",
-                f"{rebased_rustdoc_link_output_base}/actions.json",
             ],
         )
 
