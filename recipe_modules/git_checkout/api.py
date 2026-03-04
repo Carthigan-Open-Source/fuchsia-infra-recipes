@@ -15,7 +15,6 @@ from urllib.parse import urlparse
 
 from recipe_engine import recipe_api
 
-from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
 
@@ -109,7 +108,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
 
     def _checkout_gitiles_commit(
         self,
-        gitiles_commit: build_pb2.GitilesCommit,
+        gitiles_commit: common_pb2.GitilesCommit,
         path: recipe_api.Path,
         **kwargs: Any,
     ) -> tuple[recipe_api.Path, str]:

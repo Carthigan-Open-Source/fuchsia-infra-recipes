@@ -90,8 +90,8 @@ class SubbuildApi(recipe_api.RecipeApi):
         experiments: list[str] | None = None,
         can_outlive_parent: bool | None = None,
         as_shadow_if_parent_is_led: bool = True,
-        gerrit_changes: list[build_pb2.GerritChange] | None = None,
-        gitiles_commit: build_pb2.GitilesCommit | None = None,
+        gerrit_changes: list[common_pb2.GerritChange] | None = None,
+        gitiles_commit: common_pb2.GitilesCommit | None = None,
     ) -> dict[str, SubbuildResult]:
         """Launches builds with buildbucket or led.
 
