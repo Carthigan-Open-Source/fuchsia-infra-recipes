@@ -203,7 +203,7 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test("led_real_build")
+        api.buildbucket_util.test("led_real_build", generic=True, bucket="ci")
         + api.properties(**{"$recipe_engine/led": {"shadowed_bucket": "shade"}})
     )
 

@@ -14,7 +14,14 @@ class BuildbucketUtilTestApi(recipe_test_api.RecipeTestApi):
     MAX_SUMMARY_SIZE = BuildbucketUtilApi.MAX_SUMMARY_SIZE
 
     def test(
-        self, name, *args, tryjob=False, status="SUCCESS", repo="fuchsia", **kwargs
+        self,
+        name: str,
+        *args,
+        tryjob: bool = False,
+        generic: bool = False,
+        status: str = "SUCCESS",
+        repo: str = "fuchsia",
+        **kwargs,
     ):
         """Returns a test case appropriate for yielding from GenTests().
 
@@ -30,13 +37,22 @@ class BuildbucketUtilTestApi(recipe_test_api.RecipeTestApi):
             repo (str): Name of the git repo URL to set in the BuildBucket
                 input.
         """
-        kwargs.setdefault("git_repo", "https://fuchsia.googlesource.com/" + repo)
+        if tryjob and generic:
+            raise ValueError(
+                "can't set tryjob=True and generic=True"
+            )  # pragma: no cover
+
+        if not generic:
+            kwargs.setdefault("git_repo", "https://fuchsia.googlesource.com/" + repo)
+            kwargs.setdefault("on_backend", True)
         kwargs.setdefault("execution_timeout", 10 * 60 * 60)
         # "project" here refers to LUCI project, not git/jiri project.
         kwargs.setdefault("project", "fuchsia")
-        kwargs.setdefault("on_backend", True)
+
         if tryjob:
             build = self.m.buildbucket.try_build(**kwargs)
+        elif generic:
+            build = self.m.buildbucket.generic_build(**kwargs)
         else:
             build = self.m.buildbucket.ci_build(**kwargs)
 
