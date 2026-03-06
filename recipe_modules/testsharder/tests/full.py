@@ -20,6 +20,7 @@ INLINE_PROPERTIES_PROTO = """
 message InputProperties {
     repeated string multiplied_tests = 1;
     repeated string disabled_device_types = 2;
+    bool test_on_gce = 3;
 }
 """
 
@@ -49,6 +50,7 @@ def RunSteps(api, props):
         affected_only=True,
         disabled_device_types=props.disabled_device_types,
         skip_unaffected_tests=True,
+        test_on_gce=props.test_on_gce,
     )
 
     for shard in shards:
@@ -59,6 +61,10 @@ def RunSteps(api, props):
         if props.disabled_device_types:
             assert shard.device_type not in props.disabled_device_types, (
                 f"shard has OS: {shard.os} and device_type: {shard.device_type}"
+            )
+        if not props.test_on_gce:
+            assert shard.device_type != "GCE", (
+                f"shard has device_type: {shard.device_type} but test_on_gce is False"
             )
 
 
@@ -224,6 +230,11 @@ def GenTests(api):
                 tests=["test2"],
                 dimensions=dict(device_type="NUC"),
                 netboot=True,
+            ),
+            api.testsharder.shard(
+                name="GCE",
+                tests=["test3"],
+                dimensions=dict(device_type="GCE"),
             ),
         ]
         properties = {}

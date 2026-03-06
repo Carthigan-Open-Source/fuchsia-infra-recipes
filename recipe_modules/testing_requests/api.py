@@ -82,6 +82,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             break
 
         futures = []
+        # TODO(b/422604948): Consider moving this logic to the golang testsharder source code.
         for shard in shards:
             if shard.device_type == "GCE" and not test_spec.test_on_gce:
                 # Do not generate a task request for GCE shards if the

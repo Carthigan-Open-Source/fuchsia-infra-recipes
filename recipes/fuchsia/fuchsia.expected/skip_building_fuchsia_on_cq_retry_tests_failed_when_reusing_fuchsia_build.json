@@ -1295,6 +1295,14 @@
   },
   {
     "cmd": [],
+    "name": "build and run tests with latest source code.filter out GCE shards",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@gce_shards@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "build and run tests with latest source code.no tests to run",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

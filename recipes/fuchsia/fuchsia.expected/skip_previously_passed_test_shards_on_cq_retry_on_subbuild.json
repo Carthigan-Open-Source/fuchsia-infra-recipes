@@ -726,7 +726,7 @@
     "cmd": [],
     "name": "get previously failed test shards",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@previously_failed_shards@[\"QEMU\"]@@@"
+      "@@@SET_BUILD_PROPERTY@previously_failed_shards@[\"QEMU\", \"unaffected:NUC\"]@@@"
     ]
   },
   {
@@ -798,6 +798,9 @@
       "@@@STEP_LOG_LINE@json.output@              \"QEMU\": [@@@",
       "@@@STEP_LOG_LINE@json.output@                \"fakeTest1\",@@@",
       "@@@STEP_LOG_LINE@json.output@                \"fakeTest2\"@@@",
+      "@@@STEP_LOG_LINE@json.output@              ],@@@",
+      "@@@STEP_LOG_LINE@json.output@              \"unaffected:NUC\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@                \"test1\"@@@",
       "@@@STEP_LOG_LINE@json.output@              ]@@@",
       "@@@STEP_LOG_LINE@json.output@            }@@@",
       "@@@STEP_LOG_LINE@json.output@          }@@@",
@@ -830,6 +833,13 @@
       "@@@STEP_LOG_LINE@request@}@@@",
       "@@@STEP_LOG_END@request@@@",
       "@@@STEP_LINK@8945511751514863182@https://cr-buildbucket.appspot.com/build/8945511751514863182@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "filter out GCE shards",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@gce_shards@@@"
     ]
   },
   {

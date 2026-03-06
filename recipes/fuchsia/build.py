@@ -642,6 +642,7 @@ def run_build_steps(
                 and not checkout.contains_integration_patch
                 and not api.recipe_testing.enabled
             ),
+            test_on_gce=spec.test.test_on_gce,
         )
 
         if bb_input.gerrit_changes and should_report_multipliers:

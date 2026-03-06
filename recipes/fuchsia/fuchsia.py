@@ -241,8 +241,8 @@ def previous_runs_on_patchset(api) -> list[build_pb2.Build]:
         return []
     one_day_ago = timestamp_pb2.Timestamp()
     one_day_ago.FromDatetime(api.time.utcnow() - datetime.timedelta(days=1))
-    one_week_ago = timestamp_pb2.Timestamp()
-    one_week_ago.FromDatetime(api.time.utcnow() - datetime.timedelta(days=7))
+    ten_days_ago = timestamp_pb2.Timestamp()
+    ten_days_ago.FromDatetime(api.time.utcnow() - datetime.timedelta(days=10))
     builds = api.buildbucket.search(
         builds_service_pb2.BuildPredicate(
             builder=builder_common_pb2.BuilderID(
@@ -251,9 +251,9 @@ def previous_runs_on_patchset(api) -> list[build_pb2.Build]:
                 builder=api.buildbucket.build.builder.builder,
             ),
             gerrit_changes=api.buildbucket.build.input.gerrit_changes,
-            # Extend the lookback period from 24 hours to one week if testing with led.
+            # Extend the lookback period from 24 hours to 10 days if testing with led.
             create_time=common_pb2.TimeRange(
-                start_time=one_week_ago if api.led.launched_by_led else one_day_ago,
+                start_time=ten_days_ago if api.led.launched_by_led else one_day_ago,
             ),
         ),
         fields=api.buildbucket.DEFAULT_FIELDS.union(
@@ -748,7 +748,11 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
                 )
 
     skipped_results = get_skipped_results(
-        api, orchestration_inputs, previous_failed_test_shards
+        api,
+        orchestration_inputs,
+        shard_to_failed_tests_map,
+        props.only_run_previously_failed_tests,
+        spec.test.test_on_gce,
     )
     if skipped_results:
         with api.step.nest("upload skipped test results") as presentation:
@@ -853,18 +857,44 @@ def get_shards_to_rerun(build: build_pb2.Build) -> list[str]:
 
 
 def get_skipped_results(
-    api, orchestration_inputs: TestOrchestrationInputs, shards_to_rerun: list[str]
+    api,
+    orchestration_inputs: TestOrchestrationInputs,
+    shard_to_failed_tests_map: dict[str, list[str]],
+    only_run_previously_failed_tests: bool,
+    test_on_gce: bool,
 ) -> list[FuchsiaTestResults]:
-    return api.testing.test_results_from_skipped_shards(
+    shards_to_rerun = shard_to_failed_tests_map.keys()
+    # Filter out shards that are run on GCE if spec.test.test_on_gce is False
+    shards = orchestration_inputs.shards
+    # TODO(carverforbes): The logic filtering out GCE shards should be safe to
+    # remove 48 hours after this CL is submitted.
+    if not test_on_gce:
+        with api.step.nest("filter out GCE shards") as presentation:
+            gce_shards = {
+                shard.name
+                for shard in orchestration_inputs.shards
+                if shard.device_type == "GCE"
+            }
+            presentation.logs["gce_shards"] = gce_shards
+            shards = [shard for shard in shards if shard.name not in gce_shards]
+    results = api.testing.test_results_from_skipped_shards(
         [
             shard
-            for shard in orchestration_inputs.shards
-            if (
-                shard.skippable
-                or (shards_to_rerun and shard.name not in shards_to_rerun)
-            )
+            for shard in shards
+            if shard.skippable
+            or only_run_previously_failed_tests
+            or (shards_to_rerun and shard.name not in shards_to_rerun)
         ]
     )
+    if only_run_previously_failed_tests:
+        for result in results:
+            if result.shard_name in shard_to_failed_tests_map:
+                result.summary["tests"] = [
+                    test
+                    for test in result.summary["tests"]
+                    if test["name"] not in shard_to_failed_tests_map[result.shard_name]
+                ]
+    return results
 
 
 def collect_test_orchestration_inputs(api, build_proto, without_cl):
@@ -1313,7 +1343,7 @@ def GenTests(api):
     )
     previous_build_with_failed_tests.output.properties[
         SHARD_TO_FAILED_TESTS_PROPERTY
-    ] = {"QEMU": ["fakeTest1", "fakeTest2"]}
+    ] = {"QEMU": ["fakeTest1", "fakeTest2"], "unaffected:NUC": ["test1"]}
     previous_build_with_failed_tests.steps.add().MergeFrom(
         json_format.ParseDict(
             {
@@ -1378,6 +1408,7 @@ def GenTests(api):
             ],
             "build.download test orchestration inputs.load task requests",
         )
+        + api.build.load_shards(nesting="build")
     )
 
     # Simulate a parent build that triggers a subbuild where previous build artifacts

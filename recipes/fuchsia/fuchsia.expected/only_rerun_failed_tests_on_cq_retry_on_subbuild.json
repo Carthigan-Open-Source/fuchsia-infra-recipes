@@ -448,7 +448,43 @@
     "name": "build.download test orchestration inputs.load shards",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@shards.json@\"\"@@@",
+      "@@@STEP_LOG_LINE@shards.json@[@@@",
+      "@@@STEP_LOG_LINE@shards.json@  {@@@",
+      "@@@STEP_LOG_LINE@shards.json@    \"env_name\": \"NUC-x64\",@@@",
+      "@@@STEP_LOG_LINE@shards.json@    \"environment\": {@@@",
+      "@@@STEP_LOG_LINE@shards.json@      \"dimensions\": {@@@",
+      "@@@STEP_LOG_LINE@shards.json@        \"cpu\": \"x64\",@@@",
+      "@@@STEP_LOG_LINE@shards.json@        \"device_type\": \"NUC\"@@@",
+      "@@@STEP_LOG_LINE@shards.json@      }@@@",
+      "@@@STEP_LOG_LINE@shards.json@    },@@@",
+      "@@@STEP_LOG_LINE@shards.json@    \"host_cpu\": \"NUC\",@@@",
+      "@@@STEP_LOG_LINE@shards.json@    \"name\": \"unaffected:NUC\",@@@",
+      "@@@STEP_LOG_LINE@shards.json@    \"skippable\": true,@@@",
+      "@@@STEP_LOG_LINE@shards.json@    \"summary_if_skipped\": {@@@",
+      "@@@STEP_LOG_LINE@shards.json@      \"tests\": [@@@",
+      "@@@STEP_LOG_LINE@shards.json@        {@@@",
+      "@@@STEP_LOG_LINE@shards.json@          \"name\": \"test1\",@@@",
+      "@@@STEP_LOG_LINE@shards.json@          \"result\": \"SKIP\"@@@",
+      "@@@STEP_LOG_LINE@shards.json@        },@@@",
+      "@@@STEP_LOG_LINE@shards.json@        {@@@",
+      "@@@STEP_LOG_LINE@shards.json@          \"name\": \"test2\",@@@",
+      "@@@STEP_LOG_LINE@shards.json@          \"result\": \"SKIP\"@@@",
+      "@@@STEP_LOG_LINE@shards.json@        }@@@",
+      "@@@STEP_LOG_LINE@shards.json@      ]@@@",
+      "@@@STEP_LOG_LINE@shards.json@    },@@@",
+      "@@@STEP_LOG_LINE@shards.json@    \"targets_fuchsia\": true,@@@",
+      "@@@STEP_LOG_LINE@shards.json@    \"tests\": [@@@",
+      "@@@STEP_LOG_LINE@shards.json@      {@@@",
+      "@@@STEP_LOG_LINE@shards.json@        \"name\": \"test1\",@@@",
+      "@@@STEP_LOG_LINE@shards.json@        \"result\": \"SKIP\"@@@",
+      "@@@STEP_LOG_LINE@shards.json@      },@@@",
+      "@@@STEP_LOG_LINE@shards.json@      {@@@",
+      "@@@STEP_LOG_LINE@shards.json@        \"name\": \"test2\",@@@",
+      "@@@STEP_LOG_LINE@shards.json@        \"result\": \"SKIP\"@@@",
+      "@@@STEP_LOG_LINE@shards.json@      }@@@",
+      "@@@STEP_LOG_LINE@shards.json@    ]@@@",
+      "@@@STEP_LOG_LINE@shards.json@  }@@@",
+      "@@@STEP_LOG_LINE@shards.json@]@@@",
       "@@@STEP_LOG_END@shards.json@@@"
     ]
   },
@@ -727,8 +763,8 @@
     "cmd": [],
     "name": "get previously failed test shards",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@previously_failed_shards@[\"QEMU\"]@@@",
-      "@@@SET_BUILD_PROPERTY@previously_failed_tests@[\"fakeTest1\", \"fakeTest2\"]@@@"
+      "@@@SET_BUILD_PROPERTY@previously_failed_shards@[\"QEMU\", \"unaffected:NUC\"]@@@",
+      "@@@SET_BUILD_PROPERTY@previously_failed_tests@[\"fakeTest1\", \"fakeTest2\", \"test1\"]@@@"
     ]
   },
   {
@@ -800,6 +836,9 @@
       "@@@STEP_LOG_LINE@json.output@              \"QEMU\": [@@@",
       "@@@STEP_LOG_LINE@json.output@                \"fakeTest1\",@@@",
       "@@@STEP_LOG_LINE@json.output@                \"fakeTest2\"@@@",
+      "@@@STEP_LOG_LINE@json.output@              ],@@@",
+      "@@@STEP_LOG_LINE@json.output@              \"unaffected:NUC\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@                \"test1\"@@@",
       "@@@STEP_LOG_LINE@json.output@              ]@@@",
       "@@@STEP_LOG_LINE@json.output@            }@@@",
       "@@@STEP_LOG_LINE@json.output@          }@@@",
@@ -832,6 +871,63 @@
       "@@@STEP_LOG_LINE@request@}@@@",
       "@@@STEP_LOG_END@request@@@",
       "@@@STEP_LINK@8945511751514863182@https://cr-buildbucket.appspot.com/build/8945511751514863182@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "filter out GCE shards",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@gce_shards@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "upload skipped test results"
+  },
+  {
+    "cmd": [
+      "rdb",
+      "stream",
+      "-var",
+      "board:board.gni",
+      "-var",
+      "bucket:try",
+      "-var",
+      "build_type:debug",
+      "-var",
+      "builder:builder",
+      "-var",
+      "product:product.gni",
+      "-var",
+      "test_environment:NUC-x64",
+      "-new",
+      "-realm",
+      "fuchsia:try",
+      "-include",
+      "-inherit-sources",
+      "--",
+      "[CLEANUP]/test-orchestration-inputs_tmp_1/resultdb",
+      "--summary",
+      "{\"tests\": [{\"name\": \"test2\", \"result\": \"SKIP\"}]}",
+      "--tag",
+      "shard_name:unaffected:NUC"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload skipped test results.unaffected:NUC",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -1821,7 +1917,7 @@
     "name": "record failed shard test metrics",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@failed_test_names@[]@@@",
-      "@@@SET_BUILD_PROPERTY@reran_test_count@2@@@",
+      "@@@SET_BUILD_PROPERTY@reran_test_count@3@@@",
       "@@@SET_BUILD_PROPERTY@reused_shard_count@1@@@"
     ]
   },
@@ -1916,7 +2012,7 @@
       "/path/to/tmp/json",
       "copytree",
       "[CLEANUP]/610_tmp_2/test_results",
-      "[CLEANUP]/perf_dataset/with_cl/by_boot/boot000000"
+      "[CLEANUP]/perf_dataset/with_cl/by_boot/boot000001"
     ],
     "infra_step": true,
     "luci_context": {
@@ -1993,6 +2089,6 @@
   },
   {
     "name": "$result",
-    "summaryMarkdown": "2 tests passed."
+    "summaryMarkdown": "2 tests passed, 1 test skipped."
   }
 ]
