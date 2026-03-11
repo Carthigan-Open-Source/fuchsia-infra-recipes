@@ -57,14 +57,8 @@ message InputProperties {
     // GN variants.
     repeated string variants = 9;
 
-    // kernel command-line arguments.
-    repeated string zircon_args = 10;
-
     // experiments to enable.
     repeated string experiments = 11;
-
-    // Whether to enable using CAS delivery of images and blobs.
-    bool use_cas = 12;
 
     // Whether to use a product bundle from the shard.
     bool use_product_bundle = 13;
@@ -134,21 +128,16 @@ def RunSteps(api, props):
     api.artifacts.namespace = str(api.buildbucket.build.id)
 
     test_spec = Fuchsia.Test(
-        pool=props.pool,
         swarming_grace_period_secs=30,
         botanist_grace_period_secs=60,
         default_service_account="default_service_account",
-        targets_serial=True,
-        zircon_args=props.zircon_args,
         gce_mediator=Fuchsia.Test.GCEMediator(
             endpoint="gcem-endpoint",
             cloud_project="gcem-cloud-project",
             machine_shape="n2-standard-4",
         ),
         test_on_gce=props.test_on_gce,
-        use_cas=props.use_cas,
         enable_sandboxing=True,
-        use_tcg=props.use_tcg,
     )
 
     shards = (
@@ -300,7 +289,6 @@ def GenTests(api):
         device_type="DEVICE TYPE",
         task_timeout_secs=50,  # Should override testsharder's computed shard timeout.
         variants=["host-asan", "asan"],
-        zircon_args=["zircon_arg=true", "zircon_arg2=true"],
     )
 
     yield api.buildbucket_util.test("not_emu_netboot") + api.properties(
@@ -326,13 +314,11 @@ def GenTests(api):
     yield api.buildbucket_util.test("gce_not_enabled") + api.properties(
         device_type="GCE", pool="fuchsia.dev.tests"
     )
+
     yield api.buildbucket_util.test("gce_dev") + api.properties(
         test_on_gce=True,
         device_type="GCE",
         pool="fuchsia.dev.tests",
-    )
-    yield api.buildbucket_util.test("cas_delivery_enabled") + api.properties(
-        use_cas=True
     )
 
     yield api.buildbucket_util.test("use_tcg_enabled") + api.properties(

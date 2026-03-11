@@ -89,7 +89,6 @@ def RunSteps(api, props):
     api.artifacts.namespace = str(api.buildbucket.build.id)
 
     test_spec = Fuchsia.Test(
-        pool="fuchsia.tests",
         default_service_account="default_service_account",
         max_attempts=props.max_attempts,
         swarming_grace_period_secs=30,

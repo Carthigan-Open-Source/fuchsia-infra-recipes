@@ -19,8 +19,7 @@ DEPS = [
 INLINE_PROPERTIES_PROTO = """
 message InputProperties {
     repeated string multiplied_tests = 1;
-    repeated string disabled_device_types = 2;
-    bool test_on_gce = 3;
+    bool test_on_gce = 2;
 }
 """
 
@@ -48,7 +47,6 @@ def RunSteps(api, props):
         affected_tests=["foo", "bar"],
         affected_tests_max_attempts=1,
         affected_only=True,
-        disabled_device_types=props.disabled_device_types,
         skip_unaffected_tests=True,
         test_on_gce=props.test_on_gce,
     )
@@ -58,10 +56,6 @@ def RunSteps(api, props):
         api.step.empty(str(shard.device_type))
         shard.os  # noqa: B018
         shard.targets_fuchsia  # noqa: B018
-        if props.disabled_device_types:
-            assert shard.device_type not in props.disabled_device_types, (
-                f"shard has OS: {shard.os} and device_type: {shard.device_type}"
-            )
         if not props.test_on_gce:
             assert shard.device_type != "GCE", (
                 f"shard has device_type: {shard.device_type} but test_on_gce is False"
@@ -265,11 +259,7 @@ def GenTests(api):
             **properties
         )
 
-    yield (
-        api.test("basic")
-        + api.properties(disabled_device_types=["NUC"])
-        + shards_data()
-    )
+    yield (api.test("basic") + shards_data())
 
     yield (
         api.test("failure", status="FAILURE")

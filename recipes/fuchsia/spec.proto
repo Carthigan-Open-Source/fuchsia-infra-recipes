@@ -154,23 +154,20 @@ message Fuchsia {
     // pass to testsharder.
     string testsharder_params_path = 1;
 
-    // Swarming pool from which a test task will be drawn
-    string pool = 2;
-
     // How long to wait for Swarming to find a bot on which to test
-    int32 swarming_expiration_timeout_secs = 3;
+    int32 swarming_expiration_timeout_secs = 2;
 
     // How long to wait (in seconds) before killing the test
     // swarming task if there's no output being produced
-    int32 swarming_io_timeout_secs = 4;
+    int32 swarming_io_timeout_secs = 3;
 
     // How long to wait until sending SIGKILL to a killed Swarming task,
     // allowing the task to perform clean-up operations.
-    int32 swarming_grace_period_secs = 5;
+    int32 swarming_grace_period_secs = 4;
 
     // How long to wait after timeout_secs to allow botanist to handle the
     // timeout itself.
-    int32 botanist_grace_period_secs = 6;
+    int32 botanist_grace_period_secs = 5;
 
     // Maximum number of attempts to make for each individual test.
     // 1 means that tests will not be retried if they fail.
@@ -179,15 +176,11 @@ message Fuchsia {
     // will use a non-zero default for the maximum number of attempts.
     // If retry_task_on_test_failure is true, this will be the number of retries
     // per task. Otherwise, it will be the number of test retries within a task.
-    int32 max_attempts = 7;
+    int32 max_attempts = 6;
 
     // A default service account to attach to test tasks; used for shards that
     // do not specify one themselves.
-    string default_service_account = 8;
-
-    // Whether the test task needs to require a device with serial, QEMU
-    // conventionally always having 'serial' enabled.
-    bool targets_serial = 9;
+    string default_service_account = 7;
 
     // These two fields specify the names the builder should use when
     // uploading performance test results to the Catapult performance
@@ -197,11 +190,8 @@ message Fuchsia {
     // These correspond to the "masters" and "bots" fields described here:
     // https://fuchsia.googlesource.com/fuchsia/+/main/src/testing/catapult_converter/README.md
     // https://chromium.googlesource.com/catapult/+/main/docs/how-to-write-metrics.md
-    string catapult_dashboard_master = 10;
-    string catapult_dashboard_bot = 11;
-
-    // Kernel command-line arguments to pass on boot.
-    repeated string zircon_args = 12;
+    string catapult_dashboard_master = 8;
+    string catapult_dashboard_bot = 9;
 
     // Maximum number of attempts for running unaffected tests within a
     // Swarming task (shard). A value of 0 is treated as 1. If there are no
@@ -209,10 +199,10 @@ message Fuchsia {
     //
     // Setting this to 0 or 1 disables retries within tasks, but retries of
     // whole tasks may still be enabled via retry_task_on_test_failure.
-    int32 max_attempts_per_test = 13;
+    int32 max_attempts_per_test = 10;
 
     // Whether to enable task-level retries for test failures.
-    bool retry_task_on_test_failure = 14;
+    bool retry_task_on_test_failure = 11;
 
     // Describes how to interact with the GCE Mediator to test Fuchsia on GCE.
     message GCEMediator {
@@ -223,47 +213,25 @@ message Fuchsia {
       // TODO(https://fxbug.dev/82640): Move this to test specs.
       string machine_shape = 3;
     }
-    GCEMediator gce_mediator = 15;
-
-    // The experiments to enable in infra.
-    repeated string experiments = 16;
-
-    // Whether to use CAS to transfer test artifacts.
-    bool use_cas = 17;
-
-    // Whether to use CAS to transfer images.
-    bool use_cas_for_images = 18;
-
-    // A list of device types to NOT run tests on.
-    // This should only be used to avoid running on physical devices where
-    // there are capacity concerns.
-    repeated string disabled_device_types = 19;
+    GCEMediator gce_mediator = 12;
 
     // Whether to upload GCE images and run tests on GCE (by default, any shards
     // with device_type=GCE will be skipped).
     // TODO(https://fxbug.dev/9127): Remove when it's the default.
-    bool test_on_gce = 20;
+    bool test_on_gce = 13;
 
     // Whether to skip running unaffected tests.
-    bool skip_unaffected_tests = 21;
+    bool skip_unaffected_tests = 14;
 
     // Whether to enable sandboxing for host tests.
-    bool enable_sandboxing = 22;
-
-    // Whether to run emulators using TCG (QEMU's Tiny Code Generator) rather
-    // than kvm.
-    //
-    // This is necessary when the emulator emulates a machine with a different
-    // CPU architecture than the host machine, but should be avoided otherwise
-    // because it brings a major performance hit.
-    bool use_tcg = 23;
+    bool enable_sandboxing = 15;
 
     // The product bundle to run tests against instead of the default
     // product.board.
-    string product_bundle_override = 24;
+    string product_bundle_override = 16;
 
     // Whether to allow a build to have no tests to run. If true and there are
     // no tests to run, the build will pass instead of fail.
-    bool allow_no_tests = 25;
+    bool allow_no_tests = 17;
   }
 }

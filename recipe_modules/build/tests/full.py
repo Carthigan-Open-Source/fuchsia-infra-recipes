@@ -146,7 +146,6 @@ def RunSteps(api, props):
             build_results,
             api.buildbucket.build,
             Fuchsia.Test(
-                pool="PLACEHOLDER.POOL",
                 swarming_grace_period_secs=30,
                 botanist_grace_period_secs=60,
             ),

@@ -676,11 +676,6 @@ def run_with_local_build(api, spec, props):
         shard = api.testsharder.Shard.from_jsonish(s)
         if not shard.tests:  # pragma: no cover
             raise api.step.StepFailure(f"shard {shard.name} has no tests to run")
-        if (
-            spec.test.disabled_device_types
-            and shard.device_type in spec.test.disabled_device_types
-        ):  # pragma: no cover
-            continue
         shards.append(shard)
 
     shards_to_run = [s for s in shards if not s.should_skip]
@@ -1085,14 +1080,12 @@ def GenTests(api):
         test_spec = None
         if run_tests:
             test_spec = Fuchsia.Test(
-                pool="fuchsia.tests",
                 swarming_expiration_timeout_secs=10 * 60,
                 swarming_io_timeout_secs=5 * 60,
                 swarming_grace_period_secs=30,
                 botanist_grace_period_secs=60,
                 max_attempts=max_attempts,
                 retry_task_on_test_failure=retry_task_on_test_failure,
-                experiments=["use_ffx_strict:50"],
                 allow_no_tests=allow_no_tests,
                 catapult_dashboard_master="catapult_dashboard_master"
                 if upload_to_catapult

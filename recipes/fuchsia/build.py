@@ -632,7 +632,6 @@ def run_build_steps(
             affected_tests_max_attempts=affected_tests_max_attempts,
             # Only run affected tests when collecting incremental coverage.
             affected_only=props.affected_tests_only and affected_tests,
-            disabled_device_types=spec.test.disabled_device_types,
             skip_unaffected_tests=(
                 spec.test.skip_unaffected_tests
                 and use_affected_tests
@@ -898,13 +897,11 @@ def GenTests(api):
         test_spec = None
         if run_tests:
             test_spec = Fuchsia.Test(
-                pool="fuchsia.tests",
                 swarming_expiration_timeout_secs=10 * 60,
                 swarming_io_timeout_secs=5 * 60,
                 swarming_grace_period_secs=30,
                 botanist_grace_period_secs=60,
                 default_service_account="service_account",
-                targets_serial=True,
                 test_on_gce=test_on_gce,
                 catapult_dashboard_master=catapult_dashboard_master,
                 catapult_dashboard_bot=catapult_dashboard_bot,

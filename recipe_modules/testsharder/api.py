@@ -214,7 +214,6 @@ class TestsharderApi(recipe_api.RecipeApi):
         affected_tests=None,
         affected_tests_max_attempts=0,
         affected_only=False,
-        disabled_device_types=(),
         skip_unaffected_tests=False,
         test_on_gce=False,
     ) -> list[Shard]:
@@ -240,7 +239,6 @@ class TestsharderApi(recipe_api.RecipeApi):
           affected_tests_max_attempts (int): max attempts for affected tests which are
             not multiplied.
           affected_only (bool): whether to only create shards for affected tests.
-          disabled_device_types (list(str)): the device types to not return shards for.
           skip_unaffected_tests (bool): whether to skip running unaffected tests.
           test_on_gce (bool): whether to include tests that run on GCE.
 
@@ -314,8 +312,6 @@ class TestsharderApi(recipe_api.RecipeApi):
             shard = Shard.from_jsonish(s)
             if not shard.tests:
                 raise self.m.step.StepFailure(f"shard {shard.name} has no tests to run")
-            if disabled_device_types and shard.device_type in disabled_device_types:
-                continue
             # TODO(b/422604948): Consider moving this logic to the golang testsharder source code.
             if not test_on_gce and shard.device_type == "GCE":
                 continue
