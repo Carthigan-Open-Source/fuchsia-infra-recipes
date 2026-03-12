@@ -102,13 +102,17 @@ class ToolchainApi(recipe_api.RecipeApi):
         builders,
         gitiles_repository=None,
         gitiles_revision=None,
+        gitiles_ref="refs/heads/main",
         properties=None,
         bucket=None,
         git_repository_info=None,
         git_revision_info=None,
         step_name=None,
+        use_trigger=False,
+        trigger_project="fuchsia",
     ):
-        """Schedules a build of LLVM with newly built clang
+        """Schedules a build of LLVM with newly built clang, but
+        don't wait for it to finish.
 
         Required args:
             toolchain_name (str): The name of the build property used for
@@ -118,6 +122,7 @@ class ToolchainApi(recipe_api.RecipeApi):
         Optional args:
             gitiles_repository (str): URL of the gitiles repository for this toolchain.
             gitiles_revision (str): Hash of the toolchain commit in the gitiles repository.
+            gitiles_ref (str): Git refs to use when using emit_trigger to trigger a builder.
             properties ({str:str}): properties passed to the next builder.
             bucket (str): The build bucket the builders are in. By default
                 it is inherited from the parent build.
@@ -127,6 +132,17 @@ class ToolchainApi(recipe_api.RecipeApi):
             git_revision_info (str): String to publish under the
                 git_revision property of the build. For informational purposes.
                 Defaults to gitiles_revision.
+            use_trigger (bool): When set to False, the build task will
+                be scheduled using `buildbucket.schedule` function, which will
+                guarantee the task will be run with the inputs provided as
+                long as the resources permit. When set to True, the build task
+                will be scheduled using `scheduler.emit_trigger`. The trigger
+                will be queued. If a builder is available, it will always pick
+                up the latest trigger from the queue to run it and clear the
+                queue. This allows the builder to always run the latest task
+                but not guarantee all the scheduled task will be fulfilled.
+            trigger_project (str): Project name to use when emitting a
+                trigger for a builder. Default to "fuchsia"
         """
         if git_repository_info is None:
             git_repository_info = gitiles_repository
@@ -171,6 +187,20 @@ class ToolchainApi(recipe_api.RecipeApi):
                 id=gitiles_revision,
                 ref="refs/heads/main",
             )
+        if use_trigger:
+            return self.m.scheduler.emit_trigger(
+                self.m.scheduler.BuildbucketTrigger(
+                    properties=final_properties,
+                    tags={
+                        "buildset": f"commit/gitiles/{gitiles_repository.split('://')[1]}/+/{gitiles_revision}",
+                        "gitiles_ref": gitiles_ref,
+                    },
+                ),
+                project=trigger_project,
+                jobs=[f"{bucket}-{builder}" for builder in builders],
+                step_name=step_name,
+            )
+
         return self.m.buildbucket.schedule(
             [
                 self.m.buildbucket.schedule_request(

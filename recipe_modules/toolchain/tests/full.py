@@ -100,6 +100,16 @@ def RunSteps(api):
         },
         builders=["lldb-linux-x64"],
     )
+    api.toolchain.trigger_toolchain_build(
+        "lldb",
+        gitiles_repository="https://fuchsia.googlesource.com/third_party/llvm-project",
+        gitiles_revision="65577e6e78b89123aeea2699fa67ac5a09318207",
+        properties={
+            "cas_digest": "527ffd078a64dfa3f93909ba9f8dd8d71617897a/123",
+        },
+        builders=["lldb-linux-x64"],
+        use_trigger=True,
+    )
 
     api.toolchain.trigger_build(
         "clang_toolchain",

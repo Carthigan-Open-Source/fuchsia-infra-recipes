@@ -26,6 +26,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/gitiles",
     "fuchsia/toml",
+    "fuchsia/toolchain",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/json",
@@ -155,6 +156,16 @@ def RunSteps(api, props):
                     revision=revision,
                     timeout_secs=props.timeout_secs,
                 )
+    if props.next_stage_builders and props.next_stage_builders_bucket:
+        api.toolchain.trigger_toolchain_build(
+            toolchain_name="rust-stage0",
+            builders=props.next_stage_builders,
+            bucket=props.next_stage_builders_bucket,
+            gitiles_repository=props.remote,
+            gitiles_revision=stage0_rust_commit_hash,
+            step_name="Trigger next stage builders",
+            use_trigger=True,
+        )
 
 
 def lookup_stage0_chain_recursively(api, host, project, bootstrap_chain, max_depth):
@@ -336,6 +347,10 @@ def GenTests(api):
     shadow_properties = api.properties(
         triggers=["rust-stage0-linux-x64"],
         bucket="toolchain.ci.shadow",
+        next_stage_builders_bucket="prod",
+        next_stage_builders=[
+            "rust-stage0-prod-trigger",
+        ],
     )
     yield (
         api.buildbucket_util.test("default")

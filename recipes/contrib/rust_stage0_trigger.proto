@@ -52,4 +52,12 @@ message InputProperties {
 
   // re-bootstrap-chain
   repeated string bootstrap_chain = 7;
+
+  // Builders bucket of the builders to trigger after
+  // builds from "triggers" finished successfully.
+  string next_stage_builders_bucket = 8;
+
+  // Builders to trigger after builds from "triggers"
+  // finished successfully.
+  repeated string next_stage_builders = 9;
 }
