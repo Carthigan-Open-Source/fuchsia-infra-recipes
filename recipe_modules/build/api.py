@@ -1514,6 +1514,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 preserving_proto_field_name=True,
                 always_print_fields_with_no_presence=False,
             )
+            if fint_build_artifacts.non_fatal_failures:
+                presentation.properties["fint_non_fatal_failures"] = dict(
+                    fint_build_artifacts.non_fatal_failures
+                )
             self._emitted_output_properties = True
 
         if (

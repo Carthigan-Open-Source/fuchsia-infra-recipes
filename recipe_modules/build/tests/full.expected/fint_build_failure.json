@@ -9,6 +9,7 @@
       "@@@STEP_LOG_END@failure summary@@@",
       "@@@STEP_LOG_END@some_cmd_stdout@@@",
       "@@@STEP_LINK@build debug logs@https://console.cloud.google.com/storage/browser/###fuchsia-build###/builds/namespace/build-debug@@@",
+      "@@@SET_BUILD_PROPERTY@fint_non_fatal_failures@{\"build_step_failed\": \"The build step failed\"}@@@",
       "@@@SET_BUILD_PROPERTY@fint_params_path@\"infra/specs/fint-params.textproto\"@@@",
       "@@@SET_BUILD_PROPERTY@ninja_action_metrics@{}@@@",
       "@@@SET_BUILD_PROPERTY@ninja_duration_seconds@900@@@",
@@ -3366,7 +3367,10 @@
       "@@@STEP_LOG_LINE@build_artifacts.json@  \"log_files\": {@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@    \"some_cmd_stdout\": \"/tmp/stdout.txt\"@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@  },@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@  \"ninja_duration_seconds\": 900@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  \"ninja_duration_seconds\": 900,@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  \"non_fatal_failures\": {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    \"build_step_failed\": \"The build step failed\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@}@@@",
       "@@@STEP_LOG_END@build_artifacts.json@@@"
     ]

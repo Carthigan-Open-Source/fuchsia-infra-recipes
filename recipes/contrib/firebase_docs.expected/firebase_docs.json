@@ -1635,6 +1635,7 @@
       "@@@STEP_LOG_LINE@fint_params@field: \"value\"@@@",
       "@@@STEP_LOG_END@fint_params@@@",
       "@@@STEP_LOG_END@some_cmd_stdout@@@",
+      "@@@SET_BUILD_PROPERTY@fint_non_fatal_failures@{\"build_step_failed\": \"The build step failed\"}@@@",
       "@@@SET_BUILD_PROPERTY@fint_params_path@\"specs/firebase-docs.textproto\"@@@",
       "@@@SET_BUILD_PROPERTY@ninja_action_metrics@{}@@@",
       "@@@SET_BUILD_PROPERTY@ninja_duration_seconds@900@@@"
@@ -4953,7 +4954,10 @@
       "@@@STEP_LOG_LINE@build_artifacts.json@  \"ninja_duration_seconds\": 900,@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@  \"ninjatrace_json_files\": [@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@    \"ninjatrace.json\"@@@",
-      "@@@STEP_LOG_LINE@build_artifacts.json@  ]@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  ],@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  \"non_fatal_failures\": {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    \"build_step_failed\": \"The build step failed\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@}@@@",
       "@@@STEP_LOG_END@build_artifacts.json@@@"
     ]

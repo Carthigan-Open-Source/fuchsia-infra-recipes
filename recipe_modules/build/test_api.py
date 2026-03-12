@@ -84,6 +84,7 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
             ],
             "ninja_duration_seconds": 15 * 60,
             "log_files": {"some_cmd_stdout": "/tmp/stdout.txt"},
+            "non_fatal_failures": {"build_step_failed": "The build step failed"},
         }
         final_kwargs.update(kwargs)
         return jsonpb.ParseDict(final_kwargs, fint_build_artifacts_pb2.BuildArtifacts())
