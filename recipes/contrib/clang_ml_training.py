@@ -224,16 +224,10 @@ def RunSteps(api, props):
                         "-DLLVM_HAVE_TFLITE:BOOL=ON",
                     ]
                 )
-            vpython3_path, vpython_config = api.toolchain.get_pyyaml_vpython()
             options.extend(
                 [
-                    f"-DPython3_EXECUTABLE={vpython3_path}",
+                    f"-DPython3_EXECUTABLE={api.toolchain.python3_path}",
                 ]
-            )
-            api.file.copy(
-                "pyyaml.vpython",
-                vpython_config,
-                llvm_src_dir / ".vpython3",
             )
             api.cmake(
                 step_name="configure",

@@ -1410,101 +1410,16 @@
   },
   {
     "cmd": [],
-    "name": "ensure infra/3pp/tools/cpython3/${platform}"
-  },
-  {
-    "cmd": [],
-    "name": "ensure infra/3pp/tools/cpython3/${platform}.get packages",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "RECIPE_MODULE[fuchsia::python3]/resources/cipd.ensure",
-      "/path/to/tmp/"
-    ],
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd/bin"
-      ]
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "ensure infra/3pp/tools/cpython3/${platform}.get packages.read ensure file",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@cipd.ensure@infra/3pp/tools/cpython3/${platform} version:pinned-version@@@",
-      "@@@STEP_LOG_END@cipd.ensure@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0o777",
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
-    ],
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd/bin"
-      ]
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3.ensure package directory",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
+    "name": "Setup Python3"
   },
   {
     "cmd": [
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
+      "[START_DIR]/python3_yaml",
       "-ensure-file",
-      "infra/3pp/tools/cpython3/${platform} version:pinned-version",
+      "@Subdir python3\ninfra/3pp/tools/cpython3/${platform} version:2@3.11.6.chromium.30\n@Subdir pyyaml\ninfra/python/wheels/pyyaml/${platform}_cp311_cp311 version:5.4.1.chromium.2",
       "-max-threads",
       "0",
       "-json-output",
@@ -1528,15 +1443,21 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3.ensure_installed",
+    "name": "Setup Python3.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"python3\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:2@3.11.6\",@@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/cpython3/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ],@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"pyyaml\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:5.4.1.ch\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/python/wheels/pyyaml/resolved-platform_cp311_cp311\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
@@ -1546,9 +1467,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
-      "RECIPE_MODULE[fuchsia::toolchain]/resources/which.py",
-      "vpython3"
+      "[START_DIR]/python3_yaml/python3/bin/python3",
+      "-m",
+      "pip",
+      "install",
+      "[START_DIR]/python3_yaml/pyyaml/PyYAML-5.4.1-py2.py3-none-any.whl"
     ],
     "env_prefixes": {
       "PATH": [
@@ -1567,42 +1490,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "which vpython3",
+    "name": "Setup Python3.Install PyYaml to Python3",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@raw_io.output_text@/path/to/vpython3@@@",
-      "@@@STEP_LOG_END@raw_io.output_text@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "RECIPE_MODULE[fuchsia::toolchain]/resources/pyyaml.vpython",
-      "[START_DIR]/llvm-llvm-project/.vpython3"
-    ],
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd/bin"
-      ]
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "pyyaml.vpython"
   },
   {
     "cmd": [],
@@ -1789,7 +1680,7 @@
       "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
       "-DLLVM_ENABLE_LTO=False",
-      "-DPython3_EXECUTABLE=/path/to/vpython3",
+      "-DPython3_EXECUTABLE=[START_DIR]/python3_yaml/python3/bin/python3",
       "-DCMAKE_C_COMPILER_WORKS=ON",
       "-DCMAKE_CXX_COMPILER_WORKS=ON",
       "-DCMAKE_ASM_COMPILER_WORKS=ON",
@@ -2024,7 +1915,7 @@
       "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
       "-DLLVM_ENABLE_LTO=False",
-      "-DPython3_EXECUTABLE=/path/to/vpython3",
+      "-DPython3_EXECUTABLE=[START_DIR]/python3_yaml/python3/bin/python3",
       "-DCMAKE_C_COMPILER_WORKS=ON",
       "-DCMAKE_CXX_COMPILER_WORKS=ON",
       "-DCMAKE_ASM_COMPILER_WORKS=ON",
@@ -2469,7 +2360,7 @@
       "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
       "-DLLVM_ENABLE_LTO=False",
-      "-DPython3_EXECUTABLE=/path/to/vpython3",
+      "-DPython3_EXECUTABLE=[START_DIR]/python3_yaml/python3/bin/python3",
       "-DCMAKE_C_COMPILER_WORKS=ON",
       "-DCMAKE_CXX_COMPILER_WORKS=ON",
       "-DCMAKE_ASM_COMPILER_WORKS=ON",
@@ -2704,7 +2595,7 @@
       "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
       "-DLLVM_ENABLE_LTO=False",
-      "-DPython3_EXECUTABLE=/path/to/vpython3",
+      "-DPython3_EXECUTABLE=[START_DIR]/python3_yaml/python3/bin/python3",
       "-DCMAKE_C_COMPILER_WORKS=ON",
       "-DCMAKE_CXX_COMPILER_WORKS=ON",
       "-DCMAKE_ASM_COMPILER_WORKS=ON",
@@ -3149,7 +3040,7 @@
       "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
       "-DLLVM_ENABLE_LTO=False",
-      "-DPython3_EXECUTABLE=/path/to/vpython3",
+      "-DPython3_EXECUTABLE=[START_DIR]/python3_yaml/python3/bin/python3",
       "-DCMAKE_C_COMPILER_WORKS=ON",
       "-DCMAKE_CXX_COMPILER_WORKS=ON",
       "-DCMAKE_ASM_COMPILER_WORKS=ON",
@@ -3384,7 +3275,7 @@
       "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
       "-DLLVM_ENABLE_LTO=False",
-      "-DPython3_EXECUTABLE=/path/to/vpython3",
+      "-DPython3_EXECUTABLE=[START_DIR]/python3_yaml/python3/bin/python3",
       "-DCMAKE_C_COMPILER_WORKS=ON",
       "-DCMAKE_CXX_COMPILER_WORKS=ON",
       "-DCMAKE_ASM_COMPILER_WORKS=ON",
@@ -3829,7 +3720,7 @@
       "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
       "-DLLVM_ENABLE_LTO=False",
-      "-DPython3_EXECUTABLE=/path/to/vpython3",
+      "-DPython3_EXECUTABLE=[START_DIR]/python3_yaml/python3/bin/python3",
       "-DCMAKE_C_COMPILER_WORKS=ON",
       "-DCMAKE_CXX_COMPILER_WORKS=ON",
       "-DCMAKE_ASM_COMPILER_WORKS=ON",
@@ -4064,7 +3955,7 @@
       "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
       "-DLLVM_ENABLE_LTO=False",
-      "-DPython3_EXECUTABLE=/path/to/vpython3",
+      "-DPython3_EXECUTABLE=[START_DIR]/python3_yaml/python3/bin/python3",
       "-DCMAKE_C_COMPILER_WORKS=ON",
       "-DCMAKE_CXX_COMPILER_WORKS=ON",
       "-DCMAKE_ASM_COMPILER_WORKS=ON",
@@ -4509,7 +4400,7 @@
       "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
       "-DLLVM_ENABLE_LTO=False",
-      "-DPython3_EXECUTABLE=/path/to/vpython3",
+      "-DPython3_EXECUTABLE=[START_DIR]/python3_yaml/python3/bin/python3",
       "-DCMAKE_C_COMPILER_WORKS=ON",
       "-DCMAKE_CXX_COMPILER_WORKS=ON",
       "-DCMAKE_ASM_COMPILER_WORKS=ON",
@@ -4744,7 +4635,7 @@
       "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
       "-DLLVM_ENABLE_LTO=False",
-      "-DPython3_EXECUTABLE=/path/to/vpython3",
+      "-DPython3_EXECUTABLE=[START_DIR]/python3_yaml/python3/bin/python3",
       "-DCMAKE_C_COMPILER_WORKS=ON",
       "-DCMAKE_CXX_COMPILER_WORKS=ON",
       "-DCMAKE_ASM_COMPILER_WORKS=ON",
@@ -5189,7 +5080,7 @@
       "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
       "-DLLVM_ENABLE_LTO=False",
-      "-DPython3_EXECUTABLE=/path/to/vpython3",
+      "-DPython3_EXECUTABLE=[START_DIR]/python3_yaml/python3/bin/python3",
       "-DCMAKE_C_COMPILER_WORKS=ON",
       "-DCMAKE_CXX_COMPILER_WORKS=ON",
       "-DCMAKE_ASM_COMPILER_WORKS=ON",
@@ -5425,7 +5316,7 @@
       "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
       "-DLLVM_ENABLE_LTO=False",
-      "-DPython3_EXECUTABLE=/path/to/vpython3",
+      "-DPython3_EXECUTABLE=[START_DIR]/python3_yaml/python3/bin/python3",
       "-DCMAKE_C_COMPILER_WORKS=ON",
       "-DCMAKE_CXX_COMPILER_WORKS=ON",
       "-DCMAKE_ASM_COMPILER_WORKS=ON",
@@ -5661,7 +5552,7 @@
       "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
       "-DLLVM_ENABLE_LTO=False",
-      "-DPython3_EXECUTABLE=/path/to/vpython3",
+      "-DPython3_EXECUTABLE=[START_DIR]/python3_yaml/python3/bin/python3",
       "-DCMAKE_C_COMPILER_WORKS=ON",
       "-DCMAKE_CXX_COMPILER_WORKS=ON",
       "-DCMAKE_ASM_COMPILER_WORKS=ON",
@@ -6105,7 +5996,7 @@
       "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
       "-DLLVM_ENABLE_LTO=False",
-      "-DPython3_EXECUTABLE=/path/to/vpython3",
+      "-DPython3_EXECUTABLE=[START_DIR]/python3_yaml/python3/bin/python3",
       "-DCMAKE_C_COMPILER_WORKS=ON",
       "-DCMAKE_CXX_COMPILER_WORKS=ON",
       "-DCMAKE_ASM_COMPILER_WORKS=ON",
@@ -6341,7 +6232,7 @@
       "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
       "-DLLVM_ENABLE_LTO=False",
-      "-DPython3_EXECUTABLE=/path/to/vpython3",
+      "-DPython3_EXECUTABLE=[START_DIR]/python3_yaml/python3/bin/python3",
       "-DCMAKE_C_COMPILER_WORKS=ON",
       "-DCMAKE_CXX_COMPILER_WORKS=ON",
       "-DCMAKE_ASM_COMPILER_WORKS=ON",
@@ -6602,7 +6493,7 @@
       "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
       "-DLLVM_ENABLE_LTO=False",
-      "-DPython3_EXECUTABLE=/path/to/vpython3",
+      "-DPython3_EXECUTABLE=[START_DIR]/python3_yaml/python3/bin/python3",
       "-DCMAKE_C_COMPILER_WORKS=ON",
       "-DCMAKE_CXX_COMPILER_WORKS=ON",
       "-DCMAKE_ASM_COMPILER_WORKS=ON",
@@ -6867,7 +6758,7 @@
       "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
       "-DLLVM_ENABLE_LTO=False",
-      "-DPython3_EXECUTABLE=/path/to/vpython3",
+      "-DPython3_EXECUTABLE=[START_DIR]/python3_yaml/python3/bin/python3",
       "-DCMAKE_C_COMPILER_WORKS=ON",
       "-DCMAKE_CXX_COMPILER_WORKS=ON",
       "-DCMAKE_ASM_COMPILER_WORKS=ON",
@@ -7133,7 +7024,7 @@
       "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
       "-DLLVM_ENABLE_LTO=False",
-      "-DPython3_EXECUTABLE=/path/to/vpython3",
+      "-DPython3_EXECUTABLE=[START_DIR]/python3_yaml/python3/bin/python3",
       "-DCMAKE_C_COMPILER_WORKS=ON",
       "-DCMAKE_CXX_COMPILER_WORKS=ON",
       "-DCMAKE_ASM_COMPILER_WORKS=ON",
@@ -7398,7 +7289,7 @@
       "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
       "-DLLVM_ENABLE_LTO=False",
-      "-DPython3_EXECUTABLE=/path/to/vpython3",
+      "-DPython3_EXECUTABLE=[START_DIR]/python3_yaml/python3/bin/python3",
       "-DCMAKE_C_COMPILER_WORKS=ON",
       "-DCMAKE_CXX_COMPILER_WORKS=ON",
       "-DCMAKE_ASM_COMPILER_WORKS=ON",
@@ -7666,7 +7557,7 @@
       "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
       "-DLLVM_ENABLE_LTO=False",
-      "-DPython3_EXECUTABLE=/path/to/vpython3",
+      "-DPython3_EXECUTABLE=[START_DIR]/python3_yaml/python3/bin/python3",
       "-DCMAKE_C_COMPILER_WORKS=ON",
       "-DCMAKE_CXX_COMPILER_WORKS=ON",
       "-DCMAKE_ASM_COMPILER_WORKS=ON",
@@ -7932,7 +7823,7 @@
       "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
       "-DLLVM_ENABLE_LTO=False",
-      "-DPython3_EXECUTABLE=/path/to/vpython3",
+      "-DPython3_EXECUTABLE=[START_DIR]/python3_yaml/python3/bin/python3",
       "-DCMAKE_C_COMPILER_WORKS=ON",
       "-DCMAKE_CXX_COMPILER_WORKS=ON",
       "-DCMAKE_ASM_COMPILER_WORKS=ON",
@@ -8383,7 +8274,7 @@
       "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
       "-DLLVM_ENABLE_LTO=False",
-      "-DPython3_EXECUTABLE=/path/to/vpython3",
+      "-DPython3_EXECUTABLE=[START_DIR]/python3_yaml/python3/bin/python3",
       "-DCMAKE_C_COMPILER_WORKS=ON",
       "-DCMAKE_CXX_COMPILER_WORKS=ON",
       "-DCMAKE_ASM_COMPILER_WORKS=ON",
@@ -8619,7 +8510,7 @@
       "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
       "-DLLVM_ENABLE_LTO=False",
-      "-DPython3_EXECUTABLE=/path/to/vpython3",
+      "-DPython3_EXECUTABLE=[START_DIR]/python3_yaml/python3/bin/python3",
       "-DCMAKE_C_COMPILER_WORKS=ON",
       "-DCMAKE_CXX_COMPILER_WORKS=ON",
       "-DCMAKE_ASM_COMPILER_WORKS=ON",
@@ -8880,7 +8771,7 @@
       "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
       "-DLLVM_ENABLE_LTO=False",
-      "-DPython3_EXECUTABLE=/path/to/vpython3",
+      "-DPython3_EXECUTABLE=[START_DIR]/python3_yaml/python3/bin/python3",
       "-DCMAKE_C_COMPILER_WORKS=ON",
       "-DCMAKE_CXX_COMPILER_WORKS=ON",
       "-DCMAKE_ASM_COMPILER_WORKS=ON",
@@ -9145,7 +9036,7 @@
       "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
       "-DLLVM_ENABLE_LTO=False",
-      "-DPython3_EXECUTABLE=/path/to/vpython3",
+      "-DPython3_EXECUTABLE=[START_DIR]/python3_yaml/python3/bin/python3",
       "-DCMAKE_C_COMPILER_WORKS=ON",
       "-DCMAKE_CXX_COMPILER_WORKS=ON",
       "-DCMAKE_ASM_COMPILER_WORKS=ON",
@@ -9411,7 +9302,7 @@
       "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
       "-DLLVM_ENABLE_LTO=False",
-      "-DPython3_EXECUTABLE=/path/to/vpython3",
+      "-DPython3_EXECUTABLE=[START_DIR]/python3_yaml/python3/bin/python3",
       "-DCMAKE_C_COMPILER_WORKS=ON",
       "-DCMAKE_CXX_COMPILER_WORKS=ON",
       "-DCMAKE_ASM_COMPILER_WORKS=ON",
@@ -9676,7 +9567,7 @@
       "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
       "-DLLVM_ENABLE_LTO=False",
-      "-DPython3_EXECUTABLE=/path/to/vpython3",
+      "-DPython3_EXECUTABLE=[START_DIR]/python3_yaml/python3/bin/python3",
       "-DCMAKE_C_COMPILER_WORKS=ON",
       "-DCMAKE_CXX_COMPILER_WORKS=ON",
       "-DCMAKE_ASM_COMPILER_WORKS=ON",
@@ -9944,7 +9835,7 @@
       "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
       "-DLLVM_ENABLE_LTO=False",
-      "-DPython3_EXECUTABLE=/path/to/vpython3",
+      "-DPython3_EXECUTABLE=[START_DIR]/python3_yaml/python3/bin/python3",
       "-DCMAKE_C_COMPILER_WORKS=ON",
       "-DCMAKE_CXX_COMPILER_WORKS=ON",
       "-DCMAKE_ASM_COMPILER_WORKS=ON",
@@ -10210,7 +10101,7 @@
       "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
       "-DLLVM_ENABLE_LTO=False",
-      "-DPython3_EXECUTABLE=/path/to/vpython3",
+      "-DPython3_EXECUTABLE=[START_DIR]/python3_yaml/python3/bin/python3",
       "-DCMAKE_C_COMPILER_WORKS=ON",
       "-DCMAKE_CXX_COMPILER_WORKS=ON",
       "-DCMAKE_ASM_COMPILER_WORKS=ON",
@@ -10661,7 +10552,7 @@
       "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
       "-DLLVM_ENABLE_LTO=False",
-      "-DPython3_EXECUTABLE=/path/to/vpython3",
+      "-DPython3_EXECUTABLE=[START_DIR]/python3_yaml/python3/bin/python3",
       "-DCMAKE_C_COMPILER_WORKS=ON",
       "-DCMAKE_CXX_COMPILER_WORKS=ON",
       "-DCMAKE_ASM_COMPILER_WORKS=ON",
@@ -10898,7 +10789,7 @@
       "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
       "-DLLVM_ENABLE_LTO=False",
-      "-DPython3_EXECUTABLE=/path/to/vpython3",
+      "-DPython3_EXECUTABLE=[START_DIR]/python3_yaml/python3/bin/python3",
       "-DCMAKE_C_COMPILER_WORKS=ON",
       "-DCMAKE_CXX_COMPILER_WORKS=ON",
       "-DCMAKE_ASM_COMPILER_WORKS=ON",
@@ -11342,7 +11233,7 @@
       "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
       "-DLLVM_ENABLE_LTO=False",
-      "-DPython3_EXECUTABLE=/path/to/vpython3",
+      "-DPython3_EXECUTABLE=[START_DIR]/python3_yaml/python3/bin/python3",
       "-DCMAKE_C_COMPILER_WORKS=ON",
       "-DCMAKE_CXX_COMPILER_WORKS=ON",
       "-DCMAKE_ASM_COMPILER_WORKS=ON",
@@ -11579,7 +11470,7 @@
       "-DCMAKE_STRIP=[START_DIR]/llvm_build/bin/llvm-strip",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
       "-DLLVM_ENABLE_LTO=False",
-      "-DPython3_EXECUTABLE=/path/to/vpython3",
+      "-DPython3_EXECUTABLE=[START_DIR]/python3_yaml/python3/bin/python3",
       "-DCMAKE_C_COMPILER_WORKS=ON",
       "-DCMAKE_CXX_COMPILER_WORKS=ON",
       "-DCMAKE_ASM_COMPILER_WORKS=ON",

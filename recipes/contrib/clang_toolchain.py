@@ -676,18 +676,11 @@ def RunSteps(
             "CLANG_CRASH_DIAGNOSTICS_DIR": crash_report_dir,
         }
 
-        vpython3_path, vpython_config = api.toolchain.get_pyyaml_vpython()
         options.extend(
             [
-                f"-DPython3_EXECUTABLE={vpython3_path}",
+                f"-DPython3_EXECUTABLE={api.toolchain.python3_path}",
             ]
         )
-        api.file.copy(
-            "pyyaml.vpython",
-            vpython_config,
-            llvm_dir / ".vpython3",
-        )
-
         if api.platform.is_linux:
             env_prefixes = {"PATH": [cipd_dir.joinpath("binutils-gdb", "bin")]}
         else:
@@ -929,6 +922,7 @@ def RunSteps(
                 env["LIT_USE_INTERNAL_SHELL"] = 0
             with api.context(env=env):
                 maybe_run_tests("test", projects, ninja_jobs=ninja_jobs)
+
             # Trigger Rust builders
             if (
                 props.rust_builders

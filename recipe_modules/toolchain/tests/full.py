@@ -11,6 +11,7 @@ DEPS = [
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/path",
+    "recipe_engine/platform",
     "recipe_engine/step",
 ]
 
@@ -143,7 +144,9 @@ def RunSteps(api):
     api.toolchain.httplib_deps_flags(api.path.start_dir)
     api.toolchain.read_clang_version_from_build(api.path.start_dir, False)
     api.toolchain.get_pyyaml_vpython()
+    api.step.empty(f"Python3 Path {api.toolchain.python3_path}")
 
 
 def GenTests(api):
     yield api.test("full") + api.buildbucket.ci_build()
+    yield api.test("win") + api.platform.name("win") + api.buildbucket.ci_build()

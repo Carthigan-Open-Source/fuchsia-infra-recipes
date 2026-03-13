@@ -114,12 +114,6 @@ def RunSteps(api, props):
             "https://llvm.googlesource.com/llvm-project",
             revision=clang_version,
         )
-        vpython3_path, vpython_config = api.toolchain.get_pyyaml_vpython()
-        api.file.copy(
-            "pyyaml.vpython",
-            vpython_config,
-            llvm_src_dir / ".vpython3",
-        )
         llvm_build_dir = api.path.start_dir / "llvm_build"
         api.step(
             "configure",
@@ -133,7 +127,7 @@ def RunSteps(api, props):
                 "Ninja",
                 f"-DCMAKE_MAKE_PROGRAM={cipd_dir / 'ninja'}",
                 "-DCMAKE_INSTALL_PREFIX=",
-                f"-DPython3_EXECUTABLE={vpython3_path}",
+                f"-DPython3_EXECUTABLE={api.toolchain.python3_path}",
                 f"-Dzstd_DIR:PATH={zstd_install_dir.joinpath('lib', 'cmake', 'zstd')}",
                 "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG:BOOL=ON",
                 "-DLLVM_ENABLE_LTO=OFF",

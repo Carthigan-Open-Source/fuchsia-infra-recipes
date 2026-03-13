@@ -167,16 +167,10 @@ endif()""",
             api.proto.JSONPB,
         )
 
-        vpython3_path, vpython_config = api.toolchain.get_pyyaml_vpython()
         options.extend(
             [
-                f"-DPython3_EXECUTABLE={vpython3_path}",
+                f"-DPython3_EXECUTABLE={api.toolchain.python3_path}",
             ]
-        )
-        api.file.copy(
-            "pyyaml.vpython",
-            vpython_config,
-            llvm_dir / ".vpython3",
         )
 
         # build builtin + runtimes

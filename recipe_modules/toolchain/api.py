@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import collections
 import re
+from functools import cached_property
 
 from google.protobuf import json_format as jsonpb
 
@@ -586,6 +587,8 @@ class ToolchainApi(recipe_api.RecipeApi):
             },
         }[platform]
 
+    # TODO(fxbug.dev/476039801): Delete this once we confirm
+    # get_pyyaml_python3 addresses all the pyyaml issues we encountered.
     def get_pyyaml_vpython(self):
         result = self.m.python3(
             "which vpython3",
@@ -597,3 +600,35 @@ class ToolchainApi(recipe_api.RecipeApi):
         )
         vpython_path = result.stdout.strip()
         return vpython_path, self.resource("pyyaml.vpython")
+
+    @cached_property
+    def python3_path(self):
+        with self.m.step.nest("Setup Python3"):
+            cipd_dir = self.m.path.start_dir / "python3_yaml"
+            pkgs = self.m.cipd.EnsureFile()
+            pkgs.add_package(
+                "infra/3pp/tools/cpython3/${platform}",
+                "version:2@3.11.6.chromium.30",
+                "python3",
+            )
+            pkgs.add_package(
+                "infra/python/wheels/pyyaml/${platform}_cp311_cp311",
+                "version:5.4.1.chromium.2",
+                "pyyaml",
+            )
+            self.m.cipd.ensure(cipd_dir, pkgs)
+            exe_name = "python3"
+            if self.m.platform.is_win:
+                exe_name += ".exe"
+            exe_path = cipd_dir / "python3" / "bin" / exe_name
+            self.m.step(
+                "Install PyYaml to Python3",
+                [
+                    exe_path,
+                    "-m",
+                    "pip",
+                    "install",
+                    cipd_dir / "pyyaml" / "PyYAML-5.4.1-py2.py3-none-any.whl",
+                ],
+            )
+            return exe_path
