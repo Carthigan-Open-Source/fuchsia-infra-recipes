@@ -746,7 +746,7 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
         api,
         orchestration_inputs,
         shard_to_failed_tests_map,
-        props.only_run_previously_failed_tests,
+        props.only_run_previously_failed_tests and previous_failed_tests,
         spec.test.test_on_gce,
     )
     if skipped_results:
