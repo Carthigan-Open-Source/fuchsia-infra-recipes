@@ -12,4 +12,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-fuchsia/third_party/clang/${platform} git_revision:d0ddae678e3f634c988542dfbdde1dd0afe66344
+fuchsia/third_party/clang/${platform} git_revision:9de31c4a3e77ceb1e736d4df3ae9e3f5a1dc8748
