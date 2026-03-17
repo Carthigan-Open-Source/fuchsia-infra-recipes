@@ -669,6 +669,7 @@
     "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@stdout@  origin/jiri/head@@@",
       "@@@STEP_LOG_LINE@stdout@  origin/releases/f20@@@",
       "@@@STEP_LOG_END@stdout@@@"
     ]

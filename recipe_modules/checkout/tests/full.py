@@ -386,7 +386,8 @@ def GenTests(api):
         + api.properties(is_release_version=True)
         + api.git.branch(
             "checkout.resolve release branch.list branches containing commit",
-            ["releases/f20"],
+            # Only release branches are counted.
+            ["jiri/head", "releases/f20"],
             remotes=True,
         )
     )

@@ -1376,11 +1376,15 @@ class CheckoutApi(recipe_api.RecipeApi):
                 # Some builders trigger on tags rather than on branch refs. In
                 # that case, we need to check which branch the commit is on.
                 with self.m.context(cwd=path / "integration"):
-                    branches = self.m.git.branch(
-                        contains=ref.removeprefix("refs/tags/"),
-                        remotes=True,
-                        step_name="list branches containing commit",
-                    )
+                    branches = [
+                        branch
+                        for branch in self.m.git.branch(
+                            contains=ref.removeprefix("refs/tags/"),
+                            remotes=True,
+                            step_name="list branches containing commit",
+                        )
+                        if self.m.release.validate_branch(branch)
+                    ]
                 if not branches:
                     presentation.step_text = "(not on a release branch)"
                     return None
