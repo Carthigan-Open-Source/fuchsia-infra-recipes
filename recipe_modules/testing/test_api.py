@@ -181,7 +181,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
                     "is_testing_failure_mode": tefmocheck_failure,
                     "duration_milliseconds": 1000,
                 }
-                summary_test["gn_label"] = f"//path/to/{name}:{name}(//toolchain)"
+                summary_test["source_label"] = f"//path/to/{name}:{name}"
                 if attempt_index + 1 < run_count_per_test:
                     summary_test["result"] = "FAIL"
                 summary_tests.append(summary_test)

@@ -249,9 +249,9 @@ class FuchsiaTestResults:
                         log_name += " (empty)"
                     step.presentation.logs[log_name] = output.splitlines()
 
-                # If present, show the GN label to aid debugging.
+                # If present, show the build label to aid debugging.
                 summary_text = ""
-                label = test.get("gn_label")
+                label = test.get("source_label")
                 if label:
                     summary_text = f"{label}\n\n"
                 step.presentation.step_summary_text = f"{summary_text}See extra test artifacts (if available) in Test Results tab."

@@ -58,16 +58,18 @@ def find_owners(test_manifest_path):
     result = []
 
     for test in unique_dicts(test_manifest):
-        test_name, gn_label = test["test_name"], test["gn_label"]
-        if not gn_label:
+        test_name, source_label = test["test_name"], test["source_label"]
+        if not source_label:
             continue
-        owners, component_id = find_test_owners(checkout_dir, gn_label)
+        owners, component_id = find_test_owners(checkout_dir, source_label)
         result.append(
             {
                 "test_name": test_name,
                 "owners": owners,
                 "issue_tracker_component_id": component_id,
-                "gn_label": gn_label,
+                # Call this field "gn_label" for backwards compatibility with consumers of
+                # the file even though it's sometimes a Bazel label.
+                "gn_label": source_label,
             }
         )
 
@@ -85,10 +87,10 @@ def unique_dicts(tests):
     return list(map(dict, s))
 
 
-def find_test_owners(checkout_dir, gn_label):
+def find_test_owners(checkout_dir, source_label):
     """Find a test's owners and bug component given its GN label."""
-    # Strip off toolchain, target name, and leading slashes.
-    rel_test_dir = gn_label.split("(")[0].split(":")[0].strip("/")
+    # Strip off target name, and leading slashes.
+    rel_test_dir = source_label.split(":")[0].strip("/")
 
     owners = []
     component_id = None
@@ -216,19 +218,19 @@ class TestLoadOwners(unittest.TestCase):
         self.assertEqual(component_id, None)
 
     def test_owners_alongside_build_file(self):
-        gn_label = "//foo/bar($toolchain)"
+        source_label = "//foo/bar"
         self._write_file(
             # OWNERS file is in the same directory as the BUILD.gn file that
             # declared the test.
             os.path.join(self.tempdir.name, "foo", "bar", "OWNERS"),
             ["foo@example.com"],
         )
-        owners, component_id = find_test_owners(self.tempdir.name, gn_label)
+        owners, component_id = find_test_owners(self.tempdir.name, source_label)
         self.assertEqual(owners, ["foo@example.com"])
         self.assertEqual(component_id, None)
 
     def test_metadata_file_in_parent_dir(self):
-        gn_label = "//foo/bar:bar($toolchain)"
+        source_label = "//foo/bar:bar"
         self._write_file(
             os.path.join(self.tempdir.name, "foo", "OWNERS"),
             ["foo@example.com"],
@@ -247,7 +249,7 @@ class TestLoadOwners(unittest.TestCase):
 """
             ],
         )
-        owners, component_id = find_test_owners(self.tempdir.name, gn_label)
+        owners, component_id = find_test_owners(self.tempdir.name, source_label)
         self.assertEqual(owners, ["foo@example.com"])
         self.assertEqual(component_id, 12345)
 

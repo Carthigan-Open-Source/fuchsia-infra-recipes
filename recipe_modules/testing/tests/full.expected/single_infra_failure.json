@@ -1902,7 +1902,7 @@
       "--",
       "[START_DIR]/out/not-default/linux_x64/resultdb",
       "--summary",
-      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test0:test0(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test0\", \"output_dir\": \"test0\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test0:test0(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test0\", \"output_dir\": \"test0\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test0:test0(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test0\", \"output_dir\": \"test0\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test0:test0(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test0\", \"output_dir\": \"test0\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}, {\"duration_milliseconds\": 1000, \"gn_label\": \"//path/to/test0:test0(//toolchain)\", \"is_testing_failure_mode\": true, \"name\": \"test0\", \"output_dir\": \"test0\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\"}]}",
+      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"is_testing_failure_mode\": true, \"name\": \"test0\", \"output_dir\": \"test0\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\", \"source_label\": \"//path/to/test0:test0\"}, {\"duration_milliseconds\": 1000, \"is_testing_failure_mode\": true, \"name\": \"test0\", \"output_dir\": \"test0\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\", \"source_label\": \"//path/to/test0:test0\"}, {\"duration_milliseconds\": 1000, \"is_testing_failure_mode\": true, \"name\": \"test0\", \"output_dir\": \"test0\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\", \"source_label\": \"//path/to/test0:test0\"}, {\"duration_milliseconds\": 1000, \"is_testing_failure_mode\": true, \"name\": \"test0\", \"output_dir\": \"test0\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\", \"source_label\": \"//path/to/test0:test0\"}, {\"duration_milliseconds\": 1000, \"is_testing_failure_mode\": true, \"name\": \"test0\", \"output_dir\": \"test0\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"INFRA_FAIL\", \"source_label\": \"//path/to/test0:test0\"}]}",
       "--output",
       "[CLEANUP]/650_tmp_2/test_results",
       "--tag",
@@ -2004,7 +2004,6 @@
       "@@@STEP_LOG_LINE@summary.json@  \"tests\": [@@@",
       "@@@STEP_LOG_LINE@summary.json@    {@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"duration_milliseconds\": 1000,@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/test0:test0(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": true,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"test0\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"test0\",@@@",
@@ -2012,11 +2011,11 @@
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"INFRA_FAIL\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"INFRA_FAIL\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"source_label\": \"//path/to/test0:test0\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    },@@@",
       "@@@STEP_LOG_LINE@summary.json@    {@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"duration_milliseconds\": 1000,@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/test0:test0(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": true,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"test0\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"test0\",@@@",
@@ -2024,11 +2023,11 @@
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"INFRA_FAIL\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"INFRA_FAIL\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"source_label\": \"//path/to/test0:test0\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    },@@@",
       "@@@STEP_LOG_LINE@summary.json@    {@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"duration_milliseconds\": 1000,@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/test0:test0(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": true,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"test0\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"test0\",@@@",
@@ -2036,11 +2035,11 @@
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"INFRA_FAIL\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"INFRA_FAIL\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"source_label\": \"//path/to/test0:test0\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    },@@@",
       "@@@STEP_LOG_LINE@summary.json@    {@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"duration_milliseconds\": 1000,@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/test0:test0(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": true,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"test0\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"test0\",@@@",
@@ -2048,11 +2047,11 @@
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"INFRA_FAIL\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"INFRA_FAIL\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"source_label\": \"//path/to/test0:test0\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    },@@@",
       "@@@STEP_LOG_LINE@summary.json@    {@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"duration_milliseconds\": 1000,@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"gn_label\": \"//path/to/test0:test0(//toolchain)\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"is_testing_failure_mode\": true,@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"name\": \"test0\",@@@",
       "@@@STEP_LOG_LINE@summary.json@      \"output_dir\": \"test0\",@@@",
@@ -2060,7 +2059,8 @@
       "@@@STEP_LOG_LINE@summary.json@        \"syslog.txt\",@@@",
       "@@@STEP_LOG_LINE@summary.json@        \"stdio.txt\"@@@",
       "@@@STEP_LOG_LINE@summary.json@      ],@@@",
-      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"INFRA_FAIL\"@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"result\": \"INFRA_FAIL\",@@@",
+      "@@@STEP_LOG_LINE@summary.json@      \"source_label\": \"//path/to/test0:test0\"@@@",
       "@@@STEP_LOG_LINE@summary.json@    }@@@",
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
       "@@@STEP_LOG_LINE@summary.json@}@@@",
@@ -2081,7 +2081,7 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test0",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_SUMMARY_TEXT@//path/to/test0:test0(//toolchain)\n\nSee extra test artifacts (if available) in Test Results tab.@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/test0:test0\n\nSee extra test artifacts (if available) in Test Results tab.@@@",
       "@@@STEP_LOG_END@syslog.txt (empty)@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
@@ -2091,7 +2091,7 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test0 (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_SUMMARY_TEXT@//path/to/test0:test0(//toolchain)\n\nSee extra test artifacts (if available) in Test Results tab.@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/test0:test0\n\nSee extra test artifacts (if available) in Test Results tab.@@@",
       "@@@STEP_LOG_END@syslog.txt (empty)@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
@@ -2101,7 +2101,7 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test0 (3)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_SUMMARY_TEXT@//path/to/test0:test0(//toolchain)\n\nSee extra test artifacts (if available) in Test Results tab.@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/test0:test0\n\nSee extra test artifacts (if available) in Test Results tab.@@@",
       "@@@STEP_LOG_END@syslog.txt (empty)@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
@@ -2111,7 +2111,7 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test0 (4)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_SUMMARY_TEXT@//path/to/test0:test0(//toolchain)\n\nSee extra test artifacts (if available) in Test Results tab.@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/test0:test0\n\nSee extra test artifacts (if available) in Test Results tab.@@@",
       "@@@STEP_LOG_END@syslog.txt (empty)@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
@@ -2121,7 +2121,7 @@
     "name": "failures.fuchsia-0000.attempt 0 (fail).failed: test0 (5)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_SUMMARY_TEXT@//path/to/test0:test0(//toolchain)\n\nSee extra test artifacts (if available) in Test Results tab.@@@",
+      "@@@STEP_SUMMARY_TEXT@//path/to/test0:test0\n\nSee extra test artifacts (if available) in Test Results tab.@@@",
       "@@@STEP_LOG_END@syslog.txt (empty)@@@",
       "@@@STEP_EXCEPTION@@@"
     ]

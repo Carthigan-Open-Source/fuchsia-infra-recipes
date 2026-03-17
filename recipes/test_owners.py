@@ -36,28 +36,28 @@ PROPERTIES = InputProperties
 
 BIGQUERY_PROJECT = "fuchsia-infra"
 
-# Queries ResultDB to find all unique "test_id" and "gn_label" combinations.
+# Queries ResultDB to find all unique "test_id" and "source_label" combinations.
 TEST_NAMES_QUERY = """
 SELECT DISTINCT
   test_id AS test_name,
-  SPLIT(tags.value, ':')[OFFSET(0)] AS gn_label
+  SPLIT(tags.value, ':')[OFFSET(0)] AS source_label
 FROM
   `fuchsia-infra.resultdb.try`,
   UNNEST(tags) AS tags
 WHERE
   partition_time >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 7 day)
-  AND tags.key = 'gn_label'
+  AND tags.key = 'source_label'
   AND tags.value != ''
 UNION DISTINCT
 SELECT DISTINCT
   test_id AS test_name,
-  SPLIT(tags.value, ':')[OFFSET(0)] AS gn_label
+  SPLIT(tags.value, ':')[OFFSET(0)] AS source_label
 FROM
   `fuchsia-infra.resultdb.ci`,
   UNNEST(tags) AS tags
 WHERE
   partition_time >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 7 day)
-  AND tags.key = 'gn_label'
+  AND tags.key = 'source_label'
   AND tags.value != ''
 """
 
