@@ -28,6 +28,7 @@ reports the results.
 from __future__ import annotations
 
 import datetime
+import re
 from contextlib import nullcontext
 
 from google.protobuf import json_format, struct_pb2, timestamp_pb2
@@ -619,11 +620,19 @@ def run_build_steps(
     # to click through to the subbuild.
     for step in output_build.steps:
         if step.name == api.build.BUILD_STEP_NAME:
-            presentation.links.update({log.name: log.view_url for log in step.logs})
             # Step links are not part of the build protocol and are instead
-            # included in the step summary_markdown, so we must copy that over
-            # to get the links.
-            presentation.step_summary_text = step.summary_markdown
+            # included in the step summary_markdown, so we extract them to show
+            # them in the parent build.
+            presentation.links.update(
+                {
+                    m.group("name"): m.group("url")
+                    for m in re.finditer(
+                        r"\*\s+\[(?P<name>[^\]]*)\]\((?P<url>[^)]*)\)",
+                        step.summary_markdown,
+                    )
+                }
+            )
+            presentation.links.update({log.name: log.view_url for log in step.logs})
 
     if output_build.status != common_pb2.SUCCESS:
         presentation.properties["failed_to_build"] = True
@@ -1148,7 +1157,7 @@ def GenTests(api):
                     {"name": "foo.txt", "view_url": "https://logs.example.com/foo.txt"},
                     {"name": "bar.txt", "view_url": "https://logs.example.com/bar.txt"},
                 ],
-                "summary_markdown": "a summary",
+                "summary_markdown": "* [link1](https://example.com/link1)\n* [link2](https://example.com/link2)",
             },
             step_pb2.Step(),
         )
@@ -1253,7 +1262,7 @@ def GenTests(api):
                     {"name": "foo.txt", "view_url": "https://logs.example.com/foo.txt"},
                     {"name": "bar.txt", "view_url": "https://logs.example.com/bar.txt"},
                 ],
-                "summary_markdown": "a summary",
+                "summary_markdown": "* [link1](https://example.com/link1)\n* [link2](https://example.com/link2)",
             },
             step_pb2.Step(),
         )
