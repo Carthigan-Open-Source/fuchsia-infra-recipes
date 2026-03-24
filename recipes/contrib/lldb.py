@@ -474,8 +474,6 @@ def RunSteps(
                 "lldb-api :: lang/cpp/std-function-step-into-callable/TestStdFunctionStepIntoCallable.py",
                 # http://fxbug.dev/132431
                 "lldb-api :: lang/cpp/stl/TestStdCXXDisassembly.py",
-                # Missing python deps _bz
-                "functionalities/postmortem/FreeBSD-Kernel-Core/TestFreeBSDKernelVMCore.py",
             ]
             filter_regexps = []
             filter_out_regexps = [
@@ -493,6 +491,8 @@ def RunSteps(
                 # Flaky tests
                 "functionalities/thread/concurrent_events/TestConcurrentSignalWatch.py",
                 "functionalities/thread/concurrent_events/TestConcurrentSignalWatchBreak.py",
+                # Missing python deps _bz
+                "functionalities/postmortem/FreeBSD-Kernel-Core/TestFreeBSDKernelVMCore.py",
             ]
             if api.platform.is_mac:
                 # Just run a smoke test. See http://fxbug.dev/319159788.
