@@ -474,6 +474,8 @@ def RunSteps(
                 "lldb-api :: lang/cpp/std-function-step-into-callable/TestStdFunctionStepIntoCallable.py",
                 # http://fxbug.dev/132431
                 "lldb-api :: lang/cpp/stl/TestStdCXXDisassembly.py",
+                # Missing python deps _bz
+                "functionalities/postmortem/FreeBSD-Kernel-Core/TestFreeBSDKernelVMCore.py",
             ]
             filter_regexps = []
             filter_out_regexps = [
