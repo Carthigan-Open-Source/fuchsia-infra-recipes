@@ -51,7 +51,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "testsharder failed:\n\n```\nsomething went wrong\n```"
+      "humanReason": "testsharder failed:\n\n````\nsomething went wrong\n````"
     },
     "name": "$result"
   }

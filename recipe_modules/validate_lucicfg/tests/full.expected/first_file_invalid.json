@@ -1998,7 +1998,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "`lucicfg validate` failed:\n\n```\ngenerated files not up-to-date, run `config/generate.sh` to fix\n```"
+      "humanReason": "`lucicfg validate` failed:\n\n````\ngenerated files not up-to-date, run `config/generate.sh` to fix\n````"
     },
     "name": "$result"
   }

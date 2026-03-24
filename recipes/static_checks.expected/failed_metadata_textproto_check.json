@@ -5138,7 +5138,7 @@
       "-build-status",
       "20",
       "-summary-markdown-path",
-      "```\n1 file not formatted: \n\n- ../../fuchsia/bar/METADATA.textproto\n```",
+      "````\n1 file not formatted: \n\n- ../../fuchsia/bar/METADATA.textproto\n````",
       "-scrub-header",
       "This failure may be a false rejection.",
       "-scrub-footer",
@@ -5170,7 +5170,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "```\n1 file not formatted: \n\n- ../../fuchsia/bar/METADATA.textproto\n```"
+      "humanReason": "````\n1 file not formatted: \n\n- ../../fuchsia/bar/METADATA.textproto\n````"
     },
     "name": "$result"
   }

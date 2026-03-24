@@ -433,7 +433,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "```\nfailed to propose release for 1 channel, see debug logs:\n\nold-channel not found\n```"
+      "humanReason": "````\nfailed to propose release for 1 channel, see debug logs:\n\nold-channel not found\n````"
     },
     "name": "$result"
   }

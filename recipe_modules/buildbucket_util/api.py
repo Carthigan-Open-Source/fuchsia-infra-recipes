@@ -613,7 +613,10 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
         # that whitespace is respected; otherwise it would be ignored
         # by Milo's markdown renderer.
         if escape_markdown:
-            final_summary = f"```\n{final_summary}\n```"
+            # We use 4 backticks instead of 3 so that if the inner summary text
+            # contains any triple backticks (e.g. from nested code blocks), they
+            # don't accidentally close this outer code block.
+            final_summary = f"````\n{final_summary}\n````"
 
         return final_summary + (
             f"\n\n{truncation_message}" if truncation_message else ""
