@@ -3172,7 +3172,8 @@
     "name": "record failed shard test metrics",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@failed_test_names@[\"goodbye\", \"hello\"]@@@",
-      "@@@SET_BUILD_PROPERTY@shard_to_failed_tests@{\"Shard1\": [], \"Shard2\": [\"goodbye\", \"hello\"]}@@@"
+      "@@@SET_BUILD_PROPERTY@shard_to_failed_tests@{\"Shard1\": [], \"Shard2\": [\"goodbye\", \"hello\"]}@@@",
+      "@@@SET_BUILD_PROPERTY@shards_with_tefmocheck_failures@[]@@@"
     ]
   },
   {

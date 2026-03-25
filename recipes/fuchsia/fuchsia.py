@@ -94,6 +94,7 @@ REUSED_SHARD_COUNT_PROPERTY = "reused_shard_count"
 RERAN_TEST_COUNT_PROPERTY = "reran_test_count"
 SHARD_TO_FAILED_TESTS_PROPERTY = "shard_to_failed_tests"
 FAILED_TESTS_PROPERTY = "failed_test_names"
+SHARDS_WITH_TEFMOCHECK_FAILURES_PROPERTY = "shards_with_tefmocheck_failures"
 
 
 def RunSteps(api, props):
@@ -809,6 +810,9 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
     with api.step.nest("record failed shard test metrics") as presentation:
         presentation.properties[FAILED_TESTS_PROPERTY] = sorted(
             set(testing_metrics.failed_tests_no_tefmo)
+        )
+        presentation.properties[SHARDS_WITH_TEFMOCHECK_FAILURES_PROPERTY] = sorted(
+            set(testing_metrics.shards_with_tefmocheck_failures)
         )
         if testing_metrics.shard_to_failed_tests:
             presentation.properties[SHARD_TO_FAILED_TESTS_PROPERTY] = (

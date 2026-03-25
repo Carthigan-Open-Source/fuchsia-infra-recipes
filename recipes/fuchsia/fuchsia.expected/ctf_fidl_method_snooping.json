@@ -1630,7 +1630,8 @@
     "cmd": [],
     "name": "record failed shard test metrics",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@failed_test_names@[]@@@"
+      "@@@SET_BUILD_PROPERTY@failed_test_names@[]@@@",
+      "@@@SET_BUILD_PROPERTY@shards_with_tefmocheck_failures@[]@@@"
     ]
   },
   {

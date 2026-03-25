@@ -1310,7 +1310,8 @@
     "name": "build and run tests with latest source code.record failed shard test metrics",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@SET_BUILD_PROPERTY@failed_test_names@[]@@@"
+      "@@@SET_BUILD_PROPERTY@failed_test_names@[]@@@",
+      "@@@SET_BUILD_PROPERTY@shards_with_tefmocheck_failures@[]@@@"
     ]
   },
   {

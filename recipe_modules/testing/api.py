@@ -810,6 +810,7 @@ class TestingMetrics:
     failed_infra_tests: list[str] = field(default_factory=list)
     shard_to_failed_tests: dict[str, list[str]] = field(default_factory=dict)
     successful_results: list[FuchsiaTestResults] = field(default_factory=list)
+    shards_with_tefmocheck_failures: list[str] = field(default_factory=list)
 
 
 class TestingApi(recipe_api.RecipeApi):
@@ -986,7 +987,17 @@ class TestingApi(recipe_api.RecipeApi):
         shard_to_failed_tests = {}
         successful_results = []
         task_ids = []
+        shards_with_tefmocheck_failures = set()
         for task in tasks:
+            for attempt in task.attempts:
+                if attempt.test_results and attempt.test_results.summary:
+                    has_tefmocheck = any(
+                        t.get("is_testing_failure_mode")
+                        for t in attempt.test_results.summary.get("tests")
+                    )
+                    if has_tefmocheck:
+                        shards_with_tefmocheck_failures.add(task.name)
+                        break  # break from attempts loop
             if task.failed:
                 shard_to_failed_tests[task.name] = []
                 # Report the test failures from the last failed attempt.
@@ -1023,6 +1034,7 @@ class TestingApi(recipe_api.RecipeApi):
             failed_infra_tests=failed_infra_tests,
             shard_to_failed_tests=shard_to_failed_tests,
             successful_results=successful_results,
+            shards_with_tefmocheck_failures=sorted(shards_with_tefmocheck_failures),
         )
 
     def raise_failures(self, testing_metrics: TestingMetrics):
