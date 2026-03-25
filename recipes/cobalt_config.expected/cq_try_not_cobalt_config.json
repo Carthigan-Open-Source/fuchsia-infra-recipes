@@ -2881,6 +2881,7 @@
       "RS_results_url": "",
       "RS_rs_instance": "",
       "RS_rs_service": "unix://",
+      "RS_transform_resource_ids": "true",
       "RS_use_application_default_credentials": "false",
       "RS_use_gce_credentials": "true"
     },
@@ -2923,6 +2924,7 @@
       "RS_results_url": "",
       "RS_rs_instance": "",
       "RS_rs_service": "unix://",
+      "RS_transform_resource_ids": "true",
       "RS_use_application_default_credentials": "false",
       "RS_use_gce_credentials": "true"
     },
@@ -2982,6 +2984,7 @@
       "RS_results_url": "",
       "RS_rs_instance": "",
       "RS_rs_service": "unix://",
+      "RS_transform_resource_ids": "true",
       "RS_use_application_default_credentials": "false",
       "RS_use_gce_credentials": "true"
     },
@@ -3039,6 +3042,7 @@
       "RS_results_url": "",
       "RS_rs_instance": "",
       "RS_rs_service": "unix://",
+      "RS_transform_resource_ids": "true",
       "RS_use_application_default_credentials": "false",
       "RS_use_gce_credentials": "true"
     },
@@ -3097,6 +3101,7 @@
       "RS_results_url": "",
       "RS_rs_instance": "",
       "RS_rs_service": "unix://",
+      "RS_transform_resource_ids": "true",
       "RS_use_application_default_credentials": "false",
       "RS_use_gce_credentials": "true"
     },
@@ -3329,6 +3334,8 @@
       "--env",
       "RS_rs_service=unix://",
       "--env",
+      "RS_transform_resource_ids=true",
+      "--env",
       "RS_use_application_default_credentials=false",
       "--env",
       "RS_use_gce_credentials=true",
@@ -3380,6 +3387,7 @@
       "RS_results_url": "",
       "RS_rs_instance": "",
       "RS_rs_service": "unix://",
+      "RS_transform_resource_ids": "true",
       "RS_use_application_default_credentials": "false",
       "RS_use_gce_credentials": "true"
     },
@@ -3457,6 +3465,7 @@
       "RS_results_url": "",
       "RS_rs_instance": "",
       "RS_rs_service": "unix://",
+      "RS_transform_resource_ids": "true",
       "RS_use_application_default_credentials": "false",
       "RS_use_gce_credentials": "true"
     },
@@ -3514,6 +3523,7 @@
       "RS_results_url": "",
       "RS_rs_instance": "",
       "RS_rs_service": "unix://",
+      "RS_transform_resource_ids": "true",
       "RS_use_application_default_credentials": "false",
       "RS_use_gce_credentials": "true"
     },
@@ -3572,6 +3582,7 @@
       "RS_results_url": "",
       "RS_rs_instance": "",
       "RS_rs_service": "unix://",
+      "RS_transform_resource_ids": "true",
       "RS_use_application_default_credentials": "false",
       "RS_use_gce_credentials": "true"
     },
@@ -3630,6 +3641,7 @@
       "RS_results_url": "",
       "RS_rs_instance": "",
       "RS_rs_service": "unix://",
+      "RS_transform_resource_ids": "true",
       "RS_use_application_default_credentials": "false",
       "RS_use_gce_credentials": "true"
     },
@@ -3688,6 +3700,7 @@
       "RS_results_url": "",
       "RS_rs_instance": "",
       "RS_rs_service": "unix://",
+      "RS_transform_resource_ids": "true",
       "RS_use_application_default_credentials": "false",
       "RS_use_gce_credentials": "true"
     },
@@ -3746,6 +3759,7 @@
       "RS_results_url": "",
       "RS_rs_instance": "",
       "RS_rs_service": "unix://",
+      "RS_transform_resource_ids": "true",
       "RS_use_application_default_credentials": "false",
       "RS_use_gce_credentials": "true"
     },
@@ -3804,6 +3818,7 @@
       "RS_results_url": "",
       "RS_rs_instance": "",
       "RS_rs_service": "unix://",
+      "RS_transform_resource_ids": "true",
       "RS_use_application_default_credentials": "false",
       "RS_use_gce_credentials": "true"
     },
@@ -3862,6 +3877,7 @@
       "RS_results_url": "",
       "RS_rs_instance": "",
       "RS_rs_service": "unix://",
+      "RS_transform_resource_ids": "true",
       "RS_use_application_default_credentials": "false",
       "RS_use_gce_credentials": "true"
     },
@@ -3914,6 +3930,7 @@
       "RS_results_url": "",
       "RS_rs_instance": "",
       "RS_rs_service": "unix://",
+      "RS_transform_resource_ids": "true",
       "RS_use_application_default_credentials": "false",
       "RS_use_gce_credentials": "true"
     },
@@ -3974,6 +3991,7 @@
       "RS_results_url": "",
       "RS_rs_instance": "",
       "RS_rs_service": "unix://",
+      "RS_transform_resource_ids": "true",
       "RS_use_application_default_credentials": "false",
       "RS_use_gce_credentials": "true"
     },
@@ -4041,6 +4059,7 @@
       "RS_results_url": "",
       "RS_rs_instance": "",
       "RS_rs_service": "unix://",
+      "RS_transform_resource_ids": "true",
       "RS_use_application_default_credentials": "false",
       "RS_use_gce_credentials": "true"
     },
@@ -4108,6 +4127,7 @@
       "RS_results_url": "",
       "RS_rs_instance": "",
       "RS_rs_service": "unix://",
+      "RS_transform_resource_ids": "true",
       "RS_use_application_default_credentials": "false",
       "RS_use_gce_credentials": "true"
     },
@@ -4167,6 +4187,7 @@
       "RS_results_url": "",
       "RS_rs_instance": "",
       "RS_rs_service": "unix://",
+      "RS_transform_resource_ids": "true",
       "RS_use_application_default_credentials": "false",
       "RS_use_gce_credentials": "true"
     },
@@ -4237,6 +4258,7 @@
       "RS_results_url": "",
       "RS_rs_instance": "",
       "RS_rs_service": "unix://",
+      "RS_transform_resource_ids": "true",
       "RS_use_application_default_credentials": "false",
       "RS_use_gce_credentials": "true"
     },
@@ -4296,6 +4318,7 @@
       "RS_results_url": "",
       "RS_rs_instance": "",
       "RS_rs_service": "unix://",
+      "RS_transform_resource_ids": "true",
       "RS_use_application_default_credentials": "false",
       "RS_use_gce_credentials": "true"
     },
@@ -4367,6 +4390,7 @@
       "RS_results_url": "",
       "RS_rs_instance": "",
       "RS_rs_service": "unix://",
+      "RS_transform_resource_ids": "true",
       "RS_use_application_default_credentials": "false",
       "RS_use_gce_credentials": "true"
     },
@@ -4434,6 +4458,7 @@
       "RS_results_url": "",
       "RS_rs_instance": "",
       "RS_rs_service": "unix://",
+      "RS_transform_resource_ids": "true",
       "RS_use_application_default_credentials": "false",
       "RS_use_gce_credentials": "true"
     },
@@ -4493,6 +4518,7 @@
       "RS_results_url": "",
       "RS_rs_instance": "",
       "RS_rs_service": "unix://",
+      "RS_transform_resource_ids": "true",
       "RS_use_application_default_credentials": "false",
       "RS_use_gce_credentials": "true"
     },
@@ -4556,6 +4582,7 @@
       "RS_results_url": "",
       "RS_rs_instance": "",
       "RS_rs_service": "unix://",
+      "RS_transform_resource_ids": "true",
       "RS_use_application_default_credentials": "false",
       "RS_use_gce_credentials": "true"
     },
@@ -4620,6 +4647,7 @@
       "RS_results_url": "",
       "RS_rs_instance": "",
       "RS_rs_service": "unix://",
+      "RS_transform_resource_ids": "true",
       "RS_use_application_default_credentials": "false",
       "RS_use_gce_credentials": "true"
     },
@@ -4677,6 +4705,7 @@
       "RS_results_url": "",
       "RS_rs_instance": "",
       "RS_rs_service": "unix://",
+      "RS_transform_resource_ids": "true",
       "RS_use_application_default_credentials": "false",
       "RS_use_gce_credentials": "true"
     },
