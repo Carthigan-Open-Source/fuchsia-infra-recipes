@@ -582,7 +582,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # service accounts without those elevated permissions, so we shouldn't
         # attempt to submit. Since these are manually launched, they can still
         # be manually submitted with CR+2/CQ+2 shortly after launching.
-        if self.m.buildbucket_util.is_shadowed:
+        # Rolls created by dev or try builders should be only used for testing
+        # and thus should not get submitted.
+        if self.m.buildbucket_util.is_shadowed or self.m.buildbucket_util.is_dev_or_try:
             opts.dry_run = True  # pragma: no cover
         return opts
 
