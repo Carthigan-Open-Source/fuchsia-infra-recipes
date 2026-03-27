@@ -4787,10 +4787,7 @@
   },
   {
     "cmd": [],
-    "name": "publish assembly artifacts",
-    "~followup_annotations": [
-      "@@@STEP_FAILURE@@@"
-    ]
+    "name": "publish assembly artifacts"
   },
   {
     "cmd": [],
@@ -4939,8 +4936,7 @@
     },
     "name": "publish assembly artifacts.register release version with update server",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_FAILURE@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

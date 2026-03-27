@@ -35,7 +35,12 @@ class ArtifactVersioningAPI(recipe_api.RecipeApi):
         self._preflighted_artifact_name_to_path: dict[str, str] = {}
 
     def register_version(
-        self, repository: str, previous_version: str | None, version: str, dryrun: bool
+        self,
+        repository: str,
+        previous_version: str | None,
+        version: str,
+        dryrun: bool,
+        suppress_errors: bool = False,
     ):
         """Registers a new release version with the update server.
 
@@ -46,6 +51,8 @@ class ArtifactVersioningAPI(recipe_api.RecipeApi):
                 `version`.
             version (string): The new version to register.
             dryrun (bool): Whether to use the preprod update server backend.
+            suppress_errors (bool): Whether to ignore errors from the artifact versioning tool.
+                Defaults to False.
         """
 
         args = [
@@ -61,7 +68,11 @@ class ArtifactVersioningAPI(recipe_api.RecipeApi):
                 previous_version,
             ]
         args.append(version)
-        return self.m.step("register release version with update server", args)
+        return self.m.step(
+            "register release version with update server",
+            args,
+            ok_ret="any" if suppress_errors else (0,),
+        )
 
     def get_artifact_metadata(
         self,

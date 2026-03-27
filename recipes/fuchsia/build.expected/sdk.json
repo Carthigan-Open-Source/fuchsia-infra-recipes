@@ -4845,7 +4845,10 @@
   },
   {
     "cmd": [],
-    "name": "publish assembly artifacts"
+    "name": "publish assembly artifacts",
+    "~followup_annotations": [
+      "@@@STEP_EXCEPTION@@@"
+    ]
   },
   {
     "cmd": [],
@@ -4995,6 +4998,14 @@
     "name": "publish assembly artifacts.register release version with update server",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "publish assembly artifacts.version 0.20191018.0.1 was not reported by a branch cut builder",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {

@@ -6,29 +6,94 @@ from __future__ import annotations
 
 DEPS = [
     "fuchsia/artifact_versioning",
+    "recipe_engine/step",
 ]
 
 
 def RunSteps(api):
-    api.artifact_versioning.register_version(
-        repository="foo-repo",
+    # These may raise a StepFailure, depending on the test.
+    try:
+        api.artifact_versioning.register_version(
+            repository="foo-repo",
+            previous_version="0.20200101.1.1",
+            version="0.20200101.1.2",
+            dryrun=False,
+        )
+    except api.step.StepFailure as e:
+        api.step.empty(f"caught exception: {e}")
+    try:
+        api.artifact_versioning.register_version(
+            repository="foo-repo-no-previous-version",
+            previous_version=None,
+            version="0.20200101.1.2",
+            dryrun=False,
+        )
+    except api.step.StepFailure as e:
+        api.step.empty(f"caught exception: {e}")
+    try:
+        api.artifact_versioning.register_version(
+            repository="foo-repo-dryrun",
+            previous_version="0.20200101.1.1",
+            version="0.20200101.1.2",
+            dryrun=True,
+        )
+    except api.step.StepFailure as e:
+        api.step.empty(f"caught exception: {e}")
+
+    # These should not raise any Exceptions.
+    result = api.artifact_versioning.register_version(
+        repository="foo-repo-suppress-errors",
         previous_version="0.20200101.1.1",
         version="0.20200101.1.2",
         dryrun=False,
+        suppress_errors=True,
     )
-    api.artifact_versioning.register_version(
-        repository="foo-repo-no-previous-version",
+    api.step.empty(f"return code: {result.retcode}")
+    result = api.artifact_versioning.register_version(
+        repository="foo-repo-suppress-errors-no-previous-version",
         previous_version=None,
         version="0.20200101.1.2",
         dryrun=False,
+        suppress_errors=True,
     )
-    api.artifact_versioning.register_version(
-        repository="foo-repo-dryrun",
+    api.step.empty(f"return code: {result.retcode}")
+    result = api.artifact_versioning.register_version(
+        repository="foo-repo-suppress-errors-dryrun",
         previous_version="0.20200101.1.1",
         version="0.20200101.1.2",
         dryrun=True,
+        suppress_errors=True,
     )
+    api.step.empty(f"return code: {result.retcode}")
 
 
 def GenTests(api):
     yield api.test("basic")
+
+    yield (
+        api.test("failing")
+        + api.step_data(
+            "register release version with update server",
+            retcode=1,
+        )
+        + api.step_data(
+            "register release version with update server (2)",
+            retcode=1,
+        )
+        + api.step_data(
+            "register release version with update server (3)",
+            retcode=1,
+        )
+        + api.step_data(
+            "register release version with update server (4)",
+            retcode=1,
+        )
+        + api.step_data(
+            "register release version with update server (5)",
+            retcode=1,
+        )
+        + api.step_data(
+            "register release version with update server (6)",
+            retcode=1,
+        )
+    )

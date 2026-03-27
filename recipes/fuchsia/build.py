@@ -327,15 +327,21 @@ def run_build_steps(
         # This is noop for `snap_branch` versions, but ensures artifact registration doesn't
         # fail for teamfood/f-branches, which would otherwise crash this recipe.
         if report_assembly_artifact_versions and spec.checkout.is_release_version:
-            try:
-                api.artifact_versioning.register_version(
-                    repository="fuchsia",
-                    previous_version=None,
-                    version=str(checkout.release_version),
-                    dryrun=False,
+            result = api.artifact_versioning.register_version(
+                repository="fuchsia",
+                previous_version=None,
+                version=str(checkout.release_version),
+                dryrun=False,
+                suppress_errors=True,
+            )
+            if result.retcode == 0:
+                # Warn that the upstream artifact versioning server won't have version history for
+                # `checkout.release_version`.
+                api.step.empty(
+                    f"version {checkout.release_version} was not reported by a branch cut builder",
+                    status=api.step.INFRA_FAILURE,
+                    raise_on_failure=False,
                 )
-            except api.step.StepFailure:
-                pass
 
         tree = api.cipd_util.hardlink_tree(api.path.mkdtemp("assembly-artifacts"))
         # TODO(fxbug.dev/111162): Migrate to artifactory CIPD/CAS upload
