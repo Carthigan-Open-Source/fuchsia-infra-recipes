@@ -497,6 +497,24 @@ def RunSteps(
             if api.platform.is_mac:
                 # Just run a smoke test. See http://fxbug.dev/319159788.
                 filter_regexps.append("commands/expression")
+                # TODO(fxbug.dev/472513402): Disable a few tests that only fail on mac.
+                # These test failures are not related to upstream changes.
+                filter_out_regexps.extend(
+                    [
+                        "lldb-api :: commands/expression/import-std-module/basic/TestImportStdModule.py",
+                        "lldb-api :: commands/expression/import-std-module/conflicts/TestStdModuleWithConflicts.py",
+                        "lldb-api :: commands/expression/import-std-module/forward_list-dbg-info-content/TestDbgInfoContentForwardListFromStdModule.py",
+                        "lldb-api :: commands/expression/import-std-module/iterator/TestIteratorFromStdModule.py",
+                        "lldb-api :: commands/expression/import-std-module/non-module-type-separation/TestNonModuleTypeSeparation.py",
+                        "lldb-api :: commands/expression/import-std-module/retry-with-std-module/TestRetryWithStdModule.py",
+                        "lldb-api :: commands/expression/import-std-module/shared_ptr-dbg-info-content/TestSharedPtrDbgInfoContentFromStdModule.py",
+                        "lldb-api :: commands/expression/import-std-module/shared_ptr/TestSharedPtrFromStdModule.py",
+                        "lldb-api :: commands/expression/import-std-module/unique_ptr-dbg-info-content/TestUniquePtrDbgInfoContent.py",
+                        "lldb-api :: commands/expression/import-std-module/unique_ptr/TestUniquePtrFromStdModule.py",
+                        "lldb-api :: commands/expression/import-std-module/weak_ptr-dbg-info-content/TestDbgInfoContentWeakPtrFromStdModule.py",
+                        "lldb-api :: commands/expression/import-std-module/weak_ptr/TestWeakPtrFromStdModule.py",
+                    ]
+                )
 
             if target_platform != "linux-arm64":
                 xfail_tests.extend(
