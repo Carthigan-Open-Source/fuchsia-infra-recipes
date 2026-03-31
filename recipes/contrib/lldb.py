@@ -238,8 +238,15 @@ def RunSteps(
                     ncurses_install_dir=ncurses_install_dir,
                     zlib_install_dir=zlib_install_dir,
                 )
-                api.cas_util.upload(cpython_install_dir, output_property="isolated")
+                api.cas_util.upload(
+                    cpython_install_dir, output_property="cpython_isolated"
+                )
                 python_major_minor = host_dep_libs.cpython.python_major_minor
+                api.file.copytree(
+                    "copy python3 to lldb install dir",
+                    cpython_install_dir,
+                    pkg_dir / "python3",
+                )
 
             if should_fetch_cpython:
                 cpython_install_dir = pkg_dir / "python3"
