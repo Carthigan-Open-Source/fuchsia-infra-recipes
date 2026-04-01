@@ -11,6 +11,7 @@ from urllib.parse import urlparse
 
 from recipe_engine import recipe_api, step_data
 
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.common.proto.gerrit import gerrit as gerrit_pb2
 
 
@@ -50,7 +51,7 @@ class GerritApi(recipe_api.RecipeApi):
         parsed_remote = urlparse(self.m.sso.sso_to_https(remote))
         return parsed_remote.path.strip("/")
 
-    def resolve_change(self, change: gerrit_pb2.GerritChange) -> tuple[str, str]:
+    def resolve_change(self, change: common_pb2.GerritChange) -> tuple[str, str]:
         """Resolve a GerritChange to a URL and ref."""
         url = f"https://{change.host.replace('-review', '')}/{change.project}"
         ref = "refs/changes/%02d/%d/%d" % (
@@ -59,6 +60,27 @@ class GerritApi(recipe_api.RecipeApi):
             change.patchset,
         )
         return url, ref
+
+    def parse_change_url(
+        self,
+        change_url: str,
+    ) -> common_pb2.GerritChange | None:
+        if match := re.match(
+            r"^(https|sso)://(?P<host>.*)-review\."
+            r"(?:googlesource|git\.corp\.google)\.com/"
+            r"(?:c/)?"
+            r"(?:(?P<project>.*)/+/)?"
+            r"(?P<number>\d+)"
+            r"(?:/(?P<patchset>\d+))?$",
+            change_url,
+        ):
+            return common_pb2.GerritChange(
+                host=match.group("host"),
+                project=match.group("project") or "",
+                change=int(match.group("number")),
+                patchset=int(match.group("patchset") or 0),
+            )
+        return None
 
     def change_link(
         self,

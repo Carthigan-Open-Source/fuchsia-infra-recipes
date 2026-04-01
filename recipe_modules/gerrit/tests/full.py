@@ -50,9 +50,27 @@ def RunSteps(api):
     )
 
     pres = api.step.empty("link").presentation
+
     pres.links["12345"] = api.gerrit.change_link(12345)
+    change = api.gerrit.parse_change_url(pres.links["12345"])
+    assert change.host == "fuchsia", change.host
+    assert change.change == 12345, change.change
+    assert change.patchset == 0, change.patchset
+
     pres.links["12345-2"] = api.gerrit.change_link(12345, 2)
+    change = api.gerrit.parse_change_url(pres.links["12345-2"])
+    assert change.host == "fuchsia", change.host
+    assert change.change == 12345, change.change
+    assert change.patchset == 2, change.patchset
+
     pres.links["other-12345"] = api.gerrit.change_link(12345, host="other")
+    change = api.gerrit.parse_change_url(pres.links["other-12345"])
+    assert change.host == "other", change.host
+    assert change.change == 12345, change.change
+    assert change.patchset == 0, change.patchset
+
+    change = api.gerrit.parse_change_url("invalid-gerrit-url")
+    assert change is None, change
 
     # Test with alternate Change-Id formats.
     api.gerrit.change_details("get details", "Iabcedef", host="fuchsia")
