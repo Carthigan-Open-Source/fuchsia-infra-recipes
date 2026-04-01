@@ -2,9 +2,9 @@
 # Do not modify manually. All changes will be overwritten.
 
 fuchsia/infra/dumb_init/linux-amd64
-	git_revision:9661b1b724319f73581d919e5ecb8c6de4f9e68b
-	agV9bE6EuDNjN3R4TY_ZvPK6D5B_d1Yu-6KCd97maksC
+	git_revision:d843989857c98ceba98ca83f6dbee46c827a3ce5
+	2KC0Fwm9yqlXlVcIw8J9f4ojEg_wnWK4a4KkBBaagygC
 
 fuchsia/infra/dumb_init/linux-arm64
-	git_revision:9661b1b724319f73581d919e5ecb8c6de4f9e68b
-	2ubfFP1JcW99Z59XuUhaaXtouDzfy8oBGUvzHwifNikC
+	git_revision:d843989857c98ceba98ca83f6dbee46c827a3ce5
+	5lbCoA6wvTCX4pELuEo__yP8Sxl0O3g729JIJPW5yc8C
