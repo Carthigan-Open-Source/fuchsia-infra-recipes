@@ -45,6 +45,9 @@ class GoApi(recipe_api.RecipeApi):
             "GOROOT": self.go_root,
             # Clang is needed for cgo.
             "CC": self._clang,
+            # Force Go to use the installed version instead of trying to
+            # download its own version.
+            "GOTOOLCHAIN": "local",
         }
         with self.m.linux_sdk():
             if self.m.context.env.get("GOOS", self.m.platform.name) == "linux":
@@ -52,7 +55,7 @@ class GoApi(recipe_api.RecipeApi):
                 # directives so they must be escaped.
                 sysroot_dir = str(self.m.linux_sdk.sysroot).replace("%", "%%")
                 env["CGO_CFLAGS"] = env["CGO_LDFLAGS"] = f"--sysroot={sysroot_dir}"
-            with self.m.context(env=env):
+            with self.m.context(env=env, env_prefixes={"PATH": [self.go_bin]}):
                 return self.m.step(
                     step_name,
                     [self.go_bin / "go"] + args,
