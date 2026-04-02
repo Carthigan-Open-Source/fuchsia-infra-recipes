@@ -15,6 +15,8 @@ from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.fuchsia.build import InputProperties
 from PB.recipes.fuchsia.fuchsia.spec import Fuchsia
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 # These represent the location of the CAS digest in the output of this
 # recipe when building SDK archives. Must be kept in sync with sdk.py.
 SDK_ARCHIVE_OUTPUT_KEY = "sdk_archive_cas_digest"
@@ -28,7 +30,6 @@ DEPS = [
     "fuchsia/artifact_versioning",
     "fuchsia/artifacts",
     "fuchsia/autocorrelator",
-    "fuchsia/bisector",
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
@@ -38,6 +39,7 @@ DEPS = [
     "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/jiri",
+    "fuchsia/raw_result",
     "fuchsia/recipe_testing",
     "fuchsia/release",
     "fuchsia/sso",
@@ -58,6 +60,7 @@ DEPS = [
 PROPERTIES = InputProperties
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     api.buildbucket_util.log_input_properties()
 
@@ -182,7 +185,7 @@ def RunSteps(api, props):
                 + exc.reason
             )
             raise exc
-        raise api.bisector.wrap_exception(exc)
+        raise exc
 
     if props.perfcompare:
         with api.step.nest("build without CL"):
@@ -207,12 +210,6 @@ def RunSteps(api, props):
                 cipd_ref=cipd_ref,
                 without_cl=True,
             )
-
-    status = common_pb2.SUCCESS
-    return RawResult(
-        summary_markdown=api.bisector.summary("", status=status),
-        status=status,
-    )
 
 
 def run_build_steps(

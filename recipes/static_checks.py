@@ -9,6 +9,7 @@ from __future__ import annotations
 from PB.infra.metadata import Metadata
 from PB.recipes.fuchsia.static_checks import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.fuchsia.utils import pluralize
 
 DEPS = [
@@ -17,6 +18,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/git",
+    "fuchsia/raw_result",
     "fuchsia/reported_step",
     "fuchsia/shac",
     "fuchsia/utils",
@@ -33,6 +35,7 @@ DEPS = [
 PROPERTIES = InputProperties
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest,

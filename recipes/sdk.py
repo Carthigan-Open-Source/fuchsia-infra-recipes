@@ -38,6 +38,8 @@ from google.protobuf import json_format, struct_pb2
 from PB.recipes.fuchsia.fuchsia.build import InputProperties as SubbuildProperties
 from PB.recipes.fuchsia.sdk import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/bundle_fetcher",
@@ -49,6 +51,7 @@ DEPS = [
     "fuchsia/gsutil",
     "fuchsia/jiri",
     "fuchsia/presubmit_util",
+    "fuchsia/raw_result",
     "fuchsia/release",
     "fuchsia/sso",
     "fuchsia/subbuild",
@@ -81,6 +84,7 @@ CAS_TOOLS_OUTPUT_KEY = "tools_cas_digests"
 PROPERTIES = InputProperties
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     sdk_id = str(api.buildbucket.build.id)
     checkout = api.checkout.fuchsia_with_options(

@@ -55,6 +55,7 @@ from PB.recipes.fuchsia.fuchsia.fuchsia import InputProperties
 from PB.recipes.fuchsia.fuchsia.spec import Fuchsia
 
 from RECIPE_MODULES.fuchsia.build.orchestration_inputs import TestOrchestrationInputs
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.fuchsia.testing.api import FuchsiaTestResults
 
 DEPS = [
@@ -67,6 +68,7 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/fxt",
     "fuchsia/python3",
+    "fuchsia/raw_result",
     "fuchsia/recipe_testing",
     "fuchsia/reported_step",
     "fuchsia/subbuild",
@@ -97,6 +99,7 @@ FAILED_TESTS_PROPERTY = "failed_test_names"
 SHARDS_WITH_TEFMOCHECK_FAILURES_PROPERTY = "shards_with_tefmocheck_failures"
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     api.buildbucket_util.log_input_properties()
 
@@ -494,7 +497,7 @@ def build_and_run_tests_impl(
                     + "and if it looks unrelated to your CL, try rebasing and relaunching the builder."
                 )
                 raise exc
-            raise api.bisector.wrap_exception(exc)
+            raise exc
 
         if props.perfcompare and not use_local_build:
             with api.step.nest("test without CL"):
@@ -535,12 +538,10 @@ def build_and_run_tests_impl(
         )
 
     if spec.build.run_tests:
-        status = common_pb2.SUCCESS
-        message = api.bisector.summary(
-            api.testing.passed_test_msg(results_with_cl),
-            status=status,
+        return RawResult(
+            summary_markdown=api.testing.passed_test_msg(results_with_cl),
+            status=common_pb2.SUCCESS,
         )
-        return RawResult(summary_markdown=message, status=status)
 
 
 def run_build_steps(

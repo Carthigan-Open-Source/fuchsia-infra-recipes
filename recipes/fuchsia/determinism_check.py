@@ -10,10 +10,13 @@ from __future__ import annotations
 
 from PB.recipes.fuchsia.fuchsia.determinism_check import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
+    "fuchsia/raw_result",
     "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -26,6 +29,7 @@ PROPERTIES = InputProperties
 _COMPARE_SCRIPT = "build/scripts/compare-build-dirs.sh"
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest,
