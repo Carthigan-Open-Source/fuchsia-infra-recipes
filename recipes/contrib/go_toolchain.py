@@ -7,12 +7,15 @@ from __future__ import annotations
 
 from PB.recipes.fuchsia.contrib.go_toolchain import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cipd_util",
     "fuchsia/git_checkout",
     "fuchsia/go",
     "fuchsia/macos_sdk",
+    "fuchsia/raw_result",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -51,6 +54,7 @@ POSTBUILD_CLEAN_DIRS = [
 FUCHSIA_THIRD_PARTY_GO_REPO = "https://fuchsia.googlesource.com/third_party/go"
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     host_platform = api.cipd_util.platform_name
     target_platform = props.platform or host_platform

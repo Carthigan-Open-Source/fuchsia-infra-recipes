@@ -10,6 +10,8 @@ import re
 
 from PB.recipes.fuchsia.contrib.gcc_toolchain import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
@@ -18,6 +20,7 @@ DEPS = [
     "fuchsia/git_checkout",
     "fuchsia/macos_sdk",
     "fuchsia/ninja",
+    "fuchsia/raw_result",
     "fuchsia/toolchain",
     "fuchsia/zstd",
     "recipe_engine/buildbucket",
@@ -77,6 +80,7 @@ GCC_SUBDIRS = GCC_HOST_SUBDIRS + [
 RECIPE_SALT = ""
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     compile_jobs = api.platform.cpu_count
 

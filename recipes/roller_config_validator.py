@@ -4,15 +4,19 @@
 
 from __future__ import annotations
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/gerrit",
     "fuchsia/git_checkout",
+    "fuchsia/raw_result",
     "fuchsia/roller_configurator",
     "recipe_engine/buildbucket",
 ]
 
 
+@wrap_run_steps
 def RunSteps(api):
     # Checkout triggering repository
     remote, _ = api.gerrit.resolve_change(api.buildbucket.build.input.gerrit_changes[0])

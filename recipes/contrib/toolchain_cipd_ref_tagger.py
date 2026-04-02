@@ -14,8 +14,11 @@ from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_engine import result as result_pb2
 from PB.recipes.fuchsia.contrib.toolchain_cipd_ref_tagger import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/buildbucket_util",
+    "fuchsia/raw_result",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/properties",
@@ -29,6 +32,7 @@ RUST_OUTPUT_PROPERTY = "candidate_rust_version"
 LLVM_OUTPUT_PROPERTY = "candidate_llvm_version"
 
 
+@wrap_run_steps
 def RunSteps(
     api: recipe_api.RecipeScriptApi,
     props: InputProperties,

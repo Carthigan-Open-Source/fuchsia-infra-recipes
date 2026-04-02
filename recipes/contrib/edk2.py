@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from collections import namedtuple
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
@@ -14,6 +16,7 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/git_checkout",
     "fuchsia/python3",
+    "fuchsia/raw_result",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -90,6 +93,7 @@ SizeConstraint = namedtuple(
 )
 
 
+@wrap_run_steps
 def RunSteps(api):
     checkout_dir, revision = api.git_checkout(
         EDK2_REPO, fallback_ref=EDK2_REF, submodules=True, recursive=True

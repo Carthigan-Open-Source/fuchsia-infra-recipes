@@ -7,12 +7,15 @@ from __future__ import annotations
 
 from PB.recipes.fuchsia.contrib.crosvm import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/git_checkout",
     "fuchsia/make",
+    "fuchsia/raw_result",
     "fuchsia/toolchain",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -45,6 +48,7 @@ LIBCAP_REPO = "https://kernel.googlesource.com/pub/scm/libs/libcap/libcap.git"
 LIBCAP_REF = "refs/tags/cap/v1.2.70"
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     checkout_dir, revision = api.git_checkout(
         CROSVM_REPO,

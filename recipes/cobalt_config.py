@@ -13,11 +13,14 @@ from urllib.parse import urlparse
 
 from PB.recipes.fuchsia.cobalt_config import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/jiri",
+    "fuchsia/raw_result",
     "fuchsia/sso",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
@@ -30,6 +33,7 @@ DEPS = [
 PROPERTIES = InputProperties
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     # Check out the project from the specified manifest.
     checkout = api.checkout.fuchsia_with_options(

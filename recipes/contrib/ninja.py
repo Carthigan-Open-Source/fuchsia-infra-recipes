@@ -8,6 +8,8 @@ from __future__ import annotations
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 from PB.recipes.fuchsia.contrib.ninja import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
@@ -18,6 +20,7 @@ DEPS = [
     "fuchsia/make",
     "fuchsia/ninja",
     "fuchsia/platform_util",
+    "fuchsia/raw_result",
     "fuchsia/windows_sdk",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -60,6 +63,7 @@ RPMALLOC_MAP = {
 }
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     host_platform = api.platform_util.host
     target_platform = (

@@ -20,9 +20,12 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipes.fuchsia.contrib.rust_llvm_trigger import BuildSetMode, InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/gitiles",
+    "fuchsia/raw_result",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/json",
@@ -37,6 +40,7 @@ _SECONDS_PER_DAY = 24 * 3600
 SHALLOW_DEPTH = 256
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     if not props.start_time_delta_days:
         props.start_time_delta_days = 1

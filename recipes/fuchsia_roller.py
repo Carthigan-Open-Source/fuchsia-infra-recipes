@@ -14,6 +14,8 @@ from recipe_engine.post_process import PropertyEquals
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.recipes.fuchsia.fuchsia_roller import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",
@@ -23,6 +25,7 @@ DEPS = [
     "fuchsia/git_roll_util",
     "fuchsia/gitiles",
     "fuchsia/jiri",
+    "fuchsia/raw_result",
     "fuchsia/roll_commit_message",
     "fuchsia/sso",
     "recipe_engine/context",
@@ -41,6 +44,7 @@ PROPERTIES = InputProperties
 # useful because now we can have an auto-roller in staging, and we can block
 # updates behind 'dry_run' as a sort of feature gate. It is passed to
 # api.auto_roller.attempt_roll() which handles committing changes.
+@wrap_run_steps
 def RunSteps(api, props):
     with api.context(infra_steps=True):
         if props.roll_options.roller_owners:

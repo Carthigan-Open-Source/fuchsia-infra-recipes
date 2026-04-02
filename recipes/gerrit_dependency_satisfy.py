@@ -7,13 +7,17 @@ from __future__ import annotations
 
 from PB.recipes.fuchsia.gerrit_dependency_satisfy import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/gerrit_dependency_satisfy",
+    "fuchsia/raw_result",
 ]
 
 PROPERTIES = InputProperties
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     return api.gerrit_dependency_satisfy(
         opts=props.gerrit_dependency_satisfy_options,

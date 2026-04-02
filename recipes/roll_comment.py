@@ -12,11 +12,14 @@ from recipe_engine import post_process
 
 from PB.recipes.fuchsia.roll_comment import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/gitiles",
+    "fuchsia/raw_result",
     "recipe_engine/buildbucket",
     "recipe_engine/defer",
     "recipe_engine/json",
@@ -46,6 +49,7 @@ COPYBARA_FOOTERS = (
 )
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     max_attempts = props.max_attempts or 3
     commit = api.buildbucket.build.input.gitiles_commit

@@ -7,12 +7,15 @@ from __future__ import annotations
 
 from PB.recipes.fuchsia.contrib.docsgen import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/git",
     "fuchsia/git_checkout",
+    "fuchsia/raw_result",
     "recipe_engine/archive",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
@@ -28,6 +31,7 @@ REFERENCE_DOCS_PROJECT = "reference-docs"
 PROPERTIES = InputProperties
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest,

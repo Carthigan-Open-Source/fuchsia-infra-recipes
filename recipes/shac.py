@@ -10,10 +10,13 @@ from __future__ import annotations
 
 from PB.recipes.fuchsia.shac import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cipd_ensure",
     "fuchsia/git_checkout",
+    "fuchsia/raw_result",
     "fuchsia/shac",
     "recipe_engine/context",
     "recipe_engine/properties",
@@ -23,6 +26,7 @@ DEPS = [
 PROPERTIES = InputProperties
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     checkout_dir, _ = api.git_checkout(repo=props.remote)
     if props.bootstrap_step:

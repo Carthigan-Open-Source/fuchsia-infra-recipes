@@ -9,6 +9,8 @@ from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipes.fuchsia.contrib.clang_ml_training import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 PYTHON_VERSION_COMPATIBILITY = "PY3"
 
 DEPS = [
@@ -18,6 +20,7 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/git_checkout",
     "fuchsia/jiri",
+    "fuchsia/raw_result",
     "fuchsia/toolchain",
     "fuchsia/zstd",
     "recipe_engine/cipd",
@@ -32,6 +35,7 @@ DEPS = [
 PROPERTIES = InputProperties
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     checkout = api.checkout.fuchsia_with_options(
         build_input=build_pb2.Build.Input(

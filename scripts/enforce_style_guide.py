@@ -37,6 +37,10 @@ def main():
         findings.extend(check_recipe_function_naming(tree))
         findings.extend(check_recipe_function_ordering(tree))
         findings.extend(check_test_call_args(tree))
+        # Only production recipes must use wrap_run_steps, test recipes don't
+        # need to.
+        if args.filename.split(os.sep)[0] == "recipes":
+            findings.extend(check_wrap_run_steps(tree))
 
     print(
         json.dumps(
@@ -166,6 +170,47 @@ def check_test_call_args(tree: ast.AST):
                     col=call.col_offset + 1,
                     end_col=call.end_col_offset + 1,
                 )
+
+
+def check_wrap_run_steps(tree: ast.AST):
+    """Check that RunSteps is decorated with @wrap_run_steps.
+
+    This ensures that every recipe share common same pre- and post-processing
+    logic.
+    """
+    run_steps_node = None
+    imported = False
+
+    for node in tree.body:
+        if (
+            isinstance(node, ast.ImportFrom)
+            and node.module == "RECIPE_MODULES.fuchsia.raw_result.api"
+        ):
+            for alias in node.names:
+                if alias.name == "wrap_run_steps":
+                    imported = True
+        elif isinstance(node, ast.FunctionDef) and node.name == "RunSteps":
+            run_steps_node = node
+
+    if run_steps_node:
+        decorated = False
+        for decorator in run_steps_node.decorator_list:
+            if isinstance(decorator, ast.Name) and decorator.id == "wrap_run_steps":
+                decorated = True
+                break
+
+        if not decorated:
+            yield Finding(
+                line=run_steps_node.lineno,
+                end_line=run_steps_node.lineno,
+                message="RunSteps must be wrapped with @wrap_run_steps from the raw_result recipe module",
+            )
+        elif not imported:
+            yield Finding(
+                line=run_steps_node.lineno,
+                end_line=run_steps_node.lineno,
+                message="wrap_run_steps must be imported from RECIPE_MODULES.fuchsia.raw_result.api",
+            )
 
 
 if __name__ == "__main__":

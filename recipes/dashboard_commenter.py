@@ -5,9 +5,12 @@
 
 from __future__ import annotations
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/gerrit",
+    "fuchsia/raw_result",
     "recipe_engine/buildbucket",
     "recipe_engine/time",
     "recipe_engine/url",
@@ -17,6 +20,7 @@ BASE_URL = "https://goto2.corp.google.com/fuchsia-cl-tests"
 GO_LINK = "go/fuchsia-cl-tests"
 
 
+@wrap_run_steps
 def RunSteps(api):
     # Create dashboard link
     gerrit_change = api.buildbucket.build.input.gerrit_changes[0]

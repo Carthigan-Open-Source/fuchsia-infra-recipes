@@ -10,6 +10,8 @@ import contextlib
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 from PB.recipes.fuchsia.contrib.clang_toolchain import InputProperties, LTOMode
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 GIT_VERSION = "version:2@2.35.1.chromium.8"
 
 DEPS = [
@@ -23,6 +25,7 @@ DEPS = [
     "fuchsia/macos_sdk",
     "fuchsia/ninja",
     "fuchsia/python3",
+    "fuchsia/raw_result",
     "fuchsia/rbe",
     "fuchsia/resultdb_util",
     "fuchsia/tensorflow",
@@ -60,6 +63,7 @@ PROPERTIES = InputProperties
 NINJATRACE_REVISION = "git_revision:cdfa7852faa83b43bc6f4884c7daf3439246d8c9"
 
 
+@wrap_run_steps
 def RunSteps(
     api,
     props,

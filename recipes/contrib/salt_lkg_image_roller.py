@@ -9,10 +9,13 @@ from __future__ import annotations
 
 from PB.recipe_modules.fuchsia.auto_roller.options import Options
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/git_checkout",
     "fuchsia/lkg",
+    "fuchsia/raw_result",
     "fuchsia/yaml",
     "recipe_engine/properties",
 ]
@@ -20,6 +23,7 @@ DEPS = [
 PROPERTIES = Options
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     salt_path, _ = api.git_checkout(props.remote)
     lkg_path = salt_path / "pillar" / "known_good_versions.sls"

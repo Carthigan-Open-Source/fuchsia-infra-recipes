@@ -15,6 +15,8 @@ from PB.go.chromium.org.luci.buildbucket.proto import common
 from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.contrib.android_artifact_downloader import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/artifact_versioning",
     "fuchsia/buildbucket_util",
@@ -23,6 +25,7 @@ DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/gitiles",
     "fuchsia/python3",
+    "fuchsia/raw_result",
     "recipe_engine/archive",
     "recipe_engine/cipd",
     "recipe_engine/file",
@@ -65,6 +68,7 @@ class Project:
     revision: str
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     """Checks latest available build from the target branch containing all
     targets, then build and upload cipd packages if they don't already exist

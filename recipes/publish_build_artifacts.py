@@ -9,6 +9,8 @@ import string
 
 from PB.recipes.fuchsia.publish_build_artifacts import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
@@ -16,6 +18,7 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/cipd_util",
     "fuchsia/gsutil",
+    "fuchsia/raw_result",
     "fuchsia/sso",
     "recipe_engine/buildbucket",
     "recipe_engine/file",
@@ -27,6 +30,7 @@ DEPS = [
 PROPERTIES = InputProperties
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest,

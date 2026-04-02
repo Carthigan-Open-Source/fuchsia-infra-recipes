@@ -7,8 +7,11 @@ from __future__ import annotations
 
 from PB.recipes.fuchsia.contrib.mingw import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/git_checkout",
+    "fuchsia/raw_result",
     "recipe_engine/buildbucket",
     "recipe_engine/platform",
     "recipe_engine/properties",
@@ -17,6 +20,7 @@ DEPS = [
 PROPERTIES = InputProperties
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     api.git_checkout(props.remote, fallback_ref=props.revision)
 

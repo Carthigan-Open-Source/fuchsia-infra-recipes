@@ -9,12 +9,15 @@ from __future__ import annotations
 
 from PB.recipes.fuchsia.contrib.salt_packer_base_image_roller import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",
     "fuchsia/gcloud",
     "fuchsia/git",
     "fuchsia/git_checkout",
+    "fuchsia/raw_result",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/json",
@@ -26,6 +29,7 @@ DEPS = [
 PROPERTIES = InputProperties
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     salt_path, revision = api.git_checkout(props.repo)
 

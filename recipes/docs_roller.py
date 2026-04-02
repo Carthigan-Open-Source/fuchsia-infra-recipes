@@ -7,11 +7,14 @@ from __future__ import annotations
 
 from PB.recipes.fuchsia.docs_roller import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
+    "fuchsia/raw_result",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/json",
@@ -28,6 +31,7 @@ COMMIT_MESSAGE = """\
 """
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     gndoc_path = api.cipd.ensure_tool("fuchsia/tools/gndoc/${platform}", "latest")
 

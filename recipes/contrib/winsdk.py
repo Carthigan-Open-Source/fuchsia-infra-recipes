@@ -6,10 +6,13 @@ from __future__ import annotations
 
 from PB.recipes.fuchsia.contrib.winsdk import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/docker",
     "fuchsia/gitiles",
+    "fuchsia/raw_result",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -28,6 +31,7 @@ WINSDK_REF = "refs/heads/main"
 WINSDK_PATH = "tools/winsdk/winsdk.go"
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     # This recipe only works under windows.
     if not api.platform.is_win:

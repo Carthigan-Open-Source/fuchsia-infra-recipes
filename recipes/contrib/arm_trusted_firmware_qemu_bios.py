@@ -5,6 +5,8 @@
 
 from __future__ import annotations
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
@@ -13,6 +15,7 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/git_checkout",
     "fuchsia/ninja",
+    "fuchsia/raw_result",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -34,6 +37,7 @@ BORINGSSL_REPO = "https://boringssl.googlesource.com/boringssl"
 BORINGSSL_REF = "refs/tags/0.20250514.0"
 
 
+@wrap_run_steps
 def RunSteps(api):
     # * u-boot needs bison, clang for host, flex, gcc for target (u-boot is
     #   harder to build with clang), m4, and make.

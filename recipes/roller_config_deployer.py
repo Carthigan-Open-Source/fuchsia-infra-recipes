@@ -8,9 +8,12 @@ from urllib.parse import urlparse
 
 from PB.recipes.fuchsia.roller_config_deployer import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/git_checkout",
+    "fuchsia/raw_result",
     "fuchsia/roller_configurator",
     "recipe_engine/buildbucket",
     "recipe_engine/file",
@@ -22,6 +25,7 @@ DEPS = [
 PROPERTIES = InputProperties
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     integration_checkout_dir, _ = api.git_checkout(
         props.integration_remote, ignore_build_input=True

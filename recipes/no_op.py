@@ -13,13 +13,17 @@ from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_engine import result as result_pb2
 from PB.recipes.fuchsia.no_op import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
+    "fuchsia/raw_result",
     "recipe_engine/properties",
 ]
 
 PROPERTIES = InputProperties
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     del api
     if props.build_status == common_pb2.STATUS_UNSPECIFIED:

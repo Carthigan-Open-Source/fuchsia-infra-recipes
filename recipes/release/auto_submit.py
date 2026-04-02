@@ -15,11 +15,13 @@ from PB.recipes.fuchsia.release.cherry_pick import (
     InputProperties as CherryPickProperties,
 )
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.fuchsia.utils import pluralize
 
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/gerrit_auto_submit",
+    "fuchsia/raw_result",
     "fuchsia/utils",
     "recipe_engine/buildbucket",
     "recipe_engine/properties",
@@ -29,6 +31,7 @@ DEPS = [
 PROPERTIES = InputProperties
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     changes = []
     for gerrit_host in props.gerrit_hosts:

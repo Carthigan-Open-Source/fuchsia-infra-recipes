@@ -13,10 +13,13 @@ from __future__ import annotations
 
 from PB.recipes.fuchsia.update_test_durations import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/cas_util",
     "fuchsia/cipd_ensure",
     "fuchsia/cipd_util",
+    "fuchsia/raw_result",
     "recipe_engine/cipd",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -29,6 +32,7 @@ PROPERTIES = InputProperties
 CIPD_REF = "latest"
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     # Compute a version for the CIPD packages based on the current timestamp.
     # The same version must be used for all the CIPD packages so that they can

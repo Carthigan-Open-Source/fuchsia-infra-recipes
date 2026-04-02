@@ -28,12 +28,15 @@ from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.release.create_compat_branch import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/checkout",
     "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/gitiles",
     "fuchsia/jiri",
+    "fuchsia/raw_result",
     "fuchsia/sso",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
@@ -46,6 +49,7 @@ DEPS = [
 PROPERTIES = InputProperties
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     https_remote = api.sso.sso_to_https(props.remote)
     parsed_url = urlparse(https_remote)

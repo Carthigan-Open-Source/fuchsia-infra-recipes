@@ -9,11 +9,14 @@ from __future__ import annotations
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.recipes.fuchsia.release.api_level_roller import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/checkout",
     "fuchsia/gitiles",
     "fuchsia/jiri",
+    "fuchsia/raw_result",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/json",
@@ -25,6 +28,7 @@ PROPERTIES = InputProperties
 COMMIT_MESSAGE = """[roll] Synchronize supported API levels"""
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     with api.step.nest("resolve target API levels"):
         file_content = api.gitiles.fetch(

@@ -7,11 +7,14 @@ from __future__ import annotations
 
 from PB.recipes.fuchsia.contrib.kythe import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/kythe",
+    "fuchsia/raw_result",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/properties",
@@ -24,6 +27,7 @@ PROPERTIES = InputProperties
 KYTHE_CORPUS = "fuchsia.googlesource.com/fuchsia//main"
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest,

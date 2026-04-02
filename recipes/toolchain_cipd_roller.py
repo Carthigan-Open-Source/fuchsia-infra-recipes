@@ -10,6 +10,8 @@ from recipe_engine.post_process import DoesNotRunRE
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.recipes.fuchsia.toolchain_cipd_roller import InputProperties, ResolveMode
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",
@@ -18,6 +20,7 @@ DEPS = [
     "fuchsia/cipd_resolver",
     "fuchsia/cipd_util",
     "fuchsia/jiri",
+    "fuchsia/raw_result",
     "fuchsia/roll_commit_message",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -34,6 +37,7 @@ RUST_TAG = "git_revisions"
 CLANG_TAG = "git_revision"
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     if props.roll_options.roller_owners:
         api.step.empty("owners", step_text=", ".join(props.roll_options.roller_owners))

@@ -12,6 +12,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.release.publish import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.fuchsia.utils import pluralize
 
 DEPS = [
@@ -20,6 +21,7 @@ DEPS = [
     "fuchsia/git_checkout",
     "fuchsia/lkg",
     "fuchsia/publish",
+    "fuchsia/raw_result",
     "fuchsia/release",
     "fuchsia/sso",
     "fuchsia/utils",
@@ -33,6 +35,7 @@ DEPS = [
 PROPERTIES = InputProperties
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     with api.step.nest("check inputs"):
         if not (

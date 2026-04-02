@@ -9,9 +9,12 @@ from datetime import datetime
 
 from PB.recipes.fuchsia.hardware_validator import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/builder_state",
     "fuchsia/cas_util",
+    "fuchsia/raw_result",
     "recipe_engine/cipd",
     "recipe_engine/file",
     "recipe_engine/path",
@@ -26,6 +29,7 @@ PROPERTIES = InputProperties
 DATE_TIME_FORMAT = "%Y-%m-%d %H:%M:%S.%f"
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     dimensions = {
         "device_type": props.device_type,

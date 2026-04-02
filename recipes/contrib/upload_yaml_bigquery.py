@@ -15,11 +15,14 @@ from __future__ import annotations
 
 from PB.recipes.fuchsia.contrib.upload_yaml_bigquery import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/bqupload",
     "fuchsia/buildbucket_util",
     "fuchsia/git",
     "fuchsia/git_checkout",
+    "fuchsia/raw_result",
     "fuchsia/yaml",
     "recipe_engine/context",
     "recipe_engine/json",
@@ -30,6 +33,7 @@ DEPS = [
 PROPERTIES = InputProperties
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     git_path, revision = api.git_checkout(props.repo)
     with api.context(cwd=git_path):

@@ -11,9 +11,12 @@ from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.release.milestone_roller import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/checkout",
+    "fuchsia/raw_result",
     "fuchsia/release",
     "recipe_engine/file",
     "recipe_engine/json",
@@ -25,6 +28,7 @@ PROPERTIES = InputProperties
 COMMIT_MESSAGE = """[roll] Roll MILESTONE from {current} to {target}"""
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest,

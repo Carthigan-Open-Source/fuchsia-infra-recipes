@@ -7,12 +7,15 @@ from __future__ import annotations
 
 from PB.recipes.fuchsia.jiri import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cipd_util",
     "fuchsia/git_checkout",
     "fuchsia/go",
     "fuchsia/gsutil",
+    "fuchsia/raw_result",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/path",
@@ -32,6 +35,7 @@ GO_OS_ARCH = (
 )
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     checkout_dir, revision = api.git_checkout(props.remote)
 

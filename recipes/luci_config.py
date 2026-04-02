@@ -7,8 +7,11 @@ from __future__ import annotations
 
 from PB.recipes.fuchsia.luci_config import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/git_checkout",
+    "fuchsia/raw_result",
     "fuchsia/sso",
     "fuchsia/validate_lucicfg",
     "recipe_engine/properties",
@@ -17,6 +20,7 @@ DEPS = [
 PROPERTIES = InputProperties
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     checkout_root, _ = api.git_checkout(api.sso.sso_to_https(props.remote))
     api.validate_lucicfg(checkout_root, props.validate_lucicfg_options)

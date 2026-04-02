@@ -11,10 +11,13 @@ import re
 
 from PB.recipes.fuchsia.contrib.salt_packer import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/git",
     "fuchsia/git_checkout",
+    "fuchsia/raw_result",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/futures",
@@ -28,6 +31,7 @@ PROPERTIES = InputProperties
 TEMPLATE_SUFFIX = ".packer.generated.json"
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     salt_path, revision = api.git_checkout(props.repo)
 

@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from PB.recipes.fuchsia.submodule_roller import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",
@@ -16,6 +18,7 @@ DEPS = [
     "fuchsia/git_checkout",
     "fuchsia/git_roll_util",
     "fuchsia/gitiles",
+    "fuchsia/raw_result",
     "fuchsia/roll_commit_message",
     "recipe_engine/context",
     "recipe_engine/properties",
@@ -25,6 +28,7 @@ DEPS = [
 PROPERTIES = InputProperties
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     assert props.submodule_path, "submodule_path is required"
 

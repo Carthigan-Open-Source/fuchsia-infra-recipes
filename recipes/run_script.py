@@ -7,11 +7,14 @@ from __future__ import annotations
 
 from PB.recipes.fuchsia.run_script import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/build",
     "fuchsia/checkout",
     "fuchsia/git_checkout",
+    "fuchsia/raw_result",
     "fuchsia/repo",
     "fuchsia/sso",
     "recipe_engine/buildbucket",
@@ -31,6 +34,7 @@ PROPERTIES = InputProperties
 COMMIT_MESSAGE_FILE_ENV = "COMMIT_MESSAGE_FILE"
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     checkout_dir = api.path.start_dir / "checkout"
     if props.checkout_with_repo:

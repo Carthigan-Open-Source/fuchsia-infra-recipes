@@ -7,8 +7,11 @@ from __future__ import annotations
 
 from PB.recipes.fuchsia.contrib.vulkan_sdk import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/cipd_util",
+    "fuchsia/raw_result",
     "recipe_engine/archive",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -28,6 +31,7 @@ PLATFORMS = PLATFORMS_TO_TARGETS.keys()
 URL_TEMPLATE = "https://sdk.lunarg.com/sdk/download/{0}/{1}/vulkansdk-{2}-{0}.tar.gz"
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     for platform in PLATFORMS:
         with api.step.nest(platform):

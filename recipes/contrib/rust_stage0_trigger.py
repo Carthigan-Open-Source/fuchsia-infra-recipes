@@ -22,9 +22,12 @@ from PB.recipes.fuchsia.contrib.rust_stage0_trigger import (
     TriggeringMode,
 )
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/gitiles",
+    "fuchsia/raw_result",
     "fuchsia/toml",
     "fuchsia/toolchain",
     "recipe_engine/buildbucket",
@@ -53,6 +56,7 @@ STAGE0_PLATFORMS = [
 STAGE0_LOOKUP_DEPTH = 10
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     if not props.remote:
         props.remote = DEFAULT_RUST_REPO

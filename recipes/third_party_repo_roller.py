@@ -23,12 +23,15 @@ from __future__ import annotations
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.recipes.fuchsia.third_party_repo_roller import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/checkout",
     "fuchsia/git",
     "fuchsia/gitiles",
     "fuchsia/jiri",
+    "fuchsia/raw_result",
     "fuchsia/sso",
     "recipe_engine/context",
     "recipe_engine/path",
@@ -74,6 +77,7 @@ FILTER_TAGS = [
 ]
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     if props.owners:
         api.step.empty("owners", step_text=", ".join(props.owners))

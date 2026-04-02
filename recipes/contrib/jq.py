@@ -8,11 +8,14 @@ from __future__ import annotations
 
 from PB.recipes.fuchsia.contrib.jq import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/git_checkout",
     "fuchsia/macos_sdk",
+    "fuchsia/raw_result",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -43,6 +46,7 @@ LINUX_SYSROOT_PKG = (
 )
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     cipd_dir = api.path.start_dir / "cipd"
     with api.context(infra_steps=True):

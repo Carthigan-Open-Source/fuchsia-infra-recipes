@@ -12,13 +12,17 @@ from recipe_engine import post_process, recipe_api, recipe_test_api
 from PB.recipe_engine import result as result_pb
 from PB.recipes.fuchsia.bisector import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/bisector",
+    "fuchsia/raw_result",
 ]
 
 PROPERTIES = InputProperties
 
 
+@wrap_run_steps
 def RunSteps(
     api: recipe_api.RecipeScriptApi, props: InputProperties
 ) -> result_pb.RawResult | None:

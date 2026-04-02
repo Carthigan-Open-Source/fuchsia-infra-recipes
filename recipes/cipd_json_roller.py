@@ -12,6 +12,8 @@ from __future__ import annotations
 from PB.infra.roller_metadata import RollerMetadata
 from PB.recipes.fuchsia.cipd_json_roller import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",
@@ -19,6 +21,7 @@ DEPS = [
     "fuchsia/cipd_resolver",
     "fuchsia/cipd_util",
     "fuchsia/git_checkout",
+    "fuchsia/raw_result",
     "recipe_engine/cipd",
     "recipe_engine/file",
     "recipe_engine/json",
@@ -30,6 +33,7 @@ DEPS = [
 PROPERTIES = InputProperties
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     checkout_root, _ = api.git_checkout(repo=props.remote)
     updated_packages = roll_ensure_files(api, checkout_root, props)

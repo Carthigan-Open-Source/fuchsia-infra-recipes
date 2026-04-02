@@ -10,6 +10,8 @@ import re
 
 from PB.recipes.fuchsia.contrib.llvm import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
@@ -21,6 +23,7 @@ DEPS = [
     "fuchsia/ninja",
     "fuchsia/platform_util",
     "fuchsia/python3",
+    "fuchsia/raw_result",
     "fuchsia/rbe",
     "fuchsia/zlib",
     "fuchsia/zstd",
@@ -157,6 +160,7 @@ LLVM_FUCHSIA_FORK_REPO = "https://fuchsia.googlesource.com/third_party/llvm-proj
 LLVM_FUCHSIA_FORK_REVISION = "5891d2c6e70db348cd7fab759bc03e85939a4601"
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     props.remote = props.remote or LLVM_PROJECT_GIT
     props.version = props.version or "integration"

@@ -10,11 +10,14 @@ import re
 
 from PB.recipes.fuchsia.tools import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cipd_util",
     "fuchsia/git_checkout",
     "fuchsia/go",
+    "fuchsia/raw_result",
     "recipe_engine/context",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -33,6 +36,7 @@ GO_OS_ARCH = [
 ]
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     checkout_dir, revision = api.git_checkout(repo=props.remote)
     project_dir = checkout_dir

@@ -42,6 +42,7 @@ from PB.infra.build_test_upload.test_manifest import TestManifest
 from PB.recipe_modules.fuchsia.cipd_util.upload_manifest import CIPDUploadManifest
 from PB.recipes.fuchsia.bazel_build_test_upload import BuilderManifest, InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
 
 DEPS = [
@@ -53,6 +54,7 @@ DEPS = [
     "fuchsia/fxt",
     "fuchsia/git_checkout",
     "fuchsia/presubmit_util",
+    "fuchsia/raw_result",
     "fuchsia/release",
     "fuchsia/swarming_retry",
     "recipe_engine/buildbucket",
@@ -72,6 +74,7 @@ DEPS = [
 PROPERTIES = InputProperties
 
 
+@wrap_run_steps
 def RunSteps(api: recipe_api.RecipeScriptApi, props: InputProperties):
     # Projects should not assume they'll always be checked out at the same
     # absolute path, so do the checkout in a random temporary directory.

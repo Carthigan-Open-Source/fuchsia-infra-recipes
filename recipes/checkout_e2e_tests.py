@@ -23,9 +23,12 @@ from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_engine import result as result_pb2
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/checkout",
     "fuchsia/git",
+    "fuchsia/raw_result",
     "recipe_engine/context",
     "recipe_engine/defer",
     "recipe_engine/path",
@@ -44,6 +47,7 @@ CHECKOUT_KWARGS = {
 }
 
 
+@wrap_run_steps
 def RunSteps(api):
     def run_test(test_func):
         test_case_name = test_func.__name__

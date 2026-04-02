@@ -18,9 +18,12 @@ from __future__ import annotations
 
 from PB.recipes.fuchsia.release.increment_version import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/git",
     "fuchsia/git_checkout",
+    "fuchsia/raw_result",
     "fuchsia/release",
     "fuchsia/sso",
     "recipe_engine/context",
@@ -32,6 +35,7 @@ DEPS = [
 PROPERTIES = InputProperties
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     with api.step.nest("check inputs"):
         if not props.remote:

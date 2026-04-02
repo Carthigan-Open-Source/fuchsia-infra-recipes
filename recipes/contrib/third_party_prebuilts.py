@@ -20,11 +20,14 @@ from __future__ import annotations
 
 from PB.recipes.fuchsia.contrib.third_party_prebuilts import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
     "fuchsia/checkout",
     "fuchsia/cipd_util",
+    "fuchsia/raw_result",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/path",
@@ -45,6 +48,7 @@ CONTENTS_JSON_TEST_DATA = [
 ]
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     checkout = api.checkout.with_options(
         manifest=props.manifest,

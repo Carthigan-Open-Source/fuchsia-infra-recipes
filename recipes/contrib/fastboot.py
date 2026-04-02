@@ -7,12 +7,15 @@ from __future__ import annotations
 
 import datetime
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/git",
     "fuchsia/macos_sdk",
+    "fuchsia/raw_result",
     "fuchsia/repo",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
@@ -32,6 +35,7 @@ FILE_WITH_CASE_SENSITIVITY_CHECK = ("build", "soong", "ui", "build", "build.go")
 CASE_SENSITIVITY_CHECK_PATTERN = "checkCaseSensitivity(ctx, config)"
 
 
+@wrap_run_steps
 def RunSteps(api):
     src_dir = api.path.start_dir.joinpath("android", "src")
     api.file.ensure_directory("ensure source directory", src_dir)

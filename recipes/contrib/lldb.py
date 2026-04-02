@@ -10,6 +10,8 @@ import contextlib
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 from PB.recipes.fuchsia.contrib.lldb import InputProperties, LTOMode
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
@@ -19,6 +21,7 @@ DEPS = [
     "fuchsia/macos_sdk",
     "fuchsia/ninja",
     "fuchsia/platform_util",
+    "fuchsia/raw_result",
     "fuchsia/rbe",
     "fuchsia/resultdb_util",
     "fuchsia/toolchain",
@@ -42,6 +45,7 @@ CIPD_SERVER_HOST = "chrome-infra-packages.appspot.com"
 CPYTHON_VERSION = "3.11.4"
 
 
+@wrap_run_steps
 def RunSteps(
     api,
     props,

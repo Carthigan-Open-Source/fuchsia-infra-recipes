@@ -10,12 +10,15 @@ import re
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.recipes.fuchsia.contrib.crashpad_roller import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/checkout",
     "fuchsia/git",
     "fuchsia/git_checkout",
     "fuchsia/jiri",
+    "fuchsia/raw_result",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -47,6 +50,7 @@ TEST_DEPS_DATA_TEMPLATE = """\
 """
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     checkout = api.checkout.with_options(
         remote=props.remote,

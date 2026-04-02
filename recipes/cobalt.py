@@ -7,9 +7,12 @@ from __future__ import annotations
 
 from PB.recipes.fuchsia.cobalt import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
+    "fuchsia/raw_result",
     "recipe_engine/context",
     "recipe_engine/properties",
     "recipe_engine/step",
@@ -18,6 +21,7 @@ DEPS = [
 PROPERTIES = InputProperties
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     checkout = api.checkout.with_options(
         manifest=props.manifest,

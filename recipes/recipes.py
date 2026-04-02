@@ -7,8 +7,11 @@ from __future__ import annotations
 
 from PB.recipes.fuchsia.recipes import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/git_checkout",
+    "fuchsia/raw_result",
     "fuchsia/recipe_testing",
     "recipe_engine/buildbucket",
     "recipe_engine/defer",
@@ -18,6 +21,7 @@ DEPS = [
 PROPERTIES = InputProperties
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     """Run tests for recipes."""
     recipes_path, _ = api.git_checkout(props.remote)

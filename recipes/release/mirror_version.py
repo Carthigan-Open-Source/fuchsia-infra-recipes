@@ -14,9 +14,12 @@ from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.release.mirror_version import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/git",
     "fuchsia/git_checkout",
+    "fuchsia/raw_result",
     "fuchsia/release",
     "recipe_engine/context",
     "recipe_engine/properties",
@@ -29,6 +32,7 @@ PROPERTIES = InputProperties
 MIRROR_FOOTER = "GitOrigin-RevId"
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     # Checkout the source repository at HEAD; the build input isn't expected to
     # correspond to the source repository.

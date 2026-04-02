@@ -14,7 +14,10 @@ from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.recipe_wrapper_test.child import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
+    "fuchsia/raw_result",
     "recipe_engine/properties",
     "recipe_engine/step",
 ]
@@ -22,6 +25,7 @@ DEPS = [
 PROPERTIES = InputProperties
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     if not props.recipe_wrapper_enabled:
         return RawResult(

@@ -7,8 +7,11 @@ from __future__ import annotations
 
 from PB.recipes.fuchsia.contrib.tensorflow import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/cipd_util",
+    "fuchsia/raw_result",
     "recipe_engine/archive",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -29,6 +32,7 @@ PLATFORMS = sorted(PLATFORMS_TO_TARGETS.keys())
 URL_TEMPLATE = "https://storage.googleapis.com/tensorflow/libtensorflow/libtensorflow-cpu-{0}-{1}.{2}"
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     for platform in PLATFORMS:
         with api.step.nest(platform):

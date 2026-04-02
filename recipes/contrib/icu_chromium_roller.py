@@ -22,11 +22,14 @@ from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 # in the 'prop' parameter of RunSteps(api, props) below.
 from PB.recipes.fuchsia.contrib.icu_chromium_roller import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/checkout",
     "fuchsia/gitiles",
     "fuchsia/jiri",
+    "fuchsia/raw_result",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/path",
@@ -53,6 +56,7 @@ just revert this change.
 """
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     web_engine_checkout = jiri_checkout(api, props.web_engine_checkout_params)
     fuchsia_checkout = jiri_checkout(api, props.fuchsia_checkout_params)

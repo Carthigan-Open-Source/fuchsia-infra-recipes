@@ -7,11 +7,14 @@ from __future__ import annotations
 
 from PB.recipes.fuchsia.contrib.linux_sysroot import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/cipd_util",
+    "fuchsia/raw_result",
     "recipe_engine/buildbucket",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -21,6 +24,7 @@ DEPS = [
 PROPERTIES = InputProperties
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     bb_build = api.buildbucket.build
 

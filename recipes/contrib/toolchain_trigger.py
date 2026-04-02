@@ -10,8 +10,11 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
 )
 from PB.recipes.fuchsia.contrib.toolchain_trigger import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/buildbucket_util",
+    "fuchsia/raw_result",
     "recipe_engine/buildbucket",
     "recipe_engine/properties",
     "recipe_engine/scheduler",
@@ -22,6 +25,7 @@ DEPS = [
 PROPERTIES = InputProperties
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     # Trigger the builders.
     builds = api.buildbucket.schedule(

@@ -12,6 +12,8 @@ from recipe_engine.post_process import DoesNotRunRE
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.recipes.fuchsia.fuchsia_cipd_roller import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",
@@ -21,6 +23,7 @@ DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/debug_symbols",
     "fuchsia/jiri",
+    "fuchsia/raw_result",
     "fuchsia/roll_commit_message",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -33,6 +36,7 @@ DEPS = [
 PROPERTIES = InputProperties
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     props.debug_symbol_attribute = props.debug_symbol_attribute or "debug-symbols"
     props.tag = props.tag or "version"

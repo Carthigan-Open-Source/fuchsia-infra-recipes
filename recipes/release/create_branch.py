@@ -25,12 +25,15 @@ from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.release.create_branch import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/checkout",
     "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/jiri",
     "fuchsia/lkg",
+    "fuchsia/raw_result",
     "fuchsia/release",
     "fuchsia/sso",
     "recipe_engine/context",
@@ -45,6 +48,7 @@ DEPS = [
 PROPERTIES = InputProperties
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     with api.step.nest("check inputs"):
         if (props.revision and props.lkg_builders) or (

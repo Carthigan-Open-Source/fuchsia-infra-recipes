@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from PB.recipes.fuchsia.cipd_ensure_file_roller import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",
@@ -15,6 +17,7 @@ DEPS = [
     "fuchsia/cipd_resolver",
     "fuchsia/cipd_util",
     "fuchsia/git_checkout",
+    "fuchsia/raw_result",
     "fuchsia/roll_commit_message",
     "recipe_engine/cipd",
     "recipe_engine/json",
@@ -25,6 +28,7 @@ DEPS = [
 PROPERTIES = InputProperties
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     props.tag = props.tag or "version"
     props.ref = props.ref or "latest"

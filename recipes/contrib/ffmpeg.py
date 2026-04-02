@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from PB.recipes.fuchsia.contrib.ffmpeg import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/artifacts",
     "fuchsia/build",
@@ -14,6 +16,7 @@ DEPS = [
     "fuchsia/cas_util",
     "fuchsia/checkout",
     "fuchsia/cipd_util",
+    "fuchsia/raw_result",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -33,6 +36,7 @@ SRC_SOURCE_PATTERN = "lib*/*.h"
 SECONDARY_SOURCE_PATTERN = "config/**/*"
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest,

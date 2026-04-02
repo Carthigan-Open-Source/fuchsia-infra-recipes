@@ -25,10 +25,13 @@ from PB.go.chromium.org.luci.milo.proto.projectconfig import project as milo_pb2
 from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.tree_closer import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cipd_ensure",
     "fuchsia/issuetracker",
+    "fuchsia/raw_result",
     "fuchsia/tree_status",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
@@ -51,6 +54,7 @@ TREE_STATUS_DATE_FORMAT = "%Y-%m-%dT%H:%M:%S.%fZ"
 MESSAGE_SUFFIX = " (automatic)"
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     now = los_angeles_now(api)
 

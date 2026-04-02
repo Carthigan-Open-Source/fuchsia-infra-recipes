@@ -25,11 +25,14 @@ from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipes.fuchsia.release.update_petal import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/checkout",
     "fuchsia/git",
     "fuchsia/jiri",
+    "fuchsia/raw_result",
     "fuchsia/release",
     "fuchsia/sso",
     "recipe_engine/context",
@@ -42,6 +45,7 @@ DEPS = [
 PROPERTIES = InputProperties
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     with api.step.nest("check inputs"):
         if not props.target_project and not props.packages:

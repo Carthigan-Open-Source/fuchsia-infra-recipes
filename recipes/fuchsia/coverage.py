@@ -40,6 +40,8 @@ from PB.recipe_modules.recipe_engine.led.properties import (
 from PB.recipes.fuchsia.fuchsia.coverage import InputProperties
 from PB.recipes.fuchsia.fuchsia.fuchsia import InputProperties as FuchsiaInputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/artifacts",
     "fuchsia/build",
@@ -51,6 +53,7 @@ DEPS = [
     "fuchsia/gsutil",
     "fuchsia/jiri",
     "fuchsia/python3",
+    "fuchsia/raw_result",
     "fuchsia/recipe_testing",
     "fuchsia/subbuild",
     "fuchsia/testing",
@@ -92,6 +95,7 @@ CLANG_TYPE = "clang"
 RUST_TYPE = "rust"
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     # Collect non-fatal errors here to return at the end.
     errors = []

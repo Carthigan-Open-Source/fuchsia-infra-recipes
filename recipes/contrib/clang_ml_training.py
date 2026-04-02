@@ -11,6 +11,8 @@ from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipes.fuchsia.contrib.clang_ml_training import InputProperties, TrainingMode
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
@@ -24,6 +26,7 @@ DEPS = [
     "fuchsia/jiri",
     "fuchsia/ninja",
     "fuchsia/platform_util",
+    "fuchsia/raw_result",
     "fuchsia/sso",
     "fuchsia/toolchain",
     "fuchsia/toolchain_3p_libs",
@@ -59,6 +62,7 @@ IMAGE_NAME = "ml-compiler-opt"
 # TODO: switch to our mirrors
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     props.revision = props.revision or api.git.get_remote_branch_head(
         api.sso.sso_to_https(props.remote),

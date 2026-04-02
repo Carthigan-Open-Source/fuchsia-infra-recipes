@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from PB.recipes.fuchsia.contrib.firebase_docs import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
@@ -14,6 +16,7 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/git_checkout",
     "fuchsia/python3",
+    "fuchsia/raw_result",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -30,6 +33,7 @@ API_DOCS_RESOURCES_REPOSITORY = "https://fuchsia.googlesource.com/api-docs-resou
 PROPERTIES = InputProperties
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     if not props.generators:
         props.generators.extend(GENERATORS)

@@ -8,10 +8,13 @@ from __future__ import annotations
 
 from PB.recipes.fuchsia.contrib.ml_compiler_opt_docker import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/docker",
     "fuchsia/git_checkout",
+    "fuchsia/raw_result",
     "recipe_engine/buildbucket",
     "recipe_engine/context",
     "recipe_engine/properties",
@@ -21,6 +24,7 @@ DEPS = [
 PROPERTIES = InputProperties
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     gitiles_commit = api.buildbucket.build.input.gitiles_commit
     if (

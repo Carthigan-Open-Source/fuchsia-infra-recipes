@@ -30,12 +30,15 @@ from PB.recipe_modules.recipe_engine.led.properties import (
 )
 from PB.recipes.fuchsia.fuchsia.profile import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
     "fuchsia/checkout",
     "fuchsia/cipd_util",
+    "fuchsia/raw_result",
     "fuchsia/subbuild",
     "fuchsia/testing",
     "recipe_engine/buildbucket",
@@ -52,6 +55,7 @@ PROPERTIES = InputProperties
 TASK_IDS_PROPERTY = "test-swarming-task-ids"
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     build_ids = list(props.child_build_ids)
     if not props.child_build_ids:

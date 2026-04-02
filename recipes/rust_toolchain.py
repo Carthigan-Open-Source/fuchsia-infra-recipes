@@ -11,6 +11,8 @@ from collections import namedtuple
 
 from PB.recipes.fuchsia.rust_toolchain import BuildType, InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
@@ -20,6 +22,7 @@ DEPS = [
     "fuchsia/macos_sdk",
     "fuchsia/platform_util",
     "fuchsia/python3",
+    "fuchsia/raw_result",
     "fuchsia/toml",
     "fuchsia/toolchain",
     "fuchsia/toolchain_3p_libs",
@@ -121,6 +124,7 @@ RUST_EXCLUDED_SUBMODULES = [
 ]
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     if props.build_type == BuildType.Stage0:
         # Workaround for upstream Enzyme repo case sensitivity issue. Will be a No-op for branches

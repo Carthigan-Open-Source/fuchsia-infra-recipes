@@ -11,12 +11,15 @@ from recipe_engine.post_process import MustRun
 
 from PB.recipes.fuchsia.tricium.tricium import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/build",
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/git",
     "fuchsia/git_checkout",
+    "fuchsia/raw_result",
     "fuchsia/tricium_analyze",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -37,6 +40,7 @@ PROPERTIES = InputProperties
 TRICIUM_GIT_ATTR = "tricium"
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     project_name = api.buildbucket.build.input.gerrit_changes[0].project
 

@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from PB.recipes.fuchsia.contrib.breakpad_tools import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cipd_util",
@@ -14,6 +16,7 @@ DEPS = [
     "fuchsia/git_checkout",
     "fuchsia/linux_sdk",
     "fuchsia/platform_util",
+    "fuchsia/raw_result",
     "fuchsia/toolchain",
     "fuchsia/zlib",
     "fuchsia/zstd",
@@ -44,6 +47,7 @@ CIPD_DEPENDENCIES = (
 PROPERTIES = InputProperties
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     cipd_dir = api.path.start_dir / "cipd"
     with api.context(infra_steps=True):

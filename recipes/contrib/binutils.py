@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import re
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
@@ -14,6 +16,7 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/git_checkout",
     "fuchsia/macos_sdk",
+    "fuchsia/raw_result",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -34,6 +37,7 @@ BINUTILS_REF = "HEAD"
 RECIPE_SALT = ""
 
 
+@wrap_run_steps
 def RunSteps(api):
     compile_jobs = api.platform.cpu_count
 

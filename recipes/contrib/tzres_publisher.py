@@ -16,11 +16,14 @@ from PB.recipe_engine import result as result_pb2
 # in the 'prop' parameter of RunSteps(api, props) below.
 from PB.recipes.fuchsia.contrib.tzres_publisher import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/cipd_resolver",
     "fuchsia/cipd_util",
     "fuchsia/git_checkout",
     "fuchsia/issuetracker",
+    "fuchsia/raw_result",
     "recipe_engine/file",
     "recipe_engine/json",
     "recipe_engine/path",
@@ -50,6 +53,7 @@ disappear altogether.
 """
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     # Check out timezone data.
     tmp_root_dir = api.path.cleanup_dir

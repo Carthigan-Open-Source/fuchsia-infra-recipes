@@ -19,11 +19,14 @@ import datetime
 
 from PB.recipes.fuchsia.test_owners import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/bigquery",
     "fuchsia/bqupload",
     "fuchsia/checkout",
     "fuchsia/gsutil",
+    "fuchsia/raw_result",
     "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/path",
@@ -62,6 +65,7 @@ WHERE
 """
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     checkout = api.checkout.with_options(
         manifest=props.manifest,

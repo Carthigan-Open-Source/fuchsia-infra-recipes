@@ -8,12 +8,15 @@ from __future__ import annotations
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 from PB.recipes.fuchsia.contrib.clang_runtimes import InputProperties
 
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
 DEPS = [
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/cmake",
     "fuchsia/git_checkout",
     "fuchsia/ninja",
+    "fuchsia/raw_result",
     "fuchsia/toolchain",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -69,6 +72,7 @@ FUCHSIA_MULTILIBS_TARGET = {
 }
 
 
+@wrap_run_steps
 def RunSteps(api, props):
     # default values
     if not props.remote:
