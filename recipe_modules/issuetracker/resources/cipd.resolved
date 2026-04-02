@@ -2,13 +2,13 @@
 # Do not modify manually. All changes will be overwritten.
 
 fuchsia/infra/issuetracker/linux-amd64
-	git_revision:4d0832425f84f09285dcc699d0d3391b2a4ff7ed
-	bH_FyTiLun_oyVDeoj-MSJ10adJO3ZsrWzlcjz9ZVtIC
+	git_revision:d843989857c98ceba98ca83f6dbee46c827a3ce5
+	5S4Sd_dC2JyziXcsWpapXYJYmaTrw3GUWadv5ixarUYC
 
 fuchsia/infra/issuetracker/mac-amd64
-	git_revision:4d0832425f84f09285dcc699d0d3391b2a4ff7ed
-	mbp2fHUDiLkz-E7DiVRZZN4oOTddo6oVPiMafWelSBkC
+	git_revision:d843989857c98ceba98ca83f6dbee46c827a3ce5
+	bkUTEZYdWN2VytqY-i3c_u4VB9XjzBrD_W4Kp7-1hWAC
 
 fuchsia/infra/issuetracker/mac-arm64
-	git_revision:4d0832425f84f09285dcc699d0d3391b2a4ff7ed
-	_6LAaJF216UFn2hMDLpaXUDc9ZfszHQbhhdOnP9oYUYC
+	git_revision:d843989857c98ceba98ca83f6dbee46c827a3ce5
+	S-KlVoHuEjTLnoskhqU9dpLboPnWyta4VLQCTrUs8KYC
