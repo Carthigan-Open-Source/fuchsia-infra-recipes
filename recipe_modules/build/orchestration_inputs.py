@@ -81,6 +81,7 @@ class TestOrchestrationInputs:
     resultdb: Path = tool_field(tool="resultdb", linux_x64=True)
     tefmocheck: Path = tool_field(tool="tefmocheck", linux_x64=True)
     triage: Path = tool_field(tool="triage", linux_x64=True)
+    test_filterer: Path = tool_field(tool="test_filterer", linux_x64=True)
 
     # Constant shared between recipes that produce and consume.
     # Property that holds the CAS digest of the test orchestration inputs.
