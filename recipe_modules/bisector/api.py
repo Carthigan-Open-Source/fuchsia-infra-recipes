@@ -556,7 +556,13 @@ class BisectorApi(recipe_api.RecipeApi):
                             if opts.consoles
                             else builder.name
                         )
-                        with self.m.step.nest(step_name):
+                        with self.m.step.nest(step_name) as builder_pres:
+                            builder_pres.links[step_name] = (
+                                self.m.buildbucket.builder_url(
+                                    bucket=bucket_name,
+                                    builder=builder.name,
+                                )
+                            )
                             deferred_result = defer(
                                 self.process_builder,
                                 bucket_name=bucket_name,
