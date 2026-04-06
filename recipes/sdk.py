@@ -47,12 +47,17 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/cipd_util",
     "fuchsia/fxt",
+    "fuchsia/git",
     "fuchsia/gsutil",
+    "fuchsia/jiri",
     "fuchsia/presubmit_util",
     "fuchsia/raw_result",
+    "fuchsia/release",
+    "fuchsia/sso",
     "fuchsia/subbuild",
     "recipe_engine/archive",
     "recipe_engine/buildbucket",
+    "recipe_engine/context",
     "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/platform",
@@ -81,11 +86,43 @@ PROPERTIES = InputProperties
 
 @wrap_run_steps
 def RunSteps(api, props):
+    sdk_id = str(api.buildbucket.build.id)
+    checkout = api.checkout.fuchsia_with_options(
+        project=props.project,
+        manifest=props.manifest,
+        remote=props.remote,
+        allow_skipping_patch=props.allow_skipping_patch,
+        is_release_version=props.is_release_version,
+    )
+
+    integration_root = checkout.project_path(props.project)
+    # Resolve the incoming release version and update refs.
+    update_refs = []
+    if props.is_release_version:
+        release_version = api.release.get_current_release_version(integration_root)
+        assert release_version, "failed to resolve release version"
+        # Override SDK ID with release version.
+        sdk_id = str(release_version)
+        update_ref = resolve_ref_to_update(
+            api=api,
+            ref_settings=props.ref_settings,
+            remote=props.remote,
+            integration_root=integration_root,
+            release_version=release_version,
+        )
+        if update_ref:
+            update_refs.append(update_ref)
+
+    cas_tools = []
+    if props.sdk_override_configs.tool_overrides:
+        for tool in props.sdk_override_configs.tool_overrides:
+            cas_tools.append(tool.tool_name)
+
     companion_image_builds = {}
     if props.companion_images:
         with api.step.nest("launch companion image subbuilds") as presentation:
             extra_properties = json_format.MessageToDict(
-                SubbuildProperties(parent_id=str(api.buildbucket.build.id)),
+                SubbuildProperties(sdk_id=sdk_id),
                 preserving_proto_field_name=True,
             )
             companion_image_builds = api.subbuild.launch(
@@ -103,12 +140,7 @@ def RunSteps(api, props):
     with api.step.nest("SDK build") as presentation:
         builder_name = f"{api.buildbucket.build.builder.builder}-subbuild"
         extra_properties = json_format.MessageToDict(
-            SubbuildProperties(
-                parent_id=str(api.buildbucket.build.id),
-                cas_tools=[
-                    tool.tool_name for tool in props.sdk_override_configs.tool_overrides
-                ],
-            ),
+            SubbuildProperties(sdk_id=sdk_id, cas_tools=cas_tools),
             preserving_proto_field_name=True,
         )
         builds = api.subbuild.launch(
@@ -119,12 +151,6 @@ def RunSteps(api, props):
         build_id = builds[builder_name].build_id
         builds = api.subbuild.collect([build_id])
         sdk_build = builds[build_id].build_proto
-
-        sdk_id = sdk_build.output.properties["sdk_id"]
-
-        props_dict = json_format.MessageToDict(sdk_build.output.properties)
-        update_ref = props_dict.get("cipd_ref")
-
         api.buildbucket_util.display_builds(
             step_name="check SDK build status",
             builds=[sdk_build],
@@ -133,14 +159,13 @@ def RunSteps(api, props):
         # Copy various output properties from the child build to the parent so
         # that tools don't need to look up the child build in order to get these
         # values.
+        output_props = json_format.MessageToDict(sdk_build.output.properties)
         for prop in (
             api.checkout.CHECKOUT_INFO_PROPERTY,
             api.checkout.CACHED_REVISION_PROPERTY,
-            api.checkout.RELEASE_BRANCH_PROPERTY,
-            api.checkout.RELEASE_VERSION_PROPERTY,
         ):
-            if prop in sdk_build.output.properties:
-                presentation.properties[prop] = sdk_build.output.properties[prop]
+            if prop in output_props:
+                presentation.properties[prop] = output_props[prop]
 
     core_sdk_archive_path = run_core_sdk_steps(api, sdk_build)
 
@@ -196,12 +221,13 @@ def RunSteps(api, props):
         rules_fuchsia_path,
         tools_digests,
         pbv2_path,
+        checkout,
         sdk_id,
         revision,
         sdk_gcs_path,
         sdk_id_gcs_prefix,
         cipd_metadata,
-        update_ref,
+        update_refs,
         package_overrides,
     )
 
@@ -308,12 +334,14 @@ def run_companion_image_steps(
             )
             package_overrides[package] = digest
 
-    artifact_gcs_buckets = {
-        api.subbuild.get_property(b.build_proto, "artifact_gcs_bucket")
-        for b in companion_image_builds.values()
-    }
+    artifact_gcs_buckets = list(
+        {
+            api.subbuild.get_property(b.build_proto, "artifact_gcs_bucket")
+            for b in companion_image_builds.values()
+        }
+    )
     assert len(artifact_gcs_buckets) == 1, artifact_gcs_buckets
-    artifact_gcs_bucket = artifact_gcs_buckets.pop()
+    artifact_gcs_bucket = artifact_gcs_buckets[0]
 
     with api.step.nest("resolve PB metadata"):
         pbv2_dir = api.path.mkdtemp("pbv2")
@@ -335,16 +363,15 @@ def run_upload_steps(
     rules_fuchsia_path,
     tools_digests,
     pbv2_path,
+    checkout,
     sdk_id,
     revision,
     sdk_gcs_path,
     sdk_id_gcs_prefix,
     cipd_metadata,
-    update_ref,
+    update_refs,
     package_overrides,
 ):
-    cipd_refs = [update_ref] if update_ref else []
-
     if core_sdk_archive_path:
         with api.step.nest("upload core SDK"):
             api.gsutil.upload(
@@ -355,7 +382,22 @@ def run_upload_steps(
                 unauthenticated_url=True,
             )
 
-            if update_ref:
+            # Note that this will upload the snapshot to a location different from the
+            # path that api.fuchsia copied it to. This uses a path based on the hash of
+            # the SDK artifact, not based on the hash of the snapshot itself. Clients
+            # can use this to find the snapshot used to build a specific SDK artifact.
+            snapshot_file = api.path.cleanup_dir / "jiri.snapshot"
+            with api.context(cwd=checkout.root_dir):
+                api.jiri.snapshot(snapshot_file)
+            api.gsutil.upload(
+                bucket="fuchsia-snapshots",
+                src=snapshot_file,
+                dst=sdk_id,
+                link_name="jiri.snapshot",
+                name="upload jiri.snapshot",
+            )
+
+            for update_ref in update_refs:
                 upper_update_ref = update_ref.upper()
                 api.gsutil.upload(
                     bucket=props.gcs_bucket,
@@ -387,13 +429,13 @@ def run_upload_steps(
             cipd_pkg = (
                 f"{props.cipd_root}/sdk/{props.sdk_name}/{api.cipd_util.platform_name}"
             )
-            if update_ref:
+            if props.is_release_version:
                 api.cipd_util.upload_package(
                     cipd_pkg,
                     cipd_staging_dir,
                     search_tag={"git_revision": revision},
                     repository=None,
-                    refs=cipd_refs,
+                    refs=update_refs,
                     metadata=cipd_metadata,
                     tags=cipd_metadata,
                     # The default timeout (5 mins) is sometime not sufficient. See
@@ -406,7 +448,7 @@ def run_upload_steps(
         cipd_kwargs = {
             "search_tag": {"git_revision": revision},
             "repository": None,
-            "refs": cipd_refs,
+            "refs": update_refs,
             "metadata": cipd_metadata,
             "tags": cipd_metadata,
         }
@@ -424,7 +466,7 @@ def run_upload_steps(
                 raise api.step.StepFailure(
                     f"bazel_sdk_name `{props.bazel_sdk_name}` is not supported. Only `final_fuchsia_sdk`, `google_bazel_sdk` and `pdk_sdk` are supported."
                 )  # pragma: no cover
-            if update_ref:
+            if props.is_release_version:
                 api.cipd_util.upload_package(cipd_pkg, bazel_sdk_path, **cipd_kwargs)
             else:
                 package_overrides[cipd_pkg] = api.cas_util.upload(bazel_sdk_path)
@@ -432,7 +474,7 @@ def run_upload_steps(
         # Only upload rules_fuchsia if we are uploading the bazel sdk
         with api.step.nest("upload rules_fuchsia"):
             cipd_pkg = f"{props.cipd_root}/development/rules_fuchsia"
-            if update_ref:
+            if props.is_release_version:
                 api.cipd_util.upload_package(
                     cipd_pkg, rules_fuchsia_path, **cipd_kwargs
                 )
@@ -458,18 +500,40 @@ def run_upload_steps(
             pbv2_staging_dir = api.path.mkdtemp("pbv2_staging")
             api.file.copy("stage manifest", pbv2_path, pbv2_staging_dir)
             pbv2_cipd_pkg = f"{props.cipd_root}/development/product_bundles/v2"
-            if update_ref:
+            if props.is_release_version:
                 api.cipd_util.upload_package(
                     pbv2_cipd_pkg,
                     pbv2_staging_dir,
                     search_tag={"git_revision": revision},
                     repository=None,
-                    refs=cipd_refs,
+                    refs=update_refs,
                     metadata=cipd_metadata,
                     tags=cipd_metadata,
                 )
             else:
                 package_overrides[pbv2_cipd_pkg] = api.cas_util.upload(pbv2_staging_dir)
+
+
+def resolve_ref_to_update(api, ref_settings, remote, integration_root, release_version):
+    """Resolve which ref to update.
+
+    Ref settings order is respected i.e. the first branch which contains
+    the input release version will be used. If the release version is
+    not reachable on any of the given branches, return None.
+    """
+    for settings in ref_settings:
+        branch_head = api.git.get_remote_branch_head(
+            api.sso.sso_to_https(remote), settings.branch
+        )
+        if not branch_head:  # The branch does not exist.
+            continue  # pragma: nocover
+        with api.context(cwd=integration_root):
+            api.git.fetch("origin", refspec=branch_head)
+        if release_version in api.release.get_release_versions(
+            ref=branch_head, repo_path=integration_root
+        ):
+            return settings.update_ref
+    return None  # pragma: no cover
 
 
 def run_external_tests(
@@ -516,6 +580,9 @@ def run_external_tests(
 def GenTests(api):
     def properties(**kwargs):
         props = {
+            "project": "integration",
+            "manifest": "flower",
+            "remote": "https://fuchsia.googlesource.com/integration",
             "gcs_bucket": "fuchsia",
             "sdk_name": "core",
             "cipd_root": "fuchsia",
@@ -524,28 +591,25 @@ def GenTests(api):
         return api.properties(**props)
 
     def sdk_subbuild(output_key, cas_tools=(), output_props=None):
-        output_props = output_props or {}
-
-        output_props.setdefault(output_key, "cas-digest")
-        # This recipe requires the SDK subbuild to produce this property.
-        output_props.setdefault("sdk_id", "123")
-        # Needed for code coverage of the property-propagating logic.
-        output_props.setdefault("checkout_info", {"manifest": "foo"})
-
-        if tools_digests := {
-            tool: f"cas-digest/{i}" for i, tool in enumerate(cas_tools)
-        }:
-            output_props.setdefault(CAS_TOOLS_OUTPUT_KEY, tools_digests)
-
+        b = api.subbuild.ci_build_message(
+            build_id=123,
+            builder="builder-subbuild",
+            output_props={
+                "checkout_info": {"manifest": "foo"},
+            },
+            status="SUCCESS",
+        )
+        b.output.properties[output_key] = "cas-digest"
+        tools_digests = {}
+        for i, tool in enumerate(cas_tools):
+            tools_digests[tool] = f"cas-digest/{i}"
+        if tools_digests:
+            b.output.properties[CAS_TOOLS_OUTPUT_KEY] = tools_digests
+        if output_props:
+            for k, v in output_props.items():
+                b.output.properties[k] = v
         return api.subbuild.child_build_steps(
-            builds=[
-                api.subbuild.ci_build_message(
-                    build_id=123,
-                    builder="builder-subbuild",
-                    output_props=output_props,
-                    status="SUCCESS",
-                )
-            ],
+            builds=[b],
             launch_step="SDK build",
             collect_step="SDK build",
         )
@@ -570,6 +634,21 @@ def GenTests(api):
         builds=[image_build, other_image_build],
         launch_step="launch companion image subbuilds",
         collect_step="collect companion image subbuilds",
+    )
+
+    ref_settings = [
+        {"branch": "refs/heads/main", "update_ref": "latest"},
+    ]
+    release_versions = api.step_data(
+        "get release versions on h3ll0",
+        api.raw_io.stream_output_text(
+            "\n".join(
+                [
+                    "releases/0.20191019.0.1",
+                    "releases/0.20191018.0.1",
+                ]
+            )
+        ),
     )
 
     companion_images = [
@@ -602,6 +681,7 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("external_testing")
         + properties(
+            ref_settings=ref_settings,
             sdk_override_configs=InputProperties.SDKOverrideConfigs(
                 override_config_file="override_config",
             ),
@@ -629,6 +709,7 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("package_overrides")
         + properties(
+            ref_settings=ref_settings,
             sdk_override_configs=InputProperties.SDKOverrideConfigs(
                 use_package_overrides=True,
                 tool_overrides=[
@@ -663,9 +744,17 @@ def GenTests(api):
         + api.presubmit_util.create_cl("bar", nesting="run external tests")
         + api.presubmit_util.wait_for_presubmit("bar", nesting="run external tests")
     )
+    tryjob_msgs = [
+        api.buildbucket.try_build_message(
+            project="fuchsia",
+            bucket="try",
+            builder="bar.x64-debug",
+        ),
+    ]
     yield (
         api.buildbucket_util.test("gclient_variables")
         + properties(
+            ref_settings=ref_settings,
             sdk_override_configs=InputProperties.SDKOverrideConfigs(
                 use_gclient_variables=True,
             ),
@@ -681,6 +770,12 @@ def GenTests(api):
         )
         + sdk_subbuild(SDK_ARCHIVE_OUTPUT_KEY)
         + ci_image_builds
+        + api.presubmit_util.trigger_tryjobs(
+            "a_builder", nesting="run external tests", tryjob_msgs=tryjob_msgs
+        )
+        + api.presubmit_util.collect_tryjobs(
+            "a_builder", nesting="run external tests", tryjob_msgs=tryjob_msgs
+        )
     )
     yield (
         api.buildbucket_util.test(
@@ -688,13 +783,14 @@ def GenTests(api):
             git_ref="refs/heads/releases/foo",
         )
         + properties(
+            is_release_version=True,
             companion_images=companion_images,
+            ref_settings=ref_settings,
         )
-        + sdk_subbuild(
-            SDK_ARCHIVE_OUTPUT_KEY,
-            output_props={"sdk_id": "0.20191018.0.1", "cipd_ref": "latest"},
-        )
+        + sdk_subbuild(SDK_ARCHIVE_OUTPUT_KEY)
         + ci_image_builds
+        + api.release.ref_to_release_version("releases/0.20191018.0.1")
+        + release_versions
     )
     yield (
         api.buildbucket_util.test(
@@ -702,16 +798,16 @@ def GenTests(api):
             git_ref="refs/heads/releases/foo",
         )
         + properties(
+            is_release_version=True,
+            ref_settings=ref_settings,
             bazel_sdk_name="final_fuchsia_sdk",
         )
         + sdk_subbuild(
             BAZEL_SDK_OUTPUT_KEY,
-            output_props={
-                RULES_FUCHSIA_OUTPUT_KEY: "rules-fuchsia-digest",
-                "sdk_id": "0.20191018.0.1",
-                "cipd_ref": "latest",
-            },
+            output_props={RULES_FUCHSIA_OUTPUT_KEY: "rules-fuchsia-digest"},
         )
+        + api.release.ref_to_release_version("releases/0.20191018.0.1")
+        + release_versions
     )
     yield (
         api.buildbucket_util.test(
@@ -719,16 +815,16 @@ def GenTests(api):
             git_ref="refs/heads/releases/foo",
         )
         + properties(
+            is_release_version=True,
+            ref_settings=ref_settings,
             bazel_sdk_name="pdk_sdk",
         )
         + sdk_subbuild(
             BAZEL_SDK_OUTPUT_KEY,
-            output_props={
-                RULES_FUCHSIA_OUTPUT_KEY: "rules-fuchsia-digest",
-                "sdk_id": "0.20191018.0.1",
-                "cipd_ref": "latest",
-            },
+            output_props={RULES_FUCHSIA_OUTPUT_KEY: "rules-fuchsia-digest"},
         )
+        + api.release.ref_to_release_version("releases/0.20191018.0.1")
+        + release_versions
     )
     yield (
         api.buildbucket_util.test(
@@ -736,14 +832,14 @@ def GenTests(api):
             git_ref="refs/heads/releases/foo",
         )
         + properties(
+            is_release_version=True,
+            ref_settings=ref_settings,
             bazel_sdk_name="google_bazel_sdk",
         )
         + sdk_subbuild(
             BAZEL_SDK_OUTPUT_KEY,
-            output_props={
-                RULES_FUCHSIA_OUTPUT_KEY: "rules-fuchsia-digest",
-                "sdk_id": "0.20191018.0.1",
-                "cipd_ref": "latest",
-            },
+            output_props={RULES_FUCHSIA_OUTPUT_KEY: "rules-fuchsia-digest"},
         )
+        + api.release.ref_to_release_version("releases/0.20191018.0.1")
+        + release_versions
     )

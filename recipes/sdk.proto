@@ -11,17 +11,26 @@ import "recipe_modules/fuchsia/presubmit_util/options.proto";
 
 // Sdk fully describes how to execute an SDK task.
 message InputProperties {
+  // Remote manifest project to checkout.
+  string project = 1;
+
+  // Manifest to checkout.
+  string manifest = 2;
+
+  // The remote integration manifest repository.
+  string remote = 3;
+
   // GCS bucket to upload the SDK to.
-  string gcs_bucket = 1;
+  string gcs_bucket = 4;
 
   // Name to assign to the base SDK, e.g. "core".
-  string sdk_name = 2;
+  string sdk_name = 5;
 
   // CIPD package root to upload the SDK to.
-  string cipd_root = 3;
+  string cipd_root = 6;
 
   // Images to accompany the SDK.
-  repeated CompanionImage companion_images = 4;
+  repeated CompanionImage companion_images = 7;
 
   message CompanionImage {
     // Name of the image when referred to in the SDK.
@@ -31,8 +40,23 @@ message InputProperties {
     string builder = 2;
   }
 
+  // If true, overwrite the SDK version to match the input release version.
+  bool is_release_version = 8;
+
+  // Branch and ref settings for the SDK.
+  repeated RefSetting ref_settings = 9;
+
+  message RefSetting {
+    // Update refs and stamps if input release version is reachable on this
+    // branch.
+    string branch = 1;
+
+    // Update this CIPD ref and GCS stamp.
+    string update_ref = 2;
+  }
+
   // Presubmit options for testing in external infrastructures.
-  recipe_modules.fuchsia.presubmit_util.Options external_testing = 5;
+  recipe_modules.fuchsia.presubmit_util.Options external_testing = 10;
 
   message FuchsiaToolOverrides {
     // The name of the tool as it appears in tool_paths.json in the fuchsia
@@ -58,32 +82,19 @@ message InputProperties {
   }
 
   // Configurations for overriding the SDK in external infrastructures.
-  SDKOverrideConfigs sdk_override_configs = 6;
+  SDKOverrideConfigs sdk_override_configs = 11;
 
   // External testing options.
-  recipe_modules.fuchsia.fxt.Options fxt_options = 7;
+  recipe_modules.fuchsia.fxt.Options fxt_options = 12;
+
+  // Whether to allow running against CLs in repos that aren't included in the
+  // checkout. This is useful for builders that trigger companion image builders
+  // that use different checkouts.
+  bool allow_skipping_patch = 13;
 
   // The name of the bazel sdk to use.
-  string bazel_sdk_name = 8;
+  string bazel_sdk_name = 14;
 
   // Extra downstream tests to trigger through tryjobs.
-  repeated string extra_downstream_tests = 9;
-
-  // TODO(b/409850654): Delete these properties after they're no longer
-  // referenced by any builders.
-  string project = 10;
-  string manifest = 11;
-  string remote = 12;
-  bool is_release_version = 13;
-  repeated RefSetting ref_settings = 14;
-  bool allow_skipping_patch = 15;
-
-  message RefSetting {
-    // Update refs and stamps if input release version is reachable on this
-    // branch.
-    string branch = 1;
-
-    // Update this CIPD ref and GCS stamp.
-    string update_ref = 2;
-  }
+  repeated string extra_downstream_tests = 15;
 }
