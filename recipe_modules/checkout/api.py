@@ -402,6 +402,8 @@ class CheckoutApi(recipe_api.RecipeApi):
     RESULTDB_SOURCES_PROPERTY = "resultdb_sources"
     REVISION_COUNT_PROPERTY = REVISION_COUNT_PROPERTY
     CACHED_REVISION_PROPERTY = CACHED_REVISION_PROPERTY
+    RELEASE_BRANCH_PROPERTY = "release_branch"
+    RELEASE_VERSION_PROPERTY = "release_version"
 
     def __init__(self, props, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -1361,7 +1363,9 @@ class CheckoutApi(recipe_api.RecipeApi):
                 repo_path=path / "integration",
             )
             # Fuchsia's buildmon service depends on this property being set.
-            presentation.properties["release_version"] = str(release_version)
+            presentation.properties[self.RELEASE_VERSION_PROPERTY] = str(
+                release_version
+            )
         return release_version
 
     def _get_release_branch(self, path):
@@ -1399,7 +1403,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 branch = branches[0]
             presentation.step_text = branch
             # NOTE: Downstream product testing depends on this output property.
-            presentation.properties["release_branch"] = branch
+            presentation.properties[self.RELEASE_BRANCH_PROPERTY] = branch
             return branch
 
     def _fetch_toolchain_or_pgo_profile(self, path, name, toolchain, cipd_package):

@@ -38,6 +38,7 @@ DEPS = [
     "fuchsia/gce",
     "fuchsia/gerrit",
     "fuchsia/git",
+    "fuchsia/gsutil",
     "fuchsia/jiri",
     "fuchsia/raw_result",
     "fuchsia/recipe_testing",
@@ -85,10 +86,12 @@ def RunSteps(api, props):
         spec.checkout, use_incremental_cache=spec.build.incremental
     )
 
+    sdk_id = props.parent_id or str(api.buildbucket.build.id)
     cipd_ref = None
     if spec.checkout.is_release_version:
         assert checkout.release_version, "failed to resolve release version"
-        with api.step.nest("resolve cipd ref"):
+        with api.step.nest("resolve cipd ref") as presentation:
+            sdk_id = str(checkout.release_version)
             cipd_ref = resolve_cipd_ref_to_update(
                 api,
                 spec.checkout.remote,
@@ -96,6 +99,8 @@ def RunSteps(api, props):
                 checkout.release_version,
                 props.ref_settings,
             )
+            # Consumed by the sdk.py recipe.
+            presentation.properties["cipd_ref"] = cipd_ref
 
     with api.step.nest("got_revision") as presentation:
         presentation.properties[api.checkout.RESULTDB_SOURCES_PROPERTY] = (
@@ -108,6 +113,8 @@ def RunSteps(api, props):
         presentation.properties[api.checkout.GOT_REVISION_PROPERTY] = (
             checkout.integration_base_revision
         )
+        # Consumed by the sdk.py recipe.
+        presentation.properties["sdk_id"] = sdk_id
 
     # Load test modifiers before building so we can fail fast if the message is
     # malformed, which avoids wasting a build.
@@ -160,9 +167,28 @@ def RunSteps(api, props):
                 upload_namespace,
                 checkout,
                 multipliers,
+                sdk_id=sdk_id,
                 cipd_ref=cipd_ref,
                 without_cl=False,
             )
+
+        if spec.build.sdk_subbuild:
+            # Note that this will upload the snapshot to a location different
+            # from the path that api.fuchsia copied it to. This uses a path
+            # based on the hash of the SDK artifact, not based on the hash of
+            # the snapshot itself. Clients can use this to find the snapshot
+            # used to build a specific SDK artifact.
+            with api.step.nest("upload jiri snapshot"):
+                snapshot_file = api.path.cleanup_dir / "jiri.snapshot"
+                with api.context(cwd=checkout.root_dir):
+                    api.jiri.snapshot(snapshot_file)
+                api.gsutil.upload(
+                    bucket="fuchsia-snapshots",
+                    src=snapshot_file,
+                    dst=sdk_id,
+                    link_name="jiri.snapshot",
+                    name="upload jiri.snapshot",
+                )
     except api.step.StepFailure as exc:
         if spec.test.allow_no_tests and api.build.NO_TESTS_RUN_MESSAGE in exc.reason:
             # A builder that's used for running flaky tests until they are promoted to
@@ -207,6 +233,7 @@ def RunSteps(api, props):
                 upload_namespace + "_without_cl",
                 checkout,
                 multipliers,
+                sdk_id=sdk_id,
                 cipd_ref=cipd_ref,
                 without_cl=True,
             )
@@ -219,6 +246,7 @@ def run_build_steps(
     upload_namespace,
     checkout,
     modifiers,
+    sdk_id,
     cipd_ref,
     without_cl,
 ):
@@ -232,7 +260,7 @@ def run_build_steps(
         # collecting selective coverage and not when collecting full coverage.
         collect_coverage=props.coverage_collection == CoverageCollectionType.SELECTIVE,
         incremental=spec.build.incremental,
-        sdk_id=props.sdk_id,
+        sdk_id=sdk_id,
         artifact_gcs_bucket=spec.artifact_gcs_bucket,
         timeout_secs=spec.build.timeout_secs or 90 * 60,
         upload_namespace=upload_namespace,
