@@ -125,7 +125,16 @@ def proto_format(ctx):
             "--exit-code",
             p,
         ]
-        procs.append((p, ctx.os.exec(cmd, ok_retcodes = [0, 100])))
+        proc = ctx.os.exec(
+            cmd,
+            ok_retcodes = [0, 100],
+            # Set HOME to a writable directory within the checkout. Otherwise,
+            # buf fails to create ~/.cache in the read-only nsjail environment
+            # and falls back to creating a spurious v2/module directory in the
+            # root.
+            env = {"HOME": ".tools"},
+        )
+        procs.append((p, proc))
 
     for p, proc in procs:
         res = proc.wait()
