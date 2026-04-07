@@ -1370,7 +1370,8 @@
     "name": "got_revision",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@got_revision@\"h3ll0\"@@@",
-      "@@@SET_BUILD_PROPERTY@resultdb_sources@{\"changelists\": [{\"change\": \"123456\", \"host\": \"fuchsia-review.googlesource.com\", \"patchset\": \"7\", \"project\": \"third_party/example_repo\"}], \"gitilesCommit\": {\"commitHash\": \"h3ll0\", \"host\": \"fuchsia.googlesource.com\", \"position\": \"1\", \"project\": \"manifest\"}}@@@"
+      "@@@SET_BUILD_PROPERTY@resultdb_sources@{\"changelists\": [{\"change\": \"123456\", \"host\": \"fuchsia-review.googlesource.com\", \"patchset\": \"7\", \"project\": \"third_party/example_repo\"}], \"gitilesCommit\": {\"commitHash\": \"h3ll0\", \"host\": \"fuchsia.googlesource.com\", \"position\": \"1\", \"project\": \"manifest\"}}@@@",
+      "@@@SET_BUILD_PROPERTY@sdk_id@\"8945511751514863184\"@@@"
     ]
   },
   {
@@ -1890,7 +1891,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"fuchsia/foo.cc\"\n}\nchanged_files {\n  path: \"fuchsia/bar.cc\"\n}\nrelease_version: \"8945511751514863184\"\njob_count: 80\n",
+      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"fuchsia/foo.cc\"\n}\nchanged_files {\n  path: \"fuchsia/bar.cc\"\n}\nsdk_id: \"8945511751514863184\"\nrelease_version: \"8945511751514863184\"\njob_count: 80\n",
       "[CLEANUP]/tmp_tmp_1"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -2473,6 +2474,7 @@
       "@@@STEP_LOG_LINE@context.textproto@changed_files {@@@",
       "@@@STEP_LOG_LINE@context.textproto@  path: \"fuchsia/bar.cc\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@}@@@",
+      "@@@STEP_LOG_LINE@context.textproto@sdk_id: \"8945511751514863184\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@release_version: \"8945511751514863184\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@job_count: 80@@@",
       "@@@STEP_LOG_END@context.textproto@@@"
@@ -3449,7 +3451,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"fuchsia/foo.cc\"\n}\nchanged_files {\n  path: \"fuchsia/bar.cc\"\n}\nrelease_version: \"8945511751514863184\"\njob_count: 80\n",
+      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"fuchsia/foo.cc\"\n}\nchanged_files {\n  path: \"fuchsia/bar.cc\"\n}\nsdk_id: \"8945511751514863184\"\nrelease_version: \"8945511751514863184\"\njob_count: 80\n",
       "[CLEANUP]/tmp_tmp_3"
     ],
     "env": {
@@ -3853,6 +3855,7 @@
       "@@@STEP_LOG_LINE@context.textproto@changed_files {@@@",
       "@@@STEP_LOG_LINE@context.textproto@  path: \"fuchsia/bar.cc\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@}@@@",
+      "@@@STEP_LOG_LINE@context.textproto@sdk_id: \"8945511751514863184\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@release_version: \"8945511751514863184\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@job_count: 80@@@",
       "@@@STEP_LOG_END@context.textproto@@@"
@@ -8150,7 +8153,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"fuchsia/foo.cc\"\n}\nchanged_files {\n  path: \"fuchsia/bar.cc\"\n}\nrelease_version: \"8945511751514863184\"\njob_count: 80\n",
+      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"fuchsia/foo.cc\"\n}\nchanged_files {\n  path: \"fuchsia/bar.cc\"\n}\nsdk_id: \"8945511751514863184\"\nrelease_version: \"8945511751514863184\"\njob_count: 80\n",
       "[CLEANUP]/tmp_tmp_5"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -8393,6 +8396,7 @@
       "@@@STEP_LOG_LINE@context.textproto@changed_files {@@@",
       "@@@STEP_LOG_LINE@context.textproto@  path: \"fuchsia/bar.cc\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@}@@@",
+      "@@@STEP_LOG_LINE@context.textproto@sdk_id: \"8945511751514863184\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@release_version: \"8945511751514863184\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@job_count: 80@@@",
       "@@@STEP_LOG_END@context.textproto@@@"
@@ -8997,7 +9001,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"fuchsia/foo.cc\"\n}\nchanged_files {\n  path: \"fuchsia/bar.cc\"\n}\nrelease_version: \"8945511751514863184\"\njob_count: 80\nskip_ninja_noop_check: true\n",
+      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"fuchsia/foo.cc\"\n}\nchanged_files {\n  path: \"fuchsia/bar.cc\"\n}\nsdk_id: \"8945511751514863184\"\nrelease_version: \"8945511751514863184\"\njob_count: 80\nskip_ninja_noop_check: true\n",
       "[CLEANUP]/tmp_tmp_7"
     ],
     "env": {
@@ -9401,6 +9405,7 @@
       "@@@STEP_LOG_LINE@context.textproto@changed_files {@@@",
       "@@@STEP_LOG_LINE@context.textproto@  path: \"fuchsia/bar.cc\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@}@@@",
+      "@@@STEP_LOG_LINE@context.textproto@sdk_id: \"8945511751514863184\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@release_version: \"8945511751514863184\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@job_count: 80@@@",
       "@@@STEP_LOG_LINE@context.textproto@skip_ninja_noop_check: true@@@",

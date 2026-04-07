@@ -37,14 +37,11 @@ message InputProperties {
   // properties.
   recipes.fuchsia.fuchsia.spec.Fuchsia spec = 6;
 
-  // If running as an SDK subbuild, the SDK version identifier.
-  string sdk_id = 7;
-
   // The tools to upload to CAS. This is used by the sdk recipe which gets the
   // CAS digests from an output property and uses them in the package_overrides
   // it uses for external testing. These tools must be separately configured to
   // be built in the fint_params.
-  repeated string cas_tools = 8;
+  repeated string cas_tools = 7;
 
   message RefSetting {
     // Update refs if input release version is reachable on this branch.
@@ -55,5 +52,8 @@ message InputProperties {
   }
 
   // Branch and ref settings for the CIPD uploads.
-  repeated RefSetting ref_settings = 9;
+  repeated RefSetting ref_settings = 8;
+
+  // The GCS namespace to upload artifacts to.
+  string upload_namespace = 9;
 }

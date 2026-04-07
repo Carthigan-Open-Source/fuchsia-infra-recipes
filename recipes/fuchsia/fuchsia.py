@@ -374,6 +374,7 @@ def build_and_run_tests_impl(
     with api.step.nest("build", status="last") as presentation:
         child_input_properties = SubbuildInputProperties(
             parent_id=orchestrator_id,
+            upload_namespace=orchestrator_id,
             # Set by the coverage.py recipe to be passed through to build.py.
             affected_tests_only=props.affected_tests_only,
             # Set by the coverage.py recipe to be passed through to build.py.
@@ -440,10 +441,10 @@ def build_and_run_tests_impl(
         # Present the link to the build artifacts uploaded by the child build.
         if api.artifacts.gcs_bucket and not use_local_build:
             # If child_build_id is provided, the namespace used for the
-            # artifacts URL must be retrieved from the `parent_id` input
+            # artifacts URL must be retrieved from the `upload_namespace` input
             # property of the child build.
             if child_build_id:
-                api.artifacts.namespace = child_input_properties.parent_id
+                api.artifacts.namespace = child_input_properties.upload_namespace
             presentation.links["build_artifacts"] = api.artifacts.cloud_storage_url()
             # Reset the artifacts namespace to the current orchestrator id if
             # changed above.
