@@ -119,8 +119,6 @@ def RunSteps(api, props):
         retry_task_on_test_failure=False,
         gcs_bucket=props.gcs_bucket,
         upload_to_catapult=props.upload_to_catapult,
-        shard_to_failed_tests=props.shard_to_failed_tests,
-        only_run_previously_failed_tests=props.only_run_previously_failed_tests,
     )
 
     skipped_shard_results = api.testing.test_results_from_skipped_shards(
@@ -171,74 +169,6 @@ def GenTests(api):
 
     yield api.buildbucket_util.test("test_with_no_shards") + api.testsharder.execute(
         "load test shards", shards=[]
-    )
-
-    yield (
-        api.buildbucket_util.test("test_only_running_previously_failed_tests")
-        + api.properties(
-            shards_to_rerun=["fuchsia-0000"],
-            shard_to_failed_tests={"fuchsia-0000": ["test1"]},
-            only_run_previously_failed_tests=True,
-        )
-        + api.testsharder.execute(
-            "load test shards",
-            shards=[
-                api.testsharder.shard(
-                    name="fuchsia-0000",
-                    dimensions=dict(device_type="QEMU"),
-                ),
-                api.testsharder.shard(
-                    name="fuchsia-skipped-0001",
-                    dimensions=dict(device_type="QEMU"),
-                    summary_if_skipped={"tests": [{"name": "test1", "result": "SKIP"}]},
-                ),
-            ],
-        )
-        + api.testing.task_retry_step_data(
-            [
-                api.swarming.task_result(
-                    id="610",
-                    name="fuchsia-0000",
-                    outputs=test_task_outputs,
-                ),
-            ]
-        )
-        + api.testing.test_step_data(
-            shard_name="fuchsia-0000",
-            iteration=0,
-        )
-    )
-
-    yield (
-        api.buildbucket_util.test("test_skipping_previously_passed_test_shards")
-        + api.properties(shard_to_failed_tests={"fuchsia-0000": []})
-        + api.testsharder.execute(
-            "load test shards",
-            shards=[
-                api.testsharder.shard(
-                    name="fuchsia-0000",
-                    dimensions=dict(device_type="QEMU"),
-                ),
-                api.testsharder.shard(
-                    name="fuchsia-skipped-0001",
-                    dimensions=dict(device_type="QEMU"),
-                    summary_if_skipped={"tests": [{"name": "test1", "result": "SKIP"}]},
-                ),
-            ],
-        )
-        + api.testing.task_retry_step_data(
-            [
-                api.swarming.task_result(
-                    id="610",
-                    name="fuchsia-0000",
-                    outputs=test_task_outputs,
-                ),
-            ]
-        )
-        + api.testing.test_step_data(
-            shard_name="fuchsia-0000",
-            iteration=0,
-        )
     )
 
     yield (

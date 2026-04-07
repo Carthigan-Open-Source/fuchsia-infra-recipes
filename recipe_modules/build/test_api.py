@@ -108,44 +108,43 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
             self.m.file.read_proto(fint_set_artifacts_pb2.SetArtifacts(**final_kwargs)),
         )
 
-    def load_shards(self, nesting=None):
+    def load_shards(self, nesting=None, shards=None):
         prefix = f"{nesting}." if nesting else ""
+        default_shards = [
+            {
+                "name": "unaffected:NUC",
+                "skippable": True,
+                "env_name": "NUC-x64",
+                "environment": {"dimensions": {"device_type": "NUC", "cpu": "x64"}},
+                "targets_fuchsia": True,
+                "host_cpu": "NUC",
+                "summary_if_skipped": {
+                    "tests": [
+                        {
+                            "name": "test1",
+                            "result": "SKIP",
+                        },
+                        {
+                            "name": "test2",
+                            "result": "SKIP",
+                        },
+                    ],
+                },
+                "tests": [
+                    {
+                        "name": "test1",
+                        "result": "SKIP",
+                    },
+                    {
+                        "name": "test2",
+                        "result": "SKIP",
+                    },
+                ],
+            }
+        ]
+        if shards is None:
+            shards = default_shards
         return self.step_data(
             prefix + "download test orchestration inputs.load shards",
-            self.m.file.read_json(
-                [
-                    {
-                        "name": "unaffected:NUC",
-                        "skippable": True,
-                        "env_name": "NUC-x64",
-                        "environment": {
-                            "dimensions": {"device_type": "NUC", "cpu": "x64"}
-                        },
-                        "targets_fuchsia": True,
-                        "host_cpu": "NUC",
-                        "summary_if_skipped": {
-                            "tests": [
-                                {
-                                    "name": "test1",
-                                    "result": "SKIP",
-                                },
-                                {
-                                    "name": "test2",
-                                    "result": "SKIP",
-                                },
-                            ],
-                        },
-                        "tests": [
-                            {
-                                "name": "test1",
-                                "result": "SKIP",
-                            },
-                            {
-                                "name": "test2",
-                                "result": "SKIP",
-                            },
-                        ],
-                    }
-                ]
-            ),
+            self.m.file.read_json(shards),
         )

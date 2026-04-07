@@ -897,8 +897,6 @@ class TestingApi(recipe_api.RecipeApi):
         runs_per_shard: int = 1,
         retry_task_on_test_failure: bool = False,
         abort_early_if_failed: bool = True,
-        shard_to_failed_tests=None,
-        only_run_previously_failed_tests=False,
     ):
         """Tests a Fuchsia build by sharding.
 
@@ -932,52 +930,30 @@ class TestingApi(recipe_api.RecipeApi):
         if not orchestration_inputs.task_requests:
             self.m.step.empty("no tests to run")
             return []
-
         tasks = []
         for task_request in orchestration_inputs.task_requests:
-            shard_name = self.shard_name_from_task(task_request.name)
-            # If shards to rerun are provided, only run those shards.
-            # If no shards to rerun are provided, then run all the shards.
-            if not shard_to_failed_tests or shard_name in shard_to_failed_tests:
-                tests_to_rerun = shard_to_failed_tests.get(shard_name, [])
-                if (
-                    only_run_previously_failed_tests
-                    and shard_to_failed_tests
-                    and tests_to_rerun
-                ):
-                    # Create a new slice with the updated env vars.
-                    new_env_vars = {
-                        CQ_RETRY_TESTS_TO_RERUN_COUNT: str(len(tests_to_rerun)),
-                    }
-                    for index, test in enumerate(tests_to_rerun):
-                        new_env_vars[CQ_RETRY_TESTS_TO_RERUN_KEY.format(index)] = test
-                    updated_slice = task_request[0].with_env_vars(**new_env_vars)
-                    task_request = task_request.with_slice(0, updated_slice)
-                tasks.append(
-                    Task(
-                        request=task_request,
-                        api=self.m,
-                        orchestration_inputs=orchestration_inputs,
-                        debug_symbol_url=debug_symbol_url,
-                        retry_task_on_test_failure=retry_task_on_test_failure,
-                        abort_early_if_failed=(
-                            abort_early_if_failed
-                            and task_request.name.startswith("affected:")
-                        ),
-                        upload_to_catapult=upload_to_catapult,
-                        gcs_bucket=gcs_bucket,
-                    )
+            tasks.append(
+                Task(
+                    request=task_request,
+                    api=self.m,
+                    orchestration_inputs=orchestration_inputs,
+                    debug_symbol_url=debug_symbol_url,
+                    retry_task_on_test_failure=retry_task_on_test_failure,
+                    abort_early_if_failed=(
+                        abort_early_if_failed
+                        and task_request.name.startswith("affected:")
+                    ),
+                    upload_to_catapult=upload_to_catapult,
+                    gcs_bucket=gcs_bucket,
                 )
-
+            )
         tasks = self.m.swarming_retry.run_tasks(
             tasks=tasks,
             collect_output_dir=self.m.path.mkdtemp("swarming"),
             max_attempts=max_attempts,
             run_count=runs_per_shard,
         )
-
         self.m.swarming_retry.present_tasks(tasks=tasks)
-
         return tasks
 
     def testing_metrics(self, tasks):

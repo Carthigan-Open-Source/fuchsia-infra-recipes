@@ -649,13 +649,6 @@
   },
   {
     "cmd": [],
-    "name": "filter out GCE shards",
-    "~followup_annotations": [
-      "@@@STEP_LOG_END@gce_shards@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "launch/collect"
   },
   {

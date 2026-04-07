@@ -974,13 +974,6 @@
   },
   {
     "cmd": [],
-    "name": "filter out GCE shards",
-    "~followup_annotations": [
-      "@@@STEP_LOG_END@gce_shards@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "launch/collect"
   },
   {
@@ -2658,14 +2651,6 @@
   {
     "cmd": [],
     "name": "test without CL"
-  },
-  {
-    "cmd": [],
-    "name": "test without CL.filter out GCE shards",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_END@gce_shards@@@"
-    ]
   },
   {
     "cmd": [],

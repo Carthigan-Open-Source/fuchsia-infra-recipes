@@ -670,7 +670,7 @@
     "cmd": [],
     "name": "get previously failed test shards",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@previously_failed_shards@[]@@@"
+      "@@@SET_BUILD_PROPERTY@previously_failed_shards_and_shards_with_tefmocheck_failures@[]@@@"
     ]
   },
   {
@@ -720,13 +720,6 @@
       "@@@STEP_LOG_LINE@request@}@@@",
       "@@@STEP_LOG_END@request@@@",
       "@@@STEP_LINK@8945511751514863182@https://cr-buildbucket.appspot.com/build/8945511751514863182@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "filter out GCE shards",
-    "~followup_annotations": [
-      "@@@STEP_LOG_END@gce_shards@@@"
     ]
   },
   {

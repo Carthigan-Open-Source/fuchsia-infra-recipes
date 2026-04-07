@@ -54,7 +54,6 @@ from PB.recipes.fuchsia.fuchsia.build import InputProperties as SubbuildInputPro
 from PB.recipes.fuchsia.fuchsia.fuchsia import InputProperties
 from PB.recipes.fuchsia.fuchsia.spec import Fuchsia
 
-from RECIPE_MODULES.fuchsia.build.orchestration_inputs import TestOrchestrationInputs
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.fuchsia.testing.api import FuchsiaTestResults
 
@@ -73,6 +72,7 @@ DEPS = [
     "fuchsia/reported_step",
     "fuchsia/subbuild",
     "fuchsia/swarming_retry",
+    "fuchsia/test_filterer",
     "fuchsia/testing",
     "fuchsia/testing_requests",
     "fuchsia/testsharder",
@@ -729,7 +729,9 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
         and props.skip_test_shards_on_cq_retry
         and props.previous_build_id
     )
-    shard_to_failed_tests_map = {}
+
+    skipped_shards, filtered_tasks = [], orchestration_inputs.task_requests
+
     previous_failed_test_shards = []
     previous_failed_tests = []
     if should_skip_passed_test_shards:
@@ -746,20 +748,38 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
                 previous_failed_tests.extend(
                     get_failed_tests(shard_to_failed_tests_map)
                 )
-            presentation.properties["previously_failed_shards"] = (
-                previous_failed_test_shards
+                shards_with_tefmocheck_failures = get_shards_with_tefmocheck_failures(
+                    previous_build
+                )
+            presentation.properties[
+                "previously_failed_shards_and_shards_with_tefmocheck_failures"
+            ] = sorted(
+                set(previous_failed_test_shards + shards_with_tefmocheck_failures)
             )
             if props.only_run_previously_failed_tests:
-                presentation.properties["previously_failed_tests"] = (
-                    previous_failed_tests
+                presentation.properties["previously_failed_tests"] = sorted(
+                    set(previous_failed_tests)
                 )
-
-    skipped_results = get_skipped_results(
+                skipped_shards, filtered_tasks = (
+                    api.test_filterer.generate_filtered_files(
+                        orchestration_inputs.test_filterer,
+                        orchestration_inputs.shards,
+                        orchestration_inputs.task_requests,
+                        has_reused_build_artifacts=props.skip_building_fuchsia_on_cq_retry,
+                        skip_previously_passed_test_shards=props.skip_test_shards_on_cq_retry,
+                        skip_previously_passed_tests=props.only_run_previously_failed_tests,
+                        shards_to_failed_tests_map=get_shard_to_failed_tests_map(
+                            previous_build
+                        ),
+                        shards_with_tefmocheck_failures=get_shards_with_tefmocheck_failures(
+                            previous_build
+                        ),
+                    )
+                )
+                orchestration_inputs.task_requests = filtered_tasks
+    skipped_results = get_skipped_results_from_skipped_shards(
         api,
-        orchestration_inputs,
-        shard_to_failed_tests_map,
-        props.only_run_previously_failed_tests and previous_failed_tests,
-        spec.test.test_on_gce,
+        skipped_shards,
     )
     if skipped_results:
         with api.step.nest("upload skipped test results") as presentation:
@@ -802,8 +822,6 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
         abort_early_if_failed=not props.coverage_collection,
         gcs_bucket=None if use_local_build else spec.artifact_gcs_bucket,
         upload_to_catapult=upload_to_catapult,
-        shard_to_failed_tests=shard_to_failed_tests_map,
-        only_run_previously_failed_tests=props.only_run_previously_failed_tests,
     )
 
     testing_metrics = api.testing.testing_metrics(testing_tasks)
@@ -866,45 +884,17 @@ def get_shards_to_rerun(build: build_pb2.Build) -> list[str]:
     return list(build.output.properties[SHARD_TO_FAILED_TESTS_PROPERTY].keys())
 
 
-def get_skipped_results(
+def get_shards_with_tefmocheck_failures(build: build_pb2.Build) -> list[str]:
+    if SHARDS_WITH_TEFMOCHECK_FAILURES_PROPERTY not in build.output.properties:
+        return []
+    return list(build.output.properties[SHARDS_WITH_TEFMOCHECK_FAILURES_PROPERTY])
+
+
+def get_skipped_results_from_skipped_shards(
     api,
-    orchestration_inputs: TestOrchestrationInputs,
-    shard_to_failed_tests_map: dict[str, list[str]],
-    only_run_previously_failed_tests: bool,
-    test_on_gce: bool,
+    skipped_shards: list[str],
 ) -> list[FuchsiaTestResults]:
-    shards_to_rerun = shard_to_failed_tests_map.keys()
-    # Filter out shards that are run on GCE if spec.test.test_on_gce is False
-    shards = orchestration_inputs.shards
-    # TODO(carverforbes): The logic filtering out GCE shards should be safe to
-    # remove 48 hours after this CL is submitted.
-    if not test_on_gce:
-        with api.step.nest("filter out GCE shards") as presentation:
-            gce_shards = {
-                shard.name
-                for shard in orchestration_inputs.shards
-                if shard.device_type == "GCE"
-            }
-            presentation.logs["gce_shards"] = gce_shards
-            shards = [shard for shard in shards if shard.name not in gce_shards]
-    results = api.testing.test_results_from_skipped_shards(
-        [
-            shard
-            for shard in shards
-            if shard.skippable
-            or only_run_previously_failed_tests
-            or (shards_to_rerun and shard.name not in shards_to_rerun)
-        ]
-    )
-    if only_run_previously_failed_tests:
-        for result in results:
-            if result.shard_name in shard_to_failed_tests_map:
-                result.summary["tests"] = [
-                    test
-                    for test in result.summary["tests"]
-                    if test["name"] not in shard_to_failed_tests_map[result.shard_name]
-                ]
-    return results
+    return api.testing.test_results_from_skipped_shards(skipped_shards)
 
 
 def collect_test_orchestration_inputs(api, build_proto, without_cl):
@@ -1352,6 +1342,9 @@ def GenTests(api):
     previous_build_with_failed_tests.output.properties[
         SHARD_TO_FAILED_TESTS_PROPERTY
     ] = {"QEMU": ["fakeTest1", "fakeTest2"], "unaffected:NUC": ["test1"]}
+    previous_build_with_failed_tests.output.properties[
+        SHARDS_WITH_TEFMOCHECK_FAILURES_PROPERTY
+    ] = ["QEMU"]
     previous_build_with_failed_tests.steps.add().MergeFrom(
         json_format.ParseDict(
             {
@@ -1417,6 +1410,79 @@ def GenTests(api):
             "build.download test orchestration inputs.load task requests",
         )
         + api.build.load_shards(nesting="build")
+        + api.test_filterer.mock_generate_filtered_files(
+            nesting="get previously failed test shards",
+            skipped_shards=[
+                {
+                    "name": "unaffected:NUC",
+                    "skippable": True,
+                    "env_name": "NUC-x64",
+                    "environment": {"dimensions": {"device_type": "NUC", "cpu": "x64"}},
+                    "targets_fuchsia": True,
+                    "host_cpu": "NUC",
+                    "summary_if_skipped": {
+                        "tests": [
+                            {
+                                "name": "test1",
+                                "result": "SKIP",
+                            },
+                        ],
+                    },
+                    "tests": [
+                        {
+                            "name": "test1",
+                            "result": "SKIP",
+                        },
+                        {
+                            "name": "test2",
+                            "result": "SKIP",
+                        },
+                    ],
+                }
+            ],
+            filtered_task_requests=[
+                {
+                    "name": "QEMU|builder",
+                    "priority": 200,
+                    "realm": "turquoise:global.try",
+                    "service_account": "fake-service-account@fuchsia-infra.iam.gserviceaccount.com",
+                    "tags": [
+                        "board:boards/nuc.gni",
+                        "build_type:debug",
+                        "buildbucket_bucket:global.try",
+                        "buildbucket_builder:bringup.nuc-asan",
+                        "is_boot_test:false",
+                        "test_environment_name:QEMU-x64",
+                    ],
+                    "task_slices": [
+                        {
+                            "expiration_secs": 3600,
+                            "properties": {
+                                "cas_input_root": {
+                                    "cas_instance": "projects/chrome-swarming/instances/default_instance",
+                                    "digest": {
+                                        "hash": "ffdc976cc20f2c9bdf4a7dfc4a64fdf1baf01f3b646469d78d42389b3a461751",
+                                        "size_bytes": 159,
+                                    },
+                                },
+                                "execution_timeout_secs": 1796,
+                                "grace_period_secs": 30,
+                                "idempotent": False,
+                                "io_timeout_secs": 420,
+                                "containment": {"containment_type": "NONE"},
+                                "dimensions": [
+                                    {"key": "cpu", "value": "arm64"},
+                                    {"key": "kvm", "value": "1"},
+                                    {"key": "os", "value": "Debian"},
+                                    {"key": "pool", "value": "fuchsia.tests"},
+                                ],
+                            },
+                            "wait_for_capacity": True,
+                        }
+                    ],
+                }
+            ],
+        )
     )
 
     # Simulate a parent build that triggers a subbuild where previous build artifacts
@@ -1464,13 +1530,6 @@ def GenTests(api):
             step_name="get previously failed test shards.buildbucket.get",
         )
         + test_step_data()
-        + api.testing.task_requests_step_data(
-            [
-                api.testing.task_request_jsonish(name="QEMU"),
-                api.testing.task_request_jsonish(name="AEMU"),
-            ],
-            "build.download test orchestration inputs.load task requests",
-        )
     )
 
     yield (

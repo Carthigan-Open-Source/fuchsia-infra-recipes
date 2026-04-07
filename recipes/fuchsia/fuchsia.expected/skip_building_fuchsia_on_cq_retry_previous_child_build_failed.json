@@ -1064,63 +1064,6 @@
   },
   {
     "cmd": [],
-    "name": "filter out GCE shards",
-    "~followup_annotations": [
-      "@@@STEP_LOG_END@gce_shards@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "upload skipped test results"
-  },
-  {
-    "cmd": [
-      "rdb",
-      "stream",
-      "-var",
-      "board:board.gni",
-      "-var",
-      "bucket:try",
-      "-var",
-      "build_type:debug",
-      "-var",
-      "builder:builder",
-      "-var",
-      "product:product.gni",
-      "-var",
-      "test_environment:NUC-x64",
-      "-new",
-      "-realm",
-      "fuchsia:try",
-      "-include",
-      "-inherit-sources",
-      "--",
-      "[CLEANUP]/test-orchestration-inputs_tmp_1/resultdb",
-      "--summary",
-      "{\"tests\": [{\"name\": \"test1\", \"result\": \"SKIP\"}, {\"name\": \"test2\", \"result\": \"SKIP\"}]}",
-      "--tag",
-      "shard_name:unaffected:NUC"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "upload skipped test results.unaffected:NUC",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
     "name": "launch/collect"
   },
   {
@@ -2187,7 +2130,7 @@
       "/path/to/tmp/json",
       "copytree",
       "[CLEANUP]/610_tmp_2/test_results",
-      "[CLEANUP]/perf_dataset/with_cl/by_boot/boot000001"
+      "[CLEANUP]/perf_dataset/with_cl/by_boot/boot000000"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2264,6 +2207,6 @@
   },
   {
     "name": "$result",
-    "summaryMarkdown": "2 tests passed, 2 tests skipped."
+    "summaryMarkdown": "2 tests passed."
   }
 ]
