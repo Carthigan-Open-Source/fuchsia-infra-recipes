@@ -68,22 +68,4 @@ message InputProperties {
 
   // Extra downstream tests to trigger through tryjobs.
   repeated string extra_downstream_tests = 9;
-
-  // TODO(b/409850654): Delete these properties after they're no longer
-  // referenced by any builders.
-  string project = 10;
-  string manifest = 11;
-  string remote = 12;
-  bool is_release_version = 13;
-  repeated RefSetting ref_settings = 14;
-  bool allow_skipping_patch = 15;
-
-  message RefSetting {
-    // Update refs and stamps if input release version is reachable on this
-    // branch.
-    string branch = 1;
-
-    // Update this CIPD ref and GCS stamp.
-    string update_ref = 2;
-  }
 }
