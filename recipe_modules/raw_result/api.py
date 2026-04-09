@@ -64,6 +64,7 @@ def wrap_run_steps(RunSteps: Callable[..., result_pb.RawResult | None]):
             return result_pb.RawResult(
                 summary_markdown=api.raw_result.bisector.summary(
                     result.summary_markdown,
+                    status=result.status,
                 ),
                 status=result.status,
             )
@@ -81,6 +82,7 @@ def wrap_run_steps(RunSteps: Callable[..., result_pb.RawResult | None]):
 
         summary_markdown = api.raw_result.bisector.summary(
             "\n\n".join(_get_reasons(*all_exceptions)),
+            status=common_pb.FAILURE,
         )
 
         status = common_pb.FAILURE
