@@ -6,7 +6,8 @@ from __future__ import annotations
 
 from recipe_engine import recipe_api
 
-from PB.go.chromium.org.luci.resultdb.proto.v1.test_result import TestResult, TestStatus
+from PB.go.chromium.org.luci.resultdb.proto.v1.failure_reason import FailureReason
+from PB.go.chromium.org.luci.resultdb.proto.v1.test_result import TestResult
 
 # step_name must include all parents steps separated by | (pipe), this is the
 # default for `step.name` e.g. parent|nested|step
@@ -39,6 +40,7 @@ class PreparedStep:
         self._test_id = test_id
         self._step = step
         self._test_status = None
+        self._failure_reason_kind = None
         self._resultdb_resource = resultdb_resource
         logs = list(step.presentation.logs.keys())
 
@@ -48,15 +50,22 @@ class PreparedStep:
         self._logs = logs
         self._artifacts = {}
 
-    def set_test_status(self, new_status):
+    def set_test_status(self, new_status, failure_reason_kind=None):
         """
         Sets the test result status to the provided argument.
         If test status is set it will take priority over the step status.
 
         Args:
-            new_status (TestStatus): Status for the test result.
+            new_status (TestResult.Status): Status for the test result.
+            failure_reason_kind (FailureReason.Kind|None): Failure reason kind for the
+                test result. Required if the test result is FAILED.
         """
+        if new_status == TestResult.Status.FAILED:
+            assert failure_reason_kind, (
+                "failure reason kind is required for failed results"
+            )
         self._test_status = new_status
+        self._failure_reason_kind = failure_reason_kind
 
     def add_log(self, log_name):
         """
@@ -101,17 +110,20 @@ class PreparedStep:
             )
             return
 
-        status = (
-            self._test_status
-            if self._test_status is not None
-            else self._status_to_test_result(self._step.presentation.status)
-        )
+        if self._test_status is not None:
+            status, failure_reason_kind = self._test_status, self._failure_reason_kind
+        else:
+            status, failure_reason_kind = self._status_to_test_result(
+                self._step.presentation.status
+            )
 
         test_result = TestResult(
             test_id=self._test_id,
-            expected=status == TestStatus.PASS,
             summary_html=_build_summary_html(self._logs_to_links()),
-            status=status,
+            status_v2=status,
+            failure_reason=FailureReason(kind=failure_reason_kind)
+            if failure_reason_kind is not None
+            else None,
         )
 
         cmd = [
@@ -151,17 +163,29 @@ class PreparedStep:
 
     def _status_to_test_result(self, step_status):
         status_map = {
-            self._api.step.EXCEPTION: TestStatus.CRASH,
-            self._api.step.INFRA_FAILURE: TestStatus.CRASH,
-            self._api.step.FAILURE: TestStatus.FAIL,
-            self._api.step.SUCCESS: TestStatus.PASS,
+            self._api.step.EXCEPTION: [
+                TestResult.Status.FAILED,
+                FailureReason.Kind.CRASH,
+            ],
+            self._api.step.INFRA_FAILURE: [
+                TestResult.Status.FAILED,
+                FailureReason.Kind.CRASH,
+            ],
+            self._api.step.FAILURE: [
+                TestResult.Status.FAILED,
+                FailureReason.Kind.ORDINARY,
+            ],
+            self._api.step.SUCCESS: [TestResult.Status.PASSED, None],
             # Note: copying from chromium/recipes-py/recipe_modules/step/api.py
             # Note: although recipes currently have this WARNING status, it's not
             # effecively hooked up to anything in the UI and is treated as SUCCESS.
             # crbug.com/854099
-            self._api.step.WARNING: TestStatus.PASS,
+            self._api.step.WARNING: [TestResult.Status.PASSED, None],
         }
-        return status_map.get(step_status, TestStatus.FAIL)
+        status_and_kind = status_map.get(
+            step_status, [TestResult.Status.FAILED, FailureReason.Kind.ORDINARY]
+        )
+        return status_and_kind[0], status_and_kind[1]
 
     def _artifact_to_raw_input(self, artifact_content):
         content = artifact_content

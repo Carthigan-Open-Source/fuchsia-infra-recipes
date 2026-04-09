@@ -18,7 +18,8 @@ from recipe_engine.config_types import Path
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builder_common as builder_common_pb2,
 )
-from PB.go.chromium.org.luci.resultdb.proto.v1.test_result import TestStatus
+from PB.go.chromium.org.luci.resultdb.proto.v1.failure_reason import FailureReason
+from PB.go.chromium.org.luci.resultdb.proto.v1.test_result import TestResult
 from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
     build_artifacts as fint_build_artifacts_pb2,
 )
@@ -761,7 +762,9 @@ class FuchsiaBuildResults:
                         json.dumps(get_exceeded_components(diff)),
                     )
 
-                    prepared_step.set_test_status(TestStatus.FAIL)
+                    prepared_step.set_test_status(
+                        TestResult.Status.FAILED, FailureReason.Kind.ORDINARY
+                    )
 
                     presentation.status = self._api.step.FAILURE
                     raise self._api.step.StepFailure(

@@ -5,7 +5,8 @@
 from __future__ import annotations
 
 from PB.go.chromium.org.luci.lucictx import sections as sections_pb2
-from PB.go.chromium.org.luci.resultdb.proto.v1.test_result import TestStatus
+from PB.go.chromium.org.luci.resultdb.proto.v1.failure_reason import FailureReason
+from PB.go.chromium.org.luci.resultdb.proto.v1.test_result import TestResult
 
 DEPS = [
     "fuchsia/reported_step",
@@ -40,7 +41,7 @@ def RunSteps(api):
 
     step = api.step("changing test status step", ["echo", "reported_step_test"])
     prepared_step = api.reported_step.prepare_step("changing_test_status", step)
-    prepared_step.set_test_status(TestStatus.FAIL)
+    prepared_step.set_test_status(TestResult.Status.FAILED, FailureReason.Kind.ORDINARY)
     prepared_step.upload()
 
 
