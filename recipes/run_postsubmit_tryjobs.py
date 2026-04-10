@@ -16,6 +16,7 @@ DEPS = [
     "fuchsia/cl_util",
     "fuchsia/raw_result",
     "recipe_engine/buildbucket",
+    "recipe_engine/json",
     "recipe_engine/properties",
 ]
 
@@ -32,8 +33,23 @@ def RunSteps(api, props):
         trigger_all_presubmit=props.trigger_all_presubmit,
     )
 
-    reqs = []
+    build_only_canary_builders = []
+    other_builders = []
+    i = 0
     for full_name in rpt_builder_names:
+        if "_build_only" in full_name and i < 3:
+            build_only_canary_builders.append(full_name)
+            i += 1
+        else:
+            other_builders.append(full_name)
+
+    schedule_collect_display(api, build_only_canary_builders, "build_only_canary")
+    schedule_collect_display(api, other_builders, "others")
+
+
+def schedule_collect_display(api, builder_names, step_suffix):
+    reqs = []
+    for full_name in builder_names:
         project, bucket, builder = full_name.split("/")
         reqs.append(
             api.buildbucket.schedule_request(
@@ -43,28 +59,23 @@ def RunSteps(api, props):
                 can_outlive_parent=False,
             )
         )
-    rpt_builds = api.buildbucket.schedule(
+    scheduled_builds = api.buildbucket.schedule(
         reqs,
-        # No need to include ResultDB sub-invocations because the child builds
-        # will show up in the Gerrit UI themselves, so it's unnecessary to
-        # propagate their results.
         include_sub_invs=False,
-        step_name="launch postsubmit builders",
+        step_name=f"launch postsubmit builders {step_suffix}",
     )
-
-    rpt_builds = api.buildbucket.collect_builds(
-        build_ids=[b.id for b in rpt_builds],
+    collected_builds = api.buildbucket.collect_builds(
+        build_ids=[b.id for b in scheduled_builds],
         timeout=datetime.timedelta(hours=24),
         fields=api.buildbucket.DEFAULT_FIELDS.union({"summary_markdown"}),
-        step_name="collect postsubmit builds",
+        step_name=f"collect postsubmit builds {step_suffix}",
     )
-
-    # Display postsubmit builds status and show failures on UI, if any.
     api.buildbucket_util.display_builds(
-        step_name="display postsubmit subbuilds",
-        builds=rpt_builds.values(),
+        step_name=f"display postsubmit subbuilds {step_suffix}",
+        builds=collected_builds.values(),
         raise_on_failure=True,
     )
+    return collected_builds
 
 
 def GenTests(api):
@@ -73,4 +84,19 @@ def GenTests(api):
             trigger_all_presubmit=False,
         )
 
-    yield (api.buildbucket_util.test("basic", tryjob=True) + properties())
+    yield (
+        api.buildbucket_util.test("basic", tryjob=True)
+        + properties()
+        + api.step_data(
+            "fetch required postsubmit builders",
+            api.json.output(
+                {
+                    "builders": [
+                        "project/bucket/foo",
+                        "project/bucket/bar_build_only",
+                        "other-project/other-bucket/baz",
+                    ]
+                }
+            ),
+        )
+    )
