@@ -37,7 +37,7 @@ def RunSteps(api, props):
     other_builders = []
     i = 0
     for full_name in rpt_builder_names:
-        if "_build_only" in full_name and i < 3:
+        if "-build_only" in full_name and i < 3:
             build_only_canary_builders.append(full_name)
             i += 1
         else:
@@ -93,7 +93,7 @@ def GenTests(api):
                 {
                     "builders": [
                         "project/bucket/foo",
-                        "project/bucket/bar_build_only",
+                        "project/bucket/bar-build_only",
                         "other-project/other-bucket/baz",
                     ]
                 }
