@@ -78,6 +78,23 @@ def RunSteps(api):
         "get details", "some/project~main~Iabcedef", host="fuchsia"
     )
 
+    api.gerrit.get_commit_message(
+        "get commit message",
+        change_id,
+        test_data=api.json.test_api.output(
+            {
+                "revisions": {
+                    "123456": {
+                        "_number": 3,
+                        "commit": {
+                            "message": "Test commit message\n\nRun-All-Tests: false"
+                        },
+                    }
+                }
+            }
+        ),
+    )
+
     api.gerrit.change_query(
         "search for change",
         f"change:{change_id}+status:open",

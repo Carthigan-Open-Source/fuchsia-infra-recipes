@@ -410,6 +410,37 @@ class GerritApi(recipe_api.RecipeApi):
             name=name, subcmd="change-detail", input_json=input_json, **kwargs
         )
 
+    def get_commit_message(
+        self,
+        name: str,
+        change_id: int,
+        test_data: step_data.StepData | None = None,
+    ) -> str:
+        """Returns the commit message of a change; returns an empty string if a commit message is not found.
+
+        Args:
+            name (str): The name of the step.
+            change_id (int): A change ID that uniquely defines a change on the
+                host.
+            test_data (step_data.StepData | None): Test data to use for the
+                step.
+        """
+        details = self.change_details(
+            name,
+            change_id=change_id,
+            # Request fields for the current revision and commit message.
+            # This is a subset of a list of Gerrit REST query parameters (strings). Documented at
+            # https://gerrit-review.googlesource.com/Documentation/rest-api-changes.html#query-options
+            query_params=["CURRENT_REVISION", "CURRENT_COMMIT"],
+            test_data=test_data,
+        ).json.output
+        return (
+            details.get("revisions", {})
+            .get(details.get("current_revision"), {})
+            .get("commit", {})
+            .get("message", "")
+        )
+
     def restore_change(
         self,
         name: str,

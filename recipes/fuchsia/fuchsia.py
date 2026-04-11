@@ -66,6 +66,7 @@ DEPS = [
     "fuchsia/cas_util",
     "fuchsia/checkout",
     "fuchsia/fxt",
+    "fuchsia/gerrit",
     "fuchsia/python3",
     "fuchsia/raw_result",
     "fuchsia/recipe_testing",
@@ -730,10 +731,9 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
         and props.previous_build_id
     )
 
-    skipped_shards, filtered_tasks = [], orchestration_inputs.task_requests
-
     previous_failed_test_shards = []
     previous_failed_tests = []
+    previous_build = None
     if should_skip_passed_test_shards:
         with api.step.nest("get previously failed test shards") as presentation:
             previous_build = api.buildbucket.get(
@@ -760,23 +760,48 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
                 presentation.properties["previously_failed_tests"] = sorted(
                     set(previous_failed_tests)
                 )
-                skipped_shards, filtered_tasks = (
-                    api.test_filterer.generate_filtered_files(
-                        orchestration_inputs.test_filterer,
-                        orchestration_inputs.shards,
-                        orchestration_inputs.task_requests,
-                        has_reused_build_artifacts=props.skip_building_fuchsia_on_cq_retry,
-                        skip_previously_passed_test_shards=props.skip_test_shards_on_cq_retry,
-                        skip_previously_passed_tests=props.only_run_previously_failed_tests,
-                        shards_to_failed_tests_map=get_shard_to_failed_tests_map(
-                            previous_build
-                        ),
-                        shards_with_tefmocheck_failures=get_shards_with_tefmocheck_failures(
-                            previous_build
-                        ),
-                    )
-                )
-                orchestration_inputs.task_requests = filtered_tasks
+    should_run_all_tests = False
+    if api.buildbucket.build.input.gerrit_changes:
+        commit_message = api.gerrit.get_commit_message(
+            "get commit message from gerrit",
+            api.buildbucket.build.input.gerrit_changes[0].change,
+            test_data=api.json.test_api.output(
+                {
+                    "revisions": {
+                        "123456": {
+                            "_number": api.buildbucket.build.input.gerrit_changes[
+                                0
+                            ].patchset,
+                            "commit": {
+                                "message": "Test commit message\n\nRun-All-Tests: false"
+                            },
+                        }
+                    },
+                    "current_revision": "123456",
+                }
+            ),
+        )
+        if api.testsharder.should_run_all_tests(commit_message):
+            should_run_all_tests = True
+    skipped_shards, filtered_tasks = api.test_filterer.generate_filtered_files(
+        orchestration_inputs.test_filterer,
+        orchestration_inputs.shards,
+        orchestration_inputs.task_requests,
+        has_reused_build_artifacts=props.skip_building_fuchsia_on_cq_retry,
+        skip_previously_passed_test_shards=not should_run_all_tests
+        and props.skip_test_shards_on_cq_retry,
+        skip_previously_passed_tests=not should_run_all_tests
+        and props.only_run_previously_failed_tests,
+        shards_to_failed_tests_map=get_shard_to_failed_tests_map(previous_build)
+        if previous_build
+        else {},
+        shards_with_tefmocheck_failures=get_shards_with_tefmocheck_failures(
+            previous_build
+        )
+        if previous_build
+        else [],
+    )
+    orchestration_inputs.task_requests = filtered_tasks
     skipped_results = get_skipped_results_from_skipped_shards(
         api,
         skipped_shards,
@@ -1080,6 +1105,7 @@ def GenTests(api):
         do_not_rebase_patch=False,
         allow_no_tests=False,
         upload_to_catapult=False,
+        mock_generate_filtered_files=False,
         **kwargs,
     ):
         test_spec = None
@@ -1107,7 +1133,8 @@ def GenTests(api):
                 timeout_secs=60 * 60,
             )
             kwargs["guitar_test_filter_exprs"] = ["deps(//foo)"]
-        return api.properties(
+
+        res = api.properties(
             spec=Fuchsia(
                 checkout=Fuchsia.Checkout(
                     manifest="manifest",
@@ -1122,6 +1149,55 @@ def GenTests(api):
             ),
             **kwargs,
         )
+        if mock_generate_filtered_files:
+            res += api.test_filterer.mock_generate_filtered_files(
+                skipped_shards=[
+                    {
+                        "name": "QEMU",
+                        "skippable": True,
+                        "env_name": "QEMU-x64",
+                        "environment": {
+                            "dimensions": {"device_type": "QEMU", "cpu": "x64"}
+                        },
+                        "targets_fuchsia": True,
+                        "host_cpu": "QEMU",
+                        "summary_if_skipped": {
+                            "tests": [
+                                {
+                                    "name": "test1",
+                                    "result": "SKIP",
+                                },
+                            ],
+                        },
+                        "tests": [
+                            {
+                                "name": "test1",
+                            },
+                            {
+                                "name": "test2",
+                            },
+                        ],
+                    }
+                ],
+                filtered_task_requests=[
+                    {
+                        "name": "QEMU",
+                        "tags": [
+                            "test_environment_name:QEMU-x64",
+                        ],
+                        "task_slices": [
+                            {
+                                "properties": {
+                                    "dimensions": [
+                                        {"key": "pool", "value": "fuchsia.tests"},
+                                    ],
+                                },
+                            }
+                        ],
+                    },
+                ],
+            )
+        return res
 
     child_build = api.subbuild.ci_build_message(
         builder="builder-subbuild",
@@ -1354,6 +1430,54 @@ def GenTests(api):
         )
     )
 
+    yield (
+        api.buildbucket_util.test(
+            "run_all_tests_on_presubmit_retries_if_run_all_tests_was_set", tryjob=True
+        )
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            skip_building_fuchsia_on_cq_retry=True,
+            skip_test_shards_on_cq_retry=True,
+            only_run_previously_failed_tests=True,
+            child_build_id=str(previous_child_build.id),
+            previous_build_id=str(previous_build_with_failed_tests.id),
+            mock_generate_filtered_files=True,
+        )
+        + api.buildbucket.simulated_get(
+            previous_child_build,
+            step_name="build.buildbucket.get",
+        )
+        + api.buildbucket.simulated_get(
+            previous_build_with_failed_tests,
+            step_name="get previously failed test shards.buildbucket.get",
+        )
+        + test_step_data()
+        + api.testing.task_requests_step_data(
+            [
+                api.testing.task_request_jsonish(name="QEMU"),
+                api.testing.task_request_jsonish(name="AEMU"),
+            ],
+            "build.download test orchestration inputs.load task requests",
+        )
+        + api.build.load_shards(nesting="build")
+        + api.step_data(
+            "get commit message from gerrit",
+            api.json.output(
+                {
+                    "revisions": {
+                        "123456": {
+                            "_number": 7,
+                            "commit": {
+                                "message": "Test commit message\n\nRun-All-Tests: true"
+                            },
+                        }
+                    },
+                    "current_revision": "123456",
+                }
+            ),
+        )
+    )
+
     # Simulate a parent build that triggers a subbuild where previous build artifacts
     # are reused, previously passed test shards are skipped, and only tests that failed
     # previously are rerun. Test that metrics for CQ retries are recorded correctly.
@@ -1411,7 +1535,7 @@ def GenTests(api):
         )
         + api.build.load_shards(nesting="build")
         + api.test_filterer.mock_generate_filtered_files(
-            nesting="get previously failed test shards",
+            nesting="",
             skipped_shards=[
                 {
                     "name": "unaffected:NUC",
@@ -1520,6 +1644,7 @@ def GenTests(api):
             skip_test_shards_on_cq_retry=True,
             child_build_id=str(previous_child_build.id),
             previous_build_id=str(previous_build_with_failed_tests.id),
+            mock_generate_filtered_files=True,
         )
         + api.buildbucket.simulated_get(
             previous_child_build,
@@ -1556,6 +1681,7 @@ def GenTests(api):
         + properties(
             artifact_gcs_bucket="gcs-bucket",
             skip_building_fuchsia_on_cq_retry=True,
+            mock_generate_filtered_files=True,
         )
         + api.buildbucket.simulated_search_results(
             [previous_build_with_failed_child_build],
@@ -1604,6 +1730,7 @@ def GenTests(api):
             max_attempts=1,
             do_not_rebase_patch=True,
             skip_building_fuchsia_on_cq_retry=True,
+            mock_generate_filtered_files=True,
         )
         + api.buildbucket.simulated_search_results(
             [previous_build_with_extra_parameters],
@@ -1619,6 +1746,7 @@ def GenTests(api):
         + properties(
             artifact_gcs_bucket="gcs-bucket",
             skip_building_fuchsia_on_cq_retry=True,
+            mock_generate_filtered_files=True,
         )
         + api.subbuild.child_build_steps(builds=[child_build])
         + api.build.load_shards(nesting="build")
@@ -1633,6 +1761,7 @@ def GenTests(api):
             skip_test_shards_on_cq_retry=True,
             child_build_id=str(previous_child_build.id),
             previous_build_id=str(previous_build.id),
+            mock_generate_filtered_files=True,
         )
         + api.buildbucket.simulated_get(
             previous_child_build,
@@ -1646,6 +1775,7 @@ def GenTests(api):
         + properties(
             artifact_gcs_bucket="gcs-bucket",
             upload_to_catapult=True,
+            mock_generate_filtered_files=True,
             **{
                 "$fuchsia/bisector": {"enabled": True},
             },
@@ -1662,6 +1792,7 @@ def GenTests(api):
             local_build_artifacts_cas_digest="12345/123",
             local_build_dir="out/not-default",
             upload_to_catapult=True,
+            mock_generate_filtered_files=True,
         )
         + api.step_data(
             "build.read shards",
@@ -1692,6 +1823,7 @@ def GenTests(api):
             max_attempts=1,
             do_not_rebase_patch=True,
             upload_to_catapult=True,
+            mock_generate_filtered_files=True,
             **{"$fuchsia/autocorrelator": {"ci_bucket": "ci", "ci_builder": "builder"}},
         )
         + api.subbuild.child_build_steps(builds=[child_build])
@@ -1720,6 +1852,7 @@ def GenTests(api):
             artifact_gcs_bucket="gcs-bucket",
             max_attempts=1,
             do_not_rebase_patch=True,
+            mock_generate_filtered_files=True,
             **{"$fuchsia/autocorrelator": {"ci_bucket": "ci", "ci_builder": "builder"}},
         )
         + api.subbuild.child_build_steps(builds=[child_build])
@@ -1741,6 +1874,74 @@ def GenTests(api):
                 # won't get to because Shard1 will have already failed the max
                 # attempts.
                 retry_task_on_test_failure=True,
+            )
+            + api.test_filterer.mock_generate_filtered_files(
+                skipped_shards=[
+                    {
+                        "name": "Shard1",
+                        "env_name": "QEMU-x64",
+                        "environment": {
+                            "dimensions": {
+                                "os": "Debian",
+                            }
+                        },
+                        "host_cpu": "x64",
+                        "skippable": False,
+                        "tests": [
+                            {
+                                "name": "test1",
+                            },
+                        ],
+                    },
+                    {
+                        "name": "Shard2",
+                        "env_name": "QEMU-x64",
+                        "environment": {
+                            "dimensions": {
+                                "os": "Debian",
+                            }
+                        },
+                        "host_cpu": "x64",
+                        "skippable": False,
+                        "tests": [
+                            {
+                                "name": "test2",
+                            },
+                        ],
+                    },
+                ],
+                filtered_task_requests=[
+                    {
+                        "name": "Shard1",
+                        "tags": [
+                            "test_environment_name:QEMU-x64",
+                        ],
+                        "task_slices": [
+                            {
+                                "properties": {
+                                    "dimensions": [
+                                        {"key": "pool", "value": "fuchsia.tests"},
+                                    ],
+                                },
+                            }
+                        ],
+                    },
+                    {
+                        "name": "Shard2",
+                        "tags": [
+                            "test_environment_name:QEMU-x64",
+                        ],
+                        "task_slices": [
+                            {
+                                "properties": {
+                                    "dimensions": [
+                                        {"key": "pool", "value": "fuchsia.tests"},
+                                    ],
+                                },
+                            }
+                        ],
+                    },
+                ],
             )
             + api.subbuild.child_build_steps(builds=[child_build])
             # Expectations for shard task descriptions.
@@ -1798,7 +1999,11 @@ def GenTests(api):
         outputs = ["out/path/to/output/file"]
         return (
             api.buildbucket_util.test("stop_after_failed_affected", status="FAILURE")
-            + properties(artifact_gcs_bucket="gcs-bucket", upload_to_catapult=True)
+            + properties(
+                artifact_gcs_bucket="gcs-bucket",
+                upload_to_catapult=True,
+                mock_generate_filtered_files=True,
+            )
             + api.subbuild.child_build_steps(builds=[child_build])
             # Expectations for shard task descriptions.
             + api.testing.task_requests_step_data(
@@ -1813,6 +2018,74 @@ def GenTests(api):
                 api.file.read_json(
                     ["triage/config.triage", "other/triage/config.triage"]
                 ),
+            )
+            + api.test_filterer.mock_generate_filtered_files(
+                skipped_shards=[
+                    {
+                        "name": "affected:Shard1",
+                        "env_name": "QEMU-x64",
+                        "environment": {
+                            "dimensions": {
+                                "os": "Debian",
+                            }
+                        },
+                        "host_cpu": "x64",
+                        "skippable": False,
+                        "tests": [
+                            {
+                                "name": "test1",
+                            },
+                        ],
+                    },
+                    {
+                        "name": "Shard2",
+                        "env_name": "QEMU-x64",
+                        "environment": {
+                            "dimensions": {
+                                "os": "Debian",
+                            }
+                        },
+                        "host_cpu": "x64",
+                        "skippable": False,
+                        "tests": [
+                            {
+                                "name": "test2",
+                            },
+                        ],
+                    },
+                ],
+                filtered_task_requests=[
+                    {
+                        "name": "affected:Shard1",
+                        "tags": [
+                            "test_environment_name:QEMU-x64",
+                        ],
+                        "task_slices": [
+                            {
+                                "properties": {
+                                    "dimensions": [
+                                        {"key": "pool", "value": "fuchsia.tests"},
+                                    ],
+                                },
+                            }
+                        ],
+                    },
+                    {
+                        "name": "Shard2",
+                        "tags": [
+                            "test_environment_name:QEMU-x64",
+                        ],
+                        "task_slices": [
+                            {
+                                "properties": {
+                                    "dimensions": [
+                                        {"key": "pool", "value": "fuchsia.tests"},
+                                    ],
+                                },
+                            }
+                        ],
+                    },
+                ],
             )
             # Expectations for the task launch steps.
             + api.swarming_retry.trigger_data("affected:Shard1", "500", attempt=0)
@@ -1940,6 +2213,101 @@ def GenTests(api):
                 )
             ]
         )
+        + api.test_filterer.mock_generate_filtered_files(
+            skipped_shards=[
+                {
+                    "name": "QEMU",
+                    "skippable": True,
+                    "env_name": "QEMU-x64",
+                    "environment": {
+                        "dimensions": {"device_type": "QEMU", "cpu": "x64"}
+                    },
+                    "targets_fuchsia": True,
+                    "host_cpu": "QEMU",
+                    "summary_if_skipped": {
+                        "tests": [
+                            {
+                                "name": "test1",
+                                "result": "SKIP",
+                            },
+                        ],
+                    },
+                    "tests": [
+                        {
+                            "name": "test1",
+                        },
+                        {
+                            "name": "test2",
+                        },
+                    ],
+                }
+            ],
+            filtered_task_requests=[
+                {
+                    "name": "QEMU",
+                    "tags": [
+                        "test_environment_name:QEMU-x64",
+                    ],
+                    "task_slices": [
+                        {
+                            "properties": {
+                                "dimensions": [
+                                    {"key": "pool", "value": "fuchsia.tests"},
+                                ],
+                            },
+                        }
+                    ],
+                },
+            ],
+        )
+        + api.test_filterer.mock_generate_filtered_files(
+            nesting="test without CL",
+            skipped_shards=[
+                {
+                    "name": "QEMU",
+                    "skippable": True,
+                    "env_name": "QEMU-x64",
+                    "environment": {
+                        "dimensions": {"device_type": "QEMU", "cpu": "x64"}
+                    },
+                    "targets_fuchsia": True,
+                    "host_cpu": "QEMU",
+                    "summary_if_skipped": {
+                        "tests": [
+                            {
+                                "name": "test1",
+                                "result": "SKIP",
+                            },
+                        ],
+                    },
+                    "tests": [
+                        {
+                            "name": "test1",
+                        },
+                        {
+                            "name": "test2",
+                        },
+                    ],
+                }
+            ],
+            filtered_task_requests=[
+                {
+                    "name": "QEMU",
+                    "tags": [
+                        "test_environment_name:QEMU-x64",
+                    ],
+                    "task_slices": [
+                        {
+                            "properties": {
+                                "dimensions": [
+                                    {"key": "pool", "value": "fuchsia.tests"},
+                                ],
+                            },
+                        }
+                    ],
+                },
+            ],
+        )
         + test_step_data_perfcompare(task_id_base=9900100)
         + test_step_data_perfcompare_without_cl(task_id_base=9900200)
     )
@@ -1950,6 +2318,7 @@ def GenTests(api):
             run_ctf_fidl_coverage=True,
             artifact_gcs_bucket="gcs-bucket",
             child_build_id=str(child_build.id),
+            mock_generate_filtered_files=True,
         )
         + api.step_data(
             "build.download test orchestration inputs.load ctf fidl method summary",
@@ -1964,6 +2333,7 @@ def GenTests(api):
         + properties(
             artifact_gcs_bucket="gcs-bucket",
             child_build_id=str(child_build.id),
+            mock_generate_filtered_files=True,
         )
         + api.buildbucket.simulated_get(child_build, step_name="build.buildbucket.get")
         + test_step_data()
