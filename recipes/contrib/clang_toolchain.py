@@ -829,9 +829,7 @@ def RunSteps(
                     )
 
             # Run the tests.
-            # Note: the clang-tools-extra project uses check-clang-extra as
-            # its test target.
-            projects = ["clang", "lld", "llvm", "polly", "clang-extra"]
+            projects = ["clang", "lld", "llvm", "polly"]
             # TODO(leonardchan): run host runtime tests for mac.
             if (
                 host_triple

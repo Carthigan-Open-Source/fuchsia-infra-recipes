@@ -14089,7 +14089,6 @@
       "check-lld",
       "check-llvm",
       "check-polly",
-      "check-clang-extra",
       "check-runtimes-x86_64-unknown-linux-gnu"
     ],
     "env": {

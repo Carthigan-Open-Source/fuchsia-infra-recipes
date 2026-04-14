@@ -10128,8 +10128,7 @@
       "check-clang",
       "check-lld",
       "check-llvm",
-      "check-polly",
-      "check-clang-extra"
+      "check-polly"
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
