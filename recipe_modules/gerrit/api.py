@@ -69,7 +69,7 @@ class GerritApi(recipe_api.RecipeApi):
             r"^(https|sso)://(?P<host>.*)-review\."
             r"(?:googlesource|git\.corp\.google)\.com/"
             r"(?:c/)?"
-            r"(?:(?P<project>.*)/+/)?"
+            r"(?:(?P<project>.*)/\+/)?"
             r"(?P<number>\d+)"
             r"(?:/(?P<patchset>\d+))?$",
             change_url,
