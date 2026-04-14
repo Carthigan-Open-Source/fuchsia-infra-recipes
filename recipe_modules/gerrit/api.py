@@ -66,8 +66,8 @@ class GerritApi(recipe_api.RecipeApi):
         change_url: str,
     ) -> common_pb2.GerritChange | None:
         if match := re.match(
-            r"^(https|sso)://(?P<host>.*)-review\."
-            r"(?:googlesource|git\.corp\.google)\.com/"
+            r"^(https|sso)://"
+            r"(?P<host>.*-review\.(?:googlesource|git\.corp\.google)\.com)/"
             r"(?:c/)?"
             r"(?:(?P<project>.*)/\+/)?"
             r"(?P<number>\d+)"
