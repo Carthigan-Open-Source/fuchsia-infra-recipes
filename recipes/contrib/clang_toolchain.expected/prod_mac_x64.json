@@ -10100,7 +10100,8 @@
       "stage2-check-clang",
       "stage2-check-lld",
       "stage2-check-llvm",
-      "stage2-check-polly"
+      "stage2-check-polly",
+      "stage2-check-clang-extra"
     ],
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
