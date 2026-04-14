@@ -12,12 +12,23 @@ Top-level functions stored in __init__.py can be imported and used directly
 from __future__ import annotations
 
 import traceback
+from collections.abc import Mapping, Sequence
+from typing import Any
 
 from recipe_engine import recipe_api
 
 
 class UtilsApi(recipe_api.RecipeApi):
-    def retry(self, func, max_attempts, sleep=5.0, backoff_factor=1.5):
+    def retry(
+        self,
+        func,
+        max_attempts,
+        *,
+        sleep: int | float = 5.0,
+        backoff_factor: int | float = 1.5,
+        args: Sequence[any] = (),
+        kwargs: Mapping[str, Any] | None = None,
+    ):
         """Retry the given function with exponential backoff.
 
         Args:
@@ -29,10 +40,12 @@ class UtilsApi(recipe_api.RecipeApi):
             sleep (int or float): The time to sleep after the first attempt.
             backoff_factor (int or float): The factor by which the sleep time
                 will be multiplied after each attempt.
+            args: Positional arguments for func().
+            kwargs: Keyword arguments for func().
         """
         for attempt in range(max_attempts):
             try:
-                return func()
+                return func(*args, **(kwargs or {}))
             except self.m.step.StepFailure as ex:
                 # We shouldn't retry if the step was cancelled because the build
                 # is likely being shut down.
