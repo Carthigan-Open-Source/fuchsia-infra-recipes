@@ -162,6 +162,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
         insteadof: Mapping[str, str] | None = None,
         excluded_submodules: Sequence[str] | None = None,
         use_submodule_cache: bool = False,
+        max_attempts: int = 1,
         **kwargs: Any,
     ) -> tuple[recipe_api.Path, str]:
         """Clone a repo and return the checked out directory and revision.
@@ -188,6 +189,8 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                 rules. This also applies to submodules {old: new}.
             excluded_submodules [str] or None: list of submodules not to checkout.
             use_submodule_cache (bool): Whether to use experimental submodule caching.
+            max_attempts (int): Maximum number of attempts to try 'git fetch'
+                and 'git submodule update'.
         """
         if path is None:
             path = self.m.path.start_dir.joinpath(self.m.git.remote_alias(url))
@@ -255,14 +258,17 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                 checkout_ref = "FETCH_HEAD"
             # Download objects and refs to the checkout, implicitly using the
             # cache directory if enabled.
-            self.m.git.fetch(
-                repository=remote or "origin",
-                refspec=fetch_ref,
-                tags=tags,
-                recurse_submodules=recursive or None,
-                depth=depth,
-                filters=filters,
-                **kwargs,
+            self.m.utils.retry(
+                lambda: self.m.git.fetch(
+                    repository=remote or "origin",
+                    refspec=fetch_ref,
+                    tags=tags,
+                    recurse_submodules=recursive or None,
+                    depth=depth,
+                    filters=filters,
+                    **kwargs,
+                ),
+                max_attempts=max_attempts,
             )
             self.m.git.raw_checkout(ref=checkout_ref, force=True, **kwargs)
             step_test_data = kwargs.pop(
@@ -283,6 +289,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                             tags=tags,
                             depth=depth,
                             filters=filters,
+                            max_attempts=max_attempts,
                             **kwargs,
                         )
                     else:
@@ -294,6 +301,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                             submodule_timeout=submodule_timeout,
                             depth=depth,
                             submodule_paths=submodule_paths,
+                            max_attempts=max_attempts,
                             **kwargs,
                         )
             return path, sha
@@ -373,6 +381,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
         tags: bool,
         depth: int | None,
         filters: bool | str | Sequence[str] | None,
+        max_attempts: int = 1,
         **kwargs: Any,
     ) -> None:
         submodules_entries = self._read_submodule_list(path)
@@ -397,13 +406,17 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                     filters=filters,
                     **kwargs,
                 )
-            self.m.git(
-                f"submodule update {entry.name}",
-                "submodule",
-                "update",
-                "--reference",
-                cache_path,
-                entry.name,
+            self.m.utils.retry(
+                lambda entry, cache_path: self.m.git(
+                    f"submodule update {entry.name}",
+                    "submodule",
+                    "update",
+                    "--reference",
+                    cache_path,
+                    entry.name,
+                ),
+                kwargs={"entry": entry, "cache_path": cache_path},
+                max_attempts=max_attempts,
             )
 
     def _perform_regular_submodule_checkout(
@@ -415,6 +428,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
         submodule_timeout: datetime.timedelta | None,
         depth: int | None,
         submodule_paths: Sequence[str] | None,
+        max_attempts: int = 1,
         **kwargs: Any,
     ) -> None:
         with self.m.step.nest("submodule"):
@@ -435,14 +449,17 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                 for sub in excluded_submodules:
                     if sub in submodule_paths:
                         submodule_paths.remove(sub)
-            self.m.git.submodule_update(
-                recursive=recursive,
-                force=submodule_force,
-                paths=submodule_paths,
-                filters=filters,
-                timeout=submodule_timeout,
-                depth=depth,
-                **kwargs,
+            self.m.utils.retry(
+                lambda: self.m.git.submodule_update(
+                    recursive=recursive,
+                    force=submodule_force,
+                    paths=submodule_paths,
+                    filters=filters,
+                    timeout=submodule_timeout,
+                    depth=depth,
+                    **kwargs,
+                ),
+                max_attempts=max_attempts,
             )
 
     def _rewrite_url_with_insteadof(
