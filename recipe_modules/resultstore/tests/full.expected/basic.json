@@ -438,7 +438,6 @@
       "RS_results_url": "http://results-go-here.com",
       "RS_rs_instance": "projects/fuchsia-infra/instance/default",
       "RS_rs_service": "unix://",
-      "RS_transform_resource_ids": "true",
       "RS_use_application_default_credentials": "false",
       "RS_use_gce_credentials": "true"
     },

@@ -68,8 +68,6 @@ class ResultStoreApi(recipe_api.RecipeApi):
             # The eventual consumer of this path needs to ensure
             # that the log dir is unique per invocation.
             "RS_log_dir": f"{working_dir}/rsproxy_logs",
-            # Mangle resource names from ninja to conform to ResultStore API.
-            "RS_transform_resource_ids": "true",
             # Use GCE credentials by default. Infrastructure presents an
             # emulated GCE metadata server in all environments for uniformity.
             "RS_use_application_default_credentials": "false",
