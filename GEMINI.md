@@ -52,12 +52,9 @@ should ALWAYS use `scripts/recipes-py-for-agent.sh` in place of `recipes.py`).
 
 ## Formatting
 
-After making changes, run:
+After making changes, run `shac check` to run linting steps, and fix any errors.
 
-1. `./scripts/cleanup_deps.py` to remove unused `DEPS`.
-2. `shac fmt` to auto-format code.
-
-These don't need to be run after every modification, only after completing a
+This doesn't need to be run after every modification, only after completing a
 series of modifications before exiting.
 
 ## Type annotations.
@@ -83,7 +80,30 @@ Use Python type annotations where possible.
 * Make sure any "if TYPE_CHECKING:" lines that do exist have a
     "# pragma: no cover" comment
 
-## Commit workflow
+## Recipe Engine Mechanics
 
-Do not automatically create or amend commits. You may run git read operations to
-query the repository history, but do not modify or append to the Git history.
+### Build Output Properties
+
+Step properties set on `presentation.properties` always propagate to the
+top-level build output properties, regardless of how deeply nested the step is.
+
+### Determinism (Time and Randomness)
+
+Recipes must be deterministic to ensure tests can replay step results reliably.
+Do not use standard Python libraries for time or randomness.
+
+- Use `api.time.time()` instead of `time.time()`.
+- Use `api.random` instead of the `random` module.
+
+### Modifying Presentation After Step Completion
+
+The result of `api.step()` is a live object. You can modify a step's
+presentation (links, properties, status) even after the step has finished
+execeuting, but only until the next step begins.
+
+```python
+step_result = api.step("run my tool", [...])
+if error_condition:
+    step_result.presentation.status = api.step.FAILURE
+```
+
