@@ -126,10 +126,11 @@ RUST_EXCLUDED_SUBMODULES = [
 
 @wrap_run_steps
 def RunSteps(api, props):
+    insteadof_map = dict(RUST_INSTEADOF_MAP)
     if props.build_type == BuildType.Stage0:
         # Workaround for upstream Enzyme repo case sensitivity issue. Will be a No-op for branches
         # that are unaffected by this issue.
-        RUST_INSTEADOF_MAP["https://github.com/rust-lang/Enzyme.git"] = (
+        insteadof_map["https://github.com/rust-lang/Enzyme.git"] = (
             "https://rust.googlesource.com/rust-lang/enzyme"
         )
     # Always use upstream stage0 for windows (http://fxbug.dev/121692)
@@ -140,7 +141,7 @@ def RunSteps(api, props):
         fallback_ref=props.default_ref,
         recursive=True,
         submodule_timeout=datetime.timedelta(minutes=30),
-        insteadof=RUST_INSTEADOF_MAP,
+        insteadof=insteadof_map,
         excluded_submodules=RUST_EXCLUDED_SUBMODULES,
         use_submodule_cache=True,
     )

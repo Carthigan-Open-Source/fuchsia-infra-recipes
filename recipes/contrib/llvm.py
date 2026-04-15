@@ -170,10 +170,11 @@ def RunSteps(api, props):
         props.platform or host_platform.platform
     )
 
+    components = list(DEFAULT_COMPONENTS)
     if target_platform.is_fuchsia:
         for item in FUCHSIA_COMPONENTS_DROP_LIST:
-            if item in DEFAULT_COMPONENTS:
-                DEFAULT_COMPONENTS.remove(item)
+            if item in components:
+                components.remove(item)
         # TODO(fxbug.dev/475389377): Pin the LLVM revision to
         # the current revision used in Fuchsia until we pushed
         # all the Fuchsia LLVM changes to the upstream.
@@ -181,7 +182,7 @@ def RunSteps(api, props):
         props.revision = LLVM_FUCHSIA_FORK_REVISION
 
     if not props.components:
-        props.components.extend(DEFAULT_COMPONENTS)
+        props.components.extend(components)
 
     use_rbe = api.rbe.is_supported
     if use_rbe:
