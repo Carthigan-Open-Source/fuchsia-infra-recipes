@@ -5,6 +5,10 @@ infra/tools/luci/gitiles/linux-amd64
 	git_revision:8048c0858d1b3c95bdf776d30953b5be8863d29e
 	Zix-igEOfrgVE7jC2V1-RkJplgQXfnBtH9xHdkskTMgC
 
+infra/tools/luci/gitiles/linux-arm64
+	git_revision:8048c0858d1b3c95bdf776d30953b5be8863d29e
+	8r-IzPZMZ_IpB5X2PsLDuRDYrfnRjqTly4W5BfBon7oC
+
 infra/tools/luci/gitiles/mac-amd64
 	git_revision:8048c0858d1b3c95bdf776d30953b5be8863d29e
 	BI6DpFMxIW-aOV-0b1Q7b1yXtWNOnbjg_U3q7jECkIMC

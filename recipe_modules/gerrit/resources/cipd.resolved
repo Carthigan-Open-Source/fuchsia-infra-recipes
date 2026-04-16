@@ -5,6 +5,10 @@ infra/tools/luci/gerrit/linux-amd64
 	git_revision:8048c0858d1b3c95bdf776d30953b5be8863d29e
 	7kNUjgz8Ivn-HlAzG3VS8A-67Z_2jL9QjjHx_w8dnQcC
 
+infra/tools/luci/gerrit/linux-arm64
+	git_revision:8048c0858d1b3c95bdf776d30953b5be8863d29e
+	JAfNa1T0BnxWc3xIxyziNnBQkAov4xlvJZr9_e6Yw8wC
+
 infra/tools/luci/gerrit/mac-amd64
 	git_revision:8048c0858d1b3c95bdf776d30953b5be8863d29e
 	tLjfD8GAch3a9jOVXhk4m6iZWQXzwRAZaLSWeXtzH08C
