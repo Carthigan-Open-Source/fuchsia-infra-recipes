@@ -18,6 +18,7 @@ class CasUtilApi(recipe_api.RecipeApi):
         upload_paths=(),
         step_name=None,
         output_property=None,
+        log_level="debug",
     ):
         """Returns the digest of the archived tree created from the provided
         staging_dir.
@@ -37,7 +38,7 @@ class CasUtilApi(recipe_api.RecipeApi):
                 *upload_paths,
                 # Debug logs are helpful for understanding the root cause of
                 # upload failures.
-                log_level="debug",
+                log_level=log_level,
                 # TODO(fxbug.dev/122153): Stop setting a timeout once CAS
                 # slowness is resolved and/or the CAS CLI sets shorter
                 # internal timeouts.

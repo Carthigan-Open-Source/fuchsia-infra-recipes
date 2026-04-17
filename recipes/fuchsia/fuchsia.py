@@ -1013,8 +1013,11 @@ def display_performance_results(
         # Upload the with/without-CL dataset to CAS so that it can be
         # easily downloaded for further analysis.  The cost of this should be
         # low because CAS uses share-by-hash (it is content-addressed) and
-        # the individual files already came from CAS.
-        dataset_hash = api.cas_util.upload(dir_to_upload)
+        # the individual files already came from CAS. We set the log level to
+        # `info` because the default `debug` level prints logs for every file in
+        # the tree which can be extremely large (especially if there are
+        # multiplied runs) and cause the build to crash.
+        dataset_hash = api.cas_util.upload(dir_to_upload, log_level="info")
         presentation.properties[property_name] = dataset_hash
         # Consumers also need to know *which* CAS instance the dataset is
         # stored on.
@@ -1053,13 +1056,21 @@ def display_performance_results(
 def coalesce_multi_boot_dataset(api, dest_dir, all_results):
     by_boot_dir = dest_dir / "by_boot"
     api.file.ensure_directory("make results directory", by_boot_dir)
+    futures = []
     for boot_idx, test_results in enumerate(all_results):
-        if not test_results.skipped:
-            api.file.copytree(
-                "copy perf test results",
-                test_results.results_dir,
-                by_boot_dir.joinpath(f"boot{int(boot_idx):06}"),
-            )
+
+        def copy_perf_test_results(boot_idx, test_results):
+            if not test_results.skipped:
+                api.file.copytree(
+                    "copy perf test results",
+                    test_results.results_dir,
+                    by_boot_dir.joinpath(f"boot{int(boot_idx):06}"),
+                )
+
+        futures.append(
+            api.futures.spawn(copy_perf_test_results, boot_idx, test_results)
+        )
+    api.futures.wait(futures)
 
 
 def GenTests(api):
