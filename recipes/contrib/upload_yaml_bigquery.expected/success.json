@@ -876,7 +876,7 @@
   {
     "cmd": [
       "RECIPE_MODULE[fuchsia::yaml]/resources/parse_yaml.py",
-      "pillar/generated/crimson.sls"
+      "[START_DIR]/fuchsia-infra-salt/pillar/generated/crimson.sls"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-salt",
     "luci_context": {
