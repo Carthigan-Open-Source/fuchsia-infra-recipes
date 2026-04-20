@@ -1474,114 +1474,18 @@
   },
   {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[]",
-      "[START_DIR]/shards.json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build and run tests with latest source code.write shards json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@shards.json@[]@@@",
-      "@@@STEP_LOG_END@shards.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[]",
-      "[START_DIR]/task_requests.json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build and run tests with latest source code.write task requests json",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@task_requests.json@[]@@@",
-      "@@@STEP_LOG_END@task_requests.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "{\n  \"shard_to_failed_tests_map\": {},\n  \"shards_with_tefmocheck_failures\": []\n}",
-      "[START_DIR]/presubmit_retry_metadata.json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build and run tests with latest source code.write presubmit retry metadata",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@presubmit_retry_metadata.json@{@@@",
-      "@@@STEP_LOG_LINE@presubmit_retry_metadata.json@  \"shard_to_failed_tests_map\": {},@@@",
-      "@@@STEP_LOG_LINE@presubmit_retry_metadata.json@  \"shards_with_tefmocheck_failures\": []@@@",
-      "@@@STEP_LOG_LINE@presubmit_retry_metadata.json@}@@@",
-      "@@@STEP_LOG_END@presubmit_retry_metadata.json@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[CLEANUP]/test-orchestration-inputs_tmp_1/test_filterer",
       "-has_reused_build_artifacts",
       "-shards_json_path",
-      "shards.json",
+      "[]",
       "-task_requests_json_path",
-      "task_requests.json",
+      "[]",
       "-skipped_shards_json_path",
-      "skipped_shards.json",
+      "/path/to/tmp/json",
       "-filtered_task_requests_json_path",
-      "filtered_task_requests.json",
+      "/path/to/tmp/json",
       "-presubmit_retry_metadata_json_path",
-      "presubmit_retry_metadata.json"
+      "{\"shard_to_failed_tests_map\": {}, \"shards_with_tefmocheck_failures\": []}"
     ],
     "luci_context": {
       "realm": {
@@ -1597,69 +1501,11 @@
     },
     "name": "build and run tests with latest source code.calculate skipped shards and filtered task requests for presubmit retries",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/skipped_shards.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build and run tests with latest source code.load skipped shards",
-    "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@skipped_shards.json@\"\"@@@",
-      "@@@STEP_LOG_END@skipped_shards.json@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/filtered_task_requests.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build and run tests with latest source code.load filtered task requests",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@filtered_task_requests.json@\"\"@@@",
-      "@@@STEP_LOG_END@filtered_task_requests.json@@@"
+      "@@@STEP_LOG_LINE@json.output[skipped_shards]@[]@@@",
+      "@@@STEP_LOG_END@json.output[skipped_shards]@@@",
+      "@@@STEP_LOG_LINE@json.output[filtered_task_requests]@[]@@@",
+      "@@@STEP_LOG_END@json.output[filtered_task_requests]@@@"
     ]
   },
   {

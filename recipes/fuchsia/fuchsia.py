@@ -1716,6 +1716,11 @@ def GenTests(api):
             artifact_gcs_bucket="gcs-bucket",
             skip_building_fuchsia_on_cq_retry=True,
         )
+        + api.test_filterer.mock_generate_filtered_files(
+            nesting="build and run tests with latest source code",
+            skipped_shards=[],
+            filtered_task_requests=[],
+        )
         + api.buildbucket.simulated_search_results(
             [previous_build],
             step_name="check if building fuchsia can be skipped.buildbucket.search",
