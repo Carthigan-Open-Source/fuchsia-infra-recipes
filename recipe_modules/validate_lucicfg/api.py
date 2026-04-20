@@ -41,8 +41,8 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
         """
         assert opts.starlark_paths, "starlark_paths must not be empty"
 
-        opts.max_attempts = opts.max_attempts or 4
-        opts.retry_sleep_secs = opts.retry_sleep_secs or 5 * 60
+        opts.max_attempts = opts.max_attempts or 20
+        opts.retry_sleep_secs = opts.retry_sleep_secs or 60
 
         if opts.lucicfg_ensure_file:
             # TODO(olivernewman): The cleanup directory is supposed to already
