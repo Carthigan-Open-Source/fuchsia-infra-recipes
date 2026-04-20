@@ -101,6 +101,12 @@ class NsjailCmdBuilder:
             v = str(v).replace("$tmpdir", "/tmp")
             cmd.extend(["--env", f"{k}={v}"])
 
+        # Pass through $LANG unmodified. Bazel requires a UTF-8 locale to
+        # support Unicode filenames. Without this, it defaults to US-ASCII and
+        # warns about unsupported encoding. We pass it through unconditionally
+        # for all nsjail invocations because there's little harm in doing so.
+        cmd.extend(["--env", "LANG"])
+
         cmd.append("--")
         cmd.append(self._dumb_init_path)
         cmd.extend(subcmd)
@@ -222,6 +228,8 @@ class NsjailCmdBuilder:
             # These are required for bash to work.
             "/lib",
             "/lib64",
+            # Required for locales (e.g. C.UTF-8) to be recognized.
+            "/usr/lib/locale",
         ]
         # The set of directories to add to PATH.
         path_additions = {"/bin"}
