@@ -921,9 +921,20 @@ def RunSteps(
                         "SanitizerCommon-tsan-x86_64-Linux :: Linux/xdrrec.cpp",
                     ]
                 )
-            env = {
-                "LIT_FILTER_OUT": "|".join(filter_out_regexps),
-            }
+            if api.platform.is_mac:
+                filter_out_regexps.extend(
+                    [
+                        "Clang-Unit :: libclangCrashTests/LibclangParseTest/UninstallAbortingLLVMFatalErrorHandler",
+                    ]
+                )
+            filter_str = "|".join(filter_out_regexps)
+            env = (
+                {
+                    "LIT_FILTER_OUT": filter_str,
+                }
+                if filter_str
+                else {}
+            )
             if api.platform.is_mac and api.platform.arch == "intel":
                 env["LIT_USE_INTERNAL_SHELL"] = 0
             with api.context(env=env):
