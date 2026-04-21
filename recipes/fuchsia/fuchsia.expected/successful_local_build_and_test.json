@@ -564,7 +564,11 @@
       "--summary",
       "{\"tests\": [{\"name\": \"test1\", \"result\": \"SKIP\"}]}",
       "--tag",
-      "shard_name:QEMU"
+      "shard_name:QEMU",
+      "--tag",
+      "bucket:ci",
+      "--tag",
+      "builder:builder"
     ],
     "infra_step": true,
     "luci_context": {
@@ -1249,6 +1253,10 @@
       "[CLEANUP]/610_tmp_2/test_results",
       "--tag",
       "shard_name:QEMU",
+      "--tag",
+      "bucket:ci",
+      "--tag",
+      "builder:builder",
       "--tag",
       "swarming_task_id:610",
       "--tag",

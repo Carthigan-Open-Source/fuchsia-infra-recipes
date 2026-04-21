@@ -329,6 +329,8 @@ class FuchsiaTestResults:
         }
         tags = {
             "shard_name": self.shard_name,
+            "bucket": self._api.buildbucket.build.builder.bucket,
+            "builder": self._api.buildbucket.build.builder.builder,
         }
         # Skipped test shards will not have swarming bot ID and task ID set.
         if not self.skipped:
