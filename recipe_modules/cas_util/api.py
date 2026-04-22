@@ -32,17 +32,23 @@ class CasUtilApi(recipe_api.RecipeApi):
         """
 
         def do_upload(step_name):
-            return self.m.cas.archive(
-                step_name,
-                staging_dir,
-                *upload_paths,
-                # Debug logs are helpful for understanding the root cause of
-                # upload failures.
-                log_level=log_level,
-                # TODO(fxbug.dev/122153): Stop setting a timeout once CAS
-                # slowness is resolved and/or the CAS CLI sets shorter
-                # internal timeouts.
-                timeout=datetime.timedelta(minutes=15),
+            # TODO(https://fxbug.dev/495460099): Remove retries after the `cas`
+            # CLI retries internally in a way that reduces the rate of upload
+            # timeouts when load-balanced to slow CAS backends.
+            return self.m.utils.retry(
+                lambda: self.m.cas.archive(
+                    step_name,
+                    staging_dir,
+                    *upload_paths,
+                    # Debug logs are helpful for understanding the root cause of
+                    # upload failures.
+                    log_level=log_level,
+                    # TODO(fxbug.dev/122153): Stop setting a timeout once CAS
+                    # slowness is resolved and/or the CAS CLI sets shorter
+                    # internal timeouts.
+                    timeout=datetime.timedelta(minutes=15),
+                ),
+                max_attempts=2,
             )
 
         # TODO(fxbug.dev/62939): The two codepaths below mirror what was in

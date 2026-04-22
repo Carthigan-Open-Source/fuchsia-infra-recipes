@@ -7,6 +7,7 @@ from __future__ import annotations
 from .api import CasUtilApi as API
 
 DEPS = [
+    "fuchsia/utils",
     "recipe_engine/cas",
     "recipe_engine/step",
 ]
