@@ -868,9 +868,9 @@ def build_qemu(
         )
 
     api.file.copy(
-        "mkenv.py.vpython",
-        api.resource("mkvenv.py.vpython"),
-        checkout_dir / "python" / "scripts" / ".vpython3",
+        "vpython3",
+        api.resource("vpython3"),
+        api.path.start_dir / ".vpython3",
     )
 
     # TODO: Use `meson subprojects` to download all subprojects and override their URL
