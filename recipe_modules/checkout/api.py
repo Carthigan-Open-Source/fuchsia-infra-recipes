@@ -275,7 +275,7 @@ class FuchsiaCheckoutResults(CheckoutResults):
         build = self._api.buildbucket.build
         # Note that the triggering commit won't always be integration.git.
         commit = build.input.gitiles_commit
-        return invocation_pb2.Sources(
+        return resultdb_common_pb2.Sources(
             gitiles_commit=resultdb_common_pb2.GitilesCommit(
                 host=url.hostname,
                 project=url.path.lstrip("/"),

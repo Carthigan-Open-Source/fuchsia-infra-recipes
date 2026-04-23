@@ -42,6 +42,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
 )
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import step as step_pb2
+from PB.go.chromium.org.luci.resultdb.proto.v1 import common as resultdb_common_pb2
 from PB.go.chromium.org.luci.resultdb.proto.v1 import invocation as invocation_pb2
 from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
     set_artifacts as fint_set_artifacts_pb2,
@@ -400,7 +401,7 @@ def build_and_run_tests_impl(
                 step_name="set resultdb sources",
                 source_spec=invocation_pb2.SourceSpec(
                     sources=json_format.ParseDict(
-                        resultdb_sources, invocation_pb2.Sources()
+                        resultdb_sources, resultdb_common_pb2.Sources()
                     )
                 ),
                 is_source_spec_final=True,
