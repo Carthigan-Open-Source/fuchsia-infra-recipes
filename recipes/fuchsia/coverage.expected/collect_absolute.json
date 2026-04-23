@@ -3154,6 +3154,43 @@
   {
     "cmd": [
       "[CLEANUP]/test-orchestration-inputs_tmp_1/covargs",
+      "-prefetch-dir",
+      "[CLEANUP]/build-id_tmp_1",
+      "-symbol-server",
+      "gs://fuchsia-infra-artifacts/debug",
+      "-symbol-cache",
+      "[CACHE]/symbol",
+      "-llvm-profdata",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/llvm-profdata=rust",
+      "-llvm-profdata",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/llvm-profdata=clang",
+      "-llvm-profdata",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/llvm-profdata",
+      "-summary",
+      "[CLEANUP]/610_tmp_1/test_results/summary.json=clang",
+      "-summary",
+      "[CLEANUP]/810_tmp_1/test_results/summary.json=clang",
+      "-summary",
+      "[CLEANUP]/910_tmp_1/test_results/summary.json=clang"
+    ],
+    "cwd": "[START_DIR]/fuchsia/out/not-default",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "prefetch binaries"
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/test-orchestration-inputs_tmp_1/covargs",
       "-level",
       "debug",
       "-json-output",
@@ -3168,8 +3205,6 @@
       "[START_DIR]/fuchsia/out/not-default/linux_x64/llvm-profdata",
       "-llvm-cov",
       "[START_DIR]/fuchsia/out/not-default/linux_x64/llvm-cov",
-      "-symbol-server",
-      "gs://fuchsia-infra-artifacts/debug",
       "-symbol-cache",
       "[CACHE]/symbol",
       "-save-temps",
@@ -3182,6 +3217,8 @@
       "[START_DIR]/fuchsia/out/not-default",
       "-malformed-output",
       "[CLEANUP]/covargs_tmp_1/malformed.txt",
+      "-build-id-dir",
+      "[CLEANUP]/build-id_tmp_1/.build-id",
       "-summary",
       "[CLEANUP]/610_tmp_1/test_results/summary.json=clang",
       "-summary",

@@ -339,6 +339,12 @@ def RunSteps(api, props):
     build_dir = "out/not-default"
     abs_build_dir = checkout.root_dir / build_dir
     api.file.ensure_directory("ensure build directory", abs_build_dir)
+
+    # Pre-fetch binaries from GCS to a local .build-id directory for internal builders.
+    # This solves the issue where covargs could not use debuginfod url to find
+    # unstripped binaries.
+    debug_symbol_url = api.artifacts.debug_symbol_url()
+
     with api.context(cwd=abs_build_dir):
         try:
             process_coverage(
@@ -347,7 +353,7 @@ def RunSteps(api, props):
                 fuchsia_commit=fuchsia_commit,
                 covargs_path=orchestration_inputs.covargs,
                 summary_files=summary_files,
-                debug_symbol_url=api.artifacts.debug_symbol_url(),
+                debug_symbol_url=debug_symbol_url,
                 llvm_profdata={
                     CLANG_TYPE: gn_results.tool("llvm-profdata"),
                     RUST_TYPE: gn_results.tool("llvm-profdata"),
@@ -554,6 +560,29 @@ def process_coverage(
             linkname=covargs_inputs_tree.root / f"llvm-profdata-{version}",
         )
 
+    if use_authenticated_url:
+        build_id_dir = api.path.mkdtemp("build-id") / ".build-id"
+
+        prefetch_cmd = [
+            covargs_path,
+            "-prefetch-dir",
+            api.path.dirname(build_id_dir),
+            "-symbol-server",
+            debug_symbol_url,
+            "-symbol-cache",
+            api.path.cache_dir / "symbol",
+            "-llvm-profdata",
+            f"{llvm_profdata[RUST_TYPE]}={RUST_TYPE}",
+            "-llvm-profdata",
+            f"{llvm_profdata[CLANG_TYPE]}={CLANG_TYPE}",
+            "-llvm-profdata",
+            llvm_profdata[CLANG_TYPE],
+        ]
+        for version_type, summaries in summary_files.items():
+            for summary in summaries:
+                prefetch_cmd.extend(["-summary", f"{summary}={version_type}"])
+        api.step("prefetch binaries", prefetch_cmd)
+
     cmd = [
         # For debugging covargs changes, replace `covargs_path` with
         # `api.resource("covargs")` and copy the new covargs into the
@@ -575,8 +604,6 @@ def process_coverage(
         llvm_profdata[CLANG_TYPE],
         "-llvm-cov",
         llvm_cov,
-        "-symbol-server",
-        debug_symbol_url,
         "-symbol-cache",
         api.path.cache_dir / "symbol",
         # TODO(phosek): remove this flag when debugging phase is over.
@@ -603,6 +630,9 @@ def process_coverage(
                 temp_dir / "debuginfod",
             ]
         )
+        cmd.extend(["-symbol-server", debug_symbol_url])
+    else:
+        cmd.extend(["-build-id-dir", build_id_dir])
 
     for version_type, summaries in summary_files.items():
         for summary in summaries:
