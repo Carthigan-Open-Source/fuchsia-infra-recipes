@@ -33,6 +33,7 @@ class BuilderStatus:
     builds: tuple
 
     incomplete_included: bool
+    canceled_included: bool
 
     @property
     def link(self) -> str:
@@ -94,6 +95,7 @@ class BuilderStatusApi(recipe_api.RecipeApi):
         builder: str | None = None,
         n: int = 10,
         include_incomplete: bool = True,
+        include_canceled: bool = False,
         tags: Sequence[tuple[str, str]] = (),
         max_age: datetime.timedelta | None = None,
         timeout: datetime.timedelta | int | float = (
@@ -111,8 +113,9 @@ class BuilderStatusApi(recipe_api.RecipeApi):
           builder: BuildBucket builder. If None, defaults to current build's
               builder name.
           n: Number of builds to retrieve.
-          status: If set, will include incomplete builds. (They are excluded by
-              default.)
+          include_incomplete: If set, will include incomplete builds.
+          include_canceled: If False, all other ended states should be included,
+              just not canceled.
           tags: If set, will filter to builds with these tags.
           max_age: Max age of builds to return.
           timeout: Timeout for buildbucket query.
@@ -137,6 +140,13 @@ class BuilderStatusApi(recipe_api.RecipeApi):
             if include_incomplete:
                 status = None
 
+            # There's not a clean way to query for ended builds but exclude canceled
+            # builds, so just add a buffer to the number of builds we retrieve then
+            # remove the canceled builds later.
+            fetch_n = n
+            if not include_canceled:
+                fetch_n = n * 2 + 10
+
             builds: Sequence[build_pb2.Build] = tuple(
                 self.m.buildbucket_util.last_n_builds(
                     project=project,
@@ -144,12 +154,15 @@ class BuilderStatusApi(recipe_api.RecipeApi):
                     builder=builder,
                     status=status,
                     tags=tags,
-                    n=n,
+                    n=fetch_n,
                     fields=fields,
                     max_age=max_age,
                     timeout=timeout,
                 )
             )
+
+            if not include_canceled:
+                builds = tuple(b for b in builds if b.status != common_pb2.CANCELED)[:n]
 
             if self._test_data.enabled:
                 for build in builds:
@@ -165,6 +178,7 @@ class BuilderStatusApi(recipe_api.RecipeApi):
             exists=exists,
             builds=builds,
             incomplete_included=include_incomplete,
+            canceled_included=include_canceled,
         )
 
     def is_incomplete(self, status: BuilderStatus) -> bool:

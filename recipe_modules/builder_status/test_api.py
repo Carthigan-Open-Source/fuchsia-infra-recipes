@@ -51,3 +51,6 @@ class BuilderStatusTestApi(recipe_test_api.RecipeTestApi):
 
     def passed(self, **kwargs):
         return build_pb2.Build(status=common_pb2.SUCCESS, **kwargs)
+
+    def canceled(self, **kwargs):
+        return build_pb2.Build(status=common_pb2.CANCELED, **kwargs)

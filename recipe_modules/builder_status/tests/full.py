@@ -22,6 +22,7 @@ DEPS = [
 INLINE_PROPERTIES_PROTO = """
 message InputProperties {
   bool include_incomplete = 1;
+  bool include_canceled = 2;
 }
 """
 
@@ -42,6 +43,7 @@ def RunSteps(api, props):
         builder="test",
         n=10,
         include_incomplete=props.include_incomplete,
+        include_canceled=props.include_canceled,
         max_age=datetime.timedelta(days=7),
     )
     with api.step.nest("builder") as pres:
@@ -78,8 +80,12 @@ def RunSteps(api, props):
 
 
 def GenTests(api):
-    def props(include_incomplete=True):
-        return api.properties(include_incomplete=include_incomplete)
+    def props(include_incomplete=True, include_canceled=False):
+        _ = api.builder_status.canceled()
+        return api.properties(
+            include_incomplete=include_incomplete,
+            include_canceled=include_canceled,
+        )
 
     def assert_exists():
         return api.post_process(post_process.MustRun, "exists") + api.post_process(
@@ -321,5 +327,31 @@ def GenTests(api):
         + assert_not_recently_passed_2()
         + assert_recently_failed()
         + assert_recently_failed_2()
+        + drop_expectations_must_be_last()
+    )
+
+    yield (
+        api.buildbucket_util.test("one_canceled_included")
+        + props(include_incomplete=True, include_canceled=True)
+        + api.builder_status.buildbucket_config()
+        + api.buildbucket.simulated_search_results([api.builder_status.canceled()])
+        + assert_exists()
+        + assert_not_incomplete()
+        + assert_not_passing()
+        + assert_not_recently_passed()
+        + assert_recently_failed()
+        + drop_expectations_must_be_last()
+    )
+
+    yield (
+        api.buildbucket_util.test("one_canceled_excluded")
+        + props(include_incomplete=True, include_canceled=False)
+        + api.builder_status.buildbucket_config()
+        + api.buildbucket.simulated_search_results([api.builder_status.canceled()])
+        + assert_exists()
+        + assert_not_incomplete()
+        + assert_not_passing()
+        + assert_recently_passed()
+        + assert_not_recently_failed()
         + drop_expectations_must_be_last()
     )
