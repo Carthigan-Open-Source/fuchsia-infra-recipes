@@ -504,6 +504,8 @@ def RunSteps(
                 "functionalities/thread/concurrent_events/TestConcurrentSignalWatchBreak.py",
                 # Missing python deps _bz
                 "functionalities/postmortem/FreeBSD-Kernel-Core/TestFreeBSDKernelVMCore.py",
+                # Missing python deps _ssl
+                "symstore/TestSymStore.py",
             ]
             if api.platform.is_mac:
                 # Just run a smoke test. See http://fxbug.dev/319159788.
