@@ -323,6 +323,7 @@ _IGNORE_ATTRS = (
     "post_process",
     "resource",
     "expect_exception",
+    "expect_status",
     "override_step_data",
 )
 
