@@ -64,6 +64,21 @@
     ]
   },
   {
+    "cmd": [
+      "echo",
+      "reported_step_test"
+    ],
+    "name": "truncation step"
+  },
+  {
+    "cmd": [],
+    "name": "truncation step - upload to resultdb",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@ResultDB integration was not enabled for this build@@@",
+      "@@@STEP_EXCEPTION@@@"
+    ]
+  },
+  {
     "name": "$result"
   }
 ]

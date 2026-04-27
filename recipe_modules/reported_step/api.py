@@ -32,6 +32,15 @@ def _build_summary_html(logs):
     return "<ul>" + "\n".join(links_html) + "</ul>"
 
 
+def _truncate_bytes(s, max_bytes, suffix=b"... [truncated]"):
+    b = s.encode("utf-8")
+    if len(b) <= max_bytes:
+        return s
+    max_bytes -= len(suffix)
+    b = b[:max_bytes]
+    return b.decode("utf-8", errors="ignore") + suffix.decode("utf-8")
+
+
 class PreparedStep:
     """Represents a step that will be uploaded to resultdb."""
 
@@ -40,7 +49,7 @@ class PreparedStep:
         self._test_id = test_id
         self._step = step
         self._test_status = None
-        self._failure_reason_kind = None
+        self._failure_reason = None
         self._resultdb_resource = resultdb_resource
         logs = list(step.presentation.logs.keys())
 
@@ -50,22 +59,28 @@ class PreparedStep:
         self._logs = logs
         self._artifacts = {}
 
-    def set_test_status(self, new_status, failure_reason_kind=None):
+    def set_test_status(self, new_status, failure_reason=None):
         """
-        Sets the test result status to the provided argument.
-        If test status is set it will take priority over the step status.
+        Sets the test result status to the provided argument. If test status is
+        set it will take priority over the step status.
 
         Args:
             new_status (TestResult.Status): Status for the test result.
-            failure_reason_kind (FailureReason.Kind|None): Failure reason kind for the
-                test result. Required if the test result is FAILED.
+            failure_reason (FailureReason|None): Failure reason for the test
+                result. Required if the test result is FAILED.
         """
         if new_status == TestResult.Status.FAILED:
-            assert failure_reason_kind, (
+            assert failure_reason, "failure reason is required for failed results"
+            assert failure_reason.kind, (
                 "failure reason kind is required for failed results"
             )
+        if failure_reason and failure_reason.errors:
+            if failure_reason.errors[0].message:
+                failure_reason.errors[0].message = _truncate_bytes(
+                    failure_reason.errors[0].message, 1024
+                )
         self._test_status = new_status
-        self._failure_reason_kind = failure_reason_kind
+        self._failure_reason = failure_reason
 
     def add_log(self, log_name):
         """
@@ -110,26 +125,10 @@ class PreparedStep:
             )
             return
 
-        if self._test_status is not None:
-            status, failure_reason_kind = self._test_status, self._failure_reason_kind
-        else:
-            status, failure_reason_kind = self._status_to_test_result(
-                self._step.presentation.status
-            )
-
-        test_result = TestResult(
-            test_id=self._test_id,
-            summary_html=_build_summary_html(self._logs_to_links()),
-            status_v2=status,
-            failure_reason=FailureReason(kind=failure_reason_kind)
-            if failure_reason_kind is not None
-            else None,
-        )
-
         cmd = [
             "vpython3",
             self._resultdb_resource,
-            self._api.proto.encode(test_result, self._api.proto.JSONPB),
+            self._api.proto.encode(self._as_test_result(), self._api.proto.JSONPB),
         ]
 
         for name, contents in self._artifacts.items():
@@ -161,7 +160,15 @@ class PreparedStep:
             for log_name in self._logs
         }
 
-    def _status_to_test_result(self, step_status):
+    def _as_test_result(self):
+        if self._test_status is not None:
+            return TestResult(
+                test_id=self._test_id,
+                summary_html=_build_summary_html(self._logs_to_links()),
+                status_v2=self._test_status,
+                failure_reason=self._failure_reason,
+            )
+
         status_map = {
             self._api.step.EXCEPTION: [
                 TestResult.Status.FAILED,
@@ -178,14 +185,28 @@ class PreparedStep:
             self._api.step.SUCCESS: [TestResult.Status.PASSED, None],
             # Note: copying from chromium/recipes-py/recipe_modules/step/api.py
             # Note: although recipes currently have this WARNING status, it's not
-            # effecively hooked up to anything in the UI and is treated as SUCCESS.
+            # effectively hooked up to anything in the UI and is treated as SUCCESS.
             # crbug.com/854099
             self._api.step.WARNING: [TestResult.Status.PASSED, None],
         }
         status_and_kind = status_map.get(
-            step_status, [TestResult.Status.FAILED, FailureReason.Kind.ORDINARY]
+            self._step.presentation.status,
+            [TestResult.Status.FAILED, FailureReason.Kind.ORDINARY],
         )
-        return status_and_kind[0], status_and_kind[1]
+        status = status_and_kind[0]
+        failure_reason_kind = status_and_kind[1]
+        failure_reason = (
+            FailureReason(kind=failure_reason_kind)
+            if failure_reason_kind is not None
+            else None
+        )
+
+        return TestResult(
+            test_id=self._test_id,
+            summary_html=_build_summary_html(self._logs_to_links()),
+            status_v2=status,
+            failure_reason=failure_reason,
+        )
 
     def _artifact_to_raw_input(self, artifact_content):
         content = artifact_content

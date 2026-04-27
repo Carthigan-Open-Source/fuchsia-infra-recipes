@@ -41,7 +41,24 @@ def RunSteps(api):
 
     step = api.step("changing test status step", ["echo", "reported_step_test"])
     prepared_step = api.reported_step.prepare_step("changing_test_status", step)
-    prepared_step.set_test_status(TestResult.Status.FAILED, FailureReason.Kind.ORDINARY)
+    prepared_step.set_test_status(
+        TestResult.Status.FAILED,
+        failure_reason=FailureReason(
+            kind=FailureReason.Kind.ORDINARY,
+            errors=[FailureReason.Error(message="this is a test failure message")],
+        ),
+    )
+    prepared_step.upload()
+
+    step = api.step("truncation step", ["echo", "reported_step_test"])
+    prepared_step = api.reported_step.prepare_step("truncation_test", step)
+    prepared_step.set_test_status(
+        TestResult.Status.FAILED,
+        failure_reason=FailureReason(
+            kind=FailureReason.Kind.ORDINARY,
+            errors=[FailureReason.Error(message="😀a" * 1000)],
+        ),
+    )
     prepared_step.upload()
 
 

@@ -763,7 +763,8 @@ class FuchsiaBuildResults:
                     )
 
                     prepared_step.set_test_status(
-                        TestResult.Status.FAILED, FailureReason.Kind.ORDINARY
+                        TestResult.Status.FAILED,
+                        failure_reason=FailureReason(kind=FailureReason.Kind.ORDINARY),
                     )
 
                     presentation.status = self._api.step.FAILURE
@@ -1480,6 +1481,17 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             summary = fint_build_artifacts.failure_summary.splitlines()
             presentation.logs[FAILURE_SUMMARY_LOG] = summary
             prepared_step.add_artifact(FAILURE_SUMMARY_LOG, summary)
+            prepared_step.set_test_status(
+                TestResult.Status.FAILED,
+                failure_reason=FailureReason(
+                    kind=FailureReason.Kind.ORDINARY,
+                    errors=[
+                        FailureReason.Error(
+                            message=fint_build_artifacts.failure_summary
+                        )
+                    ],
+                ),
+            )
 
         if assembly_manifest_path := _get_assembly_manifest_path(
             self.m, gn_results.build_dir
