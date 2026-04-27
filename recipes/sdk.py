@@ -507,7 +507,12 @@ def run_external_tests(
             )
         ]
 
-    cl_subject = f"[test] Dryrun SDK version {sdk_id}"
+    build_input = api.buildbucket.build.input
+    if build_input.gerrit_changes:
+        change = build_input.gerrit_changes[0]
+        cl_subject = f"[test] Update fuchsia to include https://{change.host}/c/{change.project}/+/{change.change} (SDK {sdk_id})"
+    else:
+        cl_subject = f"[test] Update fuchsia to go/bbid/{api.buildbucket.build.id} (SDK {sdk_id})"
 
     api.presubmit_util.orchestrate(
         options=external_testing,
@@ -752,4 +757,31 @@ def GenTests(api):
                 "cipd_ref": "latest",
             },
         )
+    )
+    yield (
+        api.test("external_testing_tryjob")
+        + api.buildbucket.try_build(
+            project="fuchsia",
+            bucket="try",
+            builder="builder",
+            change_number=123456,
+            patch_set=1,
+        )
+        + properties(
+            sdk_override_configs=InputProperties.SDKOverrideConfigs(
+                override_config_file="override_config",
+            ),
+            external_testing={
+                "downstream_projects": [
+                    {
+                        "name": "foo",
+                        "gerrit_host": "foo-review.googlesource.com",
+                        "gerrit_project": "foo-repo",
+                    },
+                ]
+            },
+        )
+        + sdk_subbuild(SDK_ARCHIVE_OUTPUT_KEY)
+        + api.presubmit_util.create_cl("foo", nesting="run external tests")
+        + api.presubmit_util.wait_for_presubmit("foo", nesting="run external tests")
     )

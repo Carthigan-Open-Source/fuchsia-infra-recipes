@@ -1381,7 +1381,7 @@
       "-gerrit-project",
       "repo",
       "-subject",
-      "[test] Dryrun SDK version 123",
+      "[test] Update fuchsia to go/bbid/8945511751514863184 (SDK 123)",
       "-json-output",
       "/path/to/tmp/json",
       "-file-edit",
