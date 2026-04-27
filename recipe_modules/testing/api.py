@@ -320,10 +320,8 @@ class FuchsiaTestResults:
             return
 
         variants = {
-            "bucket": self._api.buildbucket.build.builder.bucket,
-            "builder": self._api.buildbucket.build.builder.builder,
-            "board": oi.fint_set_metadata.board,
             "build_type": oi.fint_set_metadata.compilation_mode,
+            "board": oi.fint_set_metadata.board,
             "product": oi.fint_set_metadata.product,
             "test_environment": self.env_name,
         }
