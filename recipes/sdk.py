@@ -507,9 +507,11 @@ def run_external_tests(
             )
         ]
 
+    cl_subject = f"[test] Dryrun SDK version {sdk_id}"
+
     api.presubmit_util.orchestrate(
         options=external_testing,
-        cl_subject=f"[test] Dryrun SDK version {sdk_id}",
+        cl_subject=cl_subject,
         file_edits=file_edits,
         package_overrides=final_package_overrides,
         gclient_variables=gclient_variables,

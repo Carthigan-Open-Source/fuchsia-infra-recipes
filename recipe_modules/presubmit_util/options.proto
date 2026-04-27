@@ -41,6 +41,11 @@ message DownstreamProject {
 
   // Patch number of an existing CL
   int32 patchset_number = 11;
+
+  // Whether to include sub-invocations in ResultDB for this project.
+  // It should only be used when the downstream is fuchsia-owned
+  // and has only a few ResultDB results, to avoid mass duplication.
+  bool include_sub_invs = 12;
 }
 
 message Options {

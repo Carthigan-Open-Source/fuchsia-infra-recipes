@@ -64,6 +64,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                     file_edits=file_edits,
                     cl_subject=cl_subject,
                     extra_downstream_tests=extra_downstream_tests,
+                    include_sub_invs=downstream_project.include_sub_invs,
                 )
                 triggered_presubmits.append(
                     (downstream_project, change_num, buildbucket_ids)
@@ -123,6 +124,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         file_edits,
         cl_subject,
         extra_downstream_tests,
+        include_sub_invs=False,
     ):
         """Start a presubmit against a downstream project.
 
@@ -248,6 +250,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                 change_num=change_num,
                 patchset_num=patchset_num,
                 properties=properties,
+                include_sub_invs=include_sub_invs,
             )
 
         # If specific tryjobs are not listed, it's sufficient to trigger presubmit
@@ -419,6 +422,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         change_num=None,
         patchset_num=None,
         properties=None,
+        include_sub_invs=False,
     ):
         """Trigger tryjobs on a Buildbucket-based presubmit.
 
@@ -466,11 +470,12 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
             builds = self.m.buildbucket.schedule(
                 reqs,
                 step_name="schedule",
-                # Don't propagate ResultDB data from the tryjobs. It may be
-                # useful, but it can result in a huge amount of ResultDB data if
-                # we're running many tryjobs. We also don't want to pollute our
-                # ResultDB data with data from other projects.
-                include_sub_invs=False,
+                # Don't propagate ResultDB data from the tryjobs by default.
+                # It may be useful, but it can result in a huge amount of
+                # ResultDB data if we're running many tryjobs. We also don't
+                # want to pollute our ResultDB data with data from other
+                # projects.
+                include_sub_invs=include_sub_invs,
             )
         return [b.id for b in builds]
 

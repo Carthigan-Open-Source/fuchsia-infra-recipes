@@ -69,6 +69,7 @@ def GenTests(api):
         update_script=None,
         change_number=None,
         patchset_number=None,
+        include_sub_invs=None,
     ):
         return json_format.MessageToDict(
             DownstreamProject(
@@ -82,6 +83,7 @@ def GenTests(api):
                 update_script=update_script,
                 change_number=change_number,
                 patchset_number=patchset_number,
+                include_sub_invs=include_sub_invs,
             ),
             preserving_proto_field_name=True,
         )
@@ -259,4 +261,39 @@ def GenTests(api):
             ),
         )
         + api.presubmit_util.wait_for_presubmit("foo_external_presubmit", success=True)
+    )
+    yield (
+        api.test("downstream_try_with_sub_invs")
+        + api.properties(
+            use_file_edits=True,
+            downstream_projects=[
+                downstream_project(name="foo_external_presubmit", include_sub_invs=True)
+            ],
+        )
+        + api.buildbucket.try_build(
+            project="fuchsia",
+            bucket="try",
+            builder="foo.x64-debug",
+            change_number=123456,
+            patch_set=1,
+        )
+        + api.presubmit_util.create_cl("foo_external_presubmit")
+        + api.presubmit_util.wait_for_presubmit("foo_external_presubmit")
+    )
+    yield (
+        api.test("downstream_ci_with_sub_invs")
+        + api.properties(
+            use_file_edits=True,
+            downstream_projects=[
+                downstream_project(name="foo_external_presubmit", include_sub_invs=True)
+            ],
+        )
+        + api.buildbucket.ci_build(
+            project="fuchsia",
+            bucket="ci",
+            builder="foo.x64-debug",
+            build_number=123,
+        )
+        + api.presubmit_util.create_cl("foo_external_presubmit")
+        + api.presubmit_util.wait_for_presubmit("foo_external_presubmit")
     )
