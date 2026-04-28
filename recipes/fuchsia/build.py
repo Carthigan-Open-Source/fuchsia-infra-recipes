@@ -697,6 +697,46 @@ def run_build_steps(
             dest_property
         ] = orchestration_inputs_digest
 
+    # The coverage data pipeline depends on this test_category_cas_digest output
+    # property to locate and download the test category metadata. Note: this is
+    # only used for coverage builders which do not run perfcompare builds, so we
+    # don't need a dynamic property name.
+    if props.coverage_collection:
+        with api.step.nest("upload test category metadata to CAS") as presentation:
+            temp_dir = api.path.mkdtemp("category_metadata_upload")
+            metadata_dir = temp_dir / "test_category"
+            api.file.ensure_directory("create metadata directory", metadata_dir)
+            files_to_upload = False
+
+            target_metadata_path = build_results.build_dir / "target_metadata.json"
+            api.path.mock_add_paths(target_metadata_path)
+            if api.path.exists(target_metadata_path):
+                api.file.copy(
+                    "copy target_metadata.json",
+                    target_metadata_path,
+                    metadata_dir / "target_metadata.json",
+                )
+                files_to_upload = True
+
+            testing_metadata_matches = api.file.glob_paths(
+                "glob testing_metadata.json",
+                build_results.build_dir,
+                "*/obj/tools/devshell/python/test-category/testing_metadata.json",
+            )
+            if testing_metadata_matches:
+                # We expect only one testing_metadata.json file to be found.
+                match = testing_metadata_matches[0]
+                api.file.copy(
+                    "copy testing_metadata.json",
+                    match,
+                    metadata_dir / "testing_metadata.json",
+                )
+                files_to_upload = True
+
+            if files_to_upload:
+                digest = api.cas_util.upload(temp_dir, step_name="upload")
+                presentation.properties["test_category_cas_digest"] = digest
+
     if spec.artifact_gcs_bucket:
         build_results.upload_artifacts(sign_artifacts=spec.build.sign_artifacts)
         if spec.test.test_on_gce and spec.build.run_tests:
@@ -1093,6 +1133,14 @@ def GenTests(api):
             coverage_collection=CoverageCollectionType.FULL,
         )
         + api.build.create_shards()
+        + api.step_data(
+            "upload test category metadata to CAS.glob testing_metadata.json",
+            api.file.glob_paths(
+                [
+                    "host_x64/obj/tools/devshell/python/test-category/testing_metadata.json"
+                ]
+            ),
+        )
     )
 
     yield (
@@ -1103,6 +1151,14 @@ def GenTests(api):
             coverage_collection=CoverageCollectionType.SELECTIVE,
         )
         + api.build.create_shards()
+        + api.step_data(
+            "upload test category metadata to CAS.glob testing_metadata.json",
+            api.file.glob_paths(
+                [
+                    "host_x64/obj/tools/devshell/python/test-category/testing_metadata.json"
+                ]
+            ),
+        )
     )
 
     # Test that max_attempts_per_test is ignored if no affected tests are
