@@ -646,7 +646,14 @@ def process_coverage(
     try:
         api.step("covargs", cmd)
     finally:
-        api.cas_util.upload(temp_dir, step_name="upload temporary files")
+        # Keep this output property even after debugging phase. The test coverage data
+        # pipeline reads the output property `coverage_cas_digest` to fetch the
+        # coverage.json file.
+        api.cas_util.upload(
+            temp_dir,
+            step_name="upload temporary files",
+            output_property="coverage_cas_digest",
+        )
 
     # Upload the coverage report to the Chromium coverage service.
     if not is_ctf_coverage and not api.buildbucket.build.input.gerrit_changes:
