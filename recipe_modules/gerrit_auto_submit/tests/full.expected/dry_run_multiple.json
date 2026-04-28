@@ -40,7 +40,11 @@
   },
   {
     "cmd": [],
-    "name": "fuchsia"
+    "name": "fuchsia",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@1 change submitted@@@",
+      "@@@STEP_LINK@3965@https://fuchsia-review.googlesource.com/c/myProject/+/3965@@@"
+    ]
   },
   {
     "cmd": [],
@@ -390,7 +394,11 @@
   },
   {
     "cmd": [],
-    "name": "test"
+    "name": "test",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@1 change submitted@@@",
+      "@@@STEP_LINK@1234@https://test-review.googlesource.com/c/myProject/+/1234@@@"
+    ]
   },
   {
     "cmd": [],

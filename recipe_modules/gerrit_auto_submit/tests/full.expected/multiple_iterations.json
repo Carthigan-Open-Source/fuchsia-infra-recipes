@@ -42,7 +42,8 @@
     "cmd": [],
     "name": "0",
     "~followup_annotations": [
-      "@@@STEP_TEXT@1 change submitted@@@"
+      "@@@STEP_TEXT@1 change submitted@@@",
+      "@@@STEP_LINK@fuchsia:3965@https://fuchsia-review.googlesource.com/c/myProject/+/3965@@@"
     ]
   },
   {

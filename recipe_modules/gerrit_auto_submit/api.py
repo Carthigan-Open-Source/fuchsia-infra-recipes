@@ -482,6 +482,11 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                         presentation.step_text = (
                             f"{pluralize('change', submitted_changes)} submitted"
                         )
+                        for host, change in submitted_changes:
+                            host_prefix = host.split("-review")[0]
+                            presentation.links[f"{host_prefix}:{change['_number']}"] = (
+                                self._get_change_url(host, change)
+                            )
 
                 if not opts.repeat_duration_seconds or self.m.time.time() > finish_time:
                     break
@@ -504,7 +509,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         state: state_pb.BuilderState,
         dry_run: bool,
         results: dict[str, list[str]],
-    ) -> list[Change]:
+    ) -> list[tuple[str, Change]]:
         max_attempts = opts.max_attempts or DEFAULT_MAX_ATTEMPTS
 
         # Process hosts in a random order so if there's a problem with ACLs for one of
@@ -522,25 +527,32 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             else:
                 ctx = self.m.step.nest(gerrit_host.split("-review")[0])
 
-            with ctx:
+            with ctx as host_presentation:
                 host_state = state.host_states[gerrit_host]
 
                 # Retrieve each tree status at most once per iteration.
                 tree_status_cache = {}
 
-                submitted_changes.extend(
-                    self.process_host(
-                        project=(
-                            opts.project or self.m.buildbucket.build.builder.project
-                        ),
-                        cq_config_name=opts.cq_config_name or self.m.cv.CONFIG_FILE,
-                        gerrit_host=gerrit_host,
-                        auto_submit_label=auto_submit_label,
-                        max_attempts=max_attempts,
-                        dry_run=dry_run,
-                        host_state=host_state,
-                        results=results,
-                        tree_status_cache=tree_status_cache,
-                    )
+                changes = self.process_host(
+                    project=(opts.project or self.m.buildbucket.build.builder.project),
+                    cq_config_name=opts.cq_config_name or self.m.cv.CONFIG_FILE,
+                    gerrit_host=gerrit_host,
+                    auto_submit_label=auto_submit_label,
+                    max_attempts=max_attempts,
+                    dry_run=dry_run,
+                    host_state=host_state,
+                    results=results,
+                    tree_status_cache=tree_status_cache,
                 )
+                submitted_changes.extend((gerrit_host, c) for c in changes)
+
+                if host_presentation and changes:
+                    host_presentation.step_text = (
+                        f"{pluralize('change', changes)} submitted"
+                    )
+                    for change in changes:
+                        host_presentation.links[str(change["_number"])] = (
+                            self._get_change_url(gerrit_host, change)
+                        )
+
         return submitted_changes
