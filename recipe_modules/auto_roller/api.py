@@ -465,11 +465,11 @@ class AutoRollerApi(recipe_api.RecipeApi):
         ):
             change.presubmit_result = self._wait_for_cq(change, opts)
 
-        if not change.success:
+        if not change.success or opts.include_sub_invs:
             with self.m.step.nest("builds") as pres:
-                change.tryjob_status = self._summarize_builds(change=change)
+                change.tryjob_status = self._summarize_builds(change=change, opts=opts)
                 change.tryjob_status.present(
-                    show_failures_as_step_failures=True,
+                    show_failures_as_step_failures=not change.success,
                     pres=pres,
                 )
 
@@ -1067,7 +1067,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         cq_votes = cq_label.get("all", [])
         return {val for vote in cq_votes if (val := vote.get("value"))}
 
-    def _summarize_builds(self, change: GerritChange) -> TryjobStatus:
+    def _summarize_builds(self, change: GerritChange, opts: Options) -> TryjobStatus:
         predicate = builds_service_pb.BuildPredicate()
         assert change.number and change.patchset, "no change number or patchset"
         predicate.gerrit_changes.append(
@@ -1087,6 +1087,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
         fields = list(self.m.buildbucket.DEFAULT_FIELDS)
         fields.append("summary_markdown")
+        if opts.include_sub_invs:
+            fields.append("infra.resultdb.invocation")
         search_result = self.m.buildbucket.search(predicate=predicate, fields=fields)
 
         DictOfBuildLists = Mapping[str, list[build_pb.Build]]
@@ -1096,7 +1098,10 @@ class AutoRollerApi(recipe_api.RecipeApi):
         names: set[str] = set()
 
         now = self.m.time.utcnow()
+        invocations = []
         for build in search_result:
+            if opts.include_sub_invs and build.infra.resultdb.invocation:
+                invocations.append(build.infra.resultdb.invocation)
             if build.start_time:
                 start_time = build.start_time.ToDatetime()
                 if now - start_time > datetime.timedelta(hours=24):
@@ -1117,6 +1122,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 failed_by_name[name].append(build)
             else:
                 running_by_name[name].append(build)
+
+        if invocations:
+            self.m.resultdb.include_invocations(invocations)
 
         sorted_names = sorted(names)
 
@@ -1222,7 +1230,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         if "Commit-Queue" not in details["labels"] or set_cq == 0:
             return PresubmitResult.SUCCESS
 
-        tryjob_status = self._summarize_builds(change=change)
+        tryjob_status = self._summarize_builds(change=change, opts=opts)
         tryjob_status.present(
             show_failures_as_step_failures=False,
             pres=iteration_pres,

@@ -75,6 +75,7 @@ def GenTests(api):
         no_tryjobs=False,
         force_submit=False,
         include_tryjobs=None,
+        include_sub_invs=False,
         labels_to_set=None,
         labels_to_wait_on=None,
         bot_commit=False,
@@ -100,6 +101,7 @@ def GenTests(api):
                 dry_run=dry_run,
                 force_submit=force_submit,
                 include_tryjobs=include_tryjobs,
+                include_sub_invs=include_sub_invs,
                 labels_to_set=labels_to_set,
                 labels_to_wait_on=labels_to_wait_on,
                 no_tryjobs=no_tryjobs,
@@ -563,6 +565,22 @@ def GenTests(api):
             include_tryjobs={"luci.fuchsia.try": ["fuchsia-coverage"]},
         )
         + api.auto_roller.dry_run_success()
+    )
+
+    # Set include_sub_invs to True to include sub-invocations.
+    yield (
+        test("include_sub_invs")
+        + properties(
+            dry_run=True,
+            include_sub_invs=True,
+        )
+        + api.auto_roller.dry_run_success()
+        + api.auto_roller.builds(
+            api.auto_roller.passed_build(
+                builder="passed",
+            ),
+            name="check for completion.check if done (0).buildbucket.search",
+        )
     )
 
     # Set wait_for_merge to wait for CL with "MERGED" status, ignoring other Gerrit labels.
