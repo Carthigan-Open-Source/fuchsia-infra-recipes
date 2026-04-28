@@ -11,10 +11,7 @@ class TestFiltererTestApi(recipe_test_api.RecipeTestApi):
         self, skipped_shards: list, filtered_task_requests: list, nesting: str = ""
     ) -> step_data.StepData:
         prefix = f"{nesting}." if nesting else ""
-        step_name = (
-            prefix
-            + "calculate skipped shards and filtered task requests for presubmit retries"
-        )
+        step_name = prefix + "check for skippable tests"
         return self.step_data(
             step_name,
             self.m.json.output(skipped_shards, name="skipped_shards"),

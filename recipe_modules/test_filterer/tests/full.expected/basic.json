@@ -16,7 +16,7 @@
       "-presubmit_retry_metadata_json_path",
       "{\"shard_to_failed_tests_map\": {\"NUC-(1)|builder\": [\"test1\", \"test2\"], \"NUC-(2)|builder\": [\"test3\", \"test4\"], \"NUC-(3)|builder\": [\"test5\", \"test6\"]}, \"shards_with_tefmocheck_failures\": [\"NUC-(1)|builder\", \"NUC-(2)|builder\"]}"
     ],
-    "name": "calculate skipped shards and filtered task requests for presubmit retries",
+    "name": "check for skippable tests",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output[skipped_shards]@[@@@",
       "@@@STEP_LOG_LINE@json.output[skipped_shards]@  {@@@",

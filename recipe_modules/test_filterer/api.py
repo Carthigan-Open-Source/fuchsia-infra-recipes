@@ -96,10 +96,7 @@ class TestFiltererApi(recipe_api.RecipeApi):
             ]
         )
 
-        step_result = self.m.step(
-            "calculate skipped shards and filtered task requests for presubmit retries",
-            cmd,
-        )
+        step_result = self.m.step("check for skippable tests", cmd)
 
         skipped_shards = [
             self.m.testsharder.Shard.from_jsonish(s)

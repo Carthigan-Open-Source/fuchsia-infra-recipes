@@ -1499,7 +1499,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build and run tests with latest source code.calculate skipped shards and filtered task requests for presubmit retries",
+    "name": "build and run tests with latest source code.check for skippable tests",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output[skipped_shards]@[]@@@",

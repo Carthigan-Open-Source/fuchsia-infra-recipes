@@ -983,7 +983,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "calculate skipped shards and filtered task requests for presubmit retries",
+    "name": "check for skippable tests",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output[skipped_shards]@[@@@",
       "@@@STEP_LOG_LINE@json.output[skipped_shards]@  {@@@",
