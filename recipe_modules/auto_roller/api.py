@@ -1124,7 +1124,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 running_by_name[name].append(build)
 
         if invocations:
-            self.m.resultdb.include_invocations(invocations)
+            self.m.resultdb.include_invocations(
+                self.m.resultdb.invocation_ids(invocations)
+            )
 
         sorted_names = sorted(names)
 
