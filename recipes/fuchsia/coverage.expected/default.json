@@ -1283,6 +1283,9 @@
       "@@@STEP_LOG_LINE@json.output@              \"810\",@@@",
       "@@@STEP_LOG_LINE@json.output@              \"910\"@@@",
       "@@@STEP_LOG_LINE@json.output@            ],@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"test_category_cas_digest\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@              \"sub-builder\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"@@@",
+      "@@@STEP_LOG_LINE@json.output@            },@@@",
       "@@@STEP_LOG_LINE@json.output@            \"test_orchestration_inputs_digest\": \"abc\"@@@",
       "@@@STEP_LOG_LINE@json.output@          }@@@",
       "@@@STEP_LOG_LINE@json.output@        },@@@",
@@ -2615,6 +2618,13 @@
     "name": "emit fuchsia revision",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@fuchsia_revision@\"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "emit test category cas digest",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@test_category_cas_digest@{\"sub-builder\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"}@@@"
     ]
   },
   {

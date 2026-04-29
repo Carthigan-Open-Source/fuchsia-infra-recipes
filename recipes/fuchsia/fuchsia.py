@@ -611,6 +611,7 @@ def run_build_steps(
         api.testing_requests.ENABLED_EXPERIMENTS_PROPERTY,
         # Used for seeing zbi size changes between commits.
         api.build.ZBI_SIZE_PROPERTY,
+        api.testing.TEST_CATEGORY_CAS_DIGEST_PROPERTY,
     ):
         if prop in output_props:
             presentation.properties[prop] = output_props[prop]

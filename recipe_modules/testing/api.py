@@ -21,6 +21,9 @@ from RECIPE_MODULES.fuchsia.utils import nice_duration, pluralize
 # of the tests that were run.
 TEST_SUMMARY_JSON = "summary.json"
 
+# Property used to pass the CAS digest of test coverage metadata between builds.
+TEST_CATEGORY_CAS_DIGEST_PROPERTY = "test_category_cas_digest"
+
 # These env vars cause botanist to only run an explicitly specified list
 # of tests, skipping all others, for example when doing retries of
 # failed tests in presubmit. If the allowlist is empty, all tests will
@@ -819,6 +822,7 @@ class TestingApi(recipe_api.RecipeApi):
     FuchsiaTestResults = FuchsiaTestResults
 
     TEST_SUMMARY_JSON = TEST_SUMMARY_JSON
+    TEST_CATEGORY_CAS_DIGEST_PROPERTY = TEST_CATEGORY_CAS_DIGEST_PROPERTY
     _TEST_RESULT_INFRA_FAILURE = "INFRA_FAIL"
 
     def shard_name_from_task(self, shard_name):

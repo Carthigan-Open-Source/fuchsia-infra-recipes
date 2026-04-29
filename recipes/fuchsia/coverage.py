@@ -180,6 +180,7 @@ def RunSteps(api, props):
     summary_files = {CLANG_TYPE: [], RUST_TYPE: []}
     covargs_inputs_tree = api.file.symlink_tree(api.path.mkdtemp("covargs_inputs"))
     builds_to_collect = set(build_ids)
+    test_category_cas_digest = {}
     with api.step.nest("process builds"):
         while len(builds_to_collect) > 0:
             builds_to_collect = sorted(builds_to_collect)
@@ -208,6 +209,11 @@ def RunSteps(api, props):
                 orchestration_inputs_hash = get_output_property(
                     build, api.build.test_orchestration_inputs_property_name(False)
                 )
+                child_digest = get_output_property(
+                    build, api.testing.TEST_CATEGORY_CAS_DIGEST_PROPERTY
+                )
+                if child_digest:
+                    test_category_cas_digest.update(child_digest)
                 if not orchestration_inputs_hash:
                     # Only return an InfraFailure if all failures are infra failures.
                     # Otherwise, return a StepFailure.
@@ -320,6 +326,12 @@ def RunSteps(api, props):
 
     with api.step.nest("emit fuchsia revision") as pres:
         pres.properties[FUCHSIA_REVISION_PROPERTY] = fuchsia_commit.id
+
+    if test_category_cas_digest:
+        with api.step.nest("emit test category cas digest") as pres:
+            pres.properties[api.testing.TEST_CATEGORY_CAS_DIGEST_PROPERTY] = (
+                test_category_cas_digest
+            )
 
     if not api.buildbucket.build.input.gerrit_changes and commit_already_processed(
         api, fuchsia_commit.id
@@ -942,6 +954,9 @@ def GenTests(api):
         output_props={
             "test-swarming-task-ids": ["610", "710", "810", "910"],
             "test_orchestration_inputs_digest": "abc",
+            "test_category_cas_digest": {
+                "sub-builder": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0"
+            },
         },
         status="SUCCESS",
     )

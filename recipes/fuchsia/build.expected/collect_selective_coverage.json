@@ -7365,7 +7365,7 @@
     "cmd": [],
     "name": "upload test category metadata to CAS",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@test_category_cas_digest@\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"@@@"
+      "@@@SET_BUILD_PROPERTY@test_category_cas_digest@{\"builder\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"}@@@"
     ]
   },
   {

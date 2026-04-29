@@ -45,6 +45,7 @@ DEPS = [
     "fuchsia/release",
     "fuchsia/sso",
     "fuchsia/swarming_retry",
+    "fuchsia/testing",
     "fuchsia/testing_requests",
     "fuchsia/testsharder",
     "recipe_engine/buildbucket",
@@ -735,7 +736,9 @@ def run_build_steps(
 
             if files_to_upload:
                 digest = api.cas_util.upload(temp_dir, step_name="upload")
-                presentation.properties["test_category_cas_digest"] = digest
+                presentation.properties[
+                    api.testing.TEST_CATEGORY_CAS_DIGEST_PROPERTY
+                ] = {api.buildbucket.build.builder.builder: digest}
 
     if spec.artifact_gcs_bucket:
         build_results.upload_artifacts(sign_artifacts=spec.build.sign_artifacts)
