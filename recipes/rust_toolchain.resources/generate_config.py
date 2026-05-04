@@ -101,6 +101,7 @@ llvm-libunwind = "in-tree"
 jemalloc = {jemalloc}
 {rust_thinlto}
 verbose-tests = true
+deny-warnings = false
 
 # Enable full debuginfo for libstd.
 debuginfo-level-std = 2
