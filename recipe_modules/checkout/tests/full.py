@@ -136,6 +136,12 @@ def GenTests(api):
         api.buildbucket_util.test(
             "global_integration_tryjob", tryjob=True, repo="integration"
         )
+        + api.step_data(
+            "checkout.get commit msg",
+            api.raw_io.stream_output_text(
+                "Test message\n\nCr-Commit-Position: refs/heads/main@{#123}\n"
+            ),
+        )
     )
 
     yield (
@@ -439,6 +445,12 @@ def GenTests(api):
             repo="not-fuchsia",
         )
         + api.properties(base_manifest_revision="base_revision")
+        + api.step_data(
+            "checkout.get commit msg",
+            api.raw_io.stream_output_text(
+                "Test message\n\nCr-Commit-Position: invalid_position\n"
+            ),
+        )
     )
 
     yield (

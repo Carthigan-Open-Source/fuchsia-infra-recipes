@@ -275,6 +275,24 @@ class FuchsiaCheckoutResults(CheckoutResults):
         build = self._api.buildbucket.build
         # Note that the triggering commit won't always be integration.git.
         commit = build.input.gitiles_commit
+
+        # Read commit message to check for Cr-Commit-Position footer.
+        with self._api.context(cwd=self._root_dir / "integration"):
+            message = self._api.git.get_commit_message(
+                commit=self.integration_base_revision
+            )
+
+        footer_value = self._api.git.read_commit_footer(
+            message, footer="Cr-Commit-Position"
+        )
+        position = self._integration_revision_count
+        if footer_value:
+            try:
+                _, position = self._api.commit_position.parse(footer_value)
+            except ValueError:
+                # Fallback if parsing fails
+                pass
+
         return resultdb_common_pb2.Sources(
             gitiles_commit=resultdb_common_pb2.GitilesCommit(
                 host=url.hostname,
@@ -283,7 +301,7 @@ class FuchsiaCheckoutResults(CheckoutResults):
                 # the ref should always match the integration ref.
                 ref=commit.ref,
                 commit_hash=self.integration_base_revision,
-                position=self._integration_revision_count,
+                position=position,
             ),
             changelists=[
                 resultdb_common_pb2.GerritChange(
