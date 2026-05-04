@@ -85,6 +85,9 @@ from PB.recipe_modules.fuchsia.bisector import properties as properties_pb2
 from PB.recipe_modules.fuchsia.bisector.options import Options as BisectorOptions
 from PB.recipe_modules.fuchsia.bisector.properties import Commit, InputProperties
 
+USER_AGENT_KEY = "user_agent"
+BISECTOR_USER_AGENT = "bisector"
+
 
 @dataclasses.dataclass(frozen=True)
 class Remote:
@@ -229,7 +232,19 @@ class BisectorApi(recipe_api.RecipeApi):
 
         # If the builder hasn't recently passed, we don't have a
         # known good commit and can't bisect.
-        if not self.m.builder_status.has_recently_passed(status):
+        def is_bisector_build(build):
+            return any(
+                tag.key == USER_AGENT_KEY and tag.value == BISECTOR_USER_AGENT
+                for tag in build.tags
+            )
+
+        # Check for recent passes (excluding bisector builds that might have run
+        # on old commits). This ensures that we don't start new bisections when
+        # the last non-bisector passing build falls out of the window.
+        if not any(
+            build.status == common_pb.SUCCESS and not is_bisector_build(build)
+            for build in status.builds
+        ):
             self.m.step.empty("no recent passes")
             return result
 
@@ -621,8 +636,8 @@ class BisectorApi(recipe_api.RecipeApi):
                         },
                         tags=[
                             common_pb.StringPair(
-                                key="user_agent",
-                                value="bisector",
+                                key=USER_AGENT_KEY,
+                                value=BISECTOR_USER_AGENT,
                             ),
                         ],
                     ),

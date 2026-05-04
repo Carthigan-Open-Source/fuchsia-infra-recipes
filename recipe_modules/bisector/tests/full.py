@@ -725,3 +725,36 @@ def GenTests(api) -> Iterator[recipe_test_api.TestData]:
         + assert_buildbucket_scheduled()
         + drop_expectations_must_be_last()
     )
+
+    def make_build(status, n):
+        b = getattr(api.builder_status, status)()
+        b.input.gitiles_commit.id = api.bisector.commit40(5 * n)
+        b.input.gitiles_commit.ref = "refs/heads/main"
+        b.input.gitiles_commit.host = "fuchsia.googlesource.com"
+        b.input.gitiles_commit.project = "fuchsia"
+        return b
+
+    pass_build = make_build("passed", 0)
+    pass_build.tags.add(key="user_agent", value="bisector")
+
+    fail_build = make_build("failure", 1)
+
+    yield (
+        test("ignore_bisector_passes")
+        + properties()
+        + mock_buildbucket_config(
+            bucket_config(
+                "abc.ci",
+                builder_config("foo"),
+            )
+        )
+        + including_bucket("abc.ci")
+        + including_builder("abc.ci", 1)
+        + api.buildbucket.simulated_search_results(
+            [pass_build, fail_build],
+            step_name="abc.ci.foo.buildbucket.search",
+        )
+        + api.post_check(post_process.MustRun, "abc.ci.foo.no recent passes")
+        + assert_nothing_to_launch()
+        + drop_expectations_must_be_last()
+    )
