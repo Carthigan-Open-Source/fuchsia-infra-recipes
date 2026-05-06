@@ -81,6 +81,7 @@ def RunSteps(api, props):
                     f"-DCMAKE_CXX_COMPILER={cipd_dir.joinpath('bin', 'clang-cl.exe')}",
                     f"-DCMAKE_MAKE_PROGRAM={api.ninja.path}",
                     f"-DCMAKE_SYSROOT={api.windows_sdk.sdk_dir}",
+                    "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded",
                     "-DCMAKE_MT=mt.exe",
                     "-DCMAKE_RC=rc.exe",
                 ]

@@ -3053,6 +3053,7 @@
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang-cl.exe",
       "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-DCMAKE_SYSROOT=[CACHE]/windows_sdk",
+      "-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded",
       "-DCMAKE_MT=mt.exe",
       "-DCMAKE_RC=rc.exe"
     ],
