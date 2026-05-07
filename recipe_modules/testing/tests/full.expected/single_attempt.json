@@ -1887,6 +1887,8 @@
       "-var",
       "build_type:",
       "-var",
+      "builder:builder",
+      "-var",
       "product:products/core.gni",
       "-var",
       "test_environment:QEMU-x64",

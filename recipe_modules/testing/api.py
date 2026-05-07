@@ -323,6 +323,7 @@ class FuchsiaTestResults:
             return
 
         variants = {
+            "builder": self._api.buildbucket.build.builder.builder,
             "build_type": oi.fint_set_metadata.compilation_mode,
             "board": oi.fint_set_metadata.board,
             "product": oi.fint_set_metadata.product,

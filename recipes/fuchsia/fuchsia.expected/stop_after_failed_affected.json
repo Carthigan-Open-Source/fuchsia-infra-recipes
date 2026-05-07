@@ -2739,6 +2739,8 @@
       "-var",
       "build_type:debug",
       "-var",
+      "builder:builder",
+      "-var",
       "product:product.gni",
       "-var",
       "test_environment:QEMU-x64",
