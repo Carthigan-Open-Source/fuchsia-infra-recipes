@@ -100,8 +100,9 @@ def RunSteps(api, props):
                 checkout.release_version,
                 props.ref_settings,
             )
-            # Consumed by the sdk.py recipe.
-            presentation.properties["cipd_ref"] = cipd_ref
+            if cipd_ref:
+                # Consumed by the sdk.py recipe.
+                presentation.properties["cipd_ref"] = cipd_ref
 
     with api.step.nest("got_revision") as presentation:
         presentation.properties[api.checkout.RESULTDB_SOURCES_PROPERTY] = (

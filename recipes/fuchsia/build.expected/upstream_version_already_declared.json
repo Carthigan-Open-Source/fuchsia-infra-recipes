@@ -903,10 +903,7 @@
   },
   {
     "cmd": [],
-    "name": "resolve cipd ref",
-    "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@cipd_ref@null@@@"
-    ]
+    "name": "resolve cipd ref"
   },
   {
     "cmd": [],
