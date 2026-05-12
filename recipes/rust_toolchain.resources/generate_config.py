@@ -347,9 +347,6 @@ def generate_env(args):
             "-Cforce-unwind-tables=yes",
         ]
 
-        # We need to enable SCS if we're on an arch that supports it.
-        if gn_arch == "riscv64" or gn_arch == "arm64":
-            args_list.append("-Zsanitizer=shadow-call-stack")
         # Aarch64 also needs to set fixed-x18 for SCS.
         if gn_arch == "arm64":
             args_list.append("-Zfixed-x18")
