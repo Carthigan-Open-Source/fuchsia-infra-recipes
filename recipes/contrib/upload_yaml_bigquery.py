@@ -25,12 +25,9 @@ DEPS = [
     "fuchsia/raw_result",
     "fuchsia/yaml",
     "recipe_engine/context",
-    "recipe_engine/file",
     "recipe_engine/json",
-    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/raw_io",
-    "recipe_engine/step",
 ]
 
 PROPERTIES = InputProperties
@@ -48,32 +45,9 @@ def RunSteps(api, props):
             "--format=%cI",
             stdout=api.raw_io.output_text(),
         ).stdout.rstrip()
-
-        yaml_path = git_path / props.yaml_path
-        if api.properties.get("test_mock_dir", False):
-            api.path.mock_add_directory(yaml_path)
-
-        if api.path.isdir(yaml_path):
-            with api.step.nest(f"read yaml directory {props.yaml_path}"):
-                files = api.file.listdir(
-                    "list yaml files",
-                    yaml_path,
-                    test_data=["file1.yaml", "file2.yaml"],
-                )
-                data_dict = {}
-                for f in sorted(files):
-                    basename = api.path.basename(f)
-                    file_data = api.yaml.read_file(
-                        f"read {basename}",
-                        f,
-                        test_data={"a": {basename.partition(".")[0]: 1}},
-                    )
-                    data_dict = deep_merge(data_dict, file_data)
-        else:
-            data_dict = api.yaml.read_file(
-                "read " + props.yaml_path, yaml_path, test_data={"foo": "bar"}
-            )
-
+        data_dict = api.yaml.read_file(
+            "read " + props.yaml_path, props.yaml_path, test_data={"foo": "bar"}
+        )
     data_str = api.json.dumps(data_dict, indent=2)
     rows = [{"timestamp": timestamp, "revision": revision, "data": data_str}]
     api.bqupload.insert(
@@ -85,17 +59,9 @@ def RunSteps(api, props):
     )
 
 
-def deep_merge(dict1, dict2):
-    for k, v in dict2.items():
-        if isinstance(v, dict) and k in dict1 and isinstance(dict1[k], dict):
-            dict1[k] = deep_merge(dict1[k], v)
-        else:
-            dict1[k] = v
-    return dict1
-
-
 def GenTests(api):
     repo = "https://fuchsia.googlesource.com/infra/salt"
+    yaml_path = "pillar/generated/crimson.sls"
     bq_project = "fuchsia-infra-monitoring-dev"
     bq_dataset = "salt_master_monitoring"
     bq_table = "crimson"
@@ -103,20 +69,9 @@ def GenTests(api):
         api.buildbucket_util.test("success", git_repo=repo)
         + api.properties(
             repo=repo,
-            yaml_path="pillar/generated/crimson.sls",
+            yaml_path=yaml_path,
             bq_project=bq_project,
             bq_dataset=bq_dataset,
             bq_table=bq_table,
-        )
-    )
-    yield (
-        api.buildbucket_util.test("success_dir", git_repo=repo)
-        + api.properties(
-            repo=repo,
-            yaml_path="pillar/generated/crimson",
-            bq_project=bq_project,
-            bq_dataset=bq_dataset,
-            bq_table=bq_table,
-            test_mock_dir=True,
         )
     )
