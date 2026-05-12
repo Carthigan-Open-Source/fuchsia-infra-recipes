@@ -875,16 +875,7 @@
   },
   {
     "cmd": [],
-    "name": "merge yaml directory pillar/generated/crimson",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@merged_data.json@{@@@",
-      "@@@STEP_LOG_LINE@merged_data.json@  \"a\": {@@@",
-      "@@@STEP_LOG_LINE@merged_data.json@    \"file1\": 1,@@@",
-      "@@@STEP_LOG_LINE@merged_data.json@    \"file2\": 1@@@",
-      "@@@STEP_LOG_LINE@merged_data.json@  }@@@",
-      "@@@STEP_LOG_LINE@merged_data.json@}@@@",
-      "@@@STEP_LOG_END@merged_data.json@@@"
-    ]
+    "name": "read yaml directory pillar/generated/crimson"
   },
   {
     "cmd": [
@@ -910,7 +901,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "merge yaml directory pillar/generated/crimson.list yaml files",
+    "name": "read yaml directory pillar/generated/crimson.list yaml files",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@listdir@[START_DIR]/fuchsia-infra-salt/pillar/generated/crimson/file1.yaml@@@",
@@ -936,7 +927,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "merge yaml directory pillar/generated/crimson.read file1.yaml",
+    "name": "read yaml directory pillar/generated/crimson.read file1.yaml",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -965,7 +956,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "merge yaml directory pillar/generated/crimson.read file2.yaml",
+    "name": "read yaml directory pillar/generated/crimson.read file2.yaml",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

@@ -54,7 +54,7 @@ def RunSteps(api, props):
             api.path.mock_add_directory(yaml_path)
 
         if api.path.isdir(yaml_path):
-            with api.step.nest(f"merge yaml directory {props.yaml_path}") as merge_step:
+            with api.step.nest(f"read yaml directory {props.yaml_path}"):
                 files = api.file.listdir(
                     "list yaml files",
                     yaml_path,
@@ -69,9 +69,6 @@ def RunSteps(api, props):
                         test_data={"a": {basename.partition(".")[0]: 1}},
                     )
                     data_dict = deep_merge(data_dict, file_data)
-                merge_step.logs["merged_data.json"] = api.json.dumps(
-                    data_dict, indent=2
-                ).splitlines()
         else:
             data_dict = api.yaml.read_file(
                 "read " + props.yaml_path, yaml_path, test_data={"foo": "bar"}
