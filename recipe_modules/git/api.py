@@ -1350,6 +1350,7 @@ class GitApi(recipe_api.RecipeApi):
         step_name: str = "git merge",
         strategy: str | None = None,
         message: str | None = None,
+        commit: bool = True,
     ) -> step_data.StepData:
         """Merge ref into current branch.
 
@@ -1358,6 +1359,7 @@ class GitApi(recipe_api.RecipeApi):
             step_name: Name of the step.
             strategy: Merge strategy. See git-merge docs.
             message: Commit message for merge commit in case one is created.
+            commit: Whether to commit the merge or leave it in the staging area.
         """
         args = ["merge"]
         if strategy:
@@ -1365,6 +1367,8 @@ class GitApi(recipe_api.RecipeApi):
         args.append(ref)
         if message:
             args += ["--message", message]
+        if not commit:
+            args.append("--no-commit")
         return self(step_name, *args, timeout=self.REMOTE_OPERATION_TIMEOUT)
 
     def is_ancestor(
