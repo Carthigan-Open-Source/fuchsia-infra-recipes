@@ -303,8 +303,11 @@ def get_tree_closure_reason(api, consoles, rules, summary_regexp_ignore):
     # significantly more efficient.
     for console in consoles:
         for builder in console.builders:
+            # Bringup builders run a lot of shards and have a lot of steps,
+            # which causes the response size to exceed the limit, so we split up
+            # the search into two.
             # TODO(ihuh): Don't hardcode builder name.
-            if "bringup.x64" in builder.name:
+            if "bringup" in builder.name:
                 half_count = int(count_to_fetch / 2)
                 first_half_builds = last_n_builds(api, builder, half_count)
                 # Sort builds by oldest first
