@@ -95,6 +95,7 @@ def RunSteps(
         api.git.clean(force=2, recursive=True, ignore_rules=True)
         api.git.submodule_sync(recursive=True)
         api.git.merge("branch", commit=False)
+        api.git.cherry(destination="foo", source="bar", limit=100)
 
         # You can invoke arbitrary command on api.git.
         api.git("git status", "status", config={"foo": "bar"})

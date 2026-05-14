@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import collections
+import dataclasses
 import datetime
 import hashlib
 import re
@@ -20,6 +21,12 @@ from PB.recipe_modules.fuchsia.git.properties import InputProperties
 class Author(TypedDict):
     name: str
     email: str
+
+
+@dataclasses.dataclass
+class CherryPair:
+    has_equivalent: bool
+    commit: str
 
 
 class GitApi(recipe_api.RecipeApi):
@@ -985,6 +992,70 @@ class GitApi(recipe_api.RecipeApi):
             args += ["--strategy-option", strategy_option]
         # Raise the timeout if it takes more time.
         return self(step_name, *args, timeout=self.LOCAL_OPERATION_TIMEOUT)
+
+    CherryPair = CherryPair
+
+    def cherry(
+        self,
+        *,
+        destination: str | None = None,
+        source: str | None = None,
+        limit: int | None = None,
+        step_name: str = "git cherry",
+        test_data: Sequence[CherryPair] | None = None,
+    ) -> list[CherryPair]:
+        """Lists commits in upstream not yet in downstream
+
+        Args:
+            destination: Branch receiving changes, defaults to HEAD.
+            source: Branch with additional changes, defaults to HEAD's upstream.
+            limit: Maximum number of commits to retrieve.
+            step_name: Name of the step.
+        """
+        args = ["git", "cherry"]
+        if limit:
+            assert source, "if limit is provided source must be too"
+        if source:
+            assert destination, "if source is provided destination must be too"
+        if destination:
+            args.append(destination)
+        if source:
+            args.append(source)
+        if limit:
+            args.append(str(limit))
+
+        test_data = test_data or [
+            CherryPair(True, "a" * 40),
+            CherryPair(False, "b" * 40),
+        ]
+
+        raw_test_data = [
+            f"{'-' if x.has_equivalent else '+'} {x.commit}" for x in test_data
+        ]
+
+        step = self(
+            step_name,
+            *args,
+            stdout=self.m.raw_io.output_text(add_output_log=True),
+            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
+                "\n".join(raw_test_data),
+            ),
+            timeout=self.LOCAL_OPERATION_TIMEOUT,
+        )
+
+        result: list[CherryPair] = []
+        for line in step.stdout.strip().splitlines():
+            has_equivalent, commit = line.split()
+            assert has_equivalent in ("-", "+"), has_equivalent
+            assert len(commit) == 40, commit
+            result.append(
+                CherryPair(
+                    has_equivalent=has_equivalent == "-",
+                    commit=commit,
+                ),
+            )
+
+        return result
 
     def revert(
         self,
