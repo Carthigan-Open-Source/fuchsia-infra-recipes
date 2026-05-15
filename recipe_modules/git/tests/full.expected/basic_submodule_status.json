@@ -336,7 +336,6 @@
   {
     "cmd": [
       "git",
-      "git",
       "cherry",
       "foo",
       "bar",

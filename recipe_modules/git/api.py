@@ -1012,7 +1012,7 @@ class GitApi(recipe_api.RecipeApi):
             limit: Maximum number of commits to retrieve.
             step_name: Name of the step.
         """
-        args = ["git", "cherry"]
+        args = ["cherry"]
         if limit:
             assert source, "if limit is provided source must be too"
         if source:
