@@ -200,6 +200,7 @@ class CIPDUtilApi(recipe_api.RecipeApi):
         git_revision: str,
         upload_to_cipd: bool,
         cas_digests: dict[str, str],
+        refs: Sequence[str] = ("latest",),
     ) -> None:
         """Upload files from cipd_manifest to CIPD as cipd_package.
 
@@ -211,6 +212,7 @@ class CIPDUtilApi(recipe_api.RecipeApi):
             git_revision: Commit hash of checkout, used as CIPD search tag.
             upload_to_cipd: Whether to upload to CIPD (alternatively uploads to CAS).
             cas_digests: Output location to put hash from CAS.
+            refs: Refs to set on the package.
         """
         staging_dir = self.m.path.mkdtemp("cipd")
         tree = self.hardlink_tree(staging_dir)
@@ -259,6 +261,7 @@ class CIPDUtilApi(recipe_api.RecipeApi):
                 search_tag={"git_revision": git_revision},
                 metadata=metadata,
                 repository=repository,
+                refs=refs,
             )
         else:
             cas_digests[cipd_package] = self.m.cas_util.upload(staging_dir)
