@@ -563,7 +563,7 @@ class ToolchainApi(recipe_api.RecipeApi):
                 "cc": toolchain_dir.joinpath("bin", "clang"),
                 "cxx": toolchain_dir.joinpath("bin", "clang++"),
                 "ar": toolchain_dir.joinpath("bin", "llvm-ar"),
-                "ld": toolchain_dir.joinpath("bin", "ld.lld"),
+                "ld": toolchain_dir.joinpath("bin", "ld64.lld"),
                 "libtool": toolchain_dir.joinpath("bin", "llvm-libtool-darwin"),
                 "lipo": toolchain_dir.joinpath("bin", "llvm-lipo"),
                 "nm": toolchain_dir.joinpath("bin", "llvm-nm"),

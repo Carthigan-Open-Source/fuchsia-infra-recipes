@@ -1712,7 +1712,7 @@
       "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++",
       "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang",
-      "-DCMAKE_LINKER=[START_DIR]/cipd/bin/ld.lld",
+      "-DCMAKE_LINKER=[START_DIR]/cipd/bin/ld64.lld",
       "-DCMAKE_SYSROOT=[START_DIR]/xcode",
       "-DCMAKE_LIBTOOL=[START_DIR]/cipd/bin/llvm-libtool-darwin",
       "-DCMAKE_LIPO=[START_DIR]/cipd/bin/llvm-lipo",
