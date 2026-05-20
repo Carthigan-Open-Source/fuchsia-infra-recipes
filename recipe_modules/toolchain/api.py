@@ -523,6 +523,8 @@ class ToolchainApi(recipe_api.RecipeApi):
                 "mac": [
                     "-DCMAKE_LIBTOOL={libtool}",
                     "-DCMAKE_LIPO={lipo}",
+                    "-DCMAKE_AR={ar}",
+                    "-DCMAKE_RANLIB={ranlib}",
                 ],
                 "win": [
                     "-DCMAKE_AR={ar}",
