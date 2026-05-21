@@ -214,116 +214,20 @@ def RunSteps(
             "linux_sysroot": cipd_dir / "linux",
             "fuchsia_sdk": sdk_dir,
             "ninja": api.ninja.path,
+            "llvm_repo": props.remote,
+            "install_prefix": "",
         }
-        arguments.update(
-            {
-                "win": {
-                    "cc": cipd_dir.joinpath("bin", "clang-cl.exe"),
-                    "cxx": cipd_dir.joinpath("bin", "clang-cl.exe"),
-                    "ar": cipd_dir.joinpath("bin", "llvm-lib.exe"),
-                    "ld": cipd_dir.joinpath("bin", "lld-link.exe"),
-                    "mt": cipd_dir.joinpath("bin", "llvm-mt.exe"),
-                    "nm": cipd_dir.joinpath("bin", "llvm-nm.exe"),
-                    "objcopy": cipd_dir.joinpath("bin", "llvm-objcopy.exe"),
-                    "objdump": cipd_dir.joinpath("bin", "llvm-objdump.exe"),
-                    "ranlib": cipd_dir.joinpath("bin", "llvm-ranlib.exe"),
-                    "rc": cipd_dir.joinpath("bin", "llvm-rc.exe"),
-                    "readelf": cipd_dir.joinpath("bin", "llvm-readelf.exe"),
-                    "strip": cipd_dir.joinpath("bin", "llvm-strip.exe"),
-                },
-                "mac": {
-                    "cc": cipd_dir.joinpath("bin", "clang"),
-                    "cxx": cipd_dir.joinpath("bin", "clang++"),
-                    "ar": cipd_dir.joinpath("bin", "llvm-ar"),
-                    "ld": cipd_dir.joinpath("bin", "ld64.lld"),
-                    "libtool": cipd_dir.joinpath("bin", "llvm-libtool-darwin"),
-                    "lipo": cipd_dir.joinpath("bin", "llvm-lipo"),
-                    "nm": cipd_dir.joinpath("bin", "llvm-nm"),
-                    "objcopy": cipd_dir.joinpath("bin", "llvm-objcopy"),
-                    "objdump": cipd_dir.joinpath("bin", "llvm-objdump"),
-                    "ranlib": cipd_dir.joinpath("bin", "llvm-ranlib"),
-                    "readelf": cipd_dir.joinpath("bin", "llvm-readelf"),
-                    "strip": cipd_dir.joinpath("bin", "llvm-strip"),
-                },
-                "linux": {
-                    "cc": cipd_dir.joinpath("bin", "clang"),
-                    "cxx": cipd_dir.joinpath("bin", "clang++"),
-                    "ar": cipd_dir.joinpath("bin", "llvm-ar"),
-                    "ld": cipd_dir.joinpath("bin", "ld.lld"),
-                    "nm": cipd_dir.joinpath("bin", "llvm-nm"),
-                    "objcopy": cipd_dir.joinpath("bin", "llvm-objcopy"),
-                    "objdump": cipd_dir.joinpath("bin", "llvm-objdump"),
-                    "ranlib": cipd_dir.joinpath("bin", "llvm-ranlib"),
-                    "readelf": cipd_dir.joinpath("bin", "llvm-readelf"),
-                    "strip": cipd_dir.joinpath("bin", "llvm-strip"),
-                },
-            }[api.platform.name]
-        )
+        arguments.update(api.toolchain.toolchain_base_args(api.platform.name, cipd_dir))
 
         if use_rbe:
-            arguments.update(
-                {"compiler_wrapper": api.rbe.cxx_compiler_wrapper()}
-                # TODO(https://fxbug.dev/107610): prefer pass a multi-token
-                # wrapper directly, joining with ';'.
-                # {"compiler_wrapper": ";".join(api.rbe.cxx_compiler_wrapper_command())}
-            )
+            compiler_wrapper = api.rbe.cxx_compiler_wrapper()
+            arguments.update({"compiler_wrapper": compiler_wrapper})
 
-        options = [
-            "-GNinja",
-            "-DCMAKE_MAKE_PROGRAM={ninja}",
-            "-DCMAKE_INSTALL_PREFIX=",
-            "-DCMAKE_C_COMPILER={cc}",
-            "-DCMAKE_CXX_COMPILER={cxx}",
-            "-DCMAKE_ASM_COMPILER={cc}",
-            f"-DCLANG_REPOSITORY_STRING={props.remote}",
-        ]
+        options = api.toolchain.toolchain_base_flags(api.platform.name)
+        options.extend(api.toolchain.toolchain_repo_flags())
+
         if use_rbe:
-            options.extend(
-                [
-                    "-DCMAKE_C_COMPILER_LAUNCHER={compiler_wrapper}",
-                    "-DCMAKE_CXX_COMPILER_LAUNCHER={compiler_wrapper}",
-                    "-DCMAKE_ASM_COMPILER_LAUNCHER={compiler_wrapper}",
-                ]
-            )
-
-        options.extend(
-            {
-                "linux": [
-                    "-DCMAKE_AR={ar}",
-                    "-DCMAKE_LINKER={ld}",
-                    "-DCMAKE_NM={nm}",
-                    "-DCMAKE_OBJCOPY={objcopy}",
-                    "-DCMAKE_OBJDUMP={objdump}",
-                    "-DCMAKE_RANLIB={ranlib}",
-                    "-DCMAKE_READELF={readelf}",
-                    "-DCMAKE_STRIP={strip}",
-                ],
-                "mac": [
-                    "-DCMAKE_LIBTOOL={libtool}",
-                    "-DCMAKE_LIPO={lipo}",
-                    "-DCMAKE_AR={ar}",
-                    "-DCMAKE_RANLIB={ranlib}",
-                ],
-                "win": [
-                    "-DCMAKE_AR={ar}",
-                    "-DCMAKE_LINKER={ld}",
-                    "-DCMAKE_NM={nm}",
-                    "-DCMAKE_OBJCOPY={objcopy}",
-                    "-DCMAKE_OBJDUMP={objdump}",
-                    "-DCMAKE_RANLIB={ranlib}",
-                    "-DCMAKE_READELF={readelf}",
-                    "-DCMAKE_STRIP={strip}",
-                    # TODO(phosek): reenable once we update the host toolchain
-                    # "-DCMAKE_RC_COMPILER={rc}",
-                    # "-DCMAKE_MT={mt}",
-                ],
-            }[api.platform.name]
-        )
-
-        if api.platform.is_mac and not props.enable_lld:
-            options.extend(["-DCMAKE_LINKER={ld}"])
-
-        options.extend(["-DCMAKE_SYSROOT={target_sysroot}"])
+            options.extend(api.toolchain.compiler_wrapper_flags())
 
         # TODO(phosek): consider moving these to a cache file
         platform_options = []
