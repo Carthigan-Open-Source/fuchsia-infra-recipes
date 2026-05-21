@@ -38,6 +38,8 @@ message InputProperties {
     bool call_initialize = 6;
 
     bool test_trace = 7;
+
+    bool test_unshallow = 8;
 }
 """
 
@@ -57,6 +59,10 @@ def RunSteps(
     if props.call_initialize:
         api.git.initialize()
         api.git.initialize()
+        return
+
+    if props.test_unshallow:
+        api.git.fetch(URL, unshallow=True)
         return
 
     absolute_path = api.path.start_dir / props.path if props.path else None
@@ -402,3 +408,5 @@ def GenTests(api):
     yield api.test("initialize") + api.properties(call_initialize=True)
 
     yield (api.test("trace") + api.properties(test_trace=True))
+
+    yield api.test("unshallow") + api.properties(test_unshallow=True)

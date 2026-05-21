@@ -81,3 +81,11 @@ submodule.src/doc/reference.shallow=true
     yield api.buildbucket_util.test("try", git_repo=REMOTE, tryjob=True)
     yield api.test("no_build_input") + api.properties(no_packfiles=True)
     yield api.test("ignore_build_input") + api.properties(ignore_build_input=True)
+
+    # Test cache unshallowing (shallow cache file exists)
+    yield (
+        api.buildbucket_util.test("unshallow_cache", git_repo=REMOTE)
+        + api.path.files_exist(
+            api.path.cache_dir / "git" / "foo.googlesource.com-foo" / "shallow"
+        )
+    )

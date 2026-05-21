@@ -306,6 +306,7 @@ class GitApi(recipe_api.RecipeApi):
         depth: int | None = None,
         filters: bool | str | Sequence[str] = False,
         step_name: str = "git fetch",
+        unshallow: bool = False,
         **kwargs,
     ) -> step_data.StepData:
         """Fetch a ref.
@@ -324,6 +325,8 @@ class GitApi(recipe_api.RecipeApi):
             depth: History fetch depth. If None, do a full fetch.
             filters: Use git's --filter option. If True, uses "blob:none".
             step_name: Passed through to __call__().
+            unshallow: Whether to unshallow a shallow clone. If True, performs
+                an unshallow fetch.
         """
         assert (repository and not all_remotes) or (all_remotes and not repository), (
             "only one of `repository` or `all_remotes` can be set"
@@ -361,6 +364,9 @@ class GitApi(recipe_api.RecipeApi):
 
         if depth:
             args.extend(["--depth", depth])
+        if unshallow:
+            assert not depth, "cannot fetch with both depth and unshallow"
+            args.append("--unshallow")
         # Fetch can be slow, and we want to allow time for retries by git-retry.
         kwargs.setdefault("timeout", datetime.timedelta(minutes=20))
         return self(step_name, *args, **kwargs)
@@ -1123,7 +1129,7 @@ class GitApi(recipe_api.RecipeApi):
         try:
             self("git rebase", *args, **kwargs)
         except self.m.step.StepFailure:  # pragma: no cover
-            self("git rebase abort", "rebase", "--abort", **kwargs)
+            self("git rebase abort", "rebase", "--abort", ok_ret="any")
             raise self.RebaseError("Failed to rebase")
 
     def get_hash(self, commit: str = "HEAD", **kwargs) -> step_data.StepData:

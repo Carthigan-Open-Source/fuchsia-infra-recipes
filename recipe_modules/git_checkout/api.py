@@ -309,13 +309,15 @@ class GitCheckoutApi(recipe_api.RecipeApi):
     def _create_update_git_cache(
         self,
         url: str,
-        remote: str = "origin",
+        remote: str = "",
         use_packfiles: bool = True,
         tags: bool = True,
         depth: int | None = None,
         filters: bool | str | Sequence[str] | None = None,
         **kwargs: Any,
     ) -> recipe_api.Path:
+        remote = remote or "origin"
+
         o = urlparse(url)
         dirname = o.hostname + o.path.replace("-", "--").replace("/", "-")
         cache_path = self.m.path.cache_dir.joinpath("git", dirname)
@@ -332,7 +334,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
             # be downloaded. If the cache is warm the remote may
             # already exist so we can't use `git remote add`.
             self.m.git.config(
-                f"remote.{remote}.url" or "origin",
+                f"remote.{remote}.url",
                 url,
                 step_name="remote set-url",
                 **kwargs,
@@ -354,18 +356,23 @@ class GitCheckoutApi(recipe_api.RecipeApi):
             # Make sure to fetch all refs into the cache, not just
             # the current HEAD.
             self.m.git.config_replace_all(
-                "remote.origin.fetch",
+                f"remote.{remote}.fetch",
                 "+refs/heads/*:refs/heads/*",
                 value_regex=r"\+refs/heads/\*:.*",
                 step_name="replace fetch configs",
                 **kwargs,
             )
-            # Download objects and refs to the cache.
+
+            # Git creates .git/shallow in shallow checkouts.
+            is_shallow = self.m.path.exists(cache_path / "shallow")
             self.m.git.fetch(
-                repository=remote or "origin",
+                repository=remote,
                 prune=True,
                 tags=tags,
                 depth=depth,
+                # If the cache is shallow, and a non-shallow checkout is
+                # requested (depth is None), we must unshallow the cache.
+                unshallow=is_shallow and depth is None,
                 filters=filters,
                 **kwargs,
             )
