@@ -398,7 +398,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"params\": {\"o\": [\"ALL_REVISIONS\", \"CURRENT_COMMIT\"], \"q\": \"change:Iea57d1483b4be8480aaa87bb48af8d03cfa45857 branch:original\"}}",
+      "{\"params\": {\"o\": [\"ALL_REVISIONS\", \"CURRENT_COMMIT\"], \"q\": \"change:Iea57d1483b4be8480aaa87bb48af8d03cfa45857\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -445,7 +445,7 @@
       "@@@STEP_LOG_LINE@json.input@      \"ALL_REVISIONS\",@@@",
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_COMMIT\"@@@",
       "@@@STEP_LOG_LINE@json.input@    ],@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:Iea57d1483b4be8480aaa87bb48af8d03cfa45857 branch:original\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"change:Iea57d1483b4be8480aaa87bb48af8d03cfa45857\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"

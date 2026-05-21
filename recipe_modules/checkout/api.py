@@ -1169,10 +1169,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             try:
                 changes = self.m.gerrit.change_query(
                     f"get dependency status for {host_id}:{change_id}",
-                    # The same Change-Id may appear on multiple branches. Make
-                    # sure to only look at changes on the same branch as the
-                    # current CL.
-                    f"change:{change_id} branch:{change_details['branch']}",
+                    f"change:{change_id}",
                     host=host,
                     query_params=[
                         "ALL_REVISIONS",
@@ -1208,6 +1205,14 @@ class CheckoutApi(recipe_api.RecipeApi):
                 self.m.step.active_result.presentation.status = "SUCCESS"
                 self.m.step.active_result.presentation.step_text = "no access"
                 continue
+
+            if len(changes) > 1:
+                # If the CL got cherry-picked onto multiple branches, assume the
+                # footer is referring to the one on the same branch as the parent
+                # CL.
+                changes = [
+                    c for c in changes if c["branch"] == change_details["branch"]
+                ]
 
             if not changes:  # pragma: no cover
                 raise self.m.step.StepFailure(

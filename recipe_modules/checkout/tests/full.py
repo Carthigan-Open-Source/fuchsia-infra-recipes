@@ -521,3 +521,71 @@ def GenTests(api):
 
     # No gerrit_changes or gitiles_commit.
     yield api.test("empty_build_input")
+
+    yield (
+        api.buildbucket_util.test(
+            "changes_with_cherry_picked_dependencies",
+            tryjob=True,
+            repo="integration",
+        )
+        + api.step_data(
+            "checkout.get change details",
+            api.json.output(
+                {
+                    "_number": 100,
+                    "branch": "original",
+                    "change_id": "Idc82d1483b4be8480aaa87bb48af8d03cfa45858",
+                    "project": "fuchsia",
+                    "current_revision": "d4e5f6",
+                    "revisions": {
+                        "d4e5f6": {
+                            "_number": 7,
+                            "ref": "refs/changes/00/100/7",
+                            "commit": {
+                                "message": "Test message\n\nDepends-on: Iea57d1483b4be8480aaa87bb48af8d03cfa45858\nChange-Id: Idc82d1483b4be8480aaa87bb48af8d03cfa45858\n"
+                            },
+                        },
+                    },
+                }
+            ),
+        )
+        + api.step_data(
+            "checkout.get dependency status for fuchsia:Iea57d1483b4be8480aaa87bb48af8d03cfa45858",
+            api.json.output(
+                [
+                    {
+                        "_number": 101,
+                        "branch": "original",
+                        "change_id": "Iea57d1483b4be8480aaa87bb48af8d03cfa45858",
+                        "project": "fuchsia",
+                        "current_revision": "g7h8i9",
+                        "revisions": {
+                            "g7h8i9": {
+                                "_number": 9,
+                                "ref": "refs/changes/00/101/9",
+                                "commit": {
+                                    "message": "Test message\n\nChange-Id: Iea57d1483b4be8480aaa87bb48af8d03cfa45858"
+                                },
+                            },
+                        },
+                    },
+                    {
+                        "_number": 102,
+                        "branch": "releases/f20",
+                        "change_id": "Iea57d1483b4be8480aaa87bb48af8d03cfa45858",
+                        "project": "fuchsia",
+                        "current_revision": "a1b2c3",
+                        "revisions": {
+                            "a1b2c3": {
+                                "_number": 1,
+                                "ref": "refs/changes/00/102/1",
+                                "commit": {
+                                    "message": "Test message\n\nChange-Id: Iea57d1483b4be8480aaa87bb48af8d03cfa45858"
+                                },
+                            },
+                        },
+                    },
+                ]
+            ),
+        )
+    )
