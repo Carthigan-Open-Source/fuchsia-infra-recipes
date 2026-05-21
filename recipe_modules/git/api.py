@@ -86,7 +86,7 @@ class GitApi(recipe_api.RecipeApi):
         self,
         step_name: str,
         *args: str,
-        config: Mapping[str, str] | None = None,
+        config: dict[str, str] | None = None,
         **kwargs,
     ) -> step_data.StepData:
         """Return a git command step.
@@ -132,8 +132,34 @@ class GitApi(recipe_api.RecipeApi):
         config.setdefault("gc.auto", "0")
         config.setdefault("gc.autoDetach", "0")
         config.setdefault("gc.autoPackLimit", "0")
+        # When Git fetches new changes, the server sends them bundled in a
+        # compressed "packfile". By default, if this packfile contains
+        # fewer objects than fetch.unpackLimit (which defaults to 100),
+        # Git tries to unpack it into individual loose object files.
+        #
+        # However, for small incremental fetches (such as Gerrit changes
+        # in presubmit builds), the server sends a "thin" pack. Because
+        # fetch negotiation advertises references from our shared
+        # reference cache (configured via Git alternates) as 'haves',
+        # the server assumes we possess these base objects and uses them
+        # as delta bases to compress the transfer.
+        #
+        # Although `git unpack-objects` can read alternates, it is unable to
+        # resolve thin pack deltas against base objects residing solely in an
+        # alternates directory (they must be present locally in the repository's
+        # own database to write loose files). This leaves any alternates-based
+        # fetch prone to immediate failure with "unresolved deltas left after
+        # unpacking".
+        #
+        # Setting fetch.unpackLimit to 1 forces Git to keep the changes
+        # inside a packfile. This triggers `git index-pack --fix-thin`
+        # instead, which robustly resolves delta references against
+        # alternates and appends base objects directly to the local
+        # packfile. This "thickens" the pack, allowing the fetch to succeed
+        # and fully insulating the checkout from future shared cache pruning.
+        config.setdefault("fetch.unpackLimit", "1")
 
-        env["GIT_CONFIG_COUNT"] = len(config)
+        env["GIT_CONFIG_COUNT"] = str(len(config))
         for i, (k, v) in enumerate(sorted(config.items())):
             env[f"GIT_CONFIG_KEY_{i}"] = k
             env[f"GIT_CONFIG_VALUE_{i}"] = v

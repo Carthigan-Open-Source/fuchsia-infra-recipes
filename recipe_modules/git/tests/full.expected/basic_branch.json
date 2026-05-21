@@ -8,13 +8,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git init",
     "timeout": 300.0
@@ -37,13 +39,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git fetch",
     "timeout": 1200.0
@@ -61,13 +65,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git fetch (2)",
     "timeout": 1200.0
@@ -81,13 +87,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git rev-parse",
     "timeout": 300.0
@@ -103,13 +111,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git remote",
     "timeout": 1200.0
@@ -123,13 +133,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "config",
     "timeout": 300.0
@@ -145,13 +157,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "get commit ts",
     "timeout": 300.0
@@ -167,13 +181,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "get commit msg",
     "timeout": 300.0,
@@ -195,13 +211,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "get commit msg (2)",
     "timeout": 300.0,
@@ -228,13 +246,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git diff-tree",
     "timeout": 300.0,
@@ -258,13 +278,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git config replace all",
     "timeout": 300.0
@@ -281,13 +303,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git clean",
     "timeout": 1200.0
@@ -302,13 +326,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git submodule sync",
     "timeout": 1200.0
@@ -323,13 +349,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git merge",
     "timeout": 600.0
@@ -345,13 +373,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git cherry",
     "timeout": 300.0,
@@ -369,15 +399,17 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "foo",
-      "GIT_CONFIG_KEY_1": "gc.auto",
-      "GIT_CONFIG_KEY_2": "gc.autoDetach",
-      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "bar",
-      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "foo",
+      "GIT_CONFIG_KEY_2": "gc.auto",
+      "GIT_CONFIG_KEY_3": "gc.autoDetach",
+      "GIT_CONFIG_KEY_4": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
+      "GIT_CONFIG_VALUE_1": "bar",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "0"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "0"
     },
     "name": "git status",
     "timeout": 1200.0
@@ -392,13 +424,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git branch",
     "timeout": 300.0,
@@ -418,13 +452,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git branch remotes",
     "timeout": 600.0,
@@ -443,13 +479,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git rebase",
     "timeout": 600.0
@@ -466,13 +504,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git describe",
     "timeout": 300.0,
@@ -494,13 +534,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git describe (2)",
     "timeout": 300.0,
@@ -522,13 +564,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git describe (3)",
     "timeout": 300.0,
@@ -549,13 +593,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git ls-remote --symref HEAD",
     "timeout": 300.0
@@ -571,13 +617,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git ls-remote",
     "timeout": 600.0,
@@ -597,13 +645,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git ls-remote (2)",
     "timeout": 600.0,
@@ -624,13 +674,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "get remote tag",
     "timeout": 600.0
@@ -665,13 +717,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git add",
     "timeout": 300.0
@@ -687,13 +741,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git add (2)",
     "timeout": 300.0
@@ -708,13 +764,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git rm",
     "timeout": 300.0
@@ -729,13 +787,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git restore",
     "timeout": 600.0
@@ -755,13 +815,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git ls-files",
     "timeout": 300.0
@@ -786,13 +848,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git submodule update",
     "timeout": 1200.0
@@ -815,13 +879,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git submodule update (2)",
     "timeout": 1200.0
@@ -840,13 +906,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git submodule update (3)",
     "timeout": 1200.0
@@ -861,13 +929,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git submodule status",
     "timeout": 1200.0,
@@ -887,13 +957,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git commit",
     "timeout": 1200.0
@@ -909,13 +981,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git commit (2)",
     "timeout": 1200.0
@@ -931,13 +1005,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git commit (3)",
     "timeout": 1200.0
@@ -951,13 +1027,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git add (3)",
     "timeout": 300.0
@@ -972,13 +1050,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git commit (4)",
     "timeout": 1200.0
@@ -994,13 +1074,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git commit (5)",
     "timeout": 1200.0
@@ -1015,13 +1097,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git commit (6)",
     "timeout": 1200.0
@@ -1039,13 +1123,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git commit (7)",
     "timeout": 1200.0
@@ -1061,13 +1147,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "get commit author name",
     "timeout": 300.0
@@ -1083,13 +1171,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "get commit author email",
     "timeout": 300.0
@@ -1105,13 +1195,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "is ancestor",
     "timeout": 300.0
@@ -1127,13 +1219,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "is ancestor (2)",
     "timeout": 300.0
@@ -1147,13 +1241,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git tag",
     "timeout": 300.0
@@ -1169,13 +1265,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git cherry-pick",
     "timeout": 300.0
@@ -1191,13 +1289,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git revert",
     "timeout": 300.0
@@ -1211,13 +1311,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git diff",
     "timeout": 300.0
@@ -1236,13 +1338,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git diff (2)",
     "timeout": 300.0
@@ -1257,13 +1361,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git checkout",
     "timeout": 1200.0
@@ -1277,13 +1383,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git hash-object",
     "timeout": 300.0
@@ -1296,13 +1404,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git status (2)",
     "timeout": 1200.0
@@ -1318,13 +1428,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git log",
     "timeout": 300.0,
@@ -1342,13 +1454,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "apply patch",
     "timeout": 300.0
@@ -1363,13 +1477,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git push",
     "timeout": 1200.0
@@ -1389,13 +1505,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git push (2)",
     "timeout": 1200.0
@@ -1410,13 +1528,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "remove section",
     "timeout": 300.0
@@ -1431,13 +1551,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git rev-list --count",
     "timeout": 600.0
@@ -1452,13 +1574,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "git rev-list --count (2)",
     "timeout": 600.0
@@ -1481,13 +1605,15 @@
     "cwd": "[START_DIR]/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "remotes.get remotes",
     "timeout": 300.0,
@@ -1505,13 +1631,15 @@
     ],
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "name": "list submodules",
     "timeout": 300.0

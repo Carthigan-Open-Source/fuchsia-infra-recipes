@@ -44,19 +44,21 @@
     "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "6",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
-      "GIT_CONFIG_KEY_4": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
-      "GIT_CONFIG_KEY_5": "url.https://rust.googlesource.com/rust-lang.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "7",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
+      "GIT_CONFIG_KEY_5": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
+      "GIT_CONFIG_KEY_6": "url.https://rust.googlesource.com/rust-lang.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/EnzymeAD/Enzyme.git",
-      "GIT_CONFIG_VALUE_4": "https://github.com/rust-embedded/book.git",
-      "GIT_CONFIG_VALUE_5": "https://github.com/rust-lang"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/EnzymeAD/Enzyme.git",
+      "GIT_CONFIG_VALUE_5": "https://github.com/rust-embedded/book.git",
+      "GIT_CONFIG_VALUE_6": "https://github.com/rust-lang"
     },
     "infra_step": true,
     "luci_context": {
@@ -88,13 +90,15 @@
     "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -125,19 +129,21 @@
     "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "6",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
-      "GIT_CONFIG_KEY_4": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
-      "GIT_CONFIG_KEY_5": "url.https://rust.googlesource.com/rust-lang.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "7",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
+      "GIT_CONFIG_KEY_5": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
+      "GIT_CONFIG_KEY_6": "url.https://rust.googlesource.com/rust-lang.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/EnzymeAD/Enzyme.git",
-      "GIT_CONFIG_VALUE_4": "https://github.com/rust-embedded/book.git",
-      "GIT_CONFIG_VALUE_5": "https://github.com/rust-lang"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/EnzymeAD/Enzyme.git",
+      "GIT_CONFIG_VALUE_5": "https://github.com/rust-embedded/book.git",
+      "GIT_CONFIG_VALUE_6": "https://github.com/rust-lang"
     },
     "infra_step": true,
     "luci_context": {
@@ -168,19 +174,21 @@
     "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "6",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
-      "GIT_CONFIG_KEY_4": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
-      "GIT_CONFIG_KEY_5": "url.https://rust.googlesource.com/rust-lang.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "7",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
+      "GIT_CONFIG_KEY_5": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
+      "GIT_CONFIG_KEY_6": "url.https://rust.googlesource.com/rust-lang.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/EnzymeAD/Enzyme.git",
-      "GIT_CONFIG_VALUE_4": "https://github.com/rust-embedded/book.git",
-      "GIT_CONFIG_VALUE_5": "https://github.com/rust-lang"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/EnzymeAD/Enzyme.git",
+      "GIT_CONFIG_VALUE_5": "https://github.com/rust-embedded/book.git",
+      "GIT_CONFIG_VALUE_6": "https://github.com/rust-lang"
     },
     "infra_step": true,
     "luci_context": {
@@ -309,19 +317,21 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-rust",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "6",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
-      "GIT_CONFIG_KEY_4": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
-      "GIT_CONFIG_KEY_5": "url.https://rust.googlesource.com/rust-lang.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "7",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
+      "GIT_CONFIG_KEY_5": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
+      "GIT_CONFIG_KEY_6": "url.https://rust.googlesource.com/rust-lang.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/EnzymeAD/Enzyme.git",
-      "GIT_CONFIG_VALUE_4": "https://github.com/rust-embedded/book.git",
-      "GIT_CONFIG_VALUE_5": "https://github.com/rust-lang"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/EnzymeAD/Enzyme.git",
+      "GIT_CONFIG_VALUE_5": "https://github.com/rust-embedded/book.git",
+      "GIT_CONFIG_VALUE_6": "https://github.com/rust-lang"
     },
     "infra_step": true,
     "luci_context": {
@@ -352,19 +362,21 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-rust",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "6",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
-      "GIT_CONFIG_KEY_4": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
-      "GIT_CONFIG_KEY_5": "url.https://rust.googlesource.com/rust-lang.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "7",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
+      "GIT_CONFIG_KEY_5": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
+      "GIT_CONFIG_KEY_6": "url.https://rust.googlesource.com/rust-lang.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/EnzymeAD/Enzyme.git",
-      "GIT_CONFIG_VALUE_4": "https://github.com/rust-embedded/book.git",
-      "GIT_CONFIG_VALUE_5": "https://github.com/rust-lang"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/EnzymeAD/Enzyme.git",
+      "GIT_CONFIG_VALUE_5": "https://github.com/rust-embedded/book.git",
+      "GIT_CONFIG_VALUE_6": "https://github.com/rust-lang"
     },
     "infra_step": true,
     "luci_context": {
@@ -395,19 +407,21 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-rust",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "6",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
-      "GIT_CONFIG_KEY_4": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
-      "GIT_CONFIG_KEY_5": "url.https://rust.googlesource.com/rust-lang.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "7",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
+      "GIT_CONFIG_KEY_5": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
+      "GIT_CONFIG_KEY_6": "url.https://rust.googlesource.com/rust-lang.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/EnzymeAD/Enzyme.git",
-      "GIT_CONFIG_VALUE_4": "https://github.com/rust-embedded/book.git",
-      "GIT_CONFIG_VALUE_5": "https://github.com/rust-lang"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/EnzymeAD/Enzyme.git",
+      "GIT_CONFIG_VALUE_5": "https://github.com/rust-embedded/book.git",
+      "GIT_CONFIG_VALUE_6": "https://github.com/rust-lang"
     },
     "infra_step": true,
     "luci_context": {
@@ -438,19 +452,21 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-rust",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "6",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
-      "GIT_CONFIG_KEY_4": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
-      "GIT_CONFIG_KEY_5": "url.https://rust.googlesource.com/rust-lang.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "7",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
+      "GIT_CONFIG_KEY_5": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
+      "GIT_CONFIG_KEY_6": "url.https://rust.googlesource.com/rust-lang.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/EnzymeAD/Enzyme.git",
-      "GIT_CONFIG_VALUE_4": "https://github.com/rust-embedded/book.git",
-      "GIT_CONFIG_VALUE_5": "https://github.com/rust-lang"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/EnzymeAD/Enzyme.git",
+      "GIT_CONFIG_VALUE_5": "https://github.com/rust-embedded/book.git",
+      "GIT_CONFIG_VALUE_6": "https://github.com/rust-lang"
     },
     "infra_step": true,
     "luci_context": {
@@ -483,19 +499,21 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-rust",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "6",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
-      "GIT_CONFIG_KEY_4": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
-      "GIT_CONFIG_KEY_5": "url.https://rust.googlesource.com/rust-lang.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "7",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
+      "GIT_CONFIG_KEY_5": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
+      "GIT_CONFIG_KEY_6": "url.https://rust.googlesource.com/rust-lang.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/EnzymeAD/Enzyme.git",
-      "GIT_CONFIG_VALUE_4": "https://github.com/rust-embedded/book.git",
-      "GIT_CONFIG_VALUE_5": "https://github.com/rust-lang"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/EnzymeAD/Enzyme.git",
+      "GIT_CONFIG_VALUE_5": "https://github.com/rust-embedded/book.git",
+      "GIT_CONFIG_VALUE_6": "https://github.com/rust-lang"
     },
     "infra_step": true,
     "luci_context": {
@@ -529,19 +547,21 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-rust",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "6",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
-      "GIT_CONFIG_KEY_4": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
-      "GIT_CONFIG_KEY_5": "url.https://rust.googlesource.com/rust-lang.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "7",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
+      "GIT_CONFIG_KEY_5": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
+      "GIT_CONFIG_KEY_6": "url.https://rust.googlesource.com/rust-lang.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/EnzymeAD/Enzyme.git",
-      "GIT_CONFIG_VALUE_4": "https://github.com/rust-embedded/book.git",
-      "GIT_CONFIG_VALUE_5": "https://github.com/rust-lang"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/EnzymeAD/Enzyme.git",
+      "GIT_CONFIG_VALUE_5": "https://github.com/rust-embedded/book.git",
+      "GIT_CONFIG_VALUE_6": "https://github.com/rust-lang"
     },
     "infra_step": true,
     "luci_context": {
@@ -667,19 +687,21 @@
     "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "6",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
-      "GIT_CONFIG_KEY_4": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
-      "GIT_CONFIG_KEY_5": "url.https://rust.googlesource.com/rust-lang.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "7",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
+      "GIT_CONFIG_KEY_5": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
+      "GIT_CONFIG_KEY_6": "url.https://rust.googlesource.com/rust-lang.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/EnzymeAD/Enzyme.git",
-      "GIT_CONFIG_VALUE_4": "https://github.com/rust-embedded/book.git",
-      "GIT_CONFIG_VALUE_5": "https://github.com/rust-lang"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/EnzymeAD/Enzyme.git",
+      "GIT_CONFIG_VALUE_5": "https://github.com/rust-embedded/book.git",
+      "GIT_CONFIG_VALUE_6": "https://github.com/rust-lang"
     },
     "infra_step": true,
     "luci_context": {
@@ -710,19 +732,21 @@
     "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "6",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
-      "GIT_CONFIG_KEY_4": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
-      "GIT_CONFIG_KEY_5": "url.https://rust.googlesource.com/rust-lang.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "7",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
+      "GIT_CONFIG_KEY_5": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
+      "GIT_CONFIG_KEY_6": "url.https://rust.googlesource.com/rust-lang.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/EnzymeAD/Enzyme.git",
-      "GIT_CONFIG_VALUE_4": "https://github.com/rust-embedded/book.git",
-      "GIT_CONFIG_VALUE_5": "https://github.com/rust-lang"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/EnzymeAD/Enzyme.git",
+      "GIT_CONFIG_VALUE_5": "https://github.com/rust-embedded/book.git",
+      "GIT_CONFIG_VALUE_6": "https://github.com/rust-lang"
     },
     "infra_step": true,
     "luci_context": {
@@ -752,13 +776,15 @@
     "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -790,19 +816,21 @@
     "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "6",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
-      "GIT_CONFIG_KEY_4": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
-      "GIT_CONFIG_KEY_5": "url.https://rust.googlesource.com/rust-lang.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "7",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://rust.googlesource.com/EnzymeAD/Enzyme.insteadOf",
+      "GIT_CONFIG_KEY_5": "url.https://rust.googlesource.com/rust-embedded/book.insteadOf",
+      "GIT_CONFIG_KEY_6": "url.https://rust.googlesource.com/rust-lang.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/EnzymeAD/Enzyme.git",
-      "GIT_CONFIG_VALUE_4": "https://github.com/rust-embedded/book.git",
-      "GIT_CONFIG_VALUE_5": "https://github.com/rust-lang"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/EnzymeAD/Enzyme.git",
+      "GIT_CONFIG_VALUE_5": "https://github.com/rust-embedded/book.git",
+      "GIT_CONFIG_VALUE_6": "https://github.com/rust-lang"
     },
     "infra_step": true,
     "luci_context": {
@@ -842,13 +870,15 @@
     "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "luci_context": {
       "realm": {
@@ -874,13 +904,15 @@
     "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "luci_context": {
       "realm": {
@@ -1677,13 +1709,15 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -1715,13 +1749,15 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -1752,13 +1788,15 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -1789,13 +1827,15 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -1893,13 +1933,15 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -1930,13 +1972,15 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -1967,13 +2011,15 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -2004,13 +2050,15 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -2043,13 +2091,15 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -2083,13 +2133,15 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -2214,13 +2266,15 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -2251,13 +2305,15 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -2287,13 +2343,15 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -2325,13 +2383,15 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -2375,13 +2435,15 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -2414,13 +2476,15 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -2812,13 +2876,15 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -2850,13 +2916,15 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -2887,13 +2955,15 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -2924,13 +2994,15 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -3028,13 +3100,15 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -3065,13 +3139,15 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -3102,13 +3178,15 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -3139,13 +3217,15 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -3178,13 +3258,15 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -3218,13 +3300,15 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -3349,13 +3433,15 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -3386,13 +3472,15 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -3422,13 +3510,15 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -3460,13 +3550,15 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -3510,13 +3602,15 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -3549,13 +3643,15 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -4549,13 +4645,15 @@
     ],
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "luci_context": {
       "realm": {
@@ -4657,13 +4755,15 @@
     ],
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "luci_context": {
       "realm": {

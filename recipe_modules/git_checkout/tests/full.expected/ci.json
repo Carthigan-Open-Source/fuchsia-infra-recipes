@@ -44,15 +44,17 @@
     "cwd": "[START_DIR]/foo-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -84,13 +86,15 @@
     "cwd": "[START_DIR]/foo-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -121,15 +125,17 @@
     "cwd": "[START_DIR]/foo-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -160,15 +166,17 @@
     "cwd": "[START_DIR]/foo-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -297,15 +305,17 @@
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -336,15 +346,17 @@
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -375,15 +387,17 @@
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -414,15 +428,17 @@
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -455,15 +471,17 @@
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -497,15 +515,17 @@
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -631,15 +651,17 @@
     "cwd": "[START_DIR]/foo-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -670,15 +692,17 @@
     "cwd": "[START_DIR]/foo-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -708,13 +732,15 @@
     "cwd": "[START_DIR]/foo-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -746,15 +772,17 @@
     "cwd": "[START_DIR]/foo-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -798,15 +826,17 @@
     "cwd": "[START_DIR]/foo-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -836,13 +866,15 @@
     "cwd": "[START_DIR]/foo-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -878,15 +910,17 @@
     "cwd": "[START_DIR]/foo-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://foo.googlesource.com/foo"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://foo.googlesource.com/foo"
     },
     "infra_step": true,
     "luci_context": {
@@ -954,15 +988,17 @@
     "cwd": "[START_DIR]/foo-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/rust-lang/nomicon.git"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/rust-lang/nomicon.git"
     },
     "infra_step": true,
     "luci_context": {
@@ -994,13 +1030,15 @@
     "cwd": "[START_DIR]/foo-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -1031,15 +1069,17 @@
     "cwd": "[START_DIR]/foo-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/rust-lang/nomicon.git"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/rust-lang/nomicon.git"
     },
     "infra_step": true,
     "luci_context": {
@@ -1070,15 +1110,17 @@
     "cwd": "[START_DIR]/foo-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/rust-lang/nomicon.git"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/rust-lang/nomicon.git"
     },
     "infra_step": true,
     "luci_context": {
@@ -1176,15 +1218,17 @@
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/rust-lang/nomicon.git"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/rust-lang/nomicon.git"
     },
     "infra_step": true,
     "luci_context": {
@@ -1215,15 +1259,17 @@
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/rust-lang/nomicon.git"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/rust-lang/nomicon.git"
     },
     "infra_step": true,
     "luci_context": {
@@ -1254,15 +1300,17 @@
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/rust-lang/nomicon.git"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/rust-lang/nomicon.git"
     },
     "infra_step": true,
     "luci_context": {
@@ -1293,15 +1341,17 @@
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/rust-lang/nomicon.git"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/rust-lang/nomicon.git"
     },
     "infra_step": true,
     "luci_context": {
@@ -1334,15 +1384,17 @@
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/rust-lang/nomicon.git"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/rust-lang/nomicon.git"
     },
     "infra_step": true,
     "luci_context": {
@@ -1376,15 +1428,17 @@
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/rust-lang/nomicon.git"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/rust-lang/nomicon.git"
     },
     "infra_step": true,
     "luci_context": {
@@ -1510,15 +1564,17 @@
     "cwd": "[START_DIR]/foo-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/rust-lang/nomicon.git"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/rust-lang/nomicon.git"
     },
     "infra_step": true,
     "luci_context": {
@@ -1549,15 +1605,17 @@
     "cwd": "[START_DIR]/foo-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/rust-lang/nomicon.git"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/rust-lang/nomicon.git"
     },
     "infra_step": true,
     "luci_context": {
@@ -1587,13 +1645,15 @@
     "cwd": "[START_DIR]/foo-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -1625,15 +1685,17 @@
     "cwd": "[START_DIR]/foo-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/rust-lang/nomicon.git"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/rust-lang/nomicon.git"
     },
     "infra_step": true,
     "luci_context": {
@@ -1672,13 +1734,15 @@
     "cwd": "[START_DIR]/foo-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -1734,13 +1798,15 @@
     "cwd": "[START_DIR]/foo-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -1771,13 +1837,15 @@
     "cwd": "[START_DIR]/foo-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -1808,13 +1876,15 @@
     "cwd": "[START_DIR]/foo-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -1844,13 +1914,15 @@
     "cwd": "[START_DIR]/foo-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -1918,15 +1990,17 @@
     "cwd": "[CACHE]/git/foo.googlesource.com-bar",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/rust-lang/nomicon.git"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/rust-lang/nomicon.git"
     },
     "infra_step": true,
     "luci_context": {
@@ -1957,15 +2031,17 @@
     "cwd": "[CACHE]/git/foo.googlesource.com-bar",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/rust-lang/nomicon.git"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/rust-lang/nomicon.git"
     },
     "infra_step": true,
     "luci_context": {
@@ -1996,15 +2072,17 @@
     "cwd": "[CACHE]/git/foo.googlesource.com-bar",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/rust-lang/nomicon.git"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/rust-lang/nomicon.git"
     },
     "infra_step": true,
     "luci_context": {
@@ -2035,15 +2113,17 @@
     "cwd": "[CACHE]/git/foo.googlesource.com-bar",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/rust-lang/nomicon.git"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/rust-lang/nomicon.git"
     },
     "infra_step": true,
     "luci_context": {
@@ -2076,15 +2156,17 @@
     "cwd": "[CACHE]/git/foo.googlesource.com-bar",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/rust-lang/nomicon.git"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/rust-lang/nomicon.git"
     },
     "infra_step": true,
     "luci_context": {
@@ -2118,15 +2200,17 @@
     "cwd": "[CACHE]/git/foo.googlesource.com-bar",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/rust-lang/nomicon.git"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/rust-lang/nomicon.git"
     },
     "infra_step": true,
     "luci_context": {
@@ -2159,13 +2243,15 @@
     "cwd": "[START_DIR]/foo-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -2233,15 +2319,17 @@
     "cwd": "[CACHE]/git/github.com-rust--lang-cargo.git",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/rust-lang/nomicon.git"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/rust-lang/nomicon.git"
     },
     "infra_step": true,
     "luci_context": {
@@ -2272,15 +2360,17 @@
     "cwd": "[CACHE]/git/github.com-rust--lang-cargo.git",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/rust-lang/nomicon.git"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/rust-lang/nomicon.git"
     },
     "infra_step": true,
     "luci_context": {
@@ -2311,15 +2401,17 @@
     "cwd": "[CACHE]/git/github.com-rust--lang-cargo.git",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/rust-lang/nomicon.git"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/rust-lang/nomicon.git"
     },
     "infra_step": true,
     "luci_context": {
@@ -2350,15 +2442,17 @@
     "cwd": "[CACHE]/git/github.com-rust--lang-cargo.git",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/rust-lang/nomicon.git"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/rust-lang/nomicon.git"
     },
     "infra_step": true,
     "luci_context": {
@@ -2391,15 +2485,17 @@
     "cwd": "[CACHE]/git/github.com-rust--lang-cargo.git",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/rust-lang/nomicon.git"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/rust-lang/nomicon.git"
     },
     "infra_step": true,
     "luci_context": {
@@ -2433,15 +2529,17 @@
     "cwd": "[CACHE]/git/github.com-rust--lang-cargo.git",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/rust-lang/nomicon.git"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/rust-lang/nomicon.git"
     },
     "infra_step": true,
     "luci_context": {
@@ -2474,13 +2572,15 @@
     "cwd": "[START_DIR]/foo-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
@@ -2548,15 +2648,17 @@
     "cwd": "[CACHE]/git/github.com-rust--lang-reference.git",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/rust-lang/nomicon.git"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/rust-lang/nomicon.git"
     },
     "infra_step": true,
     "luci_context": {
@@ -2587,15 +2689,17 @@
     "cwd": "[CACHE]/git/github.com-rust--lang-reference.git",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/rust-lang/nomicon.git"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/rust-lang/nomicon.git"
     },
     "infra_step": true,
     "luci_context": {
@@ -2626,15 +2730,17 @@
     "cwd": "[CACHE]/git/github.com-rust--lang-reference.git",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/rust-lang/nomicon.git"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/rust-lang/nomicon.git"
     },
     "infra_step": true,
     "luci_context": {
@@ -2665,15 +2771,17 @@
     "cwd": "[CACHE]/git/github.com-rust--lang-reference.git",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/rust-lang/nomicon.git"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/rust-lang/nomicon.git"
     },
     "infra_step": true,
     "luci_context": {
@@ -2706,15 +2814,17 @@
     "cwd": "[CACHE]/git/github.com-rust--lang-reference.git",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/rust-lang/nomicon.git"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/rust-lang/nomicon.git"
     },
     "infra_step": true,
     "luci_context": {
@@ -2748,15 +2858,17 @@
     "cwd": "[CACHE]/git/github.com-rust--lang-reference.git",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_KEY_3": "url.https://foo.googlesource.com/bar.insteadOf",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "5",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_KEY_4": "url.https://foo.googlesource.com/bar.insteadOf",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
       "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "https://github.com/rust-lang/nomicon.git"
+      "GIT_CONFIG_VALUE_3": "0",
+      "GIT_CONFIG_VALUE_4": "https://github.com/rust-lang/nomicon.git"
     },
     "infra_step": true,
     "luci_context": {
@@ -2789,13 +2901,15 @@
     "cwd": "[START_DIR]/foo-foo",
     "env": {
       "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "3",
-      "GIT_CONFIG_KEY_0": "gc.auto",
-      "GIT_CONFIG_KEY_1": "gc.autoDetach",
-      "GIT_CONFIG_KEY_2": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
       "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0"
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
     "luci_context": {
