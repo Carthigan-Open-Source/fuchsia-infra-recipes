@@ -14,6 +14,7 @@ DEPS = [
 def RunSteps(api):
     platform = api.platform_util.platform("fuchsia-arm64")
     assert platform.is_fuchsia
+    assert platform.normalized_platform_name == "fuchsia"
     assert not platform.is_win
     assert not platform.is_linux
     assert not platform.is_mac
@@ -29,6 +30,7 @@ def RunSteps(api):
     step_result.presentation.logs["string"] = [str(platform)]
     platform = api.platform_util.platform_from_triple("x86_64-unknown-linux-gnu")
     assert platform.is_linux
+    assert platform.normalized_platform_name == "linux"
     assert not platform.is_win
     assert not platform.is_fuchsia
     assert not platform.is_mac

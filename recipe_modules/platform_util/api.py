@@ -32,6 +32,13 @@ TRIPLE_TO_PLATFORM = {
     "aarch64-pc-windows-msvc": "windows-arm64",
 }
 
+OS_TO_NAME = {
+    "fuchsia": "fuchsia",
+    "linux": "linux",
+    "mac": "mac",
+    "windows": "win",
+}
+
 
 class Platform:
     def __init__(self, api, os, arch):
@@ -87,6 +94,11 @@ class Platform:
     def triple(self):
         """Returns the target triple."""
         return PLATFORM_TO_TRIPLE[self.platform]
+
+    @property
+    def normalized_platform_name(self):
+        """Returns the platform name, which matches the sys.platform values."""
+        return OS_TO_NAME[self.os]
 
     def __str__(self):
         return self.platform
