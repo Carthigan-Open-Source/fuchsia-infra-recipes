@@ -9421,6 +9421,8 @@
       "-DSTAGE2_LLVM_LIT_ARGS=--resultdb-output=r.j -v --max-time=600 --allow-empty-runs",
       "-DSTAGE2_CROSS_TOOLCHAIN_FLAGS_NATIVE=-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang;-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++;-DCMAKE_SYSROOT=[START_DIR]/cipd/linux",
       "-DSTAGE2_LLVM_ENABLE_LTO=False",
+      "-DSTAGE2_LLVM_ENABLE_ASSERTIONS=False",
+      "-DSTAGE2_LLVM_ENABLE_BACKTRACES=False",
       "-DSTAGE2_TENSORFLOW_AOT_PATH=[START_DIR]/cipd/model/tensorflow",
       "-DSTAGE2_LLVM_OVERRIDE_MODEL_HEADER_INLINERSIZEMODEL=[START_DIR]/cipd/model/InlinerSizeModel.h",
       "-DSTAGE2_LLVM_OVERRIDE_MODEL_OBJECT_INLINERSIZEMODEL=[START_DIR]/cipd/model/InlinerSizeModel.o",

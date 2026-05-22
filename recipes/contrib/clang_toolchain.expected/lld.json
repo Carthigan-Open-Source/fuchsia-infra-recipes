@@ -9436,6 +9436,8 @@
       "-DCROSS_TOOLCHAIN_FLAGS_NATIVE=-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang;-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++;-DCMAKE_OSX_SYSROOT=[START_DIR]/xcode;-DCMAKE_SHARED_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a;-DCMAKE_MODULE_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a;-DCMAKE_EXE_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
       "-DLLVM_ENABLE_LTO=False",
       "-DLLVM_ENABLE_LLD=True",
+      "-DLLVM_ENABLE_ASSERTIONS=False",
+      "-DLLVM_ENABLE_BACKTRACES=False",
       "-DTENSORFLOW_AOT_PATH=[START_DIR]/cipd/model/tensorflow",
       "-DLLVM_OVERRIDE_MODEL_HEADER_INLINERSIZEMODEL=[START_DIR]/cipd/model/InlinerSizeModel.h",
       "-DLLVM_OVERRIDE_MODEL_OBJECT_INLINERSIZEMODEL=[START_DIR]/cipd/model/InlinerSizeModel.o",

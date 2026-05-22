@@ -451,40 +451,68 @@ class ToolchainApi(recipe_api.RecipeApi):
             "-DCMAKE_ASM_COMPILER_LAUNCHER={compiler_wrapper}",
         ]
 
-    def zlib_deps_flags(self, deps_dir, is_win=False):
+    def zlib_deps_flags(self, deps_dir, is_win=False, prefix=""):
         return [
-            "-DLLVM_ENABLE_ZLIB=FORCE_ON",
-            f"-DZLIB_INCLUDE_DIR={deps_dir.joinpath('include')}",
-            f"-DZLIB_LIBRARY={deps_dir.joinpath('lib', 'zs.lib' if is_win else 'libz.a')}",
+            f"-D{prefix}LLVM_ENABLE_ZLIB=FORCE_ON",
+            f"-D{prefix}ZLIB_INCLUDE_DIR={deps_dir.joinpath('include')}",
+            f"-D{prefix}ZLIB_LIBRARY={deps_dir.joinpath('lib', 'zs.lib' if is_win else 'libz.a')}",
         ]
 
-    def libxml2_deps_flags(self, deps_dir):
+    def libxml2_deps_flags(self, deps_dir, prefix=""):
         return [
-            "-DLLVM_ENABLE_LIBXML2=FORCE_ON",
-            f"-DLibXml2_ROOT={deps_dir.joinpath('lib', 'cmake', 'libxml2-2.9.10')}",
+            f"-D{prefix}LLVM_ENABLE_LIBXML2=FORCE_ON",
+            f"-D{prefix}LibXml2_ROOT={deps_dir.joinpath('lib', 'cmake', 'libxml2-2.9.10')}",
         ]
 
-    def zstd_deps_flags(self, deps_dir):
+    def zstd_deps_flags(self, deps_dir, prefix=""):
         return [
-            "-DLLVM_ENABLE_ZSTD=FORCE_ON",
-            f"-Dzstd_DIR={deps_dir.joinpath('lib', 'cmake', 'zstd')}",
+            f"-D{prefix}LLVM_ENABLE_ZSTD=FORCE_ON",
+            f"-D{prefix}zstd_DIR={deps_dir.joinpath('lib', 'cmake', 'zstd')}",
         ]
 
-    def curl_deps_flags(self, deps_dir):
+    def curl_deps_flags(self, deps_dir, prefix=""):
         return [
-            "-DLLVM_ENABLE_CURL=FORCE_ON",
-            f"-DCURL_ROOT={deps_dir.joinpath('lib', 'cmake', 'CURL')}",
+            f"-D{prefix}LLVM_ENABLE_CURL=FORCE_ON",
+            f"-D{prefix}CURL_ROOT={deps_dir.joinpath('lib', 'cmake', 'CURL')}",
         ]
 
-    def openssl_deps_flags(self, deps_dir):
+    def openssl_deps_flags(self, deps_dir, prefix=""):
         return [
-            f"-DOpenSSL_ROOT={deps_dir.joinpath('lib', 'cmake', 'OpenSSL')}",
+            f"-D{prefix}OpenSSL_ROOT={deps_dir.joinpath('lib', 'cmake', 'OpenSSL')}",
         ]
 
-    def httplib_deps_flags(self, deps_dir):
+    def httplib_deps_flags(self, deps_dir, prefix=""):
         return [
-            "-DLLVM_ENABLE_HTTPLIB=FORCE_ON",
-            f"-Dhttplib_ROOT={deps_dir.joinpath('lib', 'cmake', 'httplib')}",
+            f"-D{prefix}LLVM_ENABLE_HTTPLIB=FORCE_ON",
+            f"-D{prefix}httplib_ROOT={deps_dir.joinpath('lib', 'cmake', 'httplib')}",
+        ]
+
+    def toolchain_lit_flags(
+        self,
+        resultdb_filename,
+        max_time=600,
+        allow_empty_runs=False,
+        prefix="",
+    ):
+        lit_args = f"--resultdb-output={resultdb_filename} -v --max-time={max_time}"
+        if allow_empty_runs:
+            lit_args += " --allow-empty-runs"
+        return [f"-D{prefix}LLVM_LIT_ARGS={lit_args}"]
+
+    def toolchain_assertion_flags(
+        self, enable_assertions, enable_backtraces, prefix=""
+    ):
+        options = []
+        options.append(f"-D{prefix}LLVM_ENABLE_ASSERTIONS={enable_assertions}")
+        options.append(f"-D{prefix}LLVM_ENABLE_BACKTRACES={enable_backtraces}")
+        return options
+
+    def toolchain_ml_inliner_flags(self, cipd_dir, tensorflow_path, prefix=""):
+        return [
+            f"-D{prefix}TENSORFLOW_AOT_PATH={tensorflow_path}",
+            f"-D{prefix}LLVM_OVERRIDE_MODEL_HEADER_INLINERSIZEMODEL={cipd_dir.joinpath('model', 'InlinerSizeModel.h')}",
+            f"-D{prefix}LLVM_OVERRIDE_MODEL_OBJECT_INLINERSIZEMODEL={cipd_dir.joinpath('model', 'InlinerSizeModel.o')}",
+            f"-D{prefix}LLVM_RAEVICT_MODEL_PATH=none",
         ]
 
     def toolchain_repo_flags(self):
@@ -633,3 +661,60 @@ class ToolchainApi(recipe_api.RecipeApi):
                 ],
             )
             return exe_path
+
+    def with_prefix(self, prefix) -> PrefixToolchain:
+        return PrefixToolchain(self, prefix)
+
+
+class PrefixToolchain:
+    def __init__(self, toolchain_api, prefix):
+        self._api = toolchain_api
+        self._prefix = prefix
+
+    def zlib_deps_flags(self, deps_dir, is_win=False):
+        underlying = self._api
+        return underlying.zlib_deps_flags(deps_dir, is_win, prefix=self._prefix)
+
+    def libxml2_deps_flags(self, deps_dir):
+        underlying = self._api
+        return underlying.libxml2_deps_flags(deps_dir, prefix=self._prefix)
+
+    def zstd_deps_flags(self, deps_dir):
+        underlying = self._api
+        return underlying.zstd_deps_flags(deps_dir, prefix=self._prefix)
+
+    def curl_deps_flags(self, deps_dir):
+        underlying = self._api
+        return underlying.curl_deps_flags(deps_dir, prefix=self._prefix)
+
+    def openssl_deps_flags(self, deps_dir):
+        underlying = self._api
+        return underlying.openssl_deps_flags(deps_dir, prefix=self._prefix)
+
+    def httplib_deps_flags(self, deps_dir):
+        underlying = self._api
+        return underlying.httplib_deps_flags(deps_dir, prefix=self._prefix)
+
+    def toolchain_lit_flags(
+        self, resultdb_filename, max_time=600, allow_empty_runs=False
+    ):
+        underlying = self._api
+        return underlying.toolchain_lit_flags(
+            resultdb_filename, max_time, allow_empty_runs, prefix=self._prefix
+        )
+
+    def toolchain_assertion_flags(self, enable_assertions, enable_backtraces):
+        underlying = self._api
+        return underlying.toolchain_assertion_flags(
+            enable_assertions, enable_backtraces, prefix=self._prefix
+        )
+
+    def toolchain_ml_inliner_flags(self, cipd_dir, tensorflow_path):
+        underlying = self._api
+        return underlying.toolchain_ml_inliner_flags(
+            cipd_dir, tensorflow_path, prefix=self._prefix
+        )
+
+    def __getattr__(self, name):
+        underlying = self._api
+        return getattr(underlying, name)

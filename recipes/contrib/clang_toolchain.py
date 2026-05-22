@@ -309,9 +309,6 @@ def RunSteps(
             zstd_install_dir = target_dep_libs.zstd.build(target_triple)
 
             libxml2_install_dir_target = target_dep_libs.libxml2.build(target_triple)
-            libxml2_cmake_dir_target = (
-                libxml2_install_dir_target / "lib" / "cmake" / "libxml2-2.9.10"
-            )
 
             boringssl_install_dir = target_dep_libs.boringssl.build(
                 target_triple,
@@ -320,20 +317,15 @@ def RunSteps(
                     f"-DGO_EXECUTABLE={api.go.go_root.joinpath('bin', 'go')}",
                 ],
             )
-            boringssl_cmake_dir = boringssl_install_dir / "lib" / "cmake" / "OpenSSL"
 
             curl_install_dir = target_dep_libs.curl.build(
                 target_triple,
                 ssl_install_dir=boringssl_install_dir,
                 zlib_install_dir=zlib_install_dir_target,
             )
-            curl_cmake_dir = curl_install_dir / "lib" / "cmake" / "CURL"
 
             cpp_httplib_install_dir = target_dep_libs.cpp_httplib.build(
                 target_triple, zlib_install_dir=zlib_install_dir_target
-            )
-            cpp_httplib_cmake_dir = (
-                cpp_httplib_install_dir / "lib" / "cmake" / "httplib"
             )
 
             if host_triple != target_triple:
@@ -348,9 +340,6 @@ def RunSteps(
                 zlib_install_dir_host = host_dep_libs.zlib.build(host_triple)
 
                 libxml2_install_dir_host = host_dep_libs.libxml2.build(host_triple)
-                libxml2_cmake_dir_host = (
-                    libxml2_install_dir_host / "lib" / "cmake" / "libxml2-2.9.10"
-                )
 
         api.file.write_proto(
             "source manifest",
@@ -377,30 +366,21 @@ def RunSteps(
         llvm_projects = ["clang", "clang-tools-extra", "lld", "llvm", "polly"]
         llvm_runtimes = ["compiler-rt", "libcxx", "libcxxabi", "libunwind"]
 
+        bootstrap_api = api.toolchain.with_prefix("{BOOTSTRAP_}")
+        stage2_api = api.toolchain.with_prefix("{STAGE2_}")
+
         options.extend(
-            [
-                "-D{BOOTSTRAP_}LLVM_ENABLE_ZLIB=FORCE_ON",
-                "-D{BOOTSTRAP_}ZLIB_INCLUDE_DIR=%s"
-                % zlib_install_dir_target.joinpath("include"),
-                "-D{BOOTSTRAP_}ZLIB_LIBRARY=%s"
-                % zlib_install_dir_target.joinpath(
-                    "lib", "zs.lib" if api.platform.is_win else "libz.a"
-                ),
-                "-D{BOOTSTRAP_}LLVM_ENABLE_ZSTD=FORCE_ON",
-                "-D{BOOTSTRAP_}zstd_DIR=%s"
-                % zstd_install_dir.joinpath("lib", "cmake", "zstd"),
-                "-D{BOOTSTRAP_}LLVM_ENABLE_LIBXML2=FORCE_ON",
-                # Note that the LibXml2 spelling has to match the spelling used in
-                # https://github.com/llvm/llvm-project/blob/cf54424a/llvm/cmake/config-ix.cmake#L144
-                "-D{BOOTSTRAP_}LibXml2_ROOT=%s" % libxml2_cmake_dir_target,
-                "-D{BOOTSTRAP_}LLVM_ENABLE_CURL=FORCE_ON",
-                "-D{BOOTSTRAP_}CURL_ROOT=%s" % curl_cmake_dir,
-                "-D{BOOTSTRAP_}OpenSSL_ROOT=%s" % boringssl_cmake_dir,
-                "-D{BOOTSTRAP_}LLVM_ENABLE_HTTPLIB=FORCE_ON",
-                "-D{BOOTSTRAP_}httplib_ROOT=%s" % cpp_httplib_cmake_dir,
-                "-D{BOOTSTRAP_}CMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
-            ]
+            bootstrap_api.zlib_deps_flags(
+                zlib_install_dir_target,
+                api.platform.is_win,
+            )
         )
+        options.extend(bootstrap_api.zstd_deps_flags(zstd_install_dir))
+        options.extend(bootstrap_api.libxml2_deps_flags(libxml2_install_dir_target))
+        options.extend(bootstrap_api.curl_deps_flags(curl_install_dir))
+        options.extend(bootstrap_api.openssl_deps_flags(boringssl_install_dir))
+        options.extend(bootstrap_api.httplib_deps_flags(cpp_httplib_install_dir))
+        options.append("-D{BOOTSTRAP_}CMAKE_FIND_PACKAGE_PREFER_CONFIG=ON")
 
         if not api.platform.is_win and host_triple == target_triple:
             options.extend(
@@ -460,16 +440,16 @@ def RunSteps(
                     "-D{BOOTSTRAP_}CMAKE_CXX_COMPILER_TARGET={target_triple}",
                     "-D{BOOTSTRAP_}CMAKE_ASM_COMPILER_TARGET={target_triple}",
                     "-D{BOOTSTRAP_}LLVM_DEFAULT_TARGET_TRIPLE={target_triple}",
-                    "-DLLVM_ENABLE_ZLIB=FORCE_ON",
-                    "-DZLIB_INCLUDE_DIR=%s" % zlib_install_dir_host.joinpath("include"),
-                    "-DZLIB_LIBRARY=%s"
-                    % zlib_install_dir_host.joinpath(
-                        "lib", "zs.lib" if api.platform.is_win else "libz.a"
-                    ),
-                    "-DLLVM_ENABLE_LIBXML2=FORCE_ON",
-                    # Note that the LibXml2 spelling has to match the spelling used in
-                    # https://github.com/llvm/llvm-project/blob/cf54424a/llvm/cmake/config-ix.cmake#L144
-                    "-DLibXml2_ROOT=%s" % libxml2_cmake_dir_host,
+                ]
+            )
+            options.extend(
+                api.toolchain.zlib_deps_flags(
+                    zlib_install_dir_host, api.platform.is_win
+                )
+            )
+            options.extend(api.toolchain.libxml2_deps_flags(libxml2_install_dir_host))
+            options.extend(
+                [
                     "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
                     # PGO breaks cross builds, since the cross builds abuse the 2 stage build to cross compile.
                     "-DFUCHSIA_ENABLE_PGO=OFF",
@@ -508,10 +488,13 @@ def RunSteps(
                 % cipd_dir.joinpath("focal"),
                 "-D{STAGE2_}LINUX_x86_64-unknown-linux-gnu_SYSROOT={linux_sysroot}",
                 "-D{STAGE2_}FUCHSIA_SDK={fuchsia_sdk}",
-                # TODO(fxbug.dev/473920103): Temporary add "--allow-empty-runs" to mitigate builder failures.
-                "-D{STAGE2_}LLVM_LIT_ARGS=--resultdb-output=%s -v --max-time=600 --allow-empty-runs"
-                % api.resultdb_util.resultdb_filename,
             ]
+        )
+        options.extend(
+            stage2_api.toolchain_lit_flags(
+                api.resultdb_util.resultdb_filename,
+                allow_empty_runs=True,
+            )
         )
 
         cross_native_flags = [
@@ -544,38 +527,18 @@ def RunSteps(
         if props.enable_lld:
             options.append("-D{STAGE2_}LLVM_ENABLE_LLD=%s" % props.enable_lld)
 
-        if props.enable_assertions:
-            options.append(
-                "-D{STAGE2_}LLVM_ENABLE_ASSERTIONS=%s" % props.enable_assertions
-            )
-
-        if props.enable_backtraces:
-            options.append(
-                "-D{STAGE2_}LLVM_ENABLE_BACKTRACES=%s" % props.enable_backtraces
-            )
-
-        if target_platform.startswith("windows"):
-            options.extend(
-                [
-                    "-D{STAGE2_}TENSORFLOW_AOT_PATH=%s" % api.tensorflow.path,
-                ]
-            )
-        else:
-            options.extend(
-                [
-                    "-D{STAGE2_}TENSORFLOW_AOT_PATH="
-                    + f"{cipd_dir / 'model' / 'tensorflow'}",
-                ]
-            )
         options.extend(
-            [
-                "-D{STAGE2_}LLVM_OVERRIDE_MODEL_HEADER_INLINERSIZEMODEL=%s"
-                % cipd_dir.joinpath("model", "InlinerSizeModel.h"),
-                "-D{STAGE2_}LLVM_OVERRIDE_MODEL_OBJECT_INLINERSIZEMODEL=%s"
-                % cipd_dir.joinpath("model", "InlinerSizeModel.o"),
-                "-D{STAGE2_}LLVM_RAEVICT_MODEL_PATH=none",
-            ]
+            stage2_api.toolchain_assertion_flags(
+                props.enable_assertions, props.enable_backtraces
+            )
         )
+
+        tensorflow_path = (
+            api.tensorflow.path
+            if target_platform.startswith("windows")
+            else cipd_dir / "model" / "tensorflow"
+        )
+        options.extend(stage2_api.toolchain_ml_inliner_flags(cipd_dir, tensorflow_path))
 
         # Directory name for storing clang reproducers during clang build
         crash_report_dir = build_dir / "clang-crashreports"

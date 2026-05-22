@@ -142,9 +142,33 @@ def RunSteps(api):
     api.toolchain.curl_deps_flags(api.path.start_dir)
     api.toolchain.openssl_deps_flags(api.path.start_dir)
     api.toolchain.httplib_deps_flags(api.path.start_dir)
+    api.toolchain.zlib_deps_flags(api.path.start_dir, prefix="BOOTSTRAP_")
+    api.toolchain.toolchain_lit_flags("resultdb_filename")
+    api.toolchain.toolchain_lit_flags(
+        "resultdb_filename", allow_empty_runs=True, prefix="BOOTSTRAP_"
+    )
+    api.toolchain.toolchain_assertion_flags(True, False)
+    api.toolchain.toolchain_assertion_flags(False, True, prefix="STAGE2_")
+    api.toolchain.toolchain_ml_inliner_flags(
+        api.path.start_dir, api.path.start_dir / "tf"
+    )
+    # Test PrefixToolchain delegation
+    wrapper = api.toolchain.with_prefix("{BOOTSTRAP_}")
+    wrapper.zlib_deps_flags(api.path.start_dir)
+    wrapper.libxml2_deps_flags(api.path.start_dir)
+    wrapper.zstd_deps_flags(api.path.start_dir)
+    wrapper.curl_deps_flags(api.path.start_dir)
+    wrapper.openssl_deps_flags(api.path.start_dir)
+    wrapper.httplib_deps_flags(api.path.start_dir)
+    wrapper.toolchain_lit_flags("resultdb_filename", allow_empty_runs=True)
+    wrapper.toolchain_assertion_flags(True, False)
+    wrapper.toolchain_ml_inliner_flags(api.path.start_dir, api.path.start_dir / "tf")
     api.toolchain.read_clang_version_from_build(api.path.start_dir, False)
     api.toolchain.get_pyyaml_vpython()
     api.step.empty(f"Python3 Path {api.toolchain.python3_path}")
+
+    # Test fallback delegation (via __getattr__) at the end to avoid step reordering
+    _ = wrapper.python3_path
 
 
 def GenTests(api):

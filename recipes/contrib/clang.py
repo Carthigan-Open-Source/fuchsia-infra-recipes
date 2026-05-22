@@ -198,23 +198,17 @@ def RunSteps(api, props):
 
         if enable_ml_inliner:
             options.extend(
-                [
-                    f"-DTENSORFLOW_AOT_PATH={api.tensorflow.path}",
-                    f"-DLLVM_OVERRIDE_MODEL_HEADER_INLINERSIZEMODEL={cipd_dir.joinpath('model', 'InlinerSizeModel.h')}",
-                    f"-DLLVM_OVERRIDE_MODEL_OBJECT_INLINERSIZEMODEL={cipd_dir.joinpath('model', 'InlinerSizeModel.o')}",
-                    "-DLLVM_RAEVICT_MODEL_PATH=none",
-                ]
+                api.toolchain.toolchain_ml_inliner_flags(cipd_dir, api.tensorflow.path)
             )
 
         options.extend(
-            [
-                f"-DLLVM_ENABLE_ASSERTIONS={props.enable_assertions}",
-                f"-DLLVM_ENABLE_BACKTRACES={props.enable_backtraces}",
-            ]
+            api.toolchain.toolchain_assertion_flags(
+                props.enable_assertions, props.enable_backtraces
+            )
         )
 
-        options.append(
-            f"-DLLVM_LIT_ARGS=--resultdb-output={api.resultdb_util.resultdb_filename} -v --max-time=600"
+        options.extend(
+            api.toolchain.toolchain_lit_flags(api.resultdb_util.resultdb_filename)
         )
 
         with api.step.nest("clang"), api.context(env=env):
