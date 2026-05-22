@@ -25,6 +25,7 @@ DEPS = [
     "fuchsia/python3",
     "fuchsia/raw_result",
     "fuchsia/rbe",
+    "fuchsia/toolchain",
     "fuchsia/zlib",
     "fuchsia/zstd",
     "recipe_engine/buildbucket",
@@ -232,77 +233,62 @@ def RunSteps(api, props):
         api.file.ensure_directory("create llvm build dir", build_dir)
         target_arch = ARCH_TO_TARGET[target_triple.split("-")[0]]
 
-        # Shared build options between mac and linux builders.
-        base_options = [
-            f"-DCMAKE_MAKE_PROGRAM={api.ninja.path}",
-            "-DCMAKE_INSTALL_PREFIX=",
-            f"-DCMAKE_C_COMPILER={cipd_dir.joinpath('bin', 'clang')}",
-            f"-DCMAKE_CXX_COMPILER={cipd_dir.joinpath('bin', 'clang++')}",
-            f"-DCMAKE_ASM_COMPILER={cipd_dir.joinpath('bin', 'clang')}",
-        ]
-
         def add_platform_options(platform):
-            options = []
-            if not platform.is_mac:
-                # Linux and Fuchsia shared options.
+            platform_name = "unsupported"
+            if platform.is_mac:
+                platform_sysroot = api.macos_sdk.sysroot
+                platform_name = "mac"
+            elif platform.is_fuchsia:
+                platform_sysroot = cipd_dir.joinpath(
+                    "sdk", "arch", target_arch, "sysroot"
+                )
+                # Fuchsia uses the same settings as Linux for the build.
+                platform_name = "linux"
+            elif platform.is_linux:
+                platform_sysroot = api.linux_sdk.sysroot
+                platform_name = "linux"
+            else:  # pragma: no cover
+                assert False, "unsupported platform"
+
+            arguments = {
+                "ninja": api.ninja.path,
+                "install_prefix": "",
+                "target_sysroot": platform_sysroot,
+            }
+            arguments.update(api.toolchain.toolchain_base_args(platform_name, cipd_dir))
+
+            options = api.toolchain.toolchain_base_flags(platform_name)
+
+            if platform.is_mac:
                 options.extend(
-                    [
-                        f"-DCMAKE_AR={cipd_dir.joinpath('bin', 'llvm-ar')}",
-                        f"-DCMAKE_LINKER={cipd_dir.joinpath('bin', 'ld.lld')}",
-                        f"-DCMAKE_NM={cipd_dir.joinpath('bin', 'llvm-nm')}",
-                        f"-DCMAKE_OBJCOPY={cipd_dir.joinpath('bin', 'llvm-objcopy')}",
-                        f"-DCMAKE_OBJDUMP={cipd_dir.joinpath('bin', 'llvm-objdump')}",
-                        f"-DCMAKE_RANLIB={cipd_dir.joinpath('bin', 'llvm-ranlib')}",
-                        f"-DCMAKE_STRIP={cipd_dir.joinpath('bin', 'llvm-strip')}",
-                    ]
+                    [f"-DCMAKE_DSYMUTIL={cipd_dir.joinpath('bin', 'dsymutil')}"]
                 )
 
-                if platform.is_fuchsia:
-                    platform_sysroot = cipd_dir.joinpath(
-                        "sdk", "arch", target_arch, "sysroot"
-                    )
-                    python3_path = api.python3._python3_path
-                    options.extend(
-                        [
-                            f"-DLLVM_GTEST_RUN_UNDER={python3_path} {fuchsia_test_runner} run",
-                            "-DLLVM_LIT_ARGS=-sv --no-gtest-sharding",
-                        ]
-                    )
-                elif platform.is_linux:
-                    platform_sysroot = api.linux_sdk.sysroot
-            else:  # is_mac
-                options.extend(
-                    [
-                        f"-DCMAKE_DSYMUTIL={cipd_dir.joinpath('bin', 'dsymutil')}",
-                        f"-DCMAKE_LIBTOOL={cipd_dir.joinpath('bin', 'llvm-libtool-darwin')}",
-                        f"-DCMAKE_LIPO={cipd_dir.joinpath('bin', 'llvm-lipo')}",
-                    ]
-                )
-                # TODO(fxbug.dev/3043): Eventually use our own hermetic sysroot.
-                platform_sysroot = api.macos_sdk.sysroot
             options.extend(
                 [
-                    f"-DCMAKE_SYSROOT={platform_sysroot}",
                     f"-DCMAKE_C_COMPILER_TARGET={platform.triple}",
                     f"-DCMAKE_CXX_COMPILER_TARGET={platform.triple}",
                     f"-DCMAKE_ASM_COMPILER_TARGET={platform.triple}",
                 ]
             )
-            compiler_launcher = None
-            if use_rbe:
-                compiler_launcher = api.rbe.cxx_compiler_wrapper()
-            if compiler_launcher:
+
+            if platform.is_fuchsia:
+                python3_path = api.python3._python3_path
                 options.extend(
                     [
-                        f"-DCMAKE_C_COMPILER_LAUNCHER={compiler_launcher}",
-                        f"-DCMAKE_CXX_COMPILER_LAUNCHER={compiler_launcher}",
-                        f"-DCMAKE_ASM_COMPILER_LAUNCHER={compiler_launcher}",
+                        f"-DLLVM_GTEST_RUN_UNDER={python3_path} {fuchsia_test_runner} run",
+                        "-DLLVM_LIT_ARGS=-sv --no-gtest-sharding",
                     ]
                 )
-            return options
 
-        host_extra_options = base_options + add_platform_options(host_platform)
-        target_extra_options = base_options + add_platform_options(target_platform)
+            if use_rbe:
+                options.extend(api.toolchain.compiler_wrapper_flags())
+                arguments["compiler_wrapper"] = api.rbe.cxx_compiler_wrapper()
+
+            return [option.format(**arguments) for option in options]
+
+        host_extra_options = add_platform_options(host_platform)
+        target_extra_options = add_platform_options(target_platform)
 
         # TODO: deduplicate these flags with clang_toolchain recipe.
         if target_platform.is_linux:
