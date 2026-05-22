@@ -1469,7 +1469,7 @@
       "--jobs",
       "4",
       "origin",
-      "releases/gcc-15"
+      "releases/gcc-16"
     ],
     "cwd": "[START_DIR]/gcc",
     "env": {
