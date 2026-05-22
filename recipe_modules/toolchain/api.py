@@ -499,7 +499,6 @@ class ToolchainApi(recipe_api.RecipeApi):
 
     def toolchain_base_flags(self, platform):
         options = [
-            "-GNinja",
             "-DCMAKE_MAKE_PROGRAM={ninja}",
             "-DCMAKE_INSTALL_PREFIX={install_prefix}",
             "-DCMAKE_C_COMPILER={cc}",
