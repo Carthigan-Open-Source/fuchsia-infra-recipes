@@ -168,28 +168,44 @@ def RunSteps(api, props):
                 project_info = info
                 break
         if not project_info:
-            return RawResult(
-                summary_markdown=(
-                    f"invalid project input: project {props.target_project} "
-                    f"with remote {props.target_remote} is not in the checkout"
-                ),
-                status=common_pb2.FAILURE,
-            )
+            # The target_project may have been given based on the repo name
+            # which may differ from the actual jiri project name. Search for any
+            # projects where the remote matches the target_remote and use if
+            # there's only one.
+            with api.context(cwd=checkout.root_dir):
+                all_projects = api.jiri.project(list_remote=True).json.output
+            matching_projects = []
+            for info in all_projects:
+                if api.sso.sso_to_https(info["remote"]) == props.target_remote:
+                    matching_projects.append(info)
+            if len(matching_projects) == 1:
+                project_info = matching_projects[0]
+            if not project_info:
+                return RawResult(
+                    summary_markdown=(
+                        f"invalid project input: project {props.target_project} "
+                        f"with remote {props.target_remote} is not in the checkout"
+                    ),
+                    status=common_pb2.FAILURE,
+                )
 
         element_type = "project"
+
         # This hack is necessary because fuchsia.git is pinned as an <import>
         # rather than a <project> in integration.git.
         # TODO(fxbug.dev/385378627): Remove this hack by automatically detecting
         # when a repository is pinned as an <import>.
-        if (
-            project_info["name"] == "fuchsia"
-            and "/integration/" not in project_info["manifest"]
-        ):
-            project_info["manifest"] = str(integration_root / "fuchsia" / "stem")
-            element_type = "import"
+        def update_project_info(project_info, element_type):
+            if project_info[
+                "name"
+            ] == "fuchsia" and "/integration/" not in project_info.get("manifest", ""):
+                project_info["manifest"] = str(integration_root / "fuchsia" / "stem")
+                element_type = "import"
+            return project_info, element_type
 
+        project_info, element_type = update_project_info(project_info, element_type)
         manifest_element = api.jiri.read_manifest_element(
-            project_info["manifest"], element_type, props.target_project
+            project_info["manifest"], element_type, project_info["name"]
         )
         # Fall back to computing the Gerrit host from the remote if `gerrithost`
         # is not set, as will be the case if the element type is "import".
@@ -225,10 +241,22 @@ def RunSteps(api, props):
                     status=common_pb2.FAILURE,
                 )
 
+    # Repos that roll into fuchsia.git need to be first rolled into fuchsia.git
+    # and then the fuchsia.git commit needs to be rolled into integration. These
+    # can be distinguished by manifest paths that are under manifests/ in the
+    # fuchsia root dir.
+    project_rolls_into_fuchsia = False
     with (
         api.step.nest(f"apply {pluralize('cherry-pick', len(props.changes))}"),
         api.context(cwd=api.path.abs_to_path(project_info["path"])),
     ):
+        fuchsia_project_info = checkout.project("fuchsia")
+        fuchsia_root = api.path.abs_to_path(fuchsia_project_info["path"])
+        if (
+            project_info["manifest"].startswith(str(fuchsia_root / "manifests"))
+            and project_info["name"] != "fuchsia"
+        ):
+            project_rolls_into_fuchsia = True
         commit_msgs = []
         for change_info in props.changes:
             with api.step.nest(str(change_info.change_id)):
@@ -252,35 +280,61 @@ def RunSteps(api, props):
         )
         new_revision = api.git.get_hash()
 
+    def update_pin():
+        api.jiri.init()
+        if element_type == "project":
+            edit_manifest_kwarg = "projects"
+        elif element_type == "import":
+            edit_manifest_kwarg = "imports"
+        else:  # pragma: nocover
+            raise ValueError(f"invalid element_type {element_type!r}")
+        kwargs = {edit_manifest_kwarg: {project_info["name"]: new_revision}}
+        api.jiri.edit_manifest(
+            manifest=project_info["manifest"],
+            **kwargs,
+        )
+        short_rev = api.release.shorten_revision(new_revision)
+        urls = ", ".join(c.change_url for c in props.changes)
+        commit_message = (
+            f"Update {props.target_project} to {short_rev} after cherry-pick {urls}"
+            + "\n\n"
+            + "\n\n".join(commit_msgs)
+        )
+        api.git.commit(
+            message=api.release.format_commit_message(commit_message),
+            all_tracked=True,
+        )
+
+    if project_rolls_into_fuchsia:
+        with (
+            api.context(cwd=fuchsia_root),
+            api.step.nest("update fuchsia") as presentation,
+        ):
+            update_pin()
+            with api.context(infra_steps=True):
+                api.git.push(
+                    step_name="push roll into fuchsia.git",
+                    refs=[f"HEAD:refs/heads/{props.target_branch}"],
+                    atomic=True,
+                    dryrun=props.dryrun,
+                )
+                # Update the new_revision and project info to refer to the
+                # fuchsia roll commit as the new commit to roll into
+                # integration.
+                new_revision = api.git.get_hash()
+                project_info = fuchsia_project_info
+                props.target_project = "fuchsia"
+                project_info, element_type = update_project_info(
+                    project_info, element_type
+                )
+
     # On successful cherry-pick, update project pin in integration.
     with (
         api.context(cwd=integration_root),
         api.step.nest("update integration") as presentation,
     ):
         if props.target_project != repo.project:
-            api.jiri.init()
-            if element_type == "project":
-                edit_manifest_kwarg = "projects"
-            elif element_type == "import":
-                edit_manifest_kwarg = "imports"
-            else:  # pragma: nocover
-                raise ValueError(f"invalid element_type {element_type!r}")
-            kwargs = {edit_manifest_kwarg: {project_info["name"]: new_revision}}
-            api.jiri.edit_manifest(
-                manifest=project_info["manifest"],
-                **kwargs,
-            )
-            short_rev = api.release.shorten_revision(new_revision)
-            urls = ", ".join(c.change_url for c in props.changes)
-            commit_message = (
-                f"Update {props.target_project} to {short_rev} after cherry-pick {urls}"
-                + "\n\n"
-                + "\n\n".join(commit_msgs)
-            )
-            api.git.commit(
-                message=api.release.format_commit_message(commit_message),
-                all_tracked=True,
-            )
+            update_pin()
         with api.context(infra_steps=True):
             release_revision = api.git.get_hash()
             api.git.tag(release_version.tag_name, step_name="tag release")
@@ -438,6 +492,51 @@ def GenTests(api):
         + api.post_process(
             post_process.MustRun,
             "using integration repo https://fuchsia.googlesource.com/bar-integration",
+        )
+    )
+
+    yield (
+        api.test("cherry_pick_into_fuchsia")
+        + properties()
+        + branch_version
+        + version_does_not_exist
+        + api.step_data("get project info.jiri project", api.jiri.project([]))
+        + api.step_data(
+            "get project info.jiri project (2)",
+            api.jiri.project(
+                [
+                    {
+                        "name": "project/test-project",
+                        "path": "[START_DIR]/test-project",
+                        "remote": "https://fuchsia.googlesource.com/test-project",
+                        "revision": "c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+                        "manifest": "[START_DIR]/fuchsia/manifests/test-project",
+                    }
+                ]
+            ),
+        )
+        + api.jiri.read_manifest_element(
+            "project/test-project",
+            test_output={
+                "manifest": "[START_DIR]/fuchsia/manifests/test-project",
+                "path": "[START_DIR]/test-project",
+                "gerrithost": "https://fuchsia-review.googlesource.com",
+            },
+            nesting="get project info",
+        )
+        + api.step_data(
+            "apply 1 cherry-pick.jiri project",
+            api.jiri.project(
+                [
+                    {
+                        "name": "fuchsia",
+                        "path": "[START_DIR]/fuchsia",
+                        "remote": "https://fuchsia.googlesource.com/fuchsia",
+                        "revision": "c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+                        "manifest": "fuchsia/manifest",
+                    }
+                ]
+            ),
         )
     )
 
