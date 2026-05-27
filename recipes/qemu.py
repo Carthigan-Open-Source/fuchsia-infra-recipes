@@ -943,7 +943,6 @@ def build_qemu(
                     "-Ddocs=disabled",
                     "-Dfdt=internal",
                     "-Dgcrypt=disabled",
-                    "-Dglusterfs=disabled",
                     "-Dgnutls=disabled",
                     "-Dguest_agent=disabled",
                     "-Diconv=disabled",
