@@ -150,7 +150,7 @@ def RunSteps(api):
     api.toolchain.toolchain_assertion_flags(True, False)
     api.toolchain.toolchain_assertion_flags(False, True, prefix="STAGE2_")
     api.toolchain.toolchain_ml_inliner_flags(
-        api.path.start_dir, api.path.start_dir / "tf"
+        api.path.start_dir.joinpath("model"), api.path.start_dir / "tf"
     )
     # Test PrefixToolchain delegation
     wrapper = api.toolchain.with_prefix("{BOOTSTRAP_}")
@@ -162,7 +162,9 @@ def RunSteps(api):
     wrapper.httplib_deps_flags(api.path.start_dir)
     wrapper.toolchain_lit_flags("resultdb_filename", allow_empty_runs=True)
     wrapper.toolchain_assertion_flags(True, False)
-    wrapper.toolchain_ml_inliner_flags(api.path.start_dir, api.path.start_dir / "tf")
+    wrapper.toolchain_ml_inliner_flags(
+        api.path.start_dir.joinpath("model"), api.path.start_dir / "tf"
+    )
     api.toolchain.read_clang_version_from_build(api.path.start_dir, False)
     api.toolchain.get_pyyaml_vpython()
     api.step.empty(f"Python3 Path {api.toolchain.python3_path}")

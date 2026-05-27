@@ -530,7 +530,11 @@ def RunSteps(
             if target_platform.startswith("windows")
             else cipd_dir / "model" / "tensorflow"
         )
-        options.extend(stage2_api.toolchain_ml_inliner_flags(cipd_dir, tensorflow_path))
+        options.extend(
+            stage2_api.toolchain_ml_inliner_flags(
+                cipd_dir.joinpath("model"), tensorflow_path
+            )
+        )
 
         # Directory name for storing clang reproducers during clang build
         crash_report_dir = build_dir / "clang-crashreports"

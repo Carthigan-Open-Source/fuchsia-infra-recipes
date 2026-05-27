@@ -507,11 +507,11 @@ class ToolchainApi(recipe_api.RecipeApi):
         options.append(f"-D{prefix}LLVM_ENABLE_BACKTRACES={enable_backtraces}")
         return options
 
-    def toolchain_ml_inliner_flags(self, cipd_dir, tensorflow_path, prefix=""):
+    def toolchain_ml_inliner_flags(self, model_dir, tensorflow_path, prefix=""):
         return [
             f"-D{prefix}TENSORFLOW_AOT_PATH={tensorflow_path}",
-            f"-D{prefix}LLVM_OVERRIDE_MODEL_HEADER_INLINERSIZEMODEL={cipd_dir.joinpath('model', 'InlinerSizeModel.h')}",
-            f"-D{prefix}LLVM_OVERRIDE_MODEL_OBJECT_INLINERSIZEMODEL={cipd_dir.joinpath('model', 'InlinerSizeModel.o')}",
+            f"-D{prefix}LLVM_OVERRIDE_MODEL_HEADER_INLINERSIZEMODEL={model_dir.joinpath('InlinerSizeModel.h')}",
+            f"-D{prefix}LLVM_OVERRIDE_MODEL_OBJECT_INLINERSIZEMODEL={model_dir.joinpath('InlinerSizeModel.o')}",
             f"-D{prefix}LLVM_RAEVICT_MODEL_PATH=none",
         ]
 
@@ -709,10 +709,10 @@ class PrefixToolchain:
             enable_assertions, enable_backtraces, prefix=self._prefix
         )
 
-    def toolchain_ml_inliner_flags(self, cipd_dir, tensorflow_path):
+    def toolchain_ml_inliner_flags(self, model_dir, tensorflow_path):
         underlying = self._api
         return underlying.toolchain_ml_inliner_flags(
-            cipd_dir, tensorflow_path, prefix=self._prefix
+            model_dir, tensorflow_path, prefix=self._prefix
         )
 
     def __getattr__(self, name):

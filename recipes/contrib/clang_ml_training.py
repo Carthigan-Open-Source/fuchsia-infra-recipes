@@ -200,16 +200,17 @@ def RunSteps(api, props):
                 f"-DLINUX_armv7-unknown-linux-gnueabihf_SYSROOT={sysroot_dir}",
                 f"-DCMAKE_SYSROOT={sysroot_dir}",
                 f"-DFUCHSIA_SDK={cipd_dir / 'sdk'}",
-                "-DLLVM_ENABLE_ZSTD=FORCE_ON",
-                f"-Dzstd_DIR:PATH={zstd_install_dir.joinpath('lib', 'cmake', 'zstd')}",
             ]
+            options.extend(api.toolchain.zstd_deps_flags(zstd_install_dir))
+
             if with_aot_inliner:
                 options.extend(
+                    api.toolchain.toolchain_ml_inliner_flags(
+                        inliner_model_dir, inliner_model_dir / "tensorflow"
+                    )
+                )
+                options.extend(
                     [
-                        f"-DTENSORFLOW_AOT_PATH={inliner_model_dir / 'tensorflow'}",
-                        f"-DLLVM_OVERRIDE_MODEL_HEADER_INLINERSIZEMODEL={inliner_model_dir / 'InlinerSizeModel.h'}",
-                        f"-DLLVM_OVERRIDE_MODEL_OBJECT_INLINERSIZEMODEL={inliner_model_dir / 'InlinerSizeModel.o'}",
-                        "-DLLVM_RAEVICT_MODEL_PATH=none",
                         "-DCMAKE_INSTALL_RPATH_USE_LINK_PATH=ON",
                     ]
                 )

@@ -198,7 +198,9 @@ def RunSteps(api, props):
 
         if enable_ml_inliner:
             options.extend(
-                api.toolchain.toolchain_ml_inliner_flags(cipd_dir, api.tensorflow.path)
+                api.toolchain.toolchain_ml_inliner_flags(
+                    cipd_dir.joinpath("model"), api.tensorflow.path
+                )
             )
 
         options.extend(
