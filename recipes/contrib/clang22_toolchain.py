@@ -454,15 +454,11 @@ def RunSteps(
         # STAGE2_ prefixed flags are passed to the second stage by the first stage build.
 
         options.extend(
-            [
-                "-D{STAGE2_}LINUX_aarch64-unknown-linux-gnu_SYSROOT={linux_sysroot}",
-                "-D{STAGE2_}LINUX_armv7-unknown-linux-gnueabihf_SYSROOT={linux_sysroot}",
-                "-D{STAGE2_}LINUX_i386-unknown-linux-gnu_SYSROOT={linux_sysroot}",
-                "-D{STAGE2_}LINUX_riscv64-unknown-linux-gnu_SYSROOT=%s"
-                % cipd_dir.joinpath("focal"),
-                "-D{STAGE2_}LINUX_x86_64-unknown-linux-gnu_SYSROOT={linux_sysroot}",
-                "-D{STAGE2_}FUCHSIA_SDK={fuchsia_sdk}",
-            ]
+            stage2_api.default_target_sysroot_flags(
+                linux_sysroot="{linux_sysroot}",
+                focal_sysroot=cipd_dir.joinpath("focal"),
+                fuchsia_sdk="{fuchsia_sdk}",
+            )
         )
         options.extend(
             stage2_api.toolchain_lit_flags(

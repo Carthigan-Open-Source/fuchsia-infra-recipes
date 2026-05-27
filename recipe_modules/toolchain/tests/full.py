@@ -197,6 +197,14 @@ def RunSteps(api):
         include_asm=True,
     )
 
+    # Target sysroots tests
+    _ = api.toolchain.default_target_sysroot_flags(
+        api.path.start_dir, api.path.start_dir / "focal", api.path.start_dir / "sdk"
+    )
+    _ = wrapper.default_target_sysroot_flags(
+        api.path.start_dir, api.path.start_dir / "focal", api.path.start_dir / "sdk"
+    )
+
     # Test fallback delegation (via __getattr__) at the end to avoid step reordering
     _ = wrapper.python3_path
 

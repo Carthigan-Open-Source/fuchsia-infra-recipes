@@ -195,12 +195,13 @@ def RunSteps(api, props):
                 "-DCMAKE_INSTALL_PREFIX=",
                 "-DLLVM_ENABLE_LTO=OFF",
                 f"-DCMAKE_TOOLCHAIN_FILE={checkout.root_dir.joinpath('scripts', 'clang', 'ToolChain.cmake')}",
-                f"-DLINUX_x86_64-unknown-linux-gnu_SYSROOT={sysroot_dir}",
-                f"-DLINUX_aarch64-unknown-linux-gnu_SYSROOT={sysroot_dir}",
-                f"-DLINUX_armv7-unknown-linux-gnueabihf_SYSROOT={sysroot_dir}",
                 f"-DCMAKE_SYSROOT={sysroot_dir}",
-                f"-DFUCHSIA_SDK={cipd_dir / 'sdk'}",
             ]
+            options.extend(
+                api.toolchain.default_target_sysroot_flags(
+                    linux_sysroot=sysroot_dir, fuchsia_sdk=cipd_dir / "sdk"
+                )
+            )
             options.extend(api.toolchain.zstd_deps_flags(zstd_install_dir))
 
             if with_aot_inliner:

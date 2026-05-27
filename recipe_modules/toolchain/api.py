@@ -561,6 +561,36 @@ class ToolchainApi(recipe_api.RecipeApi):
 
         return options
 
+    def linux_sysroot_flags(self, triples, sysroot_path, prefix=""):
+        flags = []
+        for triple in triples:
+            flags.append(f"-D{prefix}LINUX_{triple}_SYSROOT={sysroot_path}")
+        return flags
+
+    def default_target_sysroot_flags(
+        self, linux_sysroot, focal_sysroot=None, fuchsia_sdk=None, prefix=""
+    ):
+        triples = [
+            "aarch64-unknown-linux-gnu",
+            "armv7-unknown-linux-gnueabihf",
+            "x86_64-unknown-linux-gnu",
+            "i386-unknown-linux-gnu",
+        ]
+        options = self.linux_sysroot_flags(triples, linux_sysroot, prefix)
+
+        # focal_sysroot implies riscv in our current setup.
+        if focal_sysroot:
+            options.extend(
+                self.linux_sysroot_flags(
+                    ["riscv64-unknown-linux-gnu"], focal_sysroot, prefix
+                )
+            )
+
+        if fuchsia_sdk:
+            options.append(f"-D{prefix}FUCHSIA_SDK={fuchsia_sdk}")
+
+        return options
+
     def toolchain_repo_flags(self):
         return [
             "-DCLANG_REPOSITORY_STRING={llvm_repo}",
@@ -790,6 +820,17 @@ class PrefixToolchain:
             libcxx_a_path,
             prefix=self._prefix,
             include_asm=include_asm,
+        )
+
+    def default_target_sysroot_flags(
+        self, linux_sysroot, focal_sysroot=None, fuchsia_sdk=None
+    ):
+        underlying = self._api
+        return underlying.default_target_sysroot_flags(
+            linux_sysroot,
+            focal_sysroot,
+            fuchsia_sdk,
+            prefix=self._prefix,
         )
 
     def __getattr__(self, name):
