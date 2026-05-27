@@ -1,0 +1,37 @@
+From 24b343b052237607ef3f005c8f0aa5216a82868b Mon Sep 17 00:00:00 2001
+From: Petr Hosek <phosek@google.com>
+Date: Wed, 27 May 2026 17:35:03 +0000
+Subject: [PATCH] Fix unused platform check and configuration for macOS
+
+---
+ pngpriv.h | 14 ++------------
+ 1 file changed, 2 insertions(+), 12 deletions(-)
+
+diff --git a/pngpriv.h b/pngpriv.h
+index 583c26f9b..9346feeed 100644
+--- a/pngpriv.h
++++ b/pngpriv.h
+@@ -517,18 +517,8 @@
+     */
+ #  include <float.h>
+ 
+-#  if (defined(__MWERKS__) && defined(macintosh)) || defined(applec) || \
+-    defined(THINK_C) || defined(__SC__) || defined(TARGET_OS_MAC)
+-   /* We need to check that <math.h> hasn't already been included earlier
+-    * as it seems it doesn't agree with <fp.h>, yet we should really use
+-    * <fp.h> if possible.
+-    */
+-#    if !defined(__MATH_H__) && !defined(__MATH_H) && !defined(__cmath__)
+-#      include <fp.h>
+-#    endif
+-#  else
+-#    include <math.h>
+-#  endif
++#  include <math.h>
++
+ #  if defined(_AMIGA) && defined(__SASC) && defined(_M68881)
+    /* Amiga SAS/C: We must include builtin FPU functions when compiling using
+     * MATH=68881
+-- 
+2.54.0.794.g4f17f83d09-goog
+

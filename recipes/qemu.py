@@ -150,6 +150,17 @@ def RunSteps(api, props):
                 manifest,
             )
 
+        with api.step.nest("libpng"):
+            build_libpng(
+                api,
+                cipd_dir,
+                pkg_dir,
+                target_platform,
+                host_platform,
+                props.prod,
+                manifest,
+            )
+
         with api.step.nest("libffi"):
             build_libffi(
                 api,
@@ -529,6 +540,67 @@ def build_pixman(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
             except api.step.StepFailure:  # pragma: no cover
                 pass
         api.ninja("install", ["install", "-v"], build_dir=build_dir)
+
+
+def build_libpng(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
+    # TODO(phosek): Newer versions require autoconf >=2.71.
+    LIBPNG_GIT = "https://fuchsia.googlesource.com/third_party/libpng"
+    src_dir, revision = api.git_checkout(LIBPNG_GIT, revision="refs/tags/v1.6.37")
+    git_checkout = manifest.directories[str(src_dir)].git_checkout
+    git_checkout.repo_url = LIBPNG_GIT
+    git_checkout.revision = revision
+
+    # Workaround the fp.h issue with newer Xcode SDK on Darwin.
+    with api.context(cwd=src_dir):
+        api.git.apply_patchfile(
+            api.resource(
+                "0001-Fix-unused-platform-check-and-configuration-for-macO.patch"
+            )
+        )
+
+    build_dir = api.path.start_dir / "libpng"
+    api.file.ensure_directory("libpng", build_dir)
+
+    with api.context(cwd=build_dir):
+        try:
+            configure(
+                api,
+                cipd_dir,
+                src_dir,
+                platform,
+                host,
+                optimize,
+                [
+                    "--disable-debug",
+                    "--disable-dependency-tracking",
+                    "--disable-docs",
+                    "--disable-shared",
+                    "--enable-static",
+                    "--prefix=%s" % pkg_dir,
+                    "--target=%s"
+                    # config.sub used by libpng doesn't yet recognize arm64-apple-darwin which
+                    # is used by Clang, so replace it with aarch64-apple-darwin to make the
+                    # script not fail.
+                    % platform.triple.replace(
+                        "arm64-apple-darwin", "aarch64-apple-darwin"
+                    ),
+                    "--with-pic",
+                ],
+                cflags=["-I%s" % pkg_dir.joinpath("include")],
+                ldflags=["-L%s" % pkg_dir.joinpath("lib")],
+            )
+        finally:
+            try:
+                api.file.read_text(
+                    "config.log",
+                    build_dir / "config.log",
+                    test_data="# libpng configure log",
+                )
+            except api.step.StepFailure:  # pragma: no cover
+                pass
+
+        api.step("build", ["make", f"-j{int(api.platform.cpu_count)}"])
+        api.step("install", ["make", "install"])
 
 
 def build_libffi(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
