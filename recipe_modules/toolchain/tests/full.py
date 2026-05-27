@@ -205,6 +205,10 @@ def RunSteps(api):
         api.path.start_dir, api.path.start_dir / "focal", api.path.start_dir / "sdk"
     )
 
+    # LTO tests
+    _ = api.toolchain.toolchain_lto_flags("Thin")
+    _ = wrapper.toolchain_lto_flags("Full")
+
     # Test fallback delegation (via __getattr__) at the end to avoid step reordering
     _ = wrapper.python3_path
 

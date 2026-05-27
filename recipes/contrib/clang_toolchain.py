@@ -493,8 +493,8 @@ def RunSteps(
             "-D{STAGE2_}CROSS_TOOLCHAIN_FLAGS_NATIVE=" + ";".join(cross_native_flags)
         )
 
-        options.append(
-            "-D{STAGE2_}LLVM_ENABLE_LTO=%s" % LTOMode.Name(props.lto_mode).title()
+        options.extend(
+            stage2_api.toolchain_lto_flags(LTOMode.Name(props.lto_mode).title())
         )
 
         if props.enable_lld:

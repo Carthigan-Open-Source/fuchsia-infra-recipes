@@ -596,9 +596,9 @@ class ToolchainApi(recipe_api.RecipeApi):
             "-DCLANG_REPOSITORY_STRING={llvm_repo}",
         ]
 
-    def toolchain_lto_flags(self):
+    def toolchain_lto_flags(self, lto_option="{lto_option}", prefix=""):
         return [
-            "-DLLVM_ENABLE_LTO={lto_option}",
+            f"-D{prefix}LLVM_ENABLE_LTO={lto_option}",
         ]
 
     def toolchain_base_flags(self, platform):
@@ -832,6 +832,10 @@ class PrefixToolchain:
             fuchsia_sdk,
             prefix=self._prefix,
         )
+
+    def toolchain_lto_flags(self, lto_option="{lto_option}"):
+        underlying = self._api
+        return underlying.toolchain_lto_flags(lto_option, prefix=self._prefix)
 
     def __getattr__(self, name):
         underlying = self._api
