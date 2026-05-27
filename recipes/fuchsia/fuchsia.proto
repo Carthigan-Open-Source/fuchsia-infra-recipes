@@ -88,4 +88,8 @@ message InputProperties {
   // Whether to only run previously failed tests on a CQ retry. A retry is the
   // same builder running on the same patchset a second time.
   bool only_run_previously_failed_tests = 15;
+
+  // The digest of the CAS archive containing only the contents of the build
+  // directory, to be unpacked directly into the build directory.
+  string build_dir_contents_cas_digest = 16;
 }

@@ -358,7 +358,9 @@ def build_and_run_tests_impl(
         ]
     )
 
-    use_local_build = bool(props.local_build_artifacts_cas_digest)
+    use_local_build = bool(props.local_build_artifacts_cas_digest) or bool(
+        props.build_dir_contents_cas_digest
+    )
 
     if not spec.build.run_tests and not run_fxt_tests:
         raise api.step.InfraFailure(
@@ -456,7 +458,7 @@ def build_and_run_tests_impl(
         if use_local_build:
             # If using local build, run_tests is expected to be true. If not,
             # the build will fail.
-            orchestration_inputs = run_with_local_build(api, spec, props)
+            orchestration_inputs = run_with_prebuilt_artifacts(api, spec, props)
         elif spec.build.run_tests:
             (
                 orchestration_inputs,
@@ -666,9 +668,20 @@ def run_build_steps(
     return output_build, output_props
 
 
-def run_with_local_build(api, spec, props):
+def run_with_prebuilt_artifacts(api, spec, props):
     checkout_root = api.path.mkdtemp("local_checkout")
-    api.cas_util.download(props.local_build_artifacts_cas_digest, checkout_root)
+    if props.build_dir_contents_cas_digest and props.local_build_artifacts_cas_digest:
+        raise api.step.StepFailure(
+            "only one of build_dir_contents_cas_digest or local_build_artifacts_cas_digest can be set"
+        )
+
+    if props.build_dir_contents_cas_digest:
+        build_dir = checkout_root / "out/not-default"
+        api.file.ensure_directory("ensure build dir", build_dir)
+        api.cas_util.download(props.build_dir_contents_cas_digest, build_dir)
+    else:
+        build_dir = checkout_root / props.local_build_dir
+        api.cas_util.download(props.local_build_artifacts_cas_digest, checkout_root)
 
     checkout = api.checkout.FuchsiaCheckoutResults(
         root_dir=checkout_root,
@@ -683,9 +696,7 @@ def run_with_local_build(api, spec, props):
     assert spec.build.run_tests, "this builder doesn't run tests"
     buildbucket_build = api.buildbucket.build
 
-    local_build_dir = checkout_root / props.local_build_dir
-
-    shards_json = local_build_dir / "shards.json"
+    shards_json = build_dir / "shards.json"
     shards = []
     for s in api.file.read_json("read shards", shards_json):
         shard = api.testsharder.Shard.from_jsonish(s)
@@ -701,9 +712,9 @@ def run_with_local_build(api, spec, props):
         metadata=shards_to_run[0].build_metadata,
     )
     build_results = api.build.build_results(
-        build_dir=local_build_dir,
+        build_dir=build_dir,
         checkout=checkout,
-        gn_results=api.build.gn_results(local_build_dir, artifacts),
+        gn_results=api.build.gn_results(build_dir, artifacts),
     )
 
     with api.step.nest("construct task requests"):
@@ -815,7 +826,9 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
                     orchestration_inputs, step_name=result.shard_name
                 )
 
-    use_local_build = bool(props.local_build_artifacts_cas_digest)
+    use_local_build = bool(props.local_build_artifacts_cas_digest) or bool(
+        props.build_dir_contents_cas_digest
+    )
 
     # Whether uploading performance results to Catapult (Chromeperf) is enabled.
     upload_to_catapult = (
@@ -1825,6 +1838,40 @@ def GenTests(api):
             ),
         )
         + test_step_data(skip_download_step=True)
+    )
+
+    yield (
+        api.buildbucket_util.test("successful_local_build_and_test_contents_only")
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            build_dir_contents_cas_digest="12345/123",
+            upload_to_catapult=True,
+            mock_generate_filtered_files=True,
+        )
+        + api.step_data(
+            "build.read shards",
+            api.file.read_json(
+                [
+                    api.testsharder.shard_to_dict(
+                        api.testsharder.shard(
+                            name="QEMU", dimensions=dict(device_type="QEMU")
+                        )
+                    ),
+                ]
+            ),
+        )
+        + test_step_data(skip_download_step=True)
+    )
+
+    yield (
+        api.buildbucket_util.test("local_build_with_both_digests_fails")
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            local_build_artifacts_cas_digest="12345/123",
+            build_dir_contents_cas_digest="12345/123",
+            local_build_dir="out/not-default",
+        )
+        + api.expect_status("FAILURE")
     )
 
     yield (
