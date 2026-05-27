@@ -96,7 +96,12 @@ def GenTests(api):
         + api.luci_config.mock_local_config(
             "fuchsia",
             "commit-queue.cfg",
-            api.validate_lucicfg.cq_config(["fuchsia/try/core.x64-asan"]),
+            api.validate_lucicfg.cq_config(
+                [
+                    "fuchsia/try/core.x64-asan",
+                    "non-fuchsia/try/builder1",
+                ]
+            ),
             nesting=nesting,
         )
         + api.post_process(

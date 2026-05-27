@@ -187,6 +187,7 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
 
         all_live_builders = set()
         all_local_builders = set()
+        all_known_projects = set()
 
         for project_dir in project_dirs:
             project = self.m.path.basename(project_dir)
@@ -206,6 +207,7 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
                 allow_unknown_fields=True,
             )
             all_local_builders.update(self._all_builder_names(project, local_bb_config))
+            all_known_projects.add(project)
 
         for project_dir in project_dirs:
             project = self.m.path.basename(project_dir)
@@ -224,7 +226,7 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
 
             # Make sure that the new CQ config won't try to trigger non-existent builders.
             nonexistent_builders = self._nonexistent_cq_builders(
-                local_cq_config, all_live_builders
+                local_cq_config, all_live_builders, all_known_projects
             )
             if nonexistent_builders:
                 msg = NEW_BUILDERS_IN_CQ_MSG + "".join(
@@ -241,7 +243,7 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
             # Make sure that the existing CQ config won't try to trigger builders
             # that we're deleting.
             nonexistent_builders = self._nonexistent_cq_builders(
-                live_cq_config, all_local_builders
+                live_cq_config, all_local_builders, all_known_projects
             )
             if nonexistent_builders:
                 msg = CQ_BUILDERS_DELETED_MSG + "".join(
@@ -262,7 +264,9 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
                     )
                 )
 
-    def _nonexistent_cq_builders(self, cq_config, all_known_builders):
+    def _nonexistent_cq_builders(
+        self, cq_config, all_known_builders, all_known_projects
+    ):
         """Checks that all builders in cq_config are known to Buildbucket.
 
         Returns the names of any CQ builders that aren't in the list of builders
@@ -276,6 +280,11 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
                 # we're willing to allow errors in that case, in exchange for making
                 # it easier to add and remove builders from CQ.
                 if builder.includable_only:
+                    continue
+                # Some cq groups may reference builders from other projects, so
+                # they cannot be validated here.
+                project = builder.name.split("/")[0]
+                if project not in all_known_projects:
                     continue
                 if builder.name not in all_known_builders:
                     nonexistent_builders.add(builder.name)
