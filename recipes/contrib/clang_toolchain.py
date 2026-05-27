@@ -390,41 +390,23 @@ def RunSteps(
                     % win_sdk_dir.joinpath("llvm-vfsoverlay.yaml"),
                 ]
             )
-        if api.platform.name == "linux":
-            options.extend(
-                [
-                    # Unprefixed flags are used by the first stage compiler.
-                    f"-DCMAKE_{mode}_LINKER_FLAGS=-static-libstdc++"
-                    for mode in ["SHARED", "MODULE", "EXE"]
-                ]
+        options.extend(
+            api.toolchain.toolchain_host_linker_flags(
+                api.platform.name,
+                libcxx_a_path=cipd_dir.joinpath("lib", "libc++.a"),
             )
-
-        elif api.platform.name == "mac":
-            if props.do_2stage:
-                options.extend(
-                    [
-                        # STAGE2_ prefixed flags are passed to the second stage compiler.
-                        "-D{STAGE2_}CMAKE_%s_LINKER_FLAGS=-nostdlib++ %s"
-                        % (mode, build_dir.joinpath("lib", "libc++.a"))
-                        for mode in ["SHARED", "MODULE", "EXE"]
-                    ]
-                    + [
-                        # Unprefixed flags are used by the first stage compiler.
-                        f"-DCMAKE_{mode}_LINKER_FLAGS=-nostdlib++ {cipd_dir.joinpath('lib', 'libc++.a')}"
-                        for mode in ["SHARED", "MODULE", "EXE"]
-                    ]
-                    + ["-D{STAGE2_}CMAKE_RANLIB={ranlib}"]
-                    + ["-D{STAGE2_}CMAKE_AR={ar}"]
-                    + (["-D{STAGE2_}CMAKE_LINKER={ld}"] if not props.enable_lld else [])
+        )
+        if api.platform.is_mac and props.do_2stage:
+            options.extend(
+                stage2_api.toolchain_host_linker_flags(
+                    "mac", build_dir.joinpath("lib", "libc++.a")
                 )
-            else:
-                options.extend(
-                    [
-                        "-DCMAKE_%s_LINKER_FLAGS=-nostdlib++ %s"
-                        % (mode, cipd_dir.joinpath("lib", "libc++.a"))
-                        for mode in ["SHARED", "MODULE", "EXE"]
-                    ]
-                )
+            )
+            options.extend(
+                ["-D{STAGE2_}CMAKE_RANLIB={ranlib}"]
+                + ["-D{STAGE2_}CMAKE_AR={ar}"]
+                + (["-D{STAGE2_}CMAKE_LINKER={ld}"] if not props.enable_lld else [])
+            )
 
         if host_triple != target_triple:
             arguments.update(
@@ -497,20 +479,15 @@ def RunSteps(
             )
         )
 
-        cross_native_flags = [
-            "-DCMAKE_C_COMPILER={cc}",
-            "-DCMAKE_CXX_COMPILER={cxx}",
-            "-DCMAKE_%sSYSROOT={host_sysroot}"
-            % ("OSX_" if api.platform.is_mac else ""),
-        ]
-
-        if api.platform.is_mac:
-            cross_native_flags.extend(
-                [
-                    f"-DCMAKE_{mode}_LINKER_FLAGS=-nostdlib++ {cipd_dir.joinpath('lib', 'libc++.a')}"
-                    for mode in ["SHARED", "MODULE", "EXE"]
-                ]
-            )
+        cross_native_flags = api.toolchain.toolchain_native_compiler_flags(
+            platform=api.platform.name,
+            cc_path="{cc}",
+            cxx_path="{cxx}",
+            sysroot_path="{host_sysroot}",
+            libcxx_a_path=cipd_dir.joinpath("lib", "libc++.a")
+            if api.platform.is_mac
+            else None,
+        )
 
         # TODO(fxbug.dev/127486): The stage2 build of the host tools in a cross compile doesn't
         # correctly use CMAKE_C{,XX}_COMPILER. This solution isn't ideal because it uses the

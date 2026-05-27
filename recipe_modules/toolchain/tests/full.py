@@ -169,6 +169,34 @@ def RunSteps(api):
     api.toolchain.get_pyyaml_vpython()
     api.step.empty(f"Python3 Path {api.toolchain.python3_path}")
 
+    # Host linker tests
+    _ = api.toolchain.toolchain_host_linker_flags("linux", include_syslibs=True)
+    _ = api.toolchain.toolchain_host_linker_flags(
+        "mac", api.path.start_dir / "libc++.a"
+    )
+    _ = wrapper.toolchain_host_linker_flags("mac", api.path.start_dir / "libc++.a")
+
+    # Native cross-compile tests
+    _ = api.toolchain.toolchain_native_compiler_flags("linux", "cc", "cxx", "sysroot")
+    _ = api.toolchain.toolchain_native_compiler_flags(
+        "mac", "cc", "cxx", "sysroot", api.path.start_dir / "libc++.a"
+    )
+    _ = wrapper.toolchain_native_compiler_flags(
+        "mac", "cc", "cxx", "sysroot", api.path.start_dir / "libc++.a"
+    )
+
+    _ = api.toolchain.toolchain_native_compiler_flags(
+        "linux", "cc", "cxx", "sysroot", include_asm=True
+    )
+    _ = wrapper.toolchain_native_compiler_flags(
+        "mac",
+        "cc",
+        "cxx",
+        "sysroot",
+        api.path.start_dir / "libc++.a",
+        include_asm=True,
+    )
+
     # Test fallback delegation (via __getattr__) at the end to avoid step reordering
     _ = wrapper.python3_path
 

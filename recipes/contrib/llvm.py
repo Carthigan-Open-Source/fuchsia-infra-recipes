@@ -234,19 +234,15 @@ def RunSteps(api, props):
         target_arch = ARCH_TO_TARGET[target_triple.split("-")[0]]
 
         def add_platform_options(platform):
-            platform_name = "unsupported"
             if platform.is_mac:
                 platform_sysroot = api.macos_sdk.sysroot
-                platform_name = "mac"
             elif platform.is_fuchsia:
                 platform_sysroot = cipd_dir.joinpath(
                     "sdk", "arch", target_arch, "sysroot"
                 )
                 # Fuchsia uses the same settings as Linux for the build.
-                platform_name = "linux"
             elif platform.is_linux:
                 platform_sysroot = api.linux_sdk.sysroot
-                platform_name = "linux"
             else:  # pragma: no cover
                 assert False, "unsupported platform"
 
@@ -255,6 +251,11 @@ def RunSteps(api, props):
                 "install_prefix": "",
                 "target_sysroot": platform_sysroot,
             }
+
+            # Fuchsia uses the same settings as Linux.
+            platform_name = (
+                "linux" if platform.is_fuchsia else platform.normalized_platform_name
+            )
             arguments.update(api.toolchain.toolchain_base_args(platform_name, cipd_dir))
 
             options = api.toolchain.toolchain_base_flags(platform_name)
@@ -291,17 +292,7 @@ def RunSteps(api, props):
         target_extra_options = add_platform_options(target_platform)
 
         # TODO: deduplicate these flags with clang_toolchain recipe.
-        if target_platform.is_linux:
-            llvm_linker_flags = [
-                f"-DCMAKE_{mode}_LINKER_FLAGS=-static-libstdc++ -ldl -lpthread"
-                for mode in ["SHARED", "MODULE", "EXE"]
-            ]
-        elif target_platform.is_mac:
-            llvm_linker_flags = [
-                f"-DCMAKE_{mode}_LINKER_FLAGS=-nostdlib++ {cipd_dir.joinpath('lib', 'libc++.a')}"
-                for mode in ["SHARED", "MODULE", "EXE"]
-            ]
-        elif target_platform.is_fuchsia:
+        if target_platform.is_fuchsia:
             with api.step.nest("libzx"):
                 libzx_build_dir = build_sdk_pkgs(
                     api,
@@ -317,6 +308,12 @@ def RunSteps(api, props):
                 f"-DCMAKE_MODULE_LINKER_FLAGS=-L{fuchsia_sdk_dir}/arch/{target_arch}/lib -L{libzx_build_dir} -ldl -lpthread -lfdio -lzircon -lzx",
                 f"-DCMAKE_EXE_LINKER_FLAGS=-L{fuchsia_sdk_dir}/arch/{target_arch}/lib -L{libzx_build_dir} -ldl -lpthread -lfdio -lzircon -lzx",
             ]
+        else:
+            llvm_linker_flags = api.toolchain.toolchain_host_linker_flags(
+                target_platform.os,
+                libcxx_a_path=cipd_dir.joinpath("lib", "libc++.a"),
+                include_syslibs=True,
+            )
 
         # We only need a host build.
         with api.step.nest("zlib"):
@@ -375,13 +372,14 @@ def RunSteps(api, props):
             # these options are missing, the build bots will fail as they don't have
             # default toolchains like gcc.
             native_options = [
-                "-DCMAKE_POLICY_DEFAULT_CMP0056=NEW",
-                f"-DCMAKE_C_COMPILER={cipd_dir.joinpath('bin', 'clang')}",
-                f"-DCMAKE_CXX_COMPILER={cipd_dir.joinpath('bin', 'clang++')}",
-                f"-DCMAKE_ASM_COMPILER={cipd_dir.joinpath('bin', 'clang')}",
-            ]
-            if host_platform.is_linux:
-                native_options.append(f"-DCMAKE_SYSROOT={api.linux_sdk.sysroot}")
+                "-DCMAKE_POLICY_DEFAULT_CMP0056=NEW"
+            ] + api.toolchain.toolchain_native_compiler_flags(
+                platform="mac" if host_platform.is_mac else "linux",
+                cc_path=cipd_dir.joinpath("bin", "clang"),
+                cxx_path=cipd_dir.joinpath("bin", "clang++"),
+                sysroot_path=api.linux_sdk.sysroot if host_platform.is_linux else "",
+                include_asm=True,
+            )
             llvm_extra_options.extend(
                 [
                     f"-DCMAKE_SYSTEM_NAME={system}",

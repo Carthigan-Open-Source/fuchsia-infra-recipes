@@ -515,6 +515,52 @@ class ToolchainApi(recipe_api.RecipeApi):
             f"-D{prefix}LLVM_RAEVICT_MODEL_PATH=none",
         ]
 
+    def toolchain_host_linker_flags(
+        self, platform, libcxx_a_path=None, prefix="", include_syslibs=False
+    ):
+        options = []
+        for mode in ["SHARED", "MODULE", "EXE"]:
+            if platform == "linux":
+                flag = "-static-libstdc++"
+                if include_syslibs:
+                    flag += " -ldl -lpthread"
+                options.append(f"-D{prefix}CMAKE_{mode}_LINKER_FLAGS={flag}")
+            elif platform == "mac":
+                if libcxx_a_path:
+                    options.append(
+                        f"-D{prefix}CMAKE_{mode}_LINKER_FLAGS=-nostdlib++ {libcxx_a_path}"
+                    )
+        return options
+
+    def toolchain_native_compiler_flags(
+        self,
+        platform,
+        cc_path,
+        cxx_path,
+        sysroot_path,
+        libcxx_a_path=None,
+        prefix="",
+        include_asm=False,
+    ):
+        options = [
+            f"-D{prefix}CMAKE_C_COMPILER={cc_path}",
+            f"-D{prefix}CMAKE_CXX_COMPILER={cxx_path}",
+        ]
+
+        if include_asm:
+            options.append(f"-D{prefix}CMAKE_ASM_COMPILER={cc_path}")
+
+        if sysroot_path:
+            sysroot_var = f"CMAKE_{'OSX_' if platform == 'mac' else ''}SYSROOT"
+            options.append(f"-D{prefix}{sysroot_var}={sysroot_path}")
+
+        if platform == "mac" and libcxx_a_path:
+            options.extend(
+                self.toolchain_host_linker_flags(platform, libcxx_a_path, prefix)
+            )
+
+        return options
+
     def toolchain_repo_flags(self):
         return [
             "-DCLANG_REPOSITORY_STRING={llvm_repo}",
@@ -713,6 +759,37 @@ class PrefixToolchain:
         underlying = self._api
         return underlying.toolchain_ml_inliner_flags(
             model_dir, tensorflow_path, prefix=self._prefix
+        )
+
+    def toolchain_host_linker_flags(
+        self, platform, libcxx_a_path=None, include_syslibs=False
+    ):
+        underlying = self._api
+        return underlying.toolchain_host_linker_flags(
+            platform,
+            libcxx_a_path,
+            prefix=self._prefix,
+            include_syslibs=include_syslibs,
+        )
+
+    def toolchain_native_compiler_flags(
+        self,
+        platform,
+        cc_path,
+        cxx_path,
+        sysroot_path,
+        libcxx_a_path=None,
+        include_asm=False,
+    ):
+        underlying = self._api
+        return underlying.toolchain_native_compiler_flags(
+            platform,
+            cc_path,
+            cxx_path,
+            sysroot_path,
+            libcxx_a_path,
+            prefix=self._prefix,
+            include_asm=include_asm,
         )
 
     def __getattr__(self, name):
