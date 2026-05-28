@@ -604,6 +604,10 @@ def RunSteps(
                 )
                 raise e
             finally:
+                upload_cmake_logs(
+                    api=api,
+                    build_dir=build_dir,
+                )
                 # Extract build traces.
                 upload_build_traces(
                     api,
@@ -953,6 +957,30 @@ def upload_crash_reproducer(api, crashreports_dir, gcs_bucket, build_id):
                 bucket=gcs_bucket,
                 subpath=tgz_basename,
                 namespace=build_id,
+            )
+
+
+def upload_cmake_logs(api, build_dir):
+    with api.step.nest("collect cmake logs"):
+        test_data = f"{build_dir.joinpath('CMakeFiles', 'CMakeConfigureLog.yaml')}\n"
+        file_list = api.python3(
+            "collect CMakeConfigureLog.yaml",
+            [
+                api.resource("find_files.py"),
+                "--dir",
+                build_dir,
+                "--pattern",
+                "**/CMakeConfigureLog.yaml",
+            ],
+            step_test_data=lambda: api.raw_io.test_api.stream_output_text(test_data),
+            stdout=api.raw_io.output_text(add_output_log=True),
+        )
+        file_paths = file_list.stdout.splitlines()
+        for cmake_log_file in file_paths:
+            rel_path = cmake_log_file[len(str(build_dir)) :]
+            api.file.read_text(
+                f"read {rel_path}",
+                cmake_log_file,
             )
 
 
