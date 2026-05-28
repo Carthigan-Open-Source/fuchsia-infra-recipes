@@ -65,4 +65,10 @@ message InputProperties {
 
   // Mapping from platform name to list of LLDB builders to trigger.
   map<string, google.protobuf.ListValue> rust_builders = 17;
+
+  // CAS digest for the ml_inliner model.
+  string ml_inliner_cas_digest = 18;
+
+  // If nonempty, value for LLVM_USE_SANITIZER.
+  string use_sanitizer = 19;
 }

@@ -492,11 +492,7 @@ def RunSteps(
         if props.enable_lld:
             options.append("-D{STAGE2_}LLVM_ENABLE_LLD=%s" % props.enable_lld)
 
-        options.extend(
-            stage2_api.toolchain_assertion_flags(
-                props.enable_assertions, props.enable_backtraces
-            )
-        )
+        options.extend(stage2_api.toolchain_assertion_flags(props))
 
         tensorflow_path = (
             api.tensorflow.path

@@ -499,12 +499,11 @@ class ToolchainApi(recipe_api.RecipeApi):
             lit_args += " --allow-empty-runs"
         return [f"-D{prefix}LLVM_LIT_ARGS={lit_args}"]
 
-    def toolchain_assertion_flags(
-        self, enable_assertions, enable_backtraces, prefix=""
-    ):
+    def toolchain_assertion_flags(self, props, prefix=""):
         options = []
-        options.append(f"-D{prefix}LLVM_ENABLE_ASSERTIONS={enable_assertions}")
-        options.append(f"-D{prefix}LLVM_ENABLE_BACKTRACES={enable_backtraces}")
+        options.append(f"-D{prefix}LLVM_ENABLE_ASSERTIONS={props.enable_assertions}")
+        options.append(f"-D{prefix}LLVM_ENABLE_BACKTRACES={props.enable_backtraces}")
+        options.append(f"-D{prefix}LLVM_USE_SANITIZER={props.use_sanitizer}")
         return options
 
     def toolchain_ml_inliner_flags(self, model_dir, tensorflow_path, prefix=""):
@@ -779,11 +778,9 @@ class PrefixToolchain:
             resultdb_filename, max_time, allow_empty_runs, prefix=self._prefix
         )
 
-    def toolchain_assertion_flags(self, enable_assertions, enable_backtraces):
+    def toolchain_assertion_flags(self, props):
         underlying = self._api
-        return underlying.toolchain_assertion_flags(
-            enable_assertions, enable_backtraces, prefix=self._prefix
-        )
+        return underlying.toolchain_assertion_flags(props, prefix=self._prefix)
 
     def toolchain_ml_inliner_flags(self, model_dir, tensorflow_path):
         underlying = self._api

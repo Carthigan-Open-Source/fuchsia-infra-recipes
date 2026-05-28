@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+from PB.recipes.fuchsia.contrib.clang import InputProperties
+
 DEPS = [
     "fuchsia/toolchain",
     "recipe_engine/buildbucket",
@@ -14,6 +16,8 @@ DEPS = [
     "recipe_engine/platform",
     "recipe_engine/step",
 ]
+
+PROPS = InputProperties
 
 
 def RunSteps(api):
@@ -147,8 +151,13 @@ def RunSteps(api):
     api.toolchain.toolchain_lit_flags(
         "resultdb_filename", allow_empty_runs=True, prefix="BOOTSTRAP_"
     )
-    api.toolchain.toolchain_assertion_flags(True, False)
-    api.toolchain.toolchain_assertion_flags(False, True, prefix="STAGE2_")
+    api.toolchain.toolchain_assertion_flags(
+        PROPS(enable_assertions=True, enable_backtraces=False),
+    )
+    api.toolchain.toolchain_assertion_flags(
+        PROPS(enable_assertions=False, enable_backtraces=True),
+        prefix="STAGE2_",
+    )
     api.toolchain.toolchain_ml_inliner_flags(
         api.path.start_dir.joinpath("model"), api.path.start_dir / "tf"
     )
@@ -161,7 +170,7 @@ def RunSteps(api):
     wrapper.openssl_deps_flags(api.path.start_dir)
     wrapper.httplib_deps_flags(api.path.start_dir)
     wrapper.toolchain_lit_flags("resultdb_filename", allow_empty_runs=True)
-    wrapper.toolchain_assertion_flags(True, False)
+    wrapper.toolchain_assertion_flags(PROPS(enable_assertions=True))
     wrapper.toolchain_ml_inliner_flags(
         api.path.start_dir.joinpath("model"), api.path.start_dir / "tf"
     )

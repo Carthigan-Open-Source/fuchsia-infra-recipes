@@ -68,4 +68,7 @@ message InputProperties {
 
   // CAS digest for the ml_inliner model.
   string ml_inliner_cas_digest = 18;
+
+  // If nonempty, value for LLVM_USE_SANITIZER.
+  string use_sanitizer = 19;
 }

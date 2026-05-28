@@ -9218,6 +9218,7 @@
       "-DLLVM_RAEVICT_MODEL_PATH=none",
       "-DLLVM_ENABLE_ASSERTIONS=False",
       "-DLLVM_ENABLE_BACKTRACES=False",
+      "-DLLVM_USE_SANITIZER=",
       "-DLLVM_LIT_ARGS=--resultdb-output=r.j -v --max-time=600",
       "-C",
       "RECIPE[fuchsia::contrib/clang].resources/Fuchsia-toolchain.cmake"

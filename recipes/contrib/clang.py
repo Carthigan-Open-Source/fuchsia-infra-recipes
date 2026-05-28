@@ -203,11 +203,7 @@ def RunSteps(api, props):
                 )
             )
 
-        options.extend(
-            api.toolchain.toolchain_assertion_flags(
-                props.enable_assertions, props.enable_backtraces
-            )
-        )
+        options.extend(api.toolchain.toolchain_assertion_flags(props))
 
         options.extend(
             api.toolchain.toolchain_lit_flags(api.resultdb_util.resultdb_filename)

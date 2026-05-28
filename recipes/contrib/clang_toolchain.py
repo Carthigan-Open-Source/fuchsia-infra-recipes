@@ -500,11 +500,7 @@ def RunSteps(
         if props.enable_lld:
             options.append("-D{STAGE2_}LLVM_ENABLE_LLD=%s" % props.enable_lld)
 
-        options.extend(
-            stage2_api.toolchain_assertion_flags(
-                props.enable_assertions, props.enable_backtraces
-            )
-        )
+        options.extend(stage2_api.toolchain_assertion_flags(props))
 
         tensorflow_path = (
             api.tensorflow.path
@@ -1083,6 +1079,7 @@ def GenTests(api):
                 platform=os + "-amd64",
                 enable_assertions=True,
                 enable_backtraces=True,
+                use_sanitizer="Address;Undefined",
                 builders=builders,
                 tot_builders=tot_builders,
                 lldb_builders=lldb_builders,
