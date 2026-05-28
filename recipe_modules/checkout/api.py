@@ -803,7 +803,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             # successfully, so any errors are likely merge conflicts.
             with self.m.context(infra_steps=False):
                 try:
-                    patch_base_revision = self._apply_patch(
+                    jiri_patch_project, patch_base_revision = self._apply_patch(
                         p["ref"],
                         p["project"],
                         p["host"],
@@ -828,13 +828,15 @@ class CheckoutApi(recipe_api.RecipeApi):
                     # So we should fail the build to notify the user that the
                     # tryjob will not actually test their change.
                     raise
-                project_base_revisions.setdefault(p["project"], patch_base_revision)
+                project_base_revisions.setdefault(
+                    jiri_patch_project, patch_base_revision
+                )
                 # Emit the revision that we rebased the patch change on top of,
                 # which will always be head of the patch's target branch at this
                 # moment in time.
                 p["base_revision"] = patch_base_revision
                 successful_patches.append(p)
-                all_patched_projects.add(p["project"])
+                all_patched_projects.add(jiri_patch_project)
 
         # We should only emit metadata for projects that we successfully
         # patched.
@@ -954,6 +956,20 @@ class CheckoutApi(recipe_api.RecipeApi):
         with self.m.context(cwd=checkout_root, infra_steps=True):
             output = self.m.jiri.project(projects=[project_name], **kwargs).json.output
         if not output:
+            # The target_project may have been given based on the repo name
+            # which may differ from the actual jiri project name. Search for any
+            # projects where the remote matches the project_name and use if
+            # there's only one.
+            all_projects = self.m.jiri.project(list_remote=True).json.output
+            matching_projects = []
+            for info in all_projects:
+                if (
+                    self.m.sso.sso_to_https(info["remote"]).split(".com/", 1)[1]
+                    == project_name
+                ):
+                    matching_projects.append(info)
+            if len(matching_projects) == 1:
+                return matching_projects[0]
             raise self.m.jiri.NoSuchProjectError(
                 f"project {project_name!r} is not present in the checkout"
             )
@@ -1000,7 +1016,8 @@ class CheckoutApi(recipe_api.RecipeApi):
         rebase,
     ):
         change_remote, change_ref = self.m.gerrit.resolve_change(gerrit_change)
-        project_dir = self.m.path.abs_to_path(self.project(patch_project)["path"])
+        patch_project_info = self.project(patch_project)
+        project_dir = self.m.path.abs_to_path(patch_project_info["path"])
 
         # "refs/changes/45/12345/1" -> "12345"
         change_num = patch_ref.split("/")[3]
@@ -1034,7 +1051,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             self.m.jiri.patch(
                 patch_ref,
                 host=patch_host,
-                project=patch_project,
+                project=patch_project_info["name"],
                 rebase=rebase,
                 rebase_revision=patch_base_revision if rebase else None,
             ).presentation.links[cl_link_name] = cl_url
@@ -1046,7 +1063,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         # the parent CLs on top of main).
         with self.m.context(cwd=project_dir):
             self.m.git.log(depth=10)
-        return patch_base_revision
+        return patch_project_info["name"], patch_base_revision
 
     def _apply_package_overrides(self, path):
         """Apply one or more package overrides if package_overrides.json is

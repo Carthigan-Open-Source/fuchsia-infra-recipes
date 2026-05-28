@@ -188,7 +188,7 @@ def GenTests(api):
                     "_number": 100,
                     "branch": "original",
                     "change_id": "Idc82d1483b4be8480aaa87bb48af8d03cfa45858",
-                    "project": "fuchsia",
+                    "project": "some-project",
                     "current_revision": "d4e5f6",
                     "revisions": {
                         "d4e5f6": {
@@ -200,6 +200,22 @@ def GenTests(api):
                         },
                     },
                 }
+            ),
+        )
+        + api.step_data(
+            "checkout.jiri project (2)",
+            api.json.output([]),
+        )
+        + api.step_data(
+            "checkout.jiri project (3)",
+            api.json.output(
+                [
+                    {
+                        "name": "project1",
+                        "remote": "https://fuchsia.googlesource.com/some-project",
+                        "path": "[START_DIR]/fuchsia/project1",
+                    }
+                ]
             ),
         )
     )
