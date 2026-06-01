@@ -4035,6 +4035,8 @@
       "[START_DIR]/install-zstd-x86_64-apple-darwin",
       "--temp-dir",
       "[START_DIR]",
+      "--override-windows-rc",
+      "True",
       "--stage0",
       "[START_DIR]/cipd/stage0"
     ],
@@ -4075,6 +4077,8 @@
       "[START_DIR]/cipd/ubuntu20.04",
       "--temp-dir",
       "[START_DIR]",
+      "--override-windows-rc",
+      "True",
       "--stage0",
       "[START_DIR]/cipd/stage0",
       "--darwin-sysroot",

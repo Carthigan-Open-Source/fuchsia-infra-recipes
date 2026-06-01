@@ -299,6 +299,16 @@ def RunSteps(api, props):
         if "win" in host_platform:
             targets = ["x86_64-pc-windows-msvc"]
 
+        override_windows_rc = True
+
+        if revision in [
+            "6b00bc3880198600130e1cf62b8f8a93494488cc",
+            "29483883eed69d5fb4db01964cdf2af4d86e9cb2",
+            "1159e78c4747b02ef996e55082b704c09b970588",
+            "f8297e351a40c1439a467bbbb6879088047f50b3",
+        ]:
+            override_windows_rc = False  # pragma: no cover
+
         api.python3(
             "generate config.toml",
             [
@@ -320,6 +330,8 @@ def RunSteps(api, props):
                 zstd_install_dir,
                 "--temp-dir",
                 api.path.start_dir,
+                "--override-windows-rc",
+                override_windows_rc,
             ]
             + ([] if use_upstream_stage0 else ["--stage0", stage0_dir])
             + (["--llvm-is-vanilla"] if used_vanilla_llvm else []),
@@ -351,6 +363,8 @@ def RunSteps(api, props):
                 cipd_dir / "ubuntu20.04",
                 "--temp-dir",
                 api.path.start_dir,
+                "--override-windows-rc",
+                override_windows_rc,
             ]
             + ([] if use_upstream_stage0 else ["--stage0", stage0_dir])
             + (["--darwin-sysroot", host_sysroot] if api.platform.is_mac else [])

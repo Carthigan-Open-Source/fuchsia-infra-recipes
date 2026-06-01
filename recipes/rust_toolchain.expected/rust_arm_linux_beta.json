@@ -3803,6 +3803,8 @@
       "[START_DIR]/install-zstd-aarch64-linux-gnu",
       "--temp-dir",
       "[START_DIR]",
+      "--override-windows-rc",
+      "True",
       "--stage0",
       "[START_DIR]/cipd/stage0"
     ],
@@ -3843,6 +3845,8 @@
       "[START_DIR]/cipd/ubuntu20.04",
       "--temp-dir",
       "[START_DIR]",
+      "--override-windows-rc",
+      "True",
       "--stage0",
       "[START_DIR]/cipd/stage0"
     ],

@@ -4265,7 +4265,9 @@
       "--zstd-path",
       "[START_DIR]\\install-zstd-x86_64-pc-windows-msvc",
       "--temp-dir",
-      "[START_DIR]"
+      "[START_DIR]",
+      "--override-windows-rc",
+      "True"
     ],
     "env": {
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
@@ -4312,6 +4314,8 @@
       "[START_DIR]\\cipd\\ubuntu20.04",
       "--temp-dir",
       "[START_DIR]",
+      "--override-windows-rc",
+      "True",
       "--win-sysroot",
       "[CACHE]\\windows_sdk"
     ],

@@ -249,7 +249,7 @@ def generate_config_toml(args):
         ),
         bootstrap=BOOTSTRAP_CONFIG.format(stage0=args.stage0) if args.stage0 else "",
         windows_rc=f'windows-rc = "{clang_tool(args, "llvm-rc")}"'
-        if "windows" in args.host
+        if "windows" in args.host and args.override_windows_rc
         else "",
     )
     for target in targets:
@@ -479,6 +479,18 @@ def generate_runtimes_spec(args):
     print(json.dumps(runtimes))
 
 
+def str_to_bool(value):
+    if isinstance(value, bool):
+        return value
+    value = value.lower()
+    if value in ["yes", "true", "y"]:
+        return True
+    elif value in ["no", "false", "n"]:
+        return False
+    else:
+        raise argparse.ArgumentTypeError("Boolean value expected.")
+
+
 def main():
     systems = {
         "Linux": "unknown-linux-gnu",
@@ -511,6 +523,12 @@ def main():
         )
         subcommand.add_argument(
             "--clang-prefix", help="path to clang toolchain", required=True
+        )
+        subcommand.add_argument(
+            "--override-windows-rc",
+            type=str_to_bool,
+            help="override default windows rc executable",
+            required=True,
         )
 
     parser_config.add_argument("--prefix", help="installation prefix", required=True)

@@ -3930,6 +3930,8 @@
       "[START_DIR]/install-zstd-x86_64-linux-gnu",
       "--temp-dir",
       "[START_DIR]",
+      "--override-windows-rc",
+      "True",
       "--llvm-is-vanilla"
     ],
     "luci_context": {
@@ -3968,7 +3970,9 @@
       "--linux-riscv64-sysroot",
       "[START_DIR]/cipd/ubuntu20.04",
       "--temp-dir",
-      "[START_DIR]"
+      "[START_DIR]",
+      "--override-windows-rc",
+      "True"
     ],
     "luci_context": {
       "realm": {
