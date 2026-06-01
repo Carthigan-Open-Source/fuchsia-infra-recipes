@@ -53,7 +53,7 @@ STAGE0_PLATFORMS = [
     "windows-amd64",
 ]
 
-STAGE0_LOOKUP_DEPTH = 10
+STAGE0_LOOKUP_DEPTH = 20
 
 
 @wrap_run_steps
@@ -700,6 +700,176 @@ def GenTests(api):
             prefix="lookup stage0 recursively.",
         )
         + stage0_file_data("1dea10", "1dea11", prefix="lookup stage0 recursively.")
+        + cipd_search_data(
+            "linux",
+            "amd64",
+            tag_name="git_revision",
+            revision="1dea11",
+            instances=0,
+            prefix="lookup stage0 recursively.",
+        )
+        + cipd_search_data(
+            "linux",
+            "amd64",
+            tag_name="rust_stage0_toolchain_revision",
+            revision="1dea11",
+            instances=0,
+            prefix="lookup stage0 recursively.",
+        )
+        + stage0_file_data("1dea11", "1dea12", prefix="lookup stage0 recursively.")
+        + cipd_search_data(
+            "linux",
+            "amd64",
+            tag_name="git_revision",
+            revision="1dea12",
+            instances=0,
+            prefix="lookup stage0 recursively.",
+        )
+        + cipd_search_data(
+            "linux",
+            "amd64",
+            tag_name="rust_stage0_toolchain_revision",
+            revision="1dea12",
+            instances=0,
+            prefix="lookup stage0 recursively.",
+        )
+        + stage0_file_data("1dea12", "1dea13", prefix="lookup stage0 recursively.")
+        + cipd_search_data(
+            "linux",
+            "amd64",
+            tag_name="git_revision",
+            revision="1dea13",
+            instances=0,
+            prefix="lookup stage0 recursively.",
+        )
+        + cipd_search_data(
+            "linux",
+            "amd64",
+            tag_name="rust_stage0_toolchain_revision",
+            revision="1dea13",
+            instances=0,
+            prefix="lookup stage0 recursively.",
+        )
+        + stage0_file_data("1dea13", "1dea14", prefix="lookup stage0 recursively.")
+        + cipd_search_data(
+            "linux",
+            "amd64",
+            tag_name="git_revision",
+            revision="1dea14",
+            instances=0,
+            prefix="lookup stage0 recursively.",
+        )
+        + cipd_search_data(
+            "linux",
+            "amd64",
+            tag_name="rust_stage0_toolchain_revision",
+            revision="1dea14",
+            instances=0,
+            prefix="lookup stage0 recursively.",
+        )
+        + stage0_file_data("1dea14", "1dea15", prefix="lookup stage0 recursively.")
+        + cipd_search_data(
+            "linux",
+            "amd64",
+            tag_name="git_revision",
+            revision="1dea15",
+            instances=0,
+            prefix="lookup stage0 recursively.",
+        )
+        + cipd_search_data(
+            "linux",
+            "amd64",
+            tag_name="rust_stage0_toolchain_revision",
+            revision="1dea15",
+            instances=0,
+            prefix="lookup stage0 recursively.",
+        )
+        + stage0_file_data("1dea15", "1dea16", prefix="lookup stage0 recursively.")
+        + cipd_search_data(
+            "linux",
+            "amd64",
+            tag_name="git_revision",
+            revision="1dea16",
+            instances=0,
+            prefix="lookup stage0 recursively.",
+        )
+        + cipd_search_data(
+            "linux",
+            "amd64",
+            tag_name="rust_stage0_toolchain_revision",
+            revision="1dea16",
+            instances=0,
+            prefix="lookup stage0 recursively.",
+        )
+        + stage0_file_data("1dea16", "1dea17", prefix="lookup stage0 recursively.")
+        + cipd_search_data(
+            "linux",
+            "amd64",
+            tag_name="git_revision",
+            revision="1dea17",
+            instances=0,
+            prefix="lookup stage0 recursively.",
+        )
+        + cipd_search_data(
+            "linux",
+            "amd64",
+            tag_name="rust_stage0_toolchain_revision",
+            revision="1dea17",
+            instances=0,
+            prefix="lookup stage0 recursively.",
+        )
+        + stage0_file_data("1dea17", "1dea18", prefix="lookup stage0 recursively.")
+        + cipd_search_data(
+            "linux",
+            "amd64",
+            tag_name="git_revision",
+            revision="1dea18",
+            instances=0,
+            prefix="lookup stage0 recursively.",
+        )
+        + cipd_search_data(
+            "linux",
+            "amd64",
+            tag_name="rust_stage0_toolchain_revision",
+            revision="1dea18",
+            instances=0,
+            prefix="lookup stage0 recursively.",
+        )
+        + stage0_file_data("1dea18", "1dea19", prefix="lookup stage0 recursively.")
+        + cipd_search_data(
+            "linux",
+            "amd64",
+            tag_name="git_revision",
+            revision="1dea19",
+            instances=0,
+            prefix="lookup stage0 recursively.",
+        )
+        + cipd_search_data(
+            "linux",
+            "amd64",
+            tag_name="rust_stage0_toolchain_revision",
+            revision="1dea19",
+            instances=0,
+            prefix="lookup stage0 recursively.",
+        )
+        + stage0_file_data("1dea19", "1dea20", prefix="lookup stage0 recursively.")
+        + cipd_search_data(
+            "linux",
+            "amd64",
+            tag_name="git_revision",
+            revision="1dea20",
+            instances=0,
+            prefix="lookup stage0 recursively.",
+        )
+        + cipd_search_data(
+            "linux",
+            "amd64",
+            tag_name="rust_stage0_toolchain_revision",
+            revision="1dea20",
+            instances=0,
+            prefix="lookup stage0 recursively.",
+        )
+        + stage0_file_data("1dea20", "1dea21", prefix="lookup stage0 recursively.")
     )
 
     bootstrap_mode_chain_properties = api.properties(
