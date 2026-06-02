@@ -14,7 +14,7 @@
       "-filtered_task_requests_json_path",
       "/path/to/tmp/json",
       "-presubmit_retry_metadata_json_path",
-      "{\"shard_to_failed_tests_map\": {\"NUC-(1)|builder\": [\"test1\", \"test2\"], \"NUC-(2)|builder\": [\"test3\", \"test4\"], \"NUC-(3)|builder\": [\"test5\", \"test6\"]}, \"shards_with_tefmocheck_failures\": [\"NUC-(1)|builder\", \"NUC-(2)|builder\"]}"
+      "{\"shard_to_failed_tests_map\": {\"NUC-(1)|builder\": [\"test1\", \"test2\"], \"NUC-(2)|builder\": [\"test3\", \"test4\"], \"NUC-(3)|builder\": [\"test5\", \"test6\"]}, \"shards_with_tefmocheck_failures\": [\"NUC-(1)|builder\", \"NUC-(2)|builder\"], \"target_tests\": [\"test1\"]}"
     ],
     "name": "check for skippable tests",
     "~followup_annotations": [

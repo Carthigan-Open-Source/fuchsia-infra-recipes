@@ -813,6 +813,7 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
         )
         if previous_build
         else [],
+        target_tests=list(props.target_tests),
     )
     orchestration_inputs.task_requests = filtered_tasks
     skipped_results = get_skipped_results_from_skipped_shards(
@@ -2534,4 +2535,60 @@ def GenTests(api):
         api.buildbucket_util.test("allow_no_tests_run")
         + properties(artifact_gcs_bucket="gcs-bucket", allow_no_tests=True)
         + api.subbuild.child_build_steps(builds=[no_tests_child_build])
+    )
+
+    yield (
+        api.buildbucket_util.test("target_tests")
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            target_tests=["test1"],
+            mock_generate_filtered_files=True,
+        )
+        + test_step_data(id="610", shard_name="QEMU")
+        + api.subbuild.child_build_steps(builds=[child_build])
+        + api.step_data(
+            "build.download test orchestration inputs.load shards",
+            api.file.read_json(
+                [
+                    {
+                        "name": "QEMU",
+                        "skippable": False,
+                        "env_name": "QEMU-x64",
+                        "environment": {
+                            "dimensions": {"device_type": "QEMU", "cpu": "x64"}
+                        },
+                        "host_cpu": "x64",
+                        "tests": [{"name": "test1"}],
+                    }
+                ]
+            ),
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test("target_tests_regex")
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            target_tests=[".*est1"],
+            mock_generate_filtered_files=True,
+        )
+        + test_step_data(id="610", shard_name="QEMU")
+        + api.subbuild.child_build_steps(builds=[child_build])
+        + api.step_data(
+            "build.download test orchestration inputs.load shards",
+            api.file.read_json(
+                [
+                    {
+                        "name": "QEMU",
+                        "skippable": False,
+                        "env_name": "QEMU-x64",
+                        "environment": {
+                            "dimensions": {"device_type": "QEMU", "cpu": "x64"}
+                        },
+                        "host_cpu": "x64",
+                        "tests": [{"name": "test1"}],
+                    }
+                ]
+            ),
+        )
     )

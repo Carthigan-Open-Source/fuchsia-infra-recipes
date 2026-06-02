@@ -92,4 +92,8 @@ message InputProperties {
   // The digest of the CAS archive containing only the contents of the build
   // directory, to be unpacked directly into the build directory.
   string build_dir_contents_cas_digest = 16;
+
+  // Specific target individual tests to execute. Overrides affected test analysis
+  // and enables high-efficiency pipelines by reusing build artifacts.
+  repeated string target_tests = 17;
 }

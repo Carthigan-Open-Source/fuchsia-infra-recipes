@@ -7,6 +7,7 @@ from __future__ import annotations
 DEPS = [
     "fuchsia/test_filterer",
     "fuchsia/testsharder",
+    "recipe_engine/properties",
 ]
 
 
@@ -223,12 +224,17 @@ def RunSteps(api):
         skip_previously_passed_tests=True,
         shards_to_failed_tests_map=SHARDS_TO_FAILED_TESTS_MAP,
         shards_with_tefmocheck_failures=SHARDS_WITH_TEFMOCHECK_FAILURES,
+        target_tests=api.properties.get("target_tests"),
     )
 
 
 def GenTests(api):
-    yield api.test("basic") + api.test_filterer.mock_generate_filtered_files(
-        nesting="",
-        skipped_shards=SHARDS,
-        filtered_task_requests=FILTERED_TASK_REQUESTS,
+    yield (
+        api.test("basic")
+        + api.properties(target_tests=["test1"])
+        + api.test_filterer.mock_generate_filtered_files(
+            nesting="",
+            skipped_shards=SHARDS,
+            filtered_task_requests=FILTERED_TASK_REQUESTS,
+        )
     )

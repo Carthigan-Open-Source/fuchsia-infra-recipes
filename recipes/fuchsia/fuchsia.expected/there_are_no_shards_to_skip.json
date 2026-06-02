@@ -909,7 +909,7 @@
       "-filtered_task_requests_json_path",
       "/path/to/tmp/json",
       "-presubmit_retry_metadata_json_path",
-      "{\"shard_to_failed_tests_map\": {}, \"shards_with_tefmocheck_failures\": []}"
+      "{\"shard_to_failed_tests_map\": {}, \"shards_with_tefmocheck_failures\": [], \"target_tests\": []}"
     ],
     "luci_context": {
       "realm": {

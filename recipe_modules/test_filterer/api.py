@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from google.protobuf import json_format
 
@@ -19,11 +19,13 @@ from RECIPE_MODULES.recipe_engine.swarming.api import TaskRequest
 class TestFiltererMetadata:
     shard_to_failed_tests_map: dict[str, list[str]]
     shards_with_tefmocheck_failures: list[str]
+    target_tests: list[str] = field(default_factory=list)
 
     def to_jsonish(self):
         return {
             "shard_to_failed_tests_map": self.shard_to_failed_tests_map,
             "shards_with_tefmocheck_failures": self.shards_with_tefmocheck_failures,
+            "target_tests": self.target_tests,
         }
 
 
@@ -63,6 +65,7 @@ class TestFiltererApi(recipe_api.RecipeApi):
         skip_previously_passed_tests: bool = False,
         shards_to_failed_tests_map: dict[str, list[str]] | None = None,
         shards_with_tefmocheck_failures: list[str] | None = None,
+        target_tests: list[str] | None = None,
     ) -> tuple[list[Shard], list[TaskRequest]]:
         """Generate filtered skipped shards and task requests."""
 
@@ -91,6 +94,7 @@ class TestFiltererApi(recipe_api.RecipeApi):
                     TestFiltererMetadata(
                         shards_to_failed_tests_map or {},
                         shards_with_tefmocheck_failures or [],
+                        target_tests or [],
                     ).to_jsonish()
                 ),
             ]
