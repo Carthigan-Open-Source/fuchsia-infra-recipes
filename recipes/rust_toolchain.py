@@ -154,7 +154,14 @@ def RunSteps(api, props):
     # https://github.com/rust-lang/rust/pull/137583, and our stage0 has
     # advanced passed this patch.
     with api.context(cwd=rust_dir):
-        api.git.apply_patchfile(api.resource("filter-rustc-perf.patch"))
+        patched = False
+        try:
+            api.git.apply_patchfile(api.resource("filter-rustc-perf_old.patch"))
+            patched = True
+        except api.step.StepFailure:  # pragma: no cover
+            api.git("restore patch", "checkout", ".")
+        if not patched:  # pragma: no cover
+            api.git.apply_patchfile(api.resource("filter-rustc-perf.patch"))
 
     host_platform = api.cipd_util.platform_name
     use_breakpad = host_platform == "linux-amd64"

@@ -899,7 +899,7 @@
     "cmd": [
       "git",
       "apply",
-      "RECIPE[fuchsia::rust_toolchain].resources/filter-rustc-perf.patch"
+      "RECIPE[fuchsia::rust_toolchain].resources/filter-rustc-perf_old.patch"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-rust",
     "env": {
