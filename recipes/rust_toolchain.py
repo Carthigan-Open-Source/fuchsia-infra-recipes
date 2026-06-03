@@ -514,6 +514,13 @@ def RunSteps(api, props):
         dest=pkg_dir / "bin",
     )
 
+    # FIXME(https://fxbug.dev/517954380): Remove this once we have figured out how to manage the
+    # licenses in the standard library vendored dependencies.
+    api.file.rmtree(
+        "remove rust library vendor",
+        pkg_dir / "lib" / "rustlib" / "src" / "rust" / "library" / "vendor",
+    )
+
     if not props.local:
         digest = api.cas_util.upload(pkg_dir, output_property="isolated")
 
