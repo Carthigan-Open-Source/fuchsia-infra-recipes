@@ -68,6 +68,7 @@ import dataclasses
 import datetime
 import fnmatch
 import json
+from collections.abc import Sequence
 from typing import Any
 
 from google.protobuf import json_format as jsonpb
@@ -165,8 +166,17 @@ class BisectorApi(recipe_api.RecipeApi):
         num_builds: int,
         build_output_properties: dict[str, dict[str, Any]],
         failed_builds_threshold: int,
-    ) -> None:
+        triggered_builds: Sequence[build_pb.Build],
+    ) -> ProcessBuilderResult:
         result = ProcessBuilderResult()
+
+        for build in triggered_builds:
+            if (
+                build.builder.bucket == bucket_name
+                and build.builder.builder == builder.name
+            ):
+                self.m.step.empty("already has triggered build")
+                return result
 
         if not builder.properties:
             self.m.step.empty("no properties")
@@ -588,6 +598,7 @@ class BisectorApi(recipe_api.RecipeApi):
                                 num_builds=opts.num_builds,
                                 build_output_properties=build_output_properties,
                                 failed_builds_threshold=opts.failed_builds_threshold,
+                                triggered_builds=list(builds.values()),
                             )
                             if deferred_result.is_ok():
                                 result = deferred_result.result()

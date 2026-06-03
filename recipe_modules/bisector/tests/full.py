@@ -12,6 +12,9 @@ from collections.abc import Iterator, Sequence
 from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    builder_common as builder_common_pb,
+)
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb
 from PB.go.chromium.org.luci.buildbucket.proto import project_config as bb_pb
 from PB.go.chromium.org.luci.milo.proto.projectconfig import project as milo_pb
@@ -755,6 +758,40 @@ def GenTests(api) -> Iterator[recipe_test_api.TestData]:
             step_name="abc.ci.foo.buildbucket.search",
         )
         + api.post_check(post_process.MustRun, "abc.ci.foo.no recent passes")
+        + assert_nothing_to_launch()
+        + drop_expectations_must_be_last()
+    )
+
+    build_already_triggered = build_pb.Build(
+        id=12345,
+        builder=builder_common_pb.BuilderID(
+            project="fuchsia",
+            bucket="abc.ci",
+            builder="foo",
+        ),
+    )
+    build_already_triggered.output.status = common_pb.STARTED
+
+    yield (
+        test("already_triggered")
+        + properties()
+        + api.builder_state(
+            {
+                "triggered_builds": [12345],
+            }
+        )
+        + api.buildbucket.simulated_get_multi([build_already_triggered])
+        + mock_buildbucket_config(
+            bucket_config(
+                "abc.ci",
+                builder_config("foo"),
+            )
+        )
+        + including_bucket("abc.ci")
+        + api.post_check(
+            post_process.MustRun,
+            "abc.ci.foo.already has triggered build",
+        )
         + assert_nothing_to_launch()
         + drop_expectations_must_be_last()
     )
