@@ -64,7 +64,7 @@ download-ci-llvm = false
 optimize = true
 thin-lto = {llvm_thinlto}
 ninja = true
-libzstd=true
+libzstd = true
 targets = "AArch64;ARM;RISCV;WebAssembly;X86"
 experimental-targets = ""
 {cmake_settings}
@@ -72,6 +72,7 @@ use-libcxx = true
 # TODO(https://github.com/rust-lang/rust/issues/94983)
 # We shouldn't have to set this to false to enable statically linking libc++
 static-libstdcpp = false
+assertions = {llvm_assertions}
 
 [build]
 ccache = false
@@ -239,6 +240,7 @@ def generate_config_toml(args):
         jemalloc=str("windows" not in args.host).lower(),
         cmake_settings=cmake_fragment,
         llvm_thinlto=str(args.thinlto).lower(),
+        llvm_assertions=str(args.llvm_assertions).lower(),
         rust_thinlto='lto = "thin"' if args.thinlto else "",
         target=string_list(targets),
         channel=args.channel,
@@ -532,6 +534,11 @@ def main():
         )
 
     parser_config.add_argument("--prefix", help="installation prefix", required=True)
+    parser_config.add_argument(
+        "--llvm-assertions",
+        action="store_true",
+        help="enable LLVM assertions",
+    )
     parser_config.add_argument(
         "--host-sysroot", help="path to host sysroot", required=True
     )

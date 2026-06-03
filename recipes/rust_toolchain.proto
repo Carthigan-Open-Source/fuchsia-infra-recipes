@@ -74,4 +74,7 @@ message InputProperties {
   // Allow fallback to use integration toolchain as stage0 if the stage0
   // toolchain cannot be find in CIPD.
   bool allow_fallback_stage0_to_integration = 19;
+
+  // Whether to enable LLVM assertions.
+  bool llvm_assertions = 20;
 }

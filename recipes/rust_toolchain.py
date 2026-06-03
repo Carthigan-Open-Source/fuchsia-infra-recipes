@@ -341,7 +341,8 @@ def RunSteps(api, props):
                 override_windows_rc,
             ]
             + ([] if use_upstream_stage0 else ["--stage0", stage0_dir])
-            + (["--llvm-is-vanilla"] if used_vanilla_llvm else []),
+            + (["--llvm-is-vanilla"] if used_vanilla_llvm else [])
+            + (["--llvm-assertions"] if props.llvm_assertions else []),
             stdout=api.raw_io.output_text(
                 leak_to=build_dir / config_file, add_output_log=True
             ),
@@ -1620,3 +1621,14 @@ endif()"""
         )
     )
     yield fallback_stage0_test
+
+    yield (
+        api.buildbucket_util.test(
+            "rust_llvm_assertions",
+            repo="third_party/rust",
+        )
+        + api.platform.name("linux")
+        + api.platform.arch("intel")
+        + properties(llvm_assertions=True)
+        + read_llvm_test_data
+    )
