@@ -12,7 +12,10 @@ DEPS = [
 
 def RunSteps(api):
     api.bundle_fetcher.product_list(
-        [123, 345], "bucket", api.path.start_dir / "out_dir"
+        [123, 345],
+        "bucket",
+        api.path.start_dir / "out_dir",
+        product_bundles=["product_bundle1", "product_bundle2"],
     )
 
 

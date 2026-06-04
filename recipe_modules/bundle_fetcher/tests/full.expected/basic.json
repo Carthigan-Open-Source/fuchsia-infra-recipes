@@ -93,7 +93,9 @@
       "-bucket",
       "bucket",
       "-out_dir",
-      "[START_DIR]/out_dir"
+      "[START_DIR]/out_dir",
+      "-product_bundles",
+      "product_bundle1,product_bundle2"
     ],
     "name": "bundle_fetcher"
   },

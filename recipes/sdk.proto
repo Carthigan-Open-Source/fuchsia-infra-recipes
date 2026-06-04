@@ -23,6 +23,10 @@ message InputProperties {
   // Images to accompany the SDK.
   repeated CompanionImage companion_images = 4;
 
+  // Product bundle names to fetch metadata for from the companion image
+  // builders.
+  repeated string product_bundles = 5;
+
   message CompanionImage {
     // Name of the image when referred to in the SDK.
     string name = 1;
@@ -32,7 +36,7 @@ message InputProperties {
   }
 
   // Presubmit options for testing in external infrastructures.
-  recipe_modules.fuchsia.presubmit_util.Options external_testing = 5;
+  recipe_modules.fuchsia.presubmit_util.Options external_testing = 6;
 
   message FuchsiaToolOverrides {
     // The name of the tool as it appears in tool_paths.json in the fuchsia
@@ -58,14 +62,14 @@ message InputProperties {
   }
 
   // Configurations for overriding the SDK in external infrastructures.
-  SDKOverrideConfigs sdk_override_configs = 6;
+  SDKOverrideConfigs sdk_override_configs = 7;
 
   // External testing options.
-  recipe_modules.fuchsia.fxt.Options fxt_options = 7;
+  recipe_modules.fuchsia.fxt.Options fxt_options = 8;
 
   // The name of the bazel sdk to use.
-  string bazel_sdk_name = 8;
+  string bazel_sdk_name = 9;
 
   // Extra downstream tests to trigger through tryjobs.
-  repeated string extra_downstream_tests = 9;
+  repeated string extra_downstream_tests = 10;
 }

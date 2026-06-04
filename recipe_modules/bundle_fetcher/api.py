@@ -25,7 +25,7 @@ class BundleFetcherApi(recipe_api.RecipeApi):
             "fuchsia/tools/bundle_fetcher/${platform}",
         )
 
-    def product_list(self, build_ids, gcs_bucket, out_dir):
+    def product_list(self, build_ids, gcs_bucket, out_dir, product_bundles=None):
         """Downloads and updates product manifests to contain the transfer URIs
         and stores them in the out directory.
 
@@ -36,8 +36,10 @@ class BundleFetcherApi(recipe_api.RecipeApi):
           build_ids (list(int)): List of build ids to retrieve product manifests for.
           gcs_bucket (str): Bucket from which to read the files from.
           out_dir (Path): Out directory to write the product bundles manifest to.
+          product_bundles (list(str)|None): List of product bundles to write to the
+              output manifest.
         """
-        return self(
+        args = [
             "product-list",
             "-build_ids",
             ",".join(str(b) for b in build_ids),
@@ -45,4 +47,7 @@ class BundleFetcherApi(recipe_api.RecipeApi):
             gcs_bucket,
             "-out_dir",
             out_dir,
-        )
+        ]
+        if product_bundles:
+            args.extend(["-product_bundles", ",".join(product_bundles)])
+        return self(*args)

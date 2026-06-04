@@ -190,6 +190,7 @@ def RunSteps(api, props):
             api,
             companion_image_builds,
             package_overrides,
+            props.product_bundles,
         )
 
     run_upload_steps(
@@ -297,6 +298,7 @@ def run_companion_image_steps(
     api,
     companion_image_builds,
     package_overrides,
+    product_bundles,
 ):
     for b in companion_image_builds.values():
         try:
@@ -325,6 +327,7 @@ def run_companion_image_steps(
             build_ids=[b.build_id for b in companion_image_builds.values()],
             gcs_bucket=artifact_gcs_bucket,
             out_dir=pbv2_dir,
+            product_bundles=product_bundles,
         )
         pbv2_path = pbv2_dir / PRODUCT_BUNDLES_JSON
 
@@ -654,6 +657,7 @@ def GenTests(api):
                 ],
             ),
             companion_images=companion_images,
+            product_bundles=["smart_image", "other_image"],
             external_testing={
                 "downstream_projects": [
                     {

@@ -917,7 +917,9 @@
       "-bucket",
       "fuchsia-artifacts",
       "-out_dir",
-      "[CLEANUP]/pbv2_tmp_1"
+      "[CLEANUP]/pbv2_tmp_1",
+      "-product_bundles",
+      "smart_image,other_image"
     ],
     "luci_context": {
       "realm": {
