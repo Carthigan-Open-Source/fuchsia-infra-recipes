@@ -121,14 +121,22 @@ def RunSteps(api, props):
     # Load test modifiers before building so we can fail fast if the message is
     # malformed, which avoids wasting a build.
     multipliers = []
+    build_only = False
+    commit_msg = None
+    run_all_tests = False
     if bb_input.gerrit_changes:
-        with api.step.nest("read commit message"):
-            commit_msg = get_commit_msg(api, bb_input, checkout)
+        with api.step.nest("read commit message") as presentation:
+            commit_msg = get_commit_msg(api, bb_input)
+            build_only_footer = api.git.read_commit_footer(commit_msg, "Build-Only")
+            build_only = bool(build_only_footer and build_only_footer.lower() == "true")
+            presentation.properties["build_only"] = build_only
+            run_all_tests = bool(
+                commit_msg and api.testsharder.should_run_all_tests(commit_msg)
+            )
+            presentation.properties["run_all_tests"] = run_all_tests
         # Don't skip unaffected tests if collecting absolute coverage or if the
         # commit message says to run all tests.
-        if (
-            props.coverage_collection == CoverageCollectionType.FULL
-        ) or api.testsharder.should_run_all_tests(commit_msg):
+        if props.coverage_collection == CoverageCollectionType.FULL or run_all_tests:
             spec.test.skip_unaffected_tests = False
         # Don't multiply tests for coverage builders.
         if not props.coverage_collection:
@@ -841,28 +849,48 @@ def parent_build_url(api, parent_id):
     return f"https://ci.chromium.org/swarming/task/{api.swarming.task_id}?server={api.buildbucket.backend_hostname}"
 
 
-def get_commit_msg(api, bb_input, checkout):
-    """Gets the commit message for a gerrit change from source info."""
+def get_commit_msg(api, bb_input) -> str:
+    """Gets the commit message for a gerrit change from Gerrit."""
     gerrit_change = bb_input.gerrit_changes[0]
-    change_remote = (
-        f"https://{gerrit_change.host.replace('-review', '')}/{gerrit_change.project}"
-    )
-    with api.context(cwd=checkout.root_dir):
-        source_info = api.jiri.project(name="source-info").json.output
-    project_dir = None
-    for repo in source_info:
-        relpath = repo["relativePath"]
-        if api.sso.sso_to_https(repo["remote"]) == change_remote:
-            if relpath == ".":
-                project_dir = checkout.root_dir
-            else:
-                project_dir = checkout.root_dir / relpath
-            break
-    if not project_dir:
-        return ""
-    with api.context(cwd=project_dir):
-        commit_msg = api.git.get_commit_message()
-    return commit_msg
+    # We query Gerrit for change details instead of reading from the checkout
+    # because the triggering repo might not be present in the checkout, in the
+    # case of recipes presubmit builds.
+    # ALL_COMMITS and ALL_REVISIONS query parameters are needed so we can
+    # retrieve the commit messages for older patchsets if the build was
+    # triggered on a non-current patchset.
+    details = api.gerrit.change_details(
+        "get change details",
+        change_id=str(gerrit_change.change),
+        query_params=["ALL_COMMITS", "ALL_REVISIONS"],
+        host=gerrit_change.host,
+        max_attempts=3,
+        test_data=api.json.test_api.output(
+            {
+                "current_revision": "123abc",
+                "revisions": {
+                    "123abc": {
+                        "_number": gerrit_change.patchset or 1,
+                        "commit": {"message": "commit message"},
+                    }
+                },
+            }
+        ),
+    ).json.output
+
+    target_revision = None
+    if gerrit_change.patchset:
+        for revision in details.get("revisions", {}).values():
+            if revision.get("_number") == gerrit_change.patchset:
+                target_revision = revision
+                break
+
+    if not target_revision:
+        current_sha = details.get("current_revision")
+        target_revision = details.get("revisions", {}).get(current_sha)
+
+    if target_revision:
+        return target_revision.get("commit", {}).get("message", "")
+    return ""
 
 
 def report_multipliers(api, shards, gerrit_change, build_url):
@@ -1027,22 +1055,28 @@ def GenTests(api):
 
     integration_remote = "https://fuchsia.googlesource.com/integration"
 
-    def test(name, status="SUCCESS", tryjob=True, source_info=True, **kwargs):
+    def test(
+        name,
+        status="SUCCESS",
+        tryjob=True,
+        commit_msg="commit message",
+        mock_commit_msg=True,
+        **kwargs,
+    ):
         ret = api.buildbucket_util.test(name, tryjob=tryjob, status=status, **kwargs)
-        if source_info and tryjob:
+        if tryjob and mock_commit_msg:
             ret += api.step_data(
-                "read commit message.source-info",
+                "read commit message.get change details",
                 api.json.output(
-                    [
-                        {
-                            "remote": integration_remote,
-                            "relativePath": "integration",
+                    {
+                        "current_revision": "123abc",
+                        "revisions": {
+                            "123abc": {
+                                "_number": 7,
+                                "commit": {"message": commit_msg},
+                            }
                         },
-                        {
-                            "remote": "https://fuchsia.googlesource.com/fuchsia",
-                            "relativePath": ".",
-                        },
-                    ]
+                    }
                 ),
             )
 
@@ -1065,7 +1099,7 @@ def GenTests(api):
     )
 
     yield (
-        test("subbuild_no_parent_id", status="INFRA_FAILURE", source_info=False)
+        test("subbuild_no_parent_id", status="INFRA_FAILURE", mock_commit_msg=False)
         + properties(run_tests=True, parent_id="")
     )
 
@@ -1199,6 +1233,7 @@ def GenTests(api):
         test(
             "default_multipliers",
             tryjob=True,
+            commit_msg="Foo\n\nMultiply: foo_tests: 123",
             # Values chosen to match source_info so that we trigger the test
             # multipliers code path.
             project="integration",
@@ -1206,10 +1241,6 @@ def GenTests(api):
         )
         + properties(run_tests=True, coverage_collection=CoverageCollectionType.NONE)
         + api.build.create_shards(with_multipliers=True)
-        + api.step_data(
-            "read commit message.get commit msg",
-            api.raw_io.stream_output_text("Foo\n\nMultiply: foo_tests: 123"),
-        )
         + api.step_data(
             "get message details",
             api.json.output(
@@ -1230,6 +1261,7 @@ def GenTests(api):
         test(
             "run_all_tests",
             tryjob=True,
+            commit_msg="Foo\n\nRun-All-Tests: True\nMultiply: foo_tests: 123",
             # Values chosen to match source_info so that we trigger the
             # run-all-tests code path.
             project="integration",
@@ -1241,17 +1273,12 @@ def GenTests(api):
             metadata=fint_set_metadata(),
         )
         + api.build.create_shards(with_multipliers=True)
-        + api.step_data(
-            "read commit message.get commit msg",
-            api.raw_io.stream_output_text(
-                "Foo\n\nRun-All-Tests: True\nMultiply: foo_tests: 123"
-            ),
-        )
         # The default test data has the multiplier comment for the current
         # patchset already in the messages for the change, so we shouldn't set
         # any more multiplier comments.
         + api.post_process(post_process.DoesNotRun, "report multiplier shards")
         + api.post_process(post_process.MustRun, "upload test orchestration inputs")
+        + api.post_process(post_process.PropertyEquals, "run_all_tests", True)
     )
 
     yield (
@@ -1336,6 +1363,7 @@ def GenTests(api):
             do_not_rebase_patch=True,
         )
         + api.step_data("build.ninja", retcode=1)
+        + api.step_data("read commit message.get change details", api.json.output({}))
     )
 
     yield (
@@ -1372,4 +1400,18 @@ def GenTests(api):
             stderr=api.raw_io.output_text("Error: Upstream version already declared!"),
             retcode=1,
         )
+    )
+
+    yield (
+        test(
+            "build_only_true",
+            tryjob=True,
+            commit_msg="Foo\n\nBuild-Only: true",
+            project="integration",
+            git_repo=integration_remote,
+        )
+        + properties(run_tests=False)
+        + api.build.fint_build_artifacts()
+        + api.post_process(post_process.PropertyEquals, "build_only", True)
+        + api.post_process(post_process.PropertyEquals, "run_all_tests", False)
     )

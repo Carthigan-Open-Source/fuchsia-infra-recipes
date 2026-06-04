@@ -33,6 +33,8 @@ from contextlib import nullcontext
 
 from google.protobuf import json_format, struct_pb2, timestamp_pb2
 
+from recipe_engine import post_process
+
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builder_common as builder_common_pb2,
@@ -67,7 +69,6 @@ DEPS = [
     "fuchsia/cas_util",
     "fuchsia/checkout",
     "fuchsia/fxt",
-    "fuchsia/gerrit",
     "fuchsia/python3",
     "fuchsia/raw_result",
     "fuchsia/recipe_testing",
@@ -474,6 +475,18 @@ def build_and_run_tests_impl(
                 api.build.test_orchestration_inputs_property_name(False)
             ] = orchestration_inputs_hash
 
+    build_only = bool(child_props.get("build_only", False))
+    run_all_tests = bool(child_props.get("run_all_tests", False))
+
+    if build_only:
+        return RawResult(
+            summary_markdown=(
+                "Build succeeded. Testing skipped because CL has a "
+                "`Build-Only: true` footer."
+            ),
+            status=common_pb2.SUCCESS,
+        )
+
     if spec.build.run_tests:
         default_runs_per_shard = 5 if props.perfcompare else 1
         runs_per_shard = props.runs_per_shard or default_runs_per_shard
@@ -489,6 +502,7 @@ def build_and_run_tests_impl(
                     orchestration_inputs,
                     spec,
                     runs_per_shard,
+                    run_all_tests=run_all_tests,
                 )
         except api.step.StepFailure as exc:
             if (
@@ -512,6 +526,7 @@ def build_and_run_tests_impl(
                     orchestration_inputs_without_cl,
                     spec,
                     runs_per_shard,
+                    run_all_tests=run_all_tests,
                 )
         else:
             results_without_cl = None
@@ -734,7 +749,9 @@ def run_with_prebuilt_artifacts(api, spec, props):
     )
 
 
-def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
+def run_test_steps(
+    api, props, orchestration_inputs, spec, runs_per_shard, run_all_tests=False
+):
     tryjob = api.buildbucket_util.is_tryjob
 
     should_skip_passed_test_shards = (
@@ -773,29 +790,7 @@ def run_test_steps(api, props, orchestration_inputs, spec, runs_per_shard):
                 presentation.properties["previously_failed_tests"] = sorted(
                     set(previous_failed_tests)
                 )
-    should_run_all_tests = False
-    if api.buildbucket.build.input.gerrit_changes:
-        commit_message = api.gerrit.get_commit_message(
-            "get commit message from gerrit",
-            api.buildbucket.build.input.gerrit_changes[0].change,
-            test_data=api.json.test_api.output(
-                {
-                    "revisions": {
-                        "123456": {
-                            "_number": api.buildbucket.build.input.gerrit_changes[
-                                0
-                            ].patchset,
-                            "commit": {
-                                "message": "Test commit message\n\nRun-All-Tests: false"
-                            },
-                        }
-                    },
-                    "current_revision": "123456",
-                }
-            ),
-        )
-        if api.testsharder.should_run_all_tests(commit_message):
-            should_run_all_tests = True
+    should_run_all_tests = run_all_tests
     skipped_shards, filtered_tasks = api.test_filterer.generate_filtered_files(
         orchestration_inputs.test_filterer,
         orchestration_inputs.shards,
@@ -1281,6 +1276,19 @@ def GenTests(api):
         status="SUCCESS",
     )
 
+    build_only_child_build = api.subbuild.try_build_message(
+        builder="builder-subbuild",
+        output_props={
+            # The parent build should respect the child's `build_only` output
+            # property.
+            "build_only": True,
+            "integration-revision-count": 1,
+            "test_orchestration_inputs_digest": "abc",
+            "got_revision": "abcdef",
+        },
+        status="SUCCESS",
+    )
+
     failed_try_child_build = api.subbuild.try_build_message(
         builder="builder-subbuild",
         output_props={
@@ -1339,6 +1347,7 @@ def GenTests(api):
             "test_orchestration_inputs_digest": "abc",
             "got_revision": "abcdef",
             "checkout_info": {"manifest": "foo"},
+            "run_all_tests": True,
             "resultdb_sources": {
                 "gitiles_commit": {
                     "host": "foo.googlesource.com",
@@ -1487,22 +1496,6 @@ def GenTests(api):
             "build.download test orchestration inputs.load task requests",
         )
         + api.build.load_shards(nesting="build")
-        + api.step_data(
-            "get commit message from gerrit",
-            api.json.output(
-                {
-                    "revisions": {
-                        "123456": {
-                            "_number": 7,
-                            "commit": {
-                                "message": "Test commit message\n\nRun-All-Tests: true"
-                            },
-                        }
-                    },
-                    "current_revision": "123456",
-                }
-            ),
-        )
     )
 
     # Simulate a parent build that triggers a subbuild where previous build artifacts
@@ -2535,6 +2528,16 @@ def GenTests(api):
         api.buildbucket_util.test("allow_no_tests_run")
         + properties(artifact_gcs_bucket="gcs-bucket", allow_no_tests=True)
         + api.subbuild.child_build_steps(builds=[no_tests_child_build])
+    )
+
+    yield (
+        api.buildbucket_util.test("build_only_tryjob", tryjob=True)
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+        )
+        + api.subbuild.child_build_steps(builds=[build_only_child_build])
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DoesNotRun, "construct task requests")
     )
 
     yield (
