@@ -18,6 +18,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
     "fuchsia/checkout",
+    "fuchsia/cmake",
     "fuchsia/git_checkout",
     "fuchsia/jiri",
     "fuchsia/raw_result",
@@ -86,10 +87,6 @@ def RunSteps(api, props):
             "linux",
         )
         pkgs.add_package(
-            "fuchsia/third_party/cmake/${platform}",
-            "integration",
-        )
-        pkgs.add_package(
             "fuchsia/third_party/ninja/${platform}",
             "integration",
         )
@@ -119,41 +116,40 @@ def RunSteps(api, props):
             revision=clang_version,
         )
         llvm_build_dir = api.path.start_dir / "llvm_build"
-        api.step(
-            "configure",
+        options = [
+            f"-DCMAKE_MAKE_PROGRAM={cipd_dir / 'ninja'}",
+            "-DCMAKE_INSTALL_PREFIX=",
+            f"-DPython3_EXECUTABLE={api.toolchain.python3_path}",
+            "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG:BOOL=ON",
+        ]
+        options.extend(api.toolchain.toolchain_lto_flags("OFF"))
+        options.extend(api.toolchain.zstd_deps_flags(zstd_install_dir))
+        options.extend(
+            api.toolchain.default_target_sysroot_flags(
+                linux_sysroot=linux_dir,
+                fuchsia_sdk=sdk_dir,
+            )
+        )
+        options.extend(
             [
-                cipd_dir.joinpath("bin", "cmake"),
-                "-S",
-                llvm_src_dir / "llvm",
-                "-B",
-                llvm_build_dir,
-                "-G",
-                "Ninja",
-                f"-DCMAKE_MAKE_PROGRAM={cipd_dir / 'ninja'}",
-                "-DCMAKE_INSTALL_PREFIX=",
-                f"-DPython3_EXECUTABLE={api.toolchain.python3_path}",
-                f"-Dzstd_DIR:PATH={zstd_install_dir.joinpath('lib', 'cmake', 'zstd')}",
-                "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG:BOOL=ON",
-                "-DLLVM_ENABLE_LTO=OFF",
-            ]
-            + [
                 "-DLLVM_BUILD_INSTRUMENTED=IR",
                 "-DLLVM_PROFILE_DATA_DIR=%s" % profiles_dir,
                 "-DCMAKE_TOOLCHAIN_FILE=%s"
                 % checkout.root_dir.joinpath("scripts", "clang", "ToolChain.cmake"),
-                f"-DLINUX_x86_64-unknown-linux-gnu_SYSROOT={linux_dir}",
-                f"-DLINUX_aarch64-unknown-linux-gnu_SYSROOT={linux_dir}",
-                f"-DLINUX_armv7-unknown-linux-gnueabihf_SYSROOT={linux_dir}",
-                f"-DLINUX_i386-unknown-linux-gnu_SYSROOT={linux_dir}",
-                f"-DFUCHSIA_SDK={sdk_dir}",
-                "-C",
-                llvm_src_dir.joinpath(
-                    "clang",
-                    "cmake",
-                    "caches",
-                    "Fuchsia-stage2.cmake",
-                ),
-            ],
+            ]
+        )
+        api.cmake(
+            step_name="configure",
+            src_dir=llvm_src_dir / "llvm",
+            build_dir=llvm_build_dir,
+            generator="Ninja",
+            cache=llvm_src_dir.joinpath(
+                "clang",
+                "cmake",
+                "caches",
+                "Fuchsia-stage2.cmake",
+            ),
+            extra_args=options,
         )
 
         # Build the Clang distribution.
