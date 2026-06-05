@@ -862,7 +862,7 @@
       "git",
       "checkout",
       "-b",
-      "change/123456/7"
+      "jiri_workaround_branch_8945511751514863184"
     ],
     "cwd": "[START_DIR]/fuchsia/fuchsia",
     "env": {

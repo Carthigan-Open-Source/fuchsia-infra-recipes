@@ -1062,8 +1062,13 @@ class CheckoutApi(recipe_api.RecipeApi):
                 # cherry-pick, which would cause a subsequent `jiri update` (if
                 # `is_manifest_patch`) to throw away the cherry-pick. To prevent
                 # that, switch to a branch.
+                #
+                # The actual branch name doesn't matter, but we want to make
+                # sure that this doesn't fail due to the branch already
+                # existing, as a result of this being run twice on the same CL
+                # across different Buildbucket builds.
                 self.m.git.raw_checkout(
-                    branch=f"change/{gerrit_change.change}/{gerrit_change.patchset}"
+                    branch=f"jiri_workaround_branch_{self.m.buildbucket.build.id}"
                 )
         else:
             self.m.jiri.patch(
