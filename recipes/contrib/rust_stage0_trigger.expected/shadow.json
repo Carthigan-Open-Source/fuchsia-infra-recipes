@@ -775,7 +775,7 @@
       }
     },
     "name": "Trigger next stage builders",
-    "stdin": "{\"batches\": [{\"jobs\": [{\"job\": \"prod-rust-stage0-prod-trigger\", \"project\": \"fuchsia\"}], \"trigger\": {\"buildbucket\": {\"properties\": {\"rust-stage0\": {\"git_repository\": \"https://rust.googlesource.com/rust-lang/rust\", \"git_revision\": \"1dea1\"}}, \"tags\": [\"buildset:commit/gitiles/rust.googlesource.com/rust-lang/rust/+/1dea1\", \"gitiles_ref:refs/heads/main\", \"parent_buildername:builder\", \"user_agent:recipe\"]}, \"id\": \"6a0a73b0-070b-492b-9135-9f26a2a00001\", \"title\": \"builder/0\", \"url\": \"https://cr-buildbucket.appspot.com/build/8945511751514863184\"}}], \"timestamp\": 1337000003000000}",
+    "stdin": "{\"batches\": [{\"jobs\": [{\"job\": \"prod-rust-stage0-prod-trigger\", \"project\": \"fuchsia\"}], \"trigger\": {\"buildbucket\": {\"properties\": {\"rust-stage0\": {\"git_repository\": \"https://rust.googlesource.com/rust-lang/rust\", \"git_revision\": \"main\"}}, \"tags\": [\"buildset:commit/gitiles/rust.googlesource.com/rust-lang/rust/+/main\", \"gitiles_ref:refs/heads/main\", \"parent_buildername:builder\", \"user_agent:recipe\"]}, \"id\": \"6a0a73b0-070b-492b-9135-9f26a2a00001\", \"title\": \"builder/0\", \"url\": \"https://cr-buildbucket.appspot.com/build/8945511751514863184\"}}], \"timestamp\": 1337000003000000}",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@input@{@@@",
       "@@@STEP_LOG_LINE@input@    \"batches\": [@@@",
@@ -791,11 +791,11 @@
       "@@@STEP_LOG_LINE@input@                    \"properties\": {@@@",
       "@@@STEP_LOG_LINE@input@                        \"rust-stage0\": {@@@",
       "@@@STEP_LOG_LINE@input@                            \"git_repository\": \"https://rust.googlesource.com/rust-lang/rust\",@@@",
-      "@@@STEP_LOG_LINE@input@                            \"git_revision\": \"1dea1\"@@@",
+      "@@@STEP_LOG_LINE@input@                            \"git_revision\": \"main\"@@@",
       "@@@STEP_LOG_LINE@input@                        }@@@",
       "@@@STEP_LOG_LINE@input@                    },@@@",
       "@@@STEP_LOG_LINE@input@                    \"tags\": [@@@",
-      "@@@STEP_LOG_LINE@input@                        \"buildset:commit/gitiles/rust.googlesource.com/rust-lang/rust/+/1dea1\",@@@",
+      "@@@STEP_LOG_LINE@input@                        \"buildset:commit/gitiles/rust.googlesource.com/rust-lang/rust/+/main\",@@@",
       "@@@STEP_LOG_LINE@input@                        \"gitiles_ref:refs/heads/main\",@@@",
       "@@@STEP_LOG_LINE@input@                        \"parent_buildername:builder\",@@@",
       "@@@STEP_LOG_LINE@input@                        \"user_agent:recipe\"@@@",

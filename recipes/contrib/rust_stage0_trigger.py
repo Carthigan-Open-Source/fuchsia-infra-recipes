@@ -166,7 +166,7 @@ def RunSteps(api, props):
             builders=props.next_stage_builders,
             bucket=props.next_stage_builders_bucket,
             gitiles_repository=props.remote,
-            gitiles_revision=stage0_rust_commit_hash,
+            gitiles_revision=props.revision,
             step_name="Trigger next stage builders",
             use_trigger=True,
         )
