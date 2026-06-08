@@ -1,0 +1,33 @@
+// Copyright 2026 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.bindgen;
+
+message InputProperties {
+  // URL of the git remote for bindgen to clone and build.
+  string remote = 1;
+
+  // Git revision for bindgen.
+  string revision = 2;
+
+  // The name of the CIPD package to upload the binary to.
+  string cipd_package = 3;
+
+  // Whether this is being executed for a dry run or a real build.
+  bool dry_run = 4;
+
+  // CIPD version tag for Rust toolchain prebuilts.
+  string rust_version = 5;
+
+  // CIPD version tag for Clang toolchain prebuilts (used to find LLVM revision).
+  string llvm_version = 6;
+
+  // URL of the git remote for LLVM to clone and build.
+  string llvm_remote = 7;
+
+  // Git revision for LLVM.
+  string llvm_revision = 8;
+}
