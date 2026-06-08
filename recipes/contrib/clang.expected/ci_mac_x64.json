@@ -8736,7 +8736,7 @@
       "--jobs",
       "4",
       "origin",
-      "refs/tags/v0.12.2"
+      "refs/tags/v0.22.0"
     ],
     "cwd": "[START_DIR]/llvm-third_party-cpp-httplib",
     "env": {

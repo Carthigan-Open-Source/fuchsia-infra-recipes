@@ -9,7 +9,7 @@ from functools import cached_property
 from .common import ExternalProject
 
 REPOSITORY = "https://llvm.googlesource.com/third_party/cpp-httplib"
-REVISION = "refs/tags/v0.12.2"
+REVISION = "refs/tags/v0.22.0"
 
 
 class Cpp_HttpLib(ExternalProject):
