@@ -19,13 +19,15 @@ from recipe_engine import recipe_api
 # TODO(b/283993030): We should compress the Mac OSX versions
 # to one.
 DEFAULT_MAC_OS_SDK_VERSIONS = [
-    ("10.13.5", "12D4e"),
-    ("11.6.1", "13C100"),
-    ("13.3.1", "14E222b"),
+    ("10.15.4", "12d4e"),
+    ("11.3", "13c100"),
+    ("13.5", "15c500b"),
+    ("15.3", "16f6"),
+    ("15.6", "17c52"),
 ]
 MAC_TOOLCHAIN_CIPD_PACKAGE = "infra/tools/mac_toolchain/${platform}"
-# Version from https://source.chromium.org/chromium/chromium/tools/build/+/bce9a4137e36c26527f15d72e903d8ee5a441164:recipes/recipe_modules/chromium/config.py;l=227;bpv=1
-MAC_TOOLCHAIN_CIPD_VERSION = "git_revision:3e597065cb23c1fe03aeb2ebd792d83e0709c5c2"
+# Version from https://source.chromium.org/chromium/chromium/tools/build/+/main:recipes/recipe_modules/chromium/config.py;l=239;drc=7a3384f0fe5e3512d53a9eda3dde007ff5fc52b7
+MAC_TOOLCHAIN_CIPD_VERSION = "git_revision:07e67ff89ff11ed0e3071867ed6bb49319a91b05"
 
 
 class MacOSSDKApi(recipe_api.RecipeApi):

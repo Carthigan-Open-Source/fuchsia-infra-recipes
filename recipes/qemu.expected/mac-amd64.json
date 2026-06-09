@@ -730,11 +730,11 @@
   },
   {
     "cmd": [],
-    "name": "ensure XCode 14e222b"
+    "name": "ensure XCode 15c500b"
   },
   {
     "cmd": [],
-    "name": "ensure XCode 14e222b.install infra/tools/mac_toolchain",
+    "name": "ensure XCode 15c500b.install infra/tools/mac_toolchain",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -749,7 +749,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/be1bf3cbb34d603837500595770868faf18232f9529e0a375b9527506d4cd711"
+      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/800b893259c820d0888df8a2829810bf30805f17a7448da99f8edd8f9b0bc647"
     ],
     "infra_step": true,
     "luci_context": {
@@ -758,7 +758,7 @@
         "soft_deadline": 1337001801.5
       }
     },
-    "name": "ensure XCode 14e222b.install infra/tools/mac_toolchain.ensure package directory",
+    "name": "ensure XCode 15c500b.install infra/tools/mac_toolchain.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -768,9 +768,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/be1bf3cbb34d603837500595770868faf18232f9529e0a375b9527506d4cd711",
+      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/800b893259c820d0888df8a2829810bf30805f17a7448da99f8edd8f9b0bc647",
       "-ensure-file",
-      "infra/tools/mac_toolchain/${platform} git_revision:3e597065cb23c1fe03aeb2ebd792d83e0709c5c2",
+      "infra/tools/mac_toolchain/${platform} git_revision:07e67ff89ff11ed0e3071867ed6bb49319a91b05",
       "-max-threads",
       "0",
       "-json-output",
@@ -783,14 +783,14 @@
         "soft_deadline": 1337001801.5
       }
     },
-    "name": "ensure XCode 14e222b.install infra/tools/mac_toolchain.ensure_installed",
+    "name": "ensure XCode 15c500b.install infra/tools/mac_toolchain.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:3e5\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:07e\",@@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/mac_toolchain/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ]@@@",
@@ -801,12 +801,12 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/be1bf3cbb34d603837500595770868faf18232f9529e0a375b9527506d4cd711/mac_toolchain",
+      "[START_DIR]/cipd_tool/infra/tools/mac_toolchain/800b893259c820d0888df8a2829810bf30805f17a7448da99f8edd8f9b0bc647/mac_toolchain",
       "install",
       "-kind",
       "mac",
       "-xcode-version",
-      "14e222b",
+      "15c500b",
       "-output-dir",
       "[CACHE]/macos_sdk/XCode.app"
     ],
@@ -817,7 +817,7 @@
         "soft_deadline": 1337001801.5
       }
     },
-    "name": "ensure XCode 14e222b.install XCode 14e222b",
+    "name": "ensure XCode 15c500b.install XCode 15c500b",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -836,7 +836,7 @@
         "soft_deadline": 1337001801.5
       }
     },
-    "name": "ensure XCode 14e222b.select XCode 14e222b",
+    "name": "ensure XCode 15c500b.select XCode 15c500b",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -855,7 +855,7 @@
         "soft_deadline": 1337001801.5
       }
     },
-    "name": "ensure XCode 14e222b.xcrun",
+    "name": "ensure XCode 15c500b.xcrun",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@raw_io.output_text[sdk-path]@[START_DIR]/xcode@@@",
