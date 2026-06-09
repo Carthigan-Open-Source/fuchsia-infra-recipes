@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 import collections
-from functools import cached_property
+import functools
 
 from recipe_engine import config_types, recipe_api
 
@@ -63,8 +63,11 @@ class NsjailCmdBuilder:
             self._api.raw_io.output_text(name="nsjail_log", add_output_log=True),
         ]
 
-        # Initialize the PATH variable.
-        self._env["PATH"] = ":".join(self._path_parts)
+        # Use an OrderedDict to remove PATH duplicates while preserving order.
+        deduped_path_parts = collections.OrderedDict.fromkeys(
+            map(str, self._path_parts)
+        )
+        self._env["PATH"] = ":".join(deduped_path_parts.keys())
 
         # Create a tmpdir for use by this sandbox.
         # Ideally, we would just use a tmpfs, but nsjail limits the size of
@@ -161,9 +164,8 @@ class NsjailCmdBuilder:
         )
         # Only mount if this is not system git.
         paths = [p for p in paths if not p.startswith(("/usr/bin", "/bin"))]
-        self.add_ro_mounts(paths)
         for p in paths:
-            self._prepend_to_path(self._api.path.dirname(p))
+            self._mount_git_and_exec_path(p)
 
     def add_linux_tools(self):
         """
@@ -186,8 +188,7 @@ class NsjailCmdBuilder:
             "expr",
             "file",
             "find",
-            # Some built-in Git commands are separate from the main Git binary.
-            "git-upload-pack",
+            "git",
             "grep",
             "gzip",
             "head",
@@ -240,14 +241,29 @@ class NsjailCmdBuilder:
             test_output_lines=[f"/usr/bin/{tool}" for tool in tools],
         )
         for tool_path in tool_paths:
-            mounts.append(tool_path)
-            path_additions.add(self._api.path.dirname(tool_path))
+            if self._api.path.basename(tool_path) == "git":
+                self._mount_git_and_exec_path(tool_path)
+            else:
+                mounts.append(tool_path)
+                path_additions.add(self._api.path.dirname(tool_path))
 
         self.add_ro_mounts(mounts)
 
         # Sort and add all path additions.
         for p in sorted(path_additions):
             self._prepend_to_path(p)
+
+    def _mount_git_and_exec_path(self, git_path):
+        self.add_ro_mounts([git_path])
+        self._prepend_to_path(self._api.path.dirname(git_path))
+        # Just mounting `git` is not sufficient because many Git subcommands
+        # (e.g. `git-upload-pack`, `git-remote-https`) are separate binaries
+        # located in Git's exec-path. Under the hood, Git executes these
+        # binaries when subcommands are invoked, so the entire exec-path
+        # directory must be mounted and added to PATH.
+        exec_path = self._api.nsjail._get_git_exec_path(git_path)
+        self.add_ro_mounts([exec_path])
+        self._prepend_to_path(exec_path)
 
 
 class NsjailApi(recipe_api.RecipeApi):
@@ -258,7 +274,7 @@ class NsjailApi(recipe_api.RecipeApi):
         # Cache repeated calls to `_which()`.
         self._which_cache = {}
 
-    @cached_property
+    @functools.cached_property
     def tool_metadata(self):
         version = self.m.cipd_ensure.get_packages(
             "read nsjail package",
@@ -348,3 +364,14 @@ class NsjailApi(recipe_api.RecipeApi):
                 if l  # Filter empty lines.
             ]
         return self._which_cache[cache_key]
+
+    @functools.cache
+    def _get_git_exec_path(self, git_path: str) -> str:
+        return self.m.step(
+            f"git exec-path ({git_path})",
+            [git_path, "--exec-path"],
+            stdout=self.m.raw_io.output_text(),
+            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
+                "/usr/lib/git-core\n"
+            ),
+        ).stdout.strip()

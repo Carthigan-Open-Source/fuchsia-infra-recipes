@@ -211,7 +211,7 @@
       "expr",
       "file",
       "find",
-      "git-upload-pack",
+      "git",
       "grep",
       "gzip",
       "head",
@@ -240,11 +240,25 @@
   },
   {
     "cmd": [
+      "/usr/bin/git",
+      "--exec-path"
+    ],
+    "name": "git exec-path (/usr/bin/git)"
+  },
+  {
+    "cmd": [
       "which",
       "-a",
       "git"
     ],
     "name": "find all git binaries"
+  },
+  {
+    "cmd": [
+      "/b/s/w/ir/cipd_bin_packages/bin/git",
+      "--exec-path"
+    ],
+    "name": "git exec-path (/b/s/w/ir/cipd_bin_packages/bin/git)"
   },
   {
     "cmd": [
@@ -311,7 +325,7 @@
       "--bindmount_ro",
       "/usr/bin/find",
       "--bindmount_ro",
-      "/usr/bin/git-upload-pack",
+      "/usr/bin/git",
       "--bindmount_ro",
       "/usr/bin/grep",
       "--bindmount_ro",
@@ -361,6 +375,8 @@
       "--bindmount_ro",
       "/usr/bin/which",
       "--bindmount_ro",
+      "/usr/lib/git-core",
+      "--bindmount_ro",
       "/usr/lib/locale",
       "--bindmount",
       "[CACHE]",
@@ -373,7 +389,7 @@
       "--env",
       "HOME=/tmp",
       "--env",
-      "PATH=/b/s/w/ir/cipd_bin_packages/bin:/usr/bin:/bin",
+      "PATH=/usr/lib/git-core:/b/s/w/ir/cipd_bin_packages/bin:/usr/bin:/bin",
       "--env",
       "TMPDIR=/tmp",
       "--env",

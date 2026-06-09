@@ -16395,7 +16395,7 @@
       "expr",
       "file",
       "find",
-      "git-upload-pack",
+      "git",
       "grep",
       "gzip",
       "head",
@@ -16434,6 +16434,29 @@
       }
     },
     "name": "evaluate.fuchsia.arm64.build.find tool paths",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "/usr/bin/git",
+      "--exec-path"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "evaluate.fuchsia.arm64.build.git exec-path (/usr/bin/git)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -16525,7 +16548,7 @@
       "--bindmount_ro",
       "/usr/bin/find",
       "--bindmount_ro",
-      "/usr/bin/git-upload-pack",
+      "/usr/bin/git",
       "--bindmount_ro",
       "/usr/bin/grep",
       "--bindmount_ro",
@@ -16575,6 +16598,8 @@
       "--bindmount_ro",
       "/usr/bin/which",
       "--bindmount_ro",
+      "/usr/lib/git-core",
+      "--bindmount_ro",
       "/usr/lib/locale",
       "--bindmount",
       "[CACHE]",
@@ -16607,7 +16632,7 @@
       "--env",
       "HOME=/tmp",
       "--env",
-      "PATH=/usr/bin:/bin",
+      "PATH=/usr/bin:/bin:/usr/lib/git-core",
       "--env",
       "TMPDIR=/tmp",
       "--env",
@@ -17771,7 +17796,7 @@
       "--bindmount_ro",
       "/usr/bin/find",
       "--bindmount_ro",
-      "/usr/bin/git-upload-pack",
+      "/usr/bin/git",
       "--bindmount_ro",
       "/usr/bin/grep",
       "--bindmount_ro",
@@ -17821,6 +17846,8 @@
       "--bindmount_ro",
       "/usr/bin/which",
       "--bindmount_ro",
+      "/usr/lib/git-core",
+      "--bindmount_ro",
       "/usr/lib/locale",
       "--bindmount_ro",
       "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/auth_wrapper.sh",
@@ -17865,7 +17892,7 @@
       "--env",
       "HOME=/tmp",
       "--env",
-      "PATH=/usr/bin:/bin",
+      "PATH=/usr/bin:/bin:/usr/lib/git-core",
       "--env",
       "RBE_cache_dir=[CACHE]/rbe/deps",
       "--env",
@@ -19614,7 +19641,7 @@
       "--bindmount_ro",
       "/usr/bin/find",
       "--bindmount_ro",
-      "/usr/bin/git-upload-pack",
+      "/usr/bin/git",
       "--bindmount_ro",
       "/usr/bin/grep",
       "--bindmount_ro",
@@ -19664,6 +19691,8 @@
       "--bindmount_ro",
       "/usr/bin/which",
       "--bindmount_ro",
+      "/usr/lib/git-core",
+      "--bindmount_ro",
       "/usr/lib/locale",
       "--bindmount",
       "[CACHE]",
@@ -19696,7 +19725,7 @@
       "--env",
       "HOME=/tmp",
       "--env",
-      "PATH=/usr/bin:/bin",
+      "PATH=/usr/bin:/bin:/usr/lib/git-core",
       "--env",
       "TMPDIR=/tmp",
       "--env",
@@ -20488,7 +20517,7 @@
       "--bindmount_ro",
       "/usr/bin/find",
       "--bindmount_ro",
-      "/usr/bin/git-upload-pack",
+      "/usr/bin/git",
       "--bindmount_ro",
       "/usr/bin/grep",
       "--bindmount_ro",
@@ -20538,6 +20567,8 @@
       "--bindmount_ro",
       "/usr/bin/which",
       "--bindmount_ro",
+      "/usr/lib/git-core",
+      "--bindmount_ro",
       "/usr/lib/locale",
       "--bindmount_ro",
       "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/auth_wrapper.sh",
@@ -20582,7 +20613,7 @@
       "--env",
       "HOME=/tmp",
       "--env",
-      "PATH=/usr/bin:/bin",
+      "PATH=/usr/bin:/bin:/usr/lib/git-core",
       "--env",
       "RBE_cache_dir=[CACHE]/rbe/deps",
       "--env",
