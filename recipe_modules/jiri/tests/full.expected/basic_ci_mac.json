@@ -99,6 +99,7 @@
       "[CACHE]/git",
       "-fetch-optional=a,b",
       "-dissociate=true",
+      "-partial=true",
       "dir"
     ],
     "name": "jiri init",

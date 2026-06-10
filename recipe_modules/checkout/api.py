@@ -608,6 +608,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         use_incremental_cache=False,
         allow_skipping_patch=False,
         rebase_patch=True,
+        partial=False,
     ):
         """Initializes and populates a jiri checkout from a remote manifest.
 
@@ -640,6 +641,8 @@ class CheckoutApi(recipe_api.RecipeApi):
                 resulting from the affected project not existing in the
                 checkout.
             rebase_patch (bool): Whether or not to rebase the patch on top of HEAD.
+            partial (bool): Whether or not to use a partial clone for the
+                checkout.
 
         Returns: A CheckoutResults object.
         """
@@ -775,6 +778,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             directory=path,
             dissociate=use_incremental_cache,
             attributes=attributes,
+            partial=partial,
         )
 
         self.m.file.read_text("read jiri config", path / ".jiri_root" / "config")

@@ -31,6 +31,7 @@ def RunSteps(api, props):
         "dir",
         attributes=["a", "b"],
         dissociate=True,
+        partial=True,
     )
 
     # Get jiri executable.

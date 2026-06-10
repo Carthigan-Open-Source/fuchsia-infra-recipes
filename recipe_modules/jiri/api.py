@@ -45,6 +45,7 @@ class JiriApi(recipe_api.RecipeApi):
         directory=None,
         dissociate=False,
         attributes=(),
+        partial=False,
         **kwargs,
     ):
         """
@@ -52,6 +53,7 @@ class JiriApi(recipe_api.RecipeApi):
           directory (str): The directory to init a .jiri_root/ in.
           attributes (seq(str)): A list of attributes used to identify optional
             projects to be added to the checkout.
+          partial (bool): Whether to use a partial checkout.
 
         Returns:
           A step to provide structured info on existing projects and branches.
@@ -66,6 +68,8 @@ class JiriApi(recipe_api.RecipeApi):
         ]
         if dissociate:
             cmd.append("-dissociate=true")
+        if partial:
+            cmd.append("-partial=true")
         if directory:
             cmd.append(directory)
 
