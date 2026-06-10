@@ -164,6 +164,65 @@ def RunSteps(api):
         "accounts", "email:nobody@google.com", query_params=["DETAILS"]
     )
 
+    # Test ensure_patchset_comment
+    change_details = {
+        "id": "project~branch~Iabcdef",
+        "current_revision_number": 2,
+        "messages": [
+            {
+                "_revision_number": 1,
+                "tag": "some-tag",
+                "message": "old comment",
+            },
+            {
+                "_revision_number": 2,
+                "tag": "other-tag",
+                "message": "other comment",
+            },
+        ],
+    }
+
+    # Case 1: dry_run = True
+    api.gerrit.ensure_patchset_comment(
+        "ensure comment dry run",
+        change_details,
+        "fuchsia-review.googlesource.com",
+        "my comment",
+        "my-tag",
+        dry_run=True,
+    )
+
+    # Case 2: dry_run = False, tag not present
+    api.gerrit.ensure_patchset_comment(
+        "ensure comment not present",
+        change_details,
+        "fuchsia-review.googlesource.com",
+        "my comment",
+        "my-tag",
+        dry_run=False,
+    )
+
+    # Case 3: dry_run = False, tag present on current revision
+    change_details_with_tag = {
+        "id": "project~branch~Iabcdef",
+        "current_revision_number": 2,
+        "messages": [
+            {
+                "_revision_number": 2,
+                "tag": "my-tag",
+                "message": "my comment",
+            },
+        ],
+    }
+    api.gerrit.ensure_patchset_comment(
+        "ensure comment present",
+        change_details_with_tag,
+        "fuchsia-review.googlesource.com",
+        "my comment",
+        "my-tag",
+        dry_run=False,
+    )
+
 
 def GenTests(api):
     yield (

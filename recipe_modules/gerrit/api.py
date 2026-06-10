@@ -7,12 +7,16 @@ from __future__ import annotations
 import functools
 import re
 from collections.abc import Mapping, Sequence
+from typing import Any
 from urllib.parse import urlparse
 
 from recipe_engine import recipe_api, step_data
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.common.proto.gerrit import gerrit as gerrit_pb2
+
+# The return type of api.gerrit.change.change_details().
+ChangeDetails = dict[str, Any]
 
 
 class GerritApi(recipe_api.RecipeApi):
@@ -389,7 +393,7 @@ class GerritApi(recipe_api.RecipeApi):
         change_id: str | int,
         query_params: Sequence[str] | None = None,
         **kwargs,
-    ) -> step_data.StepData:
+    ) -> ChangeDetails:
         """Returns a JSON dict of details regarding a specific change.
 
         Args:
@@ -656,6 +660,45 @@ class GerritApi(recipe_api.RecipeApi):
         return self._run(
             name=name, subcmd="account-query", input_json=input_json, **kwargs
         )
+
+    def ensure_patchset_comment(
+        self,
+        step_name: str,
+        change: ChangeDetails,
+        host: str,
+        message: str,
+        tag: str,
+        dry_run: bool,
+    ) -> None:
+        """Ensures that the latest patchset has the given comment.
+
+        Skips adding a comment if a comment with the given tag already exists on
+        the latest patchset.
+        """
+        if dry_run:
+            step = self.m.step.empty("dry run, sending comments")
+            step.presentation.logs["comment"] = message
+        elif not self.latest_patchset_has_message_tag(change, tag):
+            self.set_review(
+                step_name,
+                change_id=self.m.url.unquote(change["id"]),
+                host=host,
+                message=message,
+                notify="OWNER",
+                tag=tag,
+            )
+
+    def latest_patchset_has_message_tag(self, change: ChangeDetails, tag: str) -> bool:
+        """Checks if a message with the given tag exists for the latest patchset."""
+        current_revision_number = change["current_revision_number"]
+        for message in change["messages"]:
+            # We check if any message on the current patchset has this tag
+            if (
+                message["_revision_number"] == current_revision_number
+                and message.get("tag") == tag
+            ):
+                return True
+        return False
 
     def _run(
         self,

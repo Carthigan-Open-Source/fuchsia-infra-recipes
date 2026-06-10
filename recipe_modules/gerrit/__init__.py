@@ -13,6 +13,7 @@ DEPS = [
     "recipe_engine/json",
     "recipe_engine/step",
     "recipe_engine/time",
+    "recipe_engine/url",
 ]
 
 __all__ = ["API", "DEPS"]

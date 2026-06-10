@@ -216,7 +216,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             "- `fuchsia:I8473b95934b5732ac55d26311a706c9c2bde9939`\n"
             "- `turquoise-internal:I8473b95934b5732ac55d26311a706c9c2bde9939`"
         )
-        self._ensure_patchset_comment(
+        self.m.gerrit.ensure_patchset_comment(
             "send comments",
             change=parent_change,
             host=gerrit_host,
@@ -248,7 +248,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
 
             # Changes in the atomic_set belongs to more than two groups, fail.
             if remote not in lookup_table or len(label_set) >= 2:
-                self._ensure_patchset_comment(
+                self.m.gerrit.ensure_patchset_comment(
                     "send not supported remote comments",
                     change=change.details,
                     host=change.host,
@@ -324,7 +324,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                 # encountering a change without auto-submit set to ensure we
                 # comment on all CLs that are missing auto-submit.
                 missing_auto_submit = True
-                self._ensure_patchset_comment(
+                self.m.gerrit.ensure_patchset_comment(
                     "send auto-submit comments",
                     change=details,
                     host=gerrit_host,
@@ -346,7 +346,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             )
             if not mergeable:
                 all_mergeable = False
-                self._ensure_patchset_comment(
+                self.m.gerrit.ensure_patchset_comment(
                     "send merge conflict comment",
                     change=change.details,
                     host=change.host,
@@ -431,45 +431,6 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             self._set_dependency_satisfied(change, dry_run)
         return True
 
-    def _ensure_patchset_comment(
-        self,
-        step_name: str,
-        change: ChangeDetails,
-        host: str,
-        message: str,
-        tag: str,
-        dry_run: bool,
-    ) -> None:
-        """Ensures that the latest patchset has the given comment.
-
-        Skips adding a comment if a comment with the given tag already exists on
-        the latest patchset.
-        """
-        if dry_run:
-            step = self.m.step.empty("dry run, sending comments")
-            step.presentation.logs["comment"] = message
-        elif not self._latest_patchset_has_message_tag(change, tag):
-            self.m.gerrit.set_review(
-                step_name,
-                change_id=self.m.url.unquote(change["id"]),
-                host=host,
-                message=message,
-                notify="OWNER",
-                tag=tag,
-            )
-
-    def _latest_patchset_has_message_tag(self, change: ChangeDetails, tag: str) -> bool:
-        """Checks if a message with the given tag exists for the latest patchset."""
-        current_revision_number = change["current_revision_number"]
-        for message in change["messages"]:
-            # We check if any message on the current patchset has this tag
-            if (
-                message["_revision_number"] == current_revision_number
-                and message.get("tag") == tag
-            ):
-                return True
-        return False
-
     def _validate_all_dependencies(
         self,
         opts: options.Options,
@@ -478,7 +439,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         dry_run: bool,
     ) -> bool:
         # If latest message has the BAD_DEPENDS_ON_TAG, the deps are already checked.
-        if self._latest_patchset_has_message_tag(change, BAD_DEPENDS_ON_TAG):
+        if self.m.gerrit.latest_patchset_has_message_tag(change, BAD_DEPENDS_ON_TAG):
             return False
 
         try:
