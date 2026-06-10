@@ -10,6 +10,8 @@ import os
 import sys
 from pathlib import Path
 
+VENDOR_PATH = Path("lib/rustlib/src/rust/library/vendor")
+
 
 def get_relative_file_paths(manifest_path, pkg_dir):
     prefix = f"file:{pkg_dir}/"
@@ -25,7 +27,7 @@ def get_relative_file_paths(manifest_path, pkg_dir):
             )
 
             # Trim to a relative path
-            file_set.add(abs_path[len(prefix) :])
+            file_set.add(Path(abs_path[len(prefix) :]))
 
     return file_set
 
@@ -38,7 +40,12 @@ def generate_manifest_file_paths(args):
     total_file_set = set()
     for manifest in args.manifests.split(","):
         manifest_path = Path(args.pkg_dir) / "lib" / "rustlib" / manifest
-        total_file_set |= get_relative_file_paths(manifest_path, pkg_dir)
+
+        for path in get_relative_file_paths(manifest_path, pkg_dir):
+            # FIXME(https://fxbug.dev/517954380): We should only be filtering out the files for
+            # platforms we don't care about.
+            if not path.is_relative_to(VENDOR_PATH):
+                total_file_set.add(path)
 
     for file_path in total_file_set:
         print(file_path)
