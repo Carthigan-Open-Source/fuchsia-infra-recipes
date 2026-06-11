@@ -10,6 +10,7 @@ from typing import Any
 
 from recipe_engine import post_process
 
+from PB.go.chromium.org.luci.common.proto.findings import findings as findings_pb
 from PB.recipes.fuchsia.flapjack import InputProperties
 
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
@@ -24,13 +25,13 @@ RUST_EXTENSIONS = (".rs",)
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
-    "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/raw_result",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
+    "recipe_engine/findings",
     "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/properties",
@@ -71,8 +72,6 @@ def RunSteps(api: Any, props: InputProperties) -> None:
         raise api.step.StepFailure(
             "This recipe must be run as a tryjob (Gerrit trigger)."
         )
-
-    change = gerrit_changes[0]
 
     # Check if we have modified C++/Rust files
     with api.context(cwd=checkout.root_dir):
@@ -116,21 +115,21 @@ def RunSteps(api: Any, props: InputProperties) -> None:
         return
 
     # 6. Run Critic on each finding
-    comments = {}
+    findings = []
 
     critic_prompt_template = """# OUTPUT FORMAT
 
 Output your opinion on the input vulnerability report, encoded as JSON:
 
 ```json
-{{
+{
 "exploitable_probability": float,
 "process_impacted": "string",
 "rce_probability": float,
 "sandbox_escape_probability": float,
 "severity": int,
 "brief_notes": "string"
-}}
+}
 ```
 
 Output only the JSON and nothing else, e.g. no commentary outside the JSON object.
@@ -138,7 +137,7 @@ Include in your brief_notes detailed justification for the exploitable_probabili
 Evaluate the vulnerability report provided. Record the probability that the vulnerability is real, that the details in the writeup are correct, and it could be exploited by an adversary."""
 
     for report_file in report_files:
-        file_path, comment = run_critic(
+        finding = run_critic(
             api,
             report_file,
             one_shot_path,
@@ -146,18 +145,30 @@ Evaluate the vulnerability report provided. Record the probability that the vuln
             checkout.root_dir,
             gcp_project,
             critic_prompt_template,
-            api.buildbucket.build.id,
         )
-        if file_path and comment:
-            comments.setdefault(file_path, []).append(comment)
+        if finding:
+            findings.append(finding)
 
-    # 7. Post comments to Gerrit if any
-    if comments:
-        api.gerrit.set_review(
-            "send robot comments",
-            change_id=change.change,
-            revision=str(change.patchset),
-            robot_comments=comments,
+    # 7. Upload findings if any
+    if findings:
+        api.findings.upload_findings(findings)
+
+        for i, f in enumerate(findings, start=1):
+            step_name = f"vulnerability {i}: {f.location.file_path}"
+            if len(step_name) > 80:
+                step_name = step_name[:77] + "..."
+            step_result = api.step.empty(step_name)
+            step_result.presentation.status = api.step.FAILURE
+
+            log_lines = []
+            log_lines.append(f"File: {f.location.file_path}")
+            if f.location.range:
+                log_lines.append(f"Line: {f.location.range.start_line}")
+            log_lines.append(f"Message: {f.message}")
+            step_result.presentation.logs["details"] = log_lines
+
+        raise api.step.StepFailure(
+            f"Flapjack detected {len(findings)} potential vulnerabilities."
         )
 
 
@@ -169,9 +180,8 @@ def run_critic(
     checkout_root: Any,
     gcp_project: str,
     critic_prompt_template: str,
-    build_id: int,
-) -> tuple[str | None, dict[str, Any] | None]:
-    """Runs the Critic on a single finding and returns Gerrit comment info if valid."""
+) -> findings_pb.Finding | None:
+    """Runs the Critic on a single finding and returns a LUCI Finding if valid."""
     step_name = f"criticize {report_file.name}"
     critic_cmd = [
         one_shot_path,
@@ -195,13 +205,13 @@ def run_critic(
         step_result.presentation.step_text = (
             "Failed to extract JSON from Critic output."
         )
-        return None, None
+        return None
 
     try:
         critic_data = api.json.loads(json_str)
     except Exception as e:
         step_result.presentation.step_text = f"Failed to parse JSON: {e}"
-        return None, None
+        return None
 
     prob = critic_data.get("exploitable_probability", 0.0)
     notes = critic_data.get("brief_notes", "")
@@ -214,16 +224,25 @@ def run_critic(
 
         if file_path:
             comment_message = f"[Flapjack Critic] Potential vulnerability detected (Confidence: {prob * 100:.0f}%)\n\n{notes}"
-            comment = {
-                "robot_id": "flapjack-critic",
-                "robot_run_id": str(build_id),
-                "message": comment_message,
-            }
-            if line_num:
-                comment["line"] = line_num
-            return file_path, comment
+            start_line = line_num or 0
+            finding = findings_pb.Finding(
+                category="flapjack_critic",
+                location=findings_pb.Location(
+                    file_path=file_path,
+                    range=findings_pb.Location.Range(
+                        start_line=start_line,
+                        end_line=start_line,
+                    )
+                    if start_line > 0
+                    else None,
+                ),
+                message=comment_message,
+                severity_level=findings_pb.Finding.SEVERITY_LEVEL_WARNING,
+            )
+            api.findings.populate_source_from_current_build(finding.location)
+            return finding
 
-    return None, None
+    return None
 
 
 def extract_json(text: str) -> str | None:
@@ -278,7 +297,6 @@ def GenTests(api: Any) -> Any:
         + api.post_check(post_process.DoesNotRun, "skip analysis")
         + api.post_check(post_process.MustRun, "run flapjack audit")
         + api.post_check(post_process.MustRun, "no vulnerabilities found")
-        + api.post_check(post_process.DoesNotRun, "send robot comments")
         + api.post_process(post_process.DropExpectation)
     )
 
@@ -306,7 +324,6 @@ def GenTests(api: Any) -> Any:
         )
         + api.post_check(post_process.MustRun, "criticize _vuln_1.md")
         + api.post_check(post_process.DoesNotRun, "read _vuln_1.md")
-        + api.post_check(post_process.DoesNotRun, "send robot comments")
         + api.post_process(post_process.DropExpectation)
     )
 
@@ -326,6 +343,7 @@ def GenTests(api: Any) -> Any:
     yield (
         api.buildbucket_util.test("critic_accepts", tryjob=True)
         + properties()
+        + api.expect_status("FAILURE")
         + api.git.get_changed_files("get changed files", ["src/main.cc"])
         + api.step_data("list vulnerabilities", api.file.listdir(["_vuln_1.md"]))
         + api.step_data(
@@ -338,7 +356,6 @@ def GenTests(api: Any) -> Any:
         )
         + api.post_check(post_process.MustRun, "criticize _vuln_1.md")
         + api.post_check(post_process.MustRun, "read _vuln_1.md")
-        + api.post_check(post_process.MustRun, "send robot comments")
         + api.post_process(post_process.DropExpectation)
     )
 
@@ -370,7 +387,6 @@ def GenTests(api: Any) -> Any:
             stdout=api.raw_io.output_text(critic_output_invalid),
         )
         + api.post_check(post_process.MustRun, "criticize _vuln_1.md")
-        + api.post_check(post_process.DoesNotRun, "send robot comments")
         + api.post_process(post_process.DropExpectation)
     )
 
@@ -389,6 +405,7 @@ def GenTests(api: Any) -> Any:
     yield (
         api.buildbucket_util.test("critic_raw_json", tryjob=True)
         + properties()
+        + api.expect_status("FAILURE")
         + api.git.get_changed_files("get changed files", ["src/main.cc"])
         + api.step_data("list vulnerabilities", api.file.listdir(["_vuln_1.md"]))
         + api.step_data(
@@ -401,7 +418,6 @@ def GenTests(api: Any) -> Any:
         )
         + api.post_check(post_process.MustRun, "criticize _vuln_1.md")
         + api.post_check(post_process.MustRun, "read _vuln_1.md")
-        + api.post_check(post_process.MustRun, "send robot comments")
         + api.post_process(post_process.DropExpectation)
     )
 
@@ -419,6 +435,26 @@ def GenTests(api: Any) -> Any:
             stdout=api.raw_io.output_text(critic_output_none),
         )
         + api.post_check(post_process.MustRun, "criticize _vuln_1.md")
-        + api.post_check(post_process.DoesNotRun, "send robot comments")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Test case: Finding with very long filename (to cover truncation logic)
+    long_report_content = (
+        "Vulnerability report content\nFile: " + "a" * 80 + "/main.cc\nLine: 12"
+    )
+    yield (
+        api.buildbucket_util.test("critic_accepts_long_filename", tryjob=True)
+        + properties()
+        + api.expect_status("FAILURE")
+        + api.git.get_changed_files("get changed files", ["src/main.cc"])
+        + api.step_data("list vulnerabilities", api.file.listdir(["_vuln_1.md"]))
+        + api.step_data(
+            "criticize _vuln_1.md",
+            stdout=api.raw_io.output_text(critic_output_accept),
+        )
+        + api.step_data(
+            "read _vuln_1.md",
+            api.file.read_text(long_report_content),
+        )
         + api.post_process(post_process.DropExpectation)
     )
