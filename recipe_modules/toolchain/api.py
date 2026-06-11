@@ -590,6 +590,12 @@ class ToolchainApi(recipe_api.RecipeApi):
 
         return options
 
+    def opencsd_deps_flags(self, deps_dir, prefix=""):
+        return [
+            f"-D{prefix}LLVM_ENABLE_OPENCSD=FORCE_ON",
+            f"-D{prefix}OPENCSD_ROOT={deps_dir}",
+        ]
+
     def toolchain_repo_flags(self):
         return [
             "-DCLANG_REPOSITORY_STRING={llvm_repo}",
@@ -769,6 +775,10 @@ class PrefixToolchain:
     def httplib_deps_flags(self, deps_dir):
         underlying = self._api
         return underlying.httplib_deps_flags(deps_dir, prefix=self._prefix)
+
+    def opencsd_deps_flags(self, deps_dir):
+        underlying = self._api
+        return underlying.opencsd_deps_flags(deps_dir, prefix=self._prefix)
 
     def toolchain_lit_flags(
         self, resultdb_filename, max_time=600, allow_empty_runs=False

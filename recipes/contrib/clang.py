@@ -196,6 +196,11 @@ def RunSteps(api, props):
             )
             options.extend(api.toolchain.httplib_deps_flags(cpp_httplib_install_dir))
 
+            opencsd_install_dir = host_dep_libs.opencsd.build(
+                host_triple,
+            )
+            options.extend(api.toolchain.opencsd_deps_flags(opencsd_install_dir))
+
         if enable_ml_inliner:
             options.extend(
                 api.toolchain.toolchain_ml_inliner_flags(

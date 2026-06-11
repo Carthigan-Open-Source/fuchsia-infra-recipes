@@ -22,6 +22,7 @@ from .libffi import Libffi
 from .libxml2 import Libxml2
 from .ncurses import Ncurses
 from .neon2sse import Neon2SSE
+from .opencsd import OpenCSD
 from .ruy import Ruy
 from .tensorflow import TensorFlow
 from .yasm import Yasm
@@ -127,6 +128,10 @@ class Toolchain3PLibs:
     @cached_property
     def neon2sse(self):
         return Neon2SSE(instance=self)
+
+    @cached_property
+    def opencsd(self):
+        return OpenCSD(instance=self)
 
     @cached_property
     def ruy(self):

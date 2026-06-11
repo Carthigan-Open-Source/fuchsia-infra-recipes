@@ -53,6 +53,9 @@ def RunSteps(api):
     dep_libs.cpp_httplib.build(
         "x86_64-linux-gnu", zlib_install_dir=api.path.start_dir.joinpath("zlib_install")
     )
+    dep_libs.opencsd.build(
+        "x86_64-linux-gnu",
+    )
     absl_install_dir = dep_libs.absl.build("x86_64-linux-gnu")
     cpuinfo_install_dir = dep_libs.cpuinfo.build("x86_64-linux-gnu")
     eigen_install_dir = dep_libs.eigen.build("x86_64-linux-gnu")
