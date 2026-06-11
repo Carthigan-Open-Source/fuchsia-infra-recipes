@@ -848,7 +848,7 @@
       "--jobs",
       "4",
       "origin",
-      "main"
+      "release/22.x"
     ],
     "cwd": "[START_DIR]/llvm-llvm-project",
     "env": {
