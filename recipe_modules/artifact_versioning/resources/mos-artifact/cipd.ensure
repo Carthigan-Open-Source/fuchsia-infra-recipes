@@ -10,4 +10,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-turquoise_internal/infra/mos-artifact/${platform} git_revision:7fb31961234214d1b3cf183c1966e58bf9052c99
+turquoise_internal/infra/mos-artifact/${platform} git_revision:0b016e9c68ae112cbb6efda80e266aea0b1f2ab6
