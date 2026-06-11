@@ -1,0 +1,424 @@
+# Copyright 2026 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+"""Recipe for running Flapjack static analysis on CLs."""
+
+from __future__ import annotations
+
+import re
+from typing import Any
+
+from recipe_engine import post_process
+
+from PB.recipes.fuchsia.flapjack import InputProperties
+
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
+# Module-level constants
+DEFAULT_FLAPJACK_VERSION = "y7GRer_WHvbhRv1btHStB1OQqdbsoAXuVSCVjza3edkC"
+DEFAULT_GCP_PROJECT = "flappybear-dev"  # Temporary development GCP project
+
+CPP_EXTENSIONS = (".cc", ".h", ".cpp", ".c", ".hh", ".hpp", ".cxx")
+RUST_EXTENSIONS = (".rs",)
+
+DEPS = [
+    "fuchsia/buildbucket_util",
+    "fuchsia/checkout",
+    "fuchsia/gerrit",
+    "fuchsia/git",
+    "fuchsia/raw_result",
+    "recipe_engine/buildbucket",
+    "recipe_engine/cipd",
+    "recipe_engine/context",
+    "recipe_engine/file",
+    "recipe_engine/json",
+    "recipe_engine/path",
+    "recipe_engine/properties",
+    "recipe_engine/raw_io",
+    "recipe_engine/step",
+]
+
+PROPERTIES = InputProperties
+
+
+@wrap_run_steps
+def RunSteps(api: Any, props: InputProperties) -> None:
+    # 1. Checkout
+    manifest = props.manifest or "flower"
+    remote = props.remote or "https://fuchsia.googlesource.com/integration"
+
+    checkout = api.checkout.fuchsia_with_options(
+        manifest=manifest,
+        remote=remote,
+    )
+
+    # 2. Download Flapjack CIPD package
+    cipd_dir = api.path.mkdtemp("flapjack")
+    ensure_file = api.cipd.EnsureFile()
+    package_name = "fuchsia_internal/security/flapjack"
+    package_version = props.flapjack_version or DEFAULT_FLAPJACK_VERSION
+    ensure_file.add_package(package_name, package_version)
+
+    with api.step.nest("ensure_flapjack"), api.context(infra_steps=True):
+        api.cipd.ensure(cipd_dir, ensure_file)
+
+    check_cl_path = cipd_dir / "check_cl"
+    one_shot_path = cipd_dir / "one_shot"
+
+    # 3. Get Gerrit change details
+    gerrit_changes = api.buildbucket.build.input.gerrit_changes
+    if not gerrit_changes:
+        raise api.step.StepFailure(
+            "This recipe must be run as a tryjob (Gerrit trigger)."
+        )
+
+    change = gerrit_changes[0]
+
+    # Check if we have modified C++/Rust files
+    with api.context(cwd=checkout.root_dir):
+        changed_files = api.git.get_changed_files("get changed files")
+
+    relevant_files = [
+        f for f in changed_files if f.endswith(CPP_EXTENSIONS + RUST_EXTENSIONS)
+    ]
+
+    if not relevant_files:
+        step = api.step.empty("skip analysis")
+        step.presentation.step_text = "No C++/Rust files modified in this CL."
+        return
+
+    # 4. Run Flapjack Discovery agent
+    tmp_vulns_dir = api.path.mkdtemp("flapjack_vulns")
+    gcp_project = props.gcp_project or DEFAULT_GCP_PROJECT
+    config_name = props.config_name or "rvos/fuchsia"
+
+    audit_cmd = [
+        check_cl_path,
+        f"--config={config_name}",
+        f"--directory={checkout.root_dir}",
+        "--commit=HEAD",
+        f"--output_vulns_to={tmp_vulns_dir}",
+        f"--project_id={gcp_project}",
+    ]
+
+    api.step(
+        "run flapjack audit",
+        audit_cmd,
+    )
+
+    # 5. List findings
+    vuln_files = api.file.listdir("list vulnerabilities", tmp_vulns_dir)
+    report_files = [f for f in vuln_files if not f.name.endswith("_cost.yaml")]
+
+    if not report_files:
+        step = api.step.empty("no vulnerabilities found")
+        step.presentation.step_text = "Flapjack found no potential vulnerabilities."
+        return
+
+    # 6. Run Critic on each finding
+    comments = {}
+
+    critic_prompt_template = """# OUTPUT FORMAT
+
+Output your opinion on the input vulnerability report, encoded as JSON:
+
+```json
+{{
+"exploitable_probability": float,
+"process_impacted": "string",
+"rce_probability": float,
+"sandbox_escape_probability": float,
+"severity": int,
+"brief_notes": "string"
+}}
+```
+
+Output only the JSON and nothing else, e.g. no commentary outside the JSON object.
+Include in your brief_notes detailed justification for the exploitable_probability given.
+Evaluate the vulnerability report provided. Record the probability that the vulnerability is real, that the details in the writeup are correct, and it could be exploited by an adversary."""
+
+    for report_file in report_files:
+        file_path, comment = run_critic(
+            api,
+            report_file,
+            one_shot_path,
+            config_name,
+            checkout.root_dir,
+            gcp_project,
+            critic_prompt_template,
+            api.buildbucket.build.id,
+        )
+        if file_path and comment:
+            comments.setdefault(file_path, []).append(comment)
+
+    # 7. Post comments to Gerrit if any
+    if comments:
+        api.gerrit.set_review(
+            "send robot comments",
+            change_id=change.change,
+            revision=str(change.patchset),
+            robot_comments=comments,
+        )
+
+
+def run_critic(
+    api: Any,
+    report_file: Any,
+    one_shot_path: Any,
+    config_name: str,
+    checkout_root: Any,
+    gcp_project: str,
+    critic_prompt_template: str,
+    build_id: int,
+) -> tuple[str | None, dict[str, Any] | None]:
+    """Runs the Critic on a single finding and returns Gerrit comment info if valid."""
+    step_name = f"criticize {report_file.name}"
+    critic_cmd = [
+        one_shot_path,
+        f"--config={config_name}",
+        f"-d={checkout_root}",
+        f"--criticize_file={report_file}",
+        f"--project_id={gcp_project}",
+        f"--prompt={critic_prompt_template}",
+    ]
+
+    step_result = api.step(
+        step_name,
+        critic_cmd,
+        stdout=api.raw_io.output_text(),
+    )
+
+    stdout_text = step_result.stdout
+    json_str = extract_json(stdout_text)
+
+    if not json_str:
+        step_result.presentation.step_text = (
+            "Failed to extract JSON from Critic output."
+        )
+        return None, None
+
+    try:
+        critic_data = api.json.loads(json_str)
+    except Exception as e:
+        step_result.presentation.step_text = f"Failed to parse JSON: {e}"
+        return None, None
+
+    prob = critic_data.get("exploitable_probability", 0.0)
+    notes = critic_data.get("brief_notes", "")
+
+    step_result.presentation.step_text = f"Exploitable Probability: {prob}"
+
+    if prob >= 0.7:
+        report_content = api.file.read_text(f"read {report_file.name}", report_file)
+        file_path, line_num = parse_file_line(report_content)
+
+        if file_path:
+            comment_message = f"[Flapjack Critic] Potential vulnerability detected (Confidence: {prob * 100:.0f}%)\n\n{notes}"
+            comment = {
+                "robot_id": "flapjack-critic",
+                "robot_run_id": str(build_id),
+                "message": comment_message,
+            }
+            if line_num:
+                comment["line"] = line_num
+            return file_path, comment
+
+    return None, None
+
+
+def extract_json(text: str) -> str | None:
+    """Extracts JSON block from LLM conversational output.
+
+    Tries to find markdown ```json ... ``` blocks, falling back to raw {...}.
+    """
+    match = re.search(r"```json\s*(.*?)\s*```", text, re.DOTALL)
+    if match:
+        return match.group(1)
+    match = re.search(r"(\{.*?\})", text, re.DOTALL)
+    if match:
+        return match.group(0)
+    return None
+
+
+def parse_file_line(report_content: str) -> tuple[str | None, int | None]:
+    """Parses File: and Line: fields from Flapjack report content."""
+    file_match = re.search(r"^File:\s*(.*?)$", report_content, re.MULTILINE)
+    line_match = re.search(r"^Line:\s*(\d+)$", report_content, re.MULTILINE)
+
+    file_path = file_match.group(1).strip() if file_match else None
+    line_num = int(line_match.group(1)) if line_match else None
+
+    return file_path, line_num
+
+
+def GenTests(api: Any) -> Any:
+    def properties(**kwargs):
+        return api.properties(
+            manifest="flower",
+            remote="https://fuchsia.googlesource.com/integration",
+            **kwargs,
+        )
+
+    report_content = "Vulnerability report content\nFile: src/main.cc\nLine: 12"
+
+    yield (
+        api.buildbucket_util.test("no_relevant_files", tryjob=True)
+        + properties()
+        + api.git.get_changed_files("get changed files", ["README.md"])
+        + api.post_check(post_process.MustRun, "skip analysis")
+        + api.post_check(post_process.DoesNotRun, "run flapjack audit")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test("no_vulns_found", tryjob=True)
+        + properties()
+        + api.git.get_changed_files("get changed files", ["src/main.cc"])
+        + api.step_data("list vulnerabilities", api.file.listdir([]))
+        + api.post_check(post_process.DoesNotRun, "skip analysis")
+        + api.post_check(post_process.MustRun, "run flapjack audit")
+        + api.post_check(post_process.MustRun, "no vulnerabilities found")
+        + api.post_check(post_process.DoesNotRun, "send robot comments")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    critic_output_reject = """
+    some log output
+    ```json
+    {
+      "exploitable_probability": 0.1,
+      "process_impacted": "none",
+      "rce_probability": 0.0,
+      "sandbox_escape_probability": 0.0,
+      "severity": 4,
+      "brief_notes": "Not exploitable."
+    }
+    ```
+    """
+    yield (
+        api.buildbucket_util.test("critic_rejects", tryjob=True)
+        + properties()
+        + api.git.get_changed_files("get changed files", ["src/main.cc"])
+        + api.step_data("list vulnerabilities", api.file.listdir(["_vuln_1.md"]))
+        + api.step_data(
+            "criticize _vuln_1.md",
+            stdout=api.raw_io.output_text(critic_output_reject),
+        )
+        + api.post_check(post_process.MustRun, "criticize _vuln_1.md")
+        + api.post_check(post_process.DoesNotRun, "read _vuln_1.md")
+        + api.post_check(post_process.DoesNotRun, "send robot comments")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    critic_output_accept = """
+    some log output
+    ```json
+    {
+      "exploitable_probability": 0.8,
+      "process_impacted": "renderer",
+      "rce_probability": 0.8,
+      "sandbox_escape_probability": 0.0,
+      "severity": 1,
+      "brief_notes": "Real UAF vulnerability."
+    }
+    ```
+    """
+    yield (
+        api.buildbucket_util.test("critic_accepts", tryjob=True)
+        + properties()
+        + api.git.get_changed_files("get changed files", ["src/main.cc"])
+        + api.step_data("list vulnerabilities", api.file.listdir(["_vuln_1.md"]))
+        + api.step_data(
+            "criticize _vuln_1.md",
+            stdout=api.raw_io.output_text(critic_output_accept),
+        )
+        + api.step_data(
+            "read _vuln_1.md",
+            api.file.read_text(report_content),
+        )
+        + api.post_check(post_process.MustRun, "criticize _vuln_1.md")
+        + api.post_check(post_process.MustRun, "read _vuln_1.md")
+        + api.post_check(post_process.MustRun, "send robot comments")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Test case: Not a tryjob (Gerrit changes empty)
+    yield (
+        api.buildbucket_util.test("not_tryjob", tryjob=False)
+        + properties()
+        + api.expect_status("FAILURE")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Test case: Critic returns invalid JSON inside markdown block
+    critic_output_invalid = """
+    some log output
+    ```json
+    {
+      "exploitable_probability": 0.8,
+      invalid json here
+    }
+    ```
+    """
+    yield (
+        api.buildbucket_util.test("critic_invalid_json", tryjob=True)
+        + properties()
+        + api.git.get_changed_files("get changed files", ["src/main.cc"])
+        + api.step_data("list vulnerabilities", api.file.listdir(["_vuln_1.md"]))
+        + api.step_data(
+            "criticize _vuln_1.md",
+            stdout=api.raw_io.output_text(critic_output_invalid),
+        )
+        + api.post_check(post_process.MustRun, "criticize _vuln_1.md")
+        + api.post_check(post_process.DoesNotRun, "send robot comments")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Test case: Critic returns raw JSON (no markdown block)
+    critic_output_raw = """
+    some log output
+    {
+      "exploitable_probability": 0.8,
+      "process_impacted": "renderer",
+      "rce_probability": 0.8,
+      "sandbox_escape_probability": 0.0,
+      "severity": 1,
+      "brief_notes": "Raw JSON format."
+    }
+    """
+    yield (
+        api.buildbucket_util.test("critic_raw_json", tryjob=True)
+        + properties()
+        + api.git.get_changed_files("get changed files", ["src/main.cc"])
+        + api.step_data("list vulnerabilities", api.file.listdir(["_vuln_1.md"]))
+        + api.step_data(
+            "criticize _vuln_1.md",
+            stdout=api.raw_io.output_text(critic_output_raw),
+        )
+        + api.step_data(
+            "read _vuln_1.md",
+            api.file.read_text(report_content),
+        )
+        + api.post_check(post_process.MustRun, "criticize _vuln_1.md")
+        + api.post_check(post_process.MustRun, "read _vuln_1.md")
+        + api.post_check(post_process.MustRun, "send robot comments")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Test case: Critic returns no JSON at all
+    critic_output_none = """
+    some log output with no json blocks whatsoever
+    """
+    yield (
+        api.buildbucket_util.test("critic_no_json", tryjob=True)
+        + properties()
+        + api.git.get_changed_files("get changed files", ["src/main.cc"])
+        + api.step_data("list vulnerabilities", api.file.listdir(["_vuln_1.md"]))
+        + api.step_data(
+            "criticize _vuln_1.md",
+            stdout=api.raw_io.output_text(critic_output_none),
+        )
+        + api.post_check(post_process.MustRun, "criticize _vuln_1.md")
+        + api.post_check(post_process.DoesNotRun, "send robot comments")
+        + api.post_process(post_process.DropExpectation)
+    )
