@@ -433,51 +433,23 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
             patchset_num (int or None): Gerrit change's patchset number.
             properties (dict or None): Input properties for the tryjobs.
         """
-        reqs = []
-        for builder in downstream_project.tryjobs:
-            project, bucket, builder_name = builder.split("/")
-            req = self.m.buildbucket.schedule_request(
-                builder=builder_name,
-                project=project,
-                bucket=bucket,
-                # Emulate "Choose Tryjobs" plugin.
-                gerrit_changes=(
-                    [
-                        common_pb2.GerritChange(
-                            host=downstream_project.tryjobs_gerrit_host
-                            or downstream_project.gerrit_host,
-                            project=downstream_project.gerrit_project,
-                            change=change_num,
-                            patchset=patchset_num,
-                        ),
-                    ]
-                    if change_num
-                    else []
-                ),
-                properties=properties,
-                # Use the server-defined settings rather than inheriting the
-                # parent build's settings. The parent build's settings should
-                # not necessarily match the tryjobs' settings, e.g. when
-                # crossing infrastructures.
-                exe_cipd_version=None,
-                experimental=None,
-                inherit_buildsets=False,
-                gitiles_commit=None,
-                priority=None,
+        gerrit_change = None
+        if change_num:
+            gerrit_change = common_pb2.GerritChange(
+                host=downstream_project.tryjobs_gerrit_host
+                or downstream_project.gerrit_host,
+                project=downstream_project.gerrit_project,
+                change=change_num,
+                patchset=patchset_num,
             )
-            reqs.append(req)
-        with self.m.step.nest(f"{self._get_name(downstream_project)}: trigger tryjobs"):
-            builds = self.m.buildbucket.schedule(
-                reqs,
-                step_name="schedule",
-                # Don't propagate ResultDB data from the tryjobs by default.
-                # It may be useful, but it can result in a huge amount of
-                # ResultDB data if we're running many tryjobs. We also don't
-                # want to pollute our ResultDB data with data from other
-                # projects.
-                include_sub_invs=include_sub_invs,
-            )
-        return [b.id for b in builds]
+
+        return self.m.buildbucket_util.trigger_tryjobs(
+            step_name=f"{self._get_name(downstream_project)}: trigger tryjobs",
+            builders=downstream_project.tryjobs,
+            gerrit_change=gerrit_change,
+            properties=properties,
+            include_sub_invs=include_sub_invs,
+        )
 
     def _collect_tryjobs(
         self,
@@ -501,43 +473,25 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
           InfraFailure: One or more tryjobs completed with INFRA_FAILURE status.
           StepFailure: One or more tryjobs completed with FAILURE status.
         """
-        with self.m.step.nest(f"{self._get_name(downstream_project)}: collect tryjobs"):
-            builds = self.m.buildbucket.collect_builds(
-                step_name="collect",
-                build_ids=build_ids,
-                # The timeout is never actually enforced here since we actually
-                # want `api.time.timeout()` to enforce timeouts on an
-                # aggregate-level when collecting all external project
-                # presubmits.
-                # It's only specified here to override the default timeout of
-                # 1 hour since it's not possible to specify an indefinite
-                # timeout.
-                timeout=timeout,
-            )
-            try:
-                self.m.buildbucket_util.display_builds(
-                    step_name="display",
-                    builds=builds.values(),
-                    raise_on_failure=raise_on_failure,
-                )
-            except self.m.step.StepFailure:
-                failed_tryjobs = [
-                    b.builder.builder
-                    for b in builds.values()
-                    if b.status != common_pb2.SUCCESS
-                ]
-                gerrit_link = None
-                if change_num:
-                    gerrit_link = self._change_url(downstream_project, change_num)
-                raise self.m.step.StepFailure(
-                    "%s failed:%s\n\n%s"
-                    % (
-                        pluralize("external tryjob", len(failed_tryjobs)),
-                        f" see [gerrit UI]({gerrit_link}):" if gerrit_link else "",
-                        "\n".join([f"- {t}" for t in failed_tryjobs]),
-                    )
-                )
-            return builds
+        gerrit_url = None
+        if change_num:
+            gerrit_url = self._change_url(downstream_project, change_num)
+
+        return self.m.buildbucket_util.collect_tryjobs(
+            step_name=f"{self._get_name(downstream_project)}: collect tryjobs",
+            build_ids=build_ids,
+            gerrit_url=gerrit_url,
+            tryjobs_type_name="external tryjob",
+            # The timeout is never actually enforced here since we actually
+            # want `api.time.timeout()` to enforce timeouts on an
+            # aggregate-level when collecting all external project
+            # presubmits.
+            # It's only specified here to override the default timeout of
+            # 1 hour since it's not possible to specify an indefinite
+            # timeout.
+            timeout=timeout,
+            raise_on_failure=raise_on_failure,
+        )
 
     def _get_name(self, downstream_project):
         """Gets a best-effort name identifier for the given presubmit option."""

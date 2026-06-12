@@ -11,6 +11,9 @@ from google.protobuf import json_format as jsonpb
 from recipe_engine import recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    builds_service as builds_service_pb,
+)
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb
 from PB.recipe_modules.fuchsia.auto_roller.options import Options
 
@@ -193,4 +196,17 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
         return self.m.buildbucket.simulated_search_results(
             list(builds),
             step_name=name.format(iteration),
+        )
+
+    def trigger_tryjobs(self, tryjob_msgs):
+        responses = [{"schedule_build": m} for m in tryjob_msgs]
+        return self.m.buildbucket.simulated_schedule_output(
+            batch_response=builds_service_pb.BatchResponse(responses=responses),
+            step_name="trigger tryjobs.schedule",
+        )
+
+    def collect_tryjobs(self, tryjob_msgs):
+        return self.m.buildbucket.simulated_collect_output(
+            tryjob_msgs,
+            step_name="collect tryjobs.collect",
         )

@@ -9,6 +9,9 @@ import datetime
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builder_common as builder_common_pb2,
 )
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    builds_service as builds_service_pb2,
+)
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
 DEPS = [
@@ -131,6 +134,57 @@ def RunSteps(api):
     step_result = api.step.empty("find_common_green_commit results")
     step_result.presentation.logs["stdout"] = log
 
+    if api.properties.get("test_tryjob_helpers"):
+        # Test trigger_tryjobs
+        api.buildbucket_util.trigger_tryjobs(
+            step_name="trigger tryjobs",
+            builders=["fuchsia/try/fuchsia-coverage"],
+            gerrit_change=common_pb2.GerritChange(
+                host="fuchsia-review.googlesource.com",
+                project="fuchsia",
+                change=123456,
+                patchset=3,
+            ),
+        )
+
+        # Test trigger_tryjobs with BuilderID
+        api.buildbucket_util.trigger_tryjobs(
+            step_name="trigger tryjobs with builder id",
+            builders=[
+                builder_common_pb2.BuilderID(
+                    project="fuchsia",
+                    bucket="try",
+                    builder="fuchsia-coverage",
+                )
+            ],
+        )
+
+        # Test trigger_tryjobs with empty builders
+        api.buildbucket_util.trigger_tryjobs(
+            step_name="trigger tryjobs empty",
+            builders=[],
+        )
+
+        # Test trigger_tryjobs with invalid builder string
+        try:
+            api.buildbucket_util.trigger_tryjobs(
+                step_name="trigger tryjobs invalid",
+                builders=["invalid_builder_string"],
+            )
+        except ValueError:
+            pass
+
+        # Test collect_tryjobs
+        api.buildbucket_util.collect_tryjobs(
+            step_name="collect tryjobs success",
+            build_ids=["123456789"],
+        )
+
+        api.buildbucket_util.collect_tryjobs(
+            step_name="collect tryjobs failure",
+            build_ids=["987654321"],
+        )
+
 
 def gen_build_message(
     api, id_offset, builder, revision, bucket="toolchain.ci", status="SUCCESS"
@@ -212,3 +266,62 @@ def GenTests(api):
     yield api.buildbucket_util.test("exact_match") + mock_search_data_exact
 
     yield api.test("empty_build_input")
+
+    yield (
+        api.buildbucket_util.test("test_tryjob_helpers", status="FAILURE")
+        + api.properties(test_tryjob_helpers=True)
+        + api.buildbucket.simulated_schedule_output(
+            builds_service_pb2.BatchResponse(
+                responses=[
+                    dict(
+                        schedule_build=api.buildbucket.try_build_message(
+                            project="fuchsia",
+                            bucket="try",
+                            builder="fuchsia-coverage",
+                            build_id=123456789,
+                        )
+                    )
+                ]
+            ),
+            step_name="trigger tryjobs.schedule",
+        )
+        + api.buildbucket.simulated_schedule_output(
+            builds_service_pb2.BatchResponse(
+                responses=[
+                    dict(
+                        schedule_build=api.buildbucket.try_build_message(
+                            project="fuchsia",
+                            bucket="try",
+                            builder="fuchsia-coverage",
+                            build_id=123456789,
+                        )
+                    )
+                ]
+            ),
+            step_name="trigger tryjobs with builder id.schedule",
+        )
+        + api.buildbucket.simulated_collect_output(
+            [
+                api.buildbucket.try_build_message(
+                    project="fuchsia",
+                    bucket="try",
+                    builder="fuchsia-coverage",
+                    build_id=123456789,
+                    status="SUCCESS",
+                )
+            ],
+            step_name="collect tryjobs success.collect",
+        )
+        + api.buildbucket.simulated_collect_output(
+            [
+                api.buildbucket.try_build_message(
+                    project="fuchsia",
+                    bucket="try",
+                    builder="fuchsia-coverage",
+                    build_id=987654321,
+                    status="FAILURE",
+                ),
+            ],
+            step_name="collect tryjobs failure.collect",
+        )
+    )

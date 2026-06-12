@@ -20,6 +20,7 @@ DEPS = [
     "fuchsia/auto_roller",
     "fuchsia/buildbucket_util",
     "fuchsia/git_checkout",
+    "recipe_engine/buildbucket",
     "recipe_engine/json",
     "recipe_engine/properties",
     "recipe_engine/raw_io",
@@ -656,4 +657,92 @@ def GenTests(api):
             },
         )
         + api.auto_roller.failure()
+    )
+
+    yield (
+        test("force_submit_with_include_tryjobs")
+        + properties(
+            force_submit=True,
+            include_tryjobs={"luci.fuchsia.try": ["fuchsia-coverage"]},
+        )
+        + api.expect_exception("AssertionError")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        test("include_tryjobs_cq_disabled")
+        + properties(
+            dry_run=True,
+            include_tryjobs={"luci.fuchsia.try": ["fuchsia-coverage"]},
+            labels_to_set={"Commit-Queue": 0},
+        )
+        + api.step_data(
+            "get change details",
+            api.json.output(
+                {
+                    "_number": 123456,
+                    "current_revision": "abc123",
+                    "current_revision_number": 3,
+                    "status": "NEW",
+                }
+            ),
+        )
+        + api.auto_roller.trigger_tryjobs(
+            [
+                api.buildbucket.try_build_message(
+                    project="fuchsia",
+                    bucket="try",
+                    builder="fuchsia-coverage",
+                )
+            ]
+        )
+        + api.auto_roller.collect_tryjobs(
+            [
+                api.buildbucket.try_build_message(
+                    project="fuchsia",
+                    bucket="try",
+                    builder="fuchsia-coverage",
+                    status="SUCCESS",
+                )
+            ]
+        )
+    )
+
+    yield (
+        test("include_tryjobs_cq_disabled_failure", status="FAILURE")
+        + properties(
+            dry_run=True,
+            include_tryjobs={"luci.fuchsia.try": ["fuchsia-coverage"]},
+            labels_to_set={"Commit-Queue": 0},
+        )
+        + api.step_data(
+            "get change details",
+            api.json.output(
+                {
+                    "_number": 123456,
+                    "current_revision": "abc123",
+                    "current_revision_number": 3,
+                    "status": "NEW",
+                }
+            ),
+        )
+        + api.auto_roller.trigger_tryjobs(
+            [
+                api.buildbucket.try_build_message(
+                    project="fuchsia",
+                    bucket="try",
+                    builder="fuchsia-coverage",
+                )
+            ]
+        )
+        + api.auto_roller.collect_tryjobs(
+            [
+                api.buildbucket.try_build_message(
+                    project="fuchsia",
+                    bucket="try",
+                    builder="fuchsia-coverage",
+                    status="FAILURE",
+                )
+            ]
+        )
     )

@@ -622,6 +622,114 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
             f"\n\n{truncation_message}" if truncation_message else ""
         )
 
+    def trigger_tryjobs(
+        self,
+        step_name: str,
+        builders: Sequence[builder_common_pb2.BuilderID | str],
+        gerrit_change: common_pb2.GerritChange | None = None,
+        properties: dict | None = None,
+        include_sub_invs: bool = False,
+    ) -> list[str]:
+        """Trigger tryjobs on Buildbucket.
+
+        Args:
+            step_name: Name of the nested step.
+            builders: List of BuilderIDs or "project/bucket/builder" strings.
+            gerrit_change: Gerrit change to associate with the builds.
+            properties: Input properties for the builds.
+            include_sub_invs: Whether to include sub-invocations in ResultDB.
+        """
+        reqs = []
+        for builder in builders:
+            if isinstance(builder, str):
+                parts = builder.split("/")
+                if len(parts) != 3:
+                    raise ValueError(f"invalid builder string {builder}")
+                project, bucket, builder_name = parts
+            else:
+                project = builder.project
+                bucket = builder.bucket
+                builder_name = builder.builder
+
+            req = self.m.buildbucket.schedule_request(
+                builder=builder_name,
+                project=project,
+                bucket=bucket,
+                # Emulate "Choose Tryjobs" plugin.
+                gerrit_changes=[gerrit_change] if gerrit_change else [],
+                properties=properties,
+                # Use the server-defined settings rather than inheriting the
+                # parent build's settings. The parent build's settings should
+                # not necessarily match the tryjobs' settings, e.g. when
+                # crossing infrastructures.
+                exe_cipd_version=None,
+                experimental=None,
+                inherit_buildsets=False,
+                gitiles_commit=None,
+                priority=None,
+            )
+            reqs.append(req)
+
+        if not reqs:
+            return []
+
+        with self.m.step.nest(step_name):
+            builds = self.m.buildbucket.schedule(
+                reqs,
+                step_name="schedule",
+                # Don't propagate ResultDB data from the tryjobs by default.
+                # It may be useful, but it can result in a huge amount of
+                # ResultDB data if we're running many tryjobs. We also don't
+                # want to pollute our ResultDB data with data from other
+                # projects.
+                include_sub_invs=include_sub_invs,
+            )
+        return [b.id for b in builds]
+
+    def collect_tryjobs(
+        self,
+        step_name: str,
+        build_ids: list[str],
+        gerrit_url: str | None = None,
+        tryjobs_type_name: str = "tryjob",
+        timeout: int | None = None,
+        raise_on_failure: bool = True,
+    ) -> dict[int, build_pb2.Build]:
+        """Collect tryjobs and raise StepFailure if any fail.
+
+        Args:
+            step_name: Name of the nested step.
+            build_ids: List of build IDs to collect.
+            gerrit_url: Optional URL to the Gerrit change for the error message.
+            tryjobs_type_name: Term to use for tryjobs in the error message.
+            timeout: Timeout in seconds.
+            raise_on_failure: Whether to raise on build failure(s).
+        """
+        with self.m.step.nest(step_name):
+            builds = self.m.buildbucket.collect_builds(
+                step_name="collect",
+                build_ids=[int(bid) for bid in build_ids],
+                timeout=timeout,
+            )
+            try:
+                self.display_builds(
+                    step_name="display",
+                    builds=builds.values(),
+                    raise_on_failure=raise_on_failure,
+                )
+            except self.m.step.StepFailure:
+                failed_tryjobs = [
+                    b.builder.builder
+                    for b in builds.values()
+                    if b.status != common_pb2.SUCCESS
+                ]
+                gerrit_suffix = f": see [gerrit UI]({gerrit_url})" if gerrit_url else ""
+                raise self.m.step.StepFailure(
+                    f"{pluralize(tryjobs_type_name, len(failed_tryjobs))} failed{gerrit_suffix}:\n\n"
+                    + "\n".join([f"- {t}" for t in failed_tryjobs])
+                )
+            return builds
+
 
 def unicode_truncate(string, max_bytes):
     """Truncates a string while avoiding splitting unicode characters.

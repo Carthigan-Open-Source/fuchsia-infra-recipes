@@ -18,6 +18,9 @@ from recipe_engine import config_types, engine_types, recipe_api, step_data
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb
 from PB.go.chromium.org.luci.buildbucket.proto import (
+    builder_common as builder_common_pb,
+)
+from PB.go.chromium.org.luci.buildbucket.proto import (
     builds_service as builds_service_pb,
 )
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb
@@ -457,9 +460,22 @@ class AutoRollerApi(recipe_api.RecipeApi):
             change.presubmit_result = PresubmitResult.LEFT_FOR_MANUAL_REVIEW
             return change
 
+        if opts.include_tryjobs and self._cq_disabled(opts):
+            if not change.number or not change.patchset:
+                change.get_details("get change details")
+            build_ids = self._trigger_tryjobs(change, opts)
+            try:
+                self._collect_tryjobs(
+                    change,
+                    build_ids,
+                    timeout=self._secs_remaining_in_build(),
+                )
+                change.presubmit_result = PresubmitResult.SUCCESS
+            except self.m.step.StepFailure:
+                change.presubmit_result = PresubmitResult.FAILURE
         # If we already have a CQ result for this change (e.g. because we found
         # a previous dry run attempt) then don't bother rerunning CQ.
-        if (
+        elif (
             not change.presubmit_result
             or change.presubmit_result == PresubmitResult.MISSING_CQ_COMMENT
         ):
@@ -560,6 +576,10 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
         assert not (opts.force_submit and opts.no_tryjobs), (
             "`force_submit` and `no_tryjobs` are mutually exclusive"
+        )
+
+        assert not (opts.force_submit and opts.include_tryjobs), (
+            "`force_submit` and `include_tryjobs` are mutually exclusive"
         )
 
         # Apply defaults.
@@ -1402,3 +1422,60 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
         # Retry submission in case Gerrit backend replication delays cause 404s.
         self.m.utils.retry(submit_func, max_attempts=5)
+
+    def _trigger_tryjobs(
+        self,
+        change: GerritChange,
+        opts: Options,
+    ) -> list[str]:
+        builders = []
+        default_project = self.m.buildbucket.build.builder.project
+        for bucket_key, builder_names in opts.include_tryjobs.items():
+            project = default_project
+            bucket = bucket_key
+            if bucket_key.startswith("luci."):
+                parts = bucket_key.split(".")
+                if len(parts) >= 3:
+                    project = parts[1]
+                    bucket = ".".join(parts[2:])
+            for bname in builder_names:
+                builders.append(
+                    builder_common_pb.BuilderID(
+                        project=project,
+                        bucket=bucket,
+                        builder=bname,
+                    )
+                )
+
+        gerrit_change = None
+        if change.number:
+            gerrit_change = common_pb.GerritChange(
+                host=change.host,
+                project=change.project,
+                change=change.number,
+                patchset=change.patchset,
+            )
+
+        return self.m.buildbucket_util.trigger_tryjobs(
+            step_name="trigger tryjobs",
+            builders=builders,
+            gerrit_change=gerrit_change,
+            include_sub_invs=opts.include_sub_invs,
+        )
+
+    def _collect_tryjobs(
+        self,
+        change: GerritChange,
+        build_ids: list[str],
+        timeout: int | None = None,
+    ) -> None:
+        self.m.buildbucket_util.collect_tryjobs(
+            step_name="collect tryjobs",
+            build_ids=build_ids,
+            gerrit_url=change.url,
+            tryjobs_type_name="included tryjob",
+            timeout=timeout,
+        )
+
+    def _cq_disabled(self, opts: Options) -> bool:
+        return opts.labels_to_set.get("Commit-Queue") == 0
