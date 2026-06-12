@@ -98,6 +98,8 @@ def RunSteps(api: Any, props: InputProperties) -> None:
         "--commit=HEAD",
         f"--output_vulns_to={tmp_vulns_dir}",
         f"--project_id={gcp_project}",
+        "--uid=",
+        "--gid=",
     ]
 
     api.step(
@@ -190,6 +192,8 @@ def run_critic(
         f"--criticize_file={report_file}",
         f"--project_id={gcp_project}",
         f"--prompt={critic_prompt_template}",
+        "--uid=",
+        "--gid=",
     ]
 
     step_result = api.step(
