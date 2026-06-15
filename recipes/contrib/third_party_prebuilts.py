@@ -82,7 +82,7 @@ def RunSteps(api, props):
 
     with api.step.nest(props.cipd_pkg_name):
         # TODO(b/395945714): Migrate to new upload_to_cipd prop once builder configs are updated
-        if api.buildbucket_util.is_dev_or_try:
+        if api.buildbucket_util.is_dev_or_try is props.dry_run:
             api.cas_util.upload(output_dir, step_name="upload prebuilts to CAS")
         else:
             api.cipd_util.upload_package(
