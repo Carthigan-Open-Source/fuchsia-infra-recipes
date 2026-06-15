@@ -16,7 +16,7 @@ from PB.recipes.fuchsia.flapjack import InputProperties
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 
 # Module-level constants
-DEFAULT_FLAPJACK_VERSION = "y7GRer_WHvbhRv1btHStB1OQqdbsoAXuVSCVjza3edkC"
+DEFAULT_FLAPJACK_VERSION = "1oQqXQPkip7YNfJkOtzobyDPTuoHDrjnvUovgAOuIqoC"
 DEFAULT_GCP_PROJECT = "flappybear-dev"  # Temporary development GCP project
 
 CPP_EXTENSIONS = (".cc", ".h", ".cpp", ".c", ".hh", ".hpp", ".cxx")
@@ -98,6 +98,7 @@ def RunSteps(api: Any, props: InputProperties) -> None:
         "--commit=HEAD",
         f"--output_vulns_to={tmp_vulns_dir}",
         f"--project_id={gcp_project}",
+        "--model=vertex_ai",
         "--uid=",
         "--gid=",
     ]
@@ -192,6 +193,7 @@ def run_critic(
         f"--criticize_file={report_file}",
         f"--project_id={gcp_project}",
         f"--prompt={critic_prompt_template}",
+        "--model=vertex_ai",
         "--uid=",
         "--gid=",
     ]
@@ -215,6 +217,7 @@ def run_critic(
         critic_data = api.json.loads(json_str)
     except Exception as e:
         step_result.presentation.step_text = f"Failed to parse JSON: {e}"
+        step_result.presentation.logs["raw_stdout"] = stdout_text.splitlines()
         return None
 
     prob = critic_data.get("exploitable_probability", 0.0)
@@ -254,6 +257,9 @@ def extract_json(text: str) -> str | None:
 
     Tries to find markdown ```json ... ``` blocks, falling back to raw {...}.
     """
+    match = re.search(r"security_critic:.*?```json\s*(.*?)\s*```", text, re.DOTALL)
+    if match:
+        return match.group(1)
     match = re.search(r"```json\s*(.*?)\s*```", text, re.DOTALL)
     if match:
         return match.group(1)
@@ -306,7 +312,7 @@ def GenTests(api: Any) -> Any:
 
     critic_output_reject = """
     some log output
-    ```json
+    security_critic: ```json
     {
       "exploitable_probability": 0.1,
       "process_impacted": "none",
@@ -333,7 +339,7 @@ def GenTests(api: Any) -> Any:
 
     critic_output_accept = """
     some log output
-    ```json
+    security_critic: ```json
     {
       "exploitable_probability": 0.8,
       "process_impacted": "renderer",
