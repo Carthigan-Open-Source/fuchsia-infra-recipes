@@ -33,7 +33,7 @@ from contextlib import nullcontext
 
 from google.protobuf import json_format, struct_pb2, timestamp_pb2
 
-from recipe_engine import post_process
+from recipe_engine import post_process, recipe_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import (
@@ -88,6 +88,7 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/resultdb",
+    "recipe_engine/runtime",
     "recipe_engine/step",
     "recipe_engine/swarming",
     "recipe_engine/time",
@@ -659,7 +660,11 @@ def run_build_steps(
 
     if output_build.status != common_pb2.SUCCESS:
         presentation.properties["failed_to_build"] = True
-        if output_build.status == common_pb2.INFRA_FAILURE:
+        if output_build.status == common_pb2.CANCELED:
+            presentation.status = "CANCELED"
+            description = "was canceled"
+            exception_type = recipe_api.CancelledBuild
+        elif output_build.status == common_pb2.INFRA_FAILURE:
             exception_type = api.step.InfraFailure
             description = "raised infra failure"
         else:
@@ -1269,6 +1274,12 @@ def GenTests(api):
         status="FAILURE",
     )
     failed_child_build.summary_markdown = "failed to build fuchsia"
+
+    canceled_child_build = api.subbuild.ci_build_message(
+        builder="builder-subbuild",
+        status="CANCELED",
+    )
+    canceled_child_build.summary_markdown = "build canceled"
 
     skipped_child_build = api.subbuild.try_build_message(
         builder="builder-subbuild",
@@ -2407,6 +2418,19 @@ def GenTests(api):
         api.buildbucket_util.test("build_failed", status="FAILURE")
         + properties(artifact_gcs_bucket="gcs-bucket")
         + api.subbuild.child_build_steps(builds=[failed_child_build])
+    )
+
+    yield (
+        api.buildbucket_util.test("build_canceled", status="CANCELED")
+        + properties(artifact_gcs_bucket="gcs-bucket")
+        + api.subbuild.child_build_steps(builds=[canceled_child_build])
+        # We must mock global shutdown in the simulation test, otherwise the
+        # engine will treat the CancelledBuild exception as a regular build
+        # FAILURE rather than CANCELED. Most of the time when the child build
+        # gets canceled it's because the parent is in global shutdown anyway.
+        + api.runtime.global_shutdown_on_step(
+            "build.wait for 1 task to complete", "after"
+        )
     )
 
     yield (
