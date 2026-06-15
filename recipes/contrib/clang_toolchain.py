@@ -784,8 +784,6 @@ def RunSteps(
                 if filter_str
                 else {}
             )
-            if api.platform.is_mac and api.platform.arch == "intel":
-                env["LIT_USE_INTERNAL_SHELL"] = 0
             with api.context(env=env):
                 maybe_run_tests("test", projects, ninja_jobs=ninja_jobs)
 

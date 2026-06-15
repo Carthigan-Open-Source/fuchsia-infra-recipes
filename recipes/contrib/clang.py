@@ -242,10 +242,7 @@ def RunSteps(api, props):
                     build_dir=build_dir,
                 )
             cas_digest = api.cas_util.upload(pkg_dir, output_property="isolated")
-            env = {}
-            if api.platform.is_mac and api.platform.arch == "intel":
-                env["LIT_USE_INTERNAL_SHELL"] = 0
-            with api.context(env=env), api.resultdb_util.upload_to_resultdb(build_dir):
+            with api.resultdb_util.upload_to_resultdb(build_dir):
                 api.ninja(
                     "tests",
                     [

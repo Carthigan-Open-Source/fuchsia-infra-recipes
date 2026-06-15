@@ -11687,7 +11687,6 @@
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
       "LIT_FILTER_OUT": "Clang-Unit :: libclangCrashTests/LibclangParseTest/UninstallAbortingLLVMFatalErrorHandler",
-      "LIT_USE_INTERNAL_SHELL": "0",
       "NINJA_STATUS": "[%f/%t](%r) "
     },
     "env_prefixes": {
@@ -11726,8 +11725,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "LIT_FILTER_OUT": "Clang-Unit :: libclangCrashTests/LibclangParseTest/UninstallAbortingLLVMFatalErrorHandler",
-      "LIT_USE_INTERNAL_SHELL": "0"
+      "LIT_FILTER_OUT": "Clang-Unit :: libclangCrashTests/LibclangParseTest/UninstallAbortingLLVMFatalErrorHandler"
     },
     "env_prefixes": {
       "PATH": [
@@ -11776,8 +11774,7 @@
     "env": {
       "CLANG_CRASH_DIAGNOSTICS_DIR": "[START_DIR]/llvm_build/clang-crashreports",
       "CLANG_MODULE_CACHE_PATH": "",
-      "LIT_FILTER_OUT": "Clang-Unit :: libclangCrashTests/LibclangParseTest/UninstallAbortingLLVMFatalErrorHandler",
-      "LIT_USE_INTERNAL_SHELL": "0"
+      "LIT_FILTER_OUT": "Clang-Unit :: libclangCrashTests/LibclangParseTest/UninstallAbortingLLVMFatalErrorHandler"
     },
     "env_prefixes": {
       "PATH": [
