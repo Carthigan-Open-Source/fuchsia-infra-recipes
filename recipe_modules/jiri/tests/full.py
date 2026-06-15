@@ -249,3 +249,13 @@ def GenTests(api):
         api.test("missing_packages", status="INFRA_FAILURE")
         + api.step_data("jiri package", api.jiri.package([]))
     )
+
+    yield (
+        api.test("update_truncated_stderr", status="FAILURE")
+        + api.step_data(
+            "jiri update",
+            api.raw_io.stream_output_text(
+                "\n".join(f"line {i}" for i in range(30)), stream="stderr", retcode=1
+            ),
+        )
+    )

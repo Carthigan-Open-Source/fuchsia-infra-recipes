@@ -751,8 +751,12 @@ class JiriApi(recipe_api.RecipeApi):
             )
         except self.m.step.StepFailure as e:
             step = self.m.step.active_result
-            # The last line of stderr generally indicates the root cause of the
-            # failure, propagate it to the build summary.
+            # Capture Jiri's stderr output to provide a detailed, actionable
+            # error message in the build summary, truncating if necessary to
+            # avoid exceeding Buildbucket limits.
             if step.stderr:
-                e.reason += ":\n\n" + step.stderr.splitlines()[-1]
+                lines = step.stderr.splitlines()
+                if len(lines) > 25:
+                    lines = ["... [truncated] ..."] + lines[-25:]
+                e.reason += ":\n\n" + "\n".join(lines)
             raise e
