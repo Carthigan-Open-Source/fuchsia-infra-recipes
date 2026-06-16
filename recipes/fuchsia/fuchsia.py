@@ -901,7 +901,11 @@ def run_test_steps(
 
     api.testing.raise_failures(testing_metrics)
 
-    return skipped_results + testing_metrics.successful_results
+    return (
+        skipped_results
+        + testing_metrics.successful_results
+        + testing_metrics.exonerated_results
+    )
 
 
 def get_shard_to_failed_tests_map(build: build_pb2.Build) -> dict[str, list[str]]:

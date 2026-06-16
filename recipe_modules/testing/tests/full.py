@@ -21,6 +21,7 @@ DEPS = [
     "recipe_engine/buildbucket",
     "recipe_engine/path",
     "recipe_engine/properties",
+    "recipe_engine/step",
     "recipe_engine/swarming",
 ]
 
@@ -44,6 +45,8 @@ message InputProperties {
 
     // Whether only previously failed tests should be run on this CQ retry.
     bool only_run_previously_failed_tests = 6;
+
+    bool log_passed_test_msg = 7;
 }
 """
 
@@ -131,8 +134,10 @@ def RunSteps(api, props):
         if task.attempts[-1].test_results
     ] + skipped_shard_results
 
+    msg = api.testing.passed_test_msg(final_results)
+    if props.log_passed_test_msg:
+        api.step.empty("passed_test_msg output", step_text=msg)
     api.testing.raise_failures(api.testing.testing_metrics(testing_tasks))
-    api.testing.passed_test_msg(final_results)
 
 
 def GenTests(api):
@@ -654,5 +659,37 @@ def GenTests(api):
             test_status="INFRA_FAIL",
             tefmocheck_failure=True,
             tests=multiplied_tests,
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test("exonerated_success", status="FAILURE")
+        + api.properties(log_passed_test_msg=True)
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000",
+                    dimensions=dict(device_type="QEMU"),
+                    env_name="QEMU-x64",
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="610",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                    failure=True,
+                ),
+            ],
+            iteration=0,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=0,
+            test_status="EXONERATED",
+            tests=["my_test"],
         )
     )

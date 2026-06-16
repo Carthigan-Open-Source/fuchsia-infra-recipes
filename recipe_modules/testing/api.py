@@ -88,6 +88,9 @@ class FuchsiaTestResults:
     _pass_name_to_tests: dict[str, list[dict]] = dataclasses.field(
         init=False, default_factory=dict
     )
+    _exonerated_name_to_tests: dict[str, list[dict]] = dataclasses.field(
+        init=False, default_factory=dict
+    )
     _fail_name_to_tests: dict[str, list[dict]] = dataclasses.field(
         init=False, default_factory=dict
     )
@@ -104,6 +107,7 @@ class FuchsiaTestResults:
     _TEST_RESULT_TIMEOUT = "ABORT"
     _TEST_RESULT_SKIP = "SKIP"
     _TEST_RESULT_INFRA_FAIL = "INFRA_FAIL"
+    _TEST_RESULT_EXONERATED = "EXONERATED"
 
     @classmethod
     def from_skipped_shard(cls, api, shard: Shard):
@@ -174,9 +178,19 @@ class FuchsiaTestResults:
             if self._all_name_to_tests[name][-1]["result"] not in [
                 self._TEST_RESULT_PASS,
                 self._TEST_RESULT_SKIP,
+                self._TEST_RESULT_EXONERATED,
             ]:
                 failed_tests.extend(tests)
         return failed_tests
+
+    @property
+    def exonerated_tests(self):
+        """All entries in |self._outputs| for tests that were exonerated."""
+        self._separate_tests_by_result()
+        exonerated_tests = []
+        for tests in self._exonerated_name_to_tests.values():
+            exonerated_tests.extend(tests)
+        return exonerated_tests
 
     @property
     def flaked_tests(self):
@@ -215,14 +229,21 @@ class FuchsiaTestResults:
         Passed tests will be stored in self._pass_name_to_tests and failed
         tests will be stored in self._fail_name_to_tests.
         """
-        if not self._pass_name_to_tests or not self._fail_name_to_tests:
+        if (
+            not self._pass_name_to_tests
+            or not self._exonerated_name_to_tests
+            or not self._fail_name_to_tests
+        ):
             self._pass_name_to_tests = collections.defaultdict(list)
+            self._exonerated_name_to_tests = collections.defaultdict(list)
             self._fail_name_to_tests = collections.defaultdict(list)
             self._all_name_to_tests = collections.defaultdict(list)
             for test in self.summary.get("tests") or ():
                 self._all_name_to_tests[test["name"]].append(test)
                 if test["result"] == self._TEST_RESULT_PASS:
                     self._pass_name_to_tests[test["name"]].append(test)
+                elif test["result"] == self._TEST_RESULT_EXONERATED:
+                    self._exonerated_name_to_tests[test["name"]].append(test)
                 else:
                     self._fail_name_to_tests[test["name"]].append(test)
 
@@ -653,6 +674,10 @@ class Task(swarming_retry_api.TriggeredTask):
         )
         attempt.test_results = test_results
         attempt.has_infra_failures = test_results.has_only_infra_failures
+        attempt.exonerated = (
+            len(test_results.failed_tests) == 0
+            and len(test_results.exonerated_tests) > 0
+        )
         flaked_tests = test_results.flaked_tests
         failed_tests = test_results.failed_tests
         if not result.success:
@@ -814,6 +839,7 @@ class TestingMetrics:
     failed_infra_tests: list[str] = field(default_factory=list)
     shard_to_failed_tests: dict[str, list[str]] = field(default_factory=dict)
     successful_results: list[FuchsiaTestResults] = field(default_factory=list)
+    exonerated_results: list[FuchsiaTestResults] = field(default_factory=list)
     shards_with_tefmocheck_failures: list[str] = field(default_factory=list)
 
 
@@ -967,6 +993,7 @@ class TestingApi(recipe_api.RecipeApi):
         failed_infra_tests = []
         shard_to_failed_tests = {}
         successful_results = []
+        exonerated_results = []
         task_ids = []
         shards_with_tefmocheck_failures = set()
         for task in tasks:
@@ -1008,6 +1035,11 @@ class TestingApi(recipe_api.RecipeApi):
                         f"no results for task {attempt.task_id}"
                     )
                     successful_results.append(attempt.test_results)
+                elif attempt.exonerated:
+                    assert attempt.test_results, (
+                        f"no results for task {attempt.task_id}"
+                    )
+                    exonerated_results.append(attempt.test_results)
         return TestingMetrics(
             task_ids=task_ids,
             failed_tests=failed_tests,
@@ -1015,6 +1047,7 @@ class TestingApi(recipe_api.RecipeApi):
             failed_infra_tests=failed_infra_tests,
             shard_to_failed_tests=shard_to_failed_tests,
             successful_results=successful_results,
+            exonerated_results=exonerated_results,
             shards_with_tefmocheck_failures=sorted(shards_with_tefmocheck_failures),
         )
 
@@ -1096,12 +1129,20 @@ class TestingApi(recipe_api.RecipeApi):
             skipped_count += len(result.skipped_tests)
         skipped_msg = ""
 
+        exonerated_names = []
+        for result in results:
+            exonerated_names.extend(t["name"] for t in result.exonerated_tests)
+        exonerated_msg = ""
+
         # TODO(danikay): Consider flakes across task attempts
         if flaked_count > 0:  # pragma: no cover
             flakes_msg = f", {pluralize('test', flaked_count)} flaked"
         if skipped_count > 0:
             skipped_msg = f", {pluralize('test', skipped_count)} skipped"
-        return f"{pluralize('test', passed_count)} passed{flakes_msg}{skipped_msg}."
+        if exonerated_names:
+            exonerated_msg = f", {pluralize('test', len(exonerated_names))} exonerated"
+            exonerated_msg += f" ({', '.join(sorted(set(exonerated_names)))})"
+        return f"{pluralize('test', passed_count)} passed{flakes_msg}{skipped_msg}{exonerated_msg}."
 
     def test_results_from_skipped_shards(self, shards):
         """Converts the given set of skipped shards to a set of test results.

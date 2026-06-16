@@ -38,6 +38,7 @@ class Attempt:
     failure_reason: str = ""
     has_flakes: bool = False
     has_infra_failures: bool = False
+    exonerated: bool = False
     task_outputs_link: str | None = None
     controller_logs_link: str | None = None
     logs: dict[str, str] = dataclasses.field(default_factory=dict)
