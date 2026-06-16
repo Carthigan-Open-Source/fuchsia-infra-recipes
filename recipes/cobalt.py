@@ -28,8 +28,10 @@ def RunSteps(api, props):
         remote=props.remote,
     )
 
+    cobalt_project_name = props.jiri_project or "cobalt"
+
     # Start the cobalt build process.
-    with api.context(cwd=checkout.root_dir / "cobalt"):
+    with api.context(cwd=checkout.project_path(cobalt_project_name)):
         api.step("setup", ["./cobaltb.py", "setup"])
         api.step("build", ["./cobaltb.py", "build"])
         api.step("lint", ["./cobaltb.py", "lint", "--all"])

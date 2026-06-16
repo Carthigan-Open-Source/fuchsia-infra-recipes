@@ -12,4 +12,7 @@ message InputProperties {
 
   // Remote manifest repository.
   string remote = 2;
+
+  // Jiri project name for the cobalt repo. Defaults to `cobalt`.
+  string jiri_project = 3;
 }
