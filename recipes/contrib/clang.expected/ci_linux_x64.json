@@ -13431,7 +13431,7 @@
       "--jobs",
       "4",
       "origin",
-      "ocsd-main-1.8.3-rc1"
+      "refs/tags/v1.8.3"
     ],
     "cwd": "[START_DIR]/llvm-third_party-OpenCSD",
     "env": {
@@ -13805,116 +13805,6 @@
     "timeout": 1800.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/llvm-third_party-OpenCSD/decoder/include/opencsd/ocsd_if_version.h",
-      "/path/to/tmp/"
-    ],
-    "env": {
-      "RBE_cache_dir": "[CACHE]/rbe/deps",
-      "RBE_deps_cache_max_mb": "512",
-      "RBE_enable_deps_cache": "true",
-      "RBE_experimental_credentials_helper": "",
-      "RBE_instance": "fake_rbe_instance",
-      "RBE_invocation_id": "bbid:8945511751514863184",
-      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
-      "RBE_log_format": "reducedtext",
-      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
-      "RBE_platform": "fake_rbe_platform,InputRootAbsolutePath=",
-      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
-      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_service": "remotebuildexecution.googleapis.com:443",
-      "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd/usr/bin",
-        "[START_DIR]/cipd/bin"
-      ]
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build llvm dependencies.opencsd.read ocsd_if_version.h",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@ocsd_if_version.h@#define OCSD_VER_STRING \"1.8.3-rc1\"@@@",
-      "@@@STEP_LOG_END@ocsd_if_version.h@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "#define OCSD_VER_STRING \"1.8.3\"",
-      "[START_DIR]/llvm-third_party-OpenCSD/decoder/include/opencsd/ocsd_if_version.h"
-    ],
-    "env": {
-      "RBE_cache_dir": "[CACHE]/rbe/deps",
-      "RBE_deps_cache_max_mb": "512",
-      "RBE_enable_deps_cache": "true",
-      "RBE_experimental_credentials_helper": "",
-      "RBE_instance": "fake_rbe_instance",
-      "RBE_invocation_id": "bbid:8945511751514863184",
-      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
-      "RBE_log_format": "reducedtext",
-      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
-      "RBE_platform": "fake_rbe_platform,InputRootAbsolutePath=",
-      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
-      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_service": "remotebuildexecution.googleapis.com:443",
-      "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd/usr/bin",
-        "[START_DIR]/cipd/bin"
-      ]
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build llvm dependencies.opencsd.write ocsd_if_version.h",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@ocsd_if_version.h@#define OCSD_VER_STRING \"1.8.3\"@@@",
-      "@@@STEP_LOG_END@ocsd_if_version.h@@@"
     ]
   },
   {

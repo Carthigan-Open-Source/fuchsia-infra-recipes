@@ -10267,7 +10267,7 @@
       "--jobs",
       "4",
       "origin",
-      "ocsd-main-1.8.3-rc1"
+      "refs/tags/v1.8.3"
     ],
     "cwd": "[START_DIR]\\llvm-third_party-OpenCSD",
     "env": {
@@ -10557,88 +10557,6 @@
     "timeout": 1800.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]\\llvm-third_party-OpenCSD\\decoder\\include\\opencsd\\ocsd_if_version.h",
-      "/path/to/tmp/"
-    ],
-    "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]\\cipd\\usr\\bin",
-        "[START_DIR]\\cipd\\bin",
-        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
-      ]
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build llvm dependencies.opencsd.read ocsd_if_version.h",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@ocsd_if_version.h@#define OCSD_VER_STRING \"1.8.3-rc1\"@@@",
-      "@@@STEP_LOG_END@ocsd_if_version.h@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "#define OCSD_VER_STRING \"1.8.3\"",
-      "[START_DIR]\\llvm-third_party-OpenCSD\\decoder\\include\\opencsd\\ocsd_if_version.h"
-    ],
-    "env": {
-      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]\\cipd\\usr\\bin",
-        "[START_DIR]\\cipd\\bin",
-        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64"
-      ]
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build llvm dependencies.opencsd.write ocsd_if_version.h",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@ocsd_if_version.h@#define OCSD_VER_STRING \"1.8.3\"@@@",
-      "@@@STEP_LOG_END@ocsd_if_version.h@@@"
     ]
   },
   {

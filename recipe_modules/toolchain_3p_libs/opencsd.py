@@ -12,7 +12,7 @@ from recipe_engine.config_types import Path
 from .common import ExternalProject
 
 REPOSITORY = "https://llvm.googlesource.com/third_party/OpenCSD/"
-REVISION = "refs/heads/ocsd-main-1.8.3-rc1"
+REVISION = "refs/tags/v1.8.3"
 
 
 class OpenCSD(ExternalProject):
@@ -26,25 +26,6 @@ class OpenCSD(ExternalProject):
         cmake_extra_args: Sequence[str] = (),
     ) -> Path:
         with self._api.step.nest("opencsd"):
-            import re
-
-            version_header = self.src_dir.joinpath(
-                "decoder", "include", "opencsd", "ocsd_if_version.h"
-            )
-            content = self._api.file.read_text(
-                "read ocsd_if_version.h",
-                version_header,
-                test_data='#define OCSD_VER_STRING "1.8.3-rc1"',
-            )
-            new_content = re.sub(
-                r'(#define\s+OCSD_VER_STRING\s+"[0-9]+\.[0-9]+\.[0-9]+)-[^"]+(")',
-                r"\1\2",
-                content,
-            )
-            self._api.file.write_text(
-                "write ocsd_if_version.h", version_header, new_content
-            )
-
             options = super()._common_cmake_args(target_triple)
             options.extend(cmake_extra_args)
             options.extend(
