@@ -25,6 +25,7 @@ DEFAULT_TOOLS = [
     "miri",
     "rust-analyzer",
     "rust-analyzer-proc-macro-srv",
+    "rustc-dev",
     "rustdoc",
     "rustfmt",
     "src",
