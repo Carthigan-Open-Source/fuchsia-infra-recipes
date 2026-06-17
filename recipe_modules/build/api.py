@@ -136,7 +136,6 @@ class FuchsiaBuildResults:
     build_dir: Path
     gn_results: GNResults
     images: list = dataclasses.field(default_factory=list)
-    archives: list = dataclasses.field(default_factory=list)
     fint_build_artifacts: fint_build_artifacts_pb2.BuildArtifacts | None = None
     product_bundle_override: str | None = None
     bazel_sdk_name: str | None = None
@@ -1608,7 +1607,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             checkout=checkout,
             gn_results=gn_results,
             images=artifacts_dict["built_images"],
-            archives=artifacts_dict["built_archives"],
             fint_build_artifacts=fint_build_artifacts,
             product_bundle_override=product_bundle_override,
             bazel_sdk_name=bazel_sdk_name,
