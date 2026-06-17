@@ -578,7 +578,6 @@ def RunSteps(api, props):
     upload_host(
         api, pkg_dir, props.product or "rust", pkg_info, fail_if_exists, pretend
     )
-    upload_rustc_dev(api, pkg_dir, pkg_info, fail_if_exists, pretend)
 
 
 FUCHSIA_TRIPLE_TO_GN_ARCH = {
@@ -939,32 +938,6 @@ def upload_host(api, pkg_dir, product, pkg_info: PackageInfo, fail_if_exists, pr
     version_name = "rust"
     step_name = f"generate host manifest file paths for {host_platform}"
     pkg_name = f"fuchsia/third_party/{product}/host/{host_platform}"
-
-    upload_package_from_toolchain_manifests(
-        api,
-        host_manifests,
-        pkg_dir,
-        extra_files,
-        pkg_info,
-        step_name,
-        pkg_name,
-        version_name,
-        fail_if_exists,
-        pretend,
-    )
-
-
-def upload_rustc_dev(api, pkg_dir, pkg_info: PackageInfo, fail_if_exists, pretend):
-    """
-    Depending on host triple, uploads the compiler libraries.
-    """
-    host_platform = api.cipd_util.platform_name
-
-    host_manifests = ["manifest-rustc-dev"]
-    extra_files = []
-    version_name = "rustc-dev"
-    step_name = f"generate host rustc-dev manifest file paths for {host_platform}"
-    pkg_name = f"fuchsia/third_party/rustc-dev/{host_platform}"
 
     upload_package_from_toolchain_manifests(
         api,
