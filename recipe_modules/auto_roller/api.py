@@ -694,21 +694,22 @@ class AutoRollerApi(recipe_api.RecipeApi):
                     assert len(edits) == 1, (
                         "found dupe but have multiple edits to apply"
                     )
-                    # If we've already done a CQ dry run with these changes, it's
-                    # likely a waste of resources to do additional dry runs.
-                    self.m.step.empty("no new changes to dry-run")
-                    change = GerritChange(
-                        _api=self.m,
-                        remote=opts.remote,
-                        upstream_ref=opts.upstream_ref,
-                        id=change_id,
-                        dry_run=opts.dry_run,
-                        presubmit_result=self._cq_dry_run_result(dupe_details),
-                        number=dupe_details["_number"],
-                        patchset=dupe_details["current_revision_number"],
-                    )
-                    change._last_seen_status = dupe_details["status"]
-                    return [change]
+                    if not opts.rerun_cq_on_dry_run:
+                        # If we've already done a CQ dry run with these changes, it's
+                        # likely a waste of resources to do additional dry runs.
+                        self.m.step.empty("no new changes to dry-run")
+                        change = GerritChange(
+                            _api=self.m,
+                            remote=opts.remote,
+                            upstream_ref=opts.upstream_ref,
+                            id=change_id,
+                            dry_run=opts.dry_run,
+                            presubmit_result=self._cq_dry_run_result(dupe_details),
+                            number=dupe_details["_number"],
+                            patchset=dupe_details["current_revision_number"],
+                        )
+                        change._last_seen_status = dupe_details["status"]
+                        return [change]
 
                 if len(commit_message.splitlines()) == 1:
                     # Make sure we have a blank line after the commit message title.

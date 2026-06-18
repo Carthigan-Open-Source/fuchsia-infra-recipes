@@ -111,4 +111,7 @@ message Options {
   // This should only be used when the downstream is fuchsia-owned
   // and has only a few ResultDB results, to avoid mass duplication.
   bool include_sub_invs = 25;
+
+  // Rerun CQ even if we've already run CQ on this exact change.
+  bool rerun_cq_on_dry_run = 26;
 }
