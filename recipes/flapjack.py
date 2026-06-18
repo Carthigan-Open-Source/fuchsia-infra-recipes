@@ -16,8 +16,10 @@ from PB.recipes.fuchsia.flapjack import InputProperties
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 
 # Module-level constants
-DEFAULT_FLAPJACK_VERSION = "1oQqXQPkip7YNfJkOtzobyDPTuoHDrjnvUovgAOuIqoC"
-DEFAULT_GCP_PROJECT = "flappybear-dev"  # Temporary development GCP project
+DEFAULT_FLAPJACK_VERSION = "KjEeRRf22BRdBvrq6bnJWxambinw2uT1BWEtbYeYjaIC"
+DEFAULT_GCP_PROJECT = (
+    "fuchsia-flapjack-vuln-scanning"  # Production scanning GCP project
+)
 
 CPP_EXTENSIONS = (".cc", ".h", ".cpp", ".c", ".hh", ".hpp", ".cxx")
 RUST_EXTENSIONS = (".rs",)
@@ -56,7 +58,7 @@ def RunSteps(api: Any, props: InputProperties) -> None:
     # 2. Download Flapjack CIPD package
     cipd_dir = api.path.mkdtemp("flapjack")
     ensure_file = api.cipd.EnsureFile()
-    package_name = "fuchsia_internal/security/flapjack"
+    package_name = "experimental/danikay/flapjack"
     package_version = props.flapjack_version or DEFAULT_FLAPJACK_VERSION
     ensure_file.add_package(package_name, package_version)
 
@@ -98,7 +100,7 @@ def RunSteps(api: Any, props: InputProperties) -> None:
         "--commit=HEAD",
         f"--output_vulns_to={tmp_vulns_dir}",
         f"--project_id={gcp_project}",
-        "--model=vertex_ai",
+        "--model=vertex_http",
         "--uid=",
         "--gid=",
     ]
@@ -193,7 +195,7 @@ def run_critic(
         f"--criticize_file={report_file}",
         f"--project_id={gcp_project}",
         f"--prompt={critic_prompt_template}",
-        "--model=vertex_ai",
+        "--model=vertex_http",
         "--uid=",
         "--gid=",
     ]
