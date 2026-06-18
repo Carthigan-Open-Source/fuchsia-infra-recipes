@@ -73,7 +73,7 @@ def RunSteps(api, props):
 
     for cobalt_config_project in cobalt_config_projects:
         # Root of the config repo as checked out by the manifest.
-        config_src_dir = api.path.abs_to_path(cobalt_config_project["path"])
+        config_src_dir = api.path.cast_to_path(cobalt_config_project["path"])
 
         config_parser_bin = build_results.tool("config_parser")
         # Run config_parser on the config repo checkout.

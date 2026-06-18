@@ -136,7 +136,7 @@ def RunSteps(api, props):
 
     # For clarity we update the main branch the same revision
     # that is pinned in the jiri manifest.
-    import_from_dir = api.path.abs_to_path(import_from_project["path"])
+    import_from_dir = api.path.cast_to_path(import_from_project["path"])
     with api.context(cwd=import_from_dir):
         api.git.push(
             f"{new_rev}:main",

@@ -120,7 +120,7 @@ def RunSteps(api, props):
     if not props.roll_project:
         props.roll_project = props.project
     roll_repo_info = checkout.project(props.roll_project)
-    roll_repo_root = api.path.abs_to_path(roll_repo_info["path"])
+    roll_repo_root = api.path.cast_to_path(roll_repo_info["path"])
     # If updating a project, move its pin in integration to `revision`.
     if props.target_project:
         with api.step.nest("update project"), api.context(cwd=roll_repo_root):

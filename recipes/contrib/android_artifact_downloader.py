@@ -315,7 +315,7 @@ def apply_transformations(api, artifacts, bid, download_root, pkg_to_path):
                 )
 
                 if artifact.archive.root:
-                    ext_root = api.path.abs_to_path(
+                    ext_root = api.path.cast_to_path(
                         api.path.abspath(ext_root / artifact.archive.root)
                     )
 

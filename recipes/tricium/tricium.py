@@ -57,7 +57,7 @@ def RunSteps(api, props):
             allow_skip_patch_projects=(),
             use_incremental_cache=props.incremental_build,
         )
-        project_dir = api.path.abs_to_path(checkout.project(project_name)["path"])
+        project_dir = api.path.cast_to_path(checkout.project(project_name)["path"])
 
         api.tricium_analyze.build_results = api.build.with_options(
             checkout=checkout,

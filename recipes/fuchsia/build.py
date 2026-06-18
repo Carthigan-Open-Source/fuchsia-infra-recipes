@@ -161,7 +161,7 @@ def RunSteps(api, props):
         )
         project = bb_input.gerrit_changes[0].project
         with api.context(cwd=checkout.root_dir):
-            repo_path = api.path.abs_to_path(checkout.project(project)["path"])
+            repo_path = api.path.cast_to_path(checkout.project(project)["path"])
 
     try:
         with api.autocorrelator.context(

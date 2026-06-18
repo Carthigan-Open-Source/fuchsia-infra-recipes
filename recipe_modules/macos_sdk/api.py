@@ -230,4 +230,4 @@ class MacOSSDKApi(recipe_api.RecipeApi):
                 str(self.m.path.start_dir / "xcode")
             ),
         )
-        return self.m.path.abs_to_path(step.stdout.strip())
+        return self.m.path.cast_to_path(step.stdout.strip())

@@ -432,7 +432,7 @@ def snap_projects(api, target_branch, checkout_root, integration_project):
             branch=target_branch,
         )
         if project_branch_revision:
-            project_path = api.path.abs_to_path(project["path"])
+            project_path = api.path.cast_to_path(project["path"])
             # Snap to target project revision.
             api.git.snap_branch(
                 step_name=f"snap {project['name']}",

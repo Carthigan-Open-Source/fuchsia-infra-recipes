@@ -188,7 +188,7 @@ class FuchsiaBuildResults:
             raise self._api.step.StepFailure(
                 f"expected exactly 1 Bazel SDK entry, got {len(bazel_sdk_info)}"
             )
-        return self._api.path.abs_to_path(
+        return self._api.path.cast_to_path(
             self._api.path.realpath(self.build_dir / bazel_sdk_info[0]["location"])
         )
 
@@ -204,7 +204,7 @@ class FuchsiaBuildResults:
             raise self._api.step.StepFailure(
                 f"expected exactly 1 rules_fuchsia entry, got {len(rules_fuchsia_info)}"
             )
-        return self._api.path.abs_to_path(
+        return self._api.path.cast_to_path(
             self._api.path.realpath(self.build_dir / rules_fuchsia_info[0]["location"])
         )
 
@@ -315,7 +315,7 @@ class FuchsiaBuildResults:
 
         assert len(relpath) == 1
 
-        return self._api.path.abs_to_path(
+        return self._api.path.cast_to_path(
             self._api.path.realpath(self.build_dir / relpath[0])
         )
 
@@ -331,7 +331,9 @@ class FuchsiaBuildResults:
         artifacts_dir = self._api.path.dirname(self.ctf_artifacts_file_path)
 
         return [
-            self._api.path.abs_to_path(self._api.path.realpath(artifacts_dir / relpath))
+            self._api.path.cast_to_path(
+                self._api.path.realpath(artifacts_dir / relpath)
+            )
             for relpath in relpaths
         ]
 
@@ -349,7 +351,7 @@ class FuchsiaBuildResults:
         """
 
         def abspath(relpath_in_build_dir):
-            return self._api.path.abs_to_path(
+            return self._api.path.cast_to_path(
                 self._api.path.realpath(self.build_dir / relpath_in_build_dir)
             )
 
@@ -579,7 +581,7 @@ class FuchsiaBuildResults:
         generated_sources = []
         for path in self.gn_results.generated_sources:
             try:
-                abspath = self._api.path.abs_to_path(
+                abspath = self._api.path.cast_to_path(
                     self._api.path.realpath(self.build_dir.joinpath(path.lstrip("/")))
                 )
             except ValueError:  # pragma: no cover
@@ -876,7 +878,7 @@ class GNResults:
             test_data=[{"path": "sdk_archives/foo_sdk.tar.gz"}],
         )
         return [
-            self._api.path.abs_to_path(
+            self._api.path.cast_to_path(
                 self._api.path.realpath(
                     self.build_dir.joinpath(archive["path"].lstrip("/"))
                 )
@@ -918,9 +920,8 @@ class GNResults:
         try:
             # Use normpath to not expand symlinks, this matters for llvm tools
             # which should be called through their symlink.
-            return self._api.path.abs_to_path(
-                self._api.path.normpath(self.build_dir / tool_relpath)
-            )
+            path = self._api.path.normpath(self.build_dir / tool_relpath)
+            return self._api.path.cast_to_path(path)
         except ValueError:  # pragma: no cover
             raise self._api.step.StepFailure(
                 f"Invalid path in tool_paths.json: {tool_relpath}"
@@ -1005,7 +1006,9 @@ class GNResults:
             test_data=self._api.build.test_api.mock_triage_sources_manifest(),
         )
         return [
-            self._api.path.abs_to_path(self._api.path.realpath(self.build_dir / source))
+            self._api.path.cast_to_path(
+                self._api.path.realpath(self.build_dir / source)
+            )
             for source in triage_sources_manifest
         ]
 
@@ -1019,7 +1022,9 @@ class GNResults:
             test_data=self._api.build.test_api.mock_ctf_fidl_methods_manifest(),
         )
         return [
-            self._api.path.abs_to_path(self._api.path.realpath(self.build_dir / source))
+            self._api.path.cast_to_path(
+                self._api.path.realpath(self.build_dir / source)
+            )
             for source in ctf_fidl_method_summary_manifest
         ]
 
@@ -1040,7 +1045,7 @@ class GNResults:
             ],
         )
         reproxy_config_paths = [
-            self._api.path.abs_to_path(
+            self._api.path.cast_to_path(
                 self._api.path.realpath(self.build_dir / m["path"])
             )
             for m in rbe_config_manifest
@@ -1068,7 +1073,7 @@ class GNResults:
             test_data=[{"path": "../../path/to/infra/vnames.json"}],
         )
         assert len(vnames_config_manifest) == 1
-        vnames_json_path = self._api.path.abs_to_path(
+        vnames_json_path = self._api.path.cast_to_path(
             self._api.path.realpath(self.build_dir / vnames_config_manifest[0]["path"])
         )
         return vnames_json_path
@@ -1416,7 +1421,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 log_dir=build_logs_dir,
                 config_path=gn_results.rbe_config_path,
                 metrics_script_path=gn_results.tool("rbe_metrics_summary_json"),
-                reclient_path=self.m.path.dirname(gn_results.tool("rewrapper")),
+                reclient_path=gn_results.tool("rewrapper").parent,
                 # ninja builds should not expose absolute paths in remote actions
                 absolute_path_policy=self.m.rbe.AbsolutePathPolicy.REJECT,
             )
@@ -1555,7 +1560,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 tree = self.m.file.symlink_tree(self.m.path.mkdtemp("build-debug"))
                 for df in fint_build_artifacts.debug_files:
                     tree.register_link(
-                        self.m.path.abs_to_path(df.path),
+                        self.m.path.cast_to_path(df.path),
                         linkname=tree.root / df.upload_dest,
                     )
                 tree.create_links("create symlinks")

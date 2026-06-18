@@ -46,7 +46,7 @@ def RunSteps(api, props):
         # Assumes that the lockfile is in the same Jiri project as the lockfile
         # script.
         with api.context(
-            cwd=api.path.abs_to_path(api.path.dirname(lockfile_script_path))
+            cwd=api.path.cast_to_path(api.path.dirname(lockfile_script_path))
         ):
             diff = api.git.diff().stdout.strip()
 

@@ -80,7 +80,7 @@ class CheckoutResults:
 
     def project_path(self, project_name, **kwargs):
         metadata = self.project(project_name, **kwargs)
-        return self._api.path.abs_to_path(metadata["path"])
+        return self._api.path.cast_to_path(metadata["path"])
 
     def list_files(self, **kwargs):
         """Returns a list of paths across the checkout.
@@ -102,7 +102,7 @@ class CheckoutResults:
                 ],
             ).json.output
             for project in projects:
-                project_path = self._api.path.abs_to_path(project["path"])
+                project_path = self._api.path.cast_to_path(project["path"])
                 with self._api.context(cwd=project_path):
                     result = self._api.git.ls_files(step_name=project["name"], **kwargs)
                     files = result.stdout.strip("\n").split("\n")
@@ -1039,7 +1039,7 @@ class CheckoutApi(recipe_api.RecipeApi):
     ):
         change_remote, change_ref = self.m.gerrit.resolve_change(gerrit_change)
         patch_project_info = self.project(patch_project)
-        project_dir = self.m.path.abs_to_path(patch_project_info["path"])
+        project_dir = self.m.path.cast_to_path(patch_project_info["path"])
 
         # "refs/changes/45/12345/1" -> "12345"
         change_num = patch_ref.split("/")[3]

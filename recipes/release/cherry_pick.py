@@ -259,10 +259,10 @@ def RunSteps(api, props):
     project_rolls_into_fuchsia = False
     with (
         api.step.nest(f"apply {pluralize('cherry-pick', len(props.changes))}"),
-        api.context(cwd=api.path.abs_to_path(project_info["path"])),
+        api.context(cwd=api.path.cast_to_path(project_info["path"])),
     ):
         fuchsia_project_info = checkout.project("fuchsia")
-        fuchsia_root = api.path.abs_to_path(fuchsia_project_info["path"])
+        fuchsia_root = api.path.cast_to_path(fuchsia_project_info["path"])
         if (
             project_info["manifest"].startswith(str(fuchsia_root / "manifests"))
             and project_info["name"] != "fuchsia"

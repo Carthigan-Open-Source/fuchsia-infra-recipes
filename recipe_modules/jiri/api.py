@@ -131,8 +131,6 @@ class JiriApi(recipe_api.RecipeApi):
             test_data = [
                 {
                     "name": p,
-                    # Specify a path under start_dir to satisfy consumers that expect a
-                    # "realistic" path, such as LUCI's PathApi.abs_to_path.
                     "path": str(cwd / p),
                     "relativePath": p,
                     "remote": "https://fuchsia.googlesource.com/" + p,
@@ -176,8 +174,6 @@ class JiriApi(recipe_api.RecipeApi):
             test_data = [
                 {
                     "name": p,
-                    # Specify a path under start_dir to satisfy consumers that expect a
-                    # "realistic" path, such as LUCI's PathApi.abs_to_path.
                     "path": str(self.m.path.start_dir.joinpath("path", "to", p)),
                     "version": "git_revision:0f3fc5584ab59ed7d53db93f5bd89d61f8fee337",
                     "manifest": str(self.m.path.start_dir.joinpath(p, "manifest")),

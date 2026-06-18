@@ -259,7 +259,7 @@ def create_task_requests(
     testing_pool,
     default_service_account,
 ):
-    root_dir = api.path.abs_to_path(testing_manifest.root_dir)
+    root_dir = api.path.cast_to_path(testing_manifest.root_dir)
 
     task_requests = []
     for test_group in testing_manifest.test_groups:

@@ -52,4 +52,4 @@ class TensorFlowApi(recipe_api.RecipeApi):
                 )
             ),
         ).stdout.strip()
-        return self.m.path.abs_to_path(tensorflow_dir)
+        return self.m.path.cast_to_path(tensorflow_dir)
