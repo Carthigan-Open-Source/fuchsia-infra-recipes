@@ -1442,9 +1442,19 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 # This is the only fint invocation that might use build
                 # services.
                 bpw=bpw,
+                stdout=self.m.raw_io.output_text(add_output_log=True),
             )
 
             prepared_step = self.m.reported_step.prepare_step("ninja", fint_build_step)
+            if fint_build_step.stdout:
+                lines = fint_build_step.stdout.splitlines()
+                if len(lines) <= 200:
+                    artifact_content = lines
+                else:
+                    artifact_content = (
+                        lines[:100] + ["... [truncated] ..."] + lines[-100:]
+                    )
+                prepared_step.add_artifact("ninja_stdout", artifact_content)
 
         # Artifacts should be produced even if some `fint build` steps failed,
         # as the artifacts may contain useful logs that will help understand
