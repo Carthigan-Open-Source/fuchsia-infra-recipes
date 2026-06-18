@@ -103,6 +103,7 @@ jemalloc = {jemalloc}
 {rust_thinlto}
 verbose-tests = true
 deny-warnings = false
+debug-logging = {llvm_assertions}
 
 # Enable full debuginfo for libstd.
 debuginfo-level-std = 2
