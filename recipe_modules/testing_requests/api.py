@@ -293,7 +293,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
 
         if shard:
             upload_paths.extend(
-                self.m.path.abs_to_path(
+                self.m.path.cast_to_path(
                     # Use abspath() to collapse ".." elements in the dep path.
                     self.m.path.abspath(build_results.build_dir / dep)
                 )

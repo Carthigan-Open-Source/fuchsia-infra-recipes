@@ -56,4 +56,13 @@ message InputProperties {
 
   // The GCS namespace to upload artifacts to.
   string upload_namespace = 9;
+
+  // Use shared cache for all the VMs in the same zone.
+  bool use_shared_cache = 10;
+
+  // Use gce disks for the shared cache.
+  bool use_gce_disks = 11;
+
+  // Use gcs buckets for the shared cache.
+  bool use_gcs_buckets = 12;
 }

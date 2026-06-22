@@ -460,7 +460,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         )
 
     @_nest
-    def from_spec(self, checkout_spec, **kwargs):
+    def from_spec(self, checkout_spec, path=None, **kwargs):
         """Initialize a Fuchsia checkout according to a checkout spec.
 
         Args:
@@ -477,6 +477,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             allow_skipping_patch=checkout_spec.allow_skipping_patch,
             rebase_patch=not checkout_spec.do_not_rebase_patch,
             timeout=datetime.timedelta(seconds=checkout_spec.timeout_secs),
+            path=path,
             **kwargs,
         )
 

@@ -300,7 +300,10 @@ exec {wrapped_command} "$@\"
         return self._platform
 
     def _environment(self, working_dir):
-        cache_dir = self.m.path.cache_dir / "rbe"
+        if self.m.properties.get("use_shared_cache"):
+            cache_dir = self.m.gce_disk_manager.PD_SSD_CACHE_DIR / "rbe"
+        else:
+            cache_dir = self.m.path.cache_dir / "rbe"
         deps_cache_dir = cache_dir / "deps"
         self.m.file.ensure_directory("create rbe cache dir", deps_cache_dir)
         # Environment. The source of truth for remote execution configuration

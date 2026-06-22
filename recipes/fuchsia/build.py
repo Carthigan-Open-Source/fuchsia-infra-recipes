@@ -36,6 +36,7 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/cipd_util",
     "fuchsia/gce",
+    "fuchsia/gce_disk_manager",
     "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/gsutil",
@@ -83,8 +84,52 @@ def RunSteps(api, props):
             status=api.step.INFRA_FAILURE,
         )
 
+    path = None
+    if props.use_shared_cache:
+        path = api.gce_disk_manager.PD_SSD_CACHE_DIR
+        api.gce_disk_manager.mount_shared_cache(
+            "mount shared cache", api.buildbucket.build.builder.builder
+        )
+
+        with api.step.nest("warm up RAM for checkout step") as presentation:
+            jiri_root_path = api.path.join(
+                api.gce_disk_manager.PD_SSD_CACHE_DIR, ".jiri_root"
+            )
+            integration_git_path = api.path.join(
+                api.gce_disk_manager.PD_SSD_CACHE_DIR, "integration", ".git"
+            )
+            if api.path.exists(jiri_root_path) and api.path.exists(
+                integration_git_path
+            ):
+                api.step(
+                    "read from jiri root and integration/.git",
+                    cmd=[
+                        "tar",
+                        "-cf",
+                        "/dev/null",
+                        jiri_root_path,
+                        integration_git_path,
+                    ],
+                )
+
+    try:
+        success = False
+        build(api, props, spec, path, bb_input)
+        success = True
+    finally:
+        if props.use_shared_cache:
+            if success:
+                api.gce_disk_manager.create_cache_entry(
+                    "create cache entry",
+                    api.buildbucket.build.builder.builder,
+                )
+            else:
+                api.gce_disk_manager.cleanup_shared_cache("cleanup the shared cache")
+
+
+def build(api, props, spec, path, bb_input):
     checkout = api.checkout.from_spec(
-        spec.checkout, use_incremental_cache=spec.build.incremental
+        spec.checkout, use_incremental_cache=spec.build.incremental, path=path
     )
 
     sdk_id = props.parent_id or str(api.buildbucket.build.id)
@@ -165,7 +210,8 @@ def RunSteps(api, props):
 
     try:
         with api.autocorrelator.context(
-            ci_base_commit=checkout.integration_base_revision, ignore_skipped_build=True
+            ci_base_commit=checkout.integration_base_revision,
+            ignore_skipped_build=True,
         ):
             run_build_steps(
                 api,
@@ -1090,6 +1136,28 @@ def GenTests(api):
         )
         + api.build.fint_set_artifacts(metadata=fint_set_metadata(variants=["profile"]))
         + api.build.create_shards()
+    )
+
+    yield (
+        test("use_shared_cache", tryjob=False)
+        + properties(
+            run_tests=True,
+            use_shared_cache=True,
+        )
+        + api.path.exists(
+            api.path.cast_to_path("/mnt/shared-cache/cache/.jiri_root"),
+            api.path.cast_to_path("/mnt/shared-cache/cache/integration/.git"),
+        )
+        + api.build.create_shards()
+    )
+
+    yield (
+        test("use_shared_cache_build_failure", tryjob=False, status="FAILURE")
+        + properties(
+            run_tests=True,
+            use_shared_cache=True,
+        )
+        + api.step_data("build.ninja", retcode=1)
     )
 
     yield (

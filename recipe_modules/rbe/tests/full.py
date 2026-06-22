@@ -166,3 +166,10 @@ def GenTests(api):
         + api.step_data("teardown remote execution.read reproxy_log.pb", retcode=1)
         + rbe_properties()
     )
+
+    yield (
+        api.test("use_shared_cache_gce")
+        + api.properties(use_shared_cache=True, use_gce_disks=True)
+    )
+
+    yield (api.test("use_shared_cache_local") + api.properties(use_shared_cache=True))

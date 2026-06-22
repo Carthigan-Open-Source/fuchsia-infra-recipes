@@ -96,4 +96,7 @@ message InputProperties {
   // Specific target individual tests to execute. Overrides affected test analysis
   // and enables high-efficiency pipelines by reusing build artifacts.
   repeated string target_tests = 17;
+
+  // Use shared cache for all the VMs in the same zone.
+  bool use_shared_cache = 18;
 }

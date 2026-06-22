@@ -385,6 +385,8 @@ def build_and_run_tests_impl(
             affected_tests_only=props.affected_tests_only,
             # Set by the coverage.py recipe to be passed through to build.py.
             coverage_collection=props.coverage_collection,
+            # needs to be passed through to build.py
+            use_shared_cache=props.use_shared_cache,
         )
         child_build = None
         child_props = {}
