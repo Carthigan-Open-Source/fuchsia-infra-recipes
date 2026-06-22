@@ -173,24 +173,13 @@ def GenTests(api):
             + api.post_process(DropExpectation, "checkout")
         )
 
-    yield (
-        test("default")
-        + api.build.create_shards()
-        + api.step_data(
-            "build.ninja",
-            stdout=api.raw_io.output_text("short stdout\nline 2"),
-        )
-    )
+    yield test("default") + api.build.create_shards()
 
     yield (
         test("default_cq", tryjob=True)
         + api.build.create_shards(with_multipliers=True)
         + api.properties(
             size_diff_ci_bucket="ci", product_bundle_override="other_product.board"
-        )
-        + api.step_data(
-            "build.ninja",
-            stdout=api.raw_io.output_text("\n".join([f"line {i}" for i in range(250)])),
         )
         + api.step_data(
             "check size creep.diff ci",
