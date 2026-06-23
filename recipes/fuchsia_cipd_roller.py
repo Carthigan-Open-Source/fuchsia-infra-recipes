@@ -58,8 +58,7 @@ def RunSteps(api, props):
         # debug symbol uploads, but that codepath handles the downloading of
         # those packages). So no need to download packages in the checkout.
         fetch_packages=False,
-        # Use partial clone to speed up checkouts of large manifest repositories.
-        partial=True,
+        partial=props.partial_checkout,
         # TODO(olivernewman): A long timeout is necessary because rollers into
         # fuchsia.git do an entire fuchsia checkout, and run on small machines.
         # Update the roller to use a smaller checkout.
@@ -338,6 +337,7 @@ def GenTests(api):
             ),
             "extra_commit_message_content": "playbook link",
             "allowed_package_uploaders": [],
+            "partial_checkout": True,
         }
         props.update(kwargs)
         return api.properties(**props)

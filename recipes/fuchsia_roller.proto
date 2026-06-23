@@ -57,4 +57,21 @@ message InputProperties {
   // The name of the Jiri project in the checkout that contains the manifests to
   // update. Defaults to `project`.
   string manifest_project = 9;
+
+  // Whether or not to use a blobless partial clone (`--filter=blob:none`) for
+  // the checkout.
+  //
+  // This is useful for manifest repositories (like integration.git) that have
+  // deep commit histories (hundreds of thousands of roller commits) but very
+  // small working trees (a few XML files). Omitting historical blobs
+  // significantly speeds up cold-cache clones while jiri update only needs to
+  // fetch a few tiny manifest blobs on demand during git checkout.
+  //
+  // It's not safe for large source repositories (like fuchsia.git): they have
+  // massive working trees with tens of thousands of source files. When jiri
+  // runs `git checkout` in the cache directory, Git attempts to materialize the
+  // full working tree, triggering bulk on-demand blob fetches. Git-on-Borg
+  // throttles or sheds these massive batch requests due to per-RPC resource
+  // quotas, causing the checkout to fail.
+  bool partial_checkout = 10;
 }

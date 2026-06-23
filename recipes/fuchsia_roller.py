@@ -61,8 +61,7 @@ def RunSteps(api, props):
         # likelihood of merge conflicts.
         build_input=build_pb2.Build.Input(),
         fetch_packages=False,
-        # Use partial clone to speed up checkouts of large manifest repositories.
-        partial=True,
+        partial=props.partial_checkout,
         # TODO(olivernewman): A long timeout is necessary because rollers into
         # fuchsia.git do an entire fuchsia checkout, and run on small machines.
         # Update the roller to use a smaller checkout.
@@ -285,6 +284,7 @@ def GenTests(api):
                 force_submit=force_submit,
             ),
             commit_divider=commit_divider,
+            partial_checkout=True,
             repos_to_roll=[
                 {
                     "name": "fuchsia",
