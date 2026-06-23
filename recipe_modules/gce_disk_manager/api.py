@@ -3,6 +3,8 @@
 # found in the LICENSE file.
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 from recipe_engine import recipe_api
 
 
@@ -65,3 +67,19 @@ class GCEDiskManager(recipe_api.RecipeApi):
             step_name,
             cmd,
         )
+
+    def delete_old_cache_entries(
+        self,
+        step_name: str,
+        projects: Sequence[str] | None = None,
+        zones: Sequence[str] | None = None,
+    ):
+        cmd = [
+            self._gce_disk_manager_executable,
+            "delete-old-cache-entries",
+        ]
+        if projects:
+            cmd += ["-projects", ",".join(projects)]
+        if zones:
+            cmd += ["-zones", ",".join(zones)]
+        return self.m.step(step_name, cmd)

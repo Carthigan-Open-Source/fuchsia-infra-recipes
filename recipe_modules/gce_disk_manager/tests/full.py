@@ -20,6 +20,14 @@ def RunSteps(api):
         "fake.x64-asan-subbuild",
     )
     api.gce_disk_manager.cleanup_shared_cache("test cleanup shared cache")
+    api.gce_disk_manager.delete_old_cache_entries(
+        "test delete old cache entries",
+        projects=["project-a", "project-b"],
+        zones=["zone-a", "zone-b"],
+    )
+    api.gce_disk_manager.delete_old_cache_entries(
+        "test delete old cache entries default",
+    )
 
 
 def GenTests(api):

@@ -1,0 +1,16 @@
+// Copyright 2026 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.cleanup_shared_cache_entries;
+
+message InputProperties {
+  // GCP Project IDs to check for old snapshots.
+  repeated string projects = 1;
+
+  // GCE Zones to check for old snapshots.
+  // If empty, checks all zones in the target projects.
+  repeated string zones = 2;
+}
