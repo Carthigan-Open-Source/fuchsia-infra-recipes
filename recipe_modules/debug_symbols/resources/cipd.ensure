@@ -10,4 +10,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-fuchsia/tools/debugsyms/${platform} git_revision:809a31eec9d1a7598b2fefcbb57713cd389ed181
+fuchsia/tools/debugsyms/${platform} git_revision:56de58a914b93c0aedbd342914c6becfa3474768
