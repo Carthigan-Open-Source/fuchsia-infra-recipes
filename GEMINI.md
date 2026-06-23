@@ -57,7 +57,13 @@ After making changes, run `shac check` to run linting steps, and fix any errors.
 This doesn't need to be run after every modification, only after completing a
 series of modifications before exiting.
 
-## Type annotations.
+## Comments
+
+Do not add numbers to code comments (e.g. `# 1. Checkout`, `# 2. Build`).
+Numbers are unhelpful and easily get stale as steps are added, deleted, or
+moved.
+
+## Type annotations
 
 Use Python type annotations where possible.
 
@@ -106,4 +112,3 @@ step_result = api.step("run my tool", [...])
 if error_condition:
     step_result.presentation.status = api.step.FAILURE
 ```
-
