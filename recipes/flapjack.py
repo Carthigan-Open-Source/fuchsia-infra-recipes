@@ -16,7 +16,7 @@ from PB.recipes.fuchsia.flapjack import InputProperties
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 
 # Module-level constants
-DEFAULT_FLAPJACK_VERSION = "KjEeRRf22BRdBvrq6bnJWxambinw2uT1BWEtbYeYjaIC"
+DEFAULT_FLAPJACK_VERSION = "version:test-ripgrep"
 DEFAULT_GCP_PROJECT = (
     "fuchsia-flapjack-vuln-scanning"  # Production scanning GCP project
 )
