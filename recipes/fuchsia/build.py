@@ -90,7 +90,11 @@ def RunSteps(api, props):
         api.gce_disk_manager.mount_shared_cache(
             "mount shared cache", api.buildbucket.build.builder.builder
         )
-
+        # This brings down the time needed for the checkout step when using the
+        # shared cache infrastructure by loading critical data structures into
+        # RAM. This prevents the slower networked disk from being the bottleneck
+        # for IO operations. This must be done before the checkout step, otherwise
+        # we will not see the benefit.
         with api.step.nest("warm up RAM for checkout step") as presentation:
             jiri_root_path = api.path.join(
                 api.gce_disk_manager.PD_SSD_CACHE_DIR, ".jiri_root"
@@ -101,6 +105,7 @@ def RunSteps(api, props):
             if api.path.exists(jiri_root_path) and api.path.exists(
                 integration_git_path
             ):
+                # Read from jiri root and integration/.git
                 api.step(
                     "read from jiri root and integration/.git",
                     cmd=[
@@ -110,6 +115,35 @@ def RunSteps(api, props):
                         jiri_root_path,
                         integration_git_path,
                     ],
+                )
+                # Warm the Dentry Cache (Directory structures)
+                # This prevents the kernel from having to seek the SSD just to see what folders exist.
+                api.step(
+                    "warm dentry cache",
+                    cmd=[
+                        "find",
+                        str(api.gce_disk_manager.PD_SSD_CACHE_DIR),
+                        "-type",
+                        "d",
+                    ],
+                    stdout=api.raw_io.output(leak_to="/dev/null"),
+                    ok_ret="any",
+                    infra_step=True,
+                )
+                # Warm the Page Cache (Git Negotiation Files)
+                # This sequentially streams the contents of all .idx and packed-refs files into RAM.
+                # This prevents Jiri's highly concurrent random reads from maxing out the
+                # IOPS limit of the network-attached Persistent Disk.
+                api.step(
+                    "warm git indexes",
+                    cmd=[
+                        "bash",
+                        "-c",
+                        # Using a raw string (r"") prevents Python from stripping the backslashes
+                        rf"find {str(api.gce_disk_manager.PD_SSD_CACHE_DIR)} -type f \( -name '*.idx' -o -name 'packed-refs' -o -name 'HEAD' \) -exec cat {{}} + > /dev/null 2>&1",
+                    ],
+                    ok_ret="any",
+                    infra_step=True,
                 )
 
     try:
