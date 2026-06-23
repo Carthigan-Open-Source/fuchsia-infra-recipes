@@ -754,5 +754,5 @@ class JiriApi(recipe_api.RecipeApi):
                 lines = step.stderr.splitlines()
                 if len(lines) > 25:
                     lines = ["... [truncated] ..."] + lines[-25:]
-                e.reason += ":\n\n" + "\n".join(lines)
+                e.reason += ":\n\n```\n%s\n```" % "\n".join(lines)
             raise e
