@@ -266,7 +266,7 @@ def previous_runs_on_patchset(api) -> list[build_pb2.Build]:
             ),
         ),
         fields=api.buildbucket.DEFAULT_FIELDS.union(
-            {"infra.buildbucket.requested_properties", "steps"}
+            {"infra.buildbucket.requested_properties"}
         ),
     )
     return [build for build in builds if build.id != api.buildbucket.build.id]
@@ -773,10 +773,7 @@ def run_test_steps(
     previous_build = None
     if should_skip_passed_test_shards:
         with api.step.nest("get previously failed test shards") as presentation:
-            previous_build = api.buildbucket.get(
-                int(props.previous_build_id),
-                fields=api.buildbucket.DEFAULT_FIELDS.union({"steps"}),
-            )
+            previous_build = api.buildbucket.get(int(props.previous_build_id))
             if previous_build:
                 shard_to_failed_tests_map = get_shard_to_failed_tests_map(
                     previous_build
