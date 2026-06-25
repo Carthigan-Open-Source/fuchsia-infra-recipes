@@ -248,45 +248,41 @@ class FuchsiaTestResults:
                     self._fail_name_to_tests[test["name"]].append(test)
 
     def present_tests(self, show_failures_in_red):
-        def show_failed_tests(tests):
-            for test in tests:
-                infra_failure = False
-                if test["result"] == self._TEST_RESULT_TIMEOUT:
-                    status = "timed out"
-                else:
-                    if test["result"] == self._TEST_RESULT_INFRA_FAIL:
-                        infra_failure = True
-                    status = "failed"
+        for test in self.failed_tests + self.flaked_tests:
+            infra_failure = False
+            if test["result"] == self._TEST_RESULT_TIMEOUT:
+                status = "timed out"
+            else:
+                if test["result"] == self._TEST_RESULT_INFRA_FAIL:
+                    infra_failure = True
+                status = "failed"
 
-                step = self._api.step.empty(f"{status}: {test['name']}")
-                for output_file in test["output_files"]:
-                    # Failed test output files should have been read into
-                    # self._outputs by Task.process_result().
-                    test_output_dir = test.get("output_dir", "")
-                    if test_output_dir != "":
-                        output_file = f"{test_output_dir}/{output_file}"
-                    log_name = self._api.path.basename(output_file)
-                    if log_name not in self.logs_to_present:
-                        continue
-                    output = self.outputs[output_file]
-                    if not output.strip():
-                        log_name += " (empty)"
-                    step.presentation.logs[log_name] = output.splitlines()
+            step = self._api.step.empty(f"{status}: {test['name']}")
+            for output_file in test["output_files"]:
+                # Failed test output files should have been read into
+                # self._outputs by Task.process_result().
+                test_output_dir = test.get("output_dir", "")
+                if test_output_dir != "":
+                    output_file = f"{test_output_dir}/{output_file}"
+                log_name = self._api.path.basename(output_file)
+                if log_name not in self.logs_to_present:
+                    continue
+                output = self.outputs[output_file]
+                if not output.strip():
+                    log_name += " (empty)"
+                step.presentation.logs[log_name] = output.splitlines()
 
-                # If present, show the build label to aid debugging.
-                summary_text = ""
-                label = test.get("source_label")
-                if label:
-                    summary_text = f"{label}\n\n"
-                step.presentation.step_summary_text = f"{summary_text}See extra test artifacts (if available) in Test Results tab."
+            # If present, show the build label to aid debugging.
+            summary_text = ""
+            label = test.get("source_label")
+            if label:
+                summary_text = f"{label}\n\n"
+            step.presentation.step_summary_text = f"{summary_text}See extra test artifacts (if available) in Test Results tab."
 
-                if infra_failure:
-                    step.presentation.status = self._api.step.INFRA_FAILURE
-                elif show_failures_in_red:
-                    step.presentation.status = self._api.step.FAILURE
-
-        show_failed_tests(self.failed_tests)
-        show_failed_tests(self.flaked_tests)
+            if infra_failure:
+                step.presentation.status = self._api.step.INFRA_FAILURE
+            elif show_failures_in_red:
+                step.presentation.status = self._api.step.FAILURE
 
         # There's recipe overhead that makes step creation slow, which we mitigate
         # by cramming all the passed tests into a single step. We also skip
@@ -710,33 +706,27 @@ class Task(swarming_retry_api.TriggeredTask):
         # Note this assumes the outputs are all valid UTF-8 (See fxb/9500).
         for output_name, output_path in test_results.summary.get("outputs", {}).items():
             attempt.logs[output_name] = test_results.get_output(output_path)
-        for tests_by_name in [failed_tests] + [flaked_tests]:
-            for test in tests_by_name:
-                for output_file in test["output_files"]:
-                    test_output_dir = test.get("output_dir", "")
-                    if test_output_dir != "":
-                        output_file = f"{test_output_dir}/{output_file}"
+        for test in failed_tests + flaked_tests:
+            for output_file in test["output_files"]:
+                test_output_dir = test.get("output_dir", "")
+                if test_output_dir != "":
+                    output_file = f"{test_output_dir}/{output_file}"
+                if self._api.path.basename(output_file) in test_results.logs_to_present:
                     if (
                         self._api.path.basename(output_file)
-                        in test_results.logs_to_present
+                        != self._api.testing_requests.TEST_TASK_OUTPUT_FILE
                     ):
-                        if (
-                            self._api.path.basename(output_file)
-                            != self._api.testing_requests.TEST_TASK_OUTPUT_FILE
-                        ):
-                            # Symbolize logs to present except for the test task
-                            # output file since that comes from the task output
-                            # file for the entire task which was already
-                            # symbolized along with other invocation-level logs.
-                            process_log(
-                                get_log_to_process(
-                                    test_results.results_dir / output_file
-                                )
-                            )
-                        # Proactively read the log so that we can use an empty step
-                        # that doesn't have "execution details" or "stdout" logs to
-                        # present the failed test more clearly.
-                        test_results.get_output(output_file)
+                        # Symbolize logs to present except for the test task
+                        # output file since that comes from the task output file
+                        # for the entire task which was already symbolized along
+                        # with other invocation-level logs.
+                        process_log(
+                            get_log_to_process(test_results.results_dir / output_file)
+                        )
+                    # Proactively read the log so that we can use an empty step
+                    # that doesn't have "execution details" or "stdout" logs to
+                    # present the failed test more clearly.
+                    test_results.get_output(output_file)
 
         triage_step = test_results.run_triage(
             self._orchestration_inputs.triage,
