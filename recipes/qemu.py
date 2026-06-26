@@ -22,6 +22,7 @@ DEPS = [
     "fuchsia/platform_util",
     "fuchsia/raw_result",
     "fuchsia/toolchain",
+    "fuchsia/toolchain_3p_libs",
     "fuchsia/zlib",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -614,7 +615,9 @@ def build_libffi(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
     # Workaround the CFI issue with newer Clang on Darwin arm64.
     with api.context(cwd=src_dir):
         api.git.apply_patchfile(
-            api.resource("0001-Move-cfi_startproc-after-CNAME-label-857.patch")
+            api.toolchain_3p_libs.resource(
+                "0001-Move-cfi_startproc-after-CNAME-label-857.patch"
+            )
         )
 
     build_dir = api.path.start_dir / "libffi"

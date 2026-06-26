@@ -19,6 +19,12 @@ class Libffi(ExternalProject):
 
     def build(self, target_triple):
         with self._api.step.nest("libffi"):
+            with self._api.context(cwd=self.src_dir):
+                self._api.git.apply_patchfile(
+                    self._resource_func(
+                        "0001-Move-cfi_startproc-after-CNAME-label-857.patch"
+                    )
+                )
             build_dir = self._api.path.start_dir.joinpath(
                 f"build-libffi-{target_triple}"
             )

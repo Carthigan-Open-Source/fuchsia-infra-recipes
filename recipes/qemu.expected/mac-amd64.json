@@ -6766,7 +6766,7 @@
     "cmd": [
       "git",
       "apply",
-      "RECIPE[fuchsia::qemu].resources/0001-Move-cfi_startproc-after-CNAME-label-857.patch"
+      "RECIPE_MODULE[fuchsia::toolchain_3p_libs]/resources/0001-Move-cfi_startproc-after-CNAME-label-857.patch"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-libffi",
     "env": {

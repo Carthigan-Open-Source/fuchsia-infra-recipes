@@ -15,10 +15,12 @@ DEPS = [
     "fuchsia/cipd_util",
     "fuchsia/cmake",
     "fuchsia/git_checkout",
+    "fuchsia/macos_sdk",
     "fuchsia/ninja",
     "fuchsia/platform_util",
     "fuchsia/raw_result",
     "fuchsia/toolchain",
+    "fuchsia/toolchain_3p_libs",
     "recipe_engine/cipd",
     "recipe_engine/context",
     "recipe_engine/file",
@@ -47,8 +49,10 @@ def RunSteps(api, props):
     ninja_jobs = api.platform.cpu_count
 
     host_platform = api.platform_util.host
-    if not host_platform.is_linux:
-        raise api.step.StepFailure("Only Linux is supported")  # pragma: no cover
+    if not (host_platform.is_linux or host_platform.is_mac):
+        raise api.step.StepFailure(
+            "Only Linux and macOS are supported"
+        )  # pragma: no cover
 
     llvm_revision = props.llvm_revision
     if not llvm_revision:
@@ -70,7 +74,9 @@ def RunSteps(api, props):
     # Rust's host CIPD packages use a different convention than the target packages. Host uses
     # `linux-amd64` but target uses `x86_64-unknown-linux-gnu`. We'll use
     # `api.toolchain.PLATFORM_TO_TRIPLE` to do the conversion.
-    cipd_host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform.platform]
+    cipd_host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform.platform].replace(
+        "arm64-apple-darwin", "aarch64-apple-darwin"
+    )
     cipd_dir = ensure_prebuilts(
         api,
         cipd_host_triple,
@@ -85,101 +91,141 @@ def RunSteps(api, props):
         props.remote, fallback_ref=props.revision, step_name="checkout bindgen"
     )
 
-    host_sysroot = cipd_dir / "linux"
+    with api.macos_sdk(kind="ios"):
+        linux_sysroot = cipd_dir / "linux"
 
-    staging_dir = api.path.start_dir
-    llvm_build_dir = staging_dir / "llvm_build"
-    api.file.ensure_directory("create llvm build dir", llvm_build_dir)
+        if host_platform.is_linux:
+            host_sysroot = linux_sysroot
+        elif host_platform.is_mac:
+            host_sysroot = api.macos_sdk.sysroot
+        else:
+            raise api.step.StepFailure("unsupported platform")  # pragma: no cover
 
-    arguments = {
-        "target_triple": host_platform.triple,
-        "host_triple": host_platform.triple,
-        "linux_sysroot": host_sysroot,
-        "ninja": api.ninja.path,
-        "install_prefix": "",
-        "target_sysroot": host_sysroot,
-    }
-    arguments.update(api.toolchain.toolchain_base_args(api.platform.name, cipd_dir))
+        if host_platform.is_mac:
+            with api.step.nest("build mac deps"):
+                host_dep_libs = api.toolchain_3p_libs(
+                    toolchain_dir=cipd_dir,
+                    sysroot_dir=host_sysroot,
+                )
 
-    options = api.toolchain.toolchain_base_flags(api.platform.name)
-    options.extend(
-        [
-            "-DLLVM_ENABLE_PROJECTS=clang",
-            "-DLIBCLANG_BUILD_STATIC=ON",
-            "-DCMAKE_BUILD_TYPE=Release",
-            "-DLLVM_ENABLE_HTTPLIB=OFF",
-            "-DLLVM_ENABLE_LIBCURL=OFF",
-            "-DLLVM_ENABLE_LIBXML2=OFF",
-            "-DLLVM_ENABLE_TERMINFO=OFF",
-            "-DLLVM_ENABLE_ZLIB=OFF",
-            "-DLLVM_ENABLE_ZSTD=OFF",
-            "-DLLVM_ENABLE_FFI=OFF",
-            "-DLLVM_DISTRIBUTIONS=",
-        ]
-    )
+                zlib_install_dir = host_dep_libs.zlib.build(host_platform.triple)
+                ffi_install_dir = host_dep_libs.libffi.build(host_platform.triple)
+                ncurses_install_dir = host_dep_libs.ncurses.build(host_platform.triple)
 
-    options.extend(
-        [
-            f"-DCMAKE_{mode}_LINKER_FLAGS=-static-libstdc++"
-            for mode in ["SHARED", "MODULE", "EXE"]
-        ]
-    )
-    env = {
-        "CLANG_MODULE_CACHE_PATH": "",
-    }
+        staging_dir = api.path.start_dir
+        llvm_build_dir = staging_dir / "llvm_build"
+        api.file.ensure_directory("create llvm build dir", llvm_build_dir)
 
-    with api.step.nest("clang"), api.context(env=env):
-        api.cmake(
-            step_name="configure",
-            src_dir=llvm_dir / "llvm",
-            build_dir=llvm_build_dir,
-            extra_args=[option.format(**arguments) for option in options],
-        )
-        # Build libclang_static.
-        api.ninja(
-            "build",
-            ["llvm-config", "llvm-libraries", "libclang_static"],
-            ninja_jobs=ninja_jobs,
-            build_dir=llvm_build_dir,
-        )
+        arguments = {
+            "target_triple": host_platform.triple,
+            "host_triple": host_platform.triple,
+            "ninja": api.ninja.path,
+            "install_prefix": "",
+            "target_sysroot": host_sysroot,
+        }
+        arguments.update(api.toolchain.toolchain_base_args(api.platform.name, cipd_dir))
 
-    install_dir = staging_dir / "install"
-    api.file.ensure_directory("ensure install directory", install_dir)
-
-    cargo_env = {
-        "AR": cipd_dir / "bin" / "llvm-ar",
-        "LIBCLANG_STATIC_PATH": llvm_build_dir / "lib",
-        "LLVM_CONFIG_PATH": llvm_build_dir / "bin" / "llvm-config",
-        "RANLIB": cipd_dir / "bin" / "llvm-ranlib",
-        "RUSTC": cipd_dir / "bin" / "rustc",
-        "RUSTFLAGS": " ".join(
+        options = api.toolchain.toolchain_base_flags(api.platform.name)
+        options.extend(
             [
-                f"-C linker={cipd_dir / 'bin' / 'clang++'}",
-                f"-C link-arg=--sysroot={host_sysroot}",
+                "-DLLVM_ENABLE_PROJECTS=clang",
+                "-DLIBCLANG_BUILD_STATIC=ON",
+                "-DCMAKE_BUILD_TYPE=Release",
+                "-DLLVM_ENABLE_HTTPLIB=OFF",
+                "-DLLVM_ENABLE_LIBCURL=OFF",
+                "-DLLVM_ENABLE_LIBXML2=OFF",
+                "-DLLVM_ENABLE_TERMINFO=OFF",
+                "-DLLVM_ENABLE_ZLIB=OFF",
+                "-DLLVM_ENABLE_ZSTD=OFF",
+                "-DLLVM_ENABLE_FFI=OFF",
+                "-DLLVM_DISTRIBUTIONS=",
             ]
-        ),
-    }
+        )
 
-    cargo_args = [
-        cipd_dir / "bin" / "cargo",
-        "build",
-        "--release",
-        "--verbose",
-        "--bin",
-        "bindgen",
-        "--no-default-features",
-        "--features",
-        "libcpp,logging,static",
-    ]
+        if host_platform.is_mac:
+            options.extend(
+                [
+                    f"-DCMAKE_{mode}_LINKER_FLAGS=-nostdlib++ {cipd_dir / 'lib' / 'libc++.a'}"
+                    for mode in ["SHARED", "MODULE", "EXE"]
+                ]
+            )
+        else:
+            options.extend(
+                [
+                    f"-DCMAKE_{mode}_LINKER_FLAGS=-static-libstdc++"
+                    for mode in ["SHARED", "MODULE", "EXE"]
+                ]
+            )
+        env = {
+            "CLANG_MODULE_CACHE_PATH": "",
+        }
 
-    with api.context(cwd=bindgen_dir, env=cargo_env):
-        api.step("cargo build", cargo_args)
+        with api.step.nest("clang"), api.context(env=env):
+            api.cmake(
+                step_name="configure",
+                src_dir=llvm_dir / "llvm",
+                build_dir=llvm_build_dir,
+                extra_args=[option.format(**arguments) for option in options],
+            )
+            # Build libclang_static.
+            api.ninja(
+                "build",
+                ["llvm-config", "llvm-libraries", "libclang_static"],
+                ninja_jobs=ninja_jobs,
+                build_dir=llvm_build_dir,
+            )
 
-    api.file.move(
-        "move binary to install directory",
-        bindgen_dir / "target" / "release" / "bindgen",
-        install_dir / "bindgen",
-    )
+        install_dir = staging_dir / "install"
+        api.file.ensure_directory("ensure install directory", install_dir)
+
+        cargo_env = {
+            "AR": cipd_dir / "bin" / "llvm-ar",
+            "LIBCLANG_STATIC_PATH": llvm_build_dir / "lib",
+            "LLVM_CONFIG_PATH": llvm_build_dir / "bin" / "llvm-config",
+            "RANLIB": cipd_dir / "bin" / "llvm-ranlib",
+            "RUSTC": cipd_dir / "bin" / "rustc",
+        }
+
+        rustflags = [
+            f"-C linker={cipd_dir / 'bin' / 'clang++'}",
+            f"-C link-arg=--sysroot={host_sysroot}",
+        ]
+
+        if host_platform.is_mac:
+            rustflags.extend(
+                [
+                    f"-C link-arg={cipd_dir / 'lib' / 'libc++.a'}",
+                    f"-C link-arg=-L{zlib_install_dir / 'lib'}",
+                    "-C link-arg=-lz",
+                    f"-C link-arg=-L{ffi_install_dir / 'lib'}",
+                    "-C link-arg=-lffi",
+                    f"-C link-arg=-L{ncurses_install_dir / 'lib'}",
+                    "-C link-arg=-lncurses",
+                ]
+            )
+
+        cargo_env["RUSTFLAGS"] = " ".join(rustflags)
+
+        cargo_args = [
+            cipd_dir / "bin" / "cargo",
+            "build",
+            "--release",
+            "--verbose",
+            "--bin",
+            "bindgen",
+            "--no-default-features",
+            "--features",
+            "libcpp,logging,static",
+        ]
+
+        with api.context(cwd=bindgen_dir, env=cargo_env):
+            api.step("cargo build", cargo_args)
+
+        api.file.move(
+            "move binary to install directory",
+            bindgen_dir / "target" / "release" / "bindgen",
+            install_dir / "bindgen",
+        )
 
     if props.dry_run:
         api.cas_util.upload(install_dir, output_property="isolated")
@@ -222,6 +268,14 @@ def GenTests(api):
     yield (
         api.test("prod_linux_x64")
         + api.platform.name("linux")
+        + api.properties(
+            cipd_package=test_cipd,
+            dry_run=False,
+        )
+    )
+    yield (
+        api.test("prod_mac_x64")
+        + api.platform.name("mac")
         + api.properties(
             cipd_package=test_cipd,
             dry_run=False,
