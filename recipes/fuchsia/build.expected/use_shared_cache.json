@@ -290,55 +290,6 @@
     ]
   },
   {
-    "cmd": [
-      "find",
-      "/mnt/shared-cache/cache",
-      "-type",
-      "d"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "warm up RAM for checkout step.warm dentry cache",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "bash",
-      "-c",
-      "find /mnt/shared-cache/cache -type f \\( -name '*.idx' -o -name 'packed-refs' -o -name 'HEAD' \\) -exec cat {} + > /dev/null 2>&1"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "warm up RAM for checkout step.warm git indexes",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "checkout",
     "~followup_annotations": [
@@ -569,7 +520,7 @@
       "-analytics-opt=false",
       "-rewrite-sso-to-https=true",
       "-cache",
-      "[CACHE]/git",
+      "/mnt/shared-cache/cache/.jiri_cache",
       "-fetch-optional=",
       "/mnt/shared-cache/cache"
     ],
@@ -7610,6 +7561,27 @@
       }
     },
     "name": "create cache entry"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "delete-old-cache-entries",
+      "--builder-name",
+      "builder"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "delete old cache entries"
   },
   {
     "name": "$result"

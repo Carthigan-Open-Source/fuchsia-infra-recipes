@@ -460,7 +460,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         )
 
     @_nest
-    def from_spec(self, checkout_spec, path=None, **kwargs):
+    def from_spec(self, checkout_spec, path=None, use_shared_cache=False, **kwargs):
         """Initialize a Fuchsia checkout according to a checkout spec.
 
         Args:
@@ -478,6 +478,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             rebase_patch=not checkout_spec.do_not_rebase_patch,
             timeout=datetime.timedelta(seconds=checkout_spec.timeout_secs),
             path=path,
+            use_shared_cache=use_shared_cache,
             **kwargs,
         )
 
@@ -490,6 +491,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         project="integration",
         is_release_version=False,
         use_incremental_cache=False,
+        use_shared_cache=False,
         timeout=None,
         **kwargs,
     ):
@@ -528,6 +530,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 path=path,
                 project=project,
                 use_incremental_cache=use_incremental_cache,
+                use_shared_cache=use_shared_cache,
                 timeout=timeout,
                 **kwargs,
             )
@@ -578,7 +581,9 @@ class CheckoutApi(recipe_api.RecipeApi):
         return checkout
 
     @_nest
-    def with_options(self, remote, path=None, timeout=None, **kwargs):
+    def with_options(
+        self, remote, path=None, use_shared_cache=False, timeout=None, **kwargs
+    ):
         """Wrapper to avoid deeply nesting the function body.
 
         Only context manager-related logic should go in this function. All
@@ -594,7 +599,9 @@ class CheckoutApi(recipe_api.RecipeApi):
             timeout = datetime.timedelta(minutes=15)
 
         with self.m.time.timeout(timeout), self.m.context(infra_steps=True, cwd=path):
-            return self._with_options(remote=remote, path=path, **kwargs)
+            return self._with_options(
+                remote=remote, path=path, use_shared_cache=use_shared_cache, **kwargs
+            )
 
     def _with_options(
         self,
@@ -607,6 +614,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         fetch_packages=True,
         allow_skip_patch_projects=ALLOW_SKIP_PATCH_PROJECTS,
         use_incremental_cache=False,
+        use_shared_cache=False,
         allow_skipping_patch=False,
         rebase_patch=True,
         partial=False,
@@ -780,6 +788,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             dissociate=use_incremental_cache,
             attributes=attributes,
             partial=partial,
+            use_shared_cache=use_shared_cache,
         )
 
         self.m.file.read_text("read jiri config", path / ".jiri_root" / "config")

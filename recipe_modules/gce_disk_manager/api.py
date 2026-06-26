@@ -73,13 +73,16 @@ class GCEDiskManager(recipe_api.RecipeApi):
         step_name: str,
         projects: Sequence[str] | None = None,
         zones: Sequence[str] | None = None,
+        builder_name: str | None = None,
     ):
         cmd = [
             self._gce_disk_manager_executable,
             "delete-old-cache-entries",
         ]
         if projects:
-            cmd += ["-projects", ",".join(projects)]
+            cmd += ["--projects", ",".join(projects)]
         if zones:
-            cmd += ["-zones", ",".join(zones)]
+            cmd += ["--zones", ",".join(zones)]
+        if builder_name:
+            cmd += ["--builder-name", builder_name]
         return self.m.step(step_name, cmd)

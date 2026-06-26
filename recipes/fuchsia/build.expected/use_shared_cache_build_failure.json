@@ -495,7 +495,7 @@
       "-analytics-opt=false",
       "-rewrite-sso-to-https=true",
       "-cache",
-      "[CACHE]/git",
+      "/mnt/shared-cache/cache/.jiri_cache",
       "-fetch-optional=",
       "/mnt/shared-cache/cache"
     ],

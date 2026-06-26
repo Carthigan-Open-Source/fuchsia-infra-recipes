@@ -28,6 +28,10 @@ def RunSteps(api):
     api.gce_disk_manager.delete_old_cache_entries(
         "test delete old cache entries default",
     )
+    api.gce_disk_manager.delete_old_cache_entries(
+        "test delete old cache entries for builder",
+        builder_name="fake-builder",
+    )
 
 
 def GenTests(api):

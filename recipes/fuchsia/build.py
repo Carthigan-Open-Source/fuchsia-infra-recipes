@@ -116,35 +116,6 @@ def RunSteps(api, props):
                         integration_git_path,
                     ],
                 )
-                # Warm the Dentry Cache (Directory structures)
-                # This prevents the kernel from having to seek the SSD just to see what folders exist.
-                api.step(
-                    "warm dentry cache",
-                    cmd=[
-                        "find",
-                        str(api.gce_disk_manager.PD_SSD_CACHE_DIR),
-                        "-type",
-                        "d",
-                    ],
-                    stdout=api.raw_io.output(leak_to="/dev/null"),
-                    ok_ret="any",
-                    infra_step=True,
-                )
-                # Warm the Page Cache (Git Negotiation Files)
-                # This sequentially streams the contents of all .idx and packed-refs files into RAM.
-                # This prevents Jiri's highly concurrent random reads from maxing out the
-                # IOPS limit of the network-attached Persistent Disk.
-                api.step(
-                    "warm git indexes",
-                    cmd=[
-                        "bash",
-                        "-c",
-                        # Using a raw string (r"") prevents Python from stripping the backslashes
-                        rf"find {str(api.gce_disk_manager.PD_SSD_CACHE_DIR)} -type f \( -name '*.idx' -o -name 'packed-refs' -o -name 'HEAD' \) -exec cat {{}} + > /dev/null 2>&1",
-                    ],
-                    ok_ret="any",
-                    infra_step=True,
-                )
 
     try:
         success = False
@@ -157,13 +128,20 @@ def RunSteps(api, props):
                     "create cache entry",
                     api.buildbucket.build.builder.builder,
                 )
+                api.gce_disk_manager.delete_old_cache_entries(
+                    "delete old cache entries",
+                    builder_name=api.buildbucket.build.builder.builder,
+                )
             else:
                 api.gce_disk_manager.cleanup_shared_cache("cleanup the shared cache")
 
 
 def build(api, props, spec, path, bb_input):
     checkout = api.checkout.from_spec(
-        spec.checkout, use_incremental_cache=spec.build.incremental, path=path
+        spec.checkout,
+        use_incremental_cache=spec.build.incremental,
+        path=path,
+        use_shared_cache=props.use_shared_cache,
     )
 
     sdk_id = props.parent_id or str(api.buildbucket.build.id)

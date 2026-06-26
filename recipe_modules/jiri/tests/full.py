@@ -19,6 +19,7 @@ INLINE_PROPERTIES_PROTO = """
 message InputProperties {
     // Whether to override the imported manifest with commit's given revision.
     bool override = 1;
+    bool use_shared_cache = 2;
 }
 """
 
@@ -26,12 +27,15 @@ PROPERTIES = InputProperties
 
 
 def RunSteps(api, props):
+    directory = api.path.start_dir / "dir"
+
     # Setup jiri root.
     api.jiri.init(
-        "dir",
+        directory,
         attributes=["a", "b"],
         dissociate=True,
         partial=True,
+        use_shared_cache=props.use_shared_cache,
     )
 
     # Get jiri executable.
@@ -122,7 +126,11 @@ def RunSteps(api, props):
     )
 
     # Run hooks separately.
-    api.jiri.update(rebase_tracked=True, run_hooks=False, fetch_packages=False)
+    api.jiri.update(
+        rebase_tracked=True,
+        run_hooks=False,
+        fetch_packages=False,
+    )
     with api.context(cwd=api.path.start_dir):
         api.jiri.run_hooks(
             local_manifest=True,
@@ -258,4 +266,11 @@ def GenTests(api):
                 "\n".join(f"line {i}" for i in range(30)), stream="stderr", retcode=1
             ),
         )
+    )
+
+    yield (api.test("use_shared_cache") + api.properties(use_shared_cache=True))
+
+    yield (
+        api.test("use_shared_cache_path")
+        + api.properties(use_shared_cache=True, use_shared_cache_path=True)
     )

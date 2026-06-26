@@ -100,7 +100,7 @@
       "-fetch-optional=a,b",
       "-dissociate=true",
       "-partial=true",
-      "dir"
+      "[START_DIR]/dir"
     ],
     "name": "jiri init",
     "~followup_annotations": [

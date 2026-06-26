@@ -46,6 +46,7 @@ class JiriApi(recipe_api.RecipeApi):
         dissociate=False,
         attributes=(),
         partial=False,
+        use_shared_cache=False,
         **kwargs,
     ):
         """
@@ -58,12 +59,17 @@ class JiriApi(recipe_api.RecipeApi):
         Returns:
           A step to provide structured info on existing projects and branches.
         """
+        cache_path = self.m.path.cache_dir / "git"
+        cache_inside_checkout = bool(use_shared_cache and directory)
+        if cache_inside_checkout:
+            cache_path = directory / ".jiri_cache"
+
         cmd = [
             "init",
             "-analytics-opt=false",
             "-rewrite-sso-to-https=true",
             "-cache",
-            self.m.path.cache_dir / "git",
+            cache_path,
             f"-fetch-optional={','.join(attributes)}",
         ]
         if dissociate:
