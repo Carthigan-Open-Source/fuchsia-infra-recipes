@@ -85,12 +85,11 @@ def RunSteps(api, props):
         )
 
     path = None
-    if props.use_shared_cache:
-        path = api.gce_disk_manager.PD_SSD_CACHE_DIR
 
     try:
         success = False
         if props.use_shared_cache:
+            path = api.gce_disk_manager.PD_SSD_CACHE_DIR
             api.gce_disk_manager.mount_shared_cache(
                 "mount shared cache", api.buildbucket.build.builder.builder
             )

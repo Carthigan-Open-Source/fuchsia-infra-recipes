@@ -79,7 +79,9 @@ class GCEDiskManager(recipe_api.RecipeApi):
     ):
         with self.m.step.nest(step_name):
             self.create_cache_entry("create cache entry", builder_name)
-            self.delete_old_cache_entries("delete old cache entries", builder_name)
+            self.delete_old_cache_entries(
+                "delete old cache entries", builder_name=builder_name
+            )
 
     def create_cache_entry(
         self,
