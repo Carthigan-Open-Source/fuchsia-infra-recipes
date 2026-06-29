@@ -36,6 +36,8 @@ class GCEDiskManager(recipe_api.RecipeApi):
         builder_name: str,
     ):
         with self.m.step.nest(step_name):
+            # Clean up any leftover disks from previous cancelled/crashed builds first!
+            self.cleanup_shared_cache("cleanup leftover shared cache")
             cmd = [
                 self._gce_disk_manager_executable,
                 "mount-cache",
@@ -46,7 +48,38 @@ class GCEDiskManager(recipe_api.RecipeApi):
                 "create shared cache directory",
                 cmd=["mkdir", "-p", self.PD_SSD_CACHE_DIR],
             )
-            return self.m.step("mount cache directory", cmd=cmd)
+            self.m.step("mount cache directory", cmd=cmd)
+            # This brings down the time needed for the checkout step when using the
+            # shared cache infrastructure by loading critical data structures into
+            # RAM. This prevents the slower networked disk from being the bottleneck
+            # for IO operations. This must be done before the checkout step, otherwise
+            # we will not see the benefit.
+            with self.m.step.nest("warm up RAM for checkout step"):
+                jiri_root_path = self.PD_SSD_CACHE_DIR / ".jiri_root"
+                integration_git_path = self.PD_SSD_CACHE_DIR / "integration" / ".git"
+                if self.m.path.exists(jiri_root_path) and self.m.path.exists(
+                    integration_git_path
+                ):
+                    # Read from jiri root and integration/.git
+                    self.m.step(
+                        "read from jiri root and integration/.git",
+                        cmd=[
+                            "tar",
+                            "-cf",
+                            "/dev/null",
+                            str(jiri_root_path),
+                            str(integration_git_path),
+                        ],
+                    )
+
+    def save_cache_entry(
+        self,
+        step_name: str,
+        builder_name: str,
+    ):
+        with self.m.step.nest(step_name):
+            self.create_cache_entry("create cache entry", builder_name)
+            self.delete_old_cache_entries("delete old cache entries", builder_name)
 
     def create_cache_entry(
         self,

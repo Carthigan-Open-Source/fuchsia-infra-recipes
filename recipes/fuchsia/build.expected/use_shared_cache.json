@@ -215,6 +215,28 @@
   },
   {
     "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "cleanup"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "mount shared cache.cleanup leftover shared cache",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "mkdir",
       "-p",
       "/mnt/shared-cache/cache"
@@ -262,7 +284,10 @@
   },
   {
     "cmd": [],
-    "name": "warm up RAM for checkout step"
+    "name": "mount shared cache.warm up RAM for checkout step",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -284,9 +309,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "warm up RAM for checkout step.read from jiri root and integration/.git",
+    "name": "mount shared cache.warm up RAM for checkout step.read from jiri root and integration/.git",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -7542,6 +7567,10 @@
     "name": "check budgets - upload to resultdb"
   },
   {
+    "cmd": [],
+    "name": "save cache entry"
+  },
+  {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
       "create-cache-entry",
@@ -7560,14 +7589,17 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "create cache entry"
+    "name": "save cache entry.create cache entry",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
       "delete-old-cache-entries",
-      "--builder-name",
-      "builder"
+      "--projects",
+      "b,u,i,l,d,e,r"
     ],
     "luci_context": {
       "realm": {
@@ -7581,7 +7613,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "delete old cache entries"
+    "name": "save cache entry.delete old cache entries",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "name": "$result"

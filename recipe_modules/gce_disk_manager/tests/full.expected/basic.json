@@ -93,6 +93,16 @@
   },
   {
     "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "cleanup"
+    ],
+    "name": "test mount shared cache.cleanup leftover shared cache",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "mkdir",
       "-p",
       "/mnt/shared-cache/cache"
@@ -110,6 +120,41 @@
       "fake.x64-asan-subbuild"
     ],
     "name": "test mount shared cache.mount cache directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "test mount shared cache.warm up RAM for checkout step",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "test save cache entry"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "create-cache-entry",
+      "--builder-name",
+      "fake.x64-asan-subbuild"
+    ],
+    "name": "test save cache entry.create cache entry",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "delete-old-cache-entries",
+      "--projects",
+      "f,a,k,e,.,x,6,4,-,a,s,a,n,-,s,u,b,b,u,i,l,d"
+    ],
+    "name": "test save cache entry.delete old cache entries",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

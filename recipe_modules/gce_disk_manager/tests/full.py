@@ -6,6 +6,7 @@ from __future__ import annotations
 
 DEPS = [
     "fuchsia/gce_disk_manager",
+    "recipe_engine/path",
 ]
 
 
@@ -13,6 +14,10 @@ def RunSteps(api):
     # Exercises main entry points
     api.gce_disk_manager.mount_shared_cache(
         "test mount shared cache",
+        "fake.x64-asan-subbuild",
+    )
+    api.gce_disk_manager.save_cache_entry(
+        "test save cache entry",
         "fake.x64-asan-subbuild",
     )
     api.gce_disk_manager.create_cache_entry(
@@ -36,3 +41,11 @@ def RunSteps(api):
 
 def GenTests(api):
     yield api.test("basic")
+
+    yield (
+        api.test("warm_up_ram")
+        + api.path.exists(
+            api.path.cast_to_path("/mnt/shared-cache/cache/.jiri_root"),
+            api.path.cast_to_path("/mnt/shared-cache/cache/integration/.git"),
+        )
+    )

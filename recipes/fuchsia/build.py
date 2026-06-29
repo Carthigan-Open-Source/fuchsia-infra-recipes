@@ -87,50 +87,21 @@ def RunSteps(api, props):
     path = None
     if props.use_shared_cache:
         path = api.gce_disk_manager.PD_SSD_CACHE_DIR
-        api.gce_disk_manager.mount_shared_cache(
-            "mount shared cache", api.buildbucket.build.builder.builder
-        )
-        # This brings down the time needed for the checkout step when using the
-        # shared cache infrastructure by loading critical data structures into
-        # RAM. This prevents the slower networked disk from being the bottleneck
-        # for IO operations. This must be done before the checkout step, otherwise
-        # we will not see the benefit.
-        with api.step.nest("warm up RAM for checkout step") as presentation:
-            jiri_root_path = api.path.join(
-                api.gce_disk_manager.PD_SSD_CACHE_DIR, ".jiri_root"
-            )
-            integration_git_path = api.path.join(
-                api.gce_disk_manager.PD_SSD_CACHE_DIR, "integration", ".git"
-            )
-            if api.path.exists(jiri_root_path) and api.path.exists(
-                integration_git_path
-            ):
-                # Read from jiri root and integration/.git
-                api.step(
-                    "read from jiri root and integration/.git",
-                    cmd=[
-                        "tar",
-                        "-cf",
-                        "/dev/null",
-                        jiri_root_path,
-                        integration_git_path,
-                    ],
-                )
 
     try:
         success = False
+        if props.use_shared_cache:
+            api.gce_disk_manager.mount_shared_cache(
+                "mount shared cache", api.buildbucket.build.builder.builder
+            )
         build(api, props, spec, path, bb_input)
         success = True
     finally:
         if props.use_shared_cache:
             if success:
-                api.gce_disk_manager.create_cache_entry(
-                    "create cache entry",
+                api.gce_disk_manager.save_cache_entry(
+                    "save cache entry",
                     api.buildbucket.build.builder.builder,
-                )
-                api.gce_disk_manager.delete_old_cache_entries(
-                    "delete old cache entries",
-                    builder_name=api.buildbucket.build.builder.builder,
                 )
             else:
                 api.gce_disk_manager.cleanup_shared_cache("cleanup the shared cache")
