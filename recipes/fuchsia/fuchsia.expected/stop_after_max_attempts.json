@@ -2708,6 +2708,20 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "launch/collect.2.process results.Shard2.ensure infra/3pp/tools/cpython3/${platform}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.2.process results.Shard2.ensure infra/3pp/tools/cpython3/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@"
+    ]
+  },
+  {
     "cmd": [
       "vpython3",
       "-u",
@@ -2715,7 +2729,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/600_tmp_2/test_results/hello/syslog.txt",
+      "RECIPE_MODULE[fuchsia::python3]/resources/cipd.ensure",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2731,20 +2745,31 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "launch/collect.2.process results.Shard2.read syslog.txt",
+    "name": "launch/collect.2.process results.Shard2.ensure infra/3pp/tools/cpython3/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@syslog.txt@@@"
+      "@@@STEP_NEST_LEVEL@6@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/3pp/tools/cpython3/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.2.process results.Shard2.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {
     "cmd": [
-      "[CLEANUP]/test-orchestration-inputs_tmp_1/symbolizer",
-      "--symbol-server",
-      "gs://gcs-bucket/debug",
-      "--symbol-cache",
-      "[CACHE]/symbol"
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
     "luci_context": {
@@ -2759,9 +2784,82 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "launch/collect.2.process results.Shard2.symbolize syslog.txt",
-    "stdin": "extra log contents",
-    "timeout": 300,
+    "name": "launch/collect.2.process results.Shard2.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@6@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
+      "-ensure-file",
+      "infra/3pp/tools/cpython3/${platform} version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.2.process results.Shard2.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@6@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/cpython3/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
+      "RECIPE_MODULE[fuchsia::symbolize]/resources/batch_symbolize.py",
+      "--input",
+      "{\"cmd\": [\"[CLEANUP]/test-orchestration-inputs_tmp_1/symbolizer\", \"--symbol-server\", \"gs://gcs-bucket/debug\", \"--symbol-cache\", \"[CACHE]/symbol\"], \"paths\": [\"[CLEANUP]/600_tmp_2/test_results/hello/syslog.txt\", \"[CLEANUP]/600_tmp_2/test_results/goodbye/syslog.txt\"]}"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.2.process results.Shard2.symbolize test failure logs",
+    "timeout": 310,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.2.process results.Shard2.read test logs",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2790,9 +2888,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "launch/collect.2.process results.Shard2.read hello/syslog.txt",
+    "name": "launch/collect.2.process results.Shard2.read test logs.read hello/syslog.txt",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {
@@ -2819,68 +2917,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "launch/collect.2.process results.Shard2.read syslog.txt (2)",
+    "name": "launch/collect.2.process results.Shard2.read test logs.read goodbye/syslog.txt",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@syslog.txt@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[CLEANUP]/test-orchestration-inputs_tmp_1/symbolizer",
-      "--symbol-server",
-      "gs://gcs-bucket/debug",
-      "--symbol-cache",
-      "[CACHE]/symbol"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "launch/collect.2.process results.Shard2.symbolize syslog.txt (2)",
-    "stdin": "extra log contents",
-    "timeout": 300,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/600_tmp_2/test_results/goodbye/syslog.txt",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "launch/collect.2.process results.Shard2.read goodbye/syslog.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {
@@ -3196,8 +3235,6 @@
       "@@@STEP_LOG_LINE@summary.json@  ]@@@",
       "@@@STEP_LOG_LINE@summary.json@}@@@",
       "@@@STEP_LOG_END@summary.json@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@syslog.txt@@@",
       "@@@STEP_LOG_LINE@triage_output@triage info@@@",
       "@@@STEP_LOG_END@triage_output@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=600@@@",

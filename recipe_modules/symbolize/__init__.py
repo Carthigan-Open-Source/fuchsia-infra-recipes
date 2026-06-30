@@ -7,6 +7,8 @@ from __future__ import annotations
 from .api import SymbolizeApi as API
 
 DEPS = [
+    "fuchsia/python3",
+    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/raw_io",
     "recipe_engine/step",

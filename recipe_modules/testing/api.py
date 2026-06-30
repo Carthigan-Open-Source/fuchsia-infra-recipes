@@ -21,6 +21,12 @@ from RECIPE_MODULES.fuchsia.utils import nice_duration, pluralize
 # of the tests that were run.
 TEST_SUMMARY_JSON = "summary.json"
 
+# Limits on the number of failing test runs for which we read and
+# attach logs to prevent exceeding Buildbucket build step size limits
+# when there are massive test failures.
+MAX_FAILING_TESTS_PER_TASK = 20
+MAX_FAILING_TESTS_PER_BUILD = 100
+
 # Property used to pass the CAS digest of test coverage metadata between builds.
 TEST_CATEGORY_CAS_DIGEST_PROPERTY = "test_category_cas_digest"
 
@@ -248,7 +254,29 @@ class FuchsiaTestResults:
                     self._fail_name_to_tests[test["name"]].append(test)
 
     def present_tests(self, show_failures_in_red):
+        task_failed_test_count = 0
+        omitted_count = 0
+        limit_reason = ""
+
+        tests_to_present = []
         for test in self.failed_tests + self.flaked_tests:
+            task_failed_test_count += 1
+            if (
+                self._api.testing._build_failed_test_count
+                >= MAX_FAILING_TESTS_PER_BUILD
+            ):
+                omitted_count += 1
+                limit_reason = f"build limit of {MAX_FAILING_TESTS_PER_BUILD}"
+                continue
+            if task_failed_test_count > MAX_FAILING_TESTS_PER_TASK:
+                omitted_count += 1
+                limit_reason = f"task limit of {MAX_FAILING_TESTS_PER_TASK}"
+                continue
+
+            tests_to_present.append(test)
+            self._api.testing._build_failed_test_count += 1
+
+        for test in tests_to_present:
             infra_failure = False
             if test["result"] == self._TEST_RESULT_TIMEOUT:
                 status = "timed out"
@@ -259,18 +287,18 @@ class FuchsiaTestResults:
 
             step = self._api.step.empty(f"{status}: {test['name']}")
             for output_file in test["output_files"]:
-                # Failed test output files should have been read into
-                # self._outputs by Task.process_result().
                 test_output_dir = test.get("output_dir", "")
                 if test_output_dir != "":
                     output_file = f"{test_output_dir}/{output_file}"
                 log_name = self._api.path.basename(output_file)
                 if log_name not in self.logs_to_present:
                     continue
-                output = self.outputs[output_file]
-                if not output.strip():
-                    log_name += " (empty)"
-                step.presentation.logs[log_name] = output.splitlines()
+                # This will hit the cache and not run any steps.
+                if output_file in self.outputs:
+                    output = self.outputs[output_file]
+                    if not output.strip():
+                        log_name += " (empty)"
+                    step.presentation.logs[log_name] = output.splitlines()
 
             # If present, show the build label to aid debugging.
             summary_text = ""
@@ -283,6 +311,15 @@ class FuchsiaTestResults:
                 step.presentation.status = self._api.step.INFRA_FAILURE
             elif show_failures_in_red:
                 step.presentation.status = self._api.step.FAILURE
+
+        if omitted_count > 0:
+            step = self._api.step.empty(
+                f"and {omitted_count} more failing test runs ({limit_reason} reached)"
+            )
+            step.presentation.step_summary_text = (
+                f"Omitted presenting logs for {omitted_count} "
+                f"failing test runs to prevent exceeding build step limits."
+            )
 
         # There's recipe overhead that makes step creation slow, which we mitigate
         # by cramming all the passed tests into a single step. We also skip
@@ -706,7 +743,11 @@ class Task(swarming_retry_api.TriggeredTask):
         # Note this assumes the outputs are all valid UTF-8 (See fxb/9500).
         for output_name, output_path in test_results.summary.get("outputs", {}).items():
             attempt.logs[output_name] = test_results.get_output(output_path)
+        test_logs_to_symbolize = []
+        logs_to_read = []
+        task_failed_test_count = 0
         for test in failed_tests + flaked_tests:
+            task_failed_test_count += 1
             for output_file in test["output_files"]:
                 test_output_dir = test.get("output_dir", "")
                 if test_output_dir != "":
@@ -720,12 +761,25 @@ class Task(swarming_retry_api.TriggeredTask):
                         # output file since that comes from the task output file
                         # for the entire task which was already symbolized along
                         # with other invocation-level logs.
-                        process_log(
-                            get_log_to_process(test_results.results_dir / output_file)
+                        test_logs_to_symbolize.append(
+                            test_results.results_dir / output_file
                         )
-                    # Proactively read the log so that we can use an empty step
-                    # that doesn't have "execution details" or "stdout" logs to
-                    # present the failed test more clearly.
+                    if task_failed_test_count <= MAX_FAILING_TESTS_PER_TASK:
+                        logs_to_read.append(output_file)
+
+        if test_logs_to_symbolize and (targets_fuchsia or targets_linux):
+            self._api.symbolize.in_place(
+                symbolizer_tool=self._orchestration_inputs.symbolizer_tool,
+                paths=test_logs_to_symbolize,
+                name="symbolize test failure logs",
+                debug_symbol_url=self._debug_symbol_url,
+            )
+
+        if logs_to_read:
+            # Proactively read the log to populate self.outputs, avoiding noisy
+            # steps to read the logs during test result presentation.
+            with self._api.step.nest("read test logs"):
+                for output_file in logs_to_read:
                     test_results.get_output(output_file)
 
         triage_step = test_results.run_triage(
@@ -841,6 +895,12 @@ class TestingApi(recipe_api.RecipeApi):
     TEST_SUMMARY_JSON = TEST_SUMMARY_JSON
     TEST_CATEGORY_CAS_DIGEST_PROPERTY = TEST_CATEGORY_CAS_DIGEST_PROPERTY
     _TEST_RESULT_INFRA_FAILURE = "INFRA_FAIL"
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Keep track of how many tests have failed in the current build, so we
+        # can avoid presenting more than MAX_FAILING_TESTS_PER_BUILD tests.
+        self._build_failed_test_count = 0
 
     def shard_name_from_task(self, shard_name):
         """Removes builder/bucket suffix from task name to get the shard name.

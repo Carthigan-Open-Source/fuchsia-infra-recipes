@@ -472,6 +472,39 @@ def GenTests(api):
         )
     )
 
+    build_limit_tests = [f"test{int(i):02}" for i in range(20)]
+    build_limit_shards = [
+        api.testsharder.shard(
+            name=f"fuchsia-000{i}",
+            tests=build_limit_tests,
+            dimensions=dict(os="Fuchsia", device_type="QEMU"),
+            env_name="QEMU-x64",
+        )
+        for i in range(6)
+    ]
+    build_limit_task_results = [
+        api.swarming.task_result(
+            id=str(800 + i), name=f"fuchsia-000{i}", outputs=test_task_outputs
+        )
+        for i in range(6)
+    ]
+    build_limit_step_data = api.testing.task_retry_step_data(
+        build_limit_task_results, iteration=0
+    )
+    for i in range(6):
+        build_limit_step_data += api.testing.test_step_data(
+            shard_name=f"fuchsia-000{i}",
+            tests=build_limit_tests,
+            iteration=0,
+            failure=True,
+        )
+
+    yield (
+        api.buildbucket_util.test("exceed_build_test_limit", status="FAILURE")
+        + api.testsharder.execute("load test shards", shards=build_limit_shards)
+        + build_limit_step_data
+    )
+
     yield (
         api.buildbucket_util.test(
             "failed_affected_tests_aborts_early", status="FAILURE"

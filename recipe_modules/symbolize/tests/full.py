@@ -38,6 +38,19 @@ def RunSteps(api, props):
             debug_symbol_url=props.debug_symbol_url,
             json_output="path/to/symbolizer-output.json",
         )
+        api.symbolize.in_place(
+            symbolizer_tool="symbolizer-tool",
+            paths=[],
+            build_id_dirs=props.build_id_dirs,
+            debug_symbol_url=props.debug_symbol_url,
+        )
+        if props.debug_symbol_url or props.build_id_dirs:
+            api.symbolize.in_place(
+                symbolizer_tool="symbolizer-tool",
+                paths=[api.symbolize.m.path.start_dir / "foo.txt"],
+                build_id_dirs=props.build_id_dirs,
+                debug_symbol_url=props.debug_symbol_url,
+            )
 
 
 def GenTests(api):
@@ -58,5 +71,19 @@ def GenTests(api):
         + api.properties(debug_symbol_url="gs://artifacts/debug")
         + api.step_data(
             "nest.symbolize logs", times_out_after=SYMBOLIZER_TIMEOUT_SECS + 1
+        )
+    )
+
+    yield (
+        api.test("in_place_failure", status="INFRA_FAILURE")
+        + api.properties(debug_symbol_url="gs://artifacts/debug")
+        + api.step_data("nest.symbolize logs (2)", retcode=1)
+    )
+
+    yield (
+        api.test("in_place_timeout")
+        + api.properties(debug_symbol_url="gs://artifacts/debug")
+        + api.step_data(
+            "nest.symbolize logs (2)", times_out_after=SYMBOLIZER_TIMEOUT_SECS + 5 + 1
         )
     )
