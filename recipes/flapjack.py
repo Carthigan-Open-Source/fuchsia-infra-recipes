@@ -16,7 +16,7 @@ from PB.recipes.fuchsia.flapjack import InputProperties
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 
 # Module-level constants
-DEFAULT_FLAPJACK_VERSION = "version:test-ripgrep"
+DEFAULT_FLAPJACK_VERSION = "dogfood"
 DEFAULT_GCP_PROJECT = (
     "fuchsia-flapjack-vuln-scanning"  # Production scanning GCP project
 )
@@ -100,7 +100,7 @@ def RunSteps(api: Any, props: InputProperties) -> None:
         "--commit=HEAD",
         f"--output_vulns_to={tmp_vulns_dir}",
         f"--project_id={gcp_project}",
-        "--model=vertex_http",
+        "--model=vertex_http:locations/global/publishers/google/models/gemini-3-flash-preview:locations/global/publishers/google/models/gemini-3.1-pro-preview",
         "--uid=",
         "--gid=",
     ]
@@ -195,7 +195,7 @@ def run_critic(
         f"--criticize_file={report_file}",
         f"--project_id={gcp_project}",
         f"--prompt={critic_prompt_template}",
-        "--model=vertex_http",
+        "--model=vertex_http:locations/global/publishers/google/models/gemini-3-flash-preview:locations/global/publishers/google/models/gemini-3.1-pro-preview",
         "--uid=",
         "--gid=",
     ]
