@@ -2,13 +2,13 @@
 # Do not modify manually. All changes will be overwritten.
 
 fuchsia/infra/lkg/linux-amd64
-	git_revision:d843989857c98ceba98ca83f6dbee46c827a3ce5
-	UbKiKAugrjo7kLigGQTVTiuRKMHfyTumzcLdib81GDIC
+	git_revision:42ac5cfd31c2a51a38bdbd16f698de86ef990b13
+	L5huoeSckUGDniN7BkhE1ZWvO7BhsVtbDvWSZMMxxNkC
 
 fuchsia/infra/lkg/mac-amd64
-	git_revision:d843989857c98ceba98ca83f6dbee46c827a3ce5
-	ugRssodd_XZDMRVtZlsesFMFZuHl6UkLhIy9-eo5z7IC
+	git_revision:42ac5cfd31c2a51a38bdbd16f698de86ef990b13
+	o9ZlRFqEqgNOWg4cXO2xkB9j1yt8tyzzb--JJv3SYqQC
 
 fuchsia/infra/lkg/mac-arm64
-	git_revision:d843989857c98ceba98ca83f6dbee46c827a3ce5
-	cTJRVRvWG9cAVc3G-elMDEfvMEzPHV2Byx0on8Rr9YoC
+	git_revision:42ac5cfd31c2a51a38bdbd16f698de86ef990b13
+	uEmJ6Ks3Fu7iR3GXlw6-ZZ5XdEuoRTW_sFoCONzUlOsC
