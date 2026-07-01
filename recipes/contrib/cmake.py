@@ -17,7 +17,6 @@ DEPS = [
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/cmake",
-    "fuchsia/git",
     "fuchsia/git_checkout",
     "fuchsia/go",
     "fuchsia/linux_sdk",
@@ -141,10 +140,6 @@ def RunSteps(api, props):
         git_checkout = manifest.directories[relpath(api, src_dir)].git_checkout
         git_checkout.repo_url = GIT_URL
         git_checkout.revision = revision
-
-        if target_platform.is_win:
-            with api.context(cwd=src_dir):
-                api.git.apply_patchfile(api.resource("cmake.patch"))
 
         build_dir = api.path.start_dir.joinpath("src", "cmake-build")
         install_dir = api.path.start_dir / "cmake"
