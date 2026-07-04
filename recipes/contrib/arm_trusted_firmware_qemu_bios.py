@@ -12,7 +12,6 @@ DEPS = [
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/cmake",
-    "fuchsia/git",
     "fuchsia/git_checkout",
     "fuchsia/ninja",
     "fuchsia/raw_result",
@@ -28,7 +27,7 @@ DEPS = [
 RECIPE_SALT = "1"
 
 TRUSTED_FIRMWARE_REPO = "https://fuchsia.googlesource.com/third_party/github.com/ARM-software/arm-trusted-firmware"
-TRUSTED_FIRMWARE_REF = "refs/tags/v2.13"
+TRUSTED_FIRMWARE_REF = "refs/tags/v2.15.0"
 
 UBOOT_REPO = "https://third-party-mirror.googlesource.com/u-boot"
 UBOOT_REF = "refs/tags/upstream/v2026.01"
@@ -133,20 +132,11 @@ def RunSteps(api):
     uboot = uboot_root / "u-boot.bin"
 
     with api.step.nest("trusted firmware"):
-        with api.context(cwd=tf_root, env_prefixes={"PATH": [bin_dir]}):
-            # No build options affect the compilation of `fiptool`, so we
-            # patch to silence a warning (turned error) in source.
-            api.git.apply_patchfile(
-                api.resource("arm-trusted-firmware.fiptool-ccflags.patch")
-            )
-
-            # Defines the PLAT_QEMU_TRNG_SOURCES variable and includes the
-            # value among BL31 sources. This enables us to conveniently
-            # implement the stubs required for TRNG support.
-            api.git.apply_patchfile(
-                api.resource("arm-trusted-firmware.trng-sources.patch")
-            )
-
+        with api.context(
+            cwd=tf_root,
+            env={"BL31_SOURCES": api.resource("qemu_trng.c")},
+            env_prefixes={"PATH": [bin_dir]},
+        ):
             api.step(
                 "make",
                 [
@@ -158,7 +148,7 @@ def RunSteps(api):
                     "LD=ld.lld",
                     "HOSTCC=clang",
                     "HOSTCPP=clang++",
-                    "HOSTLD=ld.lld",
+                    "HOSTLD=clang",
                     f"OPENSSL_DIR={boringssl_install_dir}",
                     "PLAT=qemu",
                     # We use GIC3 in our arm64 QEMU TCG configuration.
@@ -167,8 +157,6 @@ def RunSteps(api):
                     "NEED_BL33=yes",  # Not autoconfigured when BL33 is set
                     "LOG_LEVEL=LOG_LEVEL_INFO",  # A logging nice-to-have
                     "TRNG_SUPPORT=1",
-                    # Variable introduced by a git patch above.
-                    f"PLAT_QEMU_TRNG_SOURCES={api.resource('qemu_trng.c')}",
                     "qemu_fw.bios",
                 ],
             )
