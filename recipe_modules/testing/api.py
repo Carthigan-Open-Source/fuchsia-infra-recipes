@@ -670,6 +670,9 @@ class Task(swarming_retry_api.TriggeredTask):
         if self._api.path.exists(summary_json_path):
             tefmocheck_cmd.extend(("-test-summary-json", summary_json_path))
 
+        for abs_path in self._orchestration_inputs.tefmocheck_config_sources:
+            tefmocheck_cmd.extend(("-checks-config", abs_path))
+
         tefmocheck_cmd.extend(
             ("-json-output", self._api.json.output(add_json_log=False))
         )

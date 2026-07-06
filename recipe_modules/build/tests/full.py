@@ -419,3 +419,43 @@ def GenTests(api):
             api.raw_io.output_text('environment_tags: "value"'),
         )
     )
+
+    yield (
+        test("tefmocheck_internal_run", project="turquoise", builder="internal-release")
+        + api.properties(extract_artifacts=True)
+        + api.step_data(
+            "read tefmocheck_rules_manifest",
+            api.file.read_json(
+                [
+                    "../../tools/testing/tefmocheck/check-configs.yaml",
+                    "../../vendor/google/tools/testing/tefmocheck/private-check-configs.yaml",
+                ]
+            ),
+        )
+        + api.build.create_shards()
+    )
+
+    yield (
+        test(
+            "tefmocheck_public_tryjob",
+            tryjob=True,
+            project="fuchsia",
+            builder="fuchsia-x64",
+        )
+        + api.properties(extract_artifacts=True)
+        + api.step_data(
+            "read tefmocheck_rules_manifest",
+            api.file.read_json(["../../tools/testing/tefmocheck/check-configs.yaml"]),
+        )
+        + api.build.create_shards()
+    )
+
+    yield (
+        test("tefmocheck_empty_manifest_fallback")
+        + api.properties(extract_artifacts=True)
+        + api.step_data(
+            "read tefmocheck_rules_manifest",
+            api.file.read_json([]),
+        )
+        + api.build.create_shards()
+    )
