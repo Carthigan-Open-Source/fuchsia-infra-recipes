@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from typing import Any
 
 from recipe_engine import post_process
@@ -120,8 +121,6 @@ def RunSteps(api: Any, props: InputProperties) -> None:
         return
 
     # 6. Run Critic on each finding
-    findings = []
-
     critic_prompt_template = """# OUTPUT FORMAT
 
 Output your opinion on the input vulnerability report, encoded as JSON:
@@ -141,8 +140,9 @@ Output only the JSON and nothing else, e.g. no commentary outside the JSON objec
 Include in your brief_notes detailed justification for the exploitable_probability given.
 Evaluate the vulnerability report provided. Record the probability that the vulnerability is real, that the details in the writeup are correct, and it could be exploited by an adversary."""
 
+    findings_data = []
     for report_file in report_files:
-        finding = run_critic(
+        finding, prob, notes = run_critic(
             api,
             report_file,
             one_shot_path,
@@ -150,31 +150,52 @@ Evaluate the vulnerability report provided. Record the probability that the vuln
             checkout.root_dir,
             gcp_project,
             critic_prompt_template,
+            changed_files,
         )
         if finding:
-            findings.append(finding)
+            findings_data.append((finding, prob, notes))
 
-    # 7. Upload findings if any
-    if findings:
-        api.findings.upload_findings(findings)
+    # 7. Upload findings and process results
+    if findings_data:
+        uploadable_findings = [f for f, p, _ in findings_data if p >= 0.7]
+        if uploadable_findings:
+            api.findings.upload_findings(uploadable_findings)
 
-        for i, f in enumerate(findings, start=1):
+        high_confidence_findings = []
+        for i, (f, prob, notes) in enumerate(findings_data, start=1):
             step_name = f"vulnerability {i}: {f.location.file_path}"
             if len(step_name) > 80:
                 step_name = step_name[:77] + "..."
             step_result = api.step.empty(step_name)
-            step_result.presentation.status = api.step.FAILURE
+
+            if prob >= 0.80:
+                step_result.presentation.status = api.step.FAILURE
+                high_confidence_findings.append((f, prob, notes))
+            elif prob >= 0.50:
+                step_result.presentation.status = api.step.WARNING
+            else:
+                step_result.presentation.status = api.step.SUCCESS
+
+            step_result.presentation.step_text = (
+                f"Confidence: {prob * 100:.0f}%\n\n{notes}"
+            )
 
             log_lines = []
             log_lines.append(f"File: {f.location.file_path}")
             if f.location.range:
                 log_lines.append(f"Line: {f.location.range.start_line}")
-            log_lines.append(f"Message: {f.message}")
+            log_lines.append(f"Confidence: {prob * 100:.0f}%")
+            log_lines.append(f"Notes:\n{notes}")
             step_result.presentation.logs["details"] = log_lines
 
-        raise api.step.StepFailure(
-            f"Flapjack detected {len(findings)} potential vulnerabilities."
-        )
+        if high_confidence_findings:
+            top_summary = (
+                f"Flapjack detected {len(high_confidence_findings)} high-confidence"
+                " vulnerability(s) (>=80% exploitable):\n"
+            )
+            for f, prob, _ in high_confidence_findings:
+                top_summary += f"\n• [{prob * 100:.0f}%] {f.location.file_path}"
+            raise api.step.StepFailure(top_summary)
 
 
 def run_critic(
@@ -185,7 +206,8 @@ def run_critic(
     checkout_root: Any,
     gcp_project: str,
     critic_prompt_template: str,
-) -> findings_pb.Finding | None:
+    changed_files: Sequence[str] = (),
+) -> tuple[findings_pb.Finding | None, float, str]:
     """Runs the Critic on a single finding and returns a LUCI Finding if valid."""
     step_name = f"criticize {report_file.name}"
     critic_cmd = [
@@ -213,45 +235,41 @@ def run_critic(
         step_result.presentation.step_text = (
             "Failed to extract JSON from Critic output."
         )
-        return None
+        return None, 0.0, ""
 
     try:
         critic_data = api.json.loads(json_str)
     except Exception as e:
         step_result.presentation.step_text = f"Failed to parse JSON: {e}"
         step_result.presentation.logs["raw_stdout"] = stdout_text.splitlines()
-        return None
+        return None, 0.0, ""
 
     prob = critic_data.get("exploitable_probability", 0.0)
     notes = critic_data.get("brief_notes", "")
 
     step_result.presentation.step_text = f"Exploitable Probability: {prob}"
 
-    if prob >= 0.7:
-        report_content = api.file.read_text(f"read {report_file.name}", report_file)
-        file_path, line_num = parse_file_line(report_content)
+    report_content = api.file.read_text(f"read {report_file.name}", report_file)
+    file_path, line_num = parse_file_line(report_content, changed_files)
 
-        if file_path:
-            comment_message = f"[Flapjack Critic] Potential vulnerability detected (Confidence: {prob * 100:.0f}%)\n\n{notes}"
-            start_line = line_num or 0
-            finding = findings_pb.Finding(
-                category="flapjack_critic",
-                location=findings_pb.Location(
-                    file_path=file_path,
-                    range=findings_pb.Location.Range(
-                        start_line=start_line,
-                        end_line=start_line,
-                    )
-                    if start_line > 0
-                    else None,
-                ),
-                message=comment_message,
-                severity_level=findings_pb.Finding.SEVERITY_LEVEL_WARNING,
+    comment_message = f"[Flapjack Critic] Potential vulnerability detected (Confidence: {prob * 100:.0f}%)\n\n{notes}"
+    start_line = line_num or 0
+    finding = findings_pb.Finding(
+        category="flapjack_critic",
+        location=findings_pb.Location(
+            file_path=file_path,
+            range=findings_pb.Location.Range(
+                start_line=start_line,
+                end_line=start_line,
             )
-            api.findings.populate_source_from_current_build(finding.location)
-            return finding
-
-    return None
+            if start_line > 0
+            else None,
+        ),
+        message=comment_message,
+        severity_level=findings_pb.Finding.SEVERITY_LEVEL_WARNING,
+    )
+    api.findings.populate_source_from_current_build(finding.location)
+    return finding, prob, notes
 
 
 def extract_json(text: str) -> str | None:
@@ -271,13 +289,23 @@ def extract_json(text: str) -> str | None:
     return None
 
 
-def parse_file_line(report_content: str) -> tuple[str | None, int | None]:
+def parse_file_line(
+    report_content: str, changed_files: Sequence[str] = ()
+) -> tuple[str | None, int | None]:
     """Parses File: and Line: fields from Flapjack report content."""
     file_match = re.search(r"^File:\s*(.*?)$", report_content, re.MULTILINE)
     line_match = re.search(r"^Line:\s*(\d+)$", report_content, re.MULTILINE)
 
     file_path = file_match.group(1).strip() if file_match else None
     line_num = int(line_match.group(1)) if line_match else None
+
+    if not file_path and changed_files:
+        for cf in changed_files:
+            if cf in report_content:
+                file_path = cf
+                break
+        if not file_path:
+            file_path = changed_files[0]
 
     return file_path, line_num
 
@@ -334,8 +362,12 @@ def GenTests(api: Any) -> Any:
             "criticize _vuln_1.md",
             stdout=api.raw_io.output_text(critic_output_reject),
         )
+        + api.step_data(
+            "read _vuln_1.md",
+            api.file.read_text("File: src/main.cc\nLine: 10"),
+        )
         + api.post_check(post_process.MustRun, "criticize _vuln_1.md")
-        + api.post_check(post_process.DoesNotRun, "read _vuln_1.md")
+        + api.post_check(post_process.DoesNotRun, "findings.upload_findings")
         + api.post_process(post_process.DropExpectation)
     )
 
@@ -361,6 +393,37 @@ def GenTests(api: Any) -> Any:
         + api.step_data(
             "criticize _vuln_1.md",
             stdout=api.raw_io.output_text(critic_output_accept),
+        )
+        + api.step_data(
+            "read _vuln_1.md",
+            api.file.read_text(report_content),
+        )
+        + api.post_check(post_process.MustRun, "criticize _vuln_1.md")
+        + api.post_check(post_process.MustRun, "read _vuln_1.md")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    critic_output_warning = """
+    some log output
+    security_critic: ```json
+    {
+      "exploitable_probability": 0.75,
+      "process_impacted": "renderer",
+      "rce_probability": 0.5,
+      "sandbox_escape_probability": 0.0,
+      "severity": 2,
+      "brief_notes": "Possible UAF vulnerability."
+    }
+    ```
+    """
+    yield (
+        api.buildbucket_util.test("critic_warning_only", tryjob=True)
+        + properties()
+        + api.git.get_changed_files("get changed files", ["src/main.cc"])
+        + api.step_data("list vulnerabilities", api.file.listdir(["_vuln_1.md"]))
+        + api.step_data(
+            "criticize _vuln_1.md",
+            stdout=api.raw_io.output_text(critic_output_warning),
         )
         + api.step_data(
             "read _vuln_1.md",
@@ -467,6 +530,40 @@ def GenTests(api: Any) -> Any:
         + api.step_data(
             "read _vuln_1.md",
             api.file.read_text(long_report_content),
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test("critic_no_file_header_matched", tryjob=True)
+        + properties()
+        + api.expect_status("FAILURE")
+        + api.git.get_changed_files("get changed files", ["src/main.cc"])
+        + api.step_data("list vulnerabilities", api.file.listdir(["_vuln_1.md"]))
+        + api.step_data(
+            "criticize _vuln_1.md",
+            stdout=api.raw_io.output_text(critic_output_accept),
+        )
+        + api.step_data(
+            "read _vuln_1.md",
+            api.file.read_text("Vulnerability in src/main.cc without header"),
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test("critic_no_file_header_unmatched", tryjob=True)
+        + properties()
+        + api.expect_status("FAILURE")
+        + api.git.get_changed_files("get changed files", ["other/file.cc"])
+        + api.step_data("list vulnerabilities", api.file.listdir(["_vuln_1.md"]))
+        + api.step_data(
+            "criticize _vuln_1.md",
+            stdout=api.raw_io.output_text(critic_output_accept),
+        )
+        + api.step_data(
+            "read _vuln_1.md",
+            api.file.read_text("Vulnerability completely without filename"),
         )
         + api.post_process(post_process.DropExpectation)
     )
