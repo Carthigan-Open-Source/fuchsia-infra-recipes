@@ -1,0 +1,20 @@
+// Copyright 2026 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.fuchsia.eval;
+
+message InputProperties {
+  // Jiri manifest to use.
+  string manifest = 1;
+
+  // Remote manifest repository.
+  string remote = 2;
+
+  // Jiri <package> attribute values indicating additional packages to fetch
+  // from the input manifest. By default, packages with attribute tags are
+  // skipped unless one or more of the attribute values are specified here.
+  repeated string checkout_attributes = 3;
+}
