@@ -149,6 +149,7 @@ def RunSteps(api):
                     "HOSTCC=clang",
                     "HOSTCPP=clang++",
                     "HOSTLD=clang",
+                    "FIPTOOL_CPPFLAGS=-Wno-c11-extensions",
                     f"OPENSSL_DIR={boringssl_install_dir}",
                     "PLAT=qemu",
                     # We use GIC3 in our arm64 QEMU TCG configuration.

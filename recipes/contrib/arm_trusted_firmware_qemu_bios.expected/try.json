@@ -3266,6 +3266,7 @@
       "HOSTCC=clang",
       "HOSTCPP=clang++",
       "HOSTLD=clang",
+      "FIPTOOL_CPPFLAGS=-Wno-c11-extensions",
       "OPENSSL_DIR=[CLEANUP]/bssl-install_tmp_1",
       "PLAT=qemu",
       "QEMU_USE_GIC_DRIVER=QEMU_GICV3",
