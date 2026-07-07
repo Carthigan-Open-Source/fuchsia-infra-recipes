@@ -177,14 +177,14 @@ Evaluate the vulnerability report provided. Record the probability that the vuln
                 step_result.presentation.status = api.step.SUCCESS
 
             step_result.presentation.step_text = (
-                f"Confidence: {prob * 100:.0f}%\n\n{notes}"
+                f"Exploitable Probability: {prob * 100:.0f}%\n\n{notes}"
             )
 
             log_lines = []
             log_lines.append(f"File: {f.location.file_path}")
             if f.location.range:
                 log_lines.append(f"Line: {f.location.range.start_line}")
-            log_lines.append(f"Confidence: {prob * 100:.0f}%")
+            log_lines.append(f"Exploitable Probability: {prob * 100:.0f}%")
             log_lines.append(f"Notes:\n{notes}")
             step_result.presentation.logs["details"] = log_lines
 
@@ -252,7 +252,7 @@ def run_critic(
     report_content = api.file.read_text(f"read {report_file.name}", report_file)
     file_path, line_num = parse_file_line(report_content, changed_files)
 
-    comment_message = f"[Flapjack Critic] Potential vulnerability detected (Confidence: {prob * 100:.0f}%)\n\n{notes}"
+    comment_message = f"[Flapjack Critic] Potential vulnerability detected (Exploitable Probability: {prob * 100:.0f}%)\n\n{notes}"
     start_line = line_num or 0
     finding = findings_pb.Finding(
         category="flapjack_critic",
