@@ -13,7 +13,10 @@ from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 DEPS = [
     "fuchsia/checkout",
     "fuchsia/raw_result",
+    "recipe_engine/context",
     "recipe_engine/properties",
+    "recipe_engine/resultdb",
+    "recipe_engine/step",
 ]
 
 PROPERTIES = InputProperties
@@ -21,11 +24,17 @@ PROPERTIES = InputProperties
 
 @wrap_run_steps
 def RunSteps(api, props):
-    api.checkout.fuchsia_with_options(
+    checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest,
         remote=props.remote,
         attributes=props.checkout_attributes,
     )
+    with api.context(cwd=checkout.root_dir):
+        cmd = [checkout.root_dir / props.script]
+        api.step(
+            "run " + props.script,
+            api.resultdb.wrap(cmd, require_build_inv=False),
+        )
 
 
 def GenTests(api):
@@ -38,6 +47,7 @@ def GenTests(api):
         return api.properties(
             manifest=manifest,
             remote=remote,
+            script="foo.sh",
             checkout_attributes=checkout_attributes or [],
             **kwargs,
         )

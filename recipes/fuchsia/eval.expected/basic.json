@@ -468,6 +468,16 @@
     ]
   },
   {
+    "cmd": [
+      "rdb",
+      "stream",
+      "--",
+      "[START_DIR]/fuchsia/foo.sh"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "run foo.sh"
+  },
+  {
     "name": "$result"
   }
 ]
