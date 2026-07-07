@@ -21,13 +21,6 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         """Returns a mock triage_sources.json file."""
         return ["../../config.triage", "../../other/config.triage"]
 
-    def mock_tefmocheck_rules_manifest(self):
-        """Returns a mock tefmocheck_rules_manifest.json file."""
-        return [
-            "../../tools/testing/tefmocheck/check-configs.yaml",
-            "../../vendor/google/tools/testing/tefmocheck/private-check-configs.yaml",
-        ]
-
     def mock_ctf_fidl_methods_manifest(self):
         """returns a mock ctf_fidl_method_summary.json file."""
         return ["ctf_fidl_method_summary.json"]

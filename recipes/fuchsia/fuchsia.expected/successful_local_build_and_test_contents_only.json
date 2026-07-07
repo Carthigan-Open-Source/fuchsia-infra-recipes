@@ -482,40 +482,6 @@
   },
   {
     "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/local_checkout_tmp_1/out/not-default/tefmocheck_rules_manifest.json",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build.read tefmocheck_rules_manifest",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tefmocheck_rules_manifest.json@[@@@",
-      "@@@STEP_LOG_LINE@tefmocheck_rules_manifest.json@  \"../../tools/testing/tefmocheck/check-configs.yaml\",@@@",
-      "@@@STEP_LOG_LINE@tefmocheck_rules_manifest.json@  \"../../vendor/google/tools/testing/tefmocheck/private-check-configs.yaml\"@@@",
-      "@@@STEP_LOG_LINE@tefmocheck_rules_manifest.json@]@@@",
-      "@@@STEP_LOG_END@tefmocheck_rules_manifest.json@@@"
-    ]
-  },
-  {
-    "cmd": [
       "[CLEANUP]/local_checkout_tmp_1/out/not-default/linux_x64/test_filterer",
       "-shards_json_path",
       "[{\"base_command\": [\"./linux_x64/botanist\", \"-level\", \"debug\", \"run\"], \"bot_dimensions\": {\"pool\": \"fuchsia.tests\"}, \"botanist_config\": \"botanist.config.json\", \"build_metadata\": {}, \"cipd_packages\": [{\"name\": \"emu_package\", \"subdir\": \"emu/bin\", \"version\": \"emu_version\"}, {\"name\": \"edk2_package\", \"subdir\": \"edk2\", \"version\": \"edk2_version\"}], \"deps\": [\"linux_x64/botanist\", \"linux_x64/ssh\"], \"enabled_experiments\": [], \"env_name\": \"QEMU-x64\", \"env_prefixes\": {\"PATH\": [\"out/not-default/linux_x64\"]}, \"environment\": {\"dimensions\": {\"device_type\": \"QEMU\"}, \"service_account\": \"\"}, \"expects_ssh\": true, \"experiment_specs\": [], \"host_cpu\": \"x64\", \"is_boot_test\": false, \"name\": \"QEMU\", \"relative_cwd\": \"out/not-default\", \"skippable\": false, \"summary_if_skipped\": {}, \"tests\": [{\"name\": \"hello\"}, {\"name\": \"goodbye\"}], \"tests_json\": \"QEMU_tests.json\", \"timeout_secs\": 1800}]",
@@ -1164,10 +1130,6 @@
       "[CLEANUP]/610_tmp_2/test_results",
       "-test-summary-json",
       "[CLEANUP]/610_tmp_2/test_results/summary.json",
-      "-checks-config",
-      "[CLEANUP]/local_checkout_tmp_1/tools/testing/tefmocheck/check-configs.yaml",
-      "-checks-config",
-      "[CLEANUP]/local_checkout_tmp_1/vendor/google/tools/testing/tefmocheck/private-check-configs.yaml",
       "-json-output",
       "/path/to/tmp/json"
     ],

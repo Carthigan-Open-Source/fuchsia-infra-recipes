@@ -26,7 +26,6 @@ SHARDS_JSON = "shards.json"
 FINT_SET_METADATA_JSON = "fint_set_metadata.json"
 TRIAGE_SOURCES_JSON = "triage_sources.json"
 CTF_FIDL_METHOD_SUMMARY_JSON = "ctf_fidl_method_summary.json"
-TEFMOCHECK_CAS_MANIFEST_JSON = "tefmocheck_cas_manifest.json"
 
 
 def tool_field(tool, linux_x64=False, **kwargs):
@@ -67,8 +66,6 @@ class TestOrchestrationInputs:
     ctf_fidl_method_summary: list
     ctf_fidl_method_summary_root: Path
     shards: list[Shard]
-    tefmocheck_config_sources: list
-    tefmocheck_config_sources_root: Path
 
     # Tools that will be copied to the orchestrator via CAS.
     # These should really all be linux_x64=True, but on Mac builders we don't have
@@ -117,8 +114,6 @@ class TestOrchestrationInputs:
             triage_sources_root=build_results.checkout.root_dir,
             ctf_fidl_method_summary=build_results.ctf_fidl_method_summary,
             ctf_fidl_method_summary_root=build_results.checkout.root_dir,
-            tefmocheck_config_sources=build_results.gn_results.tefmocheck_config_sources,
-            tefmocheck_config_sources_root=build_results.checkout.root_dir,
         )
         for field in dataclasses.fields(cls):
             tool_kwargs = field.metadata.get("tool_kwargs")
@@ -220,20 +215,6 @@ class TestOrchestrationInputs:
                 ],
                 ctf_fidl_method_summary_root=download_dir,
             )
-            tefmocheck_cas_manifest_json = (
-                api.file.read_json(
-                    "load tefmocheck check config sources",
-                    download_dir / TEFMOCHECK_CAS_MANIFEST_JSON,
-                    test_data=["tools/testing/tefmocheck/check-configs.yaml"],
-                )
-                or []
-            )
-            kwargs.update(
-                tefmocheck_config_sources=[
-                    download_dir / path for path in tefmocheck_cas_manifest_json
-                ],
-                tefmocheck_config_sources_root=download_dir,
-            )
 
         for field in dataclasses.fields(cls):
             tool_kwargs = field.metadata.get("tool_kwargs")
@@ -278,14 +259,6 @@ class TestOrchestrationInputs:
                 linkname=root / path,
                 target=self.triage_sources_root / path,
             )
-        tefmocheck_rel_paths = []
-        for path in self.tefmocheck_config_sources:
-            rel_path = self._api.path.relpath(path, self.tefmocheck_config_sources_root)
-            tefmocheck_rel_paths.append(rel_path)
-            symlink_tree.register_link(
-                linkname=root / rel_path,
-                target=path,
-            )
         for path in self.ctf_fidl_method_summary:
             complete_path = self.ctf_fidl_method_summary_root / path
             self._api.path.mock_add_paths(complete_path)
@@ -318,12 +291,6 @@ class TestOrchestrationInputs:
             f"write {TRIAGE_SOURCES_JSON}",
             data=self.triage_sources,
             dest=root / TRIAGE_SOURCES_JSON,
-            indent=2,
-        )
-        self._api.file.write_json(
-            f"write {TEFMOCHECK_CAS_MANIFEST_JSON}",
-            data=tefmocheck_rel_paths,
-            dest=root / TEFMOCHECK_CAS_MANIFEST_JSON,
             indent=2,
         )
         self._api.file.write_json(
