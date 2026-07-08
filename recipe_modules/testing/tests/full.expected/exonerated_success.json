@@ -450,6 +450,39 @@
     ]
   },
   {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/out/not-default/tefmocheck_rules_manifest.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "read tefmocheck_rules_manifest",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@tefmocheck_rules_manifest.json@[@@@",
+      "@@@STEP_LOG_LINE@tefmocheck_rules_manifest.json@  \"../../tools/testing/tefmocheck/check-configs.yaml\",@@@",
+      "@@@STEP_LOG_LINE@tefmocheck_rules_manifest.json@  \"../../vendor/google/tools/testing/tefmocheck/private-check-configs.yaml\"@@@",
+      "@@@STEP_LOG_LINE@tefmocheck_rules_manifest.json@]@@@",
+      "@@@STEP_LOG_END@tefmocheck_rules_manifest.json@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "launch/collect"
   },
@@ -1273,6 +1306,10 @@
       "[CLEANUP]/610_tmp_2/test_results",
       "-test-summary-json",
       "[CLEANUP]/610_tmp_2/test_results/summary.json",
+      "-checks-config",
+      "[START_DIR]/tools/testing/tefmocheck/check-configs.yaml",
+      "-checks-config",
+      "[START_DIR]/vendor/google/tools/testing/tefmocheck/private-check-configs.yaml",
       "-json-output",
       "/path/to/tmp/json"
     ],

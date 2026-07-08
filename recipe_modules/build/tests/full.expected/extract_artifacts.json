@@ -5456,6 +5456,39 @@
     ]
   },
   {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/out/not-default/tefmocheck_rules_manifest.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "read tefmocheck_rules_manifest",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@tefmocheck_rules_manifest.json@[@@@",
+      "@@@STEP_LOG_LINE@tefmocheck_rules_manifest.json@  \"../../tools/testing/tefmocheck/check-configs.yaml\",@@@",
+      "@@@STEP_LOG_LINE@tefmocheck_rules_manifest.json@  \"../../vendor/google/tools/testing/tefmocheck/private-check-configs.yaml\"@@@",
+      "@@@STEP_LOG_LINE@tefmocheck_rules_manifest.json@]@@@",
+      "@@@STEP_LOG_END@tefmocheck_rules_manifest.json@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "upload test orchestration inputs"
   },
@@ -5814,6 +5847,40 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
+      "[\n  \"tools/testing/tefmocheck/check-configs.yaml\",\n  \"vendor/google/tools/testing/tefmocheck/private-check-configs.yaml\"\n]",
+      "[CLEANUP]/test_orchestration_inputs_tmp_1/tefmocheck_cas_manifest.json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "upload test orchestration inputs.write tefmocheck_cas_manifest.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@tefmocheck_cas_manifest.json@[@@@",
+      "@@@STEP_LOG_LINE@tefmocheck_cas_manifest.json@  \"tools/testing/tefmocheck/check-configs.yaml\",@@@",
+      "@@@STEP_LOG_LINE@tefmocheck_cas_manifest.json@  \"vendor/google/tools/testing/tefmocheck/private-check-configs.yaml\"@@@",
+      "@@@STEP_LOG_LINE@tefmocheck_cas_manifest.json@]@@@",
+      "@@@STEP_LOG_END@tefmocheck_cas_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
       "[\n  \"out/not-default/ctf_fidl_method_summary.json\"\n]",
       "[CLEANUP]/test_orchestration_inputs_tmp_1/ctf_fidl_method_summary.json"
     ],
@@ -5845,7 +5912,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/symlink.py",
       "--link-json",
-      "{\"[START_DIR]/fuchsia/config.triage\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/config.triage\"], \"[START_DIR]/fuchsia/other/config.triage\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/other/config.triage\"], \"[START_DIR]/fuchsia/out/not-default/ctf_fidl_method_summary.json\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/out/not-default/ctf_fidl_method_summary.json\"], \"[START_DIR]/fuchsia/out/not-default/generated_header.h\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/generated_sources/out/not-default/generated_header.h\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/covargs\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/covargs\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/fidl_coverage\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/fidl_coverage\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/llvm-cov\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/llvm-cov\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/llvm-profdata\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/llvm-profdata\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/llvm-symbolizer\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/perfcompare\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/perfcompare\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/resultdb\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/resultdb\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/symbolizer\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/symbolizer\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/tefmocheck\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/tefmocheck\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/test_filterer\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/test_filterer\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/triage\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/triage\"]}"
+      "{\"[START_DIR]/fuchsia/config.triage\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/config.triage\"], \"[START_DIR]/fuchsia/other/config.triage\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/other/config.triage\"], \"[START_DIR]/fuchsia/out/not-default/ctf_fidl_method_summary.json\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/out/not-default/ctf_fidl_method_summary.json\"], \"[START_DIR]/fuchsia/out/not-default/generated_header.h\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/generated_sources/out/not-default/generated_header.h\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/covargs\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/covargs\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/fidl_coverage\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/fidl_coverage\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/llvm-cov\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/llvm-cov\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/llvm-profdata\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/llvm-profdata\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/llvm-symbolizer\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/llvm-symbolizer\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/perfcompare\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/perfcompare\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/resultdb\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/resultdb\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/symbolizer\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/symbolizer\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/tefmocheck\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/tefmocheck\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/test_filterer\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/test_filterer\"], \"[START_DIR]/fuchsia/out/not-default/linux_x64/triage\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/triage\"], \"[START_DIR]/fuchsia/tools/testing/tefmocheck/check-configs.yaml\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/tools/testing/tefmocheck/check-configs.yaml\"], \"[START_DIR]/fuchsia/vendor/google/tools/testing/tefmocheck/private-check-configs.yaml\": [\"[CLEANUP]/test_orchestration_inputs_tmp_1/vendor/google/tools/testing/tefmocheck/private-check-configs.yaml\"]}"
     ],
     "infra_step": true,
     "luci_context": {
@@ -6203,6 +6270,39 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@ctf_fidl_method_summary.json@\"\"@@@",
       "@@@STEP_LOG_END@ctf_fidl_method_summary.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/test-orchestration-inputs_tmp_1/tefmocheck_cas_manifest.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "download test orchestration inputs.load tefmocheck check config sources",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@tefmocheck_cas_manifest.json@[@@@",
+      "@@@STEP_LOG_LINE@tefmocheck_cas_manifest.json@  \"tools/testing/tefmocheck/check-configs.yaml\"@@@",
+      "@@@STEP_LOG_LINE@tefmocheck_cas_manifest.json@]@@@",
+      "@@@STEP_LOG_END@tefmocheck_cas_manifest.json@@@"
     ]
   },
   {
