@@ -9,6 +9,7 @@ from .test_api import FuchsiaTestTestApi as TEST_API
 
 DEPS = [
     "fuchsia/build",
+    "fuchsia/buildbucket_util",
     "fuchsia/catapult",
     "fuchsia/emu",
     "fuchsia/gsutil",

@@ -383,6 +383,8 @@ class FuchsiaTestResults:
             "product": oi.fint_set_metadata.product,
             "test_environment": self.env_name,
         }
+        if self._api.buildbucket_util.is_dev_environment:
+            variants["dev_builder"] = "true"
         tags = {
             "shard_name": self.shard_name,
             "bucket": self._api.buildbucket.build.builder.bucket,
