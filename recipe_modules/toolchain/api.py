@@ -633,6 +633,7 @@ class ToolchainApi(recipe_api.RecipeApi):
                     "-DCMAKE_LIPO={lipo}",
                     "-DCMAKE_AR={ar}",
                     "-DCMAKE_RANLIB={ranlib}",
+                    "-DCMAKE_OSX_SYSROOT={target_sysroot}",
                 ],
                 "win": [
                     "-DCMAKE_AR={ar}",
