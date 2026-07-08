@@ -286,9 +286,16 @@ class FuchsiaCheckoutResults(CheckoutResults):
             message, footer="Cr-Commit-Position"
         )
         position = self._integration_revision_count
+        # Even if the triggering commit isn't in the integration repo,
+        # the ref should always match the integration ref.
+        # However, if the Cr-Commit-Position footer is set, use that instead to
+        # ensure we get "refs/heads/main" when appropriate, instead of
+        # "refs/heads/master" (the default for builds triggered using "bb add"),
+        # to avoid confusing LUCI Analysis (see b/530231392).
+        ref = commit.ref
         if footer_value:
             try:
-                _, position = self._api.commit_position.parse(footer_value)
+                ref, position = self._api.commit_position.parse(footer_value)
             except ValueError:
                 # Fallback if parsing fails
                 pass
@@ -297,9 +304,7 @@ class FuchsiaCheckoutResults(CheckoutResults):
             gitiles_commit=resultdb_common_pb2.GitilesCommit(
                 host=url.hostname,
                 project=url.path.lstrip("/"),
-                # Even if the triggering commit isn't in the integration repo,
-                # the ref should always match the integration ref.
-                ref=commit.ref,
+                ref=ref,
                 commit_hash=self.integration_base_revision,
                 position=position,
             ),
