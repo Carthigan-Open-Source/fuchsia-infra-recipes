@@ -702,3 +702,25 @@ def GenTests(api):
             post_process.DoesNotRun, "other.change myProject~3965.send comments"
         )
     )
+
+    yield (
+        api.test("test_same_repo_circular_dependency")
+        + options()
+        + change_query_test_data("other", depends_on=["Iabcdef"], auto_submit=True)
+        + get_dependency_status_test_data(
+            "other",
+            "Iabcdef",
+            "myProject~3965",
+            dep_host="other",
+            depends_on=["I8473b95934b5732ac55d26311a706c9c2bde9939"],
+            submitted=False,
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "other.change myProject~3965.set Dependencies-Satisfied +1",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "other.change myProject~3965.send same repo circular dependency comment",
+        )
+    )
