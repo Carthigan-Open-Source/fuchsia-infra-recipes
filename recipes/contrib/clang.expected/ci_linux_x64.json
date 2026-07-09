@@ -9194,6 +9194,64 @@
     ]
   },
   {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "# OpenSSLConfigVersion.cmake for BoringSSL\nset(PACKAGE_VERSION \"3.0.0\")\nset(PACKAGE_VERSION_COMPATIBLE TRUE)\nset(PACKAGE_VERSION_EXACT TRUE)",
+      "[START_DIR]/install-boringssl-x86_64-linux-gnu/lib/cmake/OpenSSL/OpenSSLConfigVersion.cmake"
+    ],
+    "env": {
+      "RBE_cache_dir": "[CACHE]/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:8945511751514863184",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "fake_rbe_platform,InputRootAbsolutePath=",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd/usr/bin",
+        "[START_DIR]/cipd/bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build llvm dependencies.boringssl.Write dummy version file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@OpenSSLConfigVersion.cmake@# OpenSSLConfigVersion.cmake for BoringSSL@@@",
+      "@@@STEP_LOG_LINE@OpenSSLConfigVersion.cmake@set(PACKAGE_VERSION \"3.0.0\")@@@",
+      "@@@STEP_LOG_LINE@OpenSSLConfigVersion.cmake@set(PACKAGE_VERSION_COMPATIBLE TRUE)@@@",
+      "@@@STEP_LOG_LINE@OpenSSLConfigVersion.cmake@set(PACKAGE_VERSION_EXACT TRUE)@@@",
+      "@@@STEP_LOG_END@OpenSSLConfigVersion.cmake@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "build llvm dependencies.curl",
     "~followup_annotations": [

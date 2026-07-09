@@ -41,6 +41,19 @@ class BoringSSL(ExternalProject):
     def src_dir(self):
         return super().checkout(REPOSITORY, REVISION)
 
+    def generate_openssl_version_file(self, build_dir):
+        # Workaround for CMake's version requirements on OpenSSL
+        # We may need to patch boringssl to generate the version
+        # file at build time in the future.
+        self._api.file.write_text(
+            name="Write dummy version file",
+            dest=build_dir / "lib" / "cmake" / "OpenSSL" / "OpenSSLConfigVersion.cmake",
+            text_data="""# OpenSSLConfigVersion.cmake for BoringSSL
+set(PACKAGE_VERSION "3.0.0")
+set(PACKAGE_VERSION_COMPATIBLE TRUE)
+set(PACKAGE_VERSION_EXACT TRUE)""",
+        )
+
     def build(
         self,
         target_triple,
@@ -71,7 +84,7 @@ class BoringSSL(ExternalProject):
                     f"-DPERL_EXECUTABLE={self._git_bin_dir / 'usr' / 'bin' / 'perl.exe'}"
                 )
 
-            return super()._build(
+            build_dir = super()._build(
                 "boringssl",
                 self.src_dir,
                 target_triple,
@@ -79,3 +92,5 @@ class BoringSSL(ExternalProject):
                 extra_c_flags,
                 use_dest_dir=True,
             )
+            self.generate_openssl_version_file(build_dir)
+            return build_dir
