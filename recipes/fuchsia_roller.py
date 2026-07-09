@@ -139,7 +139,7 @@ def RunSteps(api, props):
     # is the opposite of the normal reverse-chronological log order.
     for roll in reversed(resolved):
         for remote, commits in roll.items():
-            commits_by_remote[remote].extend(commits)
+            commits_by_remote[remote].extend(list(reversed(commits)))
 
     # Convert from multi-repo-roll-resolver's output format to a list of lists
     # of `Roll` objects.
@@ -152,7 +152,7 @@ def RunSteps(api, props):
             grouped_rolls.append(
                 [
                     api.git_roll_util.get_roll_from_log(
-                        remote, repos_by_remote[remote].name, commits
+                        remote, repos_by_remote[remote].name, list(reversed(commits))
                     )
                     for remote, commits in roll.items()
                     if commits
@@ -308,7 +308,14 @@ def GenTests(api):
         )
 
     def resolve_roll_data(data):
-        return api.step_data("resolve rolls", api.json.output(data))
+        chronological_data = [
+            {remote: list(reversed(commits)) for remote, commits in roll.items()}
+            for roll in data
+        ]
+        return api.step_data(
+            "resolve rolls",
+            api.json.output(chronological_data),
+        )
 
     # If available, we should always roll to the commit that triggered this build.
     yield (
