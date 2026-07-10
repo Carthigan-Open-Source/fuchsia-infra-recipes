@@ -1,0 +1,82 @@
+[
+  {
+    "cmd": [
+      "rdb",
+      "stream",
+      "--",
+      "[CLEANUP]/checkout_tmp_1/shac",
+      "check",
+      "--json-output",
+      "/path/to/tmp/json",
+      "--var",
+      "baz=quux",
+      "--var",
+      "foo=bar",
+      "--all",
+      "--entrypoint",
+      "other_shac.star"
+    ],
+    "cwd": "[CLEANUP]/checkout_tmp_1",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "shac check",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@Run `shac check --all --entrypoint other_shac.star` to reproduce locally.@@@",
+      "@@@STEP_LOG_LINE@proto.output@{@@@",
+      "@@@STEP_LOG_LINE@proto.output@  \"runs\": [@@@",
+      "@@@STEP_LOG_LINE@proto.output@    {@@@",
+      "@@@STEP_LOG_LINE@proto.output@      \"results\": [@@@",
+      "@@@STEP_LOG_LINE@proto.output@        {@@@",
+      "@@@STEP_LOG_LINE@proto.output@          \"level\": \"warning\",@@@",
+      "@@@STEP_LOG_LINE@proto.output@          \"locations\": [@@@",
+      "@@@STEP_LOG_LINE@proto.output@            {@@@",
+      "@@@STEP_LOG_LINE@proto.output@              \"physical_location\": {@@@",
+      "@@@STEP_LOG_LINE@proto.output@                \"artifact_location\": {@@@",
+      "@@@STEP_LOG_LINE@proto.output@                  \"uri\": \"src/script.py\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@                },@@@",
+      "@@@STEP_LOG_LINE@proto.output@                \"region\": {@@@",
+      "@@@STEP_LOG_LINE@proto.output@                  \"end_column\": 1,@@@",
+      "@@@STEP_LOG_LINE@proto.output@                  \"end_line\": 5,@@@",
+      "@@@STEP_LOG_LINE@proto.output@                  \"start_column\": 2,@@@",
+      "@@@STEP_LOG_LINE@proto.output@                  \"start_line\": 4@@@",
+      "@@@STEP_LOG_LINE@proto.output@                }@@@",
+      "@@@STEP_LOG_LINE@proto.output@              }@@@",
+      "@@@STEP_LOG_LINE@proto.output@            }@@@",
+      "@@@STEP_LOG_LINE@proto.output@          ],@@@",
+      "@@@STEP_LOG_LINE@proto.output@          \"message\": {@@@",
+      "@@@STEP_LOG_LINE@proto.output@            \"text\": \"properties\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@          },@@@",
+      "@@@STEP_LOG_LINE@proto.output@          \"properties\": {@@@",
+      "@@@STEP_LOG_LINE@proto.output@            \"fail_if_missing_label\": \"Needed-Review\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@          }@@@",
+      "@@@STEP_LOG_LINE@proto.output@        }@@@",
+      "@@@STEP_LOG_LINE@proto.output@      ],@@@",
+      "@@@STEP_LOG_LINE@proto.output@      \"tool\": {@@@",
+      "@@@STEP_LOG_LINE@proto.output@        \"driver\": {@@@",
+      "@@@STEP_LOG_LINE@proto.output@          \"name\": \"foo\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@        }@@@",
+      "@@@STEP_LOG_LINE@proto.output@      }@@@",
+      "@@@STEP_LOG_LINE@proto.output@    }@@@",
+      "@@@STEP_LOG_LINE@proto.output@  ]@@@",
+      "@@@STEP_LOG_LINE@proto.output@}@@@",
+      "@@@STEP_LOG_END@proto.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "report shac findings"
+  },
+  {
+    "name": "$result"
+  }
+]

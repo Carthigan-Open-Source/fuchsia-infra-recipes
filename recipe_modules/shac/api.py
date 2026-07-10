@@ -5,10 +5,13 @@
 from __future__ import annotations
 
 import collections
+import dataclasses
 import functools
+from typing import Any
 
 from recipe_engine import config_types, recipe_api
 
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.common.proto.findings import findings as findings_pb
 from PB.go.fuchsia.dev.shac_project.shac.internal.sarif import sarif as sarif_pb2
 
@@ -19,6 +22,13 @@ from PB.go.fuchsia.dev.shac_project.shac.internal.sarif import sarif as sarif_pb
 # which would make it much more annoying to introduce new shac checks, we use a
 # hardcoded category and include the check name in the finding message.
 FINDINGS_CATEGORY = "fuchsia_shac"
+
+
+@dataclasses.dataclass(order=True, frozen=True)
+class ShacFindings:
+    findings: list[findings_pb.Finding]
+    errors_by_check: dict[str, list[str]]
+    override_to_fail: bool = False
 
 
 class ShacApi(recipe_api.RecipeApi):
@@ -44,8 +54,8 @@ class ShacApi(recipe_api.RecipeApi):
             shac_path (Path): Path to a shac executable to use.
             entrypoint (str): Basename of shac files to run, if not "shac.star".
             runtime_vars (dict): Runtime variables to pass into shac.
-            show_repro_cmd (bool): Whether to show `shac` local repro command in
-              the step UI.
+            show_repro_cmd (bool): Whether to show `shac` local repro command in the
+              step UI.
             emit_comments (bool): Whether to emit comments to Gerrit.
             test_id_prefix (str): Optional prefix to add to ResultDB test IDs.
         """
@@ -106,8 +116,12 @@ class ShacApi(recipe_api.RecipeApi):
                 # results.
                 raise self.m.step.StepFailure("Checks failed")
 
+        override_to_fail = False
         with self.m.step.nest("report shac findings"):
-            findings, errors_by_check = self._convert_findings(step.proto.output, root)
+            shac_findings = self._convert_findings(step.proto.output, root)
+            findings = shac_findings.findings
+            errors_by_check = shac_findings.errors_by_check
+            override_to_fail = shac_findings.override_to_fail
             if emit_comments and self.m.buildbucket.build.input.gerrit_changes:
                 self.m.findings.upload_findings(
                     [
@@ -116,14 +130,11 @@ class ShacApi(recipe_api.RecipeApi):
                         # The only point of uploading findings is to add Gerrit
                         # comments, but no comments will be added for unchanged
                         # files anyway, so filter them out.
-                        if (
-                            f.location.file_path.startswith("/")
-                            or f.location.file_path in self._changed_files(root)
-                        )
+                        if self._finding_has_changed_file(f, root)
                     ]
                 )
 
-        if not step.retcode:
+        if not step.retcode and not override_to_fail:
             return
 
         msg = "Checks failed"
@@ -142,7 +153,7 @@ class ShacApi(recipe_api.RecipeApi):
 
     def _convert_findings(
         self, doc: sarif_pb2.Document, root: config_types.Path
-    ) -> tuple[list[findings_pb.Finding], dict[str, list[str]]]:
+    ) -> ShacFindings:
         findings = []
         # Mapping from check name to list of error messages.
         errors_by_check = collections.defaultdict(list)
@@ -160,6 +171,7 @@ class ShacApi(recipe_api.RecipeApi):
         # Pre-compute changed files for easier recipe testing and more
         # consistent step ordering.
         self._changed_files(root)
+        override_to_fail = False
 
         for run in doc.runs:
             check_name = run.tool.driver.name
@@ -167,11 +179,6 @@ class ShacApi(recipe_api.RecipeApi):
                 finding = findings_pb.Finding(
                     category=FINDINGS_CATEGORY,
                     message=f"{check_name}: {result.message.text}",
-                    severity_level={
-                        "note": findings_pb.Finding.SEVERITY_LEVEL_INFO,
-                        "warning": findings_pb.Finding.SEVERITY_LEVEL_WARNING,
-                        "error": findings_pb.Finding.SEVERITY_LEVEL_ERROR,
-                    }[result.level],
                 )
                 findings.append(finding)
 
@@ -196,18 +203,44 @@ class ShacApi(recipe_api.RecipeApi):
                         self.m.findings.PATCHSET_LEVEL_FILE_PATH
                     )
 
-                if result.level == "error":
+                effective_level = result.level
+                override_to_fail_msg = None
+
+                # If the finding is for file that was altered in the current
+                # change, we check whether there are any labels for the finding
+                # that if omitted cause the check to fail and the finding to be
+                # upgraded to an error.
+                if self._finding_has_changed_file(finding, root):
+                    override_to_fail_msg = self._fail_if_missing_label(result)
+                    if override_to_fail_msg:
+                        override_to_fail = True
+                        effective_level = "error"
+
+                finding.severity_level = {
+                    "note": findings_pb.Finding.SEVERITY_LEVEL_INFO,
+                    "warning": findings_pb.Finding.SEVERITY_LEVEL_WARNING,
+                    "error": findings_pb.Finding.SEVERITY_LEVEL_ERROR,
+                }[effective_level]
+
+                if effective_level == "error":
                     # Only include the first line of the message, other lines
                     # will mess up formatting of the build summary.
                     msg = result.message.text.splitlines()[0]
                     line = f"({loc.region.start_line})" if loc.region.start_line else ""
-                    errors_by_check[check_name].append(f"`{path}{line}`: {msg}")
+                    override_str = (
+                        " " + override_to_fail_msg if override_to_fail_msg else ""
+                    )
+                    errors_by_check[check_name].append(
+                        f"`{path}{line}`: {msg}{override_str}"
+                    )
 
                 finding.fixes.extend(
                     self._convert_fixes(result.fixes, root, gerrit_change_ref)
                 )
 
-        return findings, errors_by_check
+        return ShacFindings(
+            findings, errors_by_check, override_to_fail=override_to_fail
+        )
 
     def _convert_fixes(
         self,
@@ -308,6 +341,58 @@ class ShacApi(recipe_api.RecipeApi):
 
             return set(self.m.git.get_changed_files())
 
+    def _finding_has_changed_file(
+        self, finding: findings_pb.Finding, root: config_types.Path
+    ) -> bool:
+        return finding.location.file_path.startswith(
+            "/"
+        ) or finding.location.file_path in self._changed_files(root)
+
     @functools.lru_cache(maxsize=100)
     def _read_file_lines(self, root: config_types.Path, path: str):
         return self.m.file.read_text(f"read {path}", root / path).split("\n")
+
+    def _fail_if_missing_label(self, result: sarif_pb2.Result) -> str | None:
+        changes = self.m.buildbucket.build.input.gerrit_changes
+        if not self.m.buildbucket_util.is_tryjob or not changes:
+            return None
+
+        property_name = "fail_if_missing_label"
+        if not result.properties or property_name not in result.properties:
+            return None
+
+        needed_label = result.properties[property_name]
+        if not needed_label:
+            return f"Invalid label provided for {property_name}"
+
+        change = changes[0]
+        labels = self._gerrit_labels(change)
+        if "approved" not in labels.get(needed_label, {}):
+            return f"Label {needed_label} needs approval"
+
+        return None
+
+    def _gerrit_labels(self, gerrit_change: common_pb2.GerritChange) -> dict[str, Any]:
+        """Fetches the labels of a Gerrit change.
+
+        Returns:
+          A dictionary representing the current labels and their metadata.
+        """
+        return self._fetch_gerrit_labels(
+            gerrit_change.host, gerrit_change.project, gerrit_change.change
+        )
+
+    @functools.lru_cache
+    def _fetch_gerrit_labels(
+        self, host: str, project: str, change: int
+    ) -> dict[str, Any]:
+        details = self.m.gerrit.change_details(
+            name="get labels",
+            change_id=f"{project}~{change}",
+            host=host,
+            query_params=[
+                "CURRENT_REVISION",
+                "LABELS",
+            ],
+        ).json.output
+        return details.get("labels", {})

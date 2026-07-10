@@ -4,12 +4,15 @@
 
 from __future__ import annotations
 
+from google.protobuf import json_format, struct_pb2
+
 from PB.go.fuchsia.dev.shac_project.shac.internal.sarif import sarif as sarif_pb2
 
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/git",
     "fuchsia/shac",
+    "recipe_engine/json",
     "recipe_engine/path",
     "recipe_engine/proto",
 ]
@@ -133,12 +136,18 @@ def GenTests(api):
                                                                 start_column=4,
                                                             ),
                                                             inserted_content=sarif_pb2.ArtifactContent(
-                                                                text="replacement text"
+                                                                text=(
+                                                                    "replacement text"
+                                                                )
                                                             ),
                                                         ),
                                                         sarif_pb2.Replacement(
                                                             inserted_content=sarif_pb2.ArtifactContent(
-                                                                text="replacement for whole file"
+                                                                text=(
+                                                                    "replacement"
+                                                                    " for whole"
+                                                                    " file"
+                                                                )
                                                             ),
                                                         ),
                                                     ],
@@ -268,7 +277,11 @@ def GenTests(api):
                                                     replacements=[
                                                         sarif_pb2.Replacement(
                                                             inserted_content=sarif_pb2.ArtifactContent(
-                                                                text="replacement for whole file"
+                                                                text=(
+                                                                    "replacement"
+                                                                    " for whole"
+                                                                    " file"
+                                                                )
                                                             ),
                                                         ),
                                                     ],
@@ -283,5 +296,187 @@ def GenTests(api):
                 )
             ),
             retcode=1,
+        )
+    )
+
+    get_labels_step_name = "report shac findings.get labels"
+    needed_label_shac_document = sarif_pb2.Document(
+        runs=[
+            sarif_pb2.Run(
+                tool=sarif_pb2.Tool(driver=sarif_pb2.ToolComponent(name="foo")),
+                results=[
+                    sarif_pb2.Result(
+                        level="warning",
+                        message=sarif_pb2.Message(text="properties"),
+                        locations=[
+                            sarif_pb2.Location(
+                                physical_location=sarif_pb2.PhysicalLocation(
+                                    artifact_location=sarif_pb2.ArtifactLocation(
+                                        uri="src/script.py",
+                                    ),
+                                    region=sarif_pb2.Region(
+                                        start_line=4,
+                                        start_column=2,
+                                        end_line=5,
+                                        end_column=1,
+                                    ),
+                                )
+                            )
+                        ],
+                        properties=json_format.ParseDict(
+                            {"fail_if_missing_label": "Needed-Review"},
+                            struct_pb2.Struct(),
+                        ),
+                    )
+                ],
+            ),
+        ],
+    )
+
+    label_missing = api.json.output({"labels": {}})
+    label_vote_missing = api.json.output(
+        {"labels": {"Needed-Review": {"default_value": 0}}}
+    )
+    label_has_vote = api.json.output(
+        {"labels": {"Needed-Review": {"approved": {"_account_id": 10001}}}}
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "missing_label_vote_overrides_to_fail", tryjob=True, status="FAILURE"
+        )
+        + api.git.get_changed_files(
+            "report shac findings.get changed files.git diff-tree",
+            ["src/script.py"],
+        )
+        + api.step_data("shac check", api.proto.output(needed_label_shac_document))
+        + api.step_data(get_labels_step_name, label_vote_missing)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "missing_label_overrides_to_fail", tryjob=True, status="FAILURE"
+        )
+        + api.git.get_changed_files(
+            "report shac findings.get changed files.git diff-tree",
+            ["src/script.py"],
+        )
+        + api.step_data("shac check", api.proto.output(needed_label_shac_document))
+        + api.step_data(get_labels_step_name, label_missing)
+    )
+
+    yield (
+        api.buildbucket_util.test("label_with_vote_allows_pass", tryjob=True)
+        + api.git.get_changed_files(
+            "report shac findings.get changed files.git diff-tree",
+            ["src/script.py"],
+        )
+        + api.step_data("shac check", api.proto.output(needed_label_shac_document))
+        + api.step_data(get_labels_step_name, label_has_vote)
+    )
+
+    yield (
+        api.buildbucket_util.test("label_needed_for_unrelated_file_passes", tryjob=True)
+        + api.git.get_changed_files(
+            "report shac findings.get changed files.git diff-tree",
+            ["shac/script.star"],
+        )
+        + api.step_data("shac check", api.proto.output(needed_label_shac_document))
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "missing_label_is_empty_string_fails", tryjob=True, status="FAILURE"
+        )
+        + api.git.get_changed_files(
+            "report shac findings.get changed files.git diff-tree",
+            ["src/script.py"],
+        )
+        + api.step_data(
+            "shac check",
+            api.proto.output(
+                sarif_pb2.Document(
+                    runs=[
+                        sarif_pb2.Run(
+                            tool=sarif_pb2.Tool(
+                                driver=sarif_pb2.ToolComponent(name="foo")
+                            ),
+                            results=[
+                                sarif_pb2.Result(
+                                    level="warning",
+                                    message=sarif_pb2.Message(text="properties"),
+                                    locations=[
+                                        sarif_pb2.Location(
+                                            physical_location=sarif_pb2.PhysicalLocation(
+                                                artifact_location=sarif_pb2.ArtifactLocation(
+                                                    uri="src/script.py",
+                                                ),
+                                                region=sarif_pb2.Region(
+                                                    start_line=4,
+                                                    start_column=2,
+                                                    end_line=5,
+                                                    end_column=1,
+                                                ),
+                                            )
+                                        )
+                                    ],
+                                    properties=json_format.ParseDict(
+                                        {"fail_if_missing_label": ""},
+                                        struct_pb2.Struct(),
+                                    ),
+                                )
+                            ],
+                        ),
+                    ],
+                )
+            ),
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test("ci_missing_label_does_not_look_for_label")
+        + api.step_data("shac check", api.proto.output(needed_label_shac_document))
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "ci_missing_label_commit_message_does_not_look_for_label"
+        )
+        + api.step_data(
+            "shac check",
+            api.proto.output(
+                sarif_pb2.Document(
+                    runs=[
+                        sarif_pb2.Run(
+                            tool=sarif_pb2.Tool(
+                                driver=sarif_pb2.ToolComponent(
+                                    name="commit_message_checker"
+                                )
+                            ),
+                            results=[
+                                sarif_pb2.Result(
+                                    level="warning",
+                                    message=sarif_pb2.Message(
+                                        text="commit message check"
+                                    ),
+                                    locations=[
+                                        sarif_pb2.Location(
+                                            physical_location=sarif_pb2.PhysicalLocation(
+                                                artifact_location=sarif_pb2.ArtifactLocation(
+                                                    uri="",
+                                                ),
+                                            )
+                                        )
+                                    ],
+                                    properties=json_format.ParseDict(
+                                        {"fail_if_missing_label": "Needed-Review"},
+                                        struct_pb2.Struct(),
+                                    ),
+                                ),
+                            ],
+                        ),
+                    ],
+                )
+            ),
         )
     )
