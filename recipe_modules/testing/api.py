@@ -7,6 +7,7 @@ from __future__ import annotations
 import collections
 import dataclasses
 import hashlib
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from recipe_engine import recipe_api
@@ -1165,7 +1166,11 @@ class TestingApi(recipe_api.RecipeApi):
 
         raise self.m.step.StepFailure("\n".join(error_lines))
 
-    def passed_test_msg(self, results):
+    def passed_test_msg(
+        self,
+        results: Sequence[FuchsiaTestResults],
+        tasks: Sequence[swarming_retry_api.Task],
+    ) -> str:
         """Returns a summary of passed and flaky tests for a list of FuchsiaTestResults.
 
         Assumes that all tests passed.
@@ -1174,9 +1179,25 @@ class TestingApi(recipe_api.RecipeApi):
         for result in results:
             passed_count += len(result.distinct_passed_tests)
 
-        flaked_count = 0
-        for result in results:
-            flaked_count += len(result.flaked_tests)
+        flaked_test_names = set()
+        for task in tasks:
+            task_succeeded_or_exonerated = any(
+                attempt.success or attempt.exonerated for attempt in task.attempts
+            )
+            for attempt in task.attempts:
+                if attempt.test_results:
+                    flaked_test_names.update(
+                        t["name"] for t in attempt.test_results.flaked_tests
+                    )
+                    # When a task succeeds overall, any failures in prior attempts
+                    # represent tests that flaked across attempts.
+                    if task_succeeded_or_exonerated and not (
+                        attempt.success or attempt.exonerated
+                    ):
+                        flaked_test_names.update(
+                            t["name"] for t in attempt.test_results.failed_tests
+                        )
+        flaked_count = len(flaked_test_names)
         flakes_msg = ""
 
         skipped_count = 0
@@ -1189,8 +1210,7 @@ class TestingApi(recipe_api.RecipeApi):
             exonerated_names.extend(t["name"] for t in result.exonerated_tests)
         exonerated_msg = ""
 
-        # TODO(danikay): Consider flakes across task attempts
-        if flaked_count > 0:  # pragma: no cover
+        if flaked_count > 0:
             flakes_msg = f", {pluralize('test', flaked_count)} flaked"
         if skipped_count > 0:
             skipped_msg = f", {pluralize('test', skipped_count)} skipped"

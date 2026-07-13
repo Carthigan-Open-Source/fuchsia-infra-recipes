@@ -499,7 +499,7 @@ def build_and_run_tests_impl(
                 ignore_failed_build=True,
                 ignore_skipped_tests=True,
             ):
-                results_with_cl = run_test_steps(
+                results_with_cl, tasks_with_cl = run_test_steps(
                     api,
                     props,
                     orchestration_inputs,
@@ -523,7 +523,7 @@ def build_and_run_tests_impl(
 
         if props.perfcompare and not use_local_build:
             with api.step.nest("test without CL"):
-                results_without_cl = run_test_steps(
+                results_without_cl, _ = run_test_steps(
                     api,
                     props,
                     orchestration_inputs_without_cl,
@@ -562,7 +562,9 @@ def build_and_run_tests_impl(
 
     if spec.build.run_tests:
         return RawResult(
-            summary_markdown=api.testing.passed_test_msg(results_with_cl),
+            summary_markdown=api.testing.passed_test_msg(
+                results_with_cl, tasks=tasks_with_cl
+            ),
             status=common_pb2.SUCCESS,
         )
 
@@ -904,7 +906,7 @@ def run_test_steps(
         skipped_results
         + testing_metrics.successful_results
         + testing_metrics.exonerated_results
-    )
+    ), testing_tasks
 
 
 def get_shard_to_failed_tests_map(build: build_pb2.Build) -> dict[str, list[str]]:
