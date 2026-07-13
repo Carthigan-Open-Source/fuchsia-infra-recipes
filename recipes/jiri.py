@@ -72,15 +72,15 @@ def RunSteps(api, props):
                     # Build the package.
                     api.go.build(args)
 
-                    api.cipd_util.upload_package(
-                        f"fuchsia/tools/jiri/{platform}",
-                        staging_dir,
-                        pkg_paths=[staging_dir / "jiri"],
-                        search_tag={"git_revision": revision},
-                        repository=props.remote,
-                    )
+                    if props.publish:
+                        api.cipd_util.upload_package(
+                            f"fuchsia/tools/jiri/{platform}",
+                            staging_dir,
+                            pkg_paths=[staging_dir / "jiri"],
+                            search_tag={"git_revision": revision},
+                            repository=props.remote,
+                        )
 
-                    if not api.buildbucket_util.is_dev_or_try:
                         api.gsutil.upload(
                             "fuchsia-build",
                             staging_dir / "jiri",
@@ -99,6 +99,7 @@ def GenTests(api):
         )
         + api.properties(
             remote="https://fuchsia.googlesource.com/jiri",
+            publish=True,
         )
     )
     yield (

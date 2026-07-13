@@ -9,4 +9,7 @@ package recipes.fuchsia.jiri;
 message InputProperties {
   // Remote repository.
   string remote = 1;
+
+  // Whether to publish Jiri binaries to CIPD and GCS.
+  bool publish = 2;
 }
