@@ -36,6 +36,7 @@ def RunSteps(api):
         artifact_dest="path/to/foo",
         artifact_tag="cipd_version_tag:automocked-version",
         dryrun=True,
+        aliases=["_latest"],
     )
 
 
