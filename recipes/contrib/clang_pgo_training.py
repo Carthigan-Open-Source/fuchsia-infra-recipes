@@ -213,20 +213,6 @@ def RunSteps(api, props):
                 ),
                 api.step.nest(target_arch),
             ):
-                fint_params = api.file.read_text(
-                    "read fint params",
-                    checkout.root_dir / fint_params_path,
-                    test_data='field: "value"',
-                )
-                fint_params += "include_images: true\n"
-                fint_params += "include_default_ninja_target: true\n"
-                fint_params += 'gn_args: "clang_ml_inliner = false"\n'
-                api.file.write_text(
-                    "write fint params",
-                    checkout.root_dir / fint_params_path,
-                    fint_params,
-                )
-
                 # Build Fuchsia for each target architecture...
                 api.build.with_options(
                     checkout=checkout,
