@@ -70,7 +70,11 @@ def GenTests(api):
         change_number=None,
         patchset_number=None,
         include_sub_invs=None,
+        labels_to_set=None,
     ):
+        kwargs = {}
+        if labels_to_set is not None:
+            kwargs["labels_to_set"] = labels_to_set
         return json_format.MessageToDict(
             DownstreamProject(
                 name=name,
@@ -84,6 +88,7 @@ def GenTests(api):
                 change_number=change_number,
                 patchset_number=patchset_number,
                 include_sub_invs=include_sub_invs,
+                **kwargs,
             ),
             preserving_proto_field_name=True,
         )
@@ -296,4 +301,16 @@ def GenTests(api):
         )
         + api.presubmit_util.create_cl("foo_external_presubmit")
         + api.presubmit_util.wait_for_presubmit("foo_external_presubmit")
+    )
+    yield (
+        api.test("commit_queue_zero")
+        + api.properties(
+            use_file_edits=True,
+            downstream_projects=[
+                downstream_project(
+                    labels_to_set={"Commit-Queue": 0},
+                )
+            ],
+        )
+        + create_cl_test_data
     )

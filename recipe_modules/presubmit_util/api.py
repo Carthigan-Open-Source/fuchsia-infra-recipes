@@ -260,12 +260,13 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         # If an update_script was supplied, we set a label above and do not need
         # to do that here.
         elif not downstream_project.update_script:
+            trigger_label = downstream_project.presubmit_trigger_label or "Commit-Queue"
+            labels = {trigger_label: 1}
+            labels.update(downstream_project.labels_to_set)
             self._trigger_presubmit(
                 downstream_project,
                 change_num=change_num,
-                labels={
-                    downstream_project.presubmit_trigger_label or "Commit-Queue": 1
-                },
+                labels=labels,
             )
 
         return change_num, buildbucket_ids
@@ -285,6 +286,14 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                 change_num=change_num,
                 build_ids=buildbucket_ids,
             )
+        elif (
+            downstream_project.labels_to_set.get(
+                downstream_project.presubmit_trigger_label or "Commit-Queue"
+            )
+            == 0
+        ):
+            # Skip waiting if CQ is explicitly set to 0.
+            pass
         else:
             self._wait_for_presubmit(
                 downstream_project, change_num=change_num, timeout=timeout

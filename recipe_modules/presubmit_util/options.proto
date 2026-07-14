@@ -46,6 +46,11 @@ message DownstreamProject {
   // It should only be used when the downstream is fuchsia-owned
   // and has only a few ResultDB results, to avoid mass duplication.
   bool include_sub_invs = 12;
+
+  // Labels to set on the created CL.
+  // This can be used to override the default trigger label value.
+  // e.g. {"Commit-Queue": 0} to avoid running presubmits.
+  map<string, int32> labels_to_set = 13;
 }
 
 message Options {

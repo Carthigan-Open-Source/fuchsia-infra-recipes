@@ -641,6 +641,26 @@ def GenTests(api):
         + api.presubmit_util.wait_for_presubmit("bar", nesting="run external tests")
     )
     yield (
+        api.buildbucket_util.test("external_testing_cq_zero")
+        + properties(
+            sdk_override_configs=InputProperties.SDKOverrideConfigs(
+                override_config_file="override_config",
+            ),
+            external_testing={
+                "downstream_projects": [
+                    {
+                        "name": "foo",
+                        "gerrit_host": "foo-review.googlesource.com",
+                        "gerrit_project": "foo-repo",
+                        "labels_to_set": {"Commit-Queue": 0},
+                    },
+                ]
+            },
+        )
+        + sdk_subbuild(SDK_ARCHIVE_OUTPUT_KEY)
+        + api.presubmit_util.create_cl("foo", nesting="run external tests")
+    )
+    yield (
         api.buildbucket_util.test("package_overrides")
         + properties(
             sdk_override_configs=InputProperties.SDKOverrideConfigs(
