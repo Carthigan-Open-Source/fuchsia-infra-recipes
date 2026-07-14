@@ -857,7 +857,6 @@ def publish_tree(
                 artifact_dest=pkg_name,
                 artifact_tag=f"version:{str(checkout.release_version)}",
                 dryrun=False,
-                aliases=["_latest"] if cipd_ref == "latest" else None,
             )
     else:
         cas_digest = api.cas_util.upload(root_dir)

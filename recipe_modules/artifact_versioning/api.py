@@ -215,7 +215,6 @@ class ArtifactVersioningAPI(recipe_api.RecipeApi):
         artifact_dest: str,
         artifact_tag: str,
         dryrun: bool,
-        aliases: list[str] | None = None,
     ):
         """Registers a new versioned artifact with the update server.
 
@@ -231,7 +230,6 @@ class ArtifactVersioningAPI(recipe_api.RecipeApi):
             artifact_tag (string): The CIPD tag associated with the uploaded
                 artifact instance.
             dryrun (bool): Whether to use the preprod update server backend.
-            aliases (list[str] | None): Aliases to apply to the uploaded artifact.
         """
         artifact = self.register_artifact_preflight(
             repository,
@@ -266,9 +264,6 @@ class ArtifactVersioningAPI(recipe_api.RecipeApi):
             artifact.name,
             f"{artifact_dest}@{artifact_tag}",
         ]
-        if aliases:
-            for alias in aliases:
-                args.extend(["--alias", alias])
         return self.m.step(f"register artifact: {artifact.name}@{version}", args)
 
     @property

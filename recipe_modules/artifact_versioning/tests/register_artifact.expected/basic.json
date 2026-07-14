@@ -266,9 +266,7 @@
       "--version",
       "automocked-version",
       "baz-artifact-src",
-      "path/to/foo@cipd_version_tag:automocked-version",
-      "--alias",
-      "_latest"
+      "path/to/foo@cipd_version_tag:automocked-version"
     ],
     "name": "register artifact: baz-artifact-src@automocked-version"
   },
