@@ -11,6 +11,7 @@ PLATFORM_TO_TRIPLE = {
     "fuchsia-arm64": "aarch64-fuchsia",
     "linux-amd64": "x86_64-linux-gnu",
     "linux-arm64": "aarch64-linux-gnu",
+    "linux-riscv64": "riscv64-linux-gnu",
     "mac-amd64": "x86_64-apple-darwin",
     "mac-arm64": "arm64-apple-darwin",
     "windows-amd64": "x86_64-pc-windows-msvc",
@@ -30,6 +31,8 @@ TRIPLE_TO_PLATFORM = {
     "arm64-apple-darwin": "mac-arm64",
     "x86_64-pc-windows-msvc": "windows-amd64",
     "aarch64-pc-windows-msvc": "windows-arm64",
+    "riscv64-linux-gnu": "linux-riscv64",
+    "riscv64-unknown-linux-gnu": "linux-riscv64",
 }
 
 OS_TO_NAME = {

@@ -125,11 +125,12 @@ def RunSteps(
                 "git_revision:fa7a5a9710540f30ff98ae48b62f2cdf72ed2acd",
                 "focal",
             )
-            pkgs.add_package(
-                f"fuchsia/model/inlining/{target_platform}",
-                "git_revision:0ee1ce61a844b8fd285ff1a2c47c4b8690fd2b7d",
-                "model",
-            )
+            if target_platform != "linux-riscv64":
+                pkgs.add_package(
+                    f"fuchsia/model/inlining/{target_platform}",
+                    "git_revision:0ee1ce61a844b8fd285ff1a2c47c4b8690fd2b7d",
+                    "model",
+                )
             if use_breakpad:
                 pkgs.add_package(
                     "fuchsia/tools/breakpad/${platform}", "integration", "breakpad"
@@ -205,7 +206,10 @@ def RunSteps(
         api.context(env_prefixes=env_prefixes),
     ):
         if api.platform.name == "linux":
-            target_sysroot = host_sysroot = cipd_dir / "linux"
+            if target_platform == "linux-riscv64":
+                target_sysroot = host_sysroot = cipd_dir / "focal"
+            else:
+                target_sysroot = host_sysroot = cipd_dir / "linux"
         elif api.platform.name == "mac":
             # TODO(fxbug.dev/3043): Eventually use our own hermetic sysroot as for Linux.
             target_sysroot = host_sysroot = api.macos_sdk.sysroot
@@ -507,16 +511,17 @@ def RunSteps(
 
         options.extend(stage2_api.toolchain_assertion_flags(props))
 
-        tensorflow_path = (
-            api.tensorflow.path
-            if target_platform.startswith("windows")
-            else cipd_dir / "model" / "tensorflow"
-        )
-        options.extend(
-            stage2_api.toolchain_ml_inliner_flags(
-                cipd_dir.joinpath("model"), tensorflow_path
+        if target_platform != "linux-riscv64":
+            tensorflow_path = (
+                api.tensorflow.path
+                if target_platform.startswith("windows")
+                else cipd_dir / "model" / "tensorflow"
             )
-        )
+            options.extend(
+                stage2_api.toolchain_ml_inliner_flags(
+                    cipd_dir.joinpath("model"), tensorflow_path
+                )
+            )
 
         # Directory name for storing clang reproducers during clang build
         crash_report_dir = build_dir / "clang-crashreports"
@@ -1169,6 +1174,24 @@ def GenTests(api):
             tot_builders=tot_builders,
             upload_package=True,
             ml_inliner_cas_digest="hash" * 4,
+        )
+    )
+
+    yield (
+        api.test("linux_riscv64")
+        + api.buildbucket.ci_build(
+            project="fuchsia",
+            bucket="prod",
+            git_repo="https://fuchsia.googlesource.com/third_party/llvm-project",
+            revision="a" * 40,
+        )
+        + api.platform("linux", arch="intel", bits=64)
+        + api.properties(
+            platform="linux-riscv64",
+            do_2stage=True,
+            upload_package=False,
+            builders=builders,
+            tot_builders=tot_builders,
         )
     )
 
