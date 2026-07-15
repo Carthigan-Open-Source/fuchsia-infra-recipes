@@ -856,6 +856,20 @@ def RunSteps(
                     step_name="Trigger Clang canary ToT builder",
                 )
 
+        if (
+            cas_digest
+            and props.next_stage_toolchain_builders
+            and target_platform in props.next_stage_toolchain_builders
+        ):
+            api.toolchain.trigger_toolchain_build(
+                toolchain_name="clang_toolchain",
+                gitiles_repository=props.remote,
+                gitiles_revision=revision,
+                bucket=props.next_stage_toolchain_builders_bucket,
+                builders=props.next_stage_toolchain_builders[target_platform],
+                step_name="Schedule Next Stage Toolchain Build",
+            )
+
 
 # //zircon/public/gn/toolchain/clang.gni:clang_runtime sets the JSON schema.
 #
@@ -1101,6 +1115,10 @@ def GenTests(api):
     rust_builders = {
         "linux-amd64": ["rust_llvm-linux-x64"],
     }
+    next_stage_toolchain_builders = {
+        "linux-amd64": ["clang-prod-unbounded-trigger"],
+    }
+    next_stage_toolchain_builders_bucket = "prod"
     for os in ("linux", "mac"):
         yield (
             api.test(f"ci_{os}_x64")
@@ -1317,6 +1335,8 @@ def GenTests(api):
             tot_builders=tot_builders,
             lldb_builders=lldb_builders,
             rust_builders=rust_builders,
+            next_stage_toolchain_builders=next_stage_toolchain_builders,
+            next_stage_toolchain_builders_bucket=next_stage_toolchain_builders_bucket,
             reverts=["b" * 40],
         )
     )

@@ -71,4 +71,11 @@ message InputProperties {
 
   // If nonempty, value for LLVM_USE_SANITIZER.
   string use_sanitizer = 19;
+
+  // Mapping from platform name to list of toolchain builders to trigger
+  // after a successful toolchain build (Format: '<project>/<trigger name>').
+  map<string, google.protobuf.ListValue> next_stage_toolchain_builders = 20;
+
+  // Builders bucket of the toolchain builders to trigger.
+  string next_stage_toolchain_builders_bucket = 21;
 }
