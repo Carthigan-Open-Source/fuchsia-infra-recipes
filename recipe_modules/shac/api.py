@@ -22,6 +22,7 @@ from PB.go.fuchsia.dev.shac_project.shac.internal.sarif import sarif as sarif_pb
 # which would make it much more annoying to introduce new shac checks, we use a
 # hardcoded category and include the check name in the finding message.
 FINDINGS_CATEGORY = "fuchsia_shac"
+COMMIT_MSG_PATH = "/COMMIT_MSG"
 
 
 @dataclasses.dataclass(order=True, frozen=True)
@@ -173,9 +174,54 @@ class ShacApi(recipe_api.RecipeApi):
         self._changed_files(root)
         override_to_fail = False
 
+        head_commit: str | None = None
+
         for run in doc.runs:
             check_name = run.tool.driver.name
             for result in run.results:
+                is_current_commit = True
+                commit_hash = None
+                path = ""
+                loc = None
+                original_start_line = 0
+                if result.locations:
+                    loc = result.locations[0].physical_location
+                    path = loc.artifact_location.uri
+                    if path == COMMIT_MSG_PATH:
+                        assert "commit" in loc.artifact_location.properties, (
+                            "path=/COMMIT_MSG but no 'commit' property was emitted to specify which commit"
+                        )
+                        commit_hash = loc.artifact_location.properties["commit"]
+                        if head_commit is None:
+                            with self.m.context(cwd=root):
+                                head_commit = self.m.git.rev_parse("HEAD")
+                        # Commit message findings are only actionable in Gerrit
+                        # if they apply to the most recent commit in the branch.
+                        # We must determine if the finding's commit is the HEAD
+                        # commit so we can skip uploading findings for older
+                        # commits.
+                        if commit_hash != head_commit:
+                            is_current_commit = False
+
+                effective_level = result.level
+                msg = result.message.text.splitlines()[0]
+
+                if not is_current_commit:
+                    # Gerrit cannot display inline comments for older commit messages,
+                    # so we avoid generating a finding. However, we still append to
+                    # `errors_by_check` to ensure the overall step fails.
+                    if effective_level == "error":
+                        path_display = f"{COMMIT_MSG_PATH} ({commit_hash[:8]})"
+                        line = (
+                            f"({loc.region.start_line})"
+                            if loc.region.start_line
+                            else ""
+                        )
+                        errors_by_check[check_name].append(
+                            f"`{path_display}{line}`: {msg}"
+                        )
+                    continue
+
                 finding = findings_pb.Finding(
                     category=FINDINGS_CATEGORY,
                     message=f"{check_name}: {result.message.text}",
@@ -185,18 +231,29 @@ class ShacApi(recipe_api.RecipeApi):
                 if gerrit_change_ref:
                     finding.location.gerrit_change_ref.CopyFrom(gerrit_change_ref)
 
-                if result.locations:
-                    loc = result.locations[0].physical_location
-                    path = loc.artifact_location.uri
+                if loc:
                     finding.location.file_path = (
                         path or self.m.findings.COMMIT_MESSAGE_FILE_PATH
                     )
                     # If start_line equals 0, then the whole region is zeroes, which
                     # indicates the entire file. Gerrit applies the comment to the
                     # entire file if `range` is unset.
+                    original_start_line = loc.region.start_line
                     if loc.region.start_line > 0:
+                        region = sarif_pb2.Region()
+                        region.CopyFrom(loc.region)
+                        if path == COMMIT_MSG_PATH:
+                            # The SARIF file evaluates the raw commit message as starting
+                            # at line 1, but Gerrit's file viewer offsets the body by 6
+                            # lines of auto-generated headers. We apply this offset so
+                            # the comment appears on the correct line in the UI.
+                            commit_msg_header_lines = 6
+                            region.start_line += commit_msg_header_lines
+                            if region.end_line > 0:
+                                region.end_line += commit_msg_header_lines
+
                         finding.location.range.CopyFrom(
-                            self._sarif_region_to_finding_range(path, loc.region, root)
+                            self._sarif_region_to_finding_range(path, region, root)
                         )
                 else:
                     finding.location.file_path = (
@@ -225,13 +282,12 @@ class ShacApi(recipe_api.RecipeApi):
                 if effective_level == "error":
                     # Only include the first line of the message, other lines
                     # will mess up formatting of the build summary.
-                    msg = result.message.text.splitlines()[0]
-                    line = f"({loc.region.start_line})" if loc.region.start_line else ""
+                    line = f"({original_start_line})" if original_start_line else ""
                     override_str = (
                         " " + override_to_fail_msg if override_to_fail_msg else ""
                     )
                     errors_by_check[check_name].append(
-                        f"`{path}{line}`: {msg}{override_str}"
+                        f"`{finding.location.file_path}{line}`: {msg}{override_str}"
                     )
 
                 finding.fixes.extend(

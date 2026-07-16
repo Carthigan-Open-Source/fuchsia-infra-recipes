@@ -167,7 +167,12 @@
       "@@@STEP_LOG_LINE@proto.output@          \"locations\": [@@@",
       "@@@STEP_LOG_LINE@proto.output@            {@@@",
       "@@@STEP_LOG_LINE@proto.output@              \"physical_location\": {@@@",
-      "@@@STEP_LOG_LINE@proto.output@                \"artifact_location\": {},@@@",
+      "@@@STEP_LOG_LINE@proto.output@                \"artifact_location\": {@@@",
+      "@@@STEP_LOG_LINE@proto.output@                  \"properties\": {@@@",
+      "@@@STEP_LOG_LINE@proto.output@                    \"commit\": \"abcdef123456\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@                  },@@@",
+      "@@@STEP_LOG_LINE@proto.output@                  \"uri\": \"/COMMIT_MSG\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@                },@@@",
       "@@@STEP_LOG_LINE@proto.output@                \"region\": {@@@",
       "@@@STEP_LOG_LINE@proto.output@                  \"end_column\": 1,@@@",
       "@@@STEP_LOG_LINE@proto.output@                  \"end_line\": 5,@@@",
@@ -689,6 +694,43 @@
     ]
   },
   {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "[CLEANUP]/checkout_tmp_1",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "report shac findings.git rev-parse",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "report shac findings.upload 25 findings to ResultDB",
     "~followup_annotations": [
@@ -814,9 +856,9 @@
       "@@@STEP_LOG_LINE@findings.json@          \"project\": \"fuchsia\"@@@",
       "@@@STEP_LOG_LINE@findings.json@        },@@@",
       "@@@STEP_LOG_LINE@findings.json@        \"range\": {@@@",
-      "@@@STEP_LOG_LINE@findings.json@          \"end_line\": 5,@@@",
+      "@@@STEP_LOG_LINE@findings.json@          \"end_line\": 11,@@@",
       "@@@STEP_LOG_LINE@findings.json@          \"start_column\": 1,@@@",
-      "@@@STEP_LOG_LINE@findings.json@          \"start_line\": 4@@@",
+      "@@@STEP_LOG_LINE@findings.json@          \"start_line\": 10@@@",
       "@@@STEP_LOG_LINE@findings.json@        }@@@",
       "@@@STEP_LOG_LINE@findings.json@      },@@@",
       "@@@STEP_LOG_LINE@findings.json@      \"message\": \"commit_message_checker: found an issue\",@@@",
@@ -1213,7 +1255,7 @@
       }
     },
     "name": "report shac findings.upload 25 findings to ResultDB.upload_invocation_artifacts",
-    "stdin": "{\"requests\": [{\"artifact\": {\"artifactId\": \"findings-00000000-0000-0000-0000-000000001337\", \"contentType\": \"application/vnd.google.protobuf+gzip\", \"contents\": \"H4sIAAAAAAACA83SQW/TMBgGYKXJmsxp18ydxKdc8GlISGvhuttUVWNiFUiruCErmC9NNLeObHcdBw5cOPGjOHDnD/BjCKFCU0Ec2h58tWy/jz+/5JZ08qUoTJlxU2SCviTPyOP1ypnGuxJXg5lSM4lGLbXAgVBzGq43wNdvIQtp12gxNEKXlR1UH9IoIkkAMWunnVypc1afmOPCMp/IjbCL3cMeNRF5KfFM4h3KB2nfWxtxV7vHtaMg8eAg7f+OVcvFe5YtWGnMEpn/9IdHTgrU+MSwQq2YVbXsnpWWviV7CSeJDzFNNFYyE9i80+K9pUgud78+iDzwaPrw8lxptiqUxGbC5OPGQEdbhPaGry+moxc34ym/Hr8ZX6enVWbrDWh584FcFChuUf89XfLJ28jf5tHxcPRqMrma8snN5Z/vPP3VmtLyORqTzfA/hs/e/jv8vInjq9IWXCpruMo5aq20OWdKVYbZdacyVmn1TuK8hnzZxzD+0YCWS5wW+C5xfAhc4gR1cx3iHEDbJU4bQpc4IUQucSI4dIlzCMQlDoHYJU4MHZc4Hei6xOnCkUucI+i5xOlB4hIngWOXOMdAXeJQ6LvE6cPJVpyfZgwfulYOAAA=\"}, \"parent\": \"invocations/build:8945511751514863184\"}]}",
+    "stdin": "{\"requests\": [{\"artifact\": {\"artifactId\": \"findings-00000000-0000-0000-0000-000000001337\", \"contentType\": \"application/vnd.google.protobuf+gzip\", \"contents\": \"H4sIAAAAAAACA83VMW/TQBgGYDl2Y/ecNO6lEp+8cFORkJqUtVsVRaWiEUiN2NDJHJ9jq5ecdXdpysDAwsSPYmDnD/BjMCZDFRBDkuFW63zvc+99sskd6eRLUZgy46bIBH1FzsnT9ZMzjfclrgYzpWYSjVpqgQOh5jRcL4Bv30MW0q7RYmiELis7qD6mUUSSAGLWTju5UhesfmOOC8t8IjfCLncPe9JE5KXEM4n3KB+l/WhtxF3vHteOgsSDg7T/J1YtFx9YtmClMUtk/vOfHjkpUOMzwwq1YlbVsgdWWvqO7CWcJD7ENNFYyUxgc06LD5Yiudp9+yDywKPp481zpdmqUBKbhsmnjUJHW4T2hm8up6OXt+Mpvxm/Hd+kp1Vm6wVoeXOBXBQo7lD/3S757G3kb3PoeDh6PZlcT/nk9qpp1IM4Pf09NaXlczQmm+F/DF+8/c/wiyaOr0pbcKms4SrnqLXS5oIpVRlm1zOVsUqr9xLnNeTrPsr4xwS0XOK0wHeJ40PgEieoP0QOcQ6g7RKnDaFLnBAilzgRHLrEOQTiEofU/wSHODF0XOJ0oOsSpwtHLnGOoOcSpweJS5wEjl3iHAN1iUOh7xKnDydbcX4B6Fpv01YOAAA=\"}, \"parent\": \"invocations/build:8945511751514863184\"}]}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",
@@ -1224,7 +1266,7 @@
       "@@@STEP_LOG_LINE@json.input@      \"artifact\": {@@@",
       "@@@STEP_LOG_LINE@json.input@        \"artifactId\": \"findings-00000000-0000-0000-0000-000000001337\",@@@",
       "@@@STEP_LOG_LINE@json.input@        \"contentType\": \"application/vnd.google.protobuf+gzip\",@@@",
-      "@@@STEP_LOG_LINE@json.input@        \"contents\": \"H4sIAAAAAAACA83SQW/TMBgGYKXJmsxp18ydxKdc8GlISGvhuttUVWNiFUiruCErmC9NNLeObHcdBw5cOPGjOHDnD/BjCKFCU0Ec2h58tWy/jz+/5JZ08qUoTJlxU2SCviTPyOP1ypnGuxJXg5lSM4lGLbXAgVBzGq43wNdvIQtp12gxNEKXlR1UH9IoIkkAMWunnVypc1afmOPCMp/IjbCL3cMeNRF5KfFM4h3KB2nfWxtxV7vHtaMg8eAg7f+OVcvFe5YtWGnMEpn/9IdHTgrU+MSwQq2YVbXsnpWWviV7CSeJDzFNNFYyE9i80+K9pUgud78+iDzwaPrw8lxptiqUxGbC5OPGQEdbhPaGry+moxc34ym/Hr8ZX6enVWbrDWh584FcFChuUf89XfLJ28jf5tHxcPRqMrma8snN5Z/vPP3VmtLyORqTzfA/hs/e/jv8vInjq9IWXCpruMo5aq20OWdKVYbZdacyVmn1TuK8hnzZxzD+0YCWS5wW+C5xfAhc4gR1cx3iHEDbJU4bQpc4IUQucSI4dIlzCMQlDoHYJU4MHZc4Hei6xOnCkUucI+i5xOlB4hIngWOXOMdAXeJQ6LvE6cPJVpyfZgwfulYOAAA=\"@@@",
+      "@@@STEP_LOG_LINE@json.input@        \"contents\": \"H4sIAAAAAAACA83VMW/TQBgGYDl2Y/ecNO6lEp+8cFORkJqUtVsVRaWiEUiN2NDJHJ9jq5ecdXdpysDAwsSPYmDnD/BjMCZDFRBDkuFW63zvc+99sskd6eRLUZgy46bIBH1FzsnT9ZMzjfclrgYzpWYSjVpqgQOh5jRcL4Bv30MW0q7RYmiELis7qD6mUUSSAGLWTju5UhesfmOOC8t8IjfCLncPe9JE5KXEM4n3KB+l/WhtxF3vHteOgsSDg7T/J1YtFx9YtmClMUtk/vOfHjkpUOMzwwq1YlbVsgdWWvqO7CWcJD7ENNFYyUxgc06LD5Yiudp9+yDywKPp481zpdmqUBKbhsmnjUJHW4T2hm8up6OXt+Mpvxm/Hd+kp1Vm6wVoeXOBXBQo7lD/3S757G3kb3PoeDh6PZlcT/nk9qpp1IM4Pf09NaXlczQmm+F/DF+8/c/wiyaOr0pbcKms4SrnqLXS5oIpVRlm1zOVsUqr9xLnNeTrPsr4xwS0XOK0wHeJ40PgEieoP0QOcQ6g7RKnDaFLnBAilzgRHLrEOQTiEofU/wSHODF0XOJ0oOsSpwtHLnGOoOcSpweJS5wEjl3iHAN1iUOh7xKnDydbcX4B6Fpv01YOAAA=\"@@@",
       "@@@STEP_LOG_LINE@json.input@      },@@@",
       "@@@STEP_LOG_LINE@json.input@      \"parent\": \"invocations/build:8945511751514863184\"@@@",
       "@@@STEP_LOG_LINE@json.input@    }@@@",
@@ -1236,7 +1278,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Checks failed:\n\n- check_with_lots_of_errors\n  - `src/script.py`: oops there's a problem\n  - `src/script.py(1)`: oops there's a problem\n  - `src/script.py(2)`: oops there's a problem\n  - `src/script.py(3)`: oops there's a problem\n  - `src/script.py(4)`: oops there's a problem\n  - `src/script.py(5)`: oops there's a problem\n  - `src/script.py(6)`: oops there's a problem\n  - `src/script.py(7)`: oops there's a problem\n  - `src/script.py(8)`: oops there's a problem\n  - `src/script.py(9)`: oops there's a problem\n  - (10 more errors)\n- commit_message_checker\n  - `(4)`: found an issue\n- foo\n  - `src/script.py(10)`: comment\n  - `src/script.py`: file-level comment\n  - `src/script.py(4)`: found an issue\n- patchset_level_checker\n  - `src/script.py(4)`: found an issue\n"
+      "humanReason": "Checks failed:\n\n- check_with_lots_of_errors\n  - `src/script.py`: oops there's a problem\n  - `src/script.py(1)`: oops there's a problem\n  - `src/script.py(2)`: oops there's a problem\n  - `src/script.py(3)`: oops there's a problem\n  - `src/script.py(4)`: oops there's a problem\n  - `src/script.py(5)`: oops there's a problem\n  - `src/script.py(6)`: oops there's a problem\n  - `src/script.py(7)`: oops there's a problem\n  - `src/script.py(8)`: oops there's a problem\n  - `src/script.py(9)`: oops there's a problem\n  - (10 more errors)\n- commit_message_checker\n  - `/COMMIT_MSG(4)`: found an issue\n- foo\n  - `src/script.py(10)`: comment\n  - `src/script.py`: file-level comment\n  - `src/script.py(4)`: found an issue\n- patchset_level_checker\n  - `/PATCHSET_LEVEL`: found an issue\n"
     },
     "name": "$result"
   }

@@ -42,6 +42,7 @@ def GenTests(api):
             "report shac findings.get changed files.git diff-tree",
             ["src/script.py"],
         )
+        + api.git.rev_parse("report shac findings.git rev-parse", "abcdef123456")
         + api.step_data(
             "shac check",
             api.proto.output(
@@ -187,7 +188,10 @@ def GenTests(api):
                                                 artifact_location=sarif_pb2.ArtifactLocation(
                                                     # Empty uri indicates the
                                                     # commit message.
-                                                    uri="",
+                                                    uri="/COMMIT_MSG",
+                                                    properties={
+                                                        "commit": "abcdef123456"
+                                                    },
                                                 ),
                                                 region=sarif_pb2.Region(
                                                     start_line=4,
@@ -478,5 +482,49 @@ def GenTests(api):
                     ],
                 )
             ),
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "previous_commit_message_finding_fails", status="FAILURE"
+        )
+        + api.git.rev_parse("report shac findings.git rev-parse", "currentcommit")
+        + api.step_data(
+            "shac check",
+            api.proto.output(
+                sarif_pb2.Document(
+                    runs=[
+                        sarif_pb2.Run(
+                            tool=sarif_pb2.Tool(
+                                driver=sarif_pb2.ToolComponent(
+                                    name="commit_message_checker"
+                                )
+                            ),
+                            results=[
+                                sarif_pb2.Result(
+                                    level="error",
+                                    message=sarif_pb2.Message(
+                                        text="previous commit finding"
+                                    ),
+                                    locations=[
+                                        sarif_pb2.Location(
+                                            physical_location=sarif_pb2.PhysicalLocation(
+                                                artifact_location=sarif_pb2.ArtifactLocation(
+                                                    uri="/COMMIT_MSG",
+                                                    properties={
+                                                        "commit": "previouscommit"
+                                                    },
+                                                ),
+                                            )
+                                        )
+                                    ],
+                                ),
+                            ],
+                        ),
+                    ],
+                )
+            ),
+            retcode=1,
         )
     )
