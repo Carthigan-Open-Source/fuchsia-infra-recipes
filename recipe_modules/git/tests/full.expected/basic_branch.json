@@ -736,7 +736,8 @@
       "add",
       "--all",
       "--intent-to-add",
-      "--force"
+      "--force",
+      "--update"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {

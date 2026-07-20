@@ -709,6 +709,7 @@ class GitApi(recipe_api.RecipeApi):
         intent_to_add: bool = False,
         only_tracked: bool = False,
         force: bool = False,
+        update: bool = False,
         **kwargs,
     ) -> step_data.StepData:
         """Add file contents to index.
@@ -721,6 +722,7 @@ class GitApi(recipe_api.RecipeApi):
             only_tracked: Add all tracked files to the index, and no untracked files
                 implies add_all=False.
             force: Allow adding otherwise ignored files.
+            update: Add changes to all known files, ignore untracked files.
         """
         args = ["add"]
         if only_tracked:
@@ -732,6 +734,8 @@ class GitApi(recipe_api.RecipeApi):
             args.append("--intent-to-add")
         if force:
             args.append("--force")
+        if update:
+            args.append("--update")
         if pathspec:
             args.append("--")
             args.append(pathspec)

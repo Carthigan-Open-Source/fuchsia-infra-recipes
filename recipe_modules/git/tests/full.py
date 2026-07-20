@@ -139,7 +139,7 @@ def RunSteps(
         api.git.add(pathspec=root_dir / "time.txt", only_tracked=True)
 
         # Add with options.
-        api.git.add(add_all=True, intent_to_add=True, force=True)
+        api.git.add(add_all=True, intent_to_add=True, force=True, update=True)
 
         # Remove files from index recursively.
         api.git.rm(pathspec=root_dir, recursive=True)
