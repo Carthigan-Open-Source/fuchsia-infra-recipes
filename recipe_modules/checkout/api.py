@@ -616,6 +616,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         project=None,
         attributes=(),
         build_input=None,
+        default_ref=None,
         fetch_packages=True,
         allow_skip_patch_projects=ALLOW_SKIP_PATCH_PROJECTS,
         use_incremental_cache=False,
@@ -641,6 +642,8 @@ class CheckoutApi(recipe_api.RecipeApi):
                 will be downloaded.
             build_input (buildbucket.build_pb2.Build.Input): The input to a buildbucket
                 build.
+            default_ref (str): The default ref to resolve the base_integration_revision
+                to if there's no triggering commit/gerrit change. If None, defaults to main.
             fetch_packages (bool): Whether or not to fetch CIPD packages (and
                 run jiri hooks). Running hooks could theoretically be a separate
                 parameter but in practice there are no use cases for fetching
@@ -773,7 +776,9 @@ class CheckoutApi(recipe_api.RecipeApi):
             # If we haven't resolved the base manifest revision by this point,
             # we have neither a triggering commit nor a triggering Gerrit
             # change, so just checkout the manifest repository at HEAD.
-            base_manifest_revision = self._resolve_branch_head(remote, "main")
+            base_manifest_revision = self._resolve_branch_head(
+                remote, default_ref or "main"
+            )
 
         cached_revision = ""
         if use_incremental_cache:

@@ -18,9 +18,14 @@ message InputProperties {
   // Remote manifest repository.
   string remote = 3;
 
-  // If no revision or ref is specified in the build input, resolve and roll to
-  // this ref. E.g. "refs/heads/main".
-  string default_ref = 4;
+  // The ref of the remote manifest repository to roll into. If empty,
+  // defaults to main.
+  string remote_ref = 4;
+
+  // The default ref of the repos_to_roll to resolve and get the revision to
+  // roll to if no revision or ref is specified in the build input.
+  // E.g. "refs/heads/main".
+  string default_ref = 5;
 
   // Repository corresponds to a <project> or <import> in a Jiri manifest that
   // will be rolled.
@@ -43,20 +48,20 @@ message InputProperties {
     bool use_commit_divider = 6;
   }
 
-  repeated Repository repos_to_roll = 5;
+  repeated Repository repos_to_roll = 6;
 
   // Line of text to divide the commit header and body from the footers.
-  string commit_divider = 6;
+  string commit_divider = 7;
 
   // Whether to comment on the rolled commits once roll is complete.
-  bool send_comment = 7;
+  bool send_comment = 8;
 
   // General options for creating the roll CL.
-  recipe_modules.fuchsia.auto_roller.Options roll_options = 8;
+  recipe_modules.fuchsia.auto_roller.Options roll_options = 9;
 
   // The name of the Jiri project in the checkout that contains the manifests to
   // update. Defaults to `project`.
-  string manifest_project = 9;
+  string manifest_project = 10;
 
   // Whether or not to use a blobless partial clone (`--filter=blob:none`) for
   // the checkout.
@@ -73,5 +78,5 @@ message InputProperties {
   // full working tree, triggering bulk on-demand blob fetches. Git-on-Borg
   // throttles or sheds these massive batch requests due to per-RPC resource
   // quotas, causing the checkout to fail.
-  bool partial_checkout = 10;
+  bool partial_checkout = 11;
 }

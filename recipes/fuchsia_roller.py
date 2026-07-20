@@ -60,6 +60,9 @@ def RunSteps(api, props):
         # repository at HEAD before updating the manifest to reduce the
         # likelihood of merge conflicts.
         build_input=build_pb2.Build.Input(),
+        default_ref=props.remote_ref.removeprefix("refs/heads/")
+        if props.remote_ref
+        else "main",
         fetch_packages=False,
         partial=props.partial_checkout,
         # TODO(olivernewman): A long timeout is necessary because rollers into
@@ -226,6 +229,8 @@ def RunSteps(api, props):
         )
         return commit_message, author_override
 
+    if props.remote_ref and not props.roll_options.upstream_ref:
+        props.roll_options.upstream_ref = props.remote_ref
     change = api.auto_roller.attempt_roll(
         props.roll_options,
         repo_dir=project_path,
@@ -448,7 +453,7 @@ def GenTests(api):
     # Test a successful single-commit roll.
     yield (
         test("single_commit")
-        + properties(commit_divider="BEGIN_FOOTER")
+        + properties(commit_divider="BEGIN_FOOTER", remote_ref="refs/heads/not-main")
         + read_manifest_element(
             {
                 "remote": "https://fuchsia.googlesource.com/fuchsia",
