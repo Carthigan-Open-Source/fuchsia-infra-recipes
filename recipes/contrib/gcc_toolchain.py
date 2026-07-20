@@ -246,7 +246,7 @@ exec %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
             # driver switch implies -lpthread when linking and is otherwise
             # generally harmless.
             host_cflags.append("-pthread")
-        host_cxxflags = []
+        host_cxxflags = ["-D_LIBCPP_KEEP_TRANSITIVE_INCLUDES_LLVM23"]
         host_compiler_args = {
             "CC": f"{cc_path}",
             "CXX": f"{cxx_path}",
