@@ -53,6 +53,9 @@ def RunSteps(api, props):
         # repository at HEAD before updating the manifest to reduce the
         # likelihood of merge conflicts.
         build_input=build_pb2.Build.Input(),
+        default_ref=props.remote_ref.removeprefix("refs/heads/")
+        if props.remote_ref
+        else "main",
         # This recipe only operates on CIPD package entries in manifests, it
         # doesn't operate on the contents of the packages themselves (except for
         # debug symbol uploads, but that codepath handles the downloading of
@@ -188,6 +191,8 @@ def RunSteps(api, props):
             )
 
     # Land the changes.
+    if props.remote_ref and not props.roll_options.upstream_ref:
+        props.roll_options.upstream_ref = props.remote_ref
     change = api.auto_roller.attempt_roll(
         props.roll_options,
         repo_dir=project_path,
@@ -450,6 +455,7 @@ def GenTests(api):
                 "fuchsia/prebuilts": ["pkgM/${platform}", "pkgN/${os}-x64"]
             },
             tag="git_revision",
+            remote_ref="refs/heads/not-main",
         )
         + get_platforms("pkgM/${platform}", ["mac-amd64", "linux-amd64"])
         + get_platforms("pkgN/${os}-x64", ["linux-amd64"])
