@@ -158,7 +158,10 @@ Evaluate the vulnerability report provided. Record the probability that the vuln
     # 7. Upload findings and process results
     if findings_data:
         uploadable_findings = [f for f, p, _ in findings_data if p >= 0.7]
-        if uploadable_findings:
+        # Only upload findings to LUCI Findings on internal Gerrit hosts to avoid
+        # leaking security vulnerabilities on public Gerrit CLs.
+        is_internal_host = all("internal" in c.host for c in gerrit_changes)
+        if uploadable_findings and is_internal_host:
             api.findings.upload_findings(uploadable_findings)
 
         high_confidence_findings = []
@@ -367,7 +370,7 @@ def GenTests(api: Any) -> Any:
             api.file.read_text("File: src/main.cc\nLine: 10"),
         )
         + api.post_check(post_process.MustRun, "criticize _vuln_1.md")
-        + api.post_check(post_process.DoesNotRun, "findings.upload_findings")
+        + api.post_check(post_process.DoesNotRun, "upload 1 findings to ResultDB")
         + api.post_process(post_process.DropExpectation)
     )
 
@@ -565,5 +568,51 @@ def GenTests(api: Any) -> Any:
             "read _vuln_1.md",
             api.file.read_text("Vulnerability completely without filename"),
         )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "critic_accepts_public_host_no_upload",
+            tryjob=True,
+            git_repo="https://fuchsia.googlesource.com/fuchsia",
+        )
+        + properties()
+        + api.expect_status("FAILURE")
+        + api.git.get_changed_files("get changed files", ["src/main.cc"])
+        + api.step_data("list vulnerabilities", api.file.listdir(["_vuln_1.md"]))
+        + api.step_data(
+            "criticize _vuln_1.md",
+            stdout=api.raw_io.output_text(critic_output_accept),
+        )
+        + api.step_data(
+            "read _vuln_1.md",
+            api.file.read_text(report_content),
+        )
+        + api.post_check(post_process.MustRun, "criticize _vuln_1.md")
+        + api.post_check(post_process.DoesNotRun, "upload 1 findings to ResultDB")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "critic_accepts_internal_host_upload",
+            tryjob=True,
+            git_repo="https://turquoise-internal.googlesource.com/fuchsia",
+        )
+        + properties()
+        + api.expect_status("FAILURE")
+        + api.git.get_changed_files("get changed files", ["src/main.cc"])
+        + api.step_data("list vulnerabilities", api.file.listdir(["_vuln_1.md"]))
+        + api.step_data(
+            "criticize _vuln_1.md",
+            stdout=api.raw_io.output_text(critic_output_accept),
+        )
+        + api.step_data(
+            "read _vuln_1.md",
+            api.file.read_text(report_content),
+        )
+        + api.post_check(post_process.MustRun, "criticize _vuln_1.md")
+        + api.post_check(post_process.MustRun, "upload 1 findings to ResultDB")
         + api.post_process(post_process.DropExpectation)
     )
