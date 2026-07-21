@@ -224,6 +224,10 @@ def RunSteps(api, props):
                     ["git", "rev-parse", "HEAD"],
                     stdout=api.raw_io.output_text(name="llvm-revision"),
                 ).stdout.strip()
+                # Mitigate a bug where LLVM failed to build under latest
+                # libcxx
+                api.git.apply_patchfile(api.resource("llvm.patch"))
+
     api.step.empty("Rust revision", step_text=revision)
     api.step.empty("LLVM revision", step_text=llvm_revision)
 
