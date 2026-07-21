@@ -64,9 +64,12 @@ def main():
             config_path = os.path.join(repo_dir, "infra", "config", "recipes.cfg")
             if not os.path.exists(config_path):
                 continue
-            for module in os.listdir(os.path.join(repo_dir, "recipe_modules")):
+            with open(config_path) as ins:
+                config = json.load(ins)
+            recipe_root = os.path.join(repo_dir, config.get("recipes_path", ""))
+            for module in os.listdir(os.path.join(recipe_root, "recipe_modules")):
                 if os.path.exists(
-                    os.path.join(repo_dir, "recipe_modules", module, "api.py")
+                    os.path.join(recipe_root, "recipe_modules", module, "api.py")
                 ):
                     upstream_modules.setdefault(upstream_repo, set()).add(module)
 
