@@ -9,7 +9,7 @@ from functools import cached_property
 from .common import ExternalProject
 
 REPOSITORY = "https://fuchsia.googlesource.com/third_party/zstd"
-REVISION = "63779c798237346c2b245c546c40b72a5a5913fe"
+REVISION = "f8745da6ff1ad1e7bab384bd1f9d742439278e99"
 
 
 class Zstd(ExternalProject):

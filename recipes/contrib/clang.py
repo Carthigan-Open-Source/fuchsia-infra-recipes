@@ -202,11 +202,17 @@ def RunSteps(api, props):
             options.extend(api.toolchain.opencsd_deps_flags(opencsd_install_dir))
 
         if enable_ml_inliner:
+            tensorflow_path = (
+                api.tensorflow.path
+                if target_platform.is_win
+                else cipd_dir / "model" / "tensorflow"
+            )
             options.extend(
                 api.toolchain.toolchain_ml_inliner_flags(
-                    cipd_dir.joinpath("model"), api.tensorflow.path
+                    cipd_dir.joinpath("model"), tensorflow_path
                 )
             )
+            options.append("-DCMAKE_POLICY_VERSION_MINIMUM=3.5")
 
         options.extend(api.toolchain.toolchain_assertion_flags(props))
 

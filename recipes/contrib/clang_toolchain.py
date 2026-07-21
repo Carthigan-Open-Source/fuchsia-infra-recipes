@@ -522,6 +522,7 @@ def RunSteps(
                     cipd_dir.joinpath("model"), tensorflow_path
                 )
             )
+        options.append("-DCMAKE_POLICY_VERSION_MINIMUM=3.5")
 
         # Directory name for storing clang reproducers during clang build
         crash_report_dir = build_dir / "clang-crashreports"

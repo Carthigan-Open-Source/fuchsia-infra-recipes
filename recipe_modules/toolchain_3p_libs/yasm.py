@@ -9,7 +9,7 @@ from functools import cached_property
 from .common import ExternalProject
 
 REPOSITORY = "https://fuchsia.googlesource.com/third_party/yasm"
-REVISION = "refs/tags/v1.3.0"
+REVISION = "7a7762c3378b277c90c7868e2361644d80083740"
 
 
 class Yasm(ExternalProject):

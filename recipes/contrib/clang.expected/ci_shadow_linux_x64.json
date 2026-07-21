@@ -4520,7 +4520,7 @@
       "git",
       "checkout",
       "-f",
-      "63779c798237346c2b245c546c40b72a5a5913fe"
+      "f8745da6ff1ad1e7bab384bd1f9d742439278e99"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
@@ -14200,55 +14200,6 @@
     ]
   },
   {
-    "cmd": [
-      "vpython3",
-      "-vpython-root",
-      "[CLEANUP]/tensorflow-venv",
-      "RECIPE_MODULE[fuchsia::tensorflow]/resources/get_tensorflow.py"
-    ],
-    "env": {
-      "RBE_cache_dir": "[CACHE]/rbe/deps",
-      "RBE_deps_cache_max_mb": "512",
-      "RBE_enable_deps_cache": "true",
-      "RBE_experimental_credentials_helper": "",
-      "RBE_instance": "fake_rbe_instance",
-      "RBE_invocation_id": "bbid:8945511751514863184",
-      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
-      "RBE_log_format": "reducedtext",
-      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
-      "RBE_platform": "fake_rbe_platform,InputRootAbsolutePath=",
-      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
-      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_service": "remotebuildexecution.googleapis.com:443",
-      "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
-      "RBE_use_application_default_credentials": "false",
-      "RBE_use_gce_credentials": "true"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd/usr/bin",
-        "[START_DIR]/cipd/bin"
-      ]
-    },
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci.shadow"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "get tensorflow",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@raw_io.output_text@[CLEANUP]/tensorflow-venv/lib/python3.8/site-packages/tensorflow@@@",
-      "@@@STEP_LOG_END@raw_io.output_text@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "clang"
   },
@@ -14298,10 +14249,11 @@
       "-Dhttplib_ROOT=[START_DIR]/install-cpp-httplib-x86_64-linux-gnu/lib/cmake/httplib",
       "-DLLVM_ENABLE_OPENCSD=FORCE_ON",
       "-DOPENCSD_ROOT=[START_DIR]/install-opencsd-x86_64-linux-gnu",
-      "-DTENSORFLOW_AOT_PATH=[CLEANUP]/tensorflow-venv/lib/python3.8/site-packages/tensorflow",
+      "-DTENSORFLOW_AOT_PATH=[START_DIR]/cipd/model/tensorflow",
       "-DLLVM_OVERRIDE_MODEL_HEADER_INLINERSIZEMODEL=[START_DIR]/cipd/model/InlinerSizeModel.h",
       "-DLLVM_OVERRIDE_MODEL_OBJECT_INLINERSIZEMODEL=[START_DIR]/cipd/model/InlinerSizeModel.o",
       "-DLLVM_RAEVICT_MODEL_PATH=none",
+      "-DCMAKE_POLICY_VERSION_MINIMUM=3.5",
       "-DLLVM_ENABLE_ASSERTIONS=False",
       "-DLLVM_ENABLE_BACKTRACES=False",
       "-DLLVM_USE_SANITIZER=",
