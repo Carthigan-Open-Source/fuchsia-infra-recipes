@@ -9,7 +9,7 @@ from functools import cached_property
 from .common import ExternalProject
 
 REPOSITORY = "https://fuchsia.googlesource.com/third_party/curl"
-REVISION = "refs/tags/curl-7_82_0"
+REVISION = "refs/tags/curl-8_21_0"
 
 
 class Curl(ExternalProject):
@@ -26,14 +26,18 @@ class Curl(ExternalProject):
     ):
         platform = self._api.platform_util.platform_from_triple(target_triple)
         with self._api.step.nest("curl"):
-            with self._api.context(cwd=self.src_dir):
-                self._api.git.apply_patchfile(self._resource_func("curl.patch"))
             options = super()._common_cmake_args(target_triple)
             options.extend(cmake_extra_args)
             options.extend(
                 [
                     "-DBUILD_SHARED_LIBS=OFF",
                     "-DCURL_USE_OPENSSL=ON",
+                    # Disable libidn2 check as we currently don't
+                    # need the unicode handling in domain names.
+                    "-DUSE_LIBIDN2=OFF",
+                    # Disable libpsl check as we don't need
+                    # advanced cookie handling for our use case.
+                    "-DCURL_USE_LIBPSL=OFF",
                 ]
             )
             if ssl_install_dir:
