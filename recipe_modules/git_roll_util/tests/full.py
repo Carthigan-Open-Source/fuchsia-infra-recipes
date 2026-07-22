@@ -53,6 +53,12 @@ def GenTests(api):
 
     yield test("basic") + api.gitiles.log("log foobar", "A", add_change_id=True)
 
+    yield (
+        test("retry_on_failure")
+        + api.step_data("log foobar", retcode=1)
+        + api.gitiles.log("log foobar (2)", "A", add_change_id=True)
+    )
+
     # Test a successful single-commit roll.
     yield (
         test("single_commit")

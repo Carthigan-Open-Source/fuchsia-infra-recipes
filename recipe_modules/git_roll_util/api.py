@@ -264,11 +264,15 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
         gerrit_host: str | None = None,
         log_limit: int = 500,
     ) -> Roll:
-        log = self.m.gitiles.log(
-            repo_url,
-            f"{old_rev}..{new_rev}",
-            step_name=f"log {repo_short_name}",
-            limit=log_limit,
+        log = self.m.utils.retry(
+            lambda: self.m.gitiles.log(
+                repo_url,
+                f"{old_rev}..{new_rev}",
+                step_name=f"log {repo_short_name}",
+                limit=log_limit,
+            ),
+            max_attempts=5,
+            sleep=30,
         )
         if not log:
             self.raise_backwards_roll_error(old_rev, new_rev)
