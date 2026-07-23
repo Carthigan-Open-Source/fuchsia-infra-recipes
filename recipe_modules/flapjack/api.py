@@ -121,7 +121,7 @@ Evaluate the vulnerability report provided. Record the probability that the vuln
 
         findings_data = []
         for report_file in report_files:
-            finding, prob, notes = self._run_critic(
+            finding, prob, critic_findings, discovery_notes = self._run_critic(
                 report_file,
                 one_shot_path,
                 config_name,
@@ -131,11 +131,11 @@ Evaluate the vulnerability report provided. Record the probability that the vuln
                 changed_files,
             )
             if finding:
-                findings_data.append((finding, prob, notes))
+                findings_data.append((finding, prob, critic_findings, discovery_notes))
 
         # Upload findings and process results
         if findings_data:
-            uploadable_findings = [f for f, p, _ in findings_data if p >= 0.7]
+            uploadable_findings = [f for f, p, _, _ in findings_data if p >= 0.7]
             # Only upload findings to LUCI Findings on internal Gerrit hosts to avoid
             # leaking security vulnerabilities on public Gerrit CLs.
             is_internal_host = all("internal" in c.host for c in gerrit_changes)
@@ -143,7 +143,9 @@ Evaluate the vulnerability report provided. Record the probability that the vuln
                 self.m.findings.upload_findings(uploadable_findings)
 
             high_confidence_findings = []
-            for i, (f, prob, notes) in enumerate(findings_data, start=1):
+            for i, (f, prob, critic_findings, discovery_notes) in enumerate(
+                findings_data, start=1
+            ):
                 step_name = f"vulnerability {i}: {f.location.file_path}"
                 if len(step_name) > 80:
                     step_name = step_name[:77] + "..."
@@ -151,22 +153,27 @@ Evaluate the vulnerability report provided. Record the probability that the vuln
 
                 if prob >= 0.80:
                     step_result.presentation.status = self.m.step.FAILURE
-                    high_confidence_findings.append((f, prob, notes))
+                    high_confidence_findings.append(
+                        (f, prob, critic_findings, discovery_notes)
+                    )
                 elif prob >= 0.50:
                     step_result.presentation.status = self.m.step.WARNING
                 else:
                     step_result.presentation.status = self.m.step.SUCCESS
 
                 step_result.presentation.step_text = (
-                    f"Exploitable Probability: {prob * 100:.0f}%\n\n{notes}"
+                    f"Exploitable Probability: {prob * 100:.0f}%\n\n"
+                    f"--- Discovery Notes ---\n{discovery_notes}\n\n"
+                    f"--- Critic Assessment ---\n{critic_findings}"
                 )
 
                 log_lines = []
                 log_lines.append(f"File: {f.location.file_path}")
                 if f.location.range:
                     log_lines.append(f"Line: {f.location.range.start_line}")
-                log_lines.append(f"Exploitable Probability: {prob * 100:.0f}%")
-                log_lines.append(f"Notes:\n{notes}")
+                log_lines.append(f"Exploitable Probability: {prob * 100:.0f}%\n")
+                log_lines.append(f"--- Discovery Notes ---\n{discovery_notes}\n")
+                log_lines.append(f"--- Critic Assessment ---\n{critic_findings}")
                 step_result.presentation.logs["details"] = log_lines
 
             if high_confidence_findings:
@@ -174,7 +181,7 @@ Evaluate the vulnerability report provided. Record the probability that the vuln
                     f"Flapjack detected {len(high_confidence_findings)} high-confidence"
                     " vulnerability(s) (>=80% exploitable):\n"
                 )
-                for f, prob, _ in high_confidence_findings:
+                for f, prob, _, _ in high_confidence_findings:
                     top_summary += f"\n• [{prob * 100:.0f}%] {f.location.file_path}"
                 raise self.m.step.StepFailure(top_summary)
 
@@ -187,7 +194,7 @@ Evaluate the vulnerability report provided. Record the probability that the vuln
         gcp_project: str,
         critic_prompt_template: str,
         changed_files: Sequence[str] = (),
-    ) -> tuple[findings_pb.Finding | None, float, str]:
+    ) -> tuple[findings_pb.Finding | None, float, str, str]:
         """Runs the Critic on a single finding and returns a LUCI Finding if valid."""
         step_name = f"criticize {report_file.name}"
         critic_cmd = [
@@ -215,24 +222,28 @@ Evaluate the vulnerability report provided. Record the probability that the vuln
             step_result.presentation.step_text = (
                 "Failed to extract JSON from Critic output."
             )
-            return None, 0.0, ""
+            return None, 0.0, "", ""
 
         try:
             critic_data = self.m.json.loads(json_str)
         except Exception as e:
             step_result.presentation.step_text = f"Failed to parse JSON: {e}"
             step_result.presentation.logs["raw_stdout"] = stdout_text.splitlines()
-            return None, 0.0, ""
+            return None, 0.0, "", ""
 
         prob = critic_data.get("exploitable_probability", 0.0)
-        notes = critic_data.get("brief_notes", "")
+        critic_findings = critic_data.get("brief_notes", "")
 
         step_result.presentation.step_text = f"Exploitable Probability: {prob}"
 
-        report_content = self.m.file.read_text(f"read {report_file.name}", report_file)
-        file_path, line_num = parse_file_line(report_content, changed_files)
+        discovery_notes = self.m.file.read_text(f"read {report_file.name}", report_file)
+        file_path, line_num = parse_file_line(discovery_notes, changed_files)
 
-        comment_message = f"[Flapjack Critic] Potential vulnerability detected (Exploitable Probability: {prob * 100:.0f}%)\n\n{notes}"
+        comment_message = (
+            f"[Flapjack Critic] Potential vulnerability detected (Exploitable Probability: {prob * 100:.0f}%)\n\n"
+            f"--- Discovery Notes ---\n{discovery_notes}\n\n"
+            f"--- Critic Assessment ---\n{critic_findings}"
+        )
         start_line = line_num or 0
         finding = findings_pb.Finding(
             category="flapjack_critic",
@@ -249,7 +260,7 @@ Evaluate the vulnerability report provided. Record the probability that the vuln
             severity_level=findings_pb.Finding.SEVERITY_LEVEL_WARNING,
         )
         self.m.findings.populate_source_from_current_build(finding.location)
-        return finding, prob, notes
+        return finding, prob, critic_findings, discovery_notes
 
 
 def extract_json(text: str) -> str | None:
