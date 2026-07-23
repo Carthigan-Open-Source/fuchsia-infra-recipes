@@ -9,7 +9,7 @@ import re
 from collections.abc import Sequence
 from typing import Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api
 
 from PB.go.chromium.org.luci.common.proto.findings import findings as findings_pb
 
@@ -27,21 +27,11 @@ class FlapjackApi(recipe_api.RecipeApi):
 
     def __call__(
         self,
-        manifest: str = "flower",
-        remote: str = "https://fuchsia.googlesource.com/integration",
+        checkout_root: config_types.Path,
         flapjack_version: str = DEFAULT_FLAPJACK_VERSION,
         gcp_project: str = DEFAULT_GCP_PROJECT,
         config_name: str = "rvos/fuchsia",
     ) -> None:
-        # Checkout
-        manifest = manifest or "flower"
-        remote = remote or "https://fuchsia.googlesource.com/integration"
-
-        checkout = self.m.checkout.fuchsia_with_options(
-            manifest=manifest,
-            remote=remote,
-        )
-
         # Download Flapjack CIPD package
         cipd_dir = self.m.path.mkdtemp("flapjack")
         ensure_file = self.m.cipd.EnsureFile()
@@ -66,7 +56,7 @@ class FlapjackApi(recipe_api.RecipeApi):
             )
 
         # Check if we have modified C++/Rust files
-        with self.m.context(cwd=checkout.root_dir):
+        with self.m.context(cwd=checkout_root):
             changed_files = self.m.git.get_changed_files("get changed files")
 
         relevant_files = [
@@ -86,7 +76,7 @@ class FlapjackApi(recipe_api.RecipeApi):
         audit_cmd = [
             check_cl_path,
             f"--config={config_name}",
-            f"--directory={checkout.root_dir}",
+            f"--directory={checkout_root}",
             "--commit=HEAD",
             f"--output_vulns_to={tmp_vulns_dir}",
             f"--project_id={gcp_project}",
@@ -135,7 +125,7 @@ Evaluate the vulnerability report provided. Record the probability that the vuln
                 report_file,
                 one_shot_path,
                 config_name,
-                checkout.root_dir,
+                checkout_root,
                 gcp_project,
                 critic_prompt_template,
                 changed_files,

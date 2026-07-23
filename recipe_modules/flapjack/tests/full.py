@@ -13,6 +13,7 @@ from PB.recipes.fuchsia.flapjack import InputProperties
 
 DEPS = [
     "fuchsia/buildbucket_util",
+    "fuchsia/checkout",
     "fuchsia/flapjack",
     "fuchsia/git",
     "recipe_engine/file",
@@ -24,9 +25,13 @@ PROPERTIES = InputProperties
 
 
 def RunSteps(api: Any, props: InputProperties) -> None:
+    checkout = api.checkout.fuchsia_with_options(
+        manifest=props.manifest or "flower",
+        remote=props.remote or "https://fuchsia.googlesource.com/integration",
+    )
+
     api.flapjack(
-        manifest=props.manifest,
-        remote=props.remote,
+        checkout_root=checkout.root_dir,
         flapjack_version=props.flapjack_version,
         gcp_project=props.gcp_project,
         config_name=props.config_name,

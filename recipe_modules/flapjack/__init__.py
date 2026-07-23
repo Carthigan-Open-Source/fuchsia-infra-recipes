@@ -8,7 +8,6 @@ from __future__ import annotations
 from .api import FlapjackApi as API
 
 DEPS = [
-    "fuchsia/checkout",
     "fuchsia/git",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
