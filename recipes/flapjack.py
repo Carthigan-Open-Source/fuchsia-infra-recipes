@@ -18,6 +18,7 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/flapjack",
     "fuchsia/raw_result",
+    "recipe_engine/buildbucket",
 ]
 
 PROPERTIES = InputProperties
@@ -25,9 +26,17 @@ PROPERTIES = InputProperties
 
 @wrap_run_steps
 def RunSteps(api: Any, props: InputProperties) -> None:
+    manifest = props.manifest
+    remote = props.remote
+    if not manifest and not remote:
+        gerrit_changes = api.buildbucket.build.input.gerrit_changes
+        if any("internal" in c.host for c in gerrit_changes):
+            manifest = "fuchsia/flower"
+            remote = "https://turquoise-internal.googlesource.com/integration"
+
     checkout = api.checkout.fuchsia_with_options(
-        manifest=props.manifest or "flower",
-        remote=props.remote or "https://fuchsia.googlesource.com/integration",
+        manifest=manifest or "flower",
+        remote=remote or "https://fuchsia.googlesource.com/integration",
     )
 
     api.flapjack(
@@ -41,5 +50,13 @@ def RunSteps(api: Any, props: InputProperties) -> None:
 def GenTests(api: Any) -> Any:
     yield (
         api.buildbucket_util.test("basic", tryjob=True)
+        + api.post_process(post_process.DropExpectation)
+    )
+    yield (
+        api.buildbucket_util.test(
+            "internal_host",
+            tryjob=True,
+            git_repo="https://turquoise-internal.googlesource.com/fuchsia",
+        )
         + api.post_process(post_process.DropExpectation)
     )
