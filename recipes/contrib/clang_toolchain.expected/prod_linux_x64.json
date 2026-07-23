@@ -14661,7 +14661,7 @@
       "-DSTAGE2_LLVM_OVERRIDE_MODEL_HEADER_INLINERSIZEMODEL=[START_DIR]/cipd/model/InlinerSizeModel.h",
       "-DSTAGE2_LLVM_OVERRIDE_MODEL_OBJECT_INLINERSIZEMODEL=[START_DIR]/cipd/model/InlinerSizeModel.o",
       "-DSTAGE2_LLVM_RAEVICT_MODEL_PATH=none",
-      "-DCMAKE_POLICY_VERSION_MINIMUM=3.5",
+      "-DSTAGE2_CMAKE_POLICY_VERSION_MINIMUM=3.5",
       "-DPython3_EXECUTABLE=[START_DIR]/python3_yaml/python3/bin/python3",
       "-C",
       "[START_DIR]/llvm-llvm-project/clang/cmake/caches/Fuchsia.cmake"
