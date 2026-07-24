@@ -6709,45 +6709,6 @@
     ]
   },
   {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "# OpenSSLConfigVersion.cmake for BoringSSL\nset(PACKAGE_VERSION \"3.0.0\")\nset(PACKAGE_VERSION_COMPATIBLE TRUE)\nset(PACKAGE_VERSION_EXACT TRUE)",
-      "[START_DIR]/install-boringssl-arm64-apple-darwin/lib/cmake/OpenSSL/OpenSSLConfigVersion.cmake"
-    ],
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd/bin"
-      ]
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:prod"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build llvm dependencies.boringssl.Write dummy version file",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@OpenSSLConfigVersion.cmake@# OpenSSLConfigVersion.cmake for BoringSSL@@@",
-      "@@@STEP_LOG_LINE@OpenSSLConfigVersion.cmake@set(PACKAGE_VERSION \"3.0.0\")@@@",
-      "@@@STEP_LOG_LINE@OpenSSLConfigVersion.cmake@set(PACKAGE_VERSION_COMPATIBLE TRUE)@@@",
-      "@@@STEP_LOG_LINE@OpenSSLConfigVersion.cmake@set(PACKAGE_VERSION_EXACT TRUE)@@@",
-      "@@@STEP_LOG_END@OpenSSLConfigVersion.cmake@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "build llvm dependencies.curl",
     "~followup_annotations": [
