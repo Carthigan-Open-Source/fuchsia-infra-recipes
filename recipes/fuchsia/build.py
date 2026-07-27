@@ -93,8 +93,9 @@ def RunSteps(api, props):
             api.gce_disk_manager.mount_shared_cache(
                 "mount shared cache", api.buildbucket.build.builder.builder
             )
-        build(api, props, spec, path, bb_input)
+        res = build(api, props, spec, path, bb_input)
         success = True
+        return res
     finally:
         if props.use_shared_cache:
             if success:
@@ -195,7 +196,7 @@ def build(api, props, spec, path, bb_input):
             ci_base_commit=checkout.integration_base_revision,
             ignore_skipped_build=True,
         ):
-            run_build_steps(
+            res = run_build_steps(
                 api,
                 props,
                 spec,
@@ -206,6 +207,8 @@ def build(api, props, spec, path, bb_input):
                 cipd_ref=cipd_ref,
                 without_cl=False,
             )
+            if res:
+                return res
 
         if spec.build.sdk_subbuild:
             # Note that this will upload the snapshot to a location different

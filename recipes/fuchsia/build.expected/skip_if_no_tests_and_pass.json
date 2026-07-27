@@ -2952,6 +2952,7 @@
     ]
   },
   {
-    "name": "$result"
+    "name": "$result",
+    "summaryMarkdown": "No tests to run. Did the build produce any tests?\nThis builder only runs tests with the environment tags: ['value']"
   }
 ]
