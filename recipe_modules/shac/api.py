@@ -272,6 +272,7 @@ class ShacApi(recipe_api.RecipeApi):
                     if override_to_fail_msg:
                         override_to_fail = True
                         effective_level = "error"
+                        finding.message += "\n" + override_to_fail_msg
 
                 finding.severity_level = {
                     "note": findings_pb.Finding.SEVERITY_LEVEL_INFO,
@@ -424,7 +425,7 @@ class ShacApi(recipe_api.RecipeApi):
         change = changes[0]
         labels = self._gerrit_labels(change)
         if "approved" not in labels.get(needed_label, {}):
-            return f"Label {needed_label} needs approval"
+            return f"Label `{needed_label}` needs approval vote"
 
         return None
 
