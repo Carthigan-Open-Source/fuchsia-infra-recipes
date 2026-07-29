@@ -2607,13 +2607,27 @@
   },
   {
     "cmd": [],
-    "name": "ensure fuchsia/third_party/ninja/${platform}"
+    "name": "build required dependencies"
   },
   {
     "cmd": [],
-    "name": "ensure fuchsia/third_party/ninja/${platform}.get packages",
+    "name": "build required dependencies.zstd",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build required dependencies.zstd.ensure fuchsia/third_party/ninja/${platform}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build required dependencies.zstd.ensure fuchsia/third_party/ninja/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2640,18 +2654,18 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure fuchsia/third_party/ninja/${platform}.get packages.read ensure file",
+    "name": "build required dependencies.zstd.ensure fuchsia/third_party/ninja/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/third_party/ninja/${platform} version:pinned-version@@@",
       "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "ensure fuchsia/third_party/ninja/${platform}.install fuchsia/third_party/ninja",
+    "name": "build required dependencies.zstd.ensure fuchsia/third_party/ninja/${platform}.install fuchsia/third_party/ninja",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2679,9 +2693,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure fuchsia/third_party/ninja/${platform}.install fuchsia/third_party/ninja.ensure package directory",
+    "name": "build required dependencies.zstd.ensure fuchsia/third_party/ninja/${platform}.install fuchsia/third_party/ninja.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -2710,9 +2724,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "ensure fuchsia/third_party/ninja/${platform}.install fuchsia/third_party/ninja.ensure_installed",
+    "name": "build required dependencies.zstd.ensure fuchsia/third_party/ninja/${platform}.install fuchsia/third_party/ninja.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -2728,73 +2742,9 @@
   },
   {
     "cmd": [],
-    "name": "zstd"
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0o777",
-      "[START_DIR]/zstd_build"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "zstd.create zstd_build",
+    "name": "build required dependencies.zstd.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0o777",
-      "[START_DIR]/zstd_install"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "zstd.create zstd_install",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "zstd.checkout",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/zstd@@@"
     ]
   },
@@ -2823,9 +2773,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.makedirs",
+    "name": "build required dependencies.zstd.checkout.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2859,10 +2809,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.git init",
+    "name": "build required dependencies.zstd.checkout.git init",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2899,10 +2849,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.git remote",
+    "name": "build required dependencies.zstd.checkout.git remote",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2938,10 +2888,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.set core.longpaths",
+    "name": "build required dependencies.zstd.checkout.set core.longpaths",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2977,17 +2927,17 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.enable packfiles",
+    "name": "build required dependencies.zstd.checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "zstd.checkout.cache",
+    "name": "build required dependencies.zstd.checkout.cache",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -3015,9 +2965,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.cache.write git cache guard file",
+    "name": "build required dependencies.zstd.checkout.cache.write git cache guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -3046,9 +2996,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.cache.makedirs",
+    "name": "build required dependencies.zstd.checkout.cache.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -3083,10 +3033,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.cache.git init",
+    "name": "build required dependencies.zstd.checkout.cache.git init",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -3122,10 +3072,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.cache.remote set-url",
+    "name": "build required dependencies.zstd.checkout.cache.remote set-url",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -3161,10 +3111,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.cache.set core.longpaths",
+    "name": "build required dependencies.zstd.checkout.cache.set core.longpaths",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -3200,10 +3150,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.cache.enable packfiles",
+    "name": "build required dependencies.zstd.checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -3241,10 +3191,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.cache.replace fetch configs",
+    "name": "build required dependencies.zstd.checkout.cache.replace fetch configs",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -3252,6 +3202,7 @@
       "git",
       "fetch",
       "--prune",
+      "--tags",
       "--jobs",
       "4",
       "origin"
@@ -3282,10 +3233,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.cache.git fetch",
+    "name": "build required dependencies.zstd.checkout.cache.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -3314,9 +3265,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.cache.makedirs object/info",
+    "name": "build required dependencies.zstd.checkout.cache.makedirs object/info",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -3344,9 +3295,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.cache.alternates",
+    "name": "build required dependencies.zstd.checkout.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-zstd/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
@@ -3375,15 +3326,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.cache.remove git cache guard file",
+    "name": "build required dependencies.zstd.checkout.cache.remove git cache guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
     "cmd": [
       "git",
       "fetch",
+      "--tags",
       "--jobs",
       "4",
       "origin"
@@ -3414,10 +3366,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.git fetch",
+    "name": "build required dependencies.zstd.checkout.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -3425,7 +3377,7 @@
       "git",
       "checkout",
       "-f",
-      "63779c798237346c2b245c546c40b72a5a5913fe"
+      "f8745da6ff1ad1e7bab384bd1f9d742439278e99"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
@@ -3453,10 +3405,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.git checkout",
+    "name": "build required dependencies.zstd.checkout.git checkout",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -3491,10 +3443,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.git rev-parse",
+    "name": "build required dependencies.zstd.checkout.git rev-parse",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -3531,24 +3483,24 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.git clean",
+    "name": "build required dependencies.zstd.checkout.git clean",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "zstd.checkout.submodule",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "zstd.checkout.submodule.submodule",
+    "name": "build required dependencies.zstd.checkout.submodule",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build required dependencies.zstd.checkout.submodule.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -3583,10 +3535,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.submodule.submodule.git submodule sync",
+    "name": "build required dependencies.zstd.checkout.submodule.submodule.git submodule sync",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {
@@ -3624,24 +3576,84 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.submodule.submodule.git submodule update",
+    "name": "build required dependencies.zstd.checkout.submodule.submodule.git submodule update",
     "timeout": 1800.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {
-    "cmd": [],
-    "name": "zstd.ensure fuchsia/third_party/cmake/${platform}",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "zstd.ensure fuchsia/third_party/cmake/${platform}.get packages",
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/build-zstd-x86_64-apple-darwin"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build required dependencies.zstd.create build dir for zstd for x86_64-apple-darwin",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/install-zstd-x86_64-apple-darwin"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build required dependencies.zstd.create install dir for zstd for x86_64-apple-darwin",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build required dependencies.zstd.ensure fuchsia/third_party/cmake/${platform}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build required dependencies.zstd.ensure fuchsia/third_party/cmake/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -3668,18 +3680,18 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.ensure fuchsia/third_party/cmake/${platform}.get packages.read ensure file",
+    "name": "build required dependencies.zstd.ensure fuchsia/third_party/cmake/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/third_party/cmake/${platform} version:pinned-version@@@",
       "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "zstd.ensure fuchsia/third_party/cmake/${platform}.install fuchsia/third_party/cmake",
+    "name": "build required dependencies.zstd.ensure fuchsia/third_party/cmake/${platform}.install fuchsia/third_party/cmake",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -3707,9 +3719,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.ensure fuchsia/third_party/cmake/${platform}.install fuchsia/third_party/cmake.ensure package directory",
+    "name": "build required dependencies.zstd.ensure fuchsia/third_party/cmake/${platform}.install fuchsia/third_party/cmake.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -3738,9 +3750,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.ensure fuchsia/third_party/cmake/${platform}.install fuchsia/third_party/cmake.ensure_installed",
+    "name": "build required dependencies.zstd.ensure fuchsia/third_party/cmake/${platform}.install fuchsia/third_party/cmake.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -3760,26 +3772,30 @@
       "-S",
       "[START_DIR]/fuchsia-third_party-zstd/build/cmake",
       "-B",
-      "[START_DIR]/zstd_build",
+      "[START_DIR]/build-zstd-x86_64-apple-darwin",
       "-G",
       "Ninja",
       "-DCMAKE_BUILD_TYPE=Release",
-      "-GNinja",
       "-DCMAKE_MAKE_PROGRAM=[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-DCMAKE_INSTALL_PREFIX=",
       "-DCMAKE_C_COMPILER=[START_DIR]/cipd/bin/clang",
       "-DCMAKE_CXX_COMPILER=[START_DIR]/cipd/bin/clang++",
       "-DCMAKE_ASM_COMPILER=[START_DIR]/cipd/bin/clang",
+      "-DCMAKE_LINKER=[START_DIR]/cipd/bin/ld64.lld",
+      "-DCMAKE_SYSROOT=[START_DIR]/xcode",
       "-DCMAKE_LIBTOOL=[START_DIR]/cipd/bin/llvm-libtool-darwin",
       "-DCMAKE_LIPO=[START_DIR]/cipd/bin/llvm-lipo",
-      "-DCMAKE_C_FLAGS=--target=x86_64-apple-darwin",
-      "-DCMAKE_CXX_FLAGS=--target=x86_64-apple-darwin",
-      "-DCMAKE_ASM_FLAGS=--target=x86_64-apple-darwin",
-      "-DCMAKE_OSX_DEPLOYMENT_TARGET=10.13",
+      "-DCMAKE_AR=[START_DIR]/cipd/bin/llvm-ar",
+      "-DCMAKE_RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
+      "-DCMAKE_OSX_SYSROOT=[START_DIR]/xcode",
       "-DCMAKE_SHARED_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
       "-DCMAKE_MODULE_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
       "-DCMAKE_EXE_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
-      "-DZSTD_BUILD_SHARED=OFF"
+      "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
+      "-DZSTD_BUILD_SHARED=OFF",
+      "-DCMAKE_C_FLAGS=--target=x86_64-apple-darwin -mmacosx-version-min=10.13",
+      "-DCMAKE_CXX_FLAGS=--target=x86_64-apple-darwin -mmacosx-version-min=10.13",
+      "-DCMAKE_ASM_FLAGS=--target=x86_64-apple-darwin -mmacosx-version-min=10.13"
     ],
     "luci_context": {
       "realm": {
@@ -3793,9 +3809,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.configure",
+    "name": "build required dependencies.zstd.configure",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -3806,7 +3822,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/zstd_build/CMakeFiles/CMakeConfigureLog.yaml",
+      "[START_DIR]/build-zstd-x86_64-apple-darwin/CMakeFiles/CMakeConfigureLog.yaml",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -3822,9 +3838,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.read CMakeConfigureLog.yaml",
+    "name": "build required dependencies.zstd.read CMakeConfigureLog.yaml",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
     ]
   },
@@ -3832,7 +3848,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
-      "[START_DIR]/zstd_build",
+      "[START_DIR]/build-zstd-x86_64-apple-darwin",
       "-j8"
     ],
     "env": {
@@ -3850,20 +3866,20 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.build",
+    "name": "build required dependencies.zstd.build",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
-      "[START_DIR]/zstd_build",
+      "[START_DIR]/build-zstd-x86_64-apple-darwin",
       "install"
     ],
     "env": {
-      "DESTDIR": "[START_DIR]/zstd_install",
+      "DESTDIR": "[START_DIR]/install-zstd-x86_64-apple-darwin",
       "NINJA_STATUS": "[%f/%t](%r) "
     },
     "luci_context": {
@@ -3878,9 +3894,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.install",
+    "name": "build required dependencies.zstd.install",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -3957,8 +3973,8 @@
       "[START_DIR]/staging/binutils_aarch64_build_dir"
     ],
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -4013,8 +4029,8 @@
     ],
     "cwd": "[START_DIR]/staging/binutils_aarch64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -4050,8 +4066,8 @@
     ],
     "cwd": "[START_DIR]/staging/binutils_aarch64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -4090,8 +4106,8 @@
     ],
     "cwd": "[START_DIR]/staging/binutils_aarch64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -4128,8 +4144,8 @@
     ],
     "cwd": "[START_DIR]/staging/binutils_aarch64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -4170,8 +4186,8 @@
       "[START_DIR]/staging/gcc_aarch64_build_dir"
     ],
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -4205,7 +4221,7 @@
       "--disable-libstdcxx",
       "--disable-libssp",
       "--disable-libquadmath",
-      "--with-zstd=[START_DIR]/zstd_install",
+      "--with-zstd=[START_DIR]/install-zstd-x86_64-apple-darwin",
       "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/staging/host-cc",
       "CFLAGS=-O3",
@@ -4229,8 +4245,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -4263,8 +4279,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -4303,8 +4319,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -4344,8 +4360,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -4385,8 +4401,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -4426,8 +4442,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -4467,8 +4483,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -4508,8 +4524,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -4549,8 +4565,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -4590,8 +4606,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -4631,8 +4647,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -4672,8 +4688,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -4713,8 +4729,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -4754,8 +4770,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -4795,8 +4811,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -4836,8 +4852,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -4877,8 +4893,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -4918,8 +4934,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -4959,8 +4975,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -5000,8 +5016,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -5041,8 +5057,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -5082,8 +5098,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -5123,8 +5139,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -5164,8 +5180,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -5209,8 +5225,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_aarch64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -5252,8 +5268,8 @@
       "[START_DIR]/staging/binutils_riscv64_build_dir"
     ],
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -5308,8 +5324,8 @@
     ],
     "cwd": "[START_DIR]/staging/binutils_riscv64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -5345,8 +5361,8 @@
     ],
     "cwd": "[START_DIR]/staging/binutils_riscv64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -5385,8 +5401,8 @@
     ],
     "cwd": "[START_DIR]/staging/binutils_riscv64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -5423,8 +5439,8 @@
     ],
     "cwd": "[START_DIR]/staging/binutils_riscv64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -5465,8 +5481,8 @@
       "[START_DIR]/staging/gcc_riscv64_build_dir"
     ],
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -5500,7 +5516,7 @@
       "--disable-libstdcxx",
       "--disable-libssp",
       "--disable-libquadmath",
-      "--with-zstd=[START_DIR]/zstd_install",
+      "--with-zstd=[START_DIR]/install-zstd-x86_64-apple-darwin",
       "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/staging/host-cc",
       "CFLAGS=-O3",
@@ -5523,8 +5539,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -5557,8 +5573,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -5597,8 +5613,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -5638,8 +5654,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -5679,8 +5695,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -5720,8 +5736,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -5761,8 +5777,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -5802,8 +5818,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -5843,8 +5859,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -5884,8 +5900,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -5925,8 +5941,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -5966,8 +5982,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -6007,8 +6023,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -6048,8 +6064,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -6089,8 +6105,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -6130,8 +6146,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -6171,8 +6187,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -6212,8 +6228,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -6253,8 +6269,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -6294,8 +6310,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -6335,8 +6351,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -6376,8 +6392,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -6417,8 +6433,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -6458,8 +6474,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -6503,8 +6519,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_riscv64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -6546,8 +6562,8 @@
       "[START_DIR]/staging/binutils_x86_64_build_dir"
     ],
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -6602,8 +6618,8 @@
     ],
     "cwd": "[START_DIR]/staging/binutils_x86_64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -6639,8 +6655,8 @@
     ],
     "cwd": "[START_DIR]/staging/binutils_x86_64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -6679,8 +6695,8 @@
     ],
     "cwd": "[START_DIR]/staging/binutils_x86_64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -6717,8 +6733,8 @@
     ],
     "cwd": "[START_DIR]/staging/binutils_x86_64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -6759,8 +6775,8 @@
       "[START_DIR]/staging/gcc_x86_64_build_dir"
     ],
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -6794,7 +6810,7 @@
       "--disable-libstdcxx",
       "--disable-libssp",
       "--disable-libquadmath",
-      "--with-zstd=[START_DIR]/zstd_install",
+      "--with-zstd=[START_DIR]/install-zstd-x86_64-apple-darwin",
       "AR=[START_DIR]/cipd/bin/llvm-ar",
       "CC=[START_DIR]/staging/host-cc",
       "CFLAGS=-O3",
@@ -6817,8 +6833,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -6851,8 +6867,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -6891,8 +6907,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -6932,8 +6948,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -6973,8 +6989,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -7014,8 +7030,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -7055,8 +7071,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -7096,8 +7112,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -7137,8 +7153,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -7178,8 +7194,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -7219,8 +7235,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -7260,8 +7276,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -7301,8 +7317,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -7342,8 +7358,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -7383,8 +7399,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -7424,8 +7440,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -7465,8 +7481,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -7506,8 +7522,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -7547,8 +7563,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -7588,8 +7604,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -7629,8 +7645,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -7670,8 +7686,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -7711,8 +7727,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -7752,8 +7768,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [
@@ -7797,8 +7813,8 @@
     ],
     "cwd": "[START_DIR]/staging/gcc_x86_64_build_dir",
     "env": {
-      "PKG_CONFIG_PATH": "[START_DIR]/zstd_install/lib/pkgconfig",
-      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/zstd_install"
+      "PKG_CONFIG_PATH": "[START_DIR]/install-zstd-x86_64-apple-darwin/lib/pkgconfig",
+      "PKG_CONFIG_SYSROOT_DIR": "[START_DIR]/install-zstd-x86_64-apple-darwin"
     },
     "env_prefixes": {
       "PATH": [

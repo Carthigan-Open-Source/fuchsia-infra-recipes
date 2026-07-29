@@ -19,10 +19,9 @@ DEPS = [
     "fuchsia/git",
     "fuchsia/git_checkout",
     "fuchsia/macos_sdk",
-    "fuchsia/ninja",
     "fuchsia/raw_result",
     "fuchsia/toolchain",
-    "fuchsia/zstd",
+    "fuchsia/toolchain_3p_libs",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -265,63 +264,14 @@ exec %s -no-canonical-prefixes --sysroot=%s "$@" "${extra[@]}"
             "%s=%s" % item for item in host_compiler_args.items()
         )
 
-        platform_cmake_options = [
-            "-GNinja",
-            "-DCMAKE_MAKE_PROGRAM=%s" % api.ninja.path,
-            "-DCMAKE_INSTALL_PREFIX=",
-            "-DCMAKE_C_COMPILER=%s" % cipd_dir.joinpath("bin", "clang"),
-            "-DCMAKE_CXX_COMPILER=%s" % cipd_dir.joinpath("bin", "clang++"),
-            "-DCMAKE_ASM_COMPILER=%s" % cipd_dir.joinpath("bin", "clang"),
-        ]
-
-        platform_cmake_options.extend(
-            {
-                "linux": [
-                    "-DCMAKE_AR=%s" % cipd_dir.joinpath("bin", "llvm-ar"),
-                    "-DCMAKE_LINKER=%s" % cipd_dir.joinpath("bin", "ld.lld"),
-                    "-DCMAKE_NM=%s" % cipd_dir.joinpath("bin", "llvm-nm"),
-                    "-DCMAKE_OBJCOPY=%s" % cipd_dir.joinpath("bin", "llvm-objcopy"),
-                    "-DCMAKE_OBJDUMP=%s" % cipd_dir.joinpath("bin", "llvm-objdump"),
-                    "-DCMAKE_RANLIB=%s" % cipd_dir.joinpath("bin", "llvm-ranlib"),
-                    "-DCMAKE_READELF=%s" % cipd_dir.joinpath("bin", "llvm-readelf"),
-                    "-DCMAKE_STRIP=%s" % cipd_dir.joinpath("bin", "llvm-strip"),
-                ],
-                "mac": [
-                    "-DCMAKE_LIBTOOL=%s"
-                    % cipd_dir.joinpath("bin", "llvm-libtool-darwin"),
-                    "-DCMAKE_LIPO=%s" % cipd_dir.joinpath("bin", "llvm-lipo"),
-                ],
-            }[api.platform.name]
-        )
-        platform_cmake_options.extend(
-            [
-                # TODO: once we upgrade to CMake 3.20, we can use
-                # CMAKE_{C,CXX,ASM}_COMPILER_TARGET
-                f"-DCMAKE_{lang}_FLAGS=--target={host_triple}"
-                for lang in ["C", "CXX", "ASM"]
-            ]
-        )
-        if api.platform.is_mac:
-            platform_cmake_options.extend(["-DCMAKE_OSX_DEPLOYMENT_TARGET=10.13"])
-            libcxx_path = cipd_dir.joinpath("lib", "libc++.a")
-            platform_cmake_options.extend(
-                [
-                    f"-DCMAKE_{mode}_LINKER_FLAGS=-nostdlib++ {libcxx_path}"
-                    for mode in ["SHARED", "MODULE", "EXE"]
-                ]
+        with api.step.nest("build required dependencies"):
+            target_dep_libs = api.toolchain_3p_libs(
+                toolchain_dir=cipd_dir,
+                sysroot_dir=host_sysroot,
             )
 
-        with api.step.nest("zstd"):
-            zstd_build_dir = api.path.start_dir / "zstd_build"
-            api.file.ensure_directory("create zstd_build", zstd_build_dir)
-            zstd_install_dir = api.path.start_dir / "zstd_install"
-            api.file.ensure_directory("create zstd_install", zstd_install_dir)
-            api.zstd.build(
-                cmake_extra_args=platform_cmake_options + ["-DZSTD_BUILD_SHARED=OFF"],
-                ninja_jobs=compile_jobs,
-                build_dir=zstd_build_dir,
-                install_dir=zstd_install_dir,
-            )
+            zstd_install_dir = target_dep_libs.zstd.build(host_triple)
+
         # These unfortunately must be in the environment for both configure and
         # make steps (because make runs more configure steps), rather than
         # being on the configure command line and getting saved that way.
