@@ -821,36 +821,10 @@
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"flower\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"test-project\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/test-project\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"revision\": \"abcdef\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
-      "-vv",
-      "-time",
-      "-timefile",
-      "/path/to/tmp/",
-      "-j=8",
-      "manifest",
-      "-element",
-      "test-project",
-      "-template",
-      "{\n  \"gerrithost\": \"{{.GerritHost}}\",\n  \"githooks\": \"{{.GitHooks}}\",\n  \"historydepth\": \"{{.HistoryDepth}}\",\n  \"name\": \"{{.Name}}\",\n  \"path\": \"{{.Path}}\",\n  \"remote\": \"{{.Remote}}\",\n  \"remotebranch\": \"{{.RemoteBranch}}\",\n  \"revision\": \"{{.Revision}}\"\n}",
-      "flower"
-    ],
-    "cwd": "[START_DIR]/fuchsia/integration",
-    "name": "initialize project branches.test-project.read manifest for test-project",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"gerrithost\": \"https://fuchsia-review.googlesource.com\"@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
     ]

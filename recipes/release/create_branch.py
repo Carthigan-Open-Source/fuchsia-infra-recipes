@@ -258,14 +258,13 @@ def initialize_project_branches(api, target_branch, projects, dryrun):
                 list_remote=True,
             ).json.output
             for project_info in project_info_list:
-                gerrit_host = api.jiri.read_manifest_element(
-                    project_info["manifest"], "project", project
-                )["gerrithost"]
                 if not dryrun:
                     api.gerrit.create_branch(
                         name="create branch",
-                        host=gerrit_host,
-                        project=project,
+                        host=api.gerrit.host_from_remote_url(project_info["remote"]),
+                        project=api.gerrit.project_from_remote_url(
+                            project_info["remote"]
+                        ),
                         ref=target_branch,
                         revision=project_info["revision"],
                     )
@@ -379,18 +378,12 @@ def GenTests(api):
                 projects=[
                     {
                         "name": "test-project",
+                        "remote": "https://fuchsia.googlesource.com/test-project",
                         "revision": "abcdef",
                         "manifest": "flower",
                     }
                 ]
             ),
-        )
-        + api.jiri.read_manifest_element(
-            "test-project",
-            test_output={
-                "gerrithost": "https://fuchsia-review.googlesource.com",
-            },
-            nesting="initialize project branches.test-project",
         )
     )
 
