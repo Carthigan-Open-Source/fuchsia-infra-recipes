@@ -755,3 +755,32 @@ def GenTests(api):
             tests=["my_test"],
         )
     )
+    yield (
+        api.buildbucket_util.test("gardened_builder", bucket="global.dev.ci")
+        + api.properties(sheriff_rotations=["fuchsia"])
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000",
+                    dimensions=dict(device_type="QEMU"),
+                    env_name="QEMU-x64",
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="610",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=0,
+            tests=["my_test"],
+        )
+    )

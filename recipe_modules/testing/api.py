@@ -391,6 +391,8 @@ class FuchsiaTestResults:
             "bucket": self._api.buildbucket.build.builder.bucket,
             "builder": self._api.buildbucket.build.builder.builder,
         }
+        if self._api.properties.get("sheriff_rotations"):
+            tags["is_gardened_builder"] = "true"
         # Skipped test shards will not have swarming bot ID and task ID set.
         if not self.skipped:
             tags["swarming_task_id"] = self.swarming_task_id
