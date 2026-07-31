@@ -1297,13 +1297,20 @@
   },
   {
     "cmd": [],
-    "name": "zlib"
+    "name": "build llvm dependencies"
   },
   {
     "cmd": [],
-    "name": "zlib.checkout",
+    "name": "build llvm dependencies.zlib",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build llvm dependencies.zlib.checkout",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/zlib@@@"
     ]
   },
@@ -1332,9 +1339,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.checkout.makedirs",
+    "name": "build llvm dependencies.zlib.checkout.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1368,10 +1375,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.checkout.git init",
+    "name": "build llvm dependencies.zlib.checkout.git init",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1408,10 +1415,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.checkout.git remote",
+    "name": "build llvm dependencies.zlib.checkout.git remote",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1447,10 +1454,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.checkout.set core.longpaths",
+    "name": "build llvm dependencies.zlib.checkout.set core.longpaths",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1486,17 +1493,17 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.checkout.enable packfiles",
+    "name": "build llvm dependencies.zlib.checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "zlib.checkout.cache",
+    "name": "build llvm dependencies.zlib.checkout.cache",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1524,9 +1531,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.checkout.cache.write git cache guard file",
+    "name": "build llvm dependencies.zlib.checkout.cache.write git cache guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -1555,9 +1562,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.checkout.cache.makedirs",
+    "name": "build llvm dependencies.zlib.checkout.cache.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -1592,10 +1599,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.checkout.cache.git init",
+    "name": "build llvm dependencies.zlib.checkout.cache.git init",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -1631,10 +1638,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.checkout.cache.remote set-url",
+    "name": "build llvm dependencies.zlib.checkout.cache.remote set-url",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -1670,10 +1677,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.checkout.cache.set core.longpaths",
+    "name": "build llvm dependencies.zlib.checkout.cache.set core.longpaths",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -1709,10 +1716,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.checkout.cache.enable packfiles",
+    "name": "build llvm dependencies.zlib.checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -1750,10 +1757,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.checkout.cache.replace fetch configs",
+    "name": "build llvm dependencies.zlib.checkout.cache.replace fetch configs",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -1792,10 +1799,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.checkout.cache.git fetch",
+    "name": "build llvm dependencies.zlib.checkout.cache.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -1824,9 +1831,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.checkout.cache.makedirs object/info",
+    "name": "build llvm dependencies.zlib.checkout.cache.makedirs object/info",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -1854,9 +1861,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.checkout.cache.alternates",
+    "name": "build llvm dependencies.zlib.checkout.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-zlib/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
@@ -1885,9 +1892,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.checkout.cache.remove git cache guard file",
+    "name": "build llvm dependencies.zlib.checkout.cache.remove git cache guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -1897,8 +1904,7 @@
       "--tags",
       "--jobs",
       "4",
-      "origin",
-      "refs/tags/v1.3.1"
+      "origin"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
@@ -1926,10 +1932,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.checkout.git fetch",
+    "name": "build llvm dependencies.zlib.checkout.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -1937,7 +1943,7 @@
       "git",
       "checkout",
       "-f",
-      "FETCH_HEAD"
+      "5a82f71ed1dfc0bec044d9702463dbdf84ea3b71"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
@@ -1965,10 +1971,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.checkout.git checkout",
+    "name": "build llvm dependencies.zlib.checkout.git checkout",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2003,10 +2009,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.checkout.git rev-parse",
+    "name": "build llvm dependencies.zlib.checkout.git rev-parse",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2043,24 +2049,24 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.checkout.git clean",
+    "name": "build llvm dependencies.zlib.checkout.git clean",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "zlib.checkout.submodule",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "zlib.checkout.submodule.submodule",
+    "name": "build llvm dependencies.zlib.checkout.submodule",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build llvm dependencies.zlib.checkout.submodule.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -2095,10 +2101,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.checkout.submodule.submodule.git submodule sync",
+    "name": "build llvm dependencies.zlib.checkout.submodule.submodule.git submodule sync",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {
@@ -2136,24 +2142,84 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.checkout.submodule.submodule.git submodule update",
+    "name": "build llvm dependencies.zlib.checkout.submodule.submodule.git submodule update",
     "timeout": 1800.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {
-    "cmd": [],
-    "name": "zlib.ensure fuchsia/third_party/cmake/${platform}",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "zlib.ensure fuchsia/third_party/cmake/${platform}.get packages",
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/build-zlib-x86_64-apple-darwin"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build llvm dependencies.zlib.create build dir for zlib for x86_64-apple-darwin",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/install-zlib-x86_64-apple-darwin"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build llvm dependencies.zlib.create install dir for zlib for x86_64-apple-darwin",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build llvm dependencies.zlib.ensure fuchsia/third_party/cmake/${platform}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build llvm dependencies.zlib.ensure fuchsia/third_party/cmake/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2180,18 +2246,18 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.ensure fuchsia/third_party/cmake/${platform}.get packages.read ensure file",
+    "name": "build llvm dependencies.zlib.ensure fuchsia/third_party/cmake/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/third_party/cmake/${platform} version:pinned-version@@@",
       "@@@STEP_LOG_END@cipd.ensure@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "zlib.ensure fuchsia/third_party/cmake/${platform}.install fuchsia/third_party/cmake",
+    "name": "build llvm dependencies.zlib.ensure fuchsia/third_party/cmake/${platform}.install fuchsia/third_party/cmake",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2219,9 +2285,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.ensure fuchsia/third_party/cmake/${platform}.install fuchsia/third_party/cmake.ensure package directory",
+    "name": "build llvm dependencies.zlib.ensure fuchsia/third_party/cmake/${platform}.install fuchsia/third_party/cmake.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -2250,9 +2316,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.ensure fuchsia/third_party/cmake/${platform}.install fuchsia/third_party/cmake.ensure_installed",
+    "name": "build llvm dependencies.zlib.ensure fuchsia/third_party/cmake/${platform}.install fuchsia/third_party/cmake.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
@@ -2272,7 +2338,7 @@
       "-S",
       "[START_DIR]/fuchsia-third_party-zlib",
       "-B",
-      "[CLEANUP]/build_tmp_1",
+      "[START_DIR]/build-zlib-x86_64-apple-darwin",
       "-G",
       "Ninja",
       "-DCMAKE_BUILD_TYPE=Release",
@@ -2288,11 +2354,15 @@
       "-DCMAKE_AR=[START_DIR]/cipd/bin/llvm-ar",
       "-DCMAKE_RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
       "-DCMAKE_OSX_SYSROOT=[START_DIR]/xcode",
-      "-DCMAKE_DSYMUTIL=[START_DIR]/cipd/bin/dsymutil",
-      "-DCMAKE_C_COMPILER_TARGET=x86_64-apple-darwin",
-      "-DCMAKE_CXX_COMPILER_TARGET=x86_64-apple-darwin",
-      "-DCMAKE_ASM_COMPILER_TARGET=x86_64-apple-darwin",
-      "-DCMAKE_POSITION_INDEPENDENT_CODE=ON"
+      "-DCMAKE_SHARED_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
+      "-DCMAKE_MODULE_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
+      "-DCMAKE_EXE_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
+      "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
+      "-DZLIB_BUILD_SHARED=OFF",
+      "-DZLIB_BUILD_TESTING=OFF",
+      "-DCMAKE_C_FLAGS=--target=x86_64-apple-darwin -mmacosx-version-min=10.13",
+      "-DCMAKE_CXX_FLAGS=--target=x86_64-apple-darwin -mmacosx-version-min=10.13",
+      "-DCMAKE_ASM_FLAGS=--target=x86_64-apple-darwin -mmacosx-version-min=10.13"
     ],
     "luci_context": {
       "realm": {
@@ -2306,9 +2376,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.configure",
+    "name": "build llvm dependencies.zlib.configure",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2319,7 +2389,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/build_tmp_1/CMakeFiles/CMakeConfigureLog.yaml",
+      "[START_DIR]/build-zlib-x86_64-apple-darwin/CMakeFiles/CMakeConfigureLog.yaml",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2335,9 +2405,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.read CMakeConfigureLog.yaml",
+    "name": "build llvm dependencies.zlib.read CMakeConfigureLog.yaml",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
     ]
   },
@@ -2345,7 +2415,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
-      "[CLEANUP]/build_tmp_1",
+      "[START_DIR]/build-zlib-x86_64-apple-darwin",
       "-j8"
     ],
     "env": {
@@ -2363,20 +2433,20 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.build",
+    "name": "build llvm dependencies.zlib.build",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
-      "[CLEANUP]/build_tmp_1",
+      "[START_DIR]/build-zlib-x86_64-apple-darwin",
       "install"
     ],
     "env": {
-      "DESTDIR": "[CLEANUP]/install_tmp_1",
+      "DESTDIR": "[START_DIR]/install-zlib-x86_64-apple-darwin",
       "NINJA_STATUS": "[%f/%t](%r) "
     },
     "luci_context": {
@@ -2391,20 +2461,23 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zlib.install",
+    "name": "build llvm dependencies.zlib.install",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build llvm dependencies.zstd",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "zstd"
-  },
-  {
-    "cmd": [],
-    "name": "zstd.checkout",
+    "name": "build llvm dependencies.zstd.checkout",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@https://fuchsia.googlesource.com/third_party/zstd@@@"
     ]
   },
@@ -2433,9 +2506,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.makedirs",
+    "name": "build llvm dependencies.zstd.checkout.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2469,10 +2542,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.git init",
+    "name": "build llvm dependencies.zstd.checkout.git init",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2509,10 +2582,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.git remote",
+    "name": "build llvm dependencies.zstd.checkout.git remote",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2548,10 +2621,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.set core.longpaths",
+    "name": "build llvm dependencies.zstd.checkout.set core.longpaths",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2587,17 +2660,17 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.enable packfiles",
+    "name": "build llvm dependencies.zstd.checkout.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "zstd.checkout.cache",
+    "name": "build llvm dependencies.zstd.checkout.cache",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2625,9 +2698,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.cache.write git cache guard file",
+    "name": "build llvm dependencies.zstd.checkout.cache.write git cache guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -2656,9 +2729,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.cache.makedirs",
+    "name": "build llvm dependencies.zstd.checkout.cache.makedirs",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -2693,10 +2766,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.cache.git init",
+    "name": "build llvm dependencies.zstd.checkout.cache.git init",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -2732,10 +2805,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.cache.remote set-url",
+    "name": "build llvm dependencies.zstd.checkout.cache.remote set-url",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -2771,10 +2844,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.cache.set core.longpaths",
+    "name": "build llvm dependencies.zstd.checkout.cache.set core.longpaths",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -2810,10 +2883,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.cache.enable packfiles",
+    "name": "build llvm dependencies.zstd.checkout.cache.enable packfiles",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -2851,10 +2924,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.cache.replace fetch configs",
+    "name": "build llvm dependencies.zstd.checkout.cache.replace fetch configs",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -2862,6 +2935,7 @@
       "git",
       "fetch",
       "--prune",
+      "--tags",
       "--jobs",
       "4",
       "origin"
@@ -2892,10 +2966,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.cache.git fetch",
+    "name": "build llvm dependencies.zstd.checkout.cache.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -2924,9 +2998,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.cache.makedirs object/info",
+    "name": "build llvm dependencies.zstd.checkout.cache.makedirs object/info",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -2954,9 +3028,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.cache.alternates",
+    "name": "build llvm dependencies.zstd.checkout.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-zstd/objects@@@",
       "@@@STEP_LOG_END@alternates@@@"
     ]
@@ -2985,15 +3059,16 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.cache.remove git cache guard file",
+    "name": "build llvm dependencies.zstd.checkout.cache.remove git cache guard file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
     "cmd": [
       "git",
       "fetch",
+      "--tags",
       "--jobs",
       "4",
       "origin"
@@ -3024,10 +3099,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.git fetch",
+    "name": "build llvm dependencies.zstd.checkout.git fetch",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -3035,7 +3110,7 @@
       "git",
       "checkout",
       "-f",
-      "63779c798237346c2b245c546c40b72a5a5913fe"
+      "f8745da6ff1ad1e7bab384bd1f9d742439278e99"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
@@ -3063,10 +3138,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.git checkout",
+    "name": "build llvm dependencies.zstd.checkout.git checkout",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -3101,10 +3176,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.git rev-parse",
+    "name": "build llvm dependencies.zstd.checkout.git rev-parse",
     "timeout": 300.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -3141,24 +3216,24 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.git clean",
+    "name": "build llvm dependencies.zstd.checkout.git clean",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "zstd.checkout.submodule",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "zstd.checkout.submodule.submodule",
+    "name": "build llvm dependencies.zstd.checkout.submodule",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build llvm dependencies.zstd.checkout.submodule.submodule",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -3193,10 +3268,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.submodule.submodule.git submodule sync",
+    "name": "build llvm dependencies.zstd.checkout.submodule.submodule.git submodule sync",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {
@@ -3234,10 +3309,70 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.checkout.submodule.submodule.git submodule update",
+    "name": "build llvm dependencies.zstd.checkout.submodule.submodule.git submodule update",
     "timeout": 1800.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@5@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/build-zstd-x86_64-apple-darwin"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build llvm dependencies.zstd.create build dir for zstd for x86_64-apple-darwin",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/install-zstd-x86_64-apple-darwin"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build llvm dependencies.zstd.create install dir for zstd for x86_64-apple-darwin",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -3246,7 +3381,7 @@
       "-S",
       "[START_DIR]/fuchsia-third_party-zstd/build/cmake",
       "-B",
-      "[CLEANUP]/build_tmp_2",
+      "[START_DIR]/build-zstd-x86_64-apple-darwin",
       "-G",
       "Ninja",
       "-DCMAKE_BUILD_TYPE=Release",
@@ -3262,12 +3397,14 @@
       "-DCMAKE_AR=[START_DIR]/cipd/bin/llvm-ar",
       "-DCMAKE_RANLIB=[START_DIR]/cipd/bin/llvm-ranlib",
       "-DCMAKE_OSX_SYSROOT=[START_DIR]/xcode",
-      "-DCMAKE_DSYMUTIL=[START_DIR]/cipd/bin/dsymutil",
-      "-DCMAKE_C_COMPILER_TARGET=x86_64-apple-darwin",
-      "-DCMAKE_CXX_COMPILER_TARGET=x86_64-apple-darwin",
-      "-DCMAKE_ASM_COMPILER_TARGET=x86_64-apple-darwin",
+      "-DCMAKE_SHARED_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
+      "-DCMAKE_MODULE_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
+      "-DCMAKE_EXE_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
+      "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
       "-DZSTD_BUILD_SHARED=OFF",
-      "-DCMAKE_POSITION_INDEPENDENT_CODE=ON"
+      "-DCMAKE_C_FLAGS=--target=x86_64-apple-darwin -mmacosx-version-min=10.13",
+      "-DCMAKE_CXX_FLAGS=--target=x86_64-apple-darwin -mmacosx-version-min=10.13",
+      "-DCMAKE_ASM_FLAGS=--target=x86_64-apple-darwin -mmacosx-version-min=10.13"
     ],
     "luci_context": {
       "realm": {
@@ -3281,9 +3418,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.configure",
+    "name": "build llvm dependencies.zstd.configure",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -3294,7 +3431,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/build_tmp_2/CMakeFiles/CMakeConfigureLog.yaml",
+      "[START_DIR]/build-zstd-x86_64-apple-darwin/CMakeFiles/CMakeConfigureLog.yaml",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -3310,9 +3447,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.read CMakeConfigureLog.yaml",
+    "name": "build llvm dependencies.zstd.read CMakeConfigureLog.yaml",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_END@CMakeConfigureLog.yaml@@@"
     ]
   },
@@ -3320,7 +3457,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
-      "[CLEANUP]/build_tmp_2",
+      "[START_DIR]/build-zstd-x86_64-apple-darwin",
       "-j8"
     ],
     "env": {
@@ -3338,20 +3475,20 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.build",
+    "name": "build llvm dependencies.zstd.build",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/third_party/ninja/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/ninja",
       "-C",
-      "[CLEANUP]/build_tmp_2",
+      "[START_DIR]/build-zstd-x86_64-apple-darwin",
       "install"
     ],
     "env": {
-      "DESTDIR": "[CLEANUP]/install_tmp_2",
+      "DESTDIR": "[START_DIR]/install-zstd-x86_64-apple-darwin",
       "NINJA_STATUS": "[%f/%t](%r) "
     },
     "luci_context": {
@@ -3366,9 +3503,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "zstd.install",
+    "name": "build llvm dependencies.zstd.install",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -3385,6 +3522,7 @@
       "-G",
       "Ninja",
       "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+      "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
       "-DLLVM_HOST_TRIPLE=x86_64-apple-darwin",
       "-DLLVM_TARGETS_TO_BUILD=AArch64;RISCV;X86;ARM",
       "-DLLVM_DISTRIBUTION_COMPONENTS=LLVMAArch64CodeGen;LLVMAArch64Desc;LLVMAArch64Disassembler;LLVMAArch64Info;LLVMAArch64Utils;LLVMARMCodeGen;LLVMARMDesc;LLVMARMDisassembler;LLVMARMInfo;LLVMARMUtils;LLVMAggressiveInstCombine;LLVMAnalysis;LLVMAsmParser;LLVMAsmPrinter;LLVMBinaryFormat;LLVMBitReader;LLVMBitWriter;LLVMBitstreamReader;LLVMCFGuard;LLVMCGData;LLVMCodeGen;LLVMCodeGenTypes;LLVMCore;LLVMCoroutines;LLVMDebugInfoBTF;LLVMDebugInfoCodeView;LLVMDebugInfoDWARF;LLVMDebugInfoDWARFLowLevel;LLVMDebugInfoGSYM;LLVMDebugInfoMSF;LLVMDebugInfoPDB;LLVMDemangle;LLVMExecutionEngine;LLVMFrontendAtomic;LLVMFrontendDirective;LLVMFrontendHLSL;LLVMFrontendOffloading;LLVMFrontendOpenMP;LLVMGlobalISel;LLVMHipStdPar;LLVMIRPrinter;LLVMIRReader;LLVMInstCombine;LLVMInstrumentation;LLVMLinker;LLVMMC;LLVMMCDisassembler;LLVMMCJIT;LLVMMCParser;LLVMObjCARCOpts;LLVMObject;LLVMObjectYAML;LLVMOrcShared;LLVMOrcTargetProcess;LLVMPasses;LLVMProfileData;LLVMRISCVCodeGen;LLVMRISCVDesc;LLVMRISCVDisassembler;LLVMRISCVInfo;LLVMRemarks;LLVMRuntimeDyld;LLVMSandboxIR;LLVMScalarOpts;LLVMSelectionDAG;LLVMSupport;LLVMSymbolize;LLVMTarget;LLVMTargetParser;LLVMTextAPI;LLVMTransformUtils;LLVMVectorize;LLVMX86CodeGen;LLVMX86Desc;LLVMX86Disassembler;LLVMX86Info;LLVMipo;llvm-headers",
@@ -3411,12 +3549,11 @@
       "-DCMAKE_C_COMPILER_TARGET=x86_64-apple-darwin",
       "-DCMAKE_CXX_COMPILER_TARGET=x86_64-apple-darwin",
       "-DCMAKE_ASM_COMPILER_TARGET=x86_64-apple-darwin",
-      "-DZLIB_INCLUDE_DIR=[CLEANUP]/install_tmp_1/include",
-      "-DZLIB_LIBRARY=[CLEANUP]/install_tmp_1/lib/libz.a",
-      "-Dzstd_INCLUDE_DIR=[CLEANUP]/install_tmp_2/include",
-      "-Dzstd_LIBRARY=[CLEANUP]/install_tmp_2/lib/libzstd.a",
       "-DLLVM_ENABLE_ZLIB=FORCE_ON",
+      "-DZLIB_INCLUDE_DIR=[START_DIR]/install-zlib-x86_64-apple-darwin/include",
+      "-DZLIB_LIBRARY=[START_DIR]/install-zlib-x86_64-apple-darwin/lib/libz.a",
       "-DLLVM_ENABLE_ZSTD=FORCE_ON",
+      "-Dzstd_DIR=[START_DIR]/install-zstd-x86_64-apple-darwin/lib/cmake/zstd",
       "-DCMAKE_SHARED_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
       "-DCMAKE_MODULE_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a",
       "-DCMAKE_EXE_LINKER_FLAGS=-nostdlib++ [START_DIR]/cipd/lib/libc++.a"

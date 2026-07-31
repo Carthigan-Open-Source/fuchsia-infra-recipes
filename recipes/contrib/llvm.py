@@ -26,8 +26,7 @@ DEPS = [
     "fuchsia/raw_result",
     "fuchsia/rbe",
     "fuchsia/toolchain",
-    "fuchsia/zlib",
-    "fuchsia/zstd",
+    "fuchsia/toolchain_3p_libs",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -288,7 +287,6 @@ def RunSteps(api, props):
 
             return [option.format(**arguments) for option in options]
 
-        host_extra_options = add_platform_options(host_platform)
         target_extra_options = add_platform_options(target_platform)
 
         # TODO: deduplicate these flags with clang_toolchain recipe.
@@ -315,43 +313,35 @@ def RunSteps(api, props):
                 include_syslibs=True,
             )
 
-        # We only need a host build.
-        with api.step.nest("zlib"):
-            zlib_install_dir_host = api.zlib.build(
-                cmake_extra_args=host_extra_options
-                + [
-                    # TODO: once we no longer build libLTO, we can drop
-                    # this.
-                    "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
-                ],
-                platform=host_platform,
-                install_dir=api.path.mkdtemp("install"),
-            )
-            use_zlib_options = [
-                f"-DZLIB_INCLUDE_DIR={zlib_install_dir_host / 'include'}",
-                f"-DZLIB_LIBRARY={zlib_install_dir_host / 'lib' / ('zs.lib' if api.platform.is_win else 'libz.a')}",
-            ]
+        if host_platform.is_mac:
+            host_sysroot = api.macos_sdk.sysroot
+        elif host_platform.is_linux:
+            host_sysroot = api.linux_sdk.sysroot
+        else:  # pragma: no cover
+            host_sysroot = None
+
+        compiler_wrapper = api.rbe.cxx_compiler_wrapper() if use_rbe else None
 
         # We only need a host build.
-        with api.step.nest("zstd"):
-            zstd_install_dir_host = api.zstd.build(
-                cmake_extra_args=host_extra_options
-                + [
-                    "-DZSTD_BUILD_SHARED=OFF",
-                    # TODO: once we no longer build libLTO, we can drop
-                    # this.
-                    "-DCMAKE_POSITION_INDEPENDENT_CODE=ON",
-                ],
-                ninja_jobs=ninja_jobs,
-                install_dir=api.path.mkdtemp("install"),
+        with api.step.nest("build llvm dependencies"):
+            host_triple = host_platform.triple
+            host_dep_libs = api.toolchain_3p_libs(
+                toolchain_dir=cipd_dir,
+                sysroot_dir=host_sysroot,
+                compiler_wrapper=compiler_wrapper,
             )
-            use_zstd_options = [
-                f"-Dzstd_INCLUDE_DIR={zstd_install_dir_host / 'include'}",
-                f"-Dzstd_LIBRARY={zstd_install_dir_host / 'lib' / 'libzstd.a'}",
-            ]
+
+            zlib_install_dir = host_dep_libs.zlib.build(host_triple)
+            use_zlib_options = api.toolchain.zlib_deps_flags(
+                zlib_install_dir, host_platform.is_win
+            )
+
+            zstd_install_dir = host_dep_libs.zstd.build(host_triple)
+            use_zstd_options = api.toolchain.zstd_deps_flags(zstd_install_dir)
 
         llvm_extra_options = [
             "-DCMAKE_BUILD_TYPE=RelWithDebInfo",
+            "-DCMAKE_FIND_PACKAGE_PREFER_CONFIG=ON",
             f"-DLLVM_HOST_TRIPLE={host_platform.triple}",
             "-DLLVM_TARGETS_TO_BUILD=AArch64;RISCV;X86;ARM",
             "-DLLVM_DISTRIBUTION_COMPONENTS=" + ";".join(props.components),
@@ -391,12 +381,6 @@ def RunSteps(api, props):
         else:
             llvm_extra_options.extend(use_zlib_options)
             llvm_extra_options.extend(use_zstd_options)
-            llvm_extra_options.extend(
-                [
-                    "-DLLVM_ENABLE_ZLIB=FORCE_ON",
-                    "-DLLVM_ENABLE_ZSTD=FORCE_ON",
-                ]
-            )
 
         llvm_extra_options.extend(llvm_linker_flags)
         with api.step.nest(target_triple):
