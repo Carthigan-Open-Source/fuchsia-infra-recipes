@@ -192,6 +192,12 @@ def RunSteps(api, props):
         rustflags = [
             f"-C linker={cipd_dir / 'bin' / 'clang++'}",
             f"-C link-arg=--sysroot={host_sysroot}",
+            # FIXME(https://fxbug.dev/541290419): clang is now calling `__cpu_model` from
+            # compiler-rt to enable some vectorized instructions, but rust doesn't link
+            # `compiler-rt` by default. So we need to explicitly tell rust to link against the
+            # default libraries to fix this. We should figure out how not to need this in the
+            # future.
+            "-Cdefault-linker-libraries=yes",
         ]
 
         if host_platform.is_mac:
