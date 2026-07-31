@@ -45,7 +45,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
     def is_dev_environment(self):
         """Whether the current build is running in dev environment."""
         bucket_name = self.m.buildbucket.build.builder.bucket
-        return ".dev." in bucket_name
+        return "dev" in bucket_name.split(".")
 
     @property
     def is_shadowed(self):
@@ -57,7 +57,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
     def is_tryjob(self):
         """Whether the current build is running as a tryjob."""
         bucket_name = self.m.buildbucket.build.builder.bucket
-        return bucket_name.endswith(("try", "try.shadow"))
+        return "try" in bucket_name.split(".")
 
     @property
     def is_dev_or_try(self):
