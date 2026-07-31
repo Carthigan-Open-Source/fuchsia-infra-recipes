@@ -179,3 +179,19 @@ def GenTests(api):
             collect_step="collect builds",
         )
     )
+
+    yield (
+        api.buildbucket_util.test("launch_builds_use_shared_cache")
+        + ci_properties(
+            extra_properties={
+                "parent_id": "parentid",
+                "integration_base_revision": "abc123",
+                "use_shared_cache": "true",
+            }
+        )
+        + api.subbuild.child_build_steps(
+            builds=[ci_subbuild1, ci_subbuild2],
+            launch_step="launch builds",
+            collect_step="collect builds",
+        )
+    )

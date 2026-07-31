@@ -9,6 +9,8 @@ import dataclasses
 import datetime
 from typing import Any
 
+from google.protobuf import duration_pb2
+
 from recipe_engine import recipe_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
@@ -145,12 +147,27 @@ class SubbuildApi(recipe_api.RecipeApi):
             gitiles_commit = self.m.buildbucket.INHERIT
         for builder_name in builder_names:
             builder = self.split_builder(builder_name)
+            dimensions = None
+            if properties.get("use_shared_cache"):
+                target_zone = self.m.gce_disk_manager.get_latest_snapshot_zone(
+                    f"get latest snapshot zone for {builder.builder}",
+                    builder.builder,
+                )
+                if target_zone:
+                    dimensions = [
+                        common_pb2.RequestedDimension(
+                            key="zone",
+                            value=target_zone,
+                            expiration=duration_pb2.Duration(seconds=60),
+                        )
+                    ]
             reqs.append(
                 self.m.buildbucket.schedule_request(
                     project=builder.project,
                     bucket=builder.bucket,
                     builder=builder.builder,
                     properties=properties,
+                    dimensions=dimensions,
                     swarming_parent_run_id=swarming_parent_run_id,
                     priority=(
                         self.m.buildbucket.INHERIT

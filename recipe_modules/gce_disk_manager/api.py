@@ -77,6 +77,8 @@ class GCEDiskManager(recipe_api.RecipeApi):
         step_name: str,
         builder_name: str,
     ):
+        if self.m.buildbucket_util.is_tryjob:
+            return
         with self.m.step.nest(step_name):
             self.create_cache_entry("create cache entry", builder_name)
             self.delete_old_cache_entries(
@@ -121,3 +123,25 @@ class GCEDiskManager(recipe_api.RecipeApi):
         if builder_name:
             cmd += ["--builder-name", builder_name]
         return self.m.step(step_name, cmd)
+
+    def get_latest_snapshot_zone(
+        self,
+        step_name: str,
+        builder_name: str,
+    ) -> str | None:
+        cmd = [
+            self._gce_disk_manager_executable,
+            "get-latest-snapshot-zone",
+            "--builder-name",
+            builder_name,
+        ]
+        step_result = self.m.step(
+            step_name,
+            cmd,
+            stdout=self.m.raw_io.output_text(add_output_log=True),
+            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
+                "us-central1-b\n"
+            ),
+        )
+        zone = step_result.stdout.strip() if step_result.stdout else ""
+        return zone if zone else None

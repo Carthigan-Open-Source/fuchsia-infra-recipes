@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 DEPS = [
+    "fuchsia/buildbucket_util",
     "fuchsia/gce_disk_manager",
     "recipe_engine/path",
 ]
@@ -37,6 +38,10 @@ def RunSteps(api):
         "test delete old cache entries for builder",
         builder_name="fake-builder",
     )
+    api.gce_disk_manager.get_latest_snapshot_zone(
+        "test get latest snapshot zone",
+        "fake-builder",
+    )
 
 
 def GenTests(api):
@@ -49,3 +54,5 @@ def GenTests(api):
             api.path.cast_to_path("/mnt/shared-cache/cache/integration/.git"),
         )
     )
+
+    yield (api.test("tryjob") + api.buildbucket_util.test("tryjob", tryjob=True))

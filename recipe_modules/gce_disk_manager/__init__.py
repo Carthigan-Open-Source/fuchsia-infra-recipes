@@ -7,8 +7,10 @@ from __future__ import annotations
 from .api import GCEDiskManager as API
 
 DEPS = [
+    "fuchsia/buildbucket_util",
     "fuchsia/cipd_ensure",
     "recipe_engine/path",
+    "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
 

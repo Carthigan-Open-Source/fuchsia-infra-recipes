@@ -8,6 +8,7 @@ from .api import SubbuildApi as API
 from .test_api import SubbuildTestApi as TEST_API
 
 DEPS = [
+    "fuchsia/gce_disk_manager",
     "fuchsia/utils",
     "recipe_engine/buildbucket",
     "recipe_engine/led",
