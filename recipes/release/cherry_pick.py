@@ -75,6 +75,12 @@ def RunSteps(api, props):
                 status=common_pb2.FAILURE,
             )
 
+        subimports = props.subimports
+        if not subimports:
+            subimports = [
+                InputProperties.SubimportRepo(name="fuchsia", import_in="fuchsia/stem")
+            ]
+
         repo = None
         for candidate_repo in props.integration_repo_options:
             regex = re.compile(f"^{candidate_repo.target_branch_regex}$")
@@ -198,11 +204,17 @@ def RunSteps(api, props):
         # TODO(fxbug.dev/385378627): Remove this hack by automatically detecting
         # when a repository is pinned as an <import>.
         def update_project_info(project_info, element_type):
-            if project_info[
-                "name"
-            ] == "fuchsia" and "/integration/" not in project_info.get("manifest", ""):
-                project_info["manifest"] = str(integration_root / "fuchsia" / "stem")
-                element_type = "import"
+            for subimport in subimports:
+                if project_info[
+                    "name"
+                ] == subimport.name and "/integration/" not in project_info.get(
+                    "manifest", ""
+                ):
+                    project_info["manifest"] = str(
+                        integration_root / subimport.import_in
+                    )
+                    element_type = "import"
+                    break
             return project_info, element_type
 
         project_info, element_type = update_project_info(project_info, element_type)
@@ -252,22 +264,25 @@ def RunSteps(api, props):
                     status=common_pb2.FAILURE,
                 )
 
-    # Repos that roll into fuchsia.git need to be first rolled into fuchsia.git
-    # and then the fuchsia.git commit needs to be rolled into integration. These
-    # can be distinguished by manifest paths that are under manifests/ in the
-    # fuchsia root dir.
-    project_rolls_into_fuchsia = False
+    # Repos that roll into subimport repos like fuchsia.git need to be first
+    # rolled into the subimport repo and then that commit needs to be rolled
+    # into integration. These can by distinguished by manifest paths that
+    # are under manifests/ in the subimport repo root dir.
+    project_rolls_into_subimport = False
+
     with (
         api.step.nest(f"apply {pluralize('cherry-pick', len(props.changes))}"),
         api.context(cwd=api.path.cast_to_path(project_info["path"])),
     ):
-        fuchsia_project_info = checkout.project("fuchsia")
-        fuchsia_root = api.path.cast_to_path(fuchsia_project_info["path"])
-        if (
-            project_info["manifest"].startswith(str(fuchsia_root / "manifests"))
-            and project_info["name"] != "fuchsia"
-        ):
-            project_rolls_into_fuchsia = True
+        for subimport in subimports:
+            subimport_project_info = checkout.project(subimport.name)
+            subimport_root = api.path.cast_to_path(subimport_project_info["path"])
+            if (
+                project_info["manifest"].startswith(str(subimport_root / "manifests"))
+                and project_info["name"] != subimport.name
+            ):
+                project_rolls_into_subimport = True
+                break
         commit_msgs = []
         for change_info in props.changes:
             with api.step.nest(str(change_info.change_id)):
@@ -336,25 +351,25 @@ def RunSteps(api, props):
             all_tracked=True,
         )
 
-    if project_rolls_into_fuchsia:
+    if project_rolls_into_subimport:
         with (
-            api.context(cwd=fuchsia_root),
-            api.step.nest("update fuchsia") as presentation,
+            api.context(cwd=subimport_root),
+            api.step.nest(f"update {subimport.name}") as presentation,
         ):
             update_pin()
             with api.context(infra_steps=True):
                 api.git.push(
-                    step_name="push roll into fuchsia.git",
+                    step_name=f"push roll into {subimport.name}.git",
                     refs=[f"HEAD:refs/heads/{props.target_branch}"],
                     atomic=True,
                     dryrun=props.dryrun,
                 )
                 # Update the new_revision and project info to refer to the
-                # fuchsia roll commit as the new commit to roll into
+                # subimport roll commit as the new commit to roll into
                 # integration.
                 new_revision = api.git.get_hash()
-                project_info = fuchsia_project_info
-                props.target_project = "fuchsia"
+                project_info = subimport_project_info
+                props.target_project = subimport.name
                 project_info, element_type = update_project_info(
                     project_info, element_type
                 )

@@ -62,4 +62,17 @@ message InputProperties {
 
   // Downstream builders to display links to.
   repeated string downstream_builders = 7;
+
+  message SubimportRepo {
+    // The name of the import repo in the integration jiri manifest.
+    string name = 1;
+
+    // The path to the integration manifest where the repo is imported in.
+    string import_in = 2;
+  }
+
+  // Subimport repos which are included in the integration repo's manifests as
+  // an `import` type and contains their own manifests that projects get rolled
+  // into.
+  repeated SubimportRepo subimports = 8;
 }
