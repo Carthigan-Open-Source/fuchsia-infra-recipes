@@ -4,7 +4,7 @@
 
 syntax = "proto3";
 
-package recipes.fuchsia.fuchsia.eval;
+package recipes.fuchsia.fuchsia.agent;
 
 message InputProperties {
   // Jiri manifest to use.
@@ -20,4 +20,10 @@ message InputProperties {
 
   // Script to be run.
   string script = 4;
+
+  // Model name to evaluate (e.g. "gemini-3.5-flash").
+  string model = 5;
+
+  // Evaluation tags filter (e.g. "self-test").
+  string tags = 6;
 }
