@@ -6220,8 +6220,7 @@
       "--tags",
       "--jobs",
       "4",
-      "origin",
-      "0.20260713.0"
+      "origin"
     ],
     "cwd": "[START_DIR]/boringssl-boringssl",
     "env": {
@@ -6266,7 +6265,7 @@
       "git",
       "checkout",
       "-f",
-      "FETCH_HEAD"
+      "619e6bc3deda4e0d2fe4ad3fc439ae4fc1e00caf"
     ],
     "cwd": "[START_DIR]/boringssl-boringssl",
     "env": {
@@ -6539,49 +6538,6 @@
       }
     },
     "name": "build llvm dependencies.boringssl.apply patch",
-    "timeout": 300.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "apply",
-      "RECIPE_MODULE[fuchsia::toolchain_3p_libs]/resources/boringssl_threads.patch"
-    ],
-    "cwd": "[START_DIR]/boringssl-boringssl",
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
-      "GIT_CONFIG_KEY_1": "gc.auto",
-      "GIT_CONFIG_KEY_2": "gc.autoDetach",
-      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "1",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "0"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd/bin",
-        "[START_DIR]/cipd/clang/bin"
-      ]
-    },
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "build llvm dependencies.boringssl.apply patch (2)",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"

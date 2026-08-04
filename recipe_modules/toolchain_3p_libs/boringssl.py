@@ -9,7 +9,7 @@ from functools import cached_property
 from .common import ExternalProject
 
 REPOSITORY = "https://boringssl.googlesource.com/boringssl"
-REVISION = "0.20260713.0"  # Official boringssl tag.
+REVISION = "619e6bc3deda4e0d2fe4ad3fc439ae4fc1e00caf"
 GIT_VERSION = "version:2@2.35.1.chromium.8"
 
 
@@ -58,15 +58,6 @@ class BoringSSL(ExternalProject):
                     self._api.git.apply_patchfile(
                         self._resource_func("boringssl_cxx.patch")
                     )
-            # BoringSSL requires muti-threads library. However, this dependency
-            # is specified in the exported CMake config files. When the other
-            # project imports BoringSSL but didn't explicitly use `find_package(Threads)`
-            # before hand, the CMake configure step will fail. This patch adds
-            # `find_dependency(Threads)` to BoringSSL's exports.
-            with self._api.context(cwd=self.src_dir):
-                self._api.git.apply_patchfile(
-                    self._resource_func("boringssl_threads.patch")
-                )
             options = super()._common_cmake_args(target_triple)
             # The sysroot pinned by the LLVM builders is missing NT_ARM_SYSTEM_CALL symbol,
             # causing build failures on aarch64. See fxbug.dev/431068065.
