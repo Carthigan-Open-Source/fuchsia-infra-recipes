@@ -190,7 +190,7 @@
       "proj:realm",
       "-include",
       "--",
-      "vpython3",
+      "python3",
       "RECIPE_MODULE[fuchsia::resultdb_util]/resources/resultdb.py",
       "--json=[START_DIR]/[START_DIR]/r.j",
       "--json=[START_DIR]/[START_DIR]/test/r.j"

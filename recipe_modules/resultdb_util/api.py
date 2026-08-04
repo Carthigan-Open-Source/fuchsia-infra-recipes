@@ -47,7 +47,7 @@ class ResultDBUtilApi(recipe_api.RecipeApi):
             "bucket": self.m.buildbucket.build.builder.bucket,
             "builder": self.m.buildbucket.build.builder.builder,
         }
-        cmd = ["vpython3", self.resource("resultdb.py")]
+        cmd = ["python3", self.resource("resultdb.py")]
         cmd.extend(f"--json={p}" for p in results_paths)
         self.m.step(
             "resultdb",

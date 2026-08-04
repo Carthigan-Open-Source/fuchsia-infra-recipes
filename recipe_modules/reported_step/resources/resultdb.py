@@ -2,51 +2,26 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-# [VPYTHON:BEGIN]
-# python_version: "3.8"
-# wheel: <
-#   name: "infra/python/wheels/idna-py2_py3"
-#   version: "version:2.10"
-# >
-# wheel: <
-#   name: "infra/python/wheels/urllib3-py2_py3"
-#   version: "version:1.26.4"
-# >
-# wheel: <
-#   name: "infra/python/wheels/certifi-py2_py3"
-#   version: "version:2020.12.5"
-# >
-# wheel: <
-#   name: "infra/python/wheels/chardet-py2_py3"
-#   version: "version:4.0.0"
-# >
-# wheel: <
-#   name: "infra/python/wheels/requests-py2_py3"
-#   version: "version:2.25.1"
-# >
-# [VPYTHON:END]
-
 from __future__ import annotations
 
 import argparse
 import json
 import os
 import sys
-
-import requests
+import urllib.request
 
 
 def upload_results(test_result, url, auth_token):
-    res = requests.post(
+    req = urllib.request.Request(
         url,
+        data=json.dumps({"test_results": [test_result]}).encode("utf-8"),
         headers={
             "Content-Type": "application/json",
             "Accept": "application/json",
             "Authorization": f"ResultSink {auth_token}",
         },
-        data=json.dumps({"test_results": [test_result]}),
     )
-    res.raise_for_status()
+    urllib.request.urlopen(req)
 
 
 def add_artifacts_to_test_result(test_result, artifacts):

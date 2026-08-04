@@ -126,7 +126,7 @@ class PreparedStep:
             return
 
         cmd = [
-            "vpython3",
+            "python3",
             self._resultdb_resource,
             self._api.proto.encode(self._as_test_result(), self._api.proto.JSONPB),
         ]
