@@ -265,6 +265,8 @@
       "foo-repo-dryrun-automocked-metadata",
       "--version",
       "automocked-version",
+      "--alias",
+      "_latest",
       "baz-artifact-src",
       "path/to/foo@cipd_version_tag:automocked-version"
     ],
