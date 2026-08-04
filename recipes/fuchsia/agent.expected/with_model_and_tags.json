@@ -469,6 +469,105 @@
   },
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]/toolchain_shims"
+    ],
+    "infra_step": true,
+    "name": "ensure toolchain shims dir"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "symlink",
+      "[START_DIR]/fuchsia/prebuilt/third_party/clang/linux-x64/bin/llvm-ar",
+      "[CLEANUP]/toolchain_shims/ar"
+    ],
+    "infra_step": true,
+    "name": "symlink ar"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "symlink",
+      "[START_DIR]/fuchsia/prebuilt/third_party/clang/linux-x64/bin/llvm-nm",
+      "[CLEANUP]/toolchain_shims/nm"
+    ],
+    "infra_step": true,
+    "name": "symlink nm"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "symlink",
+      "[START_DIR]/fuchsia/prebuilt/third_party/clang/linux-x64/bin/ld.lld",
+      "[CLEANUP]/toolchain_shims/ld"
+    ],
+    "infra_step": true,
+    "name": "symlink ld"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "symlink",
+      "[START_DIR]/fuchsia/prebuilt/third_party/clang/linux-x64/bin/clang",
+      "[CLEANUP]/toolchain_shims/cc"
+    ],
+    "infra_step": true,
+    "name": "symlink cc"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "symlink",
+      "[START_DIR]/fuchsia/prebuilt/third_party/clang/linux-x64/bin/clang",
+      "[CLEANUP]/toolchain_shims/gcc"
+    ],
+    "infra_step": true,
+    "name": "symlink gcc"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "symlink",
+      "[START_DIR]/fuchsia/prebuilt/third_party/clang/linux-x64/bin/clang++",
+      "[CLEANUP]/toolchain_shims/g++"
+    ],
+    "infra_step": true,
+    "name": "symlink g++"
+  },
+  {
+    "cmd": [
       "rdb",
       "stream",
       "--",
@@ -479,6 +578,17 @@
       "self-test"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "AR": "[CLEANUP]/toolchain_shims/ar",
+      "CC": "[START_DIR]/fuchsia/prebuilt/third_party/clang/linux-x64/bin/clang"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CLEANUP]/toolchain_shims",
+        "[START_DIR]/fuchsia/prebuilt/third_party/clang/linux-x64/bin",
+        "[START_DIR]/fuchsia/.jiri_root/bin"
+      ]
+    },
     "name": "run foo.sh"
   },
   {

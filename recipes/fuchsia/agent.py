@@ -14,6 +14,8 @@ DEPS = [
     "fuchsia/checkout",
     "fuchsia/raw_result",
     "recipe_engine/context",
+    "recipe_engine/file",
+    "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/resultdb",
     "recipe_engine/step",
@@ -29,12 +31,35 @@ def RunSteps(api, props):
         remote=props.remote,
         attributes=props.checkout_attributes,
     )
-    cmd = [checkout.root_dir / props.script]
-    if props.model:
-        cmd.extend(["--model", props.model])
-    if props.tags:
-        cmd.extend(["--tags", props.tags])
-    with api.context(cwd=checkout.root_dir):
+    clang_bin_dir = (
+        checkout.root_dir / "prebuilt" / "third_party" / "clang" / "linux-x64" / "bin"
+    )
+    jiri_bin_dir = checkout.root_dir / ".jiri_root" / "bin"
+
+    shims_dir = api.path.cleanup_dir.joinpath("toolchain_shims")
+    api.file.ensure_directory("ensure toolchain shims dir", shims_dir)
+
+    shims = {
+        "ar": clang_bin_dir / "llvm-ar",
+        "nm": clang_bin_dir / "llvm-nm",
+        "ld": clang_bin_dir / "ld.lld",
+        "cc": clang_bin_dir / "clang",
+        "gcc": clang_bin_dir / "clang",
+        "g++": clang_bin_dir / "clang++",
+    }
+    for name, target in shims.items():
+        api.file.symlink(f"symlink {name}", target, shims_dir / name)
+
+    with api.context(
+        cwd=checkout.root_dir,
+        env={"CC": str(clang_bin_dir / "clang"), "AR": str(shims_dir / "ar")},
+        env_prefixes={"PATH": [shims_dir, clang_bin_dir, jiri_bin_dir]},
+    ):
+        cmd = [checkout.root_dir / props.script]
+        if props.model:
+            cmd.extend(["--model", props.model])
+        if props.tags:
+            cmd.extend(["--tags", props.tags])
         api.step(
             "run " + props.script,
             api.resultdb.wrap(cmd, require_build_inv=False),
