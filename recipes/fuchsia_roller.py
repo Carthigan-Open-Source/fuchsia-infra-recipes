@@ -9,7 +9,13 @@ import collections
 import datetime
 import functools
 
-from recipe_engine.post_process import PropertyEquals
+from recipe_engine.post_process import (
+    DoesNotRun,
+    DropExpectation,
+    PropertyEquals,
+    StepCommandContains,
+    StepSuccess,
+)
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.recipes.fuchsia.fuchsia_roller import InputProperties
@@ -32,6 +38,7 @@ DEPS = [
     "recipe_engine/json",
     "recipe_engine/properties",
     "recipe_engine/step",
+    "recipe_engine/time",
 ]
 
 PROPERTIES = InputProperties
@@ -103,7 +110,10 @@ def RunSteps(api, props):
 
         old_rev = origin_manifest_element["revision"]
         new_rev = api.git_roll_util.resolve_new_revision(
-            roll_from_repo, props.default_ref
+            roll_from_repo,
+            props.default_ref,
+            old_rev=old_rev,
+            min_baking_delay_days=props.min_baking_delay_days,
         )
         assert new_rev, "failed to resolve commit to roll"
 
@@ -379,6 +389,210 @@ def GenTests(api):
             ]
         )
         + api.auto_roller.success()
+    )
+
+    yield (
+        api.test("baking_delay_nothing_ready")
+        + properties(min_baking_delay_days=10)
+        + read_manifest_element(
+            {
+                "remote": "https://fuchsia.googlesource.com/fuchsia",
+                "revision": "123abc",
+                "path": "path",
+            }
+        )
+        + api.git.get_remote_branch_head("git ls-remote", DEFAULT_NEW_REV)
+        + api.time.seed(1700000000)
+        + api.step_data(
+            "log for baking check (https://fuchsia.googlesource.com/fuchsia)",
+            api.json.output(
+                [
+                    {
+                        "id": DEFAULT_NEW_REV,
+                        "committer": {"time": "Sun Nov 12 00:00:00 2023"},
+                    }
+                ]
+            ),
+        )
+        + resolve_roll_data([])
+        + api.post_process(
+            StepSuccess,
+            "waiting for commits to bake in https://fuchsia.googlesource.com/fuchsia",
+        )
+        + api.post_process(StepSuccess, "nothing to roll")
+        + api.post_process(DropExpectation)
+    )
+
+    yield (
+        api.test("baking_delay_skips_recent_commit")
+        + properties(min_baking_delay_days=10)
+        + read_manifest_element(
+            {
+                "remote": "https://fuchsia.googlesource.com/fuchsia",
+                "revision": "123abc",
+                "path": "path",
+            }
+        )
+        + api.git.get_remote_branch_head("git ls-remote", DEFAULT_NEW_REV)
+        + api.time.seed(1700000000)
+        + api.step_data(
+            "log for baking check (https://fuchsia.googlesource.com/fuchsia)",
+            api.json.output(
+                [
+                    {
+                        "id": DEFAULT_NEW_REV,
+                        "committer": {"time": "Sun Nov 12 00:00:00 2023"},
+                    },
+                    {
+                        "id": "456def",
+                        "committer": {"time": "Wed Nov 01 00:00:00 2023"},
+                    },
+                ]
+            ),
+        )
+        + resolve_roll_data(
+            [
+                {
+                    "https://fuchsia.googlesource.com/fuchsia": api.gitiles.log_data(
+                        "A", n=1, add_change_id=True
+                    )
+                }
+            ]
+        )
+        + api.auto_roller.success()
+        + api.post_process(
+            PropertyEquals,
+            "stem[fuchsia]",
+            {
+                "name": "fuchsia",
+                "old": "123abc",
+                "new": "456def",
+                "remote": "https://fuchsia.googlesource.com/fuchsia",
+            },
+        )
+        + api.post_process(DropExpectation)
+    )
+
+    yield (
+        test("baking_delay_bypassed_by_input_commit")
+        + properties(min_baking_delay_days=10)
+        + read_manifest_element(
+            {
+                "remote": "https://fuchsia.googlesource.com/fuchsia",
+                "revision": "123abc",
+                "path": ".",
+            }
+        )
+        + resolve_roll_data(
+            [
+                {
+                    "https://fuchsia.googlesource.com/fuchsia": api.gitiles.log_data(
+                        "A", add_change_id=True
+                    )
+                }
+            ]
+        )
+        + api.auto_roller.success()
+        + api.post_process(
+            DoesNotRun,
+            "log for baking check (https://fuchsia.googlesource.com/fuchsia)",
+        )
+        + api.post_process(
+            PropertyEquals,
+            "stem[fuchsia]",
+            {
+                "name": "fuchsia",
+                "old": "123abc",
+                "new": DEFAULT_NEW_REV,
+                "remote": "https://fuchsia.googlesource.com/fuchsia",
+            },
+        )
+        + api.post_process(DropExpectation)
+    )
+
+    yield (
+        api.test("baking_delay_multi_repo")
+        + properties(
+            min_baking_delay_days=10,
+            repos_to_roll=[
+                {"name": "foo", "manifest": "some/manifest", "element_type": "project"},
+                {"name": "bar", "manifest": "some/manifest", "element_type": "project"},
+            ],
+            force_submit=True,
+        )
+        + read_manifest_element(
+            {
+                "remote": "https://foo.googlesource.com/foo",
+                "revision": "old_foo",
+                "path": "foo",
+            },
+            element_name="foo",
+        )
+        + read_manifest_element(
+            {
+                "remote": "https://foo.googlesource.com/bar",
+                "revision": "old_bar",
+                "path": "bar",
+            },
+            element_name="bar",
+        )
+        + api.git.get_remote_branch_head("git ls-remote", DEFAULT_NEW_REV)
+        + api.git.get_remote_branch_head("git ls-remote (2)", DEFAULT_NEW_REV)
+        + api.time.seed(1700000000)
+        + api.step_data(
+            "log for baking check (https://foo.googlesource.com/foo)",
+            api.json.output(
+                [
+                    {
+                        "id": DEFAULT_NEW_REV,
+                        "committer": {"time": "Sun Nov 12 00:00:00 2023"},
+                    },
+                    {
+                        "id": "baked_foo",
+                        "committer": {"time": "Wed Nov 01 00:00:00 2023"},
+                    },
+                ]
+            ),
+        )
+        + api.step_data(
+            "log for baking check (https://foo.googlesource.com/bar)",
+            api.json.output(
+                [
+                    {
+                        "id": DEFAULT_NEW_REV,
+                        "committer": {"time": "Sun Nov 12 00:00:00 2023"},
+                    },
+                    {
+                        "id": "baked_bar",
+                        "committer": {"time": "Wed Nov 01 00:00:00 2023"},
+                    },
+                ]
+            ),
+        )
+        + resolve_roll_data(
+            [
+                {
+                    "https://foo.googlesource.com/foo": api.gitiles.log_data(
+                        "A", n=1, add_change_id=True
+                    )
+                },
+                {
+                    "https://foo.googlesource.com/bar": api.gitiles.log_data(
+                        "B", n=1, add_change_id=True
+                    )
+                },
+            ]
+        )
+        + api.post_process(StepSuccess, "resolve rolls")
+        + api.post_process(
+            StepCommandContains,
+            "resolve rolls",
+            [
+                "https://foo.googlesource.com/foo,old_foo,baked_foo",
+                "https://foo.googlesource.com/bar,old_bar,baked_bar",
+            ],
+        )
+        + api.post_process(DropExpectation)
     )
 
     # Test when the project to roll from is missing a 'remote' manifest attribute.

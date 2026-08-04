@@ -79,4 +79,16 @@ message InputProperties {
   // throttles or sheds these massive batch requests due to per-RPC resource
   // quotas, causing the checkout to fail.
   bool partial_checkout = 11;
+
+  // Minimum number of days that commits must have been present in the remote
+  // branch before they are eligible to be rolled. Defaults to 0 (disabled).
+  // This is configured globally for all repositories rolled by this builder
+  // to ensure multi-repo rolls remain synchronized.
+  //
+  // Emergency Override: To bypass this delay for urgent CVEs or critical
+  // hotfixes without submitting a config CL, either:
+  // * Trigger a build with an explicit input commit (`gitiles_commit`), which
+  //   automatically bypasses timestamp checks, OR
+  // * Set temporary build property `-p min_baking_delay_days=0` via bb/LUCI UI.
+  int64 min_baking_delay_days = 12;
 }

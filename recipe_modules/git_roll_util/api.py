@@ -428,12 +428,21 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
         repo: str,
         default_ref: str,
         remotes_equivalent: Callable[[str, str], bool | None] | None = None,
+        old_rev: str | None = None,
+        min_baking_delay_days: int = 0,
     ) -> str:
         """Resolve the revision to roll to.
 
         If the triggering gitiles_commit matches the repository, use that commit's
         revision. Otherwise, fall back to rolling to the `default_ref` (often the
-        main branch).
+        main branch), subject to `min_baking_delay_days` if `old_rev` is provided.
+
+        Emergency Override:
+        When an explicit `gitiles_commit` is provided in the Buildbucket input (e.g.,
+        via a human-triggered led job or tryjob targeting a specific revision for an
+        urgent CVE or critical fix), we return `input_commit.id` immediately. This
+        automatically bypasses any `min_baking_delay_days` checks without requiring
+        config edits or custom build properties.
         """
 
         if not remotes_equivalent:
@@ -441,12 +450,109 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
 
         input_commit = self.m.buildbucket.build.input.gitiles_commit
         gitiles_remote = f"https://{input_commit.host}/{input_commit.project}"
+        # Emergency Override / Explicit Revision: If a human operator or automated tool
+        # triggered this build with a specific input commit, return it immediately
+        # without evaluating baking delay timestamps.
         if input_commit.id and remotes_equivalent(gitiles_remote, repo):
             return input_commit.id  # pragma nocover
         assert default_ref, (
             "`default_ref` property is required when there's no input commit"
         )
-        return self.m.git.get_remote_branch_head(repo, default_ref)
+        head_rev = self.m.git.get_remote_branch_head(repo, default_ref)
+        if not min_baking_delay_days or not old_rev or head_rev == old_rev:
+            return head_rev
+
+        return self._filter_by_baking_delay(
+            repo, old_rev, head_rev, min_baking_delay_days
+        )
+
+    def _to_utc(self, dt: datetime.datetime) -> datetime.datetime:
+        """Ensure datetime is offset-aware and normalized to UTC."""
+        if dt.tzinfo is not None:
+            return dt.astimezone(datetime.UTC)
+        return dt.replace(tzinfo=datetime.UTC)
+
+    def _parse_commit_time(self, time_str: str) -> datetime.datetime | None:
+        """Parse a timestamp string into an offset-aware UTC datetime."""
+        cleaned_time = time_str.strip()
+        try:
+            return self._to_utc(datetime.datetime.fromisoformat(cleaned_time))
+        except ValueError:
+            pass
+
+        # Fallback for native Gitiles ANSCI Formats
+        for fmt in (
+            "%a %b %d %H:%M:%S %Y %z",
+            "%a %b %d %H:%M:%S %Y",
+        ):
+            try:
+                return self._to_utc(datetime.datetime.strptime(cleaned_time, fmt))
+            except ValueError:
+                continue
+        return None
+
+    def _filter_by_baking_delay(
+        self,
+        repo: str,
+        old_rev: str,
+        head_rev: str,
+        min_baking_delay_days: int,
+    ) -> str:
+        """Find the newest commit in old_rev..head_rev that has baked long enough."""
+        log = self.m.utils.retry(
+            lambda: self.m.gitiles.log(
+                repo,
+                f"{old_rev}..{head_rev}",
+                step_name=f"log for baking check ({repo})",
+                limit=self.m.git.rev_list_count(old_rev, head_rev, test_data="10"),
+            ),
+            max_attempts=3,
+            sleep=10,
+        )
+        if not log:
+            return head_rev
+
+        now = datetime.datetime.fromtimestamp(self.m.time.time(), datetime.UTC)
+        delay = datetime.timedelta(days=min_baking_delay_days)
+        unparseable_commits = []
+
+        for commit in log:
+            # Security: Only check committer timestamp, never fall back to author
+            # timestamp. Author timestamps can be arbitrarily backdated (e.g. via
+            # GIT_AUTHOR_DATE) or reflect old local work recently rebased/merged.
+            # Committer timestamp reflects when the commit was actually applied to the
+            # remote branch, ensuring a true public stabilization window.
+            time_str = commit.get("committer", {}).get("time")
+            commit_str = commit.get("id", "unknown")
+            if not time_str:
+                unparseable_commits.append(f"{commit_str} no commit time")
+                continue
+            commit_time = self._parse_commit_time(time_str)
+            if commit_time is None:
+                unparseable_commits.append(f"{commit_str} ({time_str})")
+                continue
+            if now - commit_time >= delay:
+                if unparseable_commits:
+                    self.m.step.empty(
+                        f"warning: skipped unparseable timestamps in {repo}",
+                        step_text=f"skipped {len(unparseable_commits)} commit(s):<br>{'<br>'.join(unparseable_commits)}",
+                    )
+                return commit["id"]
+
+        pres = self.m.step.empty(
+            f"waiting for commits to bake in {repo}",
+            step_text=f"min_baking_delay_days={min_baking_delay_days}",
+        ).presentation
+        if unparseable_commits:
+            pres.step_text += (
+                f"<br>warning: skipped {len(unparseable_commits)} commit(s) with unparseable timestamps:<br>"
+                f"{',<br>'.join(unparseable_commits)}"
+            )
+        pres.step_text += (
+            "<br>To override for urgent CVEs: re-run builder with property"
+            " min_baking_delay_days=0 or specify an explicit input commit."
+        )
+        return old_rev
 
     def normalize_remote(self, remote: str, base: str) -> str:
         """Convert relative paths to absolute paths.
