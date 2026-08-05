@@ -14,6 +14,7 @@ DEPS = [
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/cmake",
+    "fuchsia/git",
     "fuchsia/git_checkout",
     "fuchsia/macos_sdk",
     "fuchsia/ninja",
@@ -93,6 +94,10 @@ def RunSteps(api, props):
     bindgen_dir, bindgen_revision = api.git_checkout(
         props.remote, fallback_ref=props.revision, step_name="checkout bindgen"
     )
+
+    # TODO(fxbug.dev/538623500): Remove this after this is addressed in upstream.
+    with api.context(cwd=bindgen_dir):
+        api.git.apply_patchfile(api.resource("union.patch"))
 
     with api.macos_sdk(kind="ios"):
         linux_sysroot = cipd_dir / "linux"
@@ -242,7 +247,9 @@ def RunSteps(api, props):
         api.cipd_util.upload_package(
             props.cipd_package,
             install_dir,
-            search_tag={"git_revisions": f"{bindgen_revision},{llvm_revision}"},
+            # TODO(fxbug.dev/538623500): Revert this after this is addressed in upstream.
+            # search_tag={"git_revisions": f"{bindgen_revision},{llvm_revision}"},
+            search_tag={"git_revisions": f"{bindgen_revision},{llvm_revision}-patch"},
         )
 
 

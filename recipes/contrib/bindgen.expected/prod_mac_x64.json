@@ -1253,6 +1253,28 @@
   },
   {
     "cmd": [
+      "git",
+      "apply",
+      "RECIPE[fuchsia::contrib/bindgen].resources/union.patch"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
+    },
+    "name": "apply patch",
+    "timeout": 300.0
+  },
+  {
+    "cmd": [
       "sw_vers",
       "-productVersion"
     ],
@@ -3906,7 +3928,7 @@
     "cmd": [],
     "name": "cipd",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"@@@",
+      "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-patch\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/rust_bindgen/resolved-platform\"@@@"
     ]
@@ -3943,12 +3965,12 @@
       "search",
       "fuchsia/third_party/rust_bindgen/${platform}",
       "-tag",
-      "git_revisions:deadbeef,aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "git_revisions:deadbeef,aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-patch",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "cipd.cipd search fuchsia/third_party/rust_bindgen/${platform} git_revisions:deadbeef,aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "name": "cipd.cipd search fuchsia/third_party/rust_bindgen/${platform} git_revisions:deadbeef,aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-patch",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -3965,7 +3987,7 @@
       "-ref",
       "latest",
       "-tag",
-      "git_revisions:deadbeef,aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "git_revisions:deadbeef,aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-patch",
       "-metadata",
       "build_id:0",
       "-json-output",
