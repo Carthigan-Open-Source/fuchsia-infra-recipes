@@ -29,7 +29,4 @@ message InputProperties {
 
   // The allowlisted service account(s) associated with uploading to a specific package path.
   repeated string allowed_package_uploaders = 6;
-
-  // Minimum number of days a CIPD instance must have baked before rolling.
-  int32 min_baking_delay_days = 7;
 }

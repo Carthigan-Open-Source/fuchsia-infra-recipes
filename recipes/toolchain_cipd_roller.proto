@@ -59,7 +59,4 @@ message InputProperties {
   // Refs to tag the when packages roll is sent for dry run.
   // Packages will be tagged regardless of the dry run result.
   repeated string cipd_refs_to_set = 10;
-
-  // Minimum number of days a CIPD instance must have baked before rolling.
-  int32 min_baking_delay_days = 11;
 }
