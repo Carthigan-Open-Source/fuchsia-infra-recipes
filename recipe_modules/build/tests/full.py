@@ -22,6 +22,7 @@ DEPS = [
     "recipe_engine/buildbucket",
     "recipe_engine/file",
     "recipe_engine/json",
+    "recipe_engine/path",
     "recipe_engine/platform",
     "recipe_engine/properties",
     "recipe_engine/raw_io",
@@ -173,7 +174,13 @@ def GenTests(api):
             + api.post_process(DropExpectation, "checkout")
         )
 
-    yield test("default") + api.build.create_shards()
+    yield (
+        test("default")
+        + api.path.exists(
+            api.path.start_dir / "fuchsia" / "out" / "not-default" / "tests.json"
+        )
+        + api.build.create_shards()
+    )
 
     yield (
         test("default_cq", tryjob=True)

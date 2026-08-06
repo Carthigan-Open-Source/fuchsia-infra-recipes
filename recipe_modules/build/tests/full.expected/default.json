@@ -5,6 +5,27 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@fint_params@field: \"value\"@@@",
       "@@@STEP_LOG_END@fint_params@@@",
+      "@@@STEP_LOG_LINE@tests.json diff versus cached@--- cached tests.json@@@",
+      "@@@STEP_LOG_LINE@tests.json diff versus cached@+++ updated tests.json@@@",
+      "@@@STEP_LOG_LINE@tests.json diff versus cached@@@ -1,7 +1,16 @@@@@",
+      "@@@STEP_LOG_LINE@tests.json diff versus cached@ [@@@",
+      "@@@STEP_LOG_LINE@tests.json diff versus cached@   {@@@",
+      "@@@STEP_LOG_LINE@tests.json diff versus cached@+    \"environments\": [@@@",
+      "@@@STEP_LOG_LINE@tests.json diff versus cached@+      {@@@",
+      "@@@STEP_LOG_LINE@tests.json diff versus cached@+        \"device_type\": \"AEMU\",@@@",
+      "@@@STEP_LOG_LINE@tests.json diff versus cached@+        \"tags\": [@@@",
+      "@@@STEP_LOG_LINE@tests.json diff versus cached@+          \"tag1\",@@@",
+      "@@@STEP_LOG_LINE@tests.json diff versus cached@+          \"tag2\"@@@",
+      "@@@STEP_LOG_LINE@tests.json diff versus cached@+        ]@@@",
+      "@@@STEP_LOG_LINE@tests.json diff versus cached@+      }@@@",
+      "@@@STEP_LOG_LINE@tests.json diff versus cached@+    ],@@@",
+      "@@@STEP_LOG_LINE@tests.json diff versus cached@     \"test\": {@@@",
+      "@@@STEP_LOG_LINE@tests.json diff versus cached@-      \"name\": \"cached_test\"@@@",
+      "@@@STEP_LOG_LINE@tests.json diff versus cached@+      \"name\": \"test\"@@@",
+      "@@@STEP_LOG_LINE@tests.json diff versus cached@     }@@@",
+      "@@@STEP_LOG_LINE@tests.json diff versus cached@   }@@@",
+      "@@@STEP_LOG_LINE@tests.json diff versus cached@ ]@@@",
+      "@@@STEP_LOG_END@tests.json diff versus cached@@@",
       "@@@STEP_LOG_END@some_cmd_stdout@@@",
       "@@@STEP_LINK@resultstore invocations@http://go/fxbtx/?q=BUILDBUCKET_ID:8945511751514863184@@@",
       "@@@SET_BUILD_PROPERTY@fint_non_fatal_failures@{\"build_step_failed\": \"The build step failed\"}@@@",
@@ -42,6 +63,43 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@fint-params.textproto@field: \"value\"@@@",
       "@@@STEP_LOG_END@fint-params.textproto@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/out/not-default/tests.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.read cached tests.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@tests.json@[@@@",
+      "@@@STEP_LOG_LINE@tests.json@  {@@@",
+      "@@@STEP_LOG_LINE@tests.json@    \"test\": {@@@",
+      "@@@STEP_LOG_LINE@tests.json@      \"name\": \"cached_test\"@@@",
+      "@@@STEP_LOG_LINE@tests.json@    }@@@",
+      "@@@STEP_LOG_LINE@tests.json@  }@@@",
+      "@@@STEP_LOG_LINE@tests.json@]@@@",
+      "@@@STEP_LOG_END@tests.json@@@"
     ]
   },
   {

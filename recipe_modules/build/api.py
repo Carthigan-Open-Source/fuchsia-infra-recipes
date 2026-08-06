@@ -7,6 +7,7 @@ from __future__ import annotations
 import contextlib
 import copy
 import dataclasses
+import difflib
 import functools
 import json
 
@@ -1173,6 +1174,22 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             # knows which file to use.
             presentation.properties[self.FINT_PARAMS_PATH_PROPERTY] = fint_params_path
 
+            # Make a best-effort attempt at reading the cached tests.json file
+            # for doing an informational diff later on.
+            cached_tests_json_path = (
+                build_dir or checkout.root_dir / "out/not-default"
+            ) / "tests.json"
+            cached_tests = None
+            if self.m.path.exists(cached_tests_json_path):
+                try:
+                    cached_tests = self.m.file.read_json(
+                        "read cached tests.json",
+                        cached_tests_json_path,
+                        test_data=[{"test": {"name": "cached_test"}}],
+                    )
+                except (self.m.step.StepFailure, ValueError):  # pragma: no cover
+                    pass
+
             gn_results = self.gen(
                 checkout=checkout,
                 fint_params_path=fint_params_path,
@@ -1210,6 +1227,32 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                     }
                 ],
             )
+
+            # Provide a diff of the updated tests.json file compared to the
+            # cached one, to help assess the impact of changes on what tests get
+            # included in the build. This is only informational and not
+            # representative of the exact diff caused by a given CL, because the
+            # cache will generally be several commits older than the current
+            # version, but it's helpful for getting a sense of the impact of a
+            # change.
+            if cached_tests is not None:
+
+                def formatted(tests_json):
+                    return self.m.json.dumps(
+                        sorted(tests_json, key=lambda t: t.get("test", {}).get("name")),
+                        indent=2,
+                    ).splitlines()
+
+                presentation.logs["tests.json diff versus cached"] = list(
+                    difflib.unified_diff(
+                        formatted(cached_tests),
+                        formatted(tests),
+                        fromfile="cached tests.json",
+                        tofile="updated tests.json",
+                        lineterm="",
+                    )
+                )
+
             if testsharder_params_path:
                 testsharder_params = self.m.file.read_text(
                     "read testsharder params",
