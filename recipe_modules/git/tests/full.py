@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+from recipe_engine import post_process
+
 from PB.recipe_modules.fuchsia.git.tests.full import InputProperties
 
 DEPS = [
@@ -40,6 +42,12 @@ message InputProperties {
     bool test_trace = 7;
 
     bool test_unshallow = 8;
+
+    bool test_get_baked_commit_0_days = 9;
+
+    bool test_get_baked_commit_multiday = 10;
+
+    bool test_get_baked_commit_none = 11;
 }
 """
 
@@ -63,6 +71,21 @@ def RunSteps(
 
     if props.test_unshallow:
         api.git.fetch(URL, unshallow=True)
+        return
+
+    if props.test_get_baked_commit_0_days:
+        commit = api.git.get_baked_commit(min_baking_delay_days=0)
+        api.assertions.assertEqual(commit, "b" * 40)
+        return
+
+    if props.test_get_baked_commit_multiday:
+        commit = api.git.get_baked_commit(min_baking_delay_days=14)
+        api.assertions.assertEqual(commit, "c" * 40)
+        return
+
+    if props.test_get_baked_commit_none:
+        commit = api.git.get_baked_commit(min_baking_delay_days=14)
+        api.assertions.assertIsNone(commit)
         return
 
     absolute_path = api.path.start_dir / props.path if props.path else None
@@ -410,3 +433,41 @@ def GenTests(api):
     yield (api.test("trace") + api.properties(test_trace=True))
 
     yield api.test("unshallow") + api.properties(test_unshallow=True)
+
+    yield (
+        api.test("get_baked_commit_0_days")
+        + api.properties(test_get_baked_commit_0_days=True)
+        + api.git.rev_parse("get baked commit", "b" * 40)
+        + api.post_process(
+            post_process.StepCommandContains,
+            "get baked commit",
+            ["rev-parse"],
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("get_baked_commit_multiday")
+        + api.properties(test_get_baked_commit_multiday=True)
+        + api.time.seed(1700000000)
+        + api.git.get_baked_commit("get baked commit", "c" * 40)
+        + api.post_process(
+            post_process.StepCommandContains,
+            "get baked commit",
+            ["--before=1698790401"],
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("get_baked_commit_none")
+        + api.properties(test_get_baked_commit_none=True)
+        + api.time.seed(1700000000)
+        + api.git.get_baked_commit("get baked commit", "", retcode=128)
+        + api.post_process(
+            post_process.StepCommandContains,
+            "get baked commit",
+            ["--before=1698790401"],
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
