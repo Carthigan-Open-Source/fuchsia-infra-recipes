@@ -1,0 +1,141 @@
+# Copyright 2026 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+from __future__ import annotations
+
+from recipe_engine import post_process
+
+from PB.recipe_modules.fuchsia.cipd_util.tests.is_package_up_to_date import (
+    InputProperties,
+)
+
+DEPS = [
+    "fuchsia/buildbucket_util",
+    "fuchsia/cipd_util",
+    "recipe_engine/assertions",
+    "recipe_engine/cipd",
+    "recipe_engine/properties",
+]
+
+INLINE_PROPERTIES_PROTO = """
+message InputProperties {
+    bool expect_up_to_date = 1;
+    string package_name = 2;
+    map<string, string> tags = 3;
+}
+"""
+
+PROPERTIES = InputProperties
+
+_PACKAGE = "fuchsia/test/package/${platform}"
+
+
+def RunSteps(api, props):
+    up_to_date = api.cipd_util.is_package_up_to_date(
+        props.package_name,
+        props.tags,
+    )
+    api.assertions.assertEqual(up_to_date, props.expect_up_to_date)
+
+
+def GenTests(api):
+    tag_key = "git_revision"
+    tag_value = "abc1234"
+    search_tags = {tag_key: tag_value}
+    tag = f"{tag_key}:{tag_value}"
+
+    yield (
+        api.buildbucket_util.test("existing_package")
+        + api.properties(
+            expect_up_to_date=True,
+            package_name=_PACKAGE,
+            tags=search_tags,
+        )
+        + api.step_data(
+            f"check package up-to-date.cipd search {_PACKAGE} {tag}",
+            api.cipd.example_search(_PACKAGE),
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            f"check package up-to-date.cipd search {_PACKAGE} {tag}",
+            [tag],
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test("missing_package")
+        + api.properties(
+            expect_up_to_date=False, package_name=_PACKAGE, tags=search_tags
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test("tryjob_pure_query", tryjob=True)
+        + api.properties(
+            expect_up_to_date=True, package_name=_PACKAGE, tags=search_tags
+        )
+        + api.step_data(
+            f"check package up-to-date.cipd search {_PACKAGE} {tag}",
+            api.cipd.example_search(_PACKAGE),
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            f"check package up-to-date.cipd search {_PACKAGE} {tag}",
+            [tag],
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test("empty_pkg_name")
+        + api.properties(package_name="", tags=search_tags)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    tag_key_2, tag_value_2 = "foo", "bar"
+    multi_tags = search_tags | {tag_key_2: tag_value_2}
+    tag2 = f"{tag_key_2}:{tag_value_2}"
+    yield (
+        api.buildbucket_util.test("multiple_tags_all_found")
+        + api.properties(expect_up_to_date=True, package_name=_PACKAGE, tags=multi_tags)
+        + api.step_data(
+            f"check package up-to-date.cipd search {_PACKAGE} {tag}",
+            api.cipd.example_search(_PACKAGE),
+        )
+        + api.step_data(
+            f"check package up-to-date.cipd search {_PACKAGE} {tag2}",
+            api.cipd.example_search(_PACKAGE),
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test("multiple_tags_missing_second")
+        + api.properties(
+            expect_up_to_date=False, package_name=_PACKAGE, tags=multi_tags
+        )
+        + api.step_data(
+            f"check package up-to-date.cipd search {_PACKAGE} {tag}",
+            api.cipd.example_search(_PACKAGE),
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test("multiple_tags_different_instances")
+        + api.properties(
+            expect_up_to_date=False, package_name=_PACKAGE, tags=multi_tags
+        )
+        + api.step_data(
+            f"check package up-to-date.cipd search {_PACKAGE} {tag}",
+            api.cipd.example_search(_PACKAGE, ["instance-id-1"]),
+        )
+        + api.step_data(
+            f"check package up-to-date.cipd search {_PACKAGE} {tag2}",
+            api.cipd.example_search(_PACKAGE, ["instance-id-2"]),
+        )
+        + api.post_process(post_process.DropExpectation)
+    )

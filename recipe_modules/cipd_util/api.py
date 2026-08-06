@@ -39,6 +39,59 @@ class CIPDUtilApi(recipe_api.RecipeApi):
         ][self.m.platform.bits]
         return f"{os}-{arch}"
 
+    def is_package_up_to_date(
+        self,
+        pkg_name: str,
+        search_tag: dict[str, str],
+        step_name: str = "check package up-to-date",
+    ) -> bool:
+        """Checks if a CIPD package matching the given search_tag already exists.
+
+        This can be called before expensive build steps to skip redundant
+        compilation when a package for the target revision is already published.
+
+        Note that this is a pure CIPD query method and does not support dry-run
+        short-circuiting on tryjobs (`is_dev_or_try`). If a recipe author needs
+        to keep a baking delay while forcing a re-compilation of an already
+        published commit on a tryjob, the calling recipe should support a
+        property such as `force_build=True` to bypass calling this check.
+
+        Args:
+            pkg_name: The CIPD package name to check (can contain ${platform}).
+            search_tag: Dictionary of tags (key -> value) to search for.
+            step_name: Name of the step nest.
+
+        Returns:
+            True if CIPD instances matching all tags in search_tag already exist,
+            False otherwise.
+        """
+        assert search_tag, "search_tag must not be empty"
+        if not pkg_name:
+            return False
+
+        with self.m.step.nest(step_name):
+            common_instance_ids: set[str] | None = None
+            for search_tag_key, search_tag_value in search_tag.items():
+                assert search_tag_value, (
+                    f"value for search tag {search_tag_key!r} is unset: {search_tag_value!r}"
+                )
+                cipd_pins = self.m.cipd.search(
+                    pkg_name,
+                    f"{search_tag_key}:{search_tag_value}",
+                    test_instances=[],
+                )
+                current_ids = {pin.instance_id for pin in cipd_pins}
+                if common_instance_ids is None:
+                    common_instance_ids = current_ids
+                else:
+                    common_instance_ids &= current_ids
+
+                if not common_instance_ids:
+                    return False
+
+            self.m.step.empty("package is up-to-date")
+            return True
+
     def upload_package(
         self,
         pkg_name: str,
