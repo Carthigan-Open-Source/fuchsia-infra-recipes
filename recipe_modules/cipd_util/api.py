@@ -118,7 +118,10 @@ class CIPDUtilApi(recipe_api.RecipeApi):
             pkg_root: The absolute path to the parent directory of the package.
             search_tag: The tags to search for the CIPD pin with. This should contain
                 at least one element and one of the elements needs to be either
-                `git_revision` or `version`.
+                `git_revision` or `version`. Multiple tags are evaluated using
+                disjunctive (OR) short-circuiting: each tag is queried in order, and
+                as soon as any tag matches an existing CIPD package, that pin is
+                returned and the upload is skipped.
             pkg_paths: A list of Path objects which specify the paths to directories
                 or files to upload. Defaults to [pkg_root].
             repository: The git repository where code for the package lives.
