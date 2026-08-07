@@ -40,8 +40,9 @@ class GitTestApi(recipe_test_api.RecipeTestApi):
         return self.step_data(step_name, stdout=self.m.raw_io.output_text(submodules))
 
     def get_baked_commit(self, step_name, commit, retcode=0):
+        log_step_name = f"{step_name}.git log" if step_name else "git log"
         return self.step_data(
-            step_name,
+            log_step_name,
             stdout=self.m.raw_io.output_text(commit),
             retcode=retcode,
         )

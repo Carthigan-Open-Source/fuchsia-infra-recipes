@@ -1274,39 +1274,55 @@ class GitApi(recipe_api.RecipeApi):
                 **kwargs,
             )
 
-        now_dt = self.m.time.utcnow().replace(tzinfo=datetime.UTC)
-        threshold_dt = now_dt - datetime.timedelta(days=min_baking_delay_days)
-        threshold_ts = int(threshold_dt.timestamp())
-        step_test_data = kwargs.pop(
-            "step_test_data",
-            lambda: self.m.raw_io.test_api.stream_output_text("a" * 40),
-        )
-        # Query the commit history for the newest commit on ref older than
-        # threshold_ts. Return codes 0 and 128 are allowed so that missing refs
-        # or shallow clones without older history can be handled gracefully.
-        kwargs.setdefault("timeout", self.LOCAL_OPERATION_TIMEOUT)
-        kwargs.setdefault("ok_ret", (0, 128))
-        res = self(
-            step_name,
-            "log",
-            "-1",
-            f"--before={threshold_ts}",
-            "--format=%H",
-            ref,
-            step_test_data=step_test_data,
-            stdout=self.m.raw_io.output_text(),
-            **kwargs,
-        )
-        commit = res.stdout.strip() if res.retcode == 0 else ""
-        if not commit:
-            res.presentation.step_text = (
-                f"No commit found older than {min_baking_delay_days}d"
+        with self.m.step.nest(step_name):
+            is_shallow = self(
+                "check shallow repository",
+                "rev-parse",
+                "--is-shallow-repository",
+                stdout=self.m.raw_io.output_text(),
+                step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
+                    "false"
+                ),
+            ).stdout.strip()
+            if is_shallow == "true":
+                raise self.m.step.StepFailure(
+                    f"Cannot calculate baked commit on a shallow repository for {ref!r}. "
+                    "Shallow clones are disallowed for baked uploader checkouts."
+                )
+
+            now_dt = self.m.time.utcnow().replace(tzinfo=datetime.UTC)
+            threshold_dt = now_dt - datetime.timedelta(days=min_baking_delay_days)
+            threshold_ts = int(threshold_dt.timestamp())
+            step_test_data = kwargs.pop(
+                "step_test_data",
+                lambda: self.m.raw_io.test_api.stream_output_text("a" * 40),
             )
-            return None
-        res.presentation.step_text = (
-            f"Newest baked commit: {commit[:8]} (>= {min_baking_delay_days}d old)"
-        )
-        return commit
+            # Query the commit history for the newest commit on ref older than
+            # threshold_ts. Return codes 0 and 128 are allowed so that missing refs
+            # can be handled gracefully.
+            kwargs.setdefault("timeout", self.LOCAL_OPERATION_TIMEOUT)
+            kwargs.setdefault("ok_ret", (0, 128))
+            res = self(
+                "git log",
+                "log",
+                "-1",
+                f"--before={threshold_ts}",
+                "--format=%H",
+                ref,
+                step_test_data=step_test_data,
+                stdout=self.m.raw_io.output_text(),
+                **kwargs,
+            )
+            commit = res.stdout.strip() if res.retcode == 0 else ""
+            if not commit:
+                res.presentation.step_text = (
+                    f"No commit found older than {min_baking_delay_days}d"
+                )
+                return None
+            res.presentation.step_text = (
+                f"Newest baked commit: {commit[:8]} (>= {min_baking_delay_days}d old)"
+            )
+            return commit
 
     def get_author_name(
         self,

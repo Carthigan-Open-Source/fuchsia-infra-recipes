@@ -16,6 +16,7 @@ DEPS = [
     "recipe_engine/file",
     "recipe_engine/path",
     "recipe_engine/properties",
+    "recipe_engine/raw_io",
     "recipe_engine/step",
     "recipe_engine/time",
 ]
@@ -48,6 +49,8 @@ message InputProperties {
     bool test_get_baked_commit_multiday = 10;
 
     bool test_get_baked_commit_none = 11;
+
+    bool test_get_baked_commit_shallow = 12;
 }
 """
 
@@ -87,6 +90,9 @@ def RunSteps(
         commit = api.git.get_baked_commit(min_baking_delay_days=14)
         api.assertions.assertIsNone(commit)
         return
+
+    if props.test_get_baked_commit_shallow:
+        api.git.get_baked_commit(min_baking_delay_days=14)
 
     absolute_path = api.path.start_dir / props.path if props.path else None
 
@@ -453,7 +459,7 @@ def GenTests(api):
         + api.git.get_baked_commit("get baked commit", "c" * 40)
         + api.post_process(
             post_process.StepCommandContains,
-            "get baked commit",
+            "get baked commit.git log",
             ["--before=1698790401"],
         )
         + api.post_process(post_process.DropExpectation)
@@ -466,8 +472,23 @@ def GenTests(api):
         + api.git.get_baked_commit("get baked commit", "", retcode=128)
         + api.post_process(
             post_process.StepCommandContains,
-            "get baked commit",
+            "get baked commit.git log",
             ["--before=1698790401"],
         )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("get_baked_commit_shallow", status="FAILURE")
+        + api.properties(test_get_baked_commit_shallow=True)
+        + api.step_data(
+            "get baked commit.check shallow repository",
+            stdout=api.raw_io.output_text("true"),
+        )
+        + api.post_process(
+            post_process.SummaryMarkdown,
+            "Cannot calculate baked commit on a shallow repository for 'HEAD'. Shallow clones are disallowed for baked uploader checkouts.",
+        )
+        + api.post_process(post_process.StatusFailure)
         + api.post_process(post_process.DropExpectation)
     )
