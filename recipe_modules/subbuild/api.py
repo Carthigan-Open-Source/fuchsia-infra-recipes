@@ -148,16 +148,25 @@ class SubbuildApi(recipe_api.RecipeApi):
         for builder_name in builder_names:
             builder = self.split_builder(builder_name)
             dimensions = None
-            if properties.get("use_shared_cache") and self.m.buildbucket_util.is_tryjob:
-                target_zone = self.m.gce_disk_manager.get_latest_snapshot_zone(
-                    f"get latest snapshot zone for {builder.builder}",
-                    builder.builder,
-                )
-                if target_zone:
+            if properties.get("use_shared_cache"):
+                if self.m.buildbucket_util.is_tryjob:
+                    target_zone = self.m.gce_disk_manager.get_latest_snapshot_zone(
+                        f"get latest snapshot zone for {builder.builder}",
+                        builder.builder,
+                    )
+                    if target_zone:
+                        dimensions = [
+                            common_pb2.RequestedDimension(
+                                key="zone",
+                                value=target_zone,
+                                expiration=duration_pb2.Duration(seconds=60),
+                            )
+                        ]
+                elif self.m.buildbucket_util.is_ci:
                     dimensions = [
                         common_pb2.RequestedDimension(
                             key="zone",
-                            value=target_zone,
+                            value="us-central1-a|us-central1-b|us-central1-c",
                             expiration=duration_pb2.Duration(seconds=60),
                         )
                     ]

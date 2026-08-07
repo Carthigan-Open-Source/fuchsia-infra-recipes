@@ -60,6 +60,12 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
         return "try" in bucket_name.split(".")
 
     @property
+    def is_ci(self):
+        """Whether the current build is running as a CI build."""
+        bucket_name = self.m.buildbucket.build.builder.bucket
+        return "ci" in bucket_name.split(".")
+
+    @property
     def is_dev_or_try(self):
         """Whether the current build is running as a tryjob or in dev environments."""
         return self.is_dev_environment or self.is_tryjob
