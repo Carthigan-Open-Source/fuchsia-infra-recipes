@@ -9,6 +9,7 @@ from typing import Any
 
 from recipe_engine import post_process
 
+from PB.recipe_engine import result as result_pb
 from PB.recipes.fuchsia.flapjack import InputProperties
 
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
@@ -24,14 +25,14 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: Any, props: InputProperties) -> None:
+def RunSteps(api: Any, props: InputProperties) -> result_pb.RawResult:
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest or "flower",
         remote=props.remote or "https://fuchsia.googlesource.com/integration",
         use_incremental_cache=True,
     )
 
-    api.flapjack(
+    return api.flapjack(
         checkout_root=checkout.root_dir,
         flapjack_version=props.flapjack_version,
         gcp_project=props.gcp_project,

@@ -78,6 +78,8 @@ def main():
     for directory in [recipes_dir, modules_dir]:
         for subdir, _, files in os.walk(directory):
             for relpath in files:
+                if relpath.startswith("."):
+                    continue
                 _, ext = os.path.splitext(relpath)
                 if ext != ".py":
                     continue
@@ -90,6 +92,8 @@ def main():
                 files_with_deps.append(analyze_recipe(path, repo_name))
 
     for relpath in os.listdir(modules_dir):
+        if relpath.startswith("."):
+            continue
         path = os.path.join(modules_dir, relpath)
         if os.path.exists(os.path.join(path, "api.py")):
             files_with_deps.append(analyze_module(path, repo_name))

@@ -9,6 +9,7 @@ from typing import Any
 
 from recipe_engine import post_process
 
+from PB.recipe_engine import result as result_pb
 from PB.recipes.fuchsia.flapjack import InputProperties
 
 DEPS = [
@@ -24,13 +25,13 @@ DEPS = [
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: Any, props: InputProperties) -> None:
+def RunSteps(api: Any, props: InputProperties) -> result_pb.RawResult:
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest or "flower",
         remote=props.remote or "https://fuchsia.googlesource.com/integration",
     )
 
-    api.flapjack(
+    return api.flapjack(
         checkout_root=checkout.root_dir,
         flapjack_version=props.flapjack_version,
         gcp_project=props.gcp_project,
@@ -54,6 +55,10 @@ def GenTests(api: Any) -> Any:
         + api.git.get_changed_files("get changed files", ["README.md"])
         + api.post_check(post_process.MustRun, "skip analysis")
         + api.post_check(post_process.DoesNotRun, "run flapjack audit")
+        + api.post_check(
+            post_process.SummaryMarkdown,
+            "Flapjack was not run: No C++/Rust files modified in this CL.",
+        )
         + api.post_process(post_process.DropExpectation)
     )
 
@@ -65,6 +70,10 @@ def GenTests(api: Any) -> Any:
         + api.post_check(post_process.DoesNotRun, "skip analysis")
         + api.post_check(post_process.MustRun, "run flapjack audit")
         + api.post_check(post_process.MustRun, "no vulnerabilities found")
+        + api.post_check(
+            post_process.SummaryMarkdown,
+            "Flapjack found no potential vulnerabilities.",
+        )
         + api.post_process(post_process.DropExpectation)
     )
 
@@ -96,6 +105,10 @@ def GenTests(api: Any) -> Any:
         )
         + api.post_check(post_process.MustRun, "criticize _vuln_1.md")
         + api.post_check(post_process.DoesNotRun, "upload 1 findings to ResultDB")
+        + api.post_check(
+            post_process.SummaryMarkdown,
+            "Flapjack found no high-confidence vulnerabilities.",
+        )
         + api.post_process(post_process.DropExpectation)
     )
 
@@ -128,6 +141,10 @@ def GenTests(api: Any) -> Any:
         )
         + api.post_check(post_process.MustRun, "criticize _vuln_1.md")
         + api.post_check(post_process.MustRun, "read _vuln_1.md")
+        + api.post_check(
+            post_process.SummaryMarkdown,
+            "Flapjack detected 1 high-confidence vulnerability(s) (>=80% exploitable):\n\n• [80%] src/main.cc",
+        )
         + api.post_process(post_process.DropExpectation)
     )
 
@@ -159,6 +176,10 @@ def GenTests(api: Any) -> Any:
         )
         + api.post_check(post_process.MustRun, "criticize _vuln_1.md")
         + api.post_check(post_process.MustRun, "read _vuln_1.md")
+        + api.post_check(
+            post_process.SummaryMarkdown,
+            "Flapjack found no high-confidence vulnerabilities.",
+        )
         + api.post_process(post_process.DropExpectation)
     )
 

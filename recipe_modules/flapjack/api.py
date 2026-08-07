@@ -11,7 +11,9 @@ from typing import Any
 
 from recipe_engine import config_types, recipe_api
 
+from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb
 from PB.go.chromium.org.luci.common.proto.findings import findings as findings_pb
+from PB.recipe_engine import result as result_pb
 
 DEFAULT_FLAPJACK_VERSION = "dogfood"
 DEFAULT_GCP_PROJECT = (
@@ -31,7 +33,7 @@ class FlapjackApi(recipe_api.RecipeApi):
         flapjack_version: str = DEFAULT_FLAPJACK_VERSION,
         gcp_project: str = DEFAULT_GCP_PROJECT,
         config_name: str = "rvos/fuchsia",
-    ) -> None:
+    ) -> result_pb.RawResult:
         # Download Flapjack CIPD package
         cipd_dir = self.m.path.mkdtemp("flapjack")
         ensure_file = self.m.cipd.EnsureFile()
@@ -66,7 +68,10 @@ class FlapjackApi(recipe_api.RecipeApi):
         if not relevant_files:
             step = self.m.step.empty("skip analysis")
             step.presentation.step_text = "No C++/Rust files modified in this CL."
-            return
+            return result_pb.RawResult(
+                summary_markdown="Flapjack was not run: No C++/Rust files modified in this CL.",
+                status=common_pb.SUCCESS,
+            )
 
         # Run Flapjack Discovery agent
         tmp_vulns_dir = self.m.path.mkdtemp("flapjack_vulns")
@@ -97,7 +102,10 @@ class FlapjackApi(recipe_api.RecipeApi):
         if not report_files:
             step = self.m.step.empty("no vulnerabilities found")
             step.presentation.step_text = "Flapjack found no potential vulnerabilities."
-            return
+            return result_pb.RawResult(
+                summary_markdown="Flapjack found no potential vulnerabilities.",
+                status=common_pb.SUCCESS,
+            )
 
         # Run Critic on each finding
         critic_prompt_template = """# OUTPUT FORMAT
@@ -183,7 +191,20 @@ Evaluate the vulnerability report provided. Record the probability that the vuln
                 )
                 for f, prob, _, _ in high_confidence_findings:
                     top_summary += f"\n• [{prob * 100:.0f}%] {f.location.file_path}"
-                raise self.m.step.StepFailure(top_summary)
+                return result_pb.RawResult(
+                    summary_markdown=top_summary,
+                    status=common_pb.FAILURE,
+                )
+
+            return result_pb.RawResult(
+                summary_markdown="Flapjack found no high-confidence vulnerabilities.",
+                status=common_pb.SUCCESS,
+            )
+
+        return result_pb.RawResult(
+            summary_markdown="Flapjack found no potential vulnerabilities.",
+            status=common_pb.SUCCESS,
+        )
 
     def _run_critic(
         self,
