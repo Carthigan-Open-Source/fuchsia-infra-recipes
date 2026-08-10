@@ -514,9 +514,9 @@ def build_and_run_tests_impl(
                 and api.autocorrelator.AUTOCORRELATOR_HEADER not in exc.reason
             ):
                 exc.reason += (
-                    "\n\nThis builder does not rebase on top of HEAD, which may or may not have "
-                    + "caused the above failure(s). Please look though the logs for the real error "
-                    + "and if it looks unrelated to your CL, try rebasing and relaunching the builder."
+                    "\n\n*This builder does not rebase on top of HEAD, which may have "
+                    "caused the above failure. If it looks unrelated to your CL, try "
+                    "rebasing the CL and relaunching the builder.*"
                 )
                 raise exc
             raise exc

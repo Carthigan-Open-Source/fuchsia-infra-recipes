@@ -242,11 +242,10 @@ def build(api, props, spec, path, bb_input):
             and api.buildbucket_util.is_tryjob
             and api.autocorrelator.AUTOCORRELATOR_HEADER not in exc.reason
         ):
-            exc.reason = (
-                "This builder does not rebase on top of HEAD, which may have caused "
-                + "the following build failure. If it looks unrelated to your CL, "
-                + "try rebasing the CL and relaunching the builder.\n\n"
-                + exc.reason
+            exc.reason += (
+                "\n\n*This builder does not rebase on top of HEAD, which may have "
+                "caused the above failure. If it looks unrelated to your CL, try "
+                "rebasing the CL and relaunching the builder.*"
             )
             raise exc
         raise exc
