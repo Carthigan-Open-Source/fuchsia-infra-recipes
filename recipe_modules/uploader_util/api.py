@@ -23,9 +23,10 @@ class UploaderUtilApi(recipe_api.RecipeApi):
         checkout_dir: config_types.Path,
         current_revision: str,
         ref: str = "HEAD",
-        recipe_salt: str = "",
+        search_tag_suffix: str = "",
         min_baking_delay_days: int = 0,
         force_build: bool = False,
+        upload_package: bool = True,
         step_name: str = "prepare uploader checkout",
     ) -> UploaderRevisionResult:
         """Resolves the uploader commit, checks it out, and checks if a rebuild is needed.
@@ -44,9 +45,10 @@ class UploaderUtilApi(recipe_api.RecipeApi):
             checkout_dir: Path to the local git repository checkout.
             current_revision: The currently checked-out 40-character revision SHA.
             ref: Upstream branch or ref to search for mature commits.
-            recipe_salt: Optional salt string appended to git_revision tag.
+            search_tag_suffix: Optional suffix string appended to git_revision tag.
             min_baking_delay_days: Minimum age in days required for the commit.
             force_build: Bypasses the up-to-date check and forces a build.
+            upload_package: Whether the package will be uploaded to CIPD. If False, we do not check CIPD.
             step_name: Name of the step nest.
 
         Returns:
@@ -68,15 +70,18 @@ class UploaderUtilApi(recipe_api.RecipeApi):
 
             self.m.git("checkout baked commit", "checkout", commit)
 
-            # Only query CIPD on scheduled CI runs. On CQ tryjobs and led runs
-            # (where is_dev_or_try is True), always compile from source by
-            # default so engineers testing recipe or build modifications do
-            # not get false-green up-to-date short-circuits.
+            # Only query CIPD on scheduled CI runs that will upload. On CQ
+            # tryjobs and led runs (where is_dev_or_try is True), always compile
+            # from source by default so engineers testing recipe or build
+            # modifications do not get false-green up-to-date short-circuits.
             should_check_cipd = (
-                not force_build and not self.m.buildbucket_util.is_dev_or_try
+                upload_package
+                and not self.m.buildbucket_util.is_dev_or_try
+                and not force_build
             )
+
             if should_check_cipd:
-                tag_revision = commit + (f",{recipe_salt}" if recipe_salt else "")
+                tag_revision = commit + search_tag_suffix
                 if self.m.cipd_util.is_package_up_to_date(
                     pkg_name, {"git_revision": tag_revision}
                 ):
