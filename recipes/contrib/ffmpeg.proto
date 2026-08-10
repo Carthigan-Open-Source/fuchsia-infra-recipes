@@ -35,4 +35,13 @@ message InputProperties {
 
   // The GCS bucket to upload build artifacts to.
   string artifact_gcs_bucket = 4;
+
+  // Minimum age (in days) a commit must bake before building and publishing.
+  // Serves as a supply-chain security buffer for third-party code. Can be set
+  // to 0 via Buildbucket or Led property overrides for urgent CVE mitigations.
+  int32 min_baking_delay_days = 5;
+
+  // Forces compilation and upload even if a CIPD package matching the search tag
+  // (typically git_revision) is already registered.
+  bool force_build = 6;
 }
