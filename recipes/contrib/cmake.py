@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import re
 
+from recipe_engine import post_process
+
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 from PB.recipes.fuchsia.contrib.cmake import InputProperties
 
@@ -17,6 +19,7 @@ DEPS = [
     "fuchsia/cas_util",
     "fuchsia/cipd_util",
     "fuchsia/cmake",
+    "fuchsia/git",
     "fuchsia/git_checkout",
     "fuchsia/go",
     "fuchsia/linux_sdk",
@@ -25,6 +28,7 @@ DEPS = [
     "fuchsia/platform_util",
     "fuchsia/raw_result",
     "fuchsia/toolchain_3p_libs",
+    "fuchsia/uploader_util",
     "fuchsia/windows_sdk",
     "recipe_engine/buildbucket",
     "recipe_engine/cipd",
@@ -134,9 +138,22 @@ def RunSteps(api, props):
             )
 
         src_dir = api.path.start_dir.joinpath("src", "cmake")
-        _, revision = api.git_checkout(
-            GIT_URL, path=src_dir, fallback_ref="refs/heads/master"
+        ref = "refs/heads/master"
+        pkg_name = f"fuchsia/third_party/cmake/{target_platform}"
+        _, revision = api.git_checkout(GIT_URL, path=src_dir, fallback_ref=ref)
+        upload_pkg = api.buildbucket.build.builder.bucket == "prod"
+        result = api.uploader_util.prepare_checkout(
+            pkg_name=pkg_name,
+            checkout_dir=src_dir,
+            current_revision=revision,
+            ref=ref,
+            min_baking_delay_days=props.min_baking_delay_days,
+            force_build=props.force_build,
+            upload_package=upload_pkg,
         )
+        if not result.should_build:
+            return
+        revision = result.commit
         git_checkout = manifest.directories[relpath(api, src_dir)].git_checkout
         git_checkout.repo_url = GIT_URL
         git_checkout.revision = revision
@@ -160,6 +177,7 @@ def RunSteps(api, props):
             ]
             + options,
         )
+
         version_data = api.file.read_text(
             "read cmake revision",
             build_dir.joinpath("Source", "cmVersionConfig.h"),
@@ -184,10 +202,10 @@ def RunSteps(api, props):
     # Upload the installation to CAS.
     api.cas_util.upload(install_dir, output_property="isolated")
 
-    if api.buildbucket.build.builder.bucket == "prod":
+    if upload_pkg:
         # Upload the installation to CIPD for production builds.
         api.cipd_util.upload_package(
-            f"fuchsia/third_party/cmake/{target_platform}",
+            pkg_name,
             install_dir,
             search_tag={"git_revision": revision},
             repository=GIT_URL,
@@ -214,4 +232,128 @@ def GenTests(api):
         )
         + api.platform.name("mac")
         + api.properties(platform="mac-arm64")
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "baking_delay_up_to_date",
+            bucket="prod",
+            git_repo=GIT_URL,
+            revision="a" * 40,
+        )
+        + api.platform.name("linux")
+        + api.properties(min_baking_delay_days=14)
+        + api.git.get_baked_commit(
+            "prepare uploader checkout.get baked commit",
+            "b" * 40,
+        )
+        + api.step_data(
+            f"prepare uploader checkout.check package up-to-date.cipd search fuchsia/third_party/cmake/linux-amd64 git_revision:{'b' * 40}",
+            api.cipd.example_search("fuchsia/third_party/cmake/linux-amd64"),
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "prepare uploader checkout.check package up-to-date",
+        )
+        + api.post_process(post_process.DoesNotRun, "build")
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "baking_delay_build_needed",
+            bucket="prod",
+            git_repo=GIT_URL,
+            revision="a" * 40,
+        )
+        + api.platform.name("linux")
+        + api.properties(min_baking_delay_days=14)
+        + api.git.get_baked_commit(
+            "prepare uploader checkout.get baked commit",
+            "b" * 40,
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "prepare uploader checkout.checkout baked commit",
+        )
+        + api.post_process(post_process.MustRun, "build")
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "baking_delay_immature_repo",
+            bucket="prod",
+            git_repo=GIT_URL,
+            revision="a" * 40,
+        )
+        + api.platform.name("linux")
+        + api.properties(min_baking_delay_days=14)
+        + api.git.get_baked_commit(
+            "prepare uploader checkout.get baked commit",
+            "",
+            retcode=128,
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "prepare uploader checkout.no baked commit found; waiting for repository to mature",
+        )
+        + api.post_process(post_process.DoesNotRun, "build")
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "baking_delay_force_build",
+            bucket="prod",
+            git_repo=GIT_URL,
+            revision="a" * 40,
+        )
+        + api.platform.name("linux")
+        + api.properties(min_baking_delay_days=14, force_build=True)
+        + api.git.get_baked_commit(
+            "prepare uploader checkout.get baked commit",
+            "b" * 40,
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "prepare uploader checkout.checkout baked commit",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "prepare uploader checkout.check package up-to-date",
+        )
+        + api.post_process(post_process.MustRun, "build")
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "baking_delay_tryjob",
+            bucket="try",
+            git_repo=GIT_URL,
+            revision="a" * 40,
+            tryjob=True,
+        )
+        + api.platform.name("linux")
+        + api.properties(min_baking_delay_days=14)
+        + api.git.get_baked_commit(
+            "prepare uploader checkout.get baked commit",
+            "b" * 40,
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "prepare uploader checkout.checkout baked commit",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "prepare uploader checkout.check package up-to-date",
+        )
+        + api.post_process(post_process.MustRun, "build")
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
     )
