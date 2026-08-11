@@ -1,12 +1,18 @@
 # Copyright 2018 The Fuchsia Authors. All rights reserved.
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
-"""Recipe for building and publishing tools."""
+"""Recipe for building and publishing first-party Fuchsia Go tools.
+
+Note: This recipe builds first-party host tools from go.fuchsia.dev/tools and does
+not build third-party binaries, so third-party supply-chain baking delays do not apply.
+"""
 
 from __future__ import annotations
 
 import functools
 import re
+
+from recipe_engine import post_process
 
 from PB.recipes.fuchsia.tools import InputProperties
 
@@ -38,6 +44,9 @@ GO_OS_ARCH = [
 
 @wrap_run_steps
 def RunSteps(api, props):
+    assert not any(token in props.remote for token in ("third_party", "3pp")), (
+        f"recipes/tools.py is intended strictly for first-party tools, got remote {props.remote!r}"
+    )
     checkout_dir, revision = api.git_checkout(repo=props.remote)
     project_dir = checkout_dir
 
@@ -192,4 +201,26 @@ def GenTests(api):
             extra_arch_map={"gndoc": [["windows", "amd64"]]},
             publish=True,
         )
+    )
+
+    yield (
+        api.buildbucket_util.test("third_party_remote_rejected")
+        + properties(remote="https://fuchsia.googlesource.com/third_party/tools")
+        + api.expect_exception("AssertionError")
+        + api.post_process(
+            post_process.SummaryMarkdownRE,
+            r".*recipes/tools.py is intended strictly for first-party tools.*",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test("3pp_remote_rejected")
+        + properties(remote="https://fuchsia.googlesource.com/infra/3pp")
+        + api.expect_exception("AssertionError")
+        + api.post_process(
+            post_process.SummaryMarkdownRE,
+            r".*recipes/tools.py is intended strictly for first-party tools.*",
+        )
+        + api.post_process(post_process.DropExpectation)
     )
