@@ -8,6 +8,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/gce_disk_manager",
     "recipe_engine/path",
+    "recipe_engine/raw_io",
 ]
 
 
@@ -24,6 +25,11 @@ def RunSteps(api):
     api.gce_disk_manager.create_cache_entry(
         "test create cache entry",
         "fake.x64-asan-subbuild",
+    )
+    api.gce_disk_manager.create_cache_entry(
+        "test create cache entry with count",
+        "fake.x64-asan-subbuild",
+        snapshots_per_disk=3,
     )
     api.gce_disk_manager.cleanup_shared_cache("test cleanup shared cache")
     api.gce_disk_manager.delete_old_cache_entries(
@@ -42,6 +48,10 @@ def RunSteps(api):
         "test get latest snapshot zone",
         "fake-builder",
     )
+    api.gce_disk_manager.get_valid_snapshot_zones(
+        "test get valid snapshot zones",
+        "fake-builder",
+    )
 
 
 def GenTests(api):
@@ -56,3 +66,15 @@ def GenTests(api):
     )
 
     yield (api.test("tryjob") + api.buildbucket_util.test("tryjob", tryjob=True))
+
+    yield (
+        api.test("empty_snapshot_zones")
+        + api.step_data(
+            "test get latest snapshot zone",
+            stdout=api.raw_io.output_text(""),
+        )
+        + api.step_data(
+            "test get valid snapshot zones",
+            stdout=api.raw_io.output_text(""),
+        )
+    )

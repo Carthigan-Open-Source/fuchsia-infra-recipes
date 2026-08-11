@@ -89,6 +89,7 @@ class GCEDiskManager(recipe_api.RecipeApi):
         self,
         step_name: str,
         builder_name: str,
+        snapshots_per_disk: int | None = None,
     ):
         cmd = [
             self._gce_disk_manager_executable,
@@ -96,6 +97,8 @@ class GCEDiskManager(recipe_api.RecipeApi):
             "--builder-name",
             builder_name,
         ]
+        if snapshots_per_disk is not None:
+            cmd += ["--snapshots-per-disk", str(snapshots_per_disk)]
         return self.m.step(step_name, cmd)
 
     def cleanup_shared_cache(self, step_name: str):
@@ -124,11 +127,11 @@ class GCEDiskManager(recipe_api.RecipeApi):
             cmd += ["--builder-name", builder_name]
         return self.m.step(step_name, cmd)
 
-    def get_latest_snapshot_zone(
+    def get_valid_snapshot_zones(
         self,
         step_name: str,
         builder_name: str,
-    ) -> str | None:
+    ) -> list[str]:
         cmd = [
             self._gce_disk_manager_executable,
             "get-latest-snapshot-zone",
@@ -143,5 +146,15 @@ class GCEDiskManager(recipe_api.RecipeApi):
                 "us-central1-b\n"
             ),
         )
-        zone = step_result.stdout.strip() if step_result.stdout else ""
-        return zone if zone else None
+        zones_str = step_result.stdout.strip() if step_result.stdout else ""
+        if not zones_str:
+            return []
+        return [z.strip() for z in zones_str.split(",") if z.strip()]
+
+    def get_latest_snapshot_zone(
+        self,
+        step_name: str,
+        builder_name: str,
+    ) -> str | None:
+        zones = self.get_valid_snapshot_zones(step_name, builder_name)
+        return zones[0] if zones else None

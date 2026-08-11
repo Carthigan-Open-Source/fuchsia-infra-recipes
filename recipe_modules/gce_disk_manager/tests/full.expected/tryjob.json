@@ -227,6 +227,29 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "create-cache-entry",
+      "--builder-name",
+      "fake.x64-asan-subbuild",
+      "--snapshots-per-disk",
+      "3"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "test create cache entry with count"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
       "cleanup"
     ],
     "luci_context": {
@@ -326,6 +349,31 @@
       }
     },
     "name": "test get latest snapshot zone",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@raw_io.output_text@us-central1-b@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "get-latest-snapshot-zone",
+      "--builder-name",
+      "fake-builder"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "test get valid snapshot zones",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@raw_io.output_text@us-central1-b@@@",
       "@@@STEP_LOG_END@raw_io.output_text@@@"

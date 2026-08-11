@@ -145,30 +145,52 @@ class SubbuildApi(recipe_api.RecipeApi):
             gerrit_changes = self.m.buildbucket.INHERIT
         if gitiles_commit is None:
             gitiles_commit = self.m.buildbucket.INHERIT
-        for builder_name in builder_names:
+        ci_zones = ["us-central1-a", "us-central1-b", "us-central1-c"]
+        build_id = int(self.m.buildbucket.build.id or 0)
+        for i, builder_name in enumerate(builder_names):
             builder = self.split_builder(builder_name)
             dimensions = None
             if properties.get("use_shared_cache"):
                 if self.m.buildbucket_util.is_tryjob:
-                    target_zone = self.m.gce_disk_manager.get_latest_snapshot_zone(
-                        f"get latest snapshot zone for {builder.builder}",
+                    valid_zones = self.m.gce_disk_manager.get_valid_snapshot_zones(
+                        f"get valid snapshot zones for {builder.builder}",
                         builder.builder,
                     )
-                    if target_zone:
+                    if len(valid_zones) == 1:
                         dimensions = [
                             common_pb2.RequestedDimension(
                                 key="zone",
-                                value=target_zone,
+                                value=valid_zones[0],
                                 expiration=duration_pb2.Duration(seconds=60),
                             )
                         ]
+                    elif len(valid_zones) > 1:
+                        primary_zone = valid_zones[(build_id + i) % len(valid_zones)]
+                        dimensions = [
+                            common_pb2.RequestedDimension(
+                                key="zone",
+                                value=primary_zone,
+                                expiration=duration_pb2.Duration(seconds=60),
+                            ),
+                            common_pb2.RequestedDimension(
+                                key="zone",
+                                value="|".join(valid_zones),
+                                expiration=duration_pb2.Duration(seconds=120),
+                            ),
+                        ]
                 elif self.m.buildbucket_util.is_ci:
+                    primary_zone = ci_zones[(build_id + i) % len(ci_zones)]
                     dimensions = [
                         common_pb2.RequestedDimension(
                             key="zone",
-                            value="us-central1-a|us-central1-b|us-central1-c",
+                            value=primary_zone,
                             expiration=duration_pb2.Duration(seconds=60),
-                        )
+                        ),
+                        common_pb2.RequestedDimension(
+                            key="zone",
+                            value="|".join(ci_zones),
+                            expiration=duration_pb2.Duration(seconds=120),
+                        ),
                     ]
             reqs.append(
                 self.m.buildbucket.schedule_request(

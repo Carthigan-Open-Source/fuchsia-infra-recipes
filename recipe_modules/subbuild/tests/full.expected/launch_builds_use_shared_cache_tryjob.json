@@ -150,7 +150,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "launch builds.get latest snapshot zone for builder-subbuild1",
+    "name": "launch builds.get valid snapshot zones for builder-subbuild1",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@raw_io.output_text@us-central1-b@@@",
@@ -176,7 +176,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "launch builds.get latest snapshot zone for builder-subbuild2",
+    "name": "launch builds.get valid snapshot zones for builder-subbuild2",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@raw_io.output_text@us-central1-b@@@",
