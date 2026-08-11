@@ -36,14 +36,17 @@ def RunSteps(api, props):
     cipd_package_ref = "latest"
     sdk_id = None
     gitiles_commit = api.buildbucket.build.input.gitiles_commit
-    if gitiles_commit.project == "integration" and gitiles_commit.ref.startswith(
-        "refs/heads/releases/"
+    if gitiles_commit.project == "integration" and (
+        gitiles_commit.ref.startswith("refs/heads/releases/")
+        or gitiles_commit.ref.startswith("refs/heads/compat/")
     ):
         integration_root = checkout.root_dir / "integration"
         release_version = api.release.get_current_release_version(integration_root)
         sdk_id = str(release_version) if release_version else None
 
-        cipd_package_ref = gitiles_commit.ref.removeprefix("refs/heads/releases/")
+        cipd_package_ref = gitiles_commit.ref.removeprefix(
+            "refs/heads/releases/"
+        ).removeprefix("refs/heads/")
 
     # TODO(87346): This allows us to soft-transition the canary CTS roller from
     # the 'latest' ref to the 'canary' ref.
@@ -87,7 +90,7 @@ def GenTests(api):
         api.buildbucket_util.test(
             "milestone",
             repo="integration",
-            git_ref="refs/heads/releases/f5",
+            git_ref="refs/heads/compat/5",
         )
         + properties()
         + api.release.ref_to_release_version("releases/5.20210102.3.1")

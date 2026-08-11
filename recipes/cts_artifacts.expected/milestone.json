@@ -677,7 +677,7 @@
       }
     },
     "name": "checkout.set resultdb sources",
-    "stdin": "{\"invocation\": {\"isSourceSpecFinal\": true, \"name\": \"invocations/build:8945511751514863184\", \"sourceSpec\": {\"sources\": {\"gitilesCommit\": {\"commitHash\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"host\": \"fuchsia.googlesource.com\", \"position\": \"1\", \"project\": \"integration\", \"ref\": \"refs/heads/releases/f5\"}}}}, \"updateMask\": \"sourceSpec,isSourceSpecFinal\"}",
+    "stdin": "{\"invocation\": {\"isSourceSpecFinal\": true, \"name\": \"invocations/build:8945511751514863184\", \"sourceSpec\": {\"sources\": {\"gitilesCommit\": {\"commitHash\": \"2d72510e447ab60a9728aeea2362d8be2cbd7789\", \"host\": \"fuchsia.googlesource.com\", \"position\": \"1\", \"project\": \"integration\", \"ref\": \"refs/heads/compat/5\"}}}}, \"updateMask\": \"sourceSpec,isSourceSpecFinal\"}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",
@@ -693,7 +693,7 @@
       "@@@STEP_LOG_LINE@json.input@          \"host\": \"fuchsia.googlesource.com\",@@@",
       "@@@STEP_LOG_LINE@json.input@          \"position\": \"1\",@@@",
       "@@@STEP_LOG_LINE@json.input@          \"project\": \"integration\",@@@",
-      "@@@STEP_LOG_LINE@json.input@          \"ref\": \"refs/heads/releases/f5\"@@@",
+      "@@@STEP_LOG_LINE@json.input@          \"ref\": \"refs/heads/compat/5\"@@@",
       "@@@STEP_LOG_LINE@json.input@        }@@@",
       "@@@STEP_LOG_LINE@json.input@      }@@@",
       "@@@STEP_LOG_LINE@json.input@    }@@@",
@@ -4449,7 +4449,7 @@
       "pkg-register",
       "[CLEANUP]/cipd-util-build_tmp_1/cts.pkg",
       "-ref",
-      "f5",
+      "compat/5",
       "-tag",
       "git_revision:2d72510e447ab60a9728aeea2362d8be2cbd7789",
       "-metadata",
