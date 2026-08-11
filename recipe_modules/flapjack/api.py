@@ -157,7 +157,9 @@ Evaluate the vulnerability report provided. Record the probability that the vuln
             uploadable_findings = [f.finding for f in findings_data if f.prob >= 0.7]
             # Only upload findings to LUCI Findings on internal Gerrit hosts to avoid
             # leaking security vulnerabilities on public Gerrit CLs.
-            is_internal_host = all("internal" in c.host for c in gerrit_changes)
+            is_internal_host = all(
+                self.m.gerrit.is_internal_host(c.host) for c in gerrit_changes
+            )
             if uploadable_findings and is_internal_host:
                 self.m.findings.upload_findings(uploadable_findings)
 

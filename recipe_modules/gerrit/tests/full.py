@@ -72,6 +72,20 @@ def RunSteps(api):
     change = api.gerrit.parse_change_url("invalid-gerrit-url")
     assert change is None, change
 
+    assert api.gerrit.is_internal_host("googleplex-private")
+    assert api.gerrit.is_internal_host("foo-private")
+    assert api.gerrit.is_internal_host("foo-internal")
+    assert api.gerrit.is_internal_host("foo-sandbox")
+    assert api.gerrit.is_internal_host("foo-restricted")
+    assert api.gerrit.is_internal_host("googleplex-foo")
+    assert not api.gerrit.is_internal_host("foo-googleplex-bar")
+    assert not api.gerrit.is_internal_host("foo-private-bar")
+    assert not api.gerrit.is_internal_host("foo-internal-bar")
+    assert not api.gerrit.is_internal_host("foo-sandbox-bar")
+    assert not api.gerrit.is_internal_host("foo-restricted-bar")
+    assert not api.gerrit.is_internal_host("private-foo")
+    assert not api.gerrit.is_internal_host("foo-googleplex")
+
     # Test with alternate Change-Id formats.
     api.gerrit.change_details("get details", "Iabcedef", host="fuchsia")
     api.gerrit.change_details(

@@ -55,6 +55,14 @@ class GerritApi(recipe_api.RecipeApi):
         parsed_remote = urlparse(self.m.sso.sso_to_https(remote))
         return parsed_remote.path.strip("/")
 
+    def is_internal_host(self, host: str) -> bool:
+        # See go/gob/users/new-host#hiding-projects for details about which hosts are
+        # hidden.
+        basename = self.host_basename(host)
+        if basename.endswith(("-internal", "-private", "-restricted", "-sandbox")):
+            return True
+        return basename.startswith("googleplex-")
+
     def resolve_change(self, change: common_pb2.GerritChange) -> tuple[str, str]:
         """Resolve a GerritChange to a URL and ref."""
         url = f"https://{change.host.replace('-review', '')}/{change.project}"
