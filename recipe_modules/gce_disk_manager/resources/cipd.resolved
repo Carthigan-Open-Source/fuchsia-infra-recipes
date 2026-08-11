@@ -2,13 +2,13 @@
 # Do not modify manually. All changes will be overwritten.
 
 fuchsia/infra/gce_disk_manager/linux-amd64
-	git_revision:ccbeb7cd9010061a3fd39f314bbb854f56d000d1
-	9pTup8b75tnJbGR0CopkoN962aRxgogIZv1E_xHYIDQC
+	git_revision:6a7417ccf32efc6d99940aa17a9eb1220543a897
+	OX4C-W0W6sCsKVrwx3O4IitWKbO1-V13GyKKZWq6o9QC
 
 fuchsia/infra/gce_disk_manager/mac-amd64
-	git_revision:ccbeb7cd9010061a3fd39f314bbb854f56d000d1
-	roj7gJQuyaIlHgOBiNoI_35MlMXrmIAdjQtuOHHZBRAC
+	git_revision:6a7417ccf32efc6d99940aa17a9eb1220543a897
+	-foypmEkqdgZxO-l0Rmc9IwTUey4ahFL1ugAiIGobI0C
 
 fuchsia/infra/gce_disk_manager/mac-arm64
-	git_revision:ccbeb7cd9010061a3fd39f314bbb854f56d000d1
-	cjunx69xMaUkB-jHBZLWsiQYChu5A3AMgxK0JbqKkqoC
+	git_revision:6a7417ccf32efc6d99940aa17a9eb1220543a897
+	k3yYXr0O7b46kOEsMLouefsqr29IdwzkNNKKDBVLXwwC
