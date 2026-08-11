@@ -134,7 +134,7 @@ class GCEDiskManager(recipe_api.RecipeApi):
     ) -> list[str]:
         cmd = [
             self._gce_disk_manager_executable,
-            "get-latest-snapshot-zone",
+            "get-valid-snapshot-zones",
             "--builder-name",
             builder_name,
         ]
@@ -150,11 +150,3 @@ class GCEDiskManager(recipe_api.RecipeApi):
         if not zones_str:
             return []
         return [z.strip() for z in zones_str.split(",") if z.strip()]
-
-    def get_latest_snapshot_zone(
-        self,
-        step_name: str,
-        builder_name: str,
-    ) -> str | None:
-        zones = self.get_valid_snapshot_zones(step_name, builder_name)
-        return zones[0] if zones else None

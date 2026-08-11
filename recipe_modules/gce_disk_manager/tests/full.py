@@ -44,10 +44,6 @@ def RunSteps(api):
         "test delete old cache entries for builder",
         builder_name="fake-builder",
     )
-    api.gce_disk_manager.get_latest_snapshot_zone(
-        "test get latest snapshot zone",
-        "fake-builder",
-    )
     api.gce_disk_manager.get_valid_snapshot_zones(
         "test get valid snapshot zones",
         "fake-builder",
@@ -69,10 +65,6 @@ def GenTests(api):
 
     yield (
         api.test("empty_snapshot_zones")
-        + api.step_data(
-            "test get latest snapshot zone",
-            stdout=api.raw_io.output_text(""),
-        )
         + api.step_data(
             "test get valid snapshot zones",
             stdout=api.raw_io.output_text(""),

@@ -216,19 +216,7 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
-      "get-latest-snapshot-zone",
-      "--builder-name",
-      "fake-builder"
-    ],
-    "name": "test get latest snapshot zone",
-    "~followup_annotations": [
-      "@@@STEP_LOG_END@raw_io.output_text@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
-      "get-latest-snapshot-zone",
+      "get-valid-snapshot-zones",
       "--builder-name",
       "fake-builder"
     ],
