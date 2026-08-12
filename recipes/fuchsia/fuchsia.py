@@ -509,7 +509,13 @@ def build_and_run_tests_impl(
                 )
         except api.step.StepFailure as exc:
             if (
-                spec.checkout.do_not_rebase_patch
+                (
+                    spec.checkout.do_not_rebase_patch
+                    # If collecting coverage, we don't rebase patch on HEAD because
+                    # we want the line numbers to match those on the patchset in
+                    # gerrit.
+                    or props.coverage_collection
+                )
                 and api.buildbucket_util.is_tryjob
                 and api.autocorrelator.AUTOCORRELATOR_HEADER not in exc.reason
             ):
@@ -1926,7 +1932,7 @@ def GenTests(api):
         + properties(
             artifact_gcs_bucket="gcs-bucket",
             max_attempts=1,
-            do_not_rebase_patch=True,
+            coverage_collection="SELECTIVE",
             mock_generate_filtered_files=True,
             **{"$fuchsia/autocorrelator": {"ci_bucket": "ci", "ci_builder": "builder"}},
         )

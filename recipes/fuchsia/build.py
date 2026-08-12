@@ -113,6 +113,10 @@ def build(api, props, spec, path, bb_input):
         use_incremental_cache=spec.build.incremental,
         path=path,
         use_shared_cache=props.use_shared_cache,
+        # If collecting coverage, we don't rebase patch on HEAD because
+        # we want the line numbers to match those on the patchset in
+        # gerrit.
+        do_not_rebase_patch=bool(props.coverage_collection),
     )
 
     sdk_id = props.parent_id or str(api.buildbucket.build.id)
@@ -238,7 +242,13 @@ def build(api, props, spec, path, bb_input):
                 status=common_pb2.SUCCESS,
             )
         if (
-            spec.checkout.do_not_rebase_patch
+            (
+                spec.checkout.do_not_rebase_patch
+                # If collecting coverage, we don't rebase patch on HEAD because
+                # we want the line numbers to match those on the patchset in
+                # gerrit.
+                or props.coverage_collection
+            )
             and api.buildbucket_util.is_tryjob
             and api.autocorrelator.AUTOCORRELATOR_HEADER not in exc.reason
         ):
