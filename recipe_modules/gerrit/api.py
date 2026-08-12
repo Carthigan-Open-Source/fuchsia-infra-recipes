@@ -684,7 +684,8 @@ class GerritApi(recipe_api.RecipeApi):
         the latest patchset.
         """
         if dry_run:
-            step = self.m.step.empty("dry run, sending comments")
+            step = self.m.step.empty(step_name)
+            step.presentation.step_summary_text = "dry run, sending comments"
             step.presentation.logs["comment"] = message
         elif not self.latest_patchset_has_message_tag(change, tag):
             self.set_review(

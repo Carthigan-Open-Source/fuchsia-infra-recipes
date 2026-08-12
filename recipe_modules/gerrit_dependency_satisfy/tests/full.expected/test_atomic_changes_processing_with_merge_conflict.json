@@ -400,18 +400,20 @@
   },
   {
     "cmd": [],
-    "name": "other.change myProject~3965.dry run, sending comments",
+    "name": "other.change myProject~3965.send merge conflict comment",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_SUMMARY_TEXT@dry run, sending comments@@@",
       "@@@STEP_LOG_LINE@comment@Merge conflict detected. Resolve the conflict to unblock atomic change submission.@@@",
       "@@@STEP_LOG_END@comment@@@"
     ]
   },
   {
     "cmd": [],
-    "name": "other.change myProject~3965.dry run, sending comments (2)",
+    "name": "other.change myProject~3965.send merge conflict comment (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_SUMMARY_TEXT@dry run, sending comments@@@",
       "@@@STEP_LOG_LINE@comment@Merge conflict detected. Resolve the conflict to unblock atomic change submission.@@@",
       "@@@STEP_LOG_END@comment@@@"
     ]
