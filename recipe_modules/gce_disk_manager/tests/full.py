@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+from recipe_engine import post_process
+
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/gce_disk_manager",
@@ -69,4 +71,26 @@ def GenTests(api):
             "test get valid snapshot zones",
             stdout=api.raw_io.output_text(""),
         )
+    )
+
+    yield (
+        api.test("save_cache_entry_failure")
+        + api.step_data(
+            "test save cache entry.create cache entry",
+            retcode=1,
+        )
+        + api.post_process(
+            post_process.StepFailure,
+            "test save cache entry.create cache entry",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "test create cache entry",
+        )
+        + api.post_process(
+            post_process.StepSuccess,
+            "test create cache entry",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
     )

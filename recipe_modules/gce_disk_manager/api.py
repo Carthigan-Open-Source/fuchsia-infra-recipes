@@ -81,11 +81,18 @@ class GCEDiskManager(recipe_api.RecipeApi):
     ):
         if self.m.buildbucket_util.is_tryjob:
             return
-        with self.m.step.nest(step_name):
-            self.create_cache_entry("create cache entry", builder_name)
-            self.delete_old_cache_entries(
-                "delete old cache entries", builder_name=builder_name
-            )
+        with self.m.step.nest(step_name) as presentation:
+            try:
+                self.create_cache_entry(
+                    "create cache entry",
+                    builder_name,
+                )
+                self.delete_old_cache_entries(
+                    "delete old cache entries",
+                    builder_name=builder_name,
+                )
+            except recipe_api.StepFailure:
+                presentation.status = self.m.step.WARNING
 
     def create_cache_entry(
         self,
