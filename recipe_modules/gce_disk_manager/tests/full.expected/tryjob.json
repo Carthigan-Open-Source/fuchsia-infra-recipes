@@ -292,6 +292,138 @@
     "name": "test delete old cache entries"
   },
   {
+    "cmd": [],
+    "name": "test mount shared cache with key"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "cleanup"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "test mount shared cache with key.cleanup leftover shared cache",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "mkdir",
+      "-p",
+      "/mnt/shared-cache/cache"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "test mount shared cache with key.create shared cache directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "mount-cache",
+      "--builder-name",
+      "fake.x64-asan-subbuild",
+      "--cache-key",
+      "board=x64/product=core/variants=asan"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "test mount shared cache with key.mount cache directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "test mount shared cache with key.warm up RAM for checkout step",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "delete-old-cache-entries",
+      "--builder-name",
+      "fake-builder",
+      "--cache-key",
+      "board=x64/product=core/variants=asan"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "test delete old cache entries for builder and key"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "get-valid-snapshot-zones",
+      "--builder-name",
+      "fake-builder",
+      "--cache-key",
+      "board=x64/product=core/variants=asan"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "test get valid snapshot zones with key",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@raw_io.output_text@us-central1-b@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
+    ]
+  },
+  {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
       "delete-old-cache-entries"

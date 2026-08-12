@@ -36,6 +36,7 @@ class GCEDiskManager(recipe_api.RecipeApi):
         self,
         step_name: str,
         builder_name: str,
+        cache_key: str | None = None,
     ):
         with self.m.step.nest(step_name):
             # Clean up any leftover disks from previous cancelled/crashed builds first!
@@ -46,6 +47,8 @@ class GCEDiskManager(recipe_api.RecipeApi):
                 "--builder-name",
                 builder_name,
             ]
+            if cache_key:
+                cmd.extend(["--cache-key", cache_key])
             self.m.step(
                 "create shared cache directory",
                 cmd=["mkdir", "-p", self.PD_SSD_CACHE_DIR],
@@ -78,6 +81,7 @@ class GCEDiskManager(recipe_api.RecipeApi):
         self,
         step_name: str,
         builder_name: str,
+        cache_key: str | None = None,
     ):
         if self.m.buildbucket_util.is_tryjob:
             return
@@ -86,10 +90,12 @@ class GCEDiskManager(recipe_api.RecipeApi):
                 self.create_cache_entry(
                     "create cache entry",
                     builder_name,
+                    cache_key=cache_key,
                 )
                 self.delete_old_cache_entries(
                     "delete old cache entries",
                     builder_name=builder_name,
+                    cache_key=cache_key,
                 )
             except recipe_api.StepFailure:
                 presentation.status = self.m.step.WARNING
@@ -99,6 +105,7 @@ class GCEDiskManager(recipe_api.RecipeApi):
         step_name: str,
         builder_name: str,
         snapshots_per_disk: int = DEFAULT_SNAPSHOTS_PER_DISK,
+        cache_key: str | None = None,
     ):
         cmd = [
             self._gce_disk_manager_executable,
@@ -108,6 +115,8 @@ class GCEDiskManager(recipe_api.RecipeApi):
             "--snapshots-per-disk",
             str(snapshots_per_disk),
         ]
+        if cache_key:
+            cmd.extend(["--cache-key", cache_key])
         return self.m.step(step_name, cmd)
 
     def cleanup_shared_cache(self, step_name: str):
@@ -123,6 +132,7 @@ class GCEDiskManager(recipe_api.RecipeApi):
         projects: Sequence[str] | None = None,
         zones: Sequence[str] | None = None,
         builder_name: str | None = None,
+        cache_key: str | None = None,
     ):
         cmd = [
             self._gce_disk_manager_executable,
@@ -134,12 +144,15 @@ class GCEDiskManager(recipe_api.RecipeApi):
             cmd += ["--zones", ",".join(zones)]
         if builder_name:
             cmd += ["--builder-name", builder_name]
+        if cache_key:
+            cmd += ["--cache-key", cache_key]
         return self.m.step(step_name, cmd)
 
     def get_valid_snapshot_zones(
         self,
         step_name: str,
         builder_name: str,
+        cache_key: str | None = None,
     ) -> list[str]:
         cmd = [
             self._gce_disk_manager_executable,
@@ -147,6 +160,8 @@ class GCEDiskManager(recipe_api.RecipeApi):
             "--builder-name",
             builder_name,
         ]
+        if cache_key:
+            cmd.extend(["--cache-key", cache_key])
         step_result = self.m.step(
             step_name,
             cmd,

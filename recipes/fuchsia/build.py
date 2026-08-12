@@ -88,10 +88,13 @@ def RunSteps(api, props):
 
     try:
         success = False
+        cache_key = props.cache_key if props.cache_key else None
         if props.use_shared_cache:
             path = api.gce_disk_manager.PD_SSD_CACHE_DIR
             api.gce_disk_manager.mount_shared_cache(
-                "mount shared cache", api.buildbucket.build.builder.builder
+                "mount shared cache",
+                api.buildbucket.build.builder.builder,
+                cache_key=cache_key,
             )
         res = build(api, props, spec, path, bb_input)
         success = True
@@ -102,6 +105,7 @@ def RunSteps(api, props):
                 api.gce_disk_manager.save_cache_entry(
                     "save cache entry",
                     api.buildbucket.build.builder.builder,
+                    cache_key=cache_key,
                 )
             else:
                 api.gce_disk_manager.cleanup_shared_cache("cleanup the shared cache")
@@ -1138,6 +1142,20 @@ def GenTests(api):
         + properties(
             run_tests=True,
             use_shared_cache=True,
+        )
+        + api.path.exists(
+            api.path.cast_to_path("/mnt/shared-cache/cache/.jiri_root"),
+            api.path.cast_to_path("/mnt/shared-cache/cache/integration/.git"),
+        )
+        + api.build.create_shards()
+    )
+
+    yield (
+        test("use_shared_cache_with_cache_key", tryjob=False)
+        + properties(
+            run_tests=True,
+            use_shared_cache=True,
+            cache_key="board=x64/product=core/variants=asan",
         )
         + api.path.exists(
             api.path.cast_to_path("/mnt/shared-cache/cache/.jiri_root"),

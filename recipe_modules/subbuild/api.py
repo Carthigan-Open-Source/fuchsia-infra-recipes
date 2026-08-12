@@ -152,9 +152,11 @@ class SubbuildApi(recipe_api.RecipeApi):
             dimensions = None
             if properties.get("use_shared_cache"):
                 if self.m.buildbucket_util.is_tryjob:
+                    cache_key = properties.get("cache_key")
                     valid_zones = self.m.gce_disk_manager.get_valid_snapshot_zones(
                         f"get valid snapshot zones for {builder.builder}",
                         builder.builder,
+                        cache_key=cache_key,
                     )
                     if len(valid_zones) == 1:
                         dimensions = [

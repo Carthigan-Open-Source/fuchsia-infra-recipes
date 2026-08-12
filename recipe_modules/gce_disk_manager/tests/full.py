@@ -39,6 +39,26 @@ def RunSteps(api):
         projects=["project-a", "project-b"],
         zones=["zone-a", "zone-b"],
     )
+    api.gce_disk_manager.mount_shared_cache(
+        "test mount shared cache with key",
+        "fake.x64-asan-subbuild",
+        cache_key="board=x64/product=core/variants=asan",
+    )
+    api.gce_disk_manager.save_cache_entry(
+        "test save cache entry with key",
+        "fake.x64-asan-subbuild",
+        cache_key="board=x64/product=core/variants=asan",
+    )
+    api.gce_disk_manager.delete_old_cache_entries(
+        "test delete old cache entries for builder and key",
+        builder_name="fake-builder",
+        cache_key="board=x64/product=core/variants=asan",
+    )
+    api.gce_disk_manager.get_valid_snapshot_zones(
+        "test get valid snapshot zones with key",
+        "fake-builder",
+        cache_key="board=x64/product=core/variants=asan",
+    )
     api.gce_disk_manager.delete_old_cache_entries(
         "test delete old cache entries default",
     )

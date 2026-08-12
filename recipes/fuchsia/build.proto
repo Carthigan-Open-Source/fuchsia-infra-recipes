@@ -65,4 +65,7 @@ message InputProperties {
 
   // Use gcs buckets for the shared cache.
   bool use_gcs_buckets = 12;
+
+  // Cache key to use for shared cache lookup and creation.
+  string cache_key = 13;
 }

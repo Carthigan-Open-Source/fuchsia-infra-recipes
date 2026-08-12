@@ -238,3 +238,22 @@ def GenTests(api):
             collect_step="collect builds",
         )
     )
+
+    yield (
+        api.buildbucket_util.test(
+            "launch_builds_use_shared_cache_with_cache_key", tryjob=True
+        )
+        + try_properties(
+            extra_properties={
+                "parent_id": "parentid",
+                "integration_base_revision": "abc123",
+                "use_shared_cache": "true",
+                "cache_key": "board=x64/product=core/variants=asan",
+            }
+        )
+        + api.subbuild.child_build_steps(
+            builds=[try_subbuild1, try_subbuild2],
+            launch_step="launch builds",
+            collect_step="collect builds",
+        )
+    )
