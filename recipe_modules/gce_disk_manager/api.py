@@ -7,6 +7,8 @@ from collections.abc import Sequence
 
 from recipe_engine import recipe_api
 
+DEFAULT_SNAPSHOTS_PER_DISK: int = 4
+
 
 class GCEDiskManager(recipe_api.RecipeApi):
     """Module for interacting with GCEDiskManager"""
@@ -89,16 +91,16 @@ class GCEDiskManager(recipe_api.RecipeApi):
         self,
         step_name: str,
         builder_name: str,
-        snapshots_per_disk: int | None = None,
+        snapshots_per_disk: int = DEFAULT_SNAPSHOTS_PER_DISK,
     ):
         cmd = [
             self._gce_disk_manager_executable,
             "create-cache-entry",
             "--builder-name",
             builder_name,
+            "--snapshots-per-disk",
+            str(snapshots_per_disk),
         ]
-        if snapshots_per_disk is not None:
-            cmd += ["--snapshots-per-disk", str(snapshots_per_disk)]
         return self.m.step(step_name, cmd)
 
     def cleanup_shared_cache(self, step_name: str):

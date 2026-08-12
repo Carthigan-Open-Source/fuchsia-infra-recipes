@@ -153,7 +153,9 @@
       "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
       "create-cache-entry",
       "--builder-name",
-      "fake.x64-asan-subbuild"
+      "fake.x64-asan-subbuild",
+      "--snapshots-per-disk",
+      "4"
     ],
     "name": "test save cache entry.create cache entry",
     "~followup_annotations": [
@@ -177,7 +179,9 @@
       "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
       "create-cache-entry",
       "--builder-name",
-      "fake.x64-asan-subbuild"
+      "fake.x64-asan-subbuild",
+      "--snapshots-per-disk",
+      "4"
     ],
     "name": "test create cache entry"
   },
