@@ -5,6 +5,8 @@
 
 from __future__ import annotations
 
+from recipe_engine import post_process
+
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 from PB.recipes.fuchsia.qemu import InputProperties
 
@@ -23,6 +25,7 @@ DEPS = [
     "fuchsia/raw_result",
     "fuchsia/toolchain",
     "fuchsia/toolchain_3p_libs",
+    "fuchsia/uploader_util",
     "fuchsia/zlib",
     "recipe_engine/cipd",
     "recipe_engine/context",
@@ -41,14 +44,31 @@ PROPERTIES = InputProperties
 def RunSteps(api, props):
     manifest = Manifest()
 
+    ref = props.ref or "refs/heads/master"
     checkout_dir, revision = api.git_checkout(
         props.remote,
-        fallback_ref=props.ref or "refs/heads/master",
+        fallback_ref=ref,
         submodules=True,
         insteadof={
             "https://gitlab.com/qemu-project/": "https://qemu.googlesource.com/",
         },
     )
+    host_platform = api.platform_util.host
+    target_platform = api.platform_util.platform(
+        props.platform or host_platform.platform
+    )
+    pkg_name = f"fuchsia/third_party/qemu/{target_platform.platform}"
+    should_build, revision = api.uploader_util.prepare_checkout(
+        pkg_name=pkg_name,
+        checkout_dir=checkout_dir,
+        current_revision=revision,
+        ref=ref,
+        min_baking_delay_days=props.min_baking_delay_days,
+        force_build=props.force_build,
+        upload_package=props.prod,
+    )
+    if not should_build:
+        return
     qemu_version = api.file.read_text(
         "read qemu version", checkout_dir / "VERSION"
     ).strip()
@@ -56,11 +76,6 @@ def RunSteps(api, props):
     git_checkout = manifest.directories[str(checkout_dir)].git_checkout
     git_checkout.repo_url = props.remote
     git_checkout.revision = revision
-
-    host_platform = api.platform_util.host
-    target_platform = api.platform_util.platform(
-        props.platform or host_platform.platform
-    )
 
     with api.step.nest("ensure_packages"), api.context(infra_steps=True):
         cipd_dir = api.path.start_dir / "cipd"
@@ -239,7 +254,7 @@ def RunSteps(api, props):
     cas_digest = api.cas_util.upload(install_dir, output_property="isolated")
     if props.prod:
         api.cipd_util.upload_package(
-            f"fuchsia/third_party/qemu/{target_platform.platform}",
+            pkg_name,
             install_dir,
             search_tag={"git_revision": revision},
             repository=props.remote,
@@ -1184,4 +1199,65 @@ def GenTests(api):
         + api.platform.name("linux")
         + properties("linux-arm64", prod=False)
         + api.step_data("read qemu version", api.file.read_text(version))
+    )
+
+    yield (
+        api.test("baking_delay_up_to_date")
+        + api.platform.name("linux")
+        + properties("linux-amd64")
+        + api.properties(min_baking_delay_days=14)
+        + api.git.get_baked_commit(
+            "prepare uploader checkout.get baked commit",
+            "b" * 40,
+        )
+        + api.step_data(
+            "prepare uploader checkout.check package up-to-date.cipd search fuchsia/third_party/qemu/linux-amd64 git_revision:"
+            + "b" * 40,
+            api.cipd.example_search("fuchsia/third_party/qemu/linux-amd64"),
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "prepare uploader checkout.check package up-to-date",
+        )
+        + api.post_process(post_process.DoesNotRun, "read qemu version")
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("baking_delay_build_needed")
+        + api.platform.name("linux")
+        + properties("linux-amd64")
+        + api.properties(min_baking_delay_days=14)
+        + api.git.get_baked_commit(
+            "prepare uploader checkout.get baked commit",
+            "b" * 40,
+        )
+        + api.step_data("read qemu version", api.file.read_text(version))
+        + api.post_process(
+            post_process.MustRun,
+            "prepare uploader checkout.checkout baked commit",
+        )
+        + api.post_process(post_process.MustRun, "read qemu version")
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("baking_delay_immature_repo")
+        + api.platform.name("linux")
+        + properties("linux-amd64")
+        + api.properties(min_baking_delay_days=14)
+        + api.git.get_baked_commit(
+            "prepare uploader checkout.get baked commit",
+            "",
+            retcode=128,
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "prepare uploader checkout.no baked commit found; waiting for repository to mature",
+        )
+        + api.post_process(post_process.DoesNotRun, "read qemu version")
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
     )
