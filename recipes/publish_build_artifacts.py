@@ -13,7 +13,6 @@ from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 
 DEPS = [
     "fuchsia/build",
-    "fuchsia/buildbucket_util",
     "fuchsia/cas_util",
     "fuchsia/checkout",
     "fuchsia/cipd_util",
@@ -56,6 +55,7 @@ def RunSteps(api, props):
 
         publish_artifact(
             api,
+            props.publish,
             tool.name,
             path,
             checkout.root_dir,
@@ -83,6 +83,7 @@ def RunSteps(api, props):
             archive_path, package_props = package
             publish_artifact(
                 api,
+                props.publish,
                 package_props["name"],
                 archive_path,
                 checkout.root_dir,
@@ -115,13 +116,14 @@ def RunSteps(api, props):
                 cipd_dest,
             )
 
-    if api.buildbucket_util.is_dev_or_try:
+    if not props.publish:
         with api.step.nest("set cas_digests output property") as presentation:
             presentation.properties["cas_digests"] = cas_digests
 
 
 def publish_artifact(
     api,
+    publish,
     name,
     path,
     checkout_root,
@@ -134,6 +136,7 @@ def publish_artifact(
     with api.step.nest(f"publish artifact: {name}"):
         maybe_upload_cipd(
             api,
+            publish,
             name,
             path,
             checkout_root,
@@ -144,6 +147,7 @@ def publish_artifact(
 
         maybe_upload_gcs(
             api,
+            publish,
             name,
             path,
             cas_digests,
@@ -181,13 +185,15 @@ License File: LICENSE
     return pkg_root
 
 
-def maybe_upload_cipd(api, name, path, checkout_root, remote, cas_digests, cipd_pkg):
+def maybe_upload_cipd(
+    api, publish, name, path, checkout_root, remote, cas_digests, cipd_pkg
+):
     if not cipd_pkg:
         return
 
     pkg_root = with_package_metadata(api, name, path, checkout_root, remote)
 
-    if api.buildbucket_util.is_dev_or_try:
+    if not publish:
         cas_digest = api.cas_util.upload(pkg_root)
         cas_digests[cipd_pkg] = cas_digest
         return
@@ -202,7 +208,7 @@ def maybe_upload_cipd(api, name, path, checkout_root, remote, cas_digests, cipd_
     )
 
 
-def maybe_upload_gcs(api, name, path, cas_digests, gcs_bucket, gcs_path):
+def maybe_upload_gcs(api, publish, name, path, cas_digests, gcs_bucket, gcs_path):
     assert bool(gcs_bucket) == bool(gcs_path), (
         f"{name}: both gcs_bucket and gcs_path need to be specified, or neither."
     )
@@ -210,7 +216,7 @@ def maybe_upload_gcs(api, name, path, cas_digests, gcs_bucket, gcs_path):
     if not gcs_bucket:
         return
 
-    if api.buildbucket_util.is_dev_or_try:
+    if not publish:
         cas_digest = api.cas_util.upload(path)
         cas_digests[f"gs://{gcs_bucket}/{gcs_path}"] = cas_digest
         return
@@ -228,6 +234,7 @@ def GenTests(api):
     def test(name, tryjob=False):
         repo = "https://fuchsia.googlesource.com/integration"
         properties = InputProperties(
+            publish=not tryjob,
             manifest="flower",
             remote=repo,
             fint_params_path="host-prebuilts.textproto",

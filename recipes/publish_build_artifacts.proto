@@ -56,4 +56,7 @@ message InputProperties {
   // build API module to CIPD.
   // This is the root destination CIPD package path.
   string root_build_artifacts_cipd_path = 8;
+
+  // If false, don't actually upload artifacts, just build and validate.
+  bool publish = 9;
 }
