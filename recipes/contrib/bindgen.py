@@ -43,10 +43,7 @@ def RunSteps(api, props):
     if not props.llvm_remote:
         props.llvm_remote = "https://llvm.googlesource.com/llvm-project"
     if not props.llvm_version:
-        # props.llvm_version = "integration"
-        # FIXME(https://fxbug.dev/538623500): Temporarily pin to the candidate LLVM commit so bindgen
-        # would be aware of the intrinsics supported by the toolchain.
-        props.llvm_version = "git_revision:5104dad7a15a6369aeb15658718144881c33642f"
+        props.llvm_version = "integration"
     if not props.rust_version:
         props.rust_version = "integration"
 
