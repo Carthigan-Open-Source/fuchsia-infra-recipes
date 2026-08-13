@@ -31,13 +31,4 @@ message InputProperties {
 
   // Git revision for LLVM.
   string llvm_revision = 8;
-
-  // Minimum age (in days) a commit must bake before building and publishing.
-  // Serves as a supply-chain security buffer for third-party code. Can be set
-  // to 0 via Buildbucket or Led property overrides for urgent CVE mitigations.
-  int32 min_baking_delay_days = 9;
-
-  // Forces compilation and upload even if a CIPD package matching all the
-  // search tags is already registered.
-  bool force_build = 10;
 }
