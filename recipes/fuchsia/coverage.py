@@ -83,6 +83,7 @@ CODE_COVERAGE_BUCKET = "code-coverage-data"
 CODE_COVERAGE_PATH = "{type}/{host}/{project}/{change}/{bucket}/{builder}/{id}/metadata"
 COVERAGE_REPORT_NAME = "index.html"
 COVERAGE_DATA_JSON = "coverage.json"
+API_COVERAGE_JSON = "api_coverage.json"
 SDK_SOURCE_LIST = "sdk_source_set_list.json"
 FIDL_API_MAPPING_LIST = "ctf_fidl_mangled_to_api_mapping.json"
 PLASA_LIST = "test_coverage_report.plasa.json"
@@ -657,6 +658,18 @@ def process_coverage(
 
     try:
         api.step("covargs", cmd)
+        api.python3(
+            "parse api coverage",
+            [
+                api.resource("parse_api_coverage.py"),
+                "--coverage-json",
+                temp_dir / COVERAGE_DATA_JSON,
+                "--scan-dir",
+                checkout_root / build_dir,
+                "--output-json",
+                temp_dir / API_COVERAGE_JSON,
+            ],
+        )
     finally:
         # Keep this output property even after debugging phase. The test coverage data
         # pipeline reads the output property `coverage_cas_digest` to fetch the
