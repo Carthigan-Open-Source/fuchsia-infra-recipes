@@ -7647,7 +7647,7 @@
       "--builder-name",
       "builder",
       "--snapshots-per-disk",
-      "4",
+      "6",
       "--cache-key",
       "board=x64/product=core/variants=asan"
     ],

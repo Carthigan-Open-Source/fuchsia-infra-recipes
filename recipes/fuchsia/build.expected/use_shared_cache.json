@@ -7644,7 +7644,7 @@
       "--builder-name",
       "builder",
       "--snapshots-per-disk",
-      "4"
+      "6"
     ],
     "luci_context": {
       "realm": {

@@ -210,7 +210,7 @@
       "--builder-name",
       "fake.x64-asan-subbuild",
       "--snapshots-per-disk",
-      "4"
+      "6"
     ],
     "luci_context": {
       "realm": {

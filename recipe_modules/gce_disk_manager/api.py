@@ -7,7 +7,7 @@ from collections.abc import Sequence
 
 from recipe_engine import recipe_api
 
-DEFAULT_SNAPSHOTS_PER_DISK: int = 4
+DEFAULT_SNAPSHOTS_PER_DISK: int = 6
 
 
 class GCEDiskManager(recipe_api.RecipeApi):

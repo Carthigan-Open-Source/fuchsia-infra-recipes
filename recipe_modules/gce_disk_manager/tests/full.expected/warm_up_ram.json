@@ -155,7 +155,7 @@
       "--builder-name",
       "fake.x64-asan-subbuild",
       "--snapshots-per-disk",
-      "4"
+      "6"
     ],
     "name": "test save cache entry.create cache entry",
     "~followup_annotations": [
@@ -181,7 +181,7 @@
       "--builder-name",
       "fake.x64-asan-subbuild",
       "--snapshots-per-disk",
-      "4"
+      "6"
     ],
     "name": "test create cache entry"
   },
@@ -284,7 +284,7 @@
       "--builder-name",
       "fake.x64-asan-subbuild",
       "--snapshots-per-disk",
-      "4",
+      "6",
       "--cache-key",
       "board=x64/product=core/variants=asan"
     ],
