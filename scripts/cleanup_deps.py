@@ -114,7 +114,15 @@ def main():
             f.rewrite()
 
     if args.json_output:
-        j = [os.path.relpath(f.path, cwd) for f in files_to_fix]
+        j = [
+            {
+                "path": os.path.relpath(f.path, cwd),
+                "replacement": "".join(f.new_deps_lines),
+                "line": f._deps_start_line + 1,
+                "end_line": f._deps_end_line,
+            }
+            for f in files_to_fix
+        ]
         if args.json_output == "-":
             print(json.dumps(j))
         else:
@@ -205,8 +213,7 @@ class FileWithDEPS:
 
     @property
     @functools.lru_cache
-    def new_lines(self):
-        """Returns a list of the lines of the file with formatting applied."""
+    def new_deps_lines(self):
         new_deps = {}
         used_deps = self.used_deps.copy()
         for dep, lines in self.original_deps.items():
@@ -228,9 +235,14 @@ class FileWithDEPS:
                         break
             new_deps[full_dep] = f"    {self._quote}{full_dep}{self._quote},\n"
 
-        sorted_dep_lines = [text for _, text in sorted(new_deps.items())]
+        return [text for _, text in sorted(new_deps.items())]
+
+    @property
+    @functools.lru_cache
+    def new_lines(self):
+        """Returns a list of the lines of the file with formatting applied."""
         new_lines = self.original_lines[:]
-        new_lines[self._deps_start_line : self._deps_end_line] = sorted_dep_lines
+        new_lines[self._deps_start_line : self._deps_end_line] = self.new_deps_lines
         return new_lines
 
     @property

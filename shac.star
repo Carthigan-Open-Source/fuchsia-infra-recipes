@@ -200,13 +200,14 @@ def check_deps(ctx):
         ok_retcodes = [0, 65],
     ).wait()
     if res.retcode == 65:
-        for file in json.decode(res.stdout):
-            # TODO(olivernewman): Parse the diff so fixes can be applied with
-            # `shac fix`.
+        for finding in json.decode(res.stdout):
             ctx.emit.finding(
-                filepath = file,
-                message = "DEPS are malformatted. Run ./scripts/cleanup_deps.py to fix.",
+                filepath = finding["path"],
+                message = "DEPS are malformatted. Run `shac fmt` to fix.",
                 level = "error",
+                line = finding["line"],
+                end_line = finding["end_line"],
+                replacements = [finding["replacement"]],
             )
 
 def recipe_style_guide(ctx):
@@ -285,8 +286,8 @@ def prohibited_properties(ctx):
 shac.register_check(shac.check(ruff_format, formatter = True))
 shac.register_check(shac.check(proto_format, formatter = True))
 shac.register_check(shac.check(proto_field_numbering, formatter = True))
+shac.register_check(shac.check(check_deps, formatter = True))
 
 shac.register_check(prohibited_properties)
 shac.register_check(ruff_lint)
-shac.register_check(check_deps)
 shac.register_check(recipe_style_guide)
