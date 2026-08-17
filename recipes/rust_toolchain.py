@@ -437,8 +437,7 @@ def RunSteps(api, props):
                         "--config",
                         config_file,
                     ]
-                    # TODO: Remove this once all toolchains we build are above this version.
-                    + (["--skip-stage0-validation"] if version >= "1.75.0" else []),
+                    + (["--skip-stage0-validation"] if not use_upstream_stage0 else []),
                 )
             else:
                 pgo_optimize_rustc(
@@ -459,7 +458,7 @@ def RunSteps(api, props):
                         env,
                         targets,
                     ),
-                    version,
+                    use_upstream_stage0,
                 )
 
             run_tests(
@@ -473,7 +472,7 @@ def RunSteps(api, props):
                 props.test_suites,
                 props.run_on_target,
                 host_sysroot,
-                version,
+                use_upstream_stage0,
             )
 
     # We don't build the fuchsia runtime on windows
@@ -632,7 +631,7 @@ def pgo_optimize_rustc(
     api,
     pgo_dirs,
     pgo_build,
-    version,
+    use_upstream_stage0,
 ):
     # Change this to 1 when debugging for faster results. Should be 2.
     stage = "2"
@@ -652,8 +651,7 @@ def pgo_optimize_rustc(
             "--stage",
             stage,
         ]
-        # TODO: Remove this once all toolchains we build are above this version.
-        + (["--skip-stage0-validation"] if version >= "1.75.0" else []),
+        + (["--skip-stage0-validation"] if not use_upstream_stage0 else []),
     )
 
     merged_pgo_dir = api.path.mkdtemp()
@@ -762,8 +760,7 @@ def pgo_optimize_rustc(
             "--rust-profile-use",
             merged_pgo_profile,
         ]
-        # TODO: Remove this once all toolchains we build are above this version.
-        + (["--skip-stage0-validation"] if version >= "1.75.0" else []),
+        + (["--skip-stage0-validation"] if not use_upstream_stage0 else []),
     )
 
 
@@ -1252,7 +1249,7 @@ def run_tests(
     test_suites,
     run_on_target,
     host_sysroot,
-    version,
+    use_upstream_stage0,
 ):
     # Run host tests. These are just the compile-only "ui" tests for
     # fuchsia targets.
@@ -1324,7 +1321,7 @@ def run_tests(
             f"--target={target}",
             "--verbose",
             # TODO: Remove this once all toolchains we build are above this version.
-        ] + (["--skip-stage0-validation"] if version >= "1.81.0" else [])
+        ] + (["--skip-stage0-validation"] if not use_upstream_stage0 else [])
 
         extra_test_flags = []
         if run_target_test_suite:

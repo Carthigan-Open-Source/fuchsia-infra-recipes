@@ -4072,8 +4072,7 @@
       "--rust-profile-generate",
       "[CLEANUP]/tmp_tmp_3",
       "--stage",
-      "2",
-      "--skip-stage0-validation"
+      "2"
     ],
     "cwd": "[START_DIR]/staging/build",
     "env": {
@@ -5157,8 +5156,7 @@
       "--config",
       "config.toml",
       "--rust-profile-use",
-      "[CLEANUP]/tmp_tmp_4/rustc-pgo-linux-amd64.profdata",
-      "--skip-stage0-validation"
+      "[CLEANUP]/tmp_tmp_4/rustc-pgo-linux-amd64.profdata"
     ],
     "cwd": "[START_DIR]/staging/build",
     "env": {

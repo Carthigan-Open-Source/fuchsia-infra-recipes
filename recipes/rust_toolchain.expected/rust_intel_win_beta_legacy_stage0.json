@@ -4354,8 +4354,7 @@
       "install",
       "--verbose",
       "--config",
-      "config.toml",
-      "--skip-stage0-validation"
+      "config.toml"
     ],
     "cwd": "[START_DIR]\\staging\\build",
     "env": {
