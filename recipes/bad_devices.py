@@ -2,7 +2,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-"""Scaffolding recipe for running Bad Devices Anomaly Detection."""
+"""Recipe for running Bad Devices Anomaly Detection."""
 
 from __future__ import annotations
 
@@ -16,7 +16,19 @@ DEPS = [
 
 @wrap_run_steps
 def RunSteps(api):
-    api.step.empty("bad_devices scaffold")
+    runner_test_py = api.resource("bad_devices_runner_test.py")
+    runner_spec = api.resource("bad_devices_runner.vpython3")
+
+    api.step(
+        "Run Bad Devices unit tests",
+        [
+            "vpython3",
+            "-vpython-spec",
+            runner_spec,
+            runner_test_py,
+            "-v",
+        ],
+    )
 
 
 def GenTests(api):

@@ -1,7 +1,13 @@
 [
   {
-    "cmd": [],
-    "name": "bad_devices scaffold"
+    "cmd": [
+      "vpython3",
+      "-vpython-spec",
+      "RECIPE[fuchsia::bad_devices].resources/bad_devices_runner.vpython3",
+      "RECIPE[fuchsia::bad_devices].resources/bad_devices_runner_test.py",
+      "-v"
+    ],
+    "name": "Run Bad Devices unit tests"
   },
   {
     "name": "$result"
