@@ -660,21 +660,21 @@ def GenTests(api) -> Iterator[recipe_test_api.TestData]:
         for i, bbid in enumerate(running_ids):
             build = build_pb.Build(id=bbid)
             if i % 2:
-                build.output.status = common_pb.SCHEDULED
+                build.status = common_pb.SCHEDULED
             else:
-                build.output.status = common_pb.STARTED
+                build.status = common_pb.STARTED
             builds.append(build)
 
         for i, bbid in enumerate(completed_ids):
             build = build_pb.Build(id=bbid)
             if i % 4 == 0:
-                build.output.status = common_pb.SUCCESS
+                build.status = common_pb.SUCCESS
             elif i % 4 == 1:
-                build.output.status = common_pb.FAILURE
+                build.status = common_pb.FAILURE
             elif i % 4 == 2:
-                build.output.status = common_pb.INFRA_FAILURE
+                build.status = common_pb.INFRA_FAILURE
             else:
-                build.output.status = common_pb.CANCELED
+                build.status = common_pb.CANCELED
             builds.append(build)
 
         result += api.buildbucket.simulated_get_multi(builds)

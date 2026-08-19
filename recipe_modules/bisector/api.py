@@ -536,7 +536,7 @@ class BisectorApi(recipe_api.RecipeApi):
         state.setdefault("triggered_builds", [])
         builds = self.m.buildbucket.get_multi(state["triggered_builds"])
         for bbid, build in builds.items():
-            if build.output.status & common_pb.ENDED_MASK:
+            if build.status & common_pb.ENDED_MASK:
                 state["triggered_builds"].remove(bbid)
         self.m.builder_state.save(state)
 
