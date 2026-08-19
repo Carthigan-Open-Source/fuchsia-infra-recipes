@@ -141,6 +141,157 @@
     "name": "copy patched gcloud"
   },
   {
+    "cmd": [],
+    "name": "joined path",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@dir/subdir@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/gcloud",
+      "storage",
+      "ls",
+      "--json",
+      "gs://example-bucket/dir"
+    ],
+    "infra_step": true,
+    "name": "gcloud storage ls gs://example-bucket/dir",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"create_time\": \"2026-08-01T00:00:00Z\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"gs://example-bucket/dir/file1\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"size\": 0@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "found objects",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/gcloud",
+      "storage",
+      "ls",
+      "--json",
+      "gs://example-bucket/nonexistent"
+    ],
+    "infra_step": true,
+    "name": "custom list nonexistent",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@[]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "failed count",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@0@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/gcloud",
+      "storage",
+      "ls",
+      "--json",
+      "gs://example-bucket/default"
+    ],
+    "infra_step": true,
+    "name": "gcloud storage ls",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@[]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "default count",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@0@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/gcloud",
+      "storage",
+      "ls",
+      "--json",
+      "gs://example-bucket/inline"
+    ],
+    "infra_step": true,
+    "name": "gcloud storage ls gs://example-bucket/inline",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"gs://example-bucket/inline/file\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "inline count",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/gcloud",
+      "storage",
+      "cp",
+      "/path/to/single_file",
+      "gs://example-bucket/dir/file1"
+    ],
+    "infra_step": true,
+    "name": "gcloud storage upload (1 items)"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/gcloud",
+      "storage",
+      "cp",
+      "[START_DIR]/file_a",
+      "gs://example-bucket/dir/file2"
+    ],
+    "infra_step": true,
+    "name": "custom upload single"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/gcloud",
+      "storage",
+      "cp",
+      "[START_DIR]/file1",
+      "[START_DIR]/file2",
+      "gs://example-bucket/dir"
+    ],
+    "infra_step": true,
+    "name": "gcloud storage upload (2 items)"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gcloud/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/gcloud",
+      "storage",
+      "cp",
+      "--no-clobber",
+      "/path/to/overwrite_file",
+      "gs://example-bucket/dir/overwrite"
+    ],
+    "infra_step": true,
+    "name": "custom upload no overwrite"
+  },
+  {
     "name": "$result"
   }
 ]

@@ -4,7 +4,10 @@
 
 from __future__ import annotations
 
-from recipe_engine import recipe_api
+from collections.abc import Sequence
+from typing import Any
+
+from recipe_engine import config_types, recipe_api, step_data
 
 
 class GCloudApi(recipe_api.RecipeApi):
@@ -57,3 +60,102 @@ class GCloudApi(recipe_api.RecipeApi):
             gcloud_path,
         )
         self.gcloud_patched = True
+
+    def storage_join(self, *parts: str) -> str:
+        """Constructs a GCS subpath from composite path parts."""
+        return "/".join(p.strip("/") for p in parts if p.strip("/"))
+
+    def storage_list(
+        self,
+        bucket: str,
+        path: str,
+        step_name: str | None = None,
+        test_data: list[dict[str, Any]] | None = None,
+        **kwargs: Any,
+    ) -> list[dict[str, Any]]:
+        """Lists GCS objects under the given bucket and path prefix.
+
+        Args:
+            bucket: GCS bucket name
+            path: Subpath prefix within the bucket (e.g. 'contrib/jq').
+            step_name: Optional step name.
+            test_data: Optional mock data to return during testing.
+
+        Returns:
+            A list of object metadata dictionaries (e.g. name, size, create_time).
+            Will result in an infra failure if return is non-zero, which can be
+            suppressed by passing ok_ret.
+        """
+        subpath = path.strip("/")
+        gcs_url = f"gs://{bucket}/{subpath}"
+
+        if test_data is not None:
+            kwargs["step_test_data"] = lambda: self.m.json.test_api.output_stream(
+                test_data
+            )
+        elif "step_test_data" not in kwargs:
+            kwargs["step_test_data"] = lambda: self.m.json.test_api.output_stream([])
+
+        kwargs.setdefault("infra_step", True)
+        step_result = self(
+            "storage",
+            "ls",
+            "--json",
+            gcs_url,
+            stdout=self.m.json.output(),
+            step_name=step_name or f"gcloud storage ls {gcs_url}",
+            **kwargs,
+        )
+        if step_result.retcode != 0:
+            return []
+        return step_result.stdout or []
+
+    def _storage_cp(
+        self,
+        src_paths: Sequence[config_types.Path | str] | config_types.Path | str,
+        dst_url: str,
+        step_name: str,
+        no_clobber: bool = False,
+        **kwargs: Any,
+    ) -> step_data.StepData:
+        """Internal helper to execute `gcloud storage cp`."""
+        if isinstance(src_paths, (str, config_types.Path)):
+            src_paths = [src_paths]
+
+        kwargs.setdefault("infra_step", True)
+        flags = []
+        if no_clobber:
+            flags.append("--no-clobber")
+        args = ["storage", "cp"] + flags + [str(p) for p in src_paths] + [dst_url]
+        return self(*args, step_name=step_name, **kwargs)
+
+    def storage_upload(
+        self,
+        bucket: str,
+        src_paths: Sequence[config_types.Path | str] | config_types.Path | str,
+        dst_path: str,
+        no_clobber: bool = False,
+        step_name: str | None = None,
+        **kwargs: Any,
+    ) -> step_data.StepData:
+        """Uploads local file(s) to GCS.
+
+        Args:
+            bucket: GCS bucket name without gs://.
+            src_paths: A single local source path or a sequence of local source paths.
+            dst_path: Destination subpath within the bucket.
+            no_clobber: If True, prevents overwriting existing objects. Defaults to False.
+            step_name: Optional step name.
+        """
+        num_items = (
+            1 if isinstance(src_paths, (str, config_types.Path)) else len(src_paths)
+        )
+        dst_url = f"gs://{bucket}/{dst_path}"
+
+        return self._storage_cp(
+            src_paths=src_paths,
+            dst_url=dst_url,
+            no_clobber=no_clobber,
+            step_name=step_name or f"gcloud storage upload ({num_items} items)",
+            **kwargs,
+        )
