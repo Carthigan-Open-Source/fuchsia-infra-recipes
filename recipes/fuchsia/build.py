@@ -261,7 +261,12 @@ def build(api, props, spec, path, bb_input):
                 "caused the above failure. If it looks unrelated to your CL, try "
                 "rebasing the CL and relaunching the builder.*"
             )
-            raise exc
+        if "..." not in exc.reason:
+            exc.reason = api.buildbucket_util.summary_message(
+                exc.reason,
+                "See full failure message in step details.",
+                escape_markdown=False,
+            )
         raise exc
 
     if props.perfcompare:
