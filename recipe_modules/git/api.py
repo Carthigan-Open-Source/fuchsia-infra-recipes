@@ -308,6 +308,7 @@ class GitApi(recipe_api.RecipeApi):
         step_name: str = "git fetch",
         unshallow: bool = False,
         force: bool = False,
+        max_jobs: int = 16,
         **kwargs,
     ) -> step_data.StepData:
         """Fetch a ref.
@@ -340,7 +341,9 @@ class GitApi(recipe_api.RecipeApi):
             args.append("--prune")
         if tags:
             args.append("--tags")
-        args.extend(("--jobs", str(min(16, max(2, self.m.platform.cpu_count // 2)))))
+        args.extend(
+            ("--jobs", str(min(max_jobs, max(2, self.m.platform.cpu_count // 2))))
+        )
         if repository:
             args.append(repository)
         if refspec:

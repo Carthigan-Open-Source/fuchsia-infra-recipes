@@ -163,6 +163,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
         excluded_submodules: Sequence[str] | None = None,
         use_submodule_cache: bool = False,
         max_attempts: int = 1,
+        max_fetch_jobs: int = 16,
         **kwargs: Any,
     ) -> tuple[recipe_api.Path, str]:
         """Clone a repo and return the checked out directory and revision.
@@ -266,6 +267,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                     recurse_submodules=recursive or None,
                     depth=depth,
                     filters=filters,
+                    max_jobs=max_fetch_jobs,
                     **kwargs,
                 ),
                 max_attempts=max_attempts,
