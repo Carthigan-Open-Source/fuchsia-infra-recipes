@@ -138,19 +138,7 @@ class TestRunForwardBOCD(unittest.TestCase):
 
 class TestRunPipeline(unittest.TestCase):
     def test_empty_dataframe(self) -> None:
-        df = pd.DataFrame(
-            columns=[
-                "bot_id",
-                "test_id",
-                "variant_hash",
-                "builder",
-                "test_environment",
-                "run_date",
-                "passes",
-                "failures",
-                "total_tasks",
-            ]
-        )
+        df = pd.DataFrame(columns=bad_devices_runner.COLUMNS)
         anomalies = bad_devices_runner.run_pipeline(df, alpha=0.05)
         self.assertEqual(anomalies, [])
 
@@ -161,12 +149,15 @@ class TestRunPipeline(unittest.TestCase):
                 "bot_id": "bot-1",
                 "test_id": "test-A",
                 "variant_hash": "var-1",
+                "project": "turquoise",
                 "builder": "builder-1",
                 "test_environment": "env-1",
                 "run_date": f"2026-07-{i:02d}",
                 "passes": 10,
                 "failures": 0,
                 "total_tasks": 10,
+                "latest_failed_task_id": "",
+                "latest_failed_build_id": "",
             }
             for i in range(1, 10)
         ]
@@ -184,12 +175,15 @@ class TestRunPipeline(unittest.TestCase):
                         "bot_id": bot,
                         "test_id": "test-A",
                         "variant_hash": "var-1",
+                        "project": "turquoise",
                         "builder": "builder-1",
                         "test_environment": "env-1",
                         "run_date": f"2026-07-{i:02d}",
                         "passes": 10,
                         "failures": 0,
                         "total_tasks": 10,
+                        "latest_failed_task_id": "",
+                        "latest_failed_build_id": "",
                     }
                 )
         df = pd.DataFrame(records)
@@ -200,7 +194,7 @@ class TestRunPipeline(unittest.TestCase):
         # bot-1: 100% pass (0 failures)
         # bot-2: 100% pass (0 failures)
         # bot-3: 100% pass (0 failures)
-        # bot-bad: 80% failure rate across 10 days
+        # bot-bad: 80% failure rate across 10 days (FAILING status)
         records = []
         days = 10
         for i in range(1, days + 1):
@@ -211,12 +205,15 @@ class TestRunPipeline(unittest.TestCase):
                         "bot_id": healthy_bot,
                         "test_id": "test-flaky-hw",
                         "variant_hash": "v1",
+                        "project": "turquoise",
                         "builder": "ci-builder",
                         "test_environment": "Astro",
                         "run_date": date_str,
                         "passes": 100,
                         "failures": 0,
                         "total_tasks": 100,
+                        "latest_failed_task_id": "",
+                        "latest_failed_build_id": "",
                     }
                 )
             records.append(
@@ -224,12 +221,15 @@ class TestRunPipeline(unittest.TestCase):
                     "bot_id": "bot-bad",
                     "test_id": "test-flaky-hw",
                     "variant_hash": "v1",
+                    "project": "turquoise",
                     "builder": "ci-builder",
                     "test_environment": "Astro",
                     "run_date": date_str,
                     "passes": 20,
                     "failures": 80,
                     "total_tasks": 100,
+                    "latest_failed_task_id": f"task-{i}",
+                    "latest_failed_build_id": f"build-{i}",
                 }
             )
 
@@ -239,8 +239,82 @@ class TestRunPipeline(unittest.TestCase):
         anomaly = anomalies[0]
         self.assertEqual(anomaly["bot_id"], "bot-bad")
         self.assertEqual(anomaly["test_id"], "test-flaky-hw")
+        self.assertEqual(anomaly["project"], "turquoise")
+        self.assertEqual(anomaly["recent_status"], "FAILING")
+        self.assertEqual(anomaly["latest_failed_task_id"], "task-10")
+        self.assertEqual(anomaly["latest_failed_build_id"], "build-10")
         self.assertGreater(anomaly["statistical_residual"], 1.96)
         self.assertLessEqual(anomaly["q_value"], 0.05)
+
+    def test_detects_recovering_bot_status(self) -> None:
+        # bot-bad experiences a 10% failure rate on Days 1-9, but on Day 10 has
+        # 10 passes and 0 failures. BOCD's stable window spans all 10 days,
+        # flagging it as an anomaly, while recent_status detects RECOVERING.
+        records = []
+        days = 10
+        for i in range(1, days + 1):
+            date_str = f"2026-07-{i:02d}"
+            for healthy_bot in ["bot-1", "bot-2", "bot-3"]:
+                records.append(
+                    {
+                        "bot_id": healthy_bot,
+                        "test_id": "test-flaky-hw",
+                        "variant_hash": "v1",
+                        "project": "turquoise",
+                        "builder": "ci-builder",
+                        "test_environment": "Astro",
+                        "run_date": date_str,
+                        "passes": 100,
+                        "failures": 0,
+                        "total_tasks": 100,
+                        "latest_failed_task_id": "",
+                        "latest_failed_build_id": "",
+                    }
+                )
+            if i < days:
+                records.append(
+                    {
+                        "bot_id": "bot-bad",
+                        "test_id": "test-flaky-hw",
+                        "variant_hash": "v1",
+                        "project": "turquoise",
+                        "builder": "ci-builder",
+                        "test_environment": "Astro",
+                        "run_date": date_str,
+                        "passes": 90,
+                        "failures": 10,
+                        "total_tasks": 100,
+                        "latest_failed_task_id": f"task-{i}",
+                        "latest_failed_build_id": f"build-{i}",
+                    }
+                )
+            else:
+                # Day 10: 10 passes, 0 failures (RECOVERING)
+                records.append(
+                    {
+                        "bot_id": "bot-bad",
+                        "test_id": "test-flaky-hw",
+                        "variant_hash": "v1",
+                        "project": "turquoise",
+                        "builder": "ci-builder",
+                        "test_environment": "Astro",
+                        "run_date": date_str,
+                        "passes": 10,
+                        "failures": 0,
+                        "total_tasks": 10,
+                        "latest_failed_task_id": "",
+                        "latest_failed_build_id": "",
+                    }
+                )
+
+        df = pd.DataFrame(records)
+        anomalies = bad_devices_runner.run_pipeline(df, alpha=0.05)
+        self.assertEqual(len(anomalies), 1)
+        anomaly = anomalies[0]
+        self.assertEqual(anomaly["bot_id"], "bot-bad")
+        self.assertEqual(anomaly["recent_status"], "RECOVERING")
+        self.assertEqual(anomaly["latest_failed_task_id"], "task-9")
+        self.assertEqual(anomaly["latest_failed_build_id"], "build-9")
 
 
 class TestMainCLI(unittest.TestCase):

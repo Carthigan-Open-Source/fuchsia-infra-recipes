@@ -143,6 +143,12 @@ def compute_pearson_residual(
     return float((observed_fails - expected_fails) / np.sqrt(denom_sq))
 
 
+def _get_latest_id(slice_df: pd.DataFrame, field_name: str) -> str:
+    """Get the most recent failed build/task ID across the days covered."""
+    items = [item for item in slice_df[field_name] if pd.notna(item) and item != ""]
+    return str(items[-1]) if items else ""
+
+
 def run_pipeline(df: pd.DataFrame, alpha: float) -> list[dict]:
     """Execute the Forward BOCD + Peer Chi-Squared/Fisher anomaly detection pipeline."""
     group_results = []
@@ -169,14 +175,26 @@ def run_pipeline(df: pd.DataFrame, alpha: float) -> list[dict]:
             passes = stable_slice["passes"].sum()
             failures = stable_slice["failures"].sum()
             total_runs = passes + failures
+            # A bot is considered "RECOVERING" if its most recent active day had 0 failures,
+            # indicating that recent tests are passing while the historical changepoint window
+            # still contains failures from the earlier outage.
+            recent_fails = last_row["failures"]
+            recent_status = "RECOVERING" if recent_fails == 0 else "FAILING"
+
+            latest_task_id = _get_latest_id(stable_slice, "latest_failed_task_id")
+            latest_build_id = _get_latest_id(stable_slice, "latest_failed_build_id")
 
             bot_stable_data[bot_id] = {
                 "passes": passes,
                 "failures": failures,
                 "total": total_runs,
+                "project": last_row["project"],
                 "builder": last_row["builder"],
                 "test_environment": last_row["test_environment"],
                 "stable_window_days": r_max,
+                "recent_status": recent_status,
+                "latest_failed_task_id": latest_task_id,
+                "latest_failed_build_id": latest_build_id,
             }
 
         # We need at least two active bots to perform a peer comparison.
@@ -284,17 +302,37 @@ def run_pipeline(df: pd.DataFrame, alpha: float) -> list[dict]:
                         "test_id": row["test_id"],
                         "variant_hash": row["variant_hash"],
                         "builder": bot_info["builder"],
+                        "project": bot_info["project"],
                         "observed_rate": bot_info["failures"] / bot_info["total"],
                         "peer_rate": expected_fails / bot_info["total"],
                         "q_value": q_val,
                         "statistical_residual": residual,
                         "test_environment": bot_info["test_environment"],
                         "stable_window_days": bot_info["stable_window_days"],
+                        "recent_status": bot_info["recent_status"],
+                        "latest_failed_task_id": bot_info["latest_failed_task_id"],
+                        "latest_failed_build_id": bot_info["latest_failed_build_id"],
                         "detected_timestamp": detected_timestamp,
                     }
                 )
 
     return anomalies
+
+
+COLUMNS = [
+    "bot_id",
+    "test_id",
+    "variant_hash",
+    "project",
+    "builder",
+    "test_environment",
+    "run_date",
+    "passes",
+    "failures",
+    "total_tasks",
+    "latest_failed_task_id",
+    "latest_failed_build_id",
+]
 
 
 def main(args: Sequence[str] | None = None) -> None:
@@ -318,18 +356,7 @@ def main(args: Sequence[str] | None = None) -> None:
     with open(parsed.input_json) as f:
         data = json.load(f)
 
-    columns = [
-        "test_id",
-        "variant_hash",
-        "bot_id",
-        "builder",
-        "test_environment",
-        "run_date",
-        "passes",
-        "failures",
-        "total_tasks",
-    ]
-    df = pd.DataFrame(data, columns=columns)
+    df = pd.DataFrame(data, columns=COLUMNS)
     anomalies = run_pipeline(df, parsed.alpha)
 
     with open(parsed.output_json, "w") as f:
