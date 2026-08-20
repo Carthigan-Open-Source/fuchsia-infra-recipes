@@ -536,7 +536,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-ncurses",
     "env": {
@@ -1297,7 +1298,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-libedit",
     "env": {
@@ -1960,7 +1962,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-libffi",
     "env": {
@@ -2652,7 +2655,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-libxml2",
     "env": {
@@ -3452,7 +3456,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zlib",
     "env": {
@@ -4196,7 +4201,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-cpython",
     "env": {
@@ -4841,7 +4847,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-zstd",
     "env": {
@@ -5546,7 +5553,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-yasm",
     "env": {
@@ -6311,7 +6319,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]\\git\\boringssl.googlesource.com-boringssl",
     "env": {
@@ -7145,7 +7154,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-curl",
     "env": {
@@ -7993,7 +8003,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-cpp--httplib",
     "env": {
@@ -8648,7 +8659,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]\\git\\llvm.googlesource.com-third_party-OpenCSD-",
     "env": {
@@ -9353,7 +9365,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-abseil--cpp",
     "env": {
@@ -10059,7 +10072,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-github.com-pytorch-cpuinfo",
     "env": {
@@ -10766,7 +10780,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]\\git\\chromium.googlesource.com-external-gitlab.com-libeigen-eigen-",
     "env": {
@@ -11472,7 +11487,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-flatbuffers",
     "env": {
@@ -12177,7 +12193,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-github.com-google-gemmlowp",
     "env": {
@@ -12881,7 +12898,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-github.com-intel-ARM_NEON_2_x86_SSE",
     "env": {
@@ -13585,7 +13603,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-github.com-google-ruy",
     "env": {
@@ -14294,7 +14313,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]\\git\\github.com-jax--ml-ml_dtypes",
     "env": {
@@ -14803,7 +14823,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]\\git\\chromium.googlesource.com-external-github.com-tensorflow-tensorflow",
     "env": {

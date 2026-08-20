@@ -1277,7 +1277,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]\\git\\boringssl.googlesource.com-boringssl",
     "env": {
@@ -2651,7 +2652,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]\\git\\fuchsia.googlesource.com-third_party-github.com-Kitware-CMake",
     "env": {

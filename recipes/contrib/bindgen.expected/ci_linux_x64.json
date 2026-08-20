@@ -426,7 +426,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]/git/llvm.googlesource.com-llvm--project",
     "env": {
@@ -1003,7 +1004,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-rust--lang-rust--bindgen",
     "env": {

@@ -353,7 +353,8 @@
       "4",
       "origin",
       "--depth",
-      "1"
+      "1",
+      "--force"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-infra-test",
     "env": {

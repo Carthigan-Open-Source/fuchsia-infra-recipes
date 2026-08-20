@@ -494,7 +494,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]/git/gnu.googlesource.com-binutils--gdb",
     "env": {
@@ -1335,7 +1336,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]/git/gnu.googlesource.com-gcc",
     "env": {
@@ -2978,7 +2980,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
     "env": {

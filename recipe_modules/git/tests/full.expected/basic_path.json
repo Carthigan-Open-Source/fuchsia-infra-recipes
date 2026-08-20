@@ -59,7 +59,8 @@
       "--jobs",
       "4",
       "--filter=blob:limit=1k",
-      "--no-recurse-submodules"
+      "--no-recurse-submodules",
+      "--force"
     ],
     "cwd": "[START_DIR]/foo",
     "env": {

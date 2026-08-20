@@ -494,7 +494,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]/git/host.googlesource.com-infra",
     "env": {

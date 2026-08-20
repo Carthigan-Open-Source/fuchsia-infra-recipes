@@ -374,6 +374,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                 # requested (depth is None), we must unshallow the cache.
                 unshallow=is_shallow and depth is None,
                 filters=filters,
+                force=True,
                 **kwargs,
             )
             return cache_path

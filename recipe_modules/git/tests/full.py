@@ -115,6 +115,7 @@ def RunSteps(
             all_remotes=True,
             recurse_submodules=False,
             filters="blob:limit=1k",
+            force=True,
         )
         api.git.get_hash()
         api.git.remote_add("origin", URL)

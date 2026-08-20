@@ -494,7 +494,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-ninja--build-ninja",
     "env": {
@@ -1471,7 +1472,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-google-googletest",
     "env": {
@@ -2919,7 +2921,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-madler-zlib",
     "env": {
@@ -4072,7 +4075,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-mjansson-rpmalloc",
     "env": {

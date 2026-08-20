@@ -680,7 +680,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
     "env": {
@@ -1587,7 +1588,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
     "env": {
@@ -2586,7 +2588,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
     "env": {
@@ -3362,7 +3365,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
     "env": {

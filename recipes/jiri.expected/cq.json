@@ -664,7 +664,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-jiri",
     "env": {
@@ -1501,7 +1502,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-jiri",
     "env": {

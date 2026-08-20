@@ -307,6 +307,7 @@ class GitApi(recipe_api.RecipeApi):
         filters: bool | str | Sequence[str] = False,
         step_name: str = "git fetch",
         unshallow: bool = False,
+        force: bool = False,
         **kwargs,
     ) -> step_data.StepData:
         """Fetch a ref.
@@ -327,6 +328,7 @@ class GitApi(recipe_api.RecipeApi):
             step_name: Passed through to __call__().
             unshallow: Whether to unshallow a shallow clone. If True, performs
                 an unshallow fetch.
+            force: If set to True, append "--force" flag to force the fetch.
         """
         assert (repository and not all_remotes) or (all_remotes and not repository), (
             "only one of `repository` or `all_remotes` can be set"
@@ -367,6 +369,8 @@ class GitApi(recipe_api.RecipeApi):
         if unshallow:
             assert not depth, "cannot fetch with both depth and unshallow"
             args.append("--unshallow")
+        if force:
+            args.append("--force")
         # Fetch can be slow, and we want to allow time for retries by git-retry.
         kwargs.setdefault("timeout", datetime.timedelta(minutes=20))
         return self(step_name, *args, **kwargs)

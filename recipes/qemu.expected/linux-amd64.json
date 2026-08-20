@@ -354,7 +354,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-qemu",
     "env": {
@@ -1257,7 +1258,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]/git/qemu.googlesource.com-meson",
     "env": {
@@ -2129,7 +2131,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-sdl",
     "env": {
@@ -3318,7 +3321,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
     "env": {
@@ -4256,7 +4260,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-bzip2",
     "env": {
@@ -5230,7 +5235,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-pixman",
     "env": {
@@ -6283,7 +6289,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libpng",
     "env": {
@@ -7284,7 +7291,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-libffi",
     "env": {
@@ -8308,7 +8316,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-PCRE2Project-pcre2",
     "env": {
@@ -9245,7 +9254,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-GNOME-glib",
     "env": {
@@ -10296,7 +10306,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]/git/qemu.googlesource.com-libslirp",
     "env": {

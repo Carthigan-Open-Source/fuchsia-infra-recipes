@@ -338,7 +338,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]/git/chromium.googlesource.com-crosvm-crosvm",
     "env": {
@@ -990,7 +991,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]/git/kernel.googlesource.com-pub-scm-libs-libcap-libcap.git",
     "env": {

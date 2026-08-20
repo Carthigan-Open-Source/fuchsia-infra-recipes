@@ -480,7 +480,8 @@
       "--jobs",
       "4",
       "origin",
-      "--unshallow"
+      "--unshallow",
+      "--force"
     ],
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
     "env": {
@@ -1394,7 +1395,8 @@
       "--jobs",
       "4",
       "origin",
-      "--unshallow"
+      "--unshallow",
+      "--force"
     ],
     "cwd": "[CACHE]/git/foo.googlesource.com-foo",
     "env": {

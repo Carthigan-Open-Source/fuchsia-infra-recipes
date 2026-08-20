@@ -494,7 +494,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-edk2",
     "env": {
@@ -1914,7 +1915,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "--force"
     ],
     "cwd": "[CACHE]/git/kernel.googlesource.com-pub-scm-utils-util--linux-util--linux",
     "env": {
