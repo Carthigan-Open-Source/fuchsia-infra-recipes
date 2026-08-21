@@ -100,7 +100,6 @@ def check_licenses(api, check_licenses_tool):
     """
     check_licenses_command = [
         check_licenses_tool,
-        "-output_license_file=false",
     ]
 
     step = api.step(
