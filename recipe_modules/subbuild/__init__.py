@@ -12,6 +12,7 @@ DEPS = [
     "fuchsia/gce_disk_manager",
     "fuchsia/utils",
     "recipe_engine/buildbucket",
+    "recipe_engine/json",
     "recipe_engine/led",
     "recipe_engine/properties",
     "recipe_engine/step",

@@ -9,6 +9,389 @@
   },
   {
     "cmd": [
+      "prpc",
+      "call",
+      "cr-buildbucket.appspot.com",
+      "buildbucket.v2.Builders.GetBuilder"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch builds.get builder config for builder-subbuild1",
+    "stdin": "{\"id\": {\"bucket\": \"ci\", \"builder\": \"builder-subbuild1\", \"project\": \"fuchsia\"}}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@cores=32, pool=luci.fuchsia.ci@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch builds.install infra/tools/luci/swarming",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/cipd_tool/infra/tools/luci/swarming/90026cfdbec6795a35e48e95f30cbb0f779e0a4c35016adb14707e333aee4227"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch builds.install infra/tools/luci/swarming.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/infra/tools/luci/swarming/90026cfdbec6795a35e48e95f30cbb0f779e0a4c35016adb14707e333aee4227",
+      "-ensure-file",
+      "infra/tools/luci/swarming/${platform} swarming_module_pin",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch builds.install infra/tools/luci/swarming.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-swarming_module_\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/swarming/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/swarming/90026cfdbec6795a35e48e95f30cbb0f779e0a4c35016adb14707e333aee4227/swarming",
+      "bots",
+      "-server",
+      "https://example.swarmingserver.appspot.com",
+      "-json",
+      "/path/to/tmp/json",
+      "-dimension",
+      "pool=luci.fuchsia.ci",
+      "-dimension",
+      "cores=32",
+      "-field",
+      "items(bot_id,is_dead,quarantined,maintenance_msg)",
+      "-field",
+      "items(dimensions)"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch builds.query live zones for luci.fuchsia.ci (32 cores)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@Live zones: us-central1-a, us-central1-b, us-central1-c@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"bot_id\": \"bot-us-central1-a\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"dimensions\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"key\": \"pool\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"value\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"luci.fuchsia.ci\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ]@@@",
+      "@@@STEP_LOG_LINE@json.output@      },@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"key\": \"cores\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"value\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"32\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ]@@@",
+      "@@@STEP_LOG_LINE@json.output@      },@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"key\": \"zone\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"value\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"us-central1-a\",@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"us\",@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"us-central\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ]@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  },@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"bot_id\": \"bot-us-central1-b\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"dimensions\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"key\": \"pool\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"value\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"luci.fuchsia.ci\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ]@@@",
+      "@@@STEP_LOG_LINE@json.output@      },@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"key\": \"cores\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"value\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"32\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ]@@@",
+      "@@@STEP_LOG_LINE@json.output@      },@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"key\": \"zone\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"value\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"us-central1-b\",@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"us\",@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"us-central\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ]@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  },@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"bot_id\": \"bot-us-central1-c\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"dimensions\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"key\": \"pool\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"value\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"luci.fuchsia.ci\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ]@@@",
+      "@@@STEP_LOG_LINE@json.output@      },@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"key\": \"cores\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"value\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"32\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ]@@@",
+      "@@@STEP_LOG_LINE@json.output@      },@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"key\": \"zone\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"value\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"us-central1-c\",@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"us\",@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"us-central\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ]@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_LINE@Dimensions to lookup@{@@@",
+      "@@@STEP_LOG_LINE@Dimensions to lookup@  \"cores\": \"32\",@@@",
+      "@@@STEP_LOG_LINE@Dimensions to lookup@  \"pool\": \"luci.fuchsia.ci\"@@@",
+      "@@@STEP_LOG_LINE@Dimensions to lookup@}@@@",
+      "@@@STEP_LOG_END@Dimensions to lookup@@@",
+      "@@@STEP_LOG_LINE@Fields to include@items(dimensions)@@@",
+      "@@@STEP_LOG_END@Fields to include@@@",
+      "@@@STEP_LOG_LINE@zones@us-central1-a@@@",
+      "@@@STEP_LOG_LINE@zones@us-central1-b@@@",
+      "@@@STEP_LOG_LINE@zones@us-central1-c@@@",
+      "@@@STEP_LOG_END@zones@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "prpc",
+      "call",
+      "cr-buildbucket.appspot.com",
+      "buildbucket.v2.Builders.GetBuilder"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch builds.get builder config for builder-subbuild2",
+    "stdin": "{\"id\": {\"bucket\": \"ci\", \"builder\": \"builder-subbuild2\", \"project\": \"fuchsia\"}}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@cores=32, pool=luci.fuchsia.ci@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/swarming/90026cfdbec6795a35e48e95f30cbb0f779e0a4c35016adb14707e333aee4227/swarming",
+      "bots",
+      "-server",
+      "https://example.swarmingserver.appspot.com",
+      "-json",
+      "/path/to/tmp/json",
+      "-dimension",
+      "pool=luci.fuchsia.ci",
+      "-dimension",
+      "cores=32",
+      "-field",
+      "items(bot_id,is_dead,quarantined,maintenance_msg)",
+      "-field",
+      "items(dimensions)"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch builds.query live zones for luci.fuchsia.ci (32 cores) (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@Live zones: us-central1-a, us-central1-b, us-central1-c@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"bot_id\": \"bot-us-central1-a\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"dimensions\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"key\": \"pool\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"value\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"luci.fuchsia.ci\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ]@@@",
+      "@@@STEP_LOG_LINE@json.output@      },@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"key\": \"cores\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"value\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"32\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ]@@@",
+      "@@@STEP_LOG_LINE@json.output@      },@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"key\": \"zone\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"value\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"us-central1-a\",@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"us\",@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"us-central\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ]@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  },@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"bot_id\": \"bot-us-central1-b\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"dimensions\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"key\": \"pool\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"value\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"luci.fuchsia.ci\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ]@@@",
+      "@@@STEP_LOG_LINE@json.output@      },@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"key\": \"cores\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"value\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"32\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ]@@@",
+      "@@@STEP_LOG_LINE@json.output@      },@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"key\": \"zone\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"value\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"us-central1-b\",@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"us\",@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"us-central\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ]@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  },@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"bot_id\": \"bot-us-central1-c\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"dimensions\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"key\": \"pool\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"value\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"luci.fuchsia.ci\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ]@@@",
+      "@@@STEP_LOG_LINE@json.output@      },@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"key\": \"cores\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"value\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"32\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ]@@@",
+      "@@@STEP_LOG_LINE@json.output@      },@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"key\": \"zone\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"value\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"us-central1-c\",@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"us\",@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"us-central\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        ]@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_LINE@Dimensions to lookup@{@@@",
+      "@@@STEP_LOG_LINE@Dimensions to lookup@  \"cores\": \"32\",@@@",
+      "@@@STEP_LOG_LINE@Dimensions to lookup@  \"pool\": \"luci.fuchsia.ci\"@@@",
+      "@@@STEP_LOG_LINE@Dimensions to lookup@}@@@",
+      "@@@STEP_LOG_END@Dimensions to lookup@@@",
+      "@@@STEP_LOG_LINE@Fields to include@items(dimensions)@@@",
+      "@@@STEP_LOG_END@Fields to include@@@",
+      "@@@STEP_LOG_LINE@zones@us-central1-a@@@",
+      "@@@STEP_LOG_LINE@zones@us-central1-b@@@",
+      "@@@STEP_LOG_LINE@zones@us-central1-c@@@",
+      "@@@STEP_LOG_END@zones@@@"
+    ]
+  },
+  {
+    "cmd": [
       "bb",
       "batch",
       "-host",

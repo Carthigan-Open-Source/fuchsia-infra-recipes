@@ -13,6 +13,7 @@ from PB.recipe_modules.recipe_engine.led.properties import (
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/subbuild",
+    "recipe_engine/json",
     "recipe_engine/properties",
     "recipe_engine/raw_io",
     "recipe_engine/step",
@@ -190,6 +191,7 @@ def GenTests(api):
                 "use_shared_cache": "true",
             }
         )
+        + api.subbuild.mock_live_ci_zones(launch_step="launch builds", count=2)
         + api.subbuild.child_build_steps(
             builds=[ci_subbuild1, ci_subbuild2],
             launch_step="launch builds",
@@ -255,5 +257,94 @@ def GenTests(api):
             builds=[try_subbuild1, try_subbuild2],
             launch_step="launch builds",
             collect_step="collect builds",
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test("launch_builds_use_shared_cache_single_zone")
+        + ci_properties(
+            extra_properties={
+                "parent_id": "parentid",
+                "integration_base_revision": "abc123",
+                "use_shared_cache": "true",
+            }
+        )
+        + api.subbuild.mock_live_ci_zones(
+            zones=("us-central1-a",), launch_step="launch builds", count=2
+        )
+        + api.subbuild.child_build_steps(
+            builds=[ci_subbuild1, ci_subbuild2],
+            launch_step="launch builds",
+            collect_step="collect builds",
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "launch_builds_ci_missing_builder_dims", status="INFRA_FAILURE"
+        )
+        + ci_properties(
+            extra_properties={
+                "parent_id": "parentid",
+                "integration_base_revision": "abc123",
+                "use_shared_cache": "true",
+            }
+        )
+        + api.step_data(
+            "launch builds.get builder config for builder-subbuild1",
+            stdout=api.json.output({"config": {}}),
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "launch_builds_ci_missing_pool", status="INFRA_FAILURE"
+        )
+        + ci_properties(
+            extra_properties={
+                "parent_id": "parentid",
+                "integration_base_revision": "abc123",
+                "use_shared_cache": "true",
+            }
+        )
+        + api.step_data(
+            "launch builds.get builder config for builder-subbuild1",
+            stdout=api.json.output({"config": {"dimensions": ["cores:32"]}}),
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "launch_builds_ci_missing_cores", status="INFRA_FAILURE"
+        )
+        + ci_properties(
+            extra_properties={
+                "parent_id": "parentid",
+                "integration_base_revision": "abc123",
+                "use_shared_cache": "true",
+            }
+        )
+        + api.step_data(
+            "launch builds.get builder config for builder-subbuild1",
+            stdout=api.json.output(
+                {"config": {"dimensions": ["pool:luci.fuchsia.ci"]}}
+            ),
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "launch_builds_ci_no_active_bots", status="INFRA_FAILURE"
+        )
+        + ci_properties(
+            extra_properties={
+                "parent_id": "parentid",
+                "integration_base_revision": "abc123",
+                "use_shared_cache": "true",
+            }
+        )
+        + api.step_data(
+            "launch builds.query live zones for luci.fuchsia.ci (32 cores)",
+            stdout=api.json.output([]),
         )
     )

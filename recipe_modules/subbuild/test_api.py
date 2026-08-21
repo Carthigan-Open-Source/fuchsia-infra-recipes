@@ -96,3 +96,34 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
             builds=builds,
         )
         return mock_schedule_data + mock_collect_data
+
+    def mock_live_ci_zones(
+        self,
+        pool: str = "luci.fuchsia.ci",
+        cores: str = "32",
+        zones: tuple[str, ...] = ("us-central1-a", "us-central1-b", "us-central1-c"),
+        launch_step: str = "build",
+        step_name_prefix: str = "",
+        count: int = 1,
+    ) -> recipe_test_api.TestData:
+        """Generates step test data for query live zones step."""
+        bot_list = [
+            {
+                "bot_id": f"bot-{z}",
+                "dimensions": [
+                    {"key": "pool", "value": [pool]},
+                    {"key": "cores", "value": [str(cores)]},
+                    {"key": "zone", "value": [z, "us", "us-central"]},
+                ],
+            }
+            for z in zones
+        ]
+        ret = recipe_test_api.TestData()
+        for idx in range(1, count + 1):
+            suffix = "" if idx == 1 else f" ({idx})"
+            step = (
+                step_name_prefix
+                + f"{launch_step}.query live zones for {pool} ({cores} cores){suffix}"
+            )
+            ret += self.step_data(step, self.m.json.output(bot_list))
+        return ret

@@ -7,6 +7,7 @@ from __future__ import annotations
 import collections
 import dataclasses
 import datetime
+import re
 from typing import Any
 
 from google.protobuf import duration_pb2
@@ -25,6 +26,14 @@ from RECIPE_MODULES.fuchsia.utils import pluralize
 # something too short. We never want subbuild collection to timeout; we'd rather
 # the whole build time out.
 COLLECT_TIMEOUT = datetime.timedelta(hours=24)
+
+# Regex to match fully-qualified GCE zone codes (e.g. "us-central1-a", "us-west1-b")
+# and ignore general geographic Swarming prefix dimensions (e.g. "us", "us-central").
+# Every GCP zone name is structured in three hyphen-separated parts:
+# - Geography (e.g. us, europe, asia)
+# - Region (e.g. central1, west4)
+# - Zone Letter (e.g. a, b, c)
+_GCE_ZONE_PATTERN = re.compile(r"^[a-z]+-[a-z0-9]+-[a-z]$")
 
 # We implicitly rely on a select few properties being passed through
 # from the parent build to the subbuild.
@@ -145,7 +154,6 @@ class SubbuildApi(recipe_api.RecipeApi):
             gerrit_changes = self.m.buildbucket.INHERIT
         if gitiles_commit is None:
             gitiles_commit = self.m.buildbucket.INHERIT
-        ci_zones = ["us-central1-a", "us-central1-b", "us-central1-c"]
         build_id = int(self.m.buildbucket.build.id or 0)
         for i, builder_name in enumerate(builder_names):
             builder = self.split_builder(builder_name)
@@ -181,19 +189,32 @@ class SubbuildApi(recipe_api.RecipeApi):
                             ),
                         ]
                 elif self.m.buildbucket_util.is_ci:
-                    primary_zone = ci_zones[(build_id + i) % len(ci_zones)]
-                    dimensions = [
-                        common_pb2.RequestedDimension(
-                            key="zone",
-                            value=primary_zone,
-                            expiration=duration_pb2.Duration(seconds=60),
-                        ),
-                        common_pb2.RequestedDimension(
-                            key="zone",
-                            value="|".join(ci_zones),
-                            expiration=duration_pb2.Duration(seconds=120),
-                        ),
-                    ]
+                    builder_dims = self.get_builder_dimensions(builder)
+                    pool = builder_dims.get("pool")
+                    cores = builder_dims.get("cores")
+                    ci_zones = self.get_ci_zones(pool=pool, cores=cores)
+                    if len(ci_zones) == 1:
+                        dimensions = [
+                            common_pb2.RequestedDimension(
+                                key="zone",
+                                value=ci_zones[0],
+                                expiration=duration_pb2.Duration(seconds=60),
+                            )
+                        ]
+                    elif len(ci_zones) > 1:
+                        primary_zone = ci_zones[(build_id + i) % len(ci_zones)]
+                        dimensions = [
+                            common_pb2.RequestedDimension(
+                                key="zone",
+                                value=primary_zone,
+                                expiration=duration_pb2.Duration(seconds=60),
+                            ),
+                            common_pb2.RequestedDimension(
+                                key="zone",
+                                value="|".join(ci_zones),
+                                expiration=duration_pb2.Duration(seconds=120),
+                            ),
+                        ]
             reqs.append(
                 self.m.buildbucket.schedule_request(
                     project=builder.project,
@@ -251,6 +272,99 @@ class SubbuildApi(recipe_api.RecipeApi):
         return builder_common_pb2.BuilderID(
             project=project, bucket=bucket, builder=name
         )
+
+    def get_builder_dimensions(
+        self, builder_id: builder_common_pb2.BuilderID
+    ) -> dict[str, str]:
+        """Queries Buildbucket Builders.GetBuilder RPC via prpc to retrieve configured dimensions."""
+        request_data = {
+            "id": {
+                "project": builder_id.project,
+                "bucket": builder_id.bucket,
+                "builder": builder_id.builder,
+            }
+        }
+        step_result = self.m.step(
+            f"get builder config for {builder_id.builder}",
+            [
+                "prpc",
+                "call",
+                self.m.buildbucket.host,
+                "buildbucket.v2.Builders.GetBuilder",
+            ],
+            stdin=self.m.json.input(request_data),
+            stdout=self.m.json.output(add_json_log="on_failure"),
+            infra_step=True,
+            step_test_data=lambda: self.m.json.test_api.output_stream(
+                {
+                    "config": {
+                        "dimensions": [
+                            "cores:32",
+                            "pool:luci.fuchsia.ci",
+                        ]
+                    }
+                }
+            ),
+        )
+
+        output = step_result.stdout or {}
+        dimensions = {}
+        for dim_str in output.get("config", {}).get("dimensions", []):
+            if ":" in dim_str:
+                k, v = dim_str.split(":", 1)
+                dimensions[k] = v
+
+        if not dimensions:
+            raise self.m.step.InfraFailure(
+                f"Failed to retrieve builder dimensions for {builder_id.builder}"
+            )
+
+        self.m.step.active_result.presentation.step_text = (
+            f"cores={dimensions.get('cores', 'unset')}, "
+            f"pool={dimensions.get('pool', 'unset')}"
+        )
+        return dimensions
+
+    def get_ci_zones(
+        self,
+        pool: str | None = None,
+        cores: str | None = None,
+    ) -> list[str]:
+        """Queries Swarming for active zones matching the specified pool and core count."""
+        if not pool:
+            raise self.m.step.InfraFailure(
+                "Pool dimension is required to query active zones"
+            )
+        if not cores:
+            raise self.m.step.InfraFailure(
+                "Cores dimension is required to query active zones"
+            )
+
+        bots = self.m.swarming.list_bots(
+            step_name=f"query live zones for {pool} ({cores} cores)",
+            dimensions={"pool": pool, "cores": str(cores)},
+            fields=["items(dimensions)"],
+        )
+
+        zones = set()
+        for bot in bots:
+            if bot.is_dead or bot.quarantined or not bot.dimensions:
+                continue
+            for zone in bot.dimensions.get("zone", []):
+                if _GCE_ZONE_PATTERN.match(zone):
+                    zones.add(zone)
+
+        result = sorted(zones)
+        if not result:
+            raise self.m.step.InfraFailure(
+                f"No active Swarming bots found in pool '{pool}' with {cores} cores"
+            )
+
+        self.m.step.active_result.presentation.step_text = (
+            f"Live zones: {', '.join(result)}"
+        )
+        self.m.step.active_result.presentation.logs["zones"] = result
+        return result
 
     def collect(
         self,
