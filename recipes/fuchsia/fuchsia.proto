@@ -99,4 +99,7 @@ message InputProperties {
 
   // Use shared cache for all the VMs in the same zone.
   bool use_shared_cache = 18;
+
+  // Cache key used for shared cache snapshots.
+  string cache_key = 19;
 }

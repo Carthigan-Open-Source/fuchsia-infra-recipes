@@ -159,18 +159,24 @@ class GCEDiskManager(recipe_api.RecipeApi):
             "get-valid-snapshot-zones",
             "--builder-name",
             builder_name,
+            "-log-level",
+            "info",
         ]
         if cache_key:
             cmd.extend(["--cache-key", cache_key])
         step_result = self.m.step(
             step_name,
             cmd,
-            stdout=self.m.raw_io.output_text(add_output_log=True),
+            stdout=self.m.raw_io.output_text(add_output_log=True, name="stdout"),
+            stderr=self.m.raw_io.output_text(add_output_log=True, name="stderr"),
             step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
-                "us-central1-b\n"
+                "us-central1-b\n", name="stdout"
             ),
         )
         zones_str = step_result.stdout.strip() if step_result.stdout else ""
         if not zones_str:
+            step_result.presentation.step_text = "No valid snapshot zones found"
             return []
-        return [z.strip() for z in zones_str.split(",") if z.strip()]
+        zones = [z.strip() for z in zones_str.split(",") if z.strip()]
+        step_result.presentation.step_text = f"Valid zones: {', '.join(zones)}"
+        return zones

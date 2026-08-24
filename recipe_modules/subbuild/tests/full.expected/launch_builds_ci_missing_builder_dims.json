@@ -26,7 +26,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "launch builds.get builder config for builder-subbuild1",
+    "name": "launch builds.get builder dimensions for builder-subbuild1",
     "stdin": "{\"id\": {\"bucket\": \"ci\", \"builder\": \"builder-subbuild1\", \"project\": \"fuchsia\"}}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"

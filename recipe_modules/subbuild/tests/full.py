@@ -253,6 +253,14 @@ def GenTests(api):
                 "cache_key": "board=x64/product=core/variants=asan",
             }
         )
+        + api.step_data(
+            "launch builds.get valid snapshot zones for builder-subbuild1",
+            stdout=api.raw_io.output_text("us-central1-a\n"),
+        )
+        + api.step_data(
+            "launch builds.get valid snapshot zones for builder-subbuild2",
+            stdout=api.raw_io.output_text("us-central1-a\n"),
+        )
         + api.subbuild.child_build_steps(
             builds=[try_subbuild1, try_subbuild2],
             launch_step="launch builds",
@@ -291,7 +299,7 @@ def GenTests(api):
             }
         )
         + api.step_data(
-            "launch builds.get builder config for builder-subbuild1",
+            "launch builds.get builder dimensions for builder-subbuild1",
             stdout=api.json.output({"config": {}}),
         )
     )
@@ -308,7 +316,7 @@ def GenTests(api):
             }
         )
         + api.step_data(
-            "launch builds.get builder config for builder-subbuild1",
+            "launch builds.get builder dimensions for builder-subbuild1",
             stdout=api.json.output({"config": {"dimensions": ["cores:32"]}}),
         )
     )
@@ -325,7 +333,7 @@ def GenTests(api):
             }
         )
         + api.step_data(
-            "launch builds.get builder config for builder-subbuild1",
+            "launch builds.get builder dimensions for builder-subbuild1",
             stdout=api.json.output(
                 {"config": {"dimensions": ["pool:luci.fuchsia.ci"]}}
             ),

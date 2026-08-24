@@ -285,7 +285,7 @@ class SubbuildApi(recipe_api.RecipeApi):
             }
         }
         step_result = self.m.step(
-            f"get builder config for {builder_id.builder}",
+            f"get builder dimensions for {builder_id.builder}",
             [
                 "prpc",
                 "call",
@@ -301,15 +301,16 @@ class SubbuildApi(recipe_api.RecipeApi):
                         "dimensions": [
                             "cores:32",
                             "pool:luci.fuchsia.ci",
-                        ]
+                        ],
                     }
                 }
             ),
         )
 
         output = step_result.stdout or {}
+        config = output.get("config", {})
         dimensions = {}
-        for dim_str in output.get("config", {}).get("dimensions", []):
+        for dim_str in config.get("dimensions", []):
             if ":" in dim_str:
                 k, v = dim_str.split(":", 1)
                 dimensions[k] = v

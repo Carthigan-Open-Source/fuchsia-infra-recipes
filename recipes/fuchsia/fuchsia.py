@@ -387,6 +387,7 @@ def build_and_run_tests_impl(
             coverage_collection=props.coverage_collection,
             # needs to be passed through to build.py
             use_shared_cache=props.use_shared_cache,
+            cache_key=props.cache_key,
         )
         child_build = None
         child_props = {}
