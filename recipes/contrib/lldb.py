@@ -99,10 +99,7 @@ def RunSteps(
     host_triple = host_platform.triple
     linux_sysroot = cipd_dir.joinpath("linux")
 
-    should_build_ncurses = target_platform.platform not in (
-        "mac-arm64",
-        "windows-amd64",
-    )
+    should_build_ncurses = target_platform.platform not in ("windows-amd64",)
     should_build_cpython = (
         host_platform.platform == target_platform.platform
         and target_platform.platform != "windows-amd64"
