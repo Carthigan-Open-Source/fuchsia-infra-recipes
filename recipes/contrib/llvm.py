@@ -159,6 +159,10 @@ FUCHSIA_TEST_RUNNER_PATH = "scripts/clang/fuchsia_test_runner.py"
 LLVM_FUCHSIA_FORK_REPO = "https://fuchsia.googlesource.com/third_party/llvm-project"
 LLVM_FUCHSIA_FORK_REVISION = "5891d2c6e70db348cd7fab759bc03e85939a4601"
 
+# Bump this number whenever changing this recipe in ways that affect the
+# package built without also changing any upstream revision pin.
+RECIPE_SALT = "1"
+
 
 @wrap_run_steps
 def RunSteps(api, props):
@@ -448,10 +452,21 @@ def RunSteps(api, props):
             # string is technically less secure than a git commit hash or
             # CIPD instance ID because they can be changed. However, this
             # solution have better readability.
+            cipd_git_repository = f"fuchsia/third_party/llvm/{target_platform.platform}"
+            cipd_git_revision = f"{revision},{sdk_version}"
+
+            # Add a bogus "salt" repository/revision to represent recipe
+            # changes when the upstream revisions haven't changed.  Bump this
+            # number whenever changing this recipe in ways that affect the
+            # package built without also changing any upstream revision pin.
+            if RECIPE_SALT:  # pragma: no cover
+                cipd_git_repository += ",<salt>"
+                cipd_git_revision += f",{RECIPE_SALT}"
+
             api.cipd_util.upload_package(
-                f"fuchsia/third_party/llvm/{target_platform.platform}",
+                cipd_git_repository,
                 pkg_dir,
-                search_tag={"git_revision": f"{revision},{sdk_version}"},
+                search_tag={"git_revision": cipd_git_revision},
                 repository=props.remote,
                 metadata=[
                     ("version", llvm_version),
