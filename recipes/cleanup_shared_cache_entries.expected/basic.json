@@ -93,6 +93,7 @@
       "--zones",
       "zone-a,zone-b"
     ],
+    "infra_step": true,
     "name": "delete old cache entries"
   },
   {

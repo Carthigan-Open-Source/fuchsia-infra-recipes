@@ -100,7 +100,7 @@ def GenTests(api):
             retcode=1,
         )
         + api.post_process(
-            post_process.StepFailure,
+            post_process.StepException,
             "test save cache entry.create cache entry",
         )
         + api.post_process(

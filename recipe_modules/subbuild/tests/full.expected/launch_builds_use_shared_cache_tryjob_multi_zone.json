@@ -140,6 +140,7 @@
       "-log-level",
       "info"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -170,6 +171,7 @@
       "-log-level",
       "info"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"

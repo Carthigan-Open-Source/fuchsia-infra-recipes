@@ -25,35 +25,27 @@ class GCEDiskManager(recipe_api.RecipeApi):
             self.m.path.join(self.MOUNT_PATH, "cache")
         )  # pragma: no cover
 
-    @property
-    def _gce_disk_manager_executable(self):
-        return self.m.cipd_ensure(
-            self.resource("cipd.ensure"),
-            "fuchsia/infra/gce_disk_manager/${platform}",
-        )
-
     def mount_shared_cache(
         self,
         step_name: str,
         builder_name: str,
         cache_key: str | None = None,
     ):
-        with self.m.step.nest(step_name):
+        with self.m.step.nest(step_name), self.m.context(infra_steps=True):
             # Clean up any leftover disks from previous cancelled/crashed builds first!
             self.cleanup_shared_cache("cleanup leftover shared cache")
-            cmd = [
-                self._gce_disk_manager_executable,
+            self.m.file.ensure_directory(
+                "create shared cache directory",
+                self.PD_SSD_CACHE_DIR,
+            )
+            args = [
                 "mount-cache",
                 "--builder-name",
                 builder_name,
             ]
             if cache_key:
-                cmd.extend(["--cache-key", cache_key])
-            self.m.step(
-                "create shared cache directory",
-                cmd=["mkdir", "-p", self.PD_SSD_CACHE_DIR],
-            )
-            self.m.step("mount cache directory", cmd=cmd)
+                args.extend(["--cache-key", cache_key])
+            self._run("mount cache directory", args)
             # This brings down the time needed for the checkout step when using the
             # shared cache infrastructure by loading critical data structures into
             # RAM. This prevents the slower networked disk from being the bottleneck
@@ -75,6 +67,7 @@ class GCEDiskManager(recipe_api.RecipeApi):
                             str(jiri_root_path),
                             str(integration_git_path),
                         ],
+                        infra_step=True,
                     )
 
     def save_cache_entry(
@@ -107,8 +100,7 @@ class GCEDiskManager(recipe_api.RecipeApi):
         snapshots_per_disk: int = DEFAULT_SNAPSHOTS_PER_DISK,
         cache_key: str | None = None,
     ):
-        cmd = [
-            self._gce_disk_manager_executable,
+        args = [
             "create-cache-entry",
             "--builder-name",
             builder_name,
@@ -116,15 +108,11 @@ class GCEDiskManager(recipe_api.RecipeApi):
             str(snapshots_per_disk),
         ]
         if cache_key:
-            cmd.extend(["--cache-key", cache_key])
-        return self.m.step(step_name, cmd)
+            args.extend(["--cache-key", cache_key])
+        return self._run(step_name, args)
 
     def cleanup_shared_cache(self, step_name: str):
-        cmd = [self._gce_disk_manager_executable, "cleanup"]
-        return self.m.step(
-            step_name,
-            cmd,
-        )
+        return self._run(step_name, ["cleanup"])
 
     def delete_old_cache_entries(
         self,
@@ -134,19 +122,16 @@ class GCEDiskManager(recipe_api.RecipeApi):
         builder_name: str | None = None,
         cache_key: str | None = None,
     ):
-        cmd = [
-            self._gce_disk_manager_executable,
-            "delete-old-cache-entries",
-        ]
+        args = ["delete-old-cache-entries"]
         if projects:
-            cmd += ["--projects", ",".join(projects)]
+            args += ["--projects", ",".join(projects)]
         if zones:
-            cmd += ["--zones", ",".join(zones)]
+            args += ["--zones", ",".join(zones)]
         if builder_name:
-            cmd += ["--builder-name", builder_name]
+            args += ["--builder-name", builder_name]
         if cache_key:
-            cmd += ["--cache-key", cache_key]
-        return self.m.step(step_name, cmd)
+            args += ["--cache-key", cache_key]
+        return self._run(step_name, args)
 
     def get_valid_snapshot_zones(
         self,
@@ -154,8 +139,7 @@ class GCEDiskManager(recipe_api.RecipeApi):
         builder_name: str,
         cache_key: str | None = None,
     ) -> list[str]:
-        cmd = [
-            self._gce_disk_manager_executable,
+        args = [
             "get-valid-snapshot-zones",
             "--builder-name",
             builder_name,
@@ -163,10 +147,10 @@ class GCEDiskManager(recipe_api.RecipeApi):
             "info",
         ]
         if cache_key:
-            cmd.extend(["--cache-key", cache_key])
-        step_result = self.m.step(
+            args.extend(["--cache-key", cache_key])
+        step_result = self._run(
             step_name,
-            cmd,
+            args,
             stdout=self.m.raw_io.output_text(add_output_log=True, name="stdout"),
             stderr=self.m.raw_io.output_text(add_output_log=True, name="stderr"),
             step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
@@ -180,3 +164,11 @@ class GCEDiskManager(recipe_api.RecipeApi):
         zones = [z.strip() for z in zones_str.split(",") if z.strip()]
         step_result.presentation.step_text = f"Valid zones: {', '.join(zones)}"
         return zones
+
+    def _run(self, step_name, args, **kwargs):
+        kwargs.setdefault("infra_step", True)
+        exe = self.m.cipd_ensure(
+            self.resource("cipd.ensure"),
+            "fuchsia/infra/gce_disk_manager/${platform}",
+        )
+        return self.m.step(step_name, [exe] + args, **kwargs)

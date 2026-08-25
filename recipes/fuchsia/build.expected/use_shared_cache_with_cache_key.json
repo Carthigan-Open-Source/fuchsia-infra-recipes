@@ -219,6 +219,7 @@
       "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
       "cleanup"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -238,10 +239,17 @@
   },
   {
     "cmd": [
-      "mkdir",
-      "-p",
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
       "/mnt/shared-cache/cache"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -268,6 +276,7 @@
       "--cache-key",
       "board=x64/product=core/variants=asan"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -300,6 +309,7 @@
       "/mnt/shared-cache/cache/.jiri_root",
       "/mnt/shared-cache/cache/integration/.git"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -7651,6 +7661,7 @@
       "--cache-key",
       "board=x64/product=core/variants=asan"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -7677,6 +7688,7 @@
       "--cache-key",
       "board=x64/product=core/variants=asan"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"

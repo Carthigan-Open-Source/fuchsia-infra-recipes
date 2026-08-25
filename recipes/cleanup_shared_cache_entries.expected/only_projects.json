@@ -91,6 +91,7 @@
       "--projects",
       "project-a,project-b"
     ],
+    "infra_step": true,
     "name": "delete old cache entries"
   },
   {

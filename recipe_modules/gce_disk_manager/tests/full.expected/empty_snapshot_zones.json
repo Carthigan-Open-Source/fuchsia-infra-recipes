@@ -96,6 +96,7 @@
       "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
       "cleanup"
     ],
+    "infra_step": true,
     "name": "test mount shared cache.cleanup leftover shared cache",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -103,10 +104,17 @@
   },
   {
     "cmd": [
-      "mkdir",
-      "-p",
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
       "/mnt/shared-cache/cache"
     ],
+    "infra_step": true,
     "name": "test mount shared cache.create shared cache directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -119,6 +127,7 @@
       "--builder-name",
       "fake.x64-asan-subbuild"
     ],
+    "infra_step": true,
     "name": "test mount shared cache.mount cache directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -144,6 +153,7 @@
       "--snapshots-per-disk",
       "6"
     ],
+    "infra_step": true,
     "name": "test save cache entry.create cache entry",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -156,6 +166,7 @@
       "--builder-name",
       "fake.x64-asan-subbuild"
     ],
+    "infra_step": true,
     "name": "test save cache entry.delete old cache entries",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -170,6 +181,7 @@
       "--snapshots-per-disk",
       "6"
     ],
+    "infra_step": true,
     "name": "test create cache entry"
   },
   {
@@ -181,6 +193,7 @@
       "--snapshots-per-disk",
       "3"
     ],
+    "infra_step": true,
     "name": "test create cache entry with count"
   },
   {
@@ -188,6 +201,7 @@
       "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
       "cleanup"
     ],
+    "infra_step": true,
     "name": "test cleanup shared cache"
   },
   {
@@ -199,6 +213,7 @@
       "--zones",
       "zone-a,zone-b"
     ],
+    "infra_step": true,
     "name": "test delete old cache entries"
   },
   {
@@ -210,6 +225,7 @@
       "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
       "cleanup"
     ],
+    "infra_step": true,
     "name": "test mount shared cache with key.cleanup leftover shared cache",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -217,10 +233,17 @@
   },
   {
     "cmd": [
-      "mkdir",
-      "-p",
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
       "/mnt/shared-cache/cache"
     ],
+    "infra_step": true,
     "name": "test mount shared cache with key.create shared cache directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -235,6 +258,7 @@
       "--cache-key",
       "board=x64/product=core/variants=asan"
     ],
+    "infra_step": true,
     "name": "test mount shared cache with key.mount cache directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -262,6 +286,7 @@
       "--cache-key",
       "board=x64/product=core/variants=asan"
     ],
+    "infra_step": true,
     "name": "test save cache entry with key.create cache entry",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -276,6 +301,7 @@
       "--cache-key",
       "board=x64/product=core/variants=asan"
     ],
+    "infra_step": true,
     "name": "test save cache entry with key.delete old cache entries",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
@@ -290,6 +316,7 @@
       "--cache-key",
       "board=x64/product=core/variants=asan"
     ],
+    "infra_step": true,
     "name": "test delete old cache entries for builder and key"
   },
   {
@@ -303,6 +330,7 @@
       "--cache-key",
       "board=x64/product=core/variants=asan"
     ],
+    "infra_step": true,
     "name": "test get valid snapshot zones with key",
     "~followup_annotations": [
       "@@@STEP_TEXT@Valid zones: us-central1-b@@@",
@@ -316,6 +344,7 @@
       "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
       "delete-old-cache-entries"
     ],
+    "infra_step": true,
     "name": "test delete old cache entries default"
   },
   {
@@ -325,6 +354,7 @@
       "--builder-name",
       "fake-builder"
     ],
+    "infra_step": true,
     "name": "test delete old cache entries for builder"
   },
   {
@@ -336,6 +366,7 @@
       "-log-level",
       "info"
     ],
+    "infra_step": true,
     "name": "test get valid snapshot zones",
     "~followup_annotations": [
       "@@@STEP_TEXT@No valid snapshot zones found@@@",

@@ -142,6 +142,7 @@
       "--cache-key",
       "board=x64/product=core/variants=asan"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -174,6 +175,7 @@
       "--cache-key",
       "board=x64/product=core/variants=asan"
     ],
+    "infra_step": true,
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
