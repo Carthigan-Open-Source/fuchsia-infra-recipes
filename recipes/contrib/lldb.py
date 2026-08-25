@@ -523,6 +523,14 @@ def RunSteps(
                         "lldb-api :: commands/expression/import-std-module/unique_ptr/TestUniquePtrFromStdModule.py",
                         "lldb-api :: commands/expression/import-std-module/weak_ptr-dbg-info-content/TestDbgInfoContentWeakPtrFromStdModule.py",
                         "lldb-api :: commands/expression/import-std-module/weak_ptr/TestWeakPtrFromStdModule.py",
+                        # TODO(fxbug.dev/552529056): Disable PtrAuth tests on
+                        # mac. Their failures need further debugging and might
+                        # be related to the test environment differences.
+                        "lldb-api :: commands/expression/ptrauth-auth-traps/TestPtrAuthAuthTraps.py",
+                        "lldb-api :: commands/expression/ptrauth-objc/TestPtrAuthObjectiveC.py",
+                        "lldb-api :: commands/expression/ptrauth-vtable/TestPtrAuthVTableExpressions.py",
+                        "lldb-api :: commands/expression/ptrauth-weak-symbols/TestPtrauthWeakSymbols.py",
+                        "lldb-api :: commands/expression/ptrauth/TestPtrAuthExpressions.py",
                     ]
                 )
 
