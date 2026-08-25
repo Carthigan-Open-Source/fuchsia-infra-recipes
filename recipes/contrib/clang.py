@@ -79,7 +79,9 @@ def RunSteps(api, props):
         enable_ml_inliner=enable_ml_inliner,
         manifest=manifest,
     )
-    llvm_dir, revision = api.git_checkout(props.remote, fallback_ref=props.revision)
+    llvm_dir, revision = api.git_checkout(
+        props.remote, fallback_ref=props.revision, max_fetch_jobs=8
+    )
     git_checkout = manifest.directories[str(llvm_dir)].git_checkout
     git_checkout.repo_url = props.remote
     git_checkout.revision = revision

@@ -178,7 +178,9 @@ def RunSteps(
     pkg_dir = staging_dir / "llvm_install"
     api.file.ensure_directory("create pkg dir", pkg_dir)
 
-    llvm_dir, revision = api.git_checkout(props.remote, fallback_ref=props.revision)
+    llvm_dir, revision = api.git_checkout(
+        props.remote, fallback_ref=props.revision, max_fetch_jobs=8
+    )
     git_checkout = manifest.directories[str(llvm_dir)].git_checkout
     git_checkout.repo_url = props.remote
     git_checkout.revision = revision
