@@ -102,4 +102,10 @@ message InputProperties {
 
   // Cache key used for shared cache snapshots.
   string cache_key = 19;
+
+  // Number of source disks to create for shared cache.
+  int32 shared_cache_source_disks = 20;
+
+  // Number of snapshots per source disk for shared cache.
+  int32 shared_cache_snapshots_per_disk = 21;
 }

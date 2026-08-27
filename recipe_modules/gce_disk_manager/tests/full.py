@@ -29,9 +29,16 @@ def RunSteps(api):
         "fake.x64-asan-subbuild",
     )
     api.gce_disk_manager.create_cache_entry(
-        "test create cache entry with count",
+        "test create cache entry with count and source disks",
         "fake.x64-asan-subbuild",
-        snapshots_per_disk=3,
+        snapshots_per_disk=1,
+        source_disks=1,
+    )
+    api.gce_disk_manager.save_cache_entry(
+        "test save cache entry ci only",
+        "fake.x64-asan-subbuild",
+        snapshots_per_disk=1,
+        source_disks=1,
     )
     api.gce_disk_manager.cleanup_shared_cache("test cleanup shared cache")
     api.gce_disk_manager.delete_old_cache_entries(

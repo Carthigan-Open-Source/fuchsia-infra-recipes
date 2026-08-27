@@ -106,6 +106,8 @@ def RunSteps(api, props):
                     "save cache entry",
                     api.buildbucket.build.builder.builder,
                     cache_key=cache_key,
+                    snapshots_per_disk=props.shared_cache_snapshots_per_disk,
+                    source_disks=props.shared_cache_source_disks,
                 )
             else:
                 api.gce_disk_manager.cleanup_shared_cache("cleanup the shared cache")
@@ -1161,6 +1163,21 @@ def GenTests(api):
             run_tests=True,
             use_shared_cache=True,
             cache_key="board=x64/product=core/variants=asan",
+        )
+        + api.path.exists(
+            api.path.cast_to_path("/mnt/shared-cache/cache/.jiri_root"),
+            api.path.cast_to_path("/mnt/shared-cache/cache/integration/.git"),
+        )
+        + api.build.create_shards()
+    )
+
+    yield (
+        test("use_shared_cache_ci_only", tryjob=False)
+        + properties(
+            run_tests=True,
+            use_shared_cache=True,
+            shared_cache_source_disks=1,
+            shared_cache_snapshots_per_disk=1,
         )
         + api.path.exists(
             api.path.cast_to_path("/mnt/shared-cache/cache/.jiri_root"),

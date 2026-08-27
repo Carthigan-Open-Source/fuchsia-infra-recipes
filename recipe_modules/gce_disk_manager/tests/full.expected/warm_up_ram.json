@@ -165,7 +165,9 @@
       "--builder-name",
       "fake.x64-asan-subbuild",
       "--snapshots-per-disk",
-      "6"
+      "6",
+      "--source-disks",
+      "2"
     ],
     "infra_step": true,
     "name": "test save cache entry.create cache entry",
@@ -193,7 +195,9 @@
       "--builder-name",
       "fake.x64-asan-subbuild",
       "--snapshots-per-disk",
-      "6"
+      "6",
+      "--source-disks",
+      "2"
     ],
     "infra_step": true,
     "name": "test create cache entry"
@@ -205,10 +209,46 @@
       "--builder-name",
       "fake.x64-asan-subbuild",
       "--snapshots-per-disk",
-      "3"
+      "1",
+      "--source-disks",
+      "1"
     ],
     "infra_step": true,
-    "name": "test create cache entry with count"
+    "name": "test create cache entry with count and source disks"
+  },
+  {
+    "cmd": [],
+    "name": "test save cache entry ci only"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "create-cache-entry",
+      "--builder-name",
+      "fake.x64-asan-subbuild",
+      "--snapshots-per-disk",
+      "1",
+      "--source-disks",
+      "1"
+    ],
+    "infra_step": true,
+    "name": "test save cache entry ci only.create cache entry",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "delete-old-cache-entries",
+      "--builder-name",
+      "fake.x64-asan-subbuild"
+    ],
+    "infra_step": true,
+    "name": "test save cache entry ci only.delete old cache entries",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
   },
   {
     "cmd": [
@@ -311,6 +351,8 @@
       "fake.x64-asan-subbuild",
       "--snapshots-per-disk",
       "6",
+      "--source-disks",
+      "2",
       "--cache-key",
       "board=x64/product=core/variants=asan"
     ],

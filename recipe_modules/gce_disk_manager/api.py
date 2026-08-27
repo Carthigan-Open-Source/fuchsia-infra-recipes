@@ -8,6 +8,7 @@ from collections.abc import Sequence
 from recipe_engine import recipe_api
 
 DEFAULT_SNAPSHOTS_PER_DISK: int = 6
+DEFAULT_SOURCE_DISKS: int = 2
 
 
 class GCEDiskManager(recipe_api.RecipeApi):
@@ -75,6 +76,8 @@ class GCEDiskManager(recipe_api.RecipeApi):
         step_name: str,
         builder_name: str,
         cache_key: str | None = None,
+        snapshots_per_disk: int | None = None,
+        source_disks: int | None = None,
     ):
         if self.m.buildbucket_util.is_tryjob:
             return
@@ -83,6 +86,8 @@ class GCEDiskManager(recipe_api.RecipeApi):
                 self.create_cache_entry(
                     "create cache entry",
                     builder_name,
+                    snapshots_per_disk=snapshots_per_disk,
+                    source_disks=source_disks,
                     cache_key=cache_key,
                 )
                 self.delete_old_cache_entries(
@@ -97,15 +102,22 @@ class GCEDiskManager(recipe_api.RecipeApi):
         self,
         step_name: str,
         builder_name: str,
-        snapshots_per_disk: int = DEFAULT_SNAPSHOTS_PER_DISK,
+        snapshots_per_disk: int | None = None,
+        source_disks: int | None = None,
         cache_key: str | None = None,
     ):
+        if not snapshots_per_disk:
+            snapshots_per_disk = DEFAULT_SNAPSHOTS_PER_DISK
+        if not source_disks:
+            source_disks = DEFAULT_SOURCE_DISKS
         args = [
             "create-cache-entry",
             "--builder-name",
             builder_name,
             "--snapshots-per-disk",
             str(snapshots_per_disk),
+            "--source-disks",
+            str(source_disks),
         ]
         if cache_key:
             args.extend(["--cache-key", cache_key])

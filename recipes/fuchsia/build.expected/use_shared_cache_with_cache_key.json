@@ -7658,6 +7658,8 @@
       "builder",
       "--snapshots-per-disk",
       "6",
+      "--source-disks",
+      "2",
       "--cache-key",
       "board=x64/product=core/variants=asan"
     ],

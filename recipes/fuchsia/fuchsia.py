@@ -388,6 +388,8 @@ def build_and_run_tests_impl(
             # needs to be passed through to build.py
             use_shared_cache=props.use_shared_cache,
             cache_key=props.cache_key,
+            shared_cache_source_disks=props.shared_cache_source_disks,
+            shared_cache_snapshots_per_disk=props.shared_cache_snapshots_per_disk,
         )
         child_build = None
         child_props = {}

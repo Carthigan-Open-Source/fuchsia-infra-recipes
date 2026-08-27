@@ -7654,7 +7654,9 @@
       "--builder-name",
       "builder",
       "--snapshots-per-disk",
-      "6"
+      "6",
+      "--source-disks",
+      "2"
     ],
     "infra_step": true,
     "luci_context": {

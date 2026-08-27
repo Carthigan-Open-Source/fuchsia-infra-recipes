@@ -219,7 +219,9 @@
       "--builder-name",
       "fake.x64-asan-subbuild",
       "--snapshots-per-disk",
-      "6"
+      "6",
+      "--source-disks",
+      "2"
     ],
     "infra_step": true,
     "luci_context": {
@@ -243,7 +245,9 @@
       "--builder-name",
       "fake.x64-asan-subbuild",
       "--snapshots-per-disk",
-      "3"
+      "1",
+      "--source-disks",
+      "1"
     ],
     "infra_step": true,
     "luci_context": {
@@ -258,7 +262,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "test create cache entry with count"
+    "name": "test create cache entry with count and source disks"
   },
   {
     "cmd": [
