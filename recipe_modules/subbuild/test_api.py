@@ -107,23 +107,25 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
         count: int = 1,
     ) -> recipe_test_api.TestData:
         """Generates step test data for query live zones step."""
-        bot_list = [
-            {
-                "bot_id": f"bot-{z}",
-                "dimensions": [
-                    {"key": "pool", "value": [pool]},
-                    {"key": "cores", "value": [str(cores)]},
-                    {"key": "zone", "value": [z, "us", "us-central"]},
-                ],
-            }
-            for z in zones
-        ]
+        core_list = str(cores).split("|")
         ret = recipe_test_api.TestData()
-        for idx in range(1, count + 1):
-            suffix = "" if idx == 1 else f" ({idx})"
-            step = (
-                step_name_prefix
-                + f"{launch_step}.query live zones for {pool} ({cores} cores){suffix}"
-            )
-            ret += self.step_data(step, self.m.json.output(bot_list))
+        for c in core_list:
+            bot_list = [
+                {
+                    "bot_id": f"bot-{z}",
+                    "dimensions": [
+                        {"key": "pool", "value": [pool]},
+                        {"key": "cores", "value": [c]},
+                        {"key": "zone", "value": [z, "us", "us-central"]},
+                    ],
+                }
+                for z in zones
+            ]
+            for idx in range(1, count + 1):
+                suffix = "" if idx == 1 else f" ({idx})"
+                step = (
+                    step_name_prefix
+                    + f"{launch_step}.query live zones for {pool} ({c} cores){suffix}"
+                )
+                ret += self.step_data(step, self.m.json.output(bot_list))
         return ret

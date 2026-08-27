@@ -288,6 +288,76 @@ def GenTests(api):
     )
 
     yield (
+        api.buildbucket_util.test("launch_builds_use_shared_cache_multi_cores")
+        + ci_properties(
+            extra_properties={
+                "parent_id": "parentid",
+                "integration_base_revision": "abc123",
+                "use_shared_cache": "true",
+            }
+        )
+        + api.step_data(
+            "launch builds.get builder dimensions for builder-subbuild1",
+            stdout=api.json.output(
+                {"config": {"dimensions": ["cores:32|44", "pool:luci.fuchsia.ci"]}}
+            ),
+        )
+        + api.step_data(
+            "launch builds.get builder dimensions for builder-subbuild2",
+            stdout=api.json.output(
+                {"config": {"dimensions": ["cores:32|44", "pool:luci.fuchsia.ci"]}}
+            ),
+        )
+        + api.subbuild.mock_live_ci_zones(
+            cores="32|44",
+            zones=("us-central1-a",),
+            launch_step="launch builds",
+            count=2,
+        )
+        + api.subbuild.child_build_steps(
+            builds=[ci_subbuild1, ci_subbuild2],
+            launch_step="launch builds",
+            collect_step="collect builds",
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "launch_builds_use_shared_cache_multi_cores_multi_zone"
+        )
+        + ci_properties(
+            extra_properties={
+                "parent_id": "parentid",
+                "integration_base_revision": "abc123",
+                "use_shared_cache": "true",
+            }
+        )
+        + api.step_data(
+            "launch builds.get builder dimensions for builder-subbuild1",
+            stdout=api.json.output(
+                {"config": {"dimensions": ["cores:32|44", "pool:luci.fuchsia.ci"]}}
+            ),
+        )
+        + api.step_data(
+            "launch builds.get builder dimensions for builder-subbuild2",
+            stdout=api.json.output(
+                {"config": {"dimensions": ["cores:32|44", "pool:luci.fuchsia.ci"]}}
+            ),
+        )
+        + api.subbuild.mock_live_ci_zones(
+            cores="32|44",
+            zones=("us-central1-a", "us-central1-b", "us-east1-b", "us-east1-c"),
+            launch_step="launch builds",
+            count=2,
+        )
+        + api.subbuild.child_build_steps(
+            builds=[ci_subbuild1, ci_subbuild2],
+            launch_step="launch builds",
+            collect_step="collect builds",
+        )
+    )
+
+    yield (
         api.buildbucket_util.test(
             "launch_builds_ci_missing_builder_dims", status="INFRA_FAILURE"
         )

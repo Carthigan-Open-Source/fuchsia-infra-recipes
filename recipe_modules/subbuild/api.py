@@ -166,55 +166,24 @@ class SubbuildApi(recipe_api.RecipeApi):
                         builder.builder,
                         cache_key=cache_key,
                     )
-                    if len(valid_zones) == 1:
-                        dimensions = [
-                            common_pb2.RequestedDimension(
-                                key="zone",
-                                value=valid_zones[0],
-                                expiration=duration_pb2.Duration(seconds=60),
-                            )
-                        ]
-                    elif len(valid_zones) > 1:
+                    if valid_zones:
                         primary_zone = valid_zones[(build_id + i) % len(valid_zones)]
-                        dimensions = [
-                            common_pb2.RequestedDimension(
-                                key="zone",
-                                value=primary_zone,
-                                expiration=duration_pb2.Duration(seconds=60),
-                            ),
-                            common_pb2.RequestedDimension(
-                                key="zone",
-                                value="|".join(valid_zones),
-                                expiration=duration_pb2.Duration(seconds=120),
-                            ),
-                        ]
+                        dimensions = self._build_zone_dimensions(
+                            primary_zone=primary_zone,
+                            valid_zones=valid_zones,
+                        )
                 elif self.m.buildbucket_util.is_ci:
                     builder_dims = self.get_builder_dimensions(builder)
                     pool = builder_dims.get("pool")
                     cores = builder_dims.get("cores")
                     ci_zones = self.get_ci_zones(pool=pool, cores=cores)
-                    if len(ci_zones) == 1:
-                        dimensions = [
-                            common_pb2.RequestedDimension(
-                                key="zone",
-                                value=ci_zones[0],
-                                expiration=duration_pb2.Duration(seconds=60),
-                            )
-                        ]
-                    elif len(ci_zones) > 1:
+                    if ci_zones:
                         primary_zone = ci_zones[(build_id + i) % len(ci_zones)]
-                        dimensions = [
-                            common_pb2.RequestedDimension(
-                                key="zone",
-                                value=primary_zone,
-                                expiration=duration_pb2.Duration(seconds=60),
-                            ),
-                            common_pb2.RequestedDimension(
-                                key="zone",
-                                value="|".join(ci_zones),
-                                expiration=duration_pb2.Duration(seconds=120),
-                            ),
-                        ]
+                        dimensions = self._build_zone_dimensions(
+                            primary_zone=primary_zone,
+                            valid_zones=ci_zones,
+                            cores=cores,
+                        )
             reqs.append(
                 self.m.buildbucket.schedule_request(
                     project=builder.project,
@@ -341,19 +310,21 @@ class SubbuildApi(recipe_api.RecipeApi):
                 "Cores dimension is required to query active zones"
             )
 
-        bots = self.m.swarming.list_bots(
-            step_name=f"query live zones for {pool} ({cores} cores)",
-            dimensions={"pool": pool, "cores": str(cores)},
-            fields=["items(dimensions)"],
-        )
-
+        core_list = [c.strip() for c in str(cores).split("|") if c.strip()]
         zones = set()
-        for bot in bots:
-            if bot.is_dead or bot.quarantined or not bot.dimensions:
-                continue
-            for zone in bot.dimensions.get("zone", []):
-                if _GCE_ZONE_PATTERN.match(zone):
-                    zones.add(zone)
+        for c in core_list:
+            bots = self.m.swarming.list_bots(
+                step_name=f"query live zones for {pool} ({c} cores)",
+                dimensions={"pool": pool, "cores": c},
+                fields=["items(dimensions)"],
+            )
+
+            for bot in bots:
+                if bot.is_dead or bot.quarantined or not bot.dimensions:
+                    continue
+                for zone in bot.dimensions.get("zone", []):
+                    if _GCE_ZONE_PATTERN.match(zone):
+                        zones.add(zone)
 
         result = sorted(zones)
         if not result:
@@ -366,6 +337,43 @@ class SubbuildApi(recipe_api.RecipeApi):
         )
         self.m.step.active_result.presentation.logs["zones"] = result
         return result
+
+    def _build_zone_dimensions(
+        self,
+        primary_zone: str,
+        valid_zones: list[str],
+        cores: str | None = None,
+    ) -> list[common_pb2.RequestedDimension]:
+        """Constructs RequestedDimension entries for zone fallback.
+
+        Swarming enforces a hard limit of at most 8 dimension combinations per
+        task slice. To avoid exceeding this limit when multi-core dimensions (e.g.
+        'cores:32|44') or multi-zone fallbacks are used, the secondary fallback
+        tier is capped at floor(8 / num_cores).
+        """
+        dimensions = [
+            common_pb2.RequestedDimension(
+                key="zone",
+                value=primary_zone,
+                expiration=duration_pb2.Duration(seconds=60),
+            )
+        ]
+        if len(valid_zones) > 1:
+            num_cores = (
+                len([c for c in str(cores).split("|") if c.strip()]) if cores else 1
+            )
+            max_zones = max(1, 8 // max(1, num_cores))
+            fallback_zones = sorted(valid_zones)[:max_zones]
+
+            if len(fallback_zones) > 1:
+                dimensions.append(
+                    common_pb2.RequestedDimension(
+                        key="zone",
+                        value="|".join(fallback_zones),
+                        expiration=duration_pb2.Duration(seconds=120),
+                    )
+                )
+        return dimensions
 
     def collect(
         self,
