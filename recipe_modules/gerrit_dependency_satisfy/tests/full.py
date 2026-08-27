@@ -227,15 +227,17 @@ def GenTests(api):
         work_in_progress=False,
         submit_requirements_satisfied=True,
         num_changes=1,
+        returned_change_id=None,
     ):
         dep_host = dep_host or gerrit_host
+        actual_change_id = returned_change_id or change_id
 
         message = "\n".join(
             [
                 "Implementing Feature X",
                 "",
                 "Bug: 123456",
-                f"Change-Id: {change_id}",
+                f"Change-Id: {actual_change_id}",
             ]
             + [f"Depends-on: {d}" for d in depends_on]
         )
@@ -259,8 +261,8 @@ def GenTests(api):
 
         changes = [
             {
-                "id": change_id,
-                "change_id": change_id,
+                "id": actual_change_id,
+                "change_id": actual_change_id,
                 "project": "myProject",
                 "_number": 13532,
                 "branch": "main",
@@ -722,5 +724,29 @@ def GenTests(api):
         + api.post_process(
             post_process.MustRun,
             "other.change myProject~3965.send same repo circular dependency comment",
+        )
+    )
+
+    yield (
+        api.test("partial_change_id_match")
+        + options()
+        + change_query_test_data(
+            "other",
+            depends_on=["I84d1dd2e16123d7bae3743caad05d5456a6a696"],
+        )
+        + get_dependency_status_test_data(
+            "other",
+            "I84d1dd2e16123d7bae3743caad05d5456a6a696",
+            "myProject~3965",
+            returned_change_id="I84d1dd2e16123d7bae3743caad05d5456a6a6964",
+        )
+        + send_comments("other", "myProject~3965")
+        + api.post_process(
+            post_process.DoesNotRun,
+            "other.change myProject~3965.set Dependencies-Satisfied +1",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "other.change myProject~3965.send comments",
         )
     )

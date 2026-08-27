@@ -658,6 +658,20 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                     dep_change_id, gerrit_host, message, change, dry_run
                 )
                 raise BadDependOnException(full_error_comment)
+
+            # Check if the change_id matches exactly because Gerrit queries support
+            # prefix/substring matching and may return a CL even if the user
+            # specified a truncated/partial Change-Id.
+            if changes[0]["change_id"] != dep_change_id:
+                message = (
+                    f"is a partial match for `{changes[0]['change_id']}`. "
+                    "Change-Ids must match character-for-character."
+                )
+                full_error_comment = self._send_change_id_error_comment(
+                    dep_change_id, gerrit_host, message, change, dry_run
+                )
+                raise BadDependOnException(full_error_comment)
+
             dep_infos.add(Change(dep_host, changes[0]))
 
             # Update lookup dict
