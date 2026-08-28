@@ -51,4 +51,7 @@ message InputProperties {
 
   // The name of the tree to get/set the status for.
   string tree_name = 8;
+
+  // Prefix to use for bug tracker links (e.g. "https://fxbug.dev/").
+  string bug_link_prefix = 9;
 }
