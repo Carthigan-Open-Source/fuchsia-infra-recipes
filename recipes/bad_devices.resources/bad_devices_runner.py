@@ -26,6 +26,7 @@ from __future__ import annotations
 import argparse
 import datetime
 import json
+import urllib.parse
 from collections.abc import Sequence
 
 import numpy as np
@@ -132,14 +133,15 @@ def compute_pearson_residual(
     grand_total: int,
 ) -> float:
     """Compute standardized Pearson residual Z-score for an observed cell."""
-    assert grand_total > 0
-    assert expected_fails > 0
+    if grand_total <= 0 or expected_fails <= 0:
+        return 0.0
 
     p_row = row_total / grand_total
     p_col = col_total_fails / grand_total
 
     denom_sq = expected_fails * (1.0 - p_row) * (1.0 - p_col)
-    assert denom_sq > 0
+    if denom_sq <= 0:
+        return 0.0
     return float((observed_fails - expected_fails) / np.sqrt(denom_sq))
 
 
@@ -163,9 +165,6 @@ def run_pipeline(df: pd.DataFrame, alpha: float) -> list[dict]:
 
         for bot_id, bot_group in group.groupby("bot_id"):
             bot_group_sorted = bot_group.sort_values("run_date").copy()
-            if len(bot_group_sorted) < 5:
-                continue
-
             r_max = run_forward_bocd(bot_group_sorted)
             stable_slice = bot_group_sorted.iloc[-r_max:]
 
@@ -198,10 +197,10 @@ def run_pipeline(df: pd.DataFrame, alpha: float) -> list[dict]:
             }
 
         # We need at least two active bots to perform a peer comparison.
-        if len(bot_stable_data) < 2:
+        bot_ids = list(bot_stable_data.keys())
+        if len(bot_ids) < 2:
             continue
 
-        bot_ids = list(bot_stable_data.keys())
         table = np.array(
             [
                 [bot_stable_data[bid]["passes"], bot_stable_data[bid]["failures"]]
@@ -209,16 +208,19 @@ def run_pipeline(df: pd.DataFrame, alpha: float) -> list[dict]:
             ]
         )
 
-        # If all compared devices had 100% success or 100% failure, there is zero variance across peers.
-        # Skipping avoids scipy ValueError ("expected frequencies has a zero element").
-        if np.all(table[:, 0] == 0) or np.all(table[:, 1] == 0):
+        # If all compared devices had 100% success or 100% failure, or if any marginal sum is 0,
+        # there is zero variance across peers.
+        if np.any(table.sum(axis=0) == 0) or np.any(table.sum(axis=1) == 0):
             continue
 
-        if len(bot_ids) == 2:
-            # Use Fisher's exact test for 2x2 contingency tables.
-            _, p_val = stats.fisher_exact(table)
-        else:
-            _, p_val, _, _ = stats.chi2_contingency(table, correction=False)
+        try:
+            if len(bot_ids) == 2:
+                # Use Fisher's exact test for 2x2 contingency tables.
+                _, p_val = stats.fisher_exact(table)
+            else:
+                _, p_val, _, _ = stats.chi2_contingency(table, correction=False)
+        except ValueError:
+            continue
 
         # Expected cell frequencies under row/column independence:
         row_sums = table.sum(axis=1)
@@ -319,6 +321,152 @@ def run_pipeline(df: pd.DataFrame, alpha: float) -> list[dict]:
     return anomalies
 
 
+def group_by(seq, key):
+    """Group items in sequence by key function."""
+    groups = {}
+    for item in seq:
+        groups.setdefault(key(item), []).append(item)
+    return groups
+
+
+def summarize_bots(anomalies: list[dict]) -> list[dict]:
+    """Group anomalies by bot_id and compute summary metrics."""
+    by_bot_id = group_by(anomalies, lambda a: a["bot_id"])
+    unique_bots = []
+    for bot_id, group in by_bot_id.items():
+        # Pick the anomaly with the highest statistical residual (Z-score)
+        worst_anomaly = max(group, key=lambda a: a["statistical_residual"])
+        status = (
+            "FAILING"
+            if any(a["recent_status"] == "FAILING" for a in group)
+            else "RECOVERING"
+        )
+        unique_bots.append(
+            {
+                "bot_id": bot_id,
+                "test_environment": worst_anomaly["test_environment"],
+                "builder": worst_anomaly["builder"],
+                "anomaly_count": len(group),
+                "max_residual": worst_anomaly["statistical_residual"],
+                "worst_fail_rate": worst_anomaly["observed_rate"],
+                "peer_rate": worst_anomaly["peer_rate"],
+                "worst_test": worst_anomaly["test_id"],
+                "status": status,
+            }
+        )
+    return sorted(unique_bots, key=lambda b: b["bot_id"])
+
+
+def format_summary_html(unique_bots: list[dict], anomalies: list[dict]) -> str:
+    """Generate HTML presentation tables for unique bots and test anomalies."""
+    if not anomalies:
+        return "No persistent bot outliers detected."
+
+    sorted_anomalies = sorted(anomalies, key=lambda a: (a["bot_id"], a["test_id"]))
+
+    lines = [
+        "<br/><div style='background-color: #f8f9fa; border: 1px solid #d1d5db; border-radius: 4px; padding: 10px 14px; margin-bottom: 14px; font-family: sans-serif; font-size: 12px; line-height: 1.6;'>",
+        "  <b>Report Notes:</b><br/>",
+        "  • <b>Status</b>: <span style='color: red; font-weight: bold;'>&#x1F534; FAILING</span> = active failures on recent runs. <span style='color: #d97706; font-weight: bold;'>&#x1F7E1; RECOVERING</span> = zero failures on the latest active execution day (monitoring to confirm recovery changepoint).<br/>",
+        "  • <b>Days Since Changepoint</b>: The number of active execution days evaluated since the bot's most recent changepoint up to today.<br/>",
+        "  • <i>Complete raw data available in <b>'anomalies.json'</b> and <b>'unique_bots_summary.json'</b> logs.</i>",
+        "</div>",
+        f"<h3>Table 1: Unique Bad Bots Summary ({len(unique_bots)} Bots)</h3>",
+        "<table border='1' cellpadding='4' style='border-collapse: collapse; font-family: monospace; font-size: 12px;'>",
+        "  <tr style='background-color: #f2f2f2;'>",
+        "    <th>Bot ID</th>",
+        "    <th>Status</th>",
+        "    <th>Environment</th>",
+        "    <th>Flagged Tests</th>",
+        "    <th>Bot Fail Rate</th>",
+        "    <th>Peer Fail Rate</th>",
+        "    <th>Max Z-Score</th>",
+        "  </tr>",
+    ]
+    for b in unique_bots:
+        bot_id = b["bot_id"]
+        swarming_url = f"https://chrome-swarming.appspot.com/bot?id={bot_id}"
+        status_html = (
+            "<span style='color: red; font-weight: bold;'>&#x1F534; FAILING</span>"
+            if b["status"] == "FAILING"
+            else "<span style='color: #d97706; font-weight: bold;'>&#x1F7E1; RECOVERING</span>"
+        )
+        lines.append(
+            f"  <tr>"
+            f"    <td><a href='{swarming_url}' target='_blank'><b>{bot_id}</b></a></td>"
+            f"    <td align='center'>{status_html}</td>"
+            f"    <td>{b['test_environment']}</td>"
+            f"    <td align='center'>{b['anomaly_count']}</td>"
+            f"    <td align='right' style='color: red;'><b>{b['worst_fail_rate']:.1%}</b></td>"
+            f"    <td align='right'>{b['peer_rate']:.1%}</td>"
+            f"    <td align='right'>+{b['max_residual']:.2f}</td>"
+            f"  </tr>"
+        )
+    lines.append("</table><br/>")
+
+    lines.extend(
+        [
+            f"<h3>Table 2: All Detected Outlier Test Anomalies ({len(sorted_anomalies)} Test Anomalies)</h3>",
+            "<table border='1' cellpadding='4' style='border-collapse: collapse; font-family: monospace; font-size: 11px;'>",
+            "  <tr style='background-color: #f2f2f2;'>",
+            "    <th>Bot ID</th>",
+            "    <th>Status</th>",
+            "    <th>Environment</th>",
+            "    <th>Test Name</th>",
+            "    <th>Builder</th>",
+            "    <th>Fail Rate</th>",
+            "    <th>Peer Rate</th>",
+            "    <th>Z-Score</th>",
+            "    <th>q-Value</th>",
+            "    <th>Days Since Changepoint</th>",
+            "  </tr>",
+        ]
+    )
+    for a in sorted_anomalies:
+        bot_id = a["bot_id"]
+        test_id = a["test_id"]
+        builder = a["builder"]
+        task_id = a["latest_failed_task_id"]
+        build_id = a["latest_failed_build_id"]
+        project = a["project"]
+
+        swarming_bot_url = f"https://chrome-swarming.appspot.com/bot?id={bot_id}"
+
+        if task_id:
+            test_url = f"https://chrome-swarming.appspot.com/task?id={task_id}"
+        else:
+            encoded_test_id = urllib.parse.quote(test_id, safe="")
+            test_url = f"https://ci.chromium.org/ui/test/{project}/{encoded_test_id}"
+
+        if build_id:
+            builder_url = f"https://ci.chromium.org/ui/b/{build_id}"
+            builder_html = f"<a href='{builder_url}' target='_blank'>{builder}</a>"
+        else:
+            builder_html = builder
+
+        status_html = (
+            "<span style='color: red; font-weight: bold;'>&#x1F534; FAILING</span>"
+            if a["recent_status"] == "FAILING"
+            else "<span style='color: #d97706; font-weight: bold;'>&#x1F7E1; RECOVERING</span>"
+        )
+        lines.append(
+            f"  <tr>"
+            f"    <td><a href='{swarming_bot_url}' target='_blank'><b>{bot_id}</b></a></td>"
+            f"    <td align='center'>{status_html}</td>"
+            f"    <td>{a['test_environment']}</td>"
+            f"    <td style='max-width: 400px; word-break: break-all;'><a href='{test_url}' target='_blank'>{test_id}</a></td>"
+            f"    <td>{builder_html}</td>"
+            f"    <td align='right' style='color: red;'><b>{a['observed_rate']:.1%}</b></td>"
+            f"    <td align='right'>{a['peer_rate']:.1%}</td>"
+            f"    <td align='right'>+{a['statistical_residual']:.2f}</td>"
+            f"    <td align='right'>{a['q_value']:.4f}</td>"
+            f"    <td align='center'>{a['stable_window_days']}d</td>"
+            f"  </tr>"
+        )
+    lines.append("</table><br/>")
+    return "".join(lines)
+
+
 COLUMNS = [
     "bot_id",
     "test_id",
@@ -336,14 +484,12 @@ COLUMNS = [
 
 
 def main(args: Sequence[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(
-        description="Run Forward BOCD + Peer Chi-Squared Anomaly Detection."
-    )
+    parser = argparse.ArgumentParser(description="Run Bad Devices Anomaly Detection.")
     parser.add_argument(
         "--input-json", required=True, help="Path to input BigQuery results JSON file."
     )
     parser.add_argument(
-        "--output-json", required=True, help="Path to write output anomalies JSON file."
+        "--output-json", required=True, help="Path to write output results JSON file."
     )
     parser.add_argument(
         "--alpha",
@@ -358,9 +504,17 @@ def main(args: Sequence[str] | None = None) -> None:
 
     df = pd.DataFrame(data, columns=COLUMNS)
     anomalies = run_pipeline(df, parsed.alpha)
+    unique_bots = summarize_bots(anomalies)
+    summary_html = format_summary_html(unique_bots, anomalies)
+
+    results = {
+        "anomalies": anomalies,
+        "unique_bots": unique_bots,
+        "summary_html": summary_html,
+    }
 
     with open(parsed.output_json, "w") as f:
-        json.dump(anomalies, f, indent=2)
+        json.dump(results, f, indent=2)
 
 
 if __name__ == "__main__":

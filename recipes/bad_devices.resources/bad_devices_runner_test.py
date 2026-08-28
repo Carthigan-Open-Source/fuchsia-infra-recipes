@@ -246,6 +246,67 @@ class TestRunPipeline(unittest.TestCase):
         self.assertGreater(anomaly["statistical_residual"], 1.96)
         self.assertLessEqual(anomaly["q_value"], 0.05)
 
+    def test_detects_bad_bot_with_compressed_healthy_peers(self) -> None:
+        """Assert that single-row summary records for zero-failure healthy bots are correctly processed."""
+        records = [
+            # Compressed single-row healthy peers
+            {
+                "bot_id": "bot-1",
+                "test_id": "test-compressed-peers",
+                "variant_hash": "v1",
+                "project": "turquoise",
+                "builder": "ci-builder",
+                "test_environment": "Nelson",
+                "run_date": "2026-08-20",
+                "passes": 1000,
+                "failures": 0,
+                "total_tasks": 1000,
+                "latest_failed_task_id": "",
+                "latest_failed_build_id": "",
+            },
+            {
+                "bot_id": "bot-2",
+                "test_id": "test-compressed-peers",
+                "variant_hash": "v1",
+                "project": "turquoise",
+                "builder": "ci-builder",
+                "test_environment": "Nelson",
+                "run_date": "2026-08-20",
+                "passes": 1000,
+                "failures": 0,
+                "total_tasks": 1000,
+                "latest_failed_task_id": "",
+                "latest_failed_build_id": "",
+            },
+        ]
+        # Failing bot with full daily timeline
+        for i in range(1, 11):
+            records.append(
+                {
+                    "bot_id": "bot-failing",
+                    "test_id": "test-compressed-peers",
+                    "variant_hash": "v1",
+                    "project": "turquoise",
+                    "builder": "ci-builder",
+                    "test_environment": "Nelson",
+                    "run_date": f"2026-08-{i:02d}",
+                    "passes": 20,
+                    "failures": 80,
+                    "total_tasks": 100,
+                    "latest_failed_task_id": f"task-{i}",
+                    "latest_failed_build_id": f"build-{i}",
+                }
+            )
+
+        df = pd.DataFrame(records)
+        anomalies = bad_devices_runner.run_pipeline(df, alpha=0.05)
+        self.assertEqual(len(anomalies), 1)
+        anomaly = anomalies[0]
+        self.assertEqual(anomaly["bot_id"], "bot-failing")
+        self.assertEqual(anomaly["recent_status"], "FAILING")
+        self.assertEqual(anomaly["latest_failed_task_id"], "task-10")
+        self.assertEqual(anomaly["latest_failed_build_id"], "build-10")
+
     def test_detects_recovering_bot_status(self) -> None:
         # bot-bad experiences a 10% failure rate on Days 1-9, but on Day 10 has
         # 10 passes and 0 failures. BOCD's stable window spans all 10 days,
@@ -317,6 +378,73 @@ class TestRunPipeline(unittest.TestCase):
         self.assertEqual(anomaly["latest_failed_build_id"], "build-9")
 
 
+class TestSummaryFormatting(unittest.TestCase):
+    def test_group_by_and_summarize_bots(self) -> None:
+        anomalies = [
+            {
+                "bot_id": "bot-1",
+                "test_id": "test-A",
+                "test_environment": "Astro",
+                "builder": "builder-1",
+                "statistical_residual": 2.5,
+                "observed_rate": 0.3,
+                "peer_rate": 0.05,
+                "recent_status": "RECOVERING",
+                "latest_failed_task_id": "task-1",
+                "latest_failed_build_id": "build-1",
+                "q_value": 0.01,
+                "stable_window_days": 10,
+                "project": "turquoise",
+            },
+            {
+                "bot_id": "bot-1",
+                "test_id": "test-B",
+                "test_environment": "Astro",
+                "builder": "builder-2",
+                "statistical_residual": 4.5,
+                "observed_rate": 0.6,
+                "peer_rate": 0.05,
+                "recent_status": "FAILING",
+                "latest_failed_task_id": "task-2",
+                "latest_failed_build_id": "build-2",
+                "q_value": 0.001,
+                "stable_window_days": 5,
+                "project": "turquoise",
+            },
+        ]
+        unique_bots = bad_devices_runner.summarize_bots(anomalies)
+        self.assertEqual(
+            unique_bots,
+            [
+                {
+                    "bot_id": "bot-1",
+                    "status": "FAILING",
+                    "test_environment": "Astro",
+                    "anomaly_count": 2,
+                    "max_residual": 4.5,
+                    "worst_fail_rate": 0.6,
+                    "peer_rate": 0.05,
+                    "worst_test": "test-B",
+                    "builder": "builder-2",
+                }
+            ],
+        )
+
+        html = bad_devices_runner.format_summary_html(unique_bots, anomalies)
+        self.assertIn("Table 1: Unique Bad Bots Summary (1 Bots)", html)
+        self.assertIn(
+            "Table 2: All Detected Outlier Test Anomalies (2 Test Anomalies)",
+            html,
+        )
+        self.assertIn("bot-1", html)
+        self.assertIn("test-A", html)
+        self.assertIn("test-B", html)
+
+    def test_format_summary_html_empty(self) -> None:
+        html = bad_devices_runner.format_summary_html([], [])
+        self.assertEqual(html, "No persistent bot outliers detected.")
+
+
 class TestMainCLI(unittest.TestCase):
     def test_main_cli_empty_data(self) -> None:
         f_in = self.enterContext(tempfile.NamedTemporaryFile("w"))
@@ -329,7 +457,14 @@ class TestMainCLI(unittest.TestCase):
             ["--input-json", f_in.name, "--output-json", f_out.name]
         )
         res = json.load(f_out)
-        self.assertEqual(res, [])
+        self.assertEqual(
+            res,
+            {
+                "anomalies": [],
+                "unique_bots": [],
+                "summary_html": "No persistent bot outliers detected.",
+            },
+        )
 
 
 if __name__ == "__main__":

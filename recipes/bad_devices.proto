@@ -1,0 +1,21 @@
+// Copyright 2026 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.bad_devices;
+
+message InputProperties {
+  // BigQuery project to query telemetry data from.
+  string bigquery_project = 1;
+
+  // Telemetry lookback window in days (default 30).
+  int32 lookback_days = 2;
+
+  // Dry run mode (do not file Buganizer alerts or write back to BQ).
+  bool dry_run = 3;
+
+  // Significance threshold for Benjamini-Hochberg FDR (default 0.05).
+  float alpha = 4;
+}
