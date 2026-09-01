@@ -1,0 +1,27 @@
+diff --git a/llvm/lib/Support/CrashRecoveryContext.cpp b/llvm/lib/Support/CrashRecoveryContext.cpp
+index 1ba0c2383dae..58f95d1d1d4f 100644
+--- a/llvm/lib/Support/CrashRecoveryContext.cpp
++++ b/llvm/lib/Support/CrashRecoveryContext.cpp
+@@ -15,6 +15,9 @@
+ #include <cassert>
+ #include <mutex>
+ #include <setjmp.h>
++#ifdef __APPLE__
++#include <sys/resource.h>
++#endif
+ 
+ using namespace llvm;
+ 
+diff --git a/llvm/lib/Support/ProgramStack.cpp b/llvm/lib/Support/ProgramStack.cpp
+index 66f74ff660b2..aa016116f3c5 100644
+--- a/llvm/lib/Support/ProgramStack.cpp
++++ b/llvm/lib/Support/ProgramStack.cpp
+@@ -22,6 +22,8 @@
+ # include "llvm/Support/thread.h"
+ #endif
+ 
++#include <cstdlib>
++
+ using namespace llvm;
+ 
+ uintptr_t llvm::getStackPointer() {

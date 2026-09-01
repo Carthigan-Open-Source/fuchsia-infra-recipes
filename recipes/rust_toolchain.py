@@ -224,6 +224,12 @@ def RunSteps(api, props):
                     ["git", "rev-parse", "HEAD"],
                     stdout=api.raw_io.output_text(name="llvm-revision"),
                 ).stdout.strip()
+                # TODO(b/555801264): Patch LLVM to mitigate missing header on mac.
+                try:
+                    api.git.apply_patchfile(api.resource("mac_header.patch"))
+                except api.step.StepFailure:  # pragma: no cover
+                    # Do nothing if patching failed.
+                    pass
 
     api.step.empty("Rust revision", step_text=revision)
     api.step.empty("LLVM revision", step_text=llvm_revision)
