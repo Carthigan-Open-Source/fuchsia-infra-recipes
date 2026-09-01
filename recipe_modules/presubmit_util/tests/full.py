@@ -66,6 +66,7 @@ def GenTests(api):
         tryjobs=None,
         tryjobs_gerrit_host="alternate-review.googlesource.com",
         presubmit_status_gerrit_label="Verified",
+        presubmit_trigger_label=None,
         update_script=None,
         change_number=None,
         patchset_number=None,
@@ -75,6 +76,8 @@ def GenTests(api):
         kwargs = {}
         if labels_to_set is not None:
             kwargs["labels_to_set"] = labels_to_set
+        if presubmit_trigger_label is not None:
+            kwargs["presubmit_trigger_label"] = presubmit_trigger_label
         return json_format.MessageToDict(
             DownstreamProject(
                 name=name,
@@ -249,6 +252,59 @@ def GenTests(api):
         api.test("project_with_update_script")
         + api.properties(
             downstream_projects=[downstream_project(update_script="update.sh")],
+            roll_options=api.auto_roller.Options(
+                remote="https://example.googlesource.com/foo", dry_run=True
+            ),
+            wait_for_presubmit=False,
+        )
+        + api.step_data(
+            "trigger presubmits.foo_external_presubmit: run update_script.get change details",
+            api.json.output(
+                {
+                    "_number": 456,
+                    "current_revision": "abc",
+                    "current_revision_number": 1,
+                    "status": "NEW",
+                }
+            ),
+        )
+        + api.presubmit_util.wait_for_presubmit("foo_external_presubmit", success=True)
+    )
+    yield (
+        api.test("project_with_update_script_commit_queue_zero")
+        + api.properties(
+            downstream_projects=[
+                downstream_project(
+                    update_script="update.sh",
+                    labels_to_set={"Commit-Queue": 0},
+                )
+            ],
+            roll_options=api.auto_roller.Options(
+                remote="https://example.googlesource.com/foo", dry_run=True
+            ),
+            wait_for_presubmit=False,
+        )
+        + api.step_data(
+            "trigger presubmits.foo_external_presubmit: run update_script.get change details",
+            api.json.output(
+                {
+                    "_number": 456,
+                    "current_revision": "abc",
+                    "current_revision_number": 1,
+                    "status": "NEW",
+                }
+            ),
+        )
+    )
+    yield (
+        api.test("project_with_update_script_trigger_label")
+        + api.properties(
+            downstream_projects=[
+                downstream_project(
+                    update_script="update.sh",
+                    presubmit_trigger_label="Test-Trigger",
+                )
+            ],
             roll_options=api.auto_roller.Options(
                 remote="https://example.googlesource.com/foo", dry_run=True
             ),

@@ -186,6 +186,12 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                         ],
                     )
 
+                    labels_to_set = {}
+                    if downstream_project.presubmit_trigger_label:
+                        labels_to_set[downstream_project.presubmit_trigger_label] = 1
+                        labels_to_set["Commit-Queue"] = 0
+                    labels_to_set.update(downstream_project.labels_to_set)
+
                     change = self.m.auto_roller.attempt_roll(
                         self.m.auto_roller.Options(
                             remote="https://"
@@ -196,12 +202,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                             dry_run=True,
                             push_options=["banned-words~skip"],
                             push_timeout_secs=60 * 60,
-                            labels_to_set={
-                                downstream_project.presubmit_trigger_label: 1,
-                                "Commit-Queue": 0,
-                            }
-                            if downstream_project.presubmit_trigger_label
-                            else {},
+                            labels_to_set=labels_to_set,
                             commit_untracked=True,
                         ),
                         repo_dir=root_checkout_dir,
