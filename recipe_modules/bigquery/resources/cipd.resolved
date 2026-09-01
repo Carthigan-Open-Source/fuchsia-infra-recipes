@@ -2,13 +2,13 @@
 # Do not modify manually. All changes will be overwritten.
 
 fuchsia/infra/bigquery/linux-amd64
-	git_revision:42ac5cfd31c2a51a38bdbd16f698de86ef990b13
-	MOmG84PI9maf6yr15hT9HKkVOA1MOmJyUuxSNQfZCtoC
+	git_revision:3f6c61e8105145b84c9eedf18c033c92c8d0f16a
+	Ym_BFXmkrp20zdox0yV0ZcD7XOoCin8DstZjoToiH30C
 
 fuchsia/infra/bigquery/mac-amd64
-	git_revision:42ac5cfd31c2a51a38bdbd16f698de86ef990b13
-	lJ9t5JRshtPoFTVvMuiXcS2cvdQarKXg_It4qUWYNb0C
+	git_revision:3f6c61e8105145b84c9eedf18c033c92c8d0f16a
+	ccV5jHpUCOus38Xj65GbB-IXMMmoaXYpW0OGAzI0uYwC
 
 fuchsia/infra/bigquery/mac-arm64
-	git_revision:42ac5cfd31c2a51a38bdbd16f698de86ef990b13
-	2DAa-7a2265yq8Mm6WEK8lE86F8Narn1IhJNm9pvqYMC
+	git_revision:3f6c61e8105145b84c9eedf18c033c92c8d0f16a
+	z38A1yT29bm5frwbets7dqkKn5m78f2HF0EujUsdpgkC
