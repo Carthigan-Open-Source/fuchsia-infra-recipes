@@ -155,41 +155,55 @@ class SubbuildApi(recipe_api.RecipeApi):
         if gitiles_commit is None:
             gitiles_commit = self.m.buildbucket.INHERIT
         build_id = int(self.m.buildbucket.build.id or 0)
+        checked_regions: dict[str, bool] = {}
+        regions_quota_info: dict[str, Any] = {}
         for i, builder_name in enumerate(builder_names):
             builder = self.split_builder(builder_name)
             dimensions = None
-            if properties.get("use_shared_cache"):
+            req_properties = dict(properties)
+            if req_properties.get("use_shared_cache"):
+                candidate_zones = []
+                cores = None
                 if self.m.buildbucket_util.is_tryjob:
-                    cache_key = properties.get("cache_key")
-                    valid_zones = self.m.gce_disk_manager.get_valid_snapshot_zones(
+                    cache_key = req_properties.get("cache_key")
+                    candidate_zones = self.m.gce_disk_manager.get_valid_snapshot_zones(
                         f"get valid snapshot zones for {builder.builder}",
                         builder.builder,
                         cache_key=cache_key,
                     )
-                    if valid_zones:
-                        primary_zone = valid_zones[(build_id + i) % len(valid_zones)]
-                        dimensions = self._build_zone_dimensions(
-                            primary_zone=primary_zone,
-                            valid_zones=valid_zones,
-                        )
                 elif self.m.buildbucket_util.is_ci:
                     builder_dims = self.get_builder_dimensions(builder)
                     pool = builder_dims.get("pool")
                     cores = builder_dims.get("cores")
-                    ci_zones = self.get_ci_zones(pool=pool, cores=cores)
-                    if ci_zones:
-                        primary_zone = ci_zones[(build_id + i) % len(ci_zones)]
-                        dimensions = self._build_zone_dimensions(
-                            primary_zone=primary_zone,
-                            valid_zones=ci_zones,
-                            cores=cores,
-                        )
+                    candidate_zones = self.get_ci_zones(pool=pool, cores=cores)
+
+                quota_healthy_zones = []
+                for zone in candidate_zones or []:
+                    region = "-".join(zone.split("-")[:-1])
+                    if region not in checked_regions:
+                        is_healthy, q_info = self.check_region_ssd_quota(region)
+                        checked_regions[region] = is_healthy
+                        regions_quota_info[region] = q_info
+                    if checked_regions[region]:
+                        quota_healthy_zones.append(zone)
+
+                if quota_healthy_zones:
+                    primary_zone = quota_healthy_zones[
+                        (build_id + i) % len(quota_healthy_zones)
+                    ]
+                    dimensions = self._build_zone_dimensions(
+                        primary_zone=primary_zone,
+                        valid_zones=quota_healthy_zones,
+                        cores=cores,
+                    )
+                else:
+                    req_properties["use_shared_cache"] = False
             reqs.append(
                 self.m.buildbucket.schedule_request(
                     project=builder.project,
                     bucket=builder.bucket,
                     builder=builder.builder,
-                    properties=properties,
+                    properties=req_properties,
                     dimensions=dimensions,
                     swarming_parent_run_id=swarming_parent_run_id,
                     priority=(
@@ -208,6 +222,9 @@ class SubbuildApi(recipe_api.RecipeApi):
                     gitiles_commit=gitiles_commit,
                 )
             )
+
+        if regions_quota_info:
+            presentation.properties["shared_cache_quota_checked"] = regions_quota_info
 
         scheduled_builds = self.m.buildbucket.schedule(
             reqs, step_name="schedule", include_sub_invs=include_sub_invs
@@ -241,6 +258,68 @@ class SubbuildApi(recipe_api.RecipeApi):
         return builder_common_pb2.BuilderID(
             project=project, bucket=bucket, builder=name
         )
+
+    def check_region_ssd_quota(
+        self, region: str, min_quota_gb: int = 40000
+    ) -> tuple[bool, dict[str, Any]]:
+        """Checks if a GCP region has sufficient SSD quota available."""
+        bucket = self.m.buildbucket.build.builder.bucket or ""
+        gcp_project = "fuchsia-infra-dev" if "dev" in bucket else "fuchsia-infra"
+
+        step_result = self.m.gcloud(
+            "compute",
+            "regions",
+            "describe",
+            region,
+            f"--project={gcp_project}",
+            "--format=json",
+            step_name=f"check SSD quota for {region}",
+            stdout=self.m.raw_io.output_text(add_output_log=True),
+            infra_step=True,
+            ok_ret="any",
+            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
+                '{"quotas": [{"metric": "SSD_TOTAL_GB", "limit": 100000.0, "usage": 50000.0}]}'
+            ),
+        )
+        quota_info: dict[str, Any] = {
+            "limit_gb": 0.0,
+            "usage_gb": 0.0,
+            "available_gb": 0.0,
+            "quota_healthy": False,
+        }
+        if step_result.retcode != 0 or not step_result.stdout:
+            step_result.presentation.step_text = (
+                "Failed to query quota (assuming insufficient)"
+            )
+            return False, quota_info
+
+        try:
+            quota_data = self.m.json.loads(step_result.stdout)
+        except ValueError:
+            step_result.presentation.step_text = (
+                "Invalid JSON from quota query (assuming insufficient)"
+            )
+            return False, quota_info
+
+        for quota in quota_data.get("quotas", []):
+            if quota.get("metric") == "SSD_TOTAL_GB":
+                limit = float(quota.get("limit") or 0.0)
+                usage = float(quota.get("usage") or 0.0)
+                available = limit - usage
+                is_healthy = available >= min_quota_gb
+                quota_info.update(
+                    {
+                        "limit_gb": limit,
+                        "usage_gb": usage,
+                        "available_gb": available,
+                        "quota_healthy": is_healthy,
+                    }
+                )
+                step_result.presentation.step_text = f"Available SSD: {available:.0f} GB (limit: {limit:.0f} GB, usage: {usage:.0f} GB)"
+                return is_healthy, quota_info
+
+        step_result.presentation.step_text = "SSD_TOTAL_GB quota metric not found"
+        return False, quota_info
 
     def get_builder_dimensions(
         self, builder_id: builder_common_pb2.BuilderID

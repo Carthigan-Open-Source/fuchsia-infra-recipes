@@ -269,6 +269,284 @@ def GenTests(api):
     )
 
     yield (
+        api.buildbucket_util.test(
+            "launch_builds_use_shared_cache_tryjob_quota_exceeded", tryjob=True
+        )
+        + try_properties(
+            extra_properties={
+                "parent_id": "parentid",
+                "integration_base_revision": "abc123",
+                "use_shared_cache": "true",
+            }
+        )
+        + api.step_data(
+            "launch builds.get valid snapshot zones for builder-subbuild1",
+            stdout=api.raw_io.output_text("us-central1-a\n"),
+        )
+        + api.step_data(
+            "launch builds.check SSD quota for us-central1",
+            stdout=api.raw_io.output_text(
+                api.json.dumps(
+                    {
+                        "quotas": [
+                            {
+                                "metric": "SSD_TOTAL_GB",
+                                "limit": 10000.0,
+                                "usage": 9950.0,
+                            }
+                        ]
+                    }
+                )
+            ),
+        )
+        + api.step_data(
+            "launch builds.get valid snapshot zones for builder-subbuild2",
+            stdout=api.raw_io.output_text("us-central1-a\n"),
+        )
+        + api.subbuild.child_build_steps(
+            builds=[try_subbuild1, try_subbuild2],
+            launch_step="launch builds",
+            collect_step="collect builds",
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "launch_builds_use_shared_cache_tryjob_multi_region_partial_quota",
+            tryjob=True,
+        )
+        + try_properties(
+            extra_properties={
+                "parent_id": "parentid",
+                "integration_base_revision": "abc123",
+                "use_shared_cache": "true",
+            }
+        )
+        + api.step_data(
+            "launch builds.get valid snapshot zones for builder-subbuild1",
+            stdout=api.raw_io.output_text("us-central1-a,us-east1-b\n"),
+        )
+        + api.step_data(
+            "launch builds.check SSD quota for us-central1",
+            stdout=api.raw_io.output_text(
+                api.json.dumps(
+                    {
+                        "quotas": [
+                            {
+                                "metric": "SSD_TOTAL_GB",
+                                "limit": 100000.0,
+                                "usage": 50000.0,
+                            }
+                        ]
+                    }
+                )
+            ),
+        )
+        + api.step_data(
+            "launch builds.check SSD quota for us-east1",
+            stdout=api.raw_io.output_text(
+                api.json.dumps(
+                    {
+                        "quotas": [
+                            {
+                                "metric": "SSD_TOTAL_GB",
+                                "limit": 10000.0,
+                                "usage": 9900.0,
+                            }
+                        ]
+                    }
+                )
+            ),
+        )
+        + api.step_data(
+            "launch builds.get valid snapshot zones for builder-subbuild2",
+            stdout=api.raw_io.output_text("us-central1-a,us-east1-b\n"),
+        )
+        + api.subbuild.child_build_steps(
+            builds=[try_subbuild1, try_subbuild2],
+            launch_step="launch builds",
+            collect_step="collect builds",
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "launch_builds_use_shared_cache_tryjob_quota_query_failure",
+            tryjob=True,
+        )
+        + try_properties(
+            extra_properties={
+                "parent_id": "parentid",
+                "integration_base_revision": "abc123",
+                "use_shared_cache": "true",
+            }
+        )
+        + api.step_data(
+            "launch builds.get valid snapshot zones for builder-subbuild1",
+            stdout=api.raw_io.output_text("us-central1-a\n"),
+        )
+        + api.step_data(
+            "launch builds.check SSD quota for us-central1",
+            retcode=1,
+            stdout=api.raw_io.output_text(""),
+        )
+        + api.step_data(
+            "launch builds.get valid snapshot zones for builder-subbuild2",
+            stdout=api.raw_io.output_text("us-central1-a\n"),
+        )
+        + api.subbuild.child_build_steps(
+            builds=[try_subbuild1, try_subbuild2],
+            launch_step="launch builds",
+            collect_step="collect builds",
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "launch_builds_use_shared_cache_tryjob_quota_invalid_json",
+            tryjob=True,
+        )
+        + try_properties(
+            extra_properties={
+                "parent_id": "parentid",
+                "integration_base_revision": "abc123",
+                "use_shared_cache": "true",
+            }
+        )
+        + api.step_data(
+            "launch builds.get valid snapshot zones for builder-subbuild1",
+            stdout=api.raw_io.output_text("us-central1-a\n"),
+        )
+        + api.step_data(
+            "launch builds.check SSD quota for us-central1",
+            stdout=api.raw_io.output_text("INVALID_JSON_NON_PARSEABLE"),
+        )
+        + api.step_data(
+            "launch builds.get valid snapshot zones for builder-subbuild2",
+            stdout=api.raw_io.output_text("us-central1-a\n"),
+        )
+        + api.subbuild.child_build_steps(
+            builds=[try_subbuild1, try_subbuild2],
+            launch_step="launch builds",
+            collect_step="collect builds",
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "launch_builds_use_shared_cache_tryjob_quota_metric_missing",
+            tryjob=True,
+        )
+        + try_properties(
+            extra_properties={
+                "parent_id": "parentid",
+                "integration_base_revision": "abc123",
+                "use_shared_cache": "true",
+            }
+        )
+        + api.step_data(
+            "launch builds.get valid snapshot zones for builder-subbuild1",
+            stdout=api.raw_io.output_text("us-central1-a\n"),
+        )
+        + api.step_data(
+            "launch builds.check SSD quota for us-central1",
+            stdout=api.raw_io.output_text(
+                api.json.dumps(
+                    {
+                        "quotas": [
+                            {
+                                "metric": "CPUS",
+                                "limit": 100.0,
+                                "usage": 50.0,
+                            }
+                        ]
+                    }
+                )
+            ),
+        )
+        + api.step_data(
+            "launch builds.get valid snapshot zones for builder-subbuild2",
+            stdout=api.raw_io.output_text("us-central1-a\n"),
+        )
+        + api.subbuild.child_build_steps(
+            builds=[try_subbuild1, try_subbuild2],
+            launch_step="launch builds",
+            collect_step="collect builds",
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "launch_builds_use_shared_cache_tryjob_no_warm_zones",
+            tryjob=True,
+        )
+        + try_properties(
+            extra_properties={
+                "parent_id": "parentid",
+                "integration_base_revision": "abc123",
+                "use_shared_cache": "true",
+            }
+        )
+        + api.step_data(
+            "launch builds.get valid snapshot zones for builder-subbuild1",
+            stdout=api.raw_io.output_text("\n"),
+        )
+        + api.step_data(
+            "launch builds.get valid snapshot zones for builder-subbuild2",
+            stdout=api.raw_io.output_text("\n"),
+        )
+        + api.subbuild.child_build_steps(
+            builds=[try_subbuild1, try_subbuild2],
+            launch_step="launch builds",
+            collect_step="collect builds",
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "launch_builds_use_shared_cache_dev_tryjob",
+            tryjob=True,
+            bucket="global.dev.try",
+        )
+        + try_properties(
+            extra_properties={
+                "parent_id": "parentid",
+                "integration_base_revision": "abc123",
+                "use_shared_cache": "true",
+            }
+        )
+        + api.step_data(
+            "launch builds.get valid snapshot zones for builder-subbuild1",
+            stdout=api.raw_io.output_text("us-central1-a\n"),
+        )
+        + api.step_data(
+            "launch builds.check SSD quota for us-central1",
+            stdout=api.raw_io.output_text(
+                api.json.dumps(
+                    {
+                        "quotas": [
+                            {
+                                "metric": "SSD_TOTAL_GB",
+                                "limit": 100000.0,
+                                "usage": 50000.0,
+                            }
+                        ]
+                    }
+                )
+            ),
+        )
+        + api.step_data(
+            "launch builds.get valid snapshot zones for builder-subbuild2",
+            stdout=api.raw_io.output_text("us-central1-a\n"),
+        )
+        + api.subbuild.child_build_steps(
+            builds=[try_subbuild1, try_subbuild2],
+            launch_step="launch builds",
+            collect_step="collect builds",
+        )
+    )
+
+    yield (
         api.buildbucket_util.test("launch_builds_use_shared_cache_single_zone")
         + ci_properties(
             extra_properties={
@@ -349,6 +627,41 @@ def GenTests(api):
             zones=("us-central1-a", "us-central1-b", "us-east1-b", "us-east1-c"),
             launch_step="launch builds",
             count=2,
+        )
+        + api.subbuild.child_build_steps(
+            builds=[ci_subbuild1, ci_subbuild2],
+            launch_step="launch builds",
+            collect_step="collect builds",
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test("launch_builds_use_shared_cache_ci_quota_exceeded")
+        + ci_properties(
+            extra_properties={
+                "parent_id": "parentid",
+                "integration_base_revision": "abc123",
+                "use_shared_cache": "true",
+            }
+        )
+        + api.step_data(
+            "launch builds.check SSD quota for us-central1",
+            stdout=api.raw_io.output_text(
+                api.json.dumps(
+                    {
+                        "quotas": [
+                            {
+                                "metric": "SSD_TOTAL_GB",
+                                "limit": 10000.0,
+                                "usage": 9980.0,
+                            }
+                        ]
+                    }
+                )
+            ),
+        )
+        + api.subbuild.mock_live_ci_zones(
+            zones=("us-central1-a",), launch_step="launch builds", count=2
         )
         + api.subbuild.child_build_steps(
             builds=[ci_subbuild1, ci_subbuild2],

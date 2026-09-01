@@ -10,11 +10,13 @@ from .test_api import SubbuildTestApi as TEST_API
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/gce_disk_manager",
+    "fuchsia/gcloud",
     "fuchsia/utils",
     "recipe_engine/buildbucket",
     "recipe_engine/json",
     "recipe_engine/led",
     "recipe_engine/properties",
+    "recipe_engine/raw_io",
     "recipe_engine/step",
     "recipe_engine/swarming",
 ]
