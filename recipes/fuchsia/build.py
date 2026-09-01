@@ -85,22 +85,42 @@ def RunSteps(api, props):
         )
 
     path = None
+    use_shared_cache = props.use_shared_cache
 
     try:
         success = False
         cache_key = props.cache_key if props.cache_key else None
-        if props.use_shared_cache:
-            path = api.gce_disk_manager.PD_SSD_CACHE_DIR
-            api.gce_disk_manager.mount_shared_cache(
-                "mount shared cache",
-                api.buildbucket.build.builder.builder,
-                cache_key=cache_key,
-            )
-        res = build(api, props, spec, path, bb_input)
+        if use_shared_cache:
+            try:
+                path = api.gce_disk_manager.PD_SSD_CACHE_DIR
+                api.gce_disk_manager.mount_shared_cache(
+                    "mount shared cache",
+                    api.buildbucket.build.builder.builder,
+                    cache_key=cache_key,
+                )
+            except api.step.StepFailure:
+                fallback_step = api.step.empty(
+                    "shared cache mount failed, falling back to clean local build"
+                )
+                fallback_step.presentation.properties["shared_cache_mount_failed"] = (
+                    True
+                )
+                api.gce_disk_manager.cleanup_shared_cache("cleanup failed shared cache")
+                use_shared_cache = False
+                path = None
+
+        res = build(
+            api,
+            props,
+            spec,
+            path,
+            bb_input,
+            use_shared_cache=use_shared_cache,
+        )
         success = True
         return res
     finally:
-        if props.use_shared_cache:
+        if use_shared_cache:
             if success:
                 api.gce_disk_manager.save_cache_entry(
                     "save cache entry",
@@ -113,12 +133,12 @@ def RunSteps(api, props):
                 api.gce_disk_manager.cleanup_shared_cache("cleanup the shared cache")
 
 
-def build(api, props, spec, path, bb_input):
+def build(api, props, spec, path, bb_input, use_shared_cache=False):
     checkout = api.checkout.from_spec(
         spec.checkout,
         use_incremental_cache=spec.build.incremental,
         path=path,
-        use_shared_cache=props.use_shared_cache,
+        use_shared_cache=use_shared_cache,
         # If collecting coverage, we don't rebase patch on HEAD because
         # we want the line numbers to match those on the patchset in
         # gerrit.
@@ -1193,6 +1213,16 @@ def GenTests(api):
             use_shared_cache=True,
         )
         + api.step_data("build.ninja", retcode=1)
+    )
+
+    yield (
+        test("use_shared_cache_mount_failure_fallback", tryjob=False)
+        + properties(
+            run_tests=True,
+            use_shared_cache=True,
+        )
+        + api.step_data("mount shared cache.mount cache directory", retcode=1)
+        + api.build.create_shards()
     )
 
     yield (
