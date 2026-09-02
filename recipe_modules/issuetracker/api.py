@@ -28,7 +28,6 @@ class IssueTrackerApi(recipe_api.RecipeApi):
         summary: str,
         description: str,
         component_id: int,
-        bug_link_prefix: str | None = None,
     ) -> Bug:
         """File a new bug.
 
@@ -37,7 +36,6 @@ class IssueTrackerApi(recipe_api.RecipeApi):
             summary (str): Summary (title) of the bug.
             description (str): Description of the bug.
             component_id (int): A component_id to attach.
-            bug_link_prefix (str): URL prefix for bug link. Defaults to BUG_LINK_PREFIX.
         """
         args = [
             self._issuetracker_tool,
@@ -55,23 +53,16 @@ class IssueTrackerApi(recipe_api.RecipeApi):
             stdout=self.m.json.output(),
             step_test_data=lambda: self.m.json.test_api.output_stream({"issueId": 605}),
         )
-        prefix = (bug_link_prefix or self.BUG_LINK_PREFIX).rstrip("/")
-        link = f"{prefix}/{int(step.stdout['issueId'])}"
+        link = f"{self.BUG_LINK_PREFIX}{int(step.stdout['issueId'])}"
         step.presentation.links["issuetracker link"] = link
         return Bug(id=step.stdout["issueId"], link=link)
 
-    def mark_issue_as_fixed(
-        self,
-        step_name: str,
-        issue_id: int,
-        bug_link_prefix: str | None = None,
-    ) -> Bug:
+    def mark_issue_as_fixed(self, step_name: str, issue_id: int) -> Bug:
         """Mark a bug as fixed and close the bug.
 
         Args:
             step_name (str): Name of the step.
             issue_id (str): issue id of the bug to close
-            bug_link_prefix (str): URL prefix for bug link. Defaults to BUG_LINK_PREFIX.
         """
         args = [
             self._issuetracker_tool,
@@ -85,8 +76,7 @@ class IssueTrackerApi(recipe_api.RecipeApi):
             stdout=self.m.json.output(),
             step_test_data=lambda: self.m.json.test_api.output_stream({"issueId": 605}),
         )
-        prefix = (bug_link_prefix or self.BUG_LINK_PREFIX).rstrip("/")
-        link = f"{prefix}/{int(step.stdout['issueId'])}"
+        link = f"{self.BUG_LINK_PREFIX}{int(step.stdout['issueId'])}"
         step.presentation.links["issuetracker link"] = link
         return Bug(id=issue_id, link=link)
 

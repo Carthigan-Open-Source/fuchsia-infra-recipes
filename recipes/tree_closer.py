@@ -126,14 +126,10 @@ def RunSteps(api, props):
                     step_name="open tree",
                     last_status=status,
                 )
-                bug_id = parse_bug_id(
-                    api, previous_status_message, props.bug_link_prefix
-                )
+                bug_id = parse_bug_id(api, previous_status_message)
                 if bug_id:
                     api.issuetracker.mark_issue_as_fixed(
-                        "mark the bug as fixed",
-                        bug_id,
-                        bug_link_prefix=props.bug_link_prefix or None,
+                        "mark the bug as fixed", bug_id
                     )
 
             # Builders are green enough, so no need to close the tree.
@@ -170,11 +166,7 @@ def RunSteps(api, props):
             )
 
         bug_link = file_bug(
-            api,
-            closure_reason,
-            props.bug_component_id,
-            culprit_ranking_text,
-            bug_link_prefix=props.bug_link_prefix or None,
+            api, closure_reason, props.bug_component_id, culprit_ranking_text
         ).link
 
         message = f"Tree is closed: {bug_link}"
@@ -500,9 +492,7 @@ def run_autogardener(api, build_ids):
     ).json.output["markdown_output"]
 
 
-def file_bug(
-    api, closure_reason, bug_component_id, culprit_ranking, bug_link_prefix=None
-):
+def file_bug(api, closure_reason, bug_component_id, culprit_ranking):
     """Every tree closure needs a tracking bug linked from the tree status.
 
     Returns:
@@ -516,7 +506,6 @@ def file_bug(
         closure_reason.bug_title(),
         description,
         component_id=bug_component_id,
-        bug_link_prefix=bug_link_prefix,
     )
 
 
@@ -543,9 +532,10 @@ def during_working_hours(now):
     return 0 <= now.weekday() <= 4 and 9 <= now.hour < 17
 
 
-def parse_bug_id(api, tree_status_message, bug_link_prefix=None):
-    prefix = (bug_link_prefix or api.issuetracker.BUG_LINK_PREFIX).rstrip("/") + "/"
-    match = re.search(f"{re.escape(prefix)}([0-9]+)", tree_status_message)
+def parse_bug_id(api, tree_status_message):
+    match = re.search(
+        f"{re.escape(api.issuetracker.BUG_LINK_PREFIX)}([0-9]+)", tree_status_message
+    )
     if not match:
         return None
     return match.group(1)
@@ -571,7 +561,6 @@ def GenTests(api):
         tree_status_age=DEFAULT_GRACE_PERIOD + datetime.timedelta(minutes=1),
         disable_on_dates=(),
         bug_component_id=None,
-        bug_link_prefix=None,
         tree_name="fuchsia",
         is_bug_present_in_tree_status_message=False,
     ):
@@ -599,8 +588,6 @@ def GenTests(api):
             tree_status_age (str): Mocked duration since the last tree status
                 update.
             disable_on_dates (seq of str): Passed as a recipe property.
-            bug_component_id (int): Passed as a recipe property.
-            bug_link_prefix (str): Passed as a recipe property.
         """
         if not builder_history:
             builder_history = {}
@@ -624,7 +611,6 @@ def GenTests(api):
             rules=rules,
             summary_regexp_ignore=list(summary_regexp_ignore),
             bug_component_id=bug_component_id,
-            bug_link_prefix=bug_link_prefix,
             disable_on_dates=list(disable_on_dates),
             tree_name=tree_name,
         )
@@ -638,8 +624,7 @@ def GenTests(api):
         status_date = datetime.datetime.utcfromtimestamp(now) - tree_status_age
         bug_link = ""
         if is_bug_present_in_tree_status_message:
-            prefix = bug_link_prefix or "https://fxbug.dev/"
-            bug_link = f": {prefix}366307034 "
+            bug_link = ": https://fxbug.dev/366307034 "
 
         res += api.step_data(
             "get current tree status",
@@ -993,18 +978,4 @@ def GenTests(api):
         "disable_dates", should_check_tree=False, disable_on_dates=["2021-12-01"]
     ) + api.step_data(
         "get current time", api.raw_io.stream_output_text("2021-12-01T12:00")
-    )
-
-    yield test(
-        name="custom_bug_link_prefix",
-        builder_history={
-            "core.arm64-asan": [
-                failure(steps={"foo": "FAILURE"}),
-                failure(steps={"foo": "FAILURE"}),
-            ],
-        },
-        rules=[dict(consecutive_failures=2, failed_step_regexp="foo")],
-        should_close_tree=True,
-        bug_component_id=434626,
-        bug_link_prefix="https://b-qa.corp.google.com/issues/",
     )

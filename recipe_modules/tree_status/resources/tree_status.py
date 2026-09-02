@@ -74,7 +74,7 @@ import requests
 JSON_PREFIX = ")]}'"
 
 TREE_STATUS_SERVICE = (
-    "https://luci-tree-status-dev.appspot.com/prpc/luci.tree_status.v1.TreeStatus"
+    "https://luci-tree-status.appspot.com/prpc/luci.tree_status.v1.TreeStatus"
 )
 
 
