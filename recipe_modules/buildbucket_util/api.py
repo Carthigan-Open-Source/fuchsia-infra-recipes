@@ -342,7 +342,10 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
                     )
                     break
                 failure_message_parts.append(failure_message_part)
-                current_length += len(failure_message_part)
+                # Add the length of the failure_message_part to the
+                # current_length plus 2 for the newline characters that will
+                # join the parts in the final message.
+                current_length += len(failure_message_part) + 2
 
             if not raise_on_failure:  # pragma: no cover
                 return
