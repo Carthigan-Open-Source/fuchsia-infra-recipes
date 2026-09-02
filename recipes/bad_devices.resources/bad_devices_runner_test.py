@@ -240,7 +240,7 @@ class TestRunPipeline(unittest.TestCase):
         self.assertEqual(anomaly["bot_id"], "bot-bad")
         self.assertEqual(anomaly["test_id"], "test-flaky-hw")
         self.assertEqual(anomaly["project"], "turquoise")
-        self.assertEqual(anomaly["recent_status"], "FAILING")
+        self.assertEqual(anomaly["status"], "FAILING")
         self.assertEqual(anomaly["latest_failed_task_id"], "task-10")
         self.assertEqual(anomaly["latest_failed_build_id"], "build-10")
         self.assertGreater(anomaly["statistical_residual"], 1.96)
@@ -303,7 +303,7 @@ class TestRunPipeline(unittest.TestCase):
         self.assertEqual(len(anomalies), 1)
         anomaly = anomalies[0]
         self.assertEqual(anomaly["bot_id"], "bot-failing")
-        self.assertEqual(anomaly["recent_status"], "FAILING")
+        self.assertEqual(anomaly["status"], "FAILING")
         self.assertEqual(anomaly["latest_failed_task_id"], "task-10")
         self.assertEqual(anomaly["latest_failed_build_id"], "build-10")
 
@@ -373,7 +373,7 @@ class TestRunPipeline(unittest.TestCase):
         self.assertEqual(len(anomalies), 1)
         anomaly = anomalies[0]
         self.assertEqual(anomaly["bot_id"], "bot-bad")
-        self.assertEqual(anomaly["recent_status"], "RECOVERING")
+        self.assertEqual(anomaly["status"], "RECOVERING")
         self.assertEqual(anomaly["latest_failed_task_id"], "task-9")
         self.assertEqual(anomaly["latest_failed_build_id"], "build-9")
 
@@ -389,7 +389,7 @@ class TestSummaryFormatting(unittest.TestCase):
                 "statistical_residual": 2.5,
                 "observed_rate": 0.3,
                 "peer_rate": 0.05,
-                "recent_status": "RECOVERING",
+                "status": "RECOVERING",
                 "latest_failed_task_id": "task-1",
                 "latest_failed_build_id": "build-1",
                 "q_value": 0.01,
@@ -404,7 +404,7 @@ class TestSummaryFormatting(unittest.TestCase):
                 "statistical_residual": 4.5,
                 "observed_rate": 0.6,
                 "peer_rate": 0.05,
-                "recent_status": "FAILING",
+                "status": "FAILING",
                 "latest_failed_task_id": "task-2",
                 "latest_failed_build_id": "build-2",
                 "q_value": 0.001,

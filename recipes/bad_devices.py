@@ -12,6 +12,7 @@ from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 
 DEPS = [
     "fuchsia/bigquery",
+    "fuchsia/bqupload",
     "fuchsia/raw_result",
     "recipe_engine/file",
     "recipe_engine/json",
@@ -84,6 +85,24 @@ def RunSteps(api, props):
     summary_step = api.step.empty("BOCD Results Summary")
     present_summary_step(api, summary_step, results)
 
+    # 6. Upload detected anomalies to BigQuery destination table if configured
+    anomalies = results["anomalies"]
+    dest_project = props.dest_bigquery_project or props.bigquery_project
+    if (
+        not props.dry_run
+        and dest_project
+        and props.dest_bigquery_dataset
+        and props.dest_bigquery_table
+        and anomalies
+    ):
+        api.bqupload.insert(
+            "Upload detected anomalies to BigQuery",
+            project=dest_project,
+            dataset=props.dest_bigquery_dataset,
+            table=props.dest_bigquery_table,
+            rows=anomalies,
+        )
+
 
 def present_summary_step(api, summary_step, results):
     """Attach presentation summary HTML and raw JSON logs to summary_step."""
@@ -103,14 +122,20 @@ def present_summary_step(api, summary_step, results):
 
 def GenTests(api):
     def properties(
-        bigquery_project="fuchsia-infra",
+        dest_bigquery_project="fuchsia-infra-monitoring-prod",
         lookback_days=30,
         alpha=0.05,
+        dry_run=False,
+        dest_bigquery_dataset="",
+        dest_bigquery_table="",
     ):
         return api.properties(
-            bigquery_project=bigquery_project,
+            dest_bigquery_project=dest_bigquery_project,
             lookback_days=lookback_days,
             alpha=alpha,
+            dry_run=dry_run,
+            dest_bigquery_dataset=dest_bigquery_dataset,
+            dest_bigquery_table=dest_bigquery_table,
         )
 
     # Mock BQ query data
@@ -135,17 +160,17 @@ def GenTests(api):
                 "bot_id": "bot-2",
                 "test_id": "test-A",
                 "variant_hash": "variant-hash",
+                "test_environment": "env",
                 "builder": "builder-A",
                 "project": "turquoise",
                 "observed_rate": 0.5,
                 "peer_rate": 0.0,
-                "q_value": 0.01,
                 "statistical_residual": 3.5,
-                "test_environment": "env",
+                "q_value": 0.01,
                 "stable_window_days": 10,
-                "recent_status": "FAILING",
                 "latest_failed_task_id": "task-123",
                 "latest_failed_build_id": "build-456",
+                "status": "FAILING",
                 "detected_timestamp": "2026-07-08T21:00:00Z",
             }
         ],
@@ -206,5 +231,56 @@ def GenTests(api):
         + api.step_data(
             "Read detected anomalies",
             api.file.read_json(mock_empty_results),
+        )
+    )
+
+    yield (
+        api.test("upload_anomalies")
+        + properties(
+            dest_bigquery_project="fuchsia-infra-monitoring-prod",
+            dest_bigquery_dataset="failure_anomalies",
+            dest_bigquery_table="failure_anomalies",
+        )
+        + api.step_data(
+            "Read Bad Devices SQL Query",
+            api.file.read_text("SELECT 1;"),
+        )
+        + api.step_data(
+            "Query historical telemetry",
+            stdout=api.raw_io.output_text(api.json.dumps(mock_bq_data)),
+        )
+        + api.step_data(
+            "Run Bad Devices outlier detection",
+            stdout=api.raw_io.output_text("Success"),
+        )
+        + api.step_data(
+            "Read detected anomalies",
+            api.file.read_json(mock_results),
+        )
+    )
+
+    yield (
+        api.test("dry_run_skip_upload")
+        + properties(
+            dry_run=True,
+            dest_bigquery_project="fuchsia-infra-monitoring-prod",
+            dest_bigquery_dataset="failure_anomalies",
+            dest_bigquery_table="failure_anomalies",
+        )
+        + api.step_data(
+            "Read Bad Devices SQL Query",
+            api.file.read_text("SELECT 1;"),
+        )
+        + api.step_data(
+            "Query historical telemetry",
+            stdout=api.raw_io.output_text(api.json.dumps(mock_bq_data)),
+        )
+        + api.step_data(
+            "Run Bad Devices outlier detection",
+            stdout=api.raw_io.output_text("Success"),
+        )
+        + api.step_data(
+            "Read detected anomalies",
+            api.file.read_json(mock_results),
         )
     )

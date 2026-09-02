@@ -178,7 +178,7 @@ def run_pipeline(df: pd.DataFrame, alpha: float) -> list[dict]:
             # indicating that recent tests are passing while the historical changepoint window
             # still contains failures from the earlier outage.
             recent_fails = last_row["failures"]
-            recent_status = "RECOVERING" if recent_fails == 0 else "FAILING"
+            status = "RECOVERING" if recent_fails == 0 else "FAILING"
 
             latest_task_id = _get_latest_id(stable_slice, "latest_failed_task_id")
             latest_build_id = _get_latest_id(stable_slice, "latest_failed_build_id")
@@ -191,7 +191,7 @@ def run_pipeline(df: pd.DataFrame, alpha: float) -> list[dict]:
                 "builder": last_row["builder"],
                 "test_environment": last_row["test_environment"],
                 "stable_window_days": r_max,
-                "recent_status": recent_status,
+                "status": status,
                 "latest_failed_task_id": latest_task_id,
                 "latest_failed_build_id": latest_build_id,
             }
@@ -303,17 +303,17 @@ def run_pipeline(df: pd.DataFrame, alpha: float) -> list[dict]:
                         "bot_id": bot_id,
                         "test_id": row["test_id"],
                         "variant_hash": row["variant_hash"],
+                        "test_environment": bot_info["test_environment"],
                         "builder": bot_info["builder"],
                         "project": bot_info["project"],
                         "observed_rate": bot_info["failures"] / bot_info["total"],
                         "peer_rate": expected_fails / bot_info["total"],
-                        "q_value": q_val,
                         "statistical_residual": residual,
-                        "test_environment": bot_info["test_environment"],
+                        "q_value": q_val,
                         "stable_window_days": bot_info["stable_window_days"],
-                        "recent_status": bot_info["recent_status"],
                         "latest_failed_task_id": bot_info["latest_failed_task_id"],
                         "latest_failed_build_id": bot_info["latest_failed_build_id"],
+                        "status": bot_info["status"],
                         "detected_timestamp": detected_timestamp,
                     }
                 )
@@ -337,9 +337,7 @@ def summarize_bots(anomalies: list[dict]) -> list[dict]:
         # Pick the anomaly with the highest statistical residual (Z-score)
         worst_anomaly = max(group, key=lambda a: a["statistical_residual"])
         status = (
-            "FAILING"
-            if any(a["recent_status"] == "FAILING" for a in group)
-            else "RECOVERING"
+            "FAILING" if any(a["status"] == "FAILING" for a in group) else "RECOVERING"
         )
         unique_bots.append(
             {
@@ -446,7 +444,7 @@ def format_summary_html(unique_bots: list[dict], anomalies: list[dict]) -> str:
 
         status_html = (
             "<span style='color: red; font-weight: bold;'>&#x1F534; FAILING</span>"
-            if a["recent_status"] == "FAILING"
+            if a["status"] == "FAILING"
             else "<span style='color: #d97706; font-weight: bold;'>&#x1F7E1; RECOVERING</span>"
         )
         lines.append(

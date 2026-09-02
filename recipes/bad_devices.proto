@@ -7,8 +7,8 @@ syntax = "proto3";
 package recipes.fuchsia.bad_devices;
 
 message InputProperties {
-  // BigQuery project to query telemetry data from.
-  string bigquery_project = 1;
+  // Deprecated: use dest_bigquery_project instead.
+  string bigquery_project = 1 [deprecated = true];
 
   // Telemetry lookback window in days (default 30).
   int32 lookback_days = 2;
@@ -18,4 +18,13 @@ message InputProperties {
 
   // Significance threshold for Benjamini-Hochberg FDR (default 0.05).
   float alpha = 4;
+
+  // Destination BigQuery dataset for anomaly upload (optional).
+  string dest_bigquery_dataset = 5;
+
+  // Destination BigQuery table for anomaly upload (optional).
+  string dest_bigquery_table = 6;
+
+  // Destination BigQuery project for anomaly upload (optional).
+  string dest_bigquery_project = 7;
 }
