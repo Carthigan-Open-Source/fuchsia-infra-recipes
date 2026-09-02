@@ -69,6 +69,10 @@ class BadDependOnException(Exception):
         return f"{type(self).__name__}: Reason: {self.message}"
 
 
+class MissingRevisionException(Exception):
+    """Exception raised when a change is missing revision details, typically due to indexing lag."""
+
+
 @dataclasses.dataclass
 class Change:
     host: str
@@ -490,6 +494,11 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                 "found bad Depends-on footer"
             ).presentation.step_text = str(e)
             return False
+        except MissingRevisionException as e:
+            self.m.step.empty(
+                "missing revision info"
+            ).presentation.step_text = f"{e}; skipping change for this iteration"
+            return False
 
         # Check if all changes in dependency_set are submitted
         for dep in dependency_set:
@@ -562,10 +571,30 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
 
         return sorted(atomic_set), sorted(dependency_set)
 
+    def _get_commit_message(self, change: ChangeDetails) -> str:
+        """Get commit message accounts for inconsistency in Gerrit details.
+
+        If the current revision is not available due to lags in eventual consistency,
+        we raise a MissingRevisionException, otherwise return the commit message.
+        """
+        current_revision = change.get("current_revision")
+        if not current_revision:
+            raise MissingRevisionException(
+                f"Change {change['id']} is missing revision info"
+            )
+        revisions = change.get("revisions") or {}
+        revision = revisions.get(current_revision) or {}
+        commit = revision.get("commit") or {}
+        message = commit.get("message")
+        if message is None:
+            raise MissingRevisionException(
+                f"Change {change['id']} is missing revision info"
+            )
+        return message
+
     def _check_atomic(self, dep_info: Change, atomic_change_ids: set[tuple]) -> bool:
         change = dep_info.details
-        current_revision = change["current_revision"]
-        commit_message = change["revisions"][current_revision]["commit"]["message"]
+        commit_message = self._get_commit_message(change)
 
         # If any of the footer matches cl in the atomic changes set, this is
         # part of atomic set
@@ -585,8 +614,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
     ) -> set[Change]:
         change = change_info.details
         gerrit_host = change_info.host
-        current_revision = change["current_revision"]
-        commit_message = change["revisions"][current_revision]["commit"]["message"]
+        commit_message = self._get_commit_message(change)
 
         # Each Depends-on footer map to one CL this change depends on
         dependencies = self.read_depends_on_footers(commit_message, gerrit_host)

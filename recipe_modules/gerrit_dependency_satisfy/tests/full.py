@@ -126,6 +126,8 @@ def GenTests(api):
         iteration=None,
         auto_submit=False,
         tag="",
+        missing_revision=False,
+        empty_revisions=False,
     ):
         message = "\n".join(
             [
@@ -149,6 +151,19 @@ def GenTests(api):
             else {"Fuchsia-Auto-Submit": {}}
         )
 
+        current_revision = (
+            "" if missing_revision else "27cc4558b5a3d3387dd11ee2df7a117e7e581822"
+        )
+        revisions = (
+            {}
+            if (missing_revision or empty_revisions)
+            else {
+                current_revision: {
+                    "commit": {"message": message},
+                }
+            }
+        )
+
         return api.step_data(
             f"{get_step_prefix(gerrit_host, iteration)}.get changes",
             api.json.output(
@@ -162,12 +177,8 @@ def GenTests(api):
                         "branch": "main",
                         "project": "myProject",
                         "_number": 3965,
-                        "current_revision": "27cc4558b5a3d3387dd11ee2df7a117e7e581822",
-                        "revisions": {
-                            "27cc4558b5a3d3387dd11ee2df7a117e7e581822": {
-                                "commit": {"message": message},
-                            }
-                        },
+                        "current_revision": current_revision,
+                        "revisions": revisions,
                         "labels": auto_submit_label,
                         "submit_requirements": [
                             {
@@ -228,6 +239,7 @@ def GenTests(api):
         submit_requirements_satisfied=True,
         num_changes=1,
         returned_change_id=None,
+        missing_revision=False,
     ):
         dep_host = dep_host or gerrit_host
         actual_change_id = returned_change_id or change_id
@@ -254,6 +266,19 @@ def GenTests(api):
             else {"Fuchsia-Auto-Submit": {}}
         )
 
+        current_revision = (
+            "" if missing_revision else "27cc4558b5a3d3387dd11ee2df7a117e7e581822"
+        )
+        revisions = (
+            {}
+            if missing_revision
+            else {
+                current_revision: {
+                    "commit": {"message": message},
+                }
+            }
+        )
+
         wip_kwargs = {}
         if work_in_progress:
             # `work_in_progress` is only set if True.
@@ -270,12 +295,8 @@ def GenTests(api):
                 "owner": {
                     "_account_id": 3873,
                 },
-                "current_revision": "27cc4558b5a3d3387dd11ee2df7a117e7e581822",
-                "revisions": {
-                    "27cc4558b5a3d3387dd11ee2df7a117e7e581822": {
-                        "commit": {"message": message},
-                    }
-                },
+                "current_revision": current_revision,
+                "revisions": revisions,
                 "current_revision_number": 2,
                 "messages": [
                     {
@@ -749,4 +770,77 @@ def GenTests(api):
             post_process.MustRun,
             "other.change myProject~3965.send comments",
         )
+    )
+
+    yield (
+        api.test("test_missing_revision_skipped")
+        + options()
+        + change_query_test_data("other", missing_revision=True)
+        + api.post_process(
+            post_process.MustRun,
+            "other.change myProject~3965.missing revision info",
+        )
+        + api.post_process(
+            post_process.StepTextContains,
+            "other.change myProject~3965.missing revision info",
+            ["missing revision info; skipping change for this iteration"],
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "other.change myProject~3965.set Dependencies-Satisfied +1",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("test_dependency_missing_revision_skipped")
+        + options()
+        + change_query_test_data("other", depends_on=["Iabcdef"])
+        + get_dependency_status_test_data(
+            "other",
+            "Iabcdef",
+            "myProject~3965",
+            dep_host="other",
+            submitted=False,
+            missing_revision=True,
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "other.change myProject~3965.missing revision info",
+        )
+        + api.post_process(
+            post_process.StepTextContains,
+            "other.change myProject~3965.missing revision info",
+            [
+                "Change Iabcdef is missing revision info; skipping change for this iteration"
+            ],
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "other.change myProject~3965.set Dependencies-Satisfied +1",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("test_valid_current_revision_empty_revisions_skipped")
+        + options()
+        + change_query_test_data("other", empty_revisions=True)
+        + api.post_process(
+            post_process.MustRun,
+            "other.change myProject~3965.missing revision info",
+        )
+        + api.post_process(
+            post_process.StepTextContains,
+            "other.change myProject~3965.missing revision info",
+            ["missing revision info; skipping change for this iteration"],
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "other.change myProject~3965.set Dependencies-Satisfied +1",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
     )
