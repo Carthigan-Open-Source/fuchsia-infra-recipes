@@ -8287,6 +8287,39 @@
     "name": "check budgets - upload to resultdb"
   },
   {
+    "cmd": [
+      "python3",
+      "-u",
+      "RECIPE_MODULE[fuchsia::disk_util]/resources/disk_usage.py",
+      "--path",
+      "[START_DIR]/fuchsia",
+      "--architecture",
+      "clean_build",
+      "--timeout",
+      "30"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "record build disk usage",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@[clean_build] Build: 140.0 GB | FS: 200.0 GB / 2000.0 GB (10.0%)@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@",
+      "@@@SET_BUILD_PROPERTY@build_size_gb@140@@@",
+      "@@@SET_BUILD_PROPERTY@disk_cache_architecture@\"clean_build\"@@@",
+      "@@@SET_BUILD_PROPERTY@disk_used_gb@200@@@"
+    ]
+  },
+  {
     "name": "$result"
   }
 ]

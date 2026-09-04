@@ -1,0 +1,26 @@
+[
+  {
+    "cmd": [
+      "python3",
+      "-u",
+      "RECIPE_MODULE[fuchsia::disk_util]/resources/disk_usage.py",
+      "--path",
+      "[CACHE]/incremental",
+      "--architecture",
+      "shared_cache",
+      "--timeout",
+      "30"
+    ],
+    "name": "record disk usage",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@[shared_cache] Build: 140.0 GB | FS: 200.0 GB / 2000.0 GB (10.0%)@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@",
+      "@@@SET_BUILD_PROPERTY@build_size_gb@140@@@",
+      "@@@SET_BUILD_PROPERTY@disk_cache_architecture@\"shared_cache\"@@@",
+      "@@@SET_BUILD_PROPERTY@disk_used_gb@200@@@"
+    ]
+  },
+  {
+    "name": "$result"
+  }
+]

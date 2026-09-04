@@ -35,6 +35,7 @@ DEPS = [
     "fuchsia/cas_util",
     "fuchsia/checkout",
     "fuchsia/cipd_util",
+    "fuchsia/disk_util",
     "fuchsia/gce",
     "fuchsia/gce_disk_manager",
     "fuchsia/gerrit",
@@ -124,6 +125,29 @@ def RunSteps(api, props):
         success = True
         return res
     finally:
+        # Determine the target path and cache architecture for disk telemetry:
+        # - shared_cache: persistent disk mounted at MOUNT_PATH (/mnt/shared-cache)
+        # - swarming_cache: incremental build tree in [CACHE]/incremental
+        # - clean_build: checkout and build tree in [START_DIR]/fuchsia
+        if use_shared_cache:
+            arch = "shared_cache"
+            target_path = api.gce_disk_manager.MOUNT_PATH
+        elif spec.build.incremental:
+            arch = "swarming_cache"
+            target_path = api.path.cache_dir / "incremental"
+        else:
+            arch = "clean_build"
+            target_path = api.path.start_dir / "fuchsia"
+
+        try:
+            api.disk_util.record_usage(
+                "record build disk usage",
+                target_path,
+                architecture=arch,
+            )
+        except Exception:  # pragma: no cover
+            pass
+
         if use_shared_cache:
             if success:
                 api.gce_disk_manager.save_cache_entry(
@@ -1068,6 +1092,7 @@ def GenTests(api):
         do_not_rebase_patch=False,
         product_bundle_override=None,
         allow_no_tests=False,
+        incremental=False,
         **kwargs,
     ):
         if kwargs.get("use_shared_cache"):
@@ -1105,6 +1130,7 @@ def GenTests(api):
                 build=Fuchsia.Build(
                     run_tests=run_tests,
                     sdk_subbuild=sdk_subbuild,
+                    incremental=incremental,
                     timeout_secs=build_timeout_secs,
                     fint_params_path="fint_params/core.textproto",
                     report_binary_sizes=True,
@@ -1229,6 +1255,44 @@ def GenTests(api):
         )
         + api.step_data("mount shared cache.mount cache directory", retcode=1)
         + api.build.create_shards()
+    )
+
+    yield (
+        test("use_shared_cache_disk_usage_failure", tryjob=False)
+        + properties(
+            run_tests=True,
+            use_shared_cache=True,
+        )
+        + api.path.exists(
+            api.path.cast_to_path("/mnt/shared-cache/cache/.jiri_root"),
+            api.path.cast_to_path("/mnt/shared-cache/cache/integration/.git"),
+        )
+        + api.step_data("record build disk usage", retcode=1)
+        + api.build.create_shards()
+        + api.post_process(post_process.StepWarning, "record build disk usage")
+        + api.post_process(
+            post_process.StepTextEquals,
+            "record build disk usage",
+            "Failed to query disk usage",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        test("swarming_incremental_cache", tryjob=False)
+        + properties(
+            run_tests=True,
+            incremental=True,
+        )
+        + api.build.fint_set_artifacts(metadata=fint_set_metadata())
+        + api.build.create_shards()
+        + api.post_process(
+            post_process.PropertyEquals,
+            "disk_cache_architecture",
+            "swarming_cache",
+        )
+        + api.post_process(post_process.DropExpectation)
     )
 
     yield (
