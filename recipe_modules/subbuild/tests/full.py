@@ -270,6 +270,88 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test(
+            "launch_builds_use_shared_cache_tryjob_many_zones_multi_cores",
+            tryjob=True,
+        )
+        + try_properties(
+            extra_properties={
+                "parent_id": "parentid",
+                "integration_base_revision": "abc123",
+                "use_shared_cache": "true",
+            }
+        )
+        + api.step_data(
+            "launch builds.get builder dimensions for builder-subbuild1",
+            stdout=api.json.output(
+                {"config": {"dimensions": ["cores:32|44", "pool:luci.fuchsia.try"]}}
+            ),
+        )
+        + api.step_data(
+            "launch builds.get builder dimensions for builder-subbuild2",
+            stdout=api.json.output(
+                {"config": {"dimensions": ["cores:32|44", "pool:luci.fuchsia.try"]}}
+            ),
+        )
+        + api.step_data(
+            "launch builds.get valid snapshot zones for builder-subbuild1",
+            stdout=api.raw_io.output_text(
+                "us-central1-a,us-central1-b,us-central1-c,us-west1-a,us-west1-b,us-west1-c\n"
+            ),
+        )
+        + api.step_data(
+            "launch builds.get valid snapshot zones for builder-subbuild2",
+            stdout=api.raw_io.output_text(
+                "us-central1-a,us-central1-b,us-central1-c,us-west1-a,us-west1-b,us-west1-c\n"
+            ),
+        )
+        + api.subbuild.child_build_steps(
+            builds=[try_subbuild1, try_subbuild2],
+            launch_step="launch builds",
+            collect_step="collect builds",
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "launch_builds_use_shared_cache_tryjob_unknown_cores_many_zones",
+            tryjob=True,
+        )
+        + try_properties(
+            extra_properties={
+                "parent_id": "parentid",
+                "integration_base_revision": "abc123",
+                "use_shared_cache": "true",
+            }
+        )
+        + api.step_data(
+            "launch builds.get builder dimensions for builder-subbuild1",
+            retcode=1,
+        )
+        + api.step_data(
+            "launch builds.get builder dimensions for builder-subbuild2",
+            retcode=1,
+        )
+        + api.step_data(
+            "launch builds.get valid snapshot zones for builder-subbuild1",
+            stdout=api.raw_io.output_text(
+                "us-central1-a,us-central1-b,us-central1-c,us-west1-a,us-west1-b,us-west1-c\n"
+            ),
+        )
+        + api.step_data(
+            "launch builds.get valid snapshot zones for builder-subbuild2",
+            stdout=api.raw_io.output_text(
+                "us-central1-a,us-central1-b,us-central1-c,us-west1-a,us-west1-b,us-west1-c\n"
+            ),
+        )
+        + api.subbuild.child_build_steps(
+            builds=[try_subbuild1, try_subbuild2],
+            launch_step="launch builds",
+            collect_step="collect builds",
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
             "launch_builds_use_shared_cache_with_cache_key", tryjob=True
         )
         + try_properties(

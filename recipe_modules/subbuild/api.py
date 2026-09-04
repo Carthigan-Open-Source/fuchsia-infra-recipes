@@ -164,6 +164,13 @@ class SubbuildApi(recipe_api.RecipeApi):
             if req_properties.get("use_shared_cache"):
                 candidate_zones = []
                 cores = None
+                builder_dims = {}
+                try:
+                    builder_dims = self.get_builder_dimensions(builder)
+                    cores = builder_dims.get("cores")
+                except self.m.step.StepFailure:
+                    pass
+
                 if self.m.buildbucket_util.is_tryjob:
                     cache_key = req_properties.get("cache_key")
                     try:
@@ -178,9 +185,7 @@ class SubbuildApi(recipe_api.RecipeApi):
                         candidate_zones = []
                 elif self.m.buildbucket_util.is_ci:
                     try:
-                        builder_dims = self.get_builder_dimensions(builder)
                         pool = builder_dims.get("pool")
-                        cores = builder_dims.get("cores")
                         candidate_zones = self.get_ci_zones(pool=pool, cores=cores)
                     except self.m.step.StepFailure:
                         candidate_zones = []
@@ -447,8 +452,11 @@ class SubbuildApi(recipe_api.RecipeApi):
             )
         ]
         if len(valid_zones) > 1:
+            # Swarming allows at most 8 dimension combinations per task slice.
+            # If cores is unknown, assume at least 2 core options (e.g. '32|44')
+            # to defensively avoid exceeding the limit.
             num_cores = (
-                len([c for c in str(cores).split("|") if c.strip()]) if cores else 1
+                len([c for c in str(cores).split("|") if c.strip()]) if cores else 2
             )
             max_zones = max(1, 8 // max(1, num_cores))
             fallback_zones = sorted(valid_zones)[:max_zones]
