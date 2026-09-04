@@ -5,7 +5,6 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@properties@{@@@",
       "@@@STEP_LOG_LINE@properties@  \"cache_key\": \"board=x64/product=core/variants=asan\",@@@",
-      "@@@STEP_LOG_LINE@properties@  \"force_shared_cache\": true,@@@",
       "@@@STEP_LOG_LINE@properties@  \"parent_id\": \"8945511751514863184\",@@@",
       "@@@STEP_LOG_LINE@properties@  \"recipe\": \"fuchsia/build\",@@@",
       "@@@STEP_LOG_LINE@properties@  \"spec\": {@@@",

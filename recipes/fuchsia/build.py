@@ -86,11 +86,7 @@ def RunSteps(api, props):
         )
 
     path = None
-    # TODO(b/482892823): Temporarily disable shared cache to mitigate failing builds.
-    # To re-enable or test shared cache, pass force_shared_cache=True.
-    use_shared_cache = props.use_shared_cache and api.properties.get(
-        "force_shared_cache", False
-    )
+    use_shared_cache = props.use_shared_cache
 
     try:
         success = False
@@ -1108,8 +1104,6 @@ def GenTests(api):
         incremental=False,
         **kwargs,
     ):
-        if kwargs.get("use_shared_cache"):
-            kwargs.setdefault("force_shared_cache", True)
         test_spec = None
         if run_tests:
             test_spec = Fuchsia.Test(
