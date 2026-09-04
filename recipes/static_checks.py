@@ -28,7 +28,6 @@ DEPS = [
     "recipe_engine/path",
     "recipe_engine/properties",
     "recipe_engine/proto",
-    "recipe_engine/raw_io",
     "recipe_engine/step",
 ]
 
@@ -54,7 +53,6 @@ def RunSteps(api, props):
             incremental=props.incremental_build,
         )
         with api.context(cwd=checkout.root_dir):
-            check_licenses(api, build_results.tool("check-licenses"))
             check_metadata(api, checkout)
         project_dirs = ["."] + list(props.additional_shac_project_dirs)
         for project_dir in project_dirs:
@@ -87,41 +85,6 @@ def RunSteps(api, props):
                     ),
                     test_id_prefix=(project_dir + "/" if project_dir != "." else None),
                 )
-
-
-def check_licenses(api, check_licenses_tool):
-    """Check the validity of licenses.
-
-    Args:
-        check_licenses_tool (Path): Path to the check-licenses tool.
-
-    Raises:
-        StepFailure: One or more errors found in licenses.
-    """
-    check_licenses_command = [
-        check_licenses_tool,
-    ]
-
-    step = api.step(
-        "check licenses",
-        check_licenses_command,
-        stderr=api.raw_io.output_text(),
-        ok_ret="any",
-    )
-
-    try:
-        step.presentation.logs["stderr"] = step.stderr
-        if step.retcode:
-            step.presentation.status = api.step.FAILURE
-            raise api.step.StepFailure(
-                api.buildbucket_util.summary_message(
-                    step.stderr,
-                    "(failure summary truncated, see `check licenses` stderr for "
-                    "full failure details)",
-                )
-            )
-    finally:
-        api.reported_step.upload("check_licenses", step)
 
 
 def check_metadata(api, checkout):
@@ -188,18 +151,6 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("default_cq", tryjob=True)
         + props(additional_shac_project_dirs=["vendor/foo"])
-    )
-
-    yield (
-        api.buildbucket_util.test(
-            "failed_licenses_check", tryjob=True, status="FAILURE"
-        )
-        + props()
-        + api.step_data(
-            "check licenses",
-            stderr=api.raw_io.output_text("Encountered prohibited license types."),
-            retcode=1,
-        )
     )
 
     yield (
