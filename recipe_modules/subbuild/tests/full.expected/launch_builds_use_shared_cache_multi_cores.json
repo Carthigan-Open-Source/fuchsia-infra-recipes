@@ -30,6 +30,7 @@
     },
     "name": "launch builds.get builder dimensions for builder-subbuild1",
     "stdin": "{\"id\": {\"bucket\": \"ci\", \"builder\": \"builder-subbuild1\", \"project\": \"fuchsia\"}}",
+    "timeout": 30,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@cores=32|44, pool=luci.fuchsia.ci@@@"
@@ -434,6 +435,7 @@
     },
     "name": "launch builds.get builder dimensions for builder-subbuild2",
     "stdin": "{\"id\": {\"bucket\": \"ci\", \"builder\": \"builder-subbuild2\", \"project\": \"fuchsia\"}}",
+    "timeout": 30,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@cores=32|44, pool=luci.fuchsia.ci@@@"

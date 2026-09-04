@@ -166,16 +166,24 @@ class SubbuildApi(recipe_api.RecipeApi):
                 cores = None
                 if self.m.buildbucket_util.is_tryjob:
                     cache_key = req_properties.get("cache_key")
-                    candidate_zones = self.m.gce_disk_manager.get_valid_snapshot_zones(
-                        f"get valid snapshot zones for {builder.builder}",
-                        builder.builder,
-                        cache_key=cache_key,
-                    )
+                    try:
+                        candidate_zones = (
+                            self.m.gce_disk_manager.get_valid_snapshot_zones(
+                                f"get valid snapshot zones for {builder.builder}",
+                                builder.builder,
+                                cache_key=cache_key,
+                            )
+                        )
+                    except self.m.step.StepFailure:
+                        candidate_zones = []
                 elif self.m.buildbucket_util.is_ci:
-                    builder_dims = self.get_builder_dimensions(builder)
-                    pool = builder_dims.get("pool")
-                    cores = builder_dims.get("cores")
-                    candidate_zones = self.get_ci_zones(pool=pool, cores=cores)
+                    try:
+                        builder_dims = self.get_builder_dimensions(builder)
+                        pool = builder_dims.get("pool")
+                        cores = builder_dims.get("cores")
+                        candidate_zones = self.get_ci_zones(pool=pool, cores=cores)
+                    except self.m.step.StepFailure:
+                        candidate_zones = []
 
                 quota_healthy_zones = []
                 for zone in candidate_zones or []:
@@ -343,6 +351,7 @@ class SubbuildApi(recipe_api.RecipeApi):
             stdin=self.m.json.input(request_data),
             stdout=self.m.json.output(add_json_log="on_failure"),
             infra_step=True,
+            timeout=30,
             step_test_data=lambda: self.m.json.test_api.output_stream(
                 {
                     "config": {

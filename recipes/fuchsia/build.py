@@ -155,13 +155,16 @@ def RunSteps(api, props):
 
         if use_shared_cache:
             if success:
-                api.gce_disk_manager.save_cache_entry(
-                    "save cache entry",
-                    api.buildbucket.build.builder.builder,
-                    cache_key=cache_key,
-                    snapshots_per_disk=props.shared_cache_snapshots_per_disk,
-                    source_disks=props.shared_cache_source_disks,
-                )
+                try:
+                    api.gce_disk_manager.save_cache_entry(
+                        "save cache entry",
+                        api.buildbucket.build.builder.builder,
+                        cache_key=cache_key,
+                        snapshots_per_disk=props.shared_cache_snapshots_per_disk,
+                        source_disks=props.shared_cache_source_disks,
+                    )
+                except api.step.StepFailure:  # pragma: no cover
+                    pass
             else:
                 try:
                     api.gce_disk_manager.cleanup_shared_cache(
@@ -1299,6 +1302,43 @@ def GenTests(api):
             "record build disk usage",
             "Failed to query disk usage",
         )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        test("use_shared_cache_save_entry_failure", tryjob=False)
+        + properties(
+            run_tests=True,
+            use_shared_cache=True,
+        )
+        + api.path.exists(
+            api.path.cast_to_path("/mnt/shared-cache/cache/.jiri_root"),
+            api.path.cast_to_path("/mnt/shared-cache/cache/integration/.git"),
+        )
+        + api.step_data("save cache entry.create cache entry", retcode=1)
+        + api.build.create_shards()
+        + api.post_process(post_process.StepWarning, "save cache entry")
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        test("use_shared_cache_save_entry_timeout", tryjob=False)
+        + properties(
+            run_tests=True,
+            use_shared_cache=True,
+        )
+        + api.path.exists(
+            api.path.cast_to_path("/mnt/shared-cache/cache/.jiri_root"),
+            api.path.cast_to_path("/mnt/shared-cache/cache/integration/.git"),
+        )
+        + api.step_data(
+            "save cache entry.create cache entry",
+            times_out_after=451,
+        )
+        + api.build.create_shards()
+        + api.post_process(post_process.StepWarning, "save cache entry")
         + api.post_process(post_process.StatusSuccess)
         + api.post_process(post_process.DropExpectation)
     )

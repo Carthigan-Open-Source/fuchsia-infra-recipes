@@ -217,6 +217,33 @@ def GenTests(api):
 
     yield (
         api.buildbucket_util.test(
+            "launch_builds_use_shared_cache_tryjob_get_zones_failure",
+            tryjob=True,
+        )
+        + try_properties(
+            extra_properties={
+                "parent_id": "parentid",
+                "integration_base_revision": "abc123",
+                "use_shared_cache": "true",
+            }
+        )
+        + api.step_data(
+            "launch builds.get valid snapshot zones for builder-subbuild1",
+            retcode=1,
+        )
+        + api.step_data(
+            "launch builds.get valid snapshot zones for builder-subbuild2",
+            retcode=1,
+        )
+        + api.subbuild.child_build_steps(
+            builds=[try_subbuild1, try_subbuild2],
+            launch_step="launch builds",
+            collect_step="collect builds",
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
             "launch_builds_use_shared_cache_tryjob_multi_zone", tryjob=True
         )
         + try_properties(
@@ -671,9 +698,7 @@ def GenTests(api):
     )
 
     yield (
-        api.buildbucket_util.test(
-            "launch_builds_ci_missing_builder_dims", status="INFRA_FAILURE"
-        )
+        api.buildbucket_util.test("launch_builds_ci_missing_builder_dims")
         + ci_properties(
             extra_properties={
                 "parent_id": "parentid",
@@ -685,12 +710,19 @@ def GenTests(api):
             "launch builds.get builder dimensions for builder-subbuild1",
             stdout=api.json.output({"config": {}}),
         )
+        + api.step_data(
+            "launch builds.get builder dimensions for builder-subbuild2",
+            stdout=api.json.output({"config": {}}),
+        )
+        + api.subbuild.child_build_steps(
+            builds=[ci_subbuild1, ci_subbuild2],
+            launch_step="launch builds",
+            collect_step="collect builds",
+        )
     )
 
     yield (
-        api.buildbucket_util.test(
-            "launch_builds_ci_missing_pool", status="INFRA_FAILURE"
-        )
+        api.buildbucket_util.test("launch_builds_ci_missing_pool")
         + ci_properties(
             extra_properties={
                 "parent_id": "parentid",
@@ -702,12 +734,19 @@ def GenTests(api):
             "launch builds.get builder dimensions for builder-subbuild1",
             stdout=api.json.output({"config": {"dimensions": ["cores:32"]}}),
         )
+        + api.step_data(
+            "launch builds.get builder dimensions for builder-subbuild2",
+            stdout=api.json.output({"config": {"dimensions": ["cores:32"]}}),
+        )
+        + api.subbuild.child_build_steps(
+            builds=[ci_subbuild1, ci_subbuild2],
+            launch_step="launch builds",
+            collect_step="collect builds",
+        )
     )
 
     yield (
-        api.buildbucket_util.test(
-            "launch_builds_ci_missing_cores", status="INFRA_FAILURE"
-        )
+        api.buildbucket_util.test("launch_builds_ci_missing_cores")
         + ci_properties(
             extra_properties={
                 "parent_id": "parentid",
@@ -721,12 +760,21 @@ def GenTests(api):
                 {"config": {"dimensions": ["pool:luci.fuchsia.ci"]}}
             ),
         )
+        + api.step_data(
+            "launch builds.get builder dimensions for builder-subbuild2",
+            stdout=api.json.output(
+                {"config": {"dimensions": ["pool:luci.fuchsia.ci"]}}
+            ),
+        )
+        + api.subbuild.child_build_steps(
+            builds=[ci_subbuild1, ci_subbuild2],
+            launch_step="launch builds",
+            collect_step="collect builds",
+        )
     )
 
     yield (
-        api.buildbucket_util.test(
-            "launch_builds_ci_no_active_bots", status="INFRA_FAILURE"
-        )
+        api.buildbucket_util.test("launch_builds_ci_no_active_bots")
         + ci_properties(
             extra_properties={
                 "parent_id": "parentid",
@@ -737,5 +785,10 @@ def GenTests(api):
         + api.step_data(
             "launch builds.query live zones for luci.fuchsia.ci (32 cores)",
             stdout=api.json.output([]),
+        )
+        + api.subbuild.child_build_steps(
+            builds=[ci_subbuild1, ci_subbuild2],
+            launch_step="launch builds",
+            collect_step="collect builds",
         )
     )
