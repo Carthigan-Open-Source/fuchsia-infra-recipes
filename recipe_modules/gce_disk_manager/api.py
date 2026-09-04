@@ -10,6 +10,15 @@ from recipe_engine import recipe_api
 DEFAULT_SNAPSHOTS_PER_DISK: int = 6
 DEFAULT_SOURCE_DISKS: int = 2
 
+# Step timeouts in seconds for GCE operations based on ~2x p99 latency rounded
+# up to the nearest 30 seconds.
+DEFAULT_MOUNT_TIMEOUT_SECS: int = 300
+DEFAULT_CLEANUP_TIMEOUT_SECS: int = 60
+DEFAULT_CREATE_TIMEOUT_SECS: int = 450
+DEFAULT_DELETE_TIMEOUT_SECS: int = 30
+DEFAULT_GET_ZONES_TIMEOUT_SECS: int = 30
+DEFAULT_WARMUP_TIMEOUT_SECS: int = 30
+
 
 class GCEDiskManager(recipe_api.RecipeApi):
     """Module for interacting with GCEDiskManager"""
@@ -31,7 +40,10 @@ class GCEDiskManager(recipe_api.RecipeApi):
         step_name: str,
         builder_name: str,
         cache_key: str | None = None,
+        timeout: int | None = None,
     ):
+        if timeout is None:
+            timeout = DEFAULT_MOUNT_TIMEOUT_SECS
         with self.m.step.nest(step_name), self.m.context(infra_steps=True):
             # Clean up any leftover disks from previous cancelled/crashed builds first!
             self.cleanup_shared_cache("cleanup leftover shared cache")
@@ -46,7 +58,7 @@ class GCEDiskManager(recipe_api.RecipeApi):
             ]
             if cache_key:
                 args.extend(["--cache-key", cache_key])
-            self._run("mount cache directory", args)
+            self._run("mount cache directory", args, timeout=timeout)
             # This brings down the time needed for the checkout step when using the
             # shared cache infrastructure by loading critical data structures into
             # RAM. This prevents the slower networked disk from being the bottleneck
@@ -69,6 +81,7 @@ class GCEDiskManager(recipe_api.RecipeApi):
                             str(integration_git_path),
                         ],
                         infra_step=True,
+                        timeout=DEFAULT_WARMUP_TIMEOUT_SECS,
                     )
 
     def save_cache_entry(
@@ -105,11 +118,14 @@ class GCEDiskManager(recipe_api.RecipeApi):
         snapshots_per_disk: int | None = None,
         source_disks: int | None = None,
         cache_key: str | None = None,
+        timeout: int | None = None,
     ):
         if not snapshots_per_disk:
             snapshots_per_disk = DEFAULT_SNAPSHOTS_PER_DISK
         if not source_disks:
             source_disks = DEFAULT_SOURCE_DISKS
+        if timeout is None:
+            timeout = DEFAULT_CREATE_TIMEOUT_SECS
         args = [
             "create-cache-entry",
             "--builder-name",
@@ -121,10 +137,16 @@ class GCEDiskManager(recipe_api.RecipeApi):
         ]
         if cache_key:
             args.extend(["--cache-key", cache_key])
-        return self._run(step_name, args)
+        return self._run(step_name, args, timeout=timeout)
 
-    def cleanup_shared_cache(self, step_name: str):
-        return self._run(step_name, ["cleanup"])
+    def cleanup_shared_cache(
+        self,
+        step_name: str,
+        timeout: int | None = None,
+    ):
+        if timeout is None:
+            timeout = DEFAULT_CLEANUP_TIMEOUT_SECS
+        return self._run(step_name, ["cleanup"], timeout=timeout)
 
     def delete_old_cache_entries(
         self,
@@ -133,7 +155,10 @@ class GCEDiskManager(recipe_api.RecipeApi):
         zones: Sequence[str] | None = None,
         builder_name: str | None = None,
         cache_key: str | None = None,
+        timeout: int | None = None,
     ):
+        if timeout is None:
+            timeout = DEFAULT_DELETE_TIMEOUT_SECS
         args = ["delete-old-cache-entries"]
         if projects:
             args += ["--projects", ",".join(projects)]
@@ -143,14 +168,17 @@ class GCEDiskManager(recipe_api.RecipeApi):
             args += ["--builder-name", builder_name]
         if cache_key:
             args += ["--cache-key", cache_key]
-        return self._run(step_name, args)
+        return self._run(step_name, args, timeout=timeout)
 
     def get_valid_snapshot_zones(
         self,
         step_name: str,
         builder_name: str,
         cache_key: str | None = None,
+        timeout: int | None = None,
     ) -> list[str]:
+        if timeout is None:
+            timeout = DEFAULT_GET_ZONES_TIMEOUT_SECS
         args = [
             "get-valid-snapshot-zones",
             "--builder-name",
@@ -163,6 +191,7 @@ class GCEDiskManager(recipe_api.RecipeApi):
         step_result = self._run(
             step_name,
             args,
+            timeout=timeout,
             stdout=self.m.raw_io.output_text(add_output_log=True, name="stdout"),
             stderr=self.m.raw_io.output_text(add_output_log=True, name="stderr"),
             step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(

@@ -155,6 +155,7 @@
       }
     },
     "name": "launch builds.get valid snapshot zones for builder-subbuild1",
+    "timeout": 30,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@Valid zones: us-central1-a, us-east1-b@@@",
@@ -372,6 +373,7 @@
       }
     },
     "name": "launch builds.get valid snapshot zones for builder-subbuild2",
+    "timeout": 30,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@Valid zones: us-central1-a, us-east1-b@@@",

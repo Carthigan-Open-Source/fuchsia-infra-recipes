@@ -233,6 +233,7 @@
       }
     },
     "name": "mount shared cache.cleanup leftover shared cache",
+    "timeout": 60,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -288,6 +289,7 @@
       }
     },
     "name": "mount shared cache.mount cache directory",
+    "timeout": 300,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -321,6 +323,7 @@
       }
     },
     "name": "mount shared cache.warm up RAM for checkout step.read from jiri root and integration/.git",
+    "timeout": 30,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -7706,6 +7709,7 @@
       }
     },
     "name": "save cache entry.create cache entry",
+    "timeout": 450,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -7731,6 +7735,7 @@
       }
     },
     "name": "save cache entry.delete old cache entries",
+    "timeout": 30,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

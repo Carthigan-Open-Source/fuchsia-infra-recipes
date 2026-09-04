@@ -92,7 +92,8 @@
       "project-a,project-b"
     ],
     "infra_step": true,
-    "name": "delete old cache entries"
+    "name": "delete old cache entries",
+    "timeout": 30
   },
   {
     "name": "$result"

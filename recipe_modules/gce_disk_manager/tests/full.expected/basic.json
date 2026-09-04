@@ -98,6 +98,7 @@
     ],
     "infra_step": true,
     "name": "test mount shared cache.cleanup leftover shared cache",
+    "timeout": 60,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -129,6 +130,7 @@
     ],
     "infra_step": true,
     "name": "test mount shared cache.mount cache directory",
+    "timeout": 300,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -157,6 +159,7 @@
     ],
     "infra_step": true,
     "name": "test save cache entry.create cache entry",
+    "timeout": 450,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -170,6 +173,7 @@
     ],
     "infra_step": true,
     "name": "test save cache entry.delete old cache entries",
+    "timeout": 30,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -186,7 +190,8 @@
       "2"
     ],
     "infra_step": true,
-    "name": "test create cache entry"
+    "name": "test create cache entry",
+    "timeout": 450
   },
   {
     "cmd": [
@@ -200,7 +205,8 @@
       "1"
     ],
     "infra_step": true,
-    "name": "test create cache entry with count and source disks"
+    "name": "test create cache entry with count and source disks",
+    "timeout": 450
   },
   {
     "cmd": [],
@@ -219,6 +225,7 @@
     ],
     "infra_step": true,
     "name": "test save cache entry ci only.create cache entry",
+    "timeout": 450,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -232,6 +239,7 @@
     ],
     "infra_step": true,
     "name": "test save cache entry ci only.delete old cache entries",
+    "timeout": 30,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -242,7 +250,8 @@
       "cleanup"
     ],
     "infra_step": true,
-    "name": "test cleanup shared cache"
+    "name": "test cleanup shared cache",
+    "timeout": 60
   },
   {
     "cmd": [
@@ -254,7 +263,8 @@
       "zone-a,zone-b"
     ],
     "infra_step": true,
-    "name": "test delete old cache entries"
+    "name": "test delete old cache entries",
+    "timeout": 30
   },
   {
     "cmd": [],
@@ -267,6 +277,7 @@
     ],
     "infra_step": true,
     "name": "test mount shared cache with key.cleanup leftover shared cache",
+    "timeout": 60,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -300,6 +311,7 @@
     ],
     "infra_step": true,
     "name": "test mount shared cache with key.mount cache directory",
+    "timeout": 300,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -330,6 +342,7 @@
     ],
     "infra_step": true,
     "name": "test save cache entry with key.create cache entry",
+    "timeout": 450,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -345,6 +358,7 @@
     ],
     "infra_step": true,
     "name": "test save cache entry with key.delete old cache entries",
+    "timeout": 30,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -359,7 +373,8 @@
       "board=x64/product=core/variants=asan"
     ],
     "infra_step": true,
-    "name": "test delete old cache entries for builder and key"
+    "name": "test delete old cache entries for builder and key",
+    "timeout": 30
   },
   {
     "cmd": [
@@ -374,6 +389,7 @@
     ],
     "infra_step": true,
     "name": "test get valid snapshot zones with key",
+    "timeout": 30,
     "~followup_annotations": [
       "@@@STEP_TEXT@Valid zones: us-central1-b@@@",
       "@@@STEP_LOG_LINE@raw_io.output_text[stdout]@us-central1-b@@@",
@@ -387,7 +403,8 @@
       "delete-old-cache-entries"
     ],
     "infra_step": true,
-    "name": "test delete old cache entries default"
+    "name": "test delete old cache entries default",
+    "timeout": 30
   },
   {
     "cmd": [
@@ -397,7 +414,8 @@
       "fake-builder"
     ],
     "infra_step": true,
-    "name": "test delete old cache entries for builder"
+    "name": "test delete old cache entries for builder",
+    "timeout": 30
   },
   {
     "cmd": [
@@ -410,6 +428,7 @@
     ],
     "infra_step": true,
     "name": "test get valid snapshot zones",
+    "timeout": 30,
     "~followup_annotations": [
       "@@@STEP_TEXT@Valid zones: us-central1-b@@@",
       "@@@STEP_LOG_LINE@raw_io.output_text[stdout]@us-central1-b@@@",

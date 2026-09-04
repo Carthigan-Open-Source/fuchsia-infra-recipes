@@ -236,6 +236,7 @@
       }
     },
     "name": "mount shared cache.cleanup leftover shared cache",
+    "timeout": 60,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -291,6 +292,7 @@
       }
     },
     "name": "mount shared cache.mount cache directory",
+    "timeout": 300,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_EXCEPTION@@@"
@@ -321,7 +323,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cleanup failed shared cache"
+    "name": "cleanup failed shared cache",
+    "timeout": 60
   },
   {
     "cmd": [],

@@ -146,6 +146,7 @@
       }
     },
     "name": "test mount shared cache.cleanup leftover shared cache",
+    "timeout": 60,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -201,6 +202,7 @@
       }
     },
     "name": "test mount shared cache.mount cache directory",
+    "timeout": 300,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -236,7 +238,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "test create cache entry"
+    "name": "test create cache entry",
+    "timeout": 450
   },
   {
     "cmd": [
@@ -262,7 +265,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "test create cache entry with count and source disks"
+    "name": "test create cache entry with count and source disks",
+    "timeout": 450
   },
   {
     "cmd": [
@@ -282,7 +286,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "test cleanup shared cache"
+    "name": "test cleanup shared cache",
+    "timeout": 60
   },
   {
     "cmd": [
@@ -306,7 +311,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "test delete old cache entries"
+    "name": "test delete old cache entries",
+    "timeout": 30
   },
   {
     "cmd": [],
@@ -331,6 +337,7 @@
       }
     },
     "name": "test mount shared cache with key.cleanup leftover shared cache",
+    "timeout": 60,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -388,6 +395,7 @@
       }
     },
     "name": "test mount shared cache with key.mount cache directory",
+    "timeout": 300,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -421,7 +429,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "test delete old cache entries for builder and key"
+    "name": "test delete old cache entries for builder and key",
+    "timeout": 30
   },
   {
     "cmd": [
@@ -448,6 +457,7 @@
       }
     },
     "name": "test get valid snapshot zones with key",
+    "timeout": 30,
     "~followup_annotations": [
       "@@@STEP_TEXT@Valid zones: us-central1-b@@@",
       "@@@STEP_LOG_LINE@raw_io.output_text[stdout]@us-central1-b@@@",
@@ -473,7 +483,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "test delete old cache entries default"
+    "name": "test delete old cache entries default",
+    "timeout": 30
   },
   {
     "cmd": [
@@ -495,7 +506,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "test delete old cache entries for builder"
+    "name": "test delete old cache entries for builder",
+    "timeout": 30
   },
   {
     "cmd": [
@@ -520,6 +532,7 @@
       }
     },
     "name": "test get valid snapshot zones",
+    "timeout": 30,
     "~followup_annotations": [
       "@@@STEP_TEXT@Valid zones: us-central1-b@@@",
       "@@@STEP_LOG_LINE@raw_io.output_text[stdout]@us-central1-b@@@",

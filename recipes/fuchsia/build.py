@@ -110,7 +110,12 @@ def RunSteps(api, props):
                 fallback_step.presentation.properties["shared_cache_mount_failed"] = (
                     True
                 )
-                api.gce_disk_manager.cleanup_shared_cache("cleanup failed shared cache")
+                try:
+                    api.gce_disk_manager.cleanup_shared_cache(
+                        "cleanup failed shared cache"
+                    )
+                except api.step.StepFailure:
+                    pass
                 use_shared_cache = False
                 path = None
 
@@ -158,7 +163,12 @@ def RunSteps(api, props):
                     source_disks=props.shared_cache_source_disks,
                 )
             else:
-                api.gce_disk_manager.cleanup_shared_cache("cleanup the shared cache")
+                try:
+                    api.gce_disk_manager.cleanup_shared_cache(
+                        "cleanup the shared cache"
+                    )
+                except api.step.StepFailure:  # pragma: no cover
+                    pass
 
 
 def build(api, props, spec, path, bb_input, use_shared_cache=False):
@@ -1254,6 +1264,20 @@ def GenTests(api):
             use_shared_cache=True,
         )
         + api.step_data("mount shared cache.mount cache directory", retcode=1)
+        + api.build.create_shards()
+    )
+
+    yield (
+        test("use_shared_cache_mount_timeout_fallback", tryjob=False)
+        + properties(
+            run_tests=True,
+            use_shared_cache=True,
+        )
+        + api.step_data(
+            "mount shared cache.mount cache directory",
+            times_out_after=301,
+        )
+        + api.step_data("cleanup failed shared cache", retcode=1)
         + api.build.create_shards()
     )
 

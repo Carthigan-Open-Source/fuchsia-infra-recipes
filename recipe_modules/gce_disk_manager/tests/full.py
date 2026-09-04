@@ -121,3 +121,17 @@ def GenTests(api):
         + api.post_process(post_process.StatusSuccess)
         + api.post_process(post_process.DropExpectation)
     )
+
+    yield (
+        api.test("mount_timeout", status="INFRA_FAILURE")
+        + api.step_data(
+            "test mount shared cache.mount cache directory",
+            times_out_after=301,
+        )
+        + api.post_process(
+            post_process.StepException,
+            "test mount shared cache.mount cache directory",
+        )
+        + api.post_process(post_process.StatusException)
+        + api.post_process(post_process.DropExpectation)
+    )
