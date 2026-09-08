@@ -411,8 +411,40 @@ class TestSummaryFormatting(unittest.TestCase):
                 "stable_window_days": 5,
                 "project": "turquoise",
             },
+            {
+                "bot_id": "bot-2",
+                "test_id": "test-C",
+                "test_environment": "Sherlock",
+                "builder": "builder-3",
+                "statistical_residual": 2.0,
+                "observed_rate": 0.2,
+                "peer_rate": 0.02,
+                "status": "RECOVERING",
+                "latest_failed_task_id": "task-3",
+                "latest_failed_build_id": "build-3",
+                "q_value": 0.02,
+                "stable_window_days": 8,
+                "project": "turquoise",
+            },
+            {
+                "bot_id": "bot-3",
+                "test_id": "test-D",
+                "test_environment": "Astro",
+                "builder": "builder-1",
+                "statistical_residual": 3.0,
+                "observed_rate": 0.4,
+                "peer_rate": 0.05,
+                "status": "FAILING",
+                "latest_failed_task_id": "task-4",
+                "latest_failed_build_id": "build-4",
+                "q_value": 0.005,
+                "stable_window_days": 7,
+                "project": "turquoise",
+            },
         ]
         unique_bots = bad_devices_runner.summarize_bots(anomalies)
+        # Verify sorting by max_residual descending:
+        # bot-1 (4.5) > bot-3 (3.0) > bot-2 (2.0)
         self.assertEqual(
             unique_bots,
             [
@@ -420,25 +452,82 @@ class TestSummaryFormatting(unittest.TestCase):
                     "bot_id": "bot-1",
                     "status": "FAILING",
                     "test_environment": "Astro",
-                    "anomaly_count": 2,
+                    "anomaly_count": 1,
                     "max_residual": 4.5,
                     "worst_fail_rate": 0.6,
                     "peer_rate": 0.05,
                     "worst_test": "test-B",
                     "builder": "builder-2",
-                }
+                },
+                {
+                    "bot_id": "bot-3",
+                    "status": "FAILING",
+                    "test_environment": "Astro",
+                    "anomaly_count": 1,
+                    "max_residual": 3.0,
+                    "worst_fail_rate": 0.4,
+                    "peer_rate": 0.05,
+                    "worst_test": "test-D",
+                    "builder": "builder-1",
+                },
+                {
+                    "bot_id": "bot-2",
+                    "status": "RECOVERING",
+                    "test_environment": "Sherlock",
+                    "anomaly_count": 1,
+                    "max_residual": 2.0,
+                    "worst_fail_rate": 0.2,
+                    "peer_rate": 0.02,
+                    "worst_test": "test-C",
+                    "builder": "builder-3",
+                },
             ],
         )
 
         html = bad_devices_runner.format_summary_html(unique_bots, anomalies)
-        self.assertIn("Table 1: Unique Bad Bots Summary (1 Bots)", html)
+        # bot-2 (RECOVERING) should be filtered out from Milo UI presentation
+        self.assertIn("Table 1: Active Failing Bots Summary (2 Bots)", html)
         self.assertIn(
-            "Table 2: All Detected Outlier Test Anomalies (2 Test Anomalies)",
+            "Table 2: Active Outlier Test Anomalies (2 Test Anomalies)",
             html,
         )
         self.assertIn("bot-1", html)
-        self.assertIn("test-A", html)
+        self.assertIn("bot-3", html)
+        self.assertNotIn("bot-2", html)
+        self.assertNotIn("test-A", html)  # Recovering test for bot-1 is hidden
         self.assertIn("test-B", html)
+        self.assertIn("test-D", html)
+        self.assertIn("Hidden 1 recovering bot(s)", html)
+        self.assertNotIn("<th>Status</th>", html)
+        # Assert order: bot-1 (Z=4.5) rendered before bot-3 (Z=3.0)
+        self.assertTrue(html.find("bot-1") < html.find("bot-3"))
+        # In Table 2, test-B (bot-1) rendered before test-D (bot-3)
+        self.assertTrue(html.find("test-B") < html.find("test-D"))
+
+    def test_format_summary_html_all_recovering(self) -> None:
+        anomalies = [
+            {
+                "bot_id": "bot-1",
+                "test_id": "test-A",
+                "test_environment": "Astro",
+                "builder": "builder-1",
+                "statistical_residual": 2.5,
+                "observed_rate": 0.3,
+                "peer_rate": 0.05,
+                "status": "RECOVERING",
+                "latest_failed_task_id": "task-1",
+                "latest_failed_build_id": "build-1",
+                "q_value": 0.01,
+                "stable_window_days": 10,
+                "project": "turquoise",
+            }
+        ]
+        unique_bots = bad_devices_runner.summarize_bots(anomalies)
+        html = bad_devices_runner.format_summary_html(unique_bots, anomalies)
+        self.assertIn(
+            "No active failing bot outliers detected (1 recovering bot(s) monitored).",
+            html,
+        )
 
     def test_format_summary_html_empty(self) -> None:
         html = bad_devices_runner.format_summary_html([], [])

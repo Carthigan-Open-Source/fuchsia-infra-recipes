@@ -334,17 +334,21 @@ def summarize_bots(anomalies: list[dict]) -> list[dict]:
     by_bot_id = group_by(anomalies, lambda a: a["bot_id"])
     unique_bots = []
     for bot_id, group in by_bot_id.items():
-        # Pick the anomaly with the highest statistical residual (Z-score)
-        worst_anomaly = max(group, key=lambda a: a["statistical_residual"])
-        status = (
-            "FAILING" if any(a["status"] == "FAILING" for a in group) else "RECOVERING"
+        failing_group = [a for a in group if a["status"] == "FAILING"]
+        target_group = failing_group or group
+        status = "FAILING" if failing_group else "RECOVERING"
+        # For failing bots, pick the worst actively failing anomaly.
+        # For recovering bots, pick the worst anomaly in the group.
+        worst_anomaly = max(
+            target_group,
+            key=lambda a: a["statistical_residual"],
         )
         unique_bots.append(
             {
                 "bot_id": bot_id,
                 "test_environment": worst_anomaly["test_environment"],
                 "builder": worst_anomaly["builder"],
-                "anomaly_count": len(group),
+                "anomaly_count": len(target_group),
                 "max_residual": worst_anomaly["statistical_residual"],
                 "worst_fail_rate": worst_anomaly["observed_rate"],
                 "peer_rate": worst_anomaly["peer_rate"],
@@ -352,7 +356,11 @@ def summarize_bots(anomalies: list[dict]) -> list[dict]:
                 "status": status,
             }
         )
-    return sorted(unique_bots, key=lambda b: b["bot_id"])
+    # Sort bots by highest Z-score descending, with deterministic tie-breaking.
+    return sorted(
+        unique_bots,
+        key=lambda b: (-b["max_residual"], -b["worst_fail_rate"], b["bot_id"]),
+    )
 
 
 def format_summary_html(unique_bots: list[dict], anomalies: list[dict]) -> str:
@@ -360,20 +368,63 @@ def format_summary_html(unique_bots: list[dict], anomalies: list[dict]) -> str:
     if not anomalies:
         return "No persistent bot outliers detected."
 
-    sorted_anomalies = sorted(anomalies, key=lambda a: (a["bot_id"], a["test_id"]))
+    # Filter out recovering bots from the Milo UI presentation so oncallers
+    # focus exclusively on active failures.
+    active_bots = [b for b in unique_bots if b["status"] == "FAILING"]
+    recovering_count = len(unique_bots) - len(active_bots)
+
+    if not active_bots:
+        return (
+            f"No active failing bot outliers detected ({recovering_count} recovering bot(s) monitored).<br/>"
+            "<i>Complete raw records remain available in <b>'anomalies.json'</b> and <b>'unique_bots_summary.json'</b> logs.</i>"
+        )
+
+    active_bot_ids = {b["bot_id"] for b in active_bots}
+    # Only display active failing test anomalies for active bots
+    active_anomalies = [
+        a
+        for a in anomalies
+        if a["bot_id"] in active_bot_ids and a["status"] == "FAILING"
+    ]
+
+    # Map each active bot to its rank order (most significant Z-score first).
+    # All active_anomalies are guaranteed to have a bot_id in active_bots, so
+    # direct indexing bot_rank[a["bot_id"]] asserts schema invariants.
+    bot_rank = {b["bot_id"]: idx for idx, b in enumerate(active_bots)}
+    sorted_anomalies = sorted(
+        active_anomalies,
+        key=lambda a: (
+            bot_rank[a["bot_id"]],
+            -a["statistical_residual"],
+            a["test_id"],
+        ),
+    )
+
+    notes = [
+        "  <b>Report Notes:</b><br/>",
+        "  • <b>Sorting</b>: Ranked by <b>Z-Score (Standardized Residual) descending</b> so the most statistically significant outliers appear at the top.<br/>",
+    ]
+    if recovering_count > 0:
+        notes.append(
+            f"  • <b>Filtered Recovering Bots</b>: Hidden {recovering_count} recovering bot(s) "
+            "(zero failures on their latest active execution day) to keep oncall focus on active failures. "
+            "Complete records remain in <b>'anomalies.json'</b>.<br/>"
+        )
+    notes.extend(
+        [
+            "  • <b>Days Since Changepoint</b>: The number of active execution days evaluated since the bot's most recent changepoint up to today.<br/>",
+            "  • <i>Complete raw data available in <b>'anomalies.json'</b> and <b>'unique_bots_summary.json'</b> logs.</i>",
+        ]
+    )
 
     lines = [
         "<br/><div style='background-color: #f8f9fa; border: 1px solid #d1d5db; border-radius: 4px; padding: 10px 14px; margin-bottom: 14px; font-family: sans-serif; font-size: 12px; line-height: 1.6;'>",
-        "  <b>Report Notes:</b><br/>",
-        "  • <b>Status</b>: <span style='color: red; font-weight: bold;'>&#x1F534; FAILING</span> = active failures on recent runs. <span style='color: #d97706; font-weight: bold;'>&#x1F7E1; RECOVERING</span> = zero failures on the latest active execution day (monitoring to confirm recovery changepoint).<br/>",
-        "  • <b>Days Since Changepoint</b>: The number of active execution days evaluated since the bot's most recent changepoint up to today.<br/>",
-        "  • <i>Complete raw data available in <b>'anomalies.json'</b> and <b>'unique_bots_summary.json'</b> logs.</i>",
+        *notes,
         "</div>",
-        f"<h3>Table 1: Unique Bad Bots Summary ({len(unique_bots)} Bots)</h3>",
+        f"<h3>Table 1: Active Failing Bots Summary ({len(active_bots)} Bots)</h3>",
         "<table border='1' cellpadding='4' style='border-collapse: collapse; font-family: monospace; font-size: 12px;'>",
         "  <tr style='background-color: #f2f2f2;'>",
         "    <th>Bot ID</th>",
-        "    <th>Status</th>",
         "    <th>Environment</th>",
         "    <th>Flagged Tests</th>",
         "    <th>Bot Fail Rate</th>",
@@ -381,18 +432,12 @@ def format_summary_html(unique_bots: list[dict], anomalies: list[dict]) -> str:
         "    <th>Max Z-Score</th>",
         "  </tr>",
     ]
-    for b in unique_bots:
+    for b in active_bots:
         bot_id = b["bot_id"]
         swarming_url = f"https://chrome-swarming.appspot.com/bot?id={bot_id}"
-        status_html = (
-            "<span style='color: red; font-weight: bold;'>&#x1F534; FAILING</span>"
-            if b["status"] == "FAILING"
-            else "<span style='color: #d97706; font-weight: bold;'>&#x1F7E1; RECOVERING</span>"
-        )
         lines.append(
             f"  <tr>"
             f"    <td><a href='{swarming_url}' target='_blank'><b>{bot_id}</b></a></td>"
-            f"    <td align='center'>{status_html}</td>"
             f"    <td>{b['test_environment']}</td>"
             f"    <td align='center'>{b['anomaly_count']}</td>"
             f"    <td align='right' style='color: red;'><b>{b['worst_fail_rate']:.1%}</b></td>"
@@ -404,11 +449,10 @@ def format_summary_html(unique_bots: list[dict], anomalies: list[dict]) -> str:
 
     lines.extend(
         [
-            f"<h3>Table 2: All Detected Outlier Test Anomalies ({len(sorted_anomalies)} Test Anomalies)</h3>",
+            f"<h3>Table 2: Active Outlier Test Anomalies ({len(sorted_anomalies)} Test Anomalies)</h3>",
             "<table border='1' cellpadding='4' style='border-collapse: collapse; font-family: monospace; font-size: 11px;'>",
             "  <tr style='background-color: #f2f2f2;'>",
             "    <th>Bot ID</th>",
-            "    <th>Status</th>",
             "    <th>Environment</th>",
             "    <th>Test Name</th>",
             "    <th>Builder</th>",
@@ -442,15 +486,9 @@ def format_summary_html(unique_bots: list[dict], anomalies: list[dict]) -> str:
         else:
             builder_html = builder
 
-        status_html = (
-            "<span style='color: red; font-weight: bold;'>&#x1F534; FAILING</span>"
-            if a["status"] == "FAILING"
-            else "<span style='color: #d97706; font-weight: bold;'>&#x1F7E1; RECOVERING</span>"
-        )
         lines.append(
             f"  <tr>"
             f"    <td><a href='{swarming_bot_url}' target='_blank'><b>{bot_id}</b></a></td>"
-            f"    <td align='center'>{status_html}</td>"
             f"    <td>{a['test_environment']}</td>"
             f"    <td style='max-width: 400px; word-break: break-all;'><a href='{test_url}' target='_blank'>{test_id}</a></td>"
             f"    <td>{builder_html}</td>"
