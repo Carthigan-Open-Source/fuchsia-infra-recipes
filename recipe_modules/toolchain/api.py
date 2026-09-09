@@ -491,11 +491,12 @@ class ToolchainApi(recipe_api.RecipeApi):
     def toolchain_lit_flags(
         self,
         resultdb_filename,
-        max_time=600,
+        max_test_session_time=1800,
+        max_single_test_time=600,
         allow_empty_runs=False,
         prefix="",
     ):
-        lit_args = f"--resultdb-output={resultdb_filename} -v --max-time={max_time}"
+        lit_args = f"--resultdb-output={resultdb_filename} -v --max-time={max_test_session_time} --timeout={max_single_test_time}"
         if allow_empty_runs:
             lit_args += " --allow-empty-runs"
         return [f"-D{prefix}LLVM_LIT_ARGS={lit_args}"]
