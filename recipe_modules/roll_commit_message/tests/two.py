@@ -35,6 +35,23 @@ def RunSteps(api):
     pres = api.step.empty("commit message").presentation
     pres.logs["commit message"] = message
 
+    roll3 = api.roll_commit_message.test_api.Roll(
+        short_name="short_name_1",
+        header="header_3",
+        body="body_3",
+        footer="footer_3",
+    )
+
+    duplicate_message = api.roll_commit_message.format(
+        roll1,
+        roll2,
+        roll3,
+        commit_divider="test comment",
+        send_comment=True,
+    )
+    pres_dup = api.step.empty("duplicate commit message").presentation
+    pres_dup.logs["commit message"] = duplicate_message
+
 
 def GenTests(api):
     yield api.buildbucket_util.test("basic")

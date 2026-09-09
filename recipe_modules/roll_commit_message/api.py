@@ -91,7 +91,7 @@ class RollCommitMessageApi(recipe_api.RecipeApi):
             )
             return re.sub(r"\n\n\n+", "\n\n", raw_commit_message)
 
-        header = ", ".join(roll.short_name() for roll in rolls) + "\n"
+        header = ", ".join(dict.fromkeys(roll.short_name() for roll in rolls)) + "\n"
         if header_override:
             header = header_override + "\n"  # pragma: no cover
 
