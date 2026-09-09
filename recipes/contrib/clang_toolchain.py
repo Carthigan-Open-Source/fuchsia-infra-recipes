@@ -782,6 +782,8 @@ def RunSteps(
                 filter_out_regexps.extend(
                     [
                         "Clang-Unit :: libclangCrashTests/LibclangParseTest/UninstallAbortingLLVMFatalErrorHandler",
+                        # TODO(fxbug.dev/558926953): Remove this after driver bug is addressed in upstream.
+                        "Clang :: Driver/modules-driver-depscan-log.cpp",
                     ]
                 )
             filter_str = "|".join(filter_out_regexps)
