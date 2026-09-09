@@ -1488,6 +1488,7 @@
       "-r",
       "-z",
       "--ignore-submodules=all",
+      "--merge-base",
       "abc123",
       "HEAD"
     ],

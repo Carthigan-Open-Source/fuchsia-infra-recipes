@@ -1477,6 +1477,7 @@ class GitApi(recipe_api.RecipeApi):
             "--ignore-submodules=all",
         ]
         if base:
+            args.append("--merge-base")
             args.append(base)
         args.append(commit)
 

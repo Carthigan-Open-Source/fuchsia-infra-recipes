@@ -456,6 +456,7 @@
       "-r",
       "-z",
       "--ignore-submodules=all",
+      "--merge-base",
       "origin/main",
       "HEAD"
     ],
