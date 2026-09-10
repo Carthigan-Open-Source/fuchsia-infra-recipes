@@ -18,6 +18,9 @@ from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builder_common as builder_common_pb2,
 )
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    builds_service as builds_service_pb2,
+)
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
 from RECIPE_MODULES.fuchsia.utils import pluralize
@@ -155,6 +158,8 @@ class SubbuildApi(recipe_api.RecipeApi):
         if gitiles_commit is None:
             gitiles_commit = self.m.buildbucket.INHERIT
         build_id = int(self.m.buildbucket.build.id or 0)
+        build_number = int(self.m.buildbucket.build.number or 0)
+        fallback_seq = build_number or (build_id >> 20)
         checked_regions: dict[str, bool] = {}
         regions_quota_info: dict[str, Any] = {}
         for i, builder_name in enumerate(builder_names):
@@ -201,9 +206,53 @@ class SubbuildApi(recipe_api.RecipeApi):
                         quota_healthy_zones.append(zone)
 
                 if quota_healthy_zones:
-                    primary_zone = quota_healthy_zones[
-                        (build_id + i) % len(quota_healthy_zones)
-                    ]
+                    quota_healthy_zones = sorted(quota_healthy_zones)
+                    prev_zone = None
+                    if len(quota_healthy_zones) > 1 and self.m.buildbucket_util.is_ci:
+                        try:
+                            prev_builds = self.m.buildbucket.search(
+                                builds_service_pb2.BuildPredicate(builder=builder),
+                                limit=5,
+                                fields=self.m.buildbucket.DEFAULT_FIELDS,
+                                timeout=15,
+                                step_name=(f"get previous build for {builder.builder}"),
+                            )
+                            for prev_b in prev_builds:
+                                zone = None
+                                if (
+                                    prev_b.output
+                                    and "shared_cache_zone" in prev_b.output.properties
+                                ):
+                                    zone = prev_b.output.properties["shared_cache_zone"]
+                                elif (
+                                    prev_b.input
+                                    and "shared_cache_zone" in prev_b.input.properties
+                                ):
+                                    zone = prev_b.input.properties["shared_cache_zone"]
+                                if zone:
+                                    prev_zone = zone
+                                    break
+                        except (self.m.step.StepFailure, Exception):
+                            pass
+
+                    if prev_zone:
+                        if prev_zone in quota_healthy_zones:
+                            prev_idx = quota_healthy_zones.index(prev_zone)
+                            primary_zone = quota_healthy_zones[
+                                (prev_idx + 1) % len(quota_healthy_zones)
+                            ]
+                        else:
+                            next_zones = [
+                                z for z in quota_healthy_zones if z > prev_zone
+                            ]
+                            primary_zone = (
+                                next_zones[0] if next_zones else quota_healthy_zones[0]
+                            )
+                    else:
+                        primary_zone = quota_healthy_zones[
+                            (fallback_seq + i) % len(quota_healthy_zones)
+                        ]
+                    req_properties["shared_cache_zone"] = primary_zone
                     dimensions = self._build_zone_dimensions(
                         primary_zone=primary_zone,
                         valid_zones=quota_healthy_zones,
@@ -459,7 +508,11 @@ class SubbuildApi(recipe_api.RecipeApi):
                 len([c for c in str(cores).split("|") if c.strip()]) if cores else 2
             )
             max_zones = max(1, 8 // max(1, num_cores))
-            fallback_zones = sorted(valid_zones)[:max_zones]
+            sorted_zones = sorted(valid_zones)
+            if primary_zone in sorted_zones:
+                idx = sorted_zones.index(primary_zone)
+                sorted_zones = sorted_zones[idx:] + sorted_zones[:idx]
+            fallback_zones = sorted(sorted_zones[:max_zones])
 
             if len(fallback_zones) > 1:
                 dimensions.append(

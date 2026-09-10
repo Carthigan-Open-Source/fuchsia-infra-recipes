@@ -3,9 +3,12 @@
 # found in the LICENSE file.
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 
 from recipe_engine import recipe_api
+
+_GCE_ZONE_PATTERN = re.compile(r"^[a-z]+-[a-z0-9]+-[a-z]$")
 
 DEFAULT_SNAPSHOTS_PER_DISK: int = 6
 DEFAULT_SOURCE_DISKS: int = 2
@@ -22,6 +25,10 @@ DEFAULT_WARMUP_TIMEOUT_SECS: int = 30
 
 class GCEDiskManager(recipe_api.RecipeApi):
     """Module for interacting with GCEDiskManager"""
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self._current_zone: str | None = None
 
     @property
     def MOUNT_PATH(self):
@@ -44,7 +51,10 @@ class GCEDiskManager(recipe_api.RecipeApi):
     ):
         if timeout is None:
             timeout = DEFAULT_MOUNT_TIMEOUT_SECS
-        with self.m.step.nest(step_name), self.m.context(infra_steps=True):
+        with (
+            self.m.step.nest(step_name) as presentation,
+            self.m.context(infra_steps=True),
+        ):
             # Clean up any leftover disks from previous cancelled/crashed builds first!
             self.cleanup_shared_cache("cleanup leftover shared cache")
             self.m.file.ensure_directory(
@@ -59,6 +69,9 @@ class GCEDiskManager(recipe_api.RecipeApi):
             if cache_key:
                 args.extend(["--cache-key", cache_key])
             self._run("mount cache directory", args, timeout=timeout)
+            actual_zone = self.get_current_zone()
+            if actual_zone:
+                presentation.properties["shared_cache_zone"] = actual_zone
             # This brings down the time needed for the checkout step when using the
             # shared cache infrastructure by loading critical data structures into
             # RAM. This prevents the slower networked disk from being the bottleneck
@@ -95,6 +108,9 @@ class GCEDiskManager(recipe_api.RecipeApi):
         if self.m.buildbucket_util.is_tryjob:
             return
         with self.m.step.nest(step_name) as presentation:
+            actual_zone = self.get_current_zone()
+            if actual_zone:
+                presentation.properties["shared_cache_zone"] = actual_zone
             try:
                 self.create_cache_entry(
                     "create cache entry",
@@ -205,6 +221,25 @@ class GCEDiskManager(recipe_api.RecipeApi):
         zones = [z.strip() for z in zones_str.split(",") if z.strip()]
         step_result.presentation.step_text = f"Valid zones: {', '.join(zones)}"
         return zones
+
+    def get_current_zone(self) -> str:
+        """Determines the current VM's GCE zone from Swarming bot dimensions.
+
+        Returns the zone string (e.g. 'us-central1-b') or empty string on failure.
+        This method is fail-safe, purely in-memory, and will never raise an exception
+        or fail the build.
+        """
+        if self._current_zone is not None:
+            return self._current_zone
+        try:
+            for dim in self.m.buildbucket.swarming_bot_dimensions or []:
+                if dim.key == "zone" and _GCE_ZONE_PATTERN.match(dim.value):
+                    self._current_zone = dim.value
+                    return dim.value
+        except Exception:  # pragma: no cover
+            pass
+        self._current_zone = ""
+        return ""
 
     def _run(self, step_name, args, **kwargs):
         kwargs.setdefault("infra_step", True)

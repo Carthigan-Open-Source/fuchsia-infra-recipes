@@ -874,3 +874,302 @@ def GenTests(api):
             collect_step="collect builds",
         )
     )
+
+    yield (
+        api.buildbucket_util.test(
+            "launch_builds_use_shared_cache_ci_circular_rotation",
+            build_number=100,
+        )
+        + ci_properties(
+            extra_properties={
+                "parent_id": "parentid",
+                "integration_base_revision": "abc123",
+                "use_shared_cache": "true",
+            }
+        )
+        + api.subbuild.mock_live_ci_zones(
+            zones=("us-central1-a", "us-central1-b", "us-central1-c"),
+            launch_step="launch builds",
+            count=2,
+        )
+        + api.subbuild.child_build_steps(
+            builds=[ci_subbuild1, ci_subbuild2],
+            launch_step="launch builds",
+            collect_step="collect builds",
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "launch_builds_use_shared_cache_ci_circular_rotation_next_build",
+            build_number=101,
+        )
+        + ci_properties(
+            extra_properties={
+                "parent_id": "parentid",
+                "integration_base_revision": "abc123",
+                "use_shared_cache": "true",
+            }
+        )
+        + api.subbuild.mock_live_ci_zones(
+            zones=("us-central1-a", "us-central1-b", "us-central1-c"),
+            launch_step="launch builds",
+            count=2,
+        )
+        + api.subbuild.child_build_steps(
+            builds=[ci_subbuild1, ci_subbuild2],
+            launch_step="launch builds",
+            collect_step="collect builds",
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "launch_builds_use_shared_cache_ci_circular_fallback_many_zones",
+            build_number=100,
+        )
+        + ci_properties(
+            extra_properties={
+                "parent_id": "parentid",
+                "integration_base_revision": "abc123",
+                "use_shared_cache": "true",
+            }
+        )
+        + api.step_data(
+            "launch builds.get builder dimensions for builder-subbuild1",
+            stdout=api.json.output(
+                {"config": {"dimensions": ["cores:32|44", "pool:luci.fuchsia.ci"]}}
+            ),
+        )
+        + api.step_data(
+            "launch builds.get builder dimensions for builder-subbuild2",
+            stdout=api.json.output(
+                {"config": {"dimensions": ["cores:32|44", "pool:luci.fuchsia.ci"]}}
+            ),
+        )
+        + api.subbuild.mock_live_ci_zones(
+            cores="32|44",
+            zones=(
+                "us-central1-a",
+                "us-central1-b",
+                "us-central1-c",
+                "us-central1-f",
+                "us-west1-a",
+                "us-west1-b",
+            ),
+            launch_step="launch builds",
+            count=2,
+        )
+        + api.subbuild.child_build_steps(
+            builds=[ci_subbuild1, ci_subbuild2],
+            launch_step="launch builds",
+            collect_step="collect builds",
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "launch_builds_use_shared_cache_ci_state_tracking_sequential"
+        )
+        + ci_properties(
+            extra_properties={
+                "parent_id": "parentid",
+                "integration_base_revision": "abc123",
+                "use_shared_cache": "true",
+            }
+        )
+        + api.subbuild.mock_live_ci_zones(
+            zones=("us-central1-a", "us-central1-b", "us-central1-c"),
+            launch_step="launch builds",
+            count=2,
+        )
+        + api.subbuild.mock_previous_build(
+            builder="builder-subbuild1",
+            shared_cache_zone="us-central1-a",
+            launch_step="launch builds",
+        )
+        + api.subbuild.mock_previous_build(
+            builder="builder-subbuild2",
+            shared_cache_zone="us-central1-b",
+            launch_step="launch builds",
+        )
+        + api.subbuild.child_build_steps(
+            builds=[ci_subbuild1, ci_subbuild2],
+            launch_step="launch builds",
+            collect_step="collect builds",
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "launch_builds_use_shared_cache_ci_state_tracking_wrap_around"
+        )
+        + ci_properties(
+            extra_properties={
+                "parent_id": "parentid",
+                "integration_base_revision": "abc123",
+                "use_shared_cache": "true",
+            }
+        )
+        + api.subbuild.mock_live_ci_zones(
+            zones=("us-central1-a", "us-central1-b", "us-central1-c"),
+            launch_step="launch builds",
+            count=2,
+        )
+        + api.subbuild.mock_previous_build(
+            builder="builder-subbuild1",
+            shared_cache_zone="us-central1-c",
+            launch_step="launch builds",
+        )
+        + api.subbuild.mock_previous_build(
+            builder="builder-subbuild2",
+            shared_cache_zone="us-central1-a",
+            launch_step="launch builds",
+        )
+        + api.subbuild.child_build_steps(
+            builds=[ci_subbuild1, ci_subbuild2],
+            launch_step="launch builds",
+            collect_step="collect builds",
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "launch_builds_use_shared_cache_ci_state_tracking_zone_unavailable"
+        )
+        + ci_properties(
+            extra_properties={
+                "parent_id": "parentid",
+                "integration_base_revision": "abc123",
+                "use_shared_cache": "true",
+            }
+        )
+        + api.subbuild.mock_live_ci_zones(
+            zones=("us-central1-a", "us-central1-c"),
+            launch_step="launch builds",
+            count=2,
+        )
+        + api.subbuild.mock_previous_build(
+            builder="builder-subbuild1",
+            shared_cache_zone="us-central1-b",
+            launch_step="launch builds",
+        )
+        + api.subbuild.mock_previous_build(
+            builder="builder-subbuild2",
+            shared_cache_zone="us-central1-d",
+            launch_step="launch builds",
+        )
+        + api.subbuild.child_build_steps(
+            builds=[ci_subbuild1, ci_subbuild2],
+            launch_step="launch builds",
+            collect_step="collect builds",
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "launch_builds_use_shared_cache_ci_state_tracking_search_failure"
+        )
+        + ci_properties(
+            extra_properties={
+                "parent_id": "parentid",
+                "integration_base_revision": "abc123",
+                "use_shared_cache": "true",
+            }
+        )
+        + api.subbuild.mock_live_ci_zones(
+            zones=("us-central1-a", "us-central1-b", "us-central1-c"),
+            launch_step="launch builds",
+            count=2,
+        )
+        + api.step_data(
+            "launch builds.get previous build for builder-subbuild1",
+            stdout=api.json.output(
+                {"responses": [{"error": {"code": 13, "message": "internal error"}}]}
+            ),
+        )
+        + api.step_data(
+            "launch builds.get previous build for builder-subbuild2",
+            stdout=api.json.output(
+                {"responses": [{"error": {"code": 13, "message": "internal error"}}]}
+            ),
+        )
+        + api.subbuild.child_build_steps(
+            builds=[ci_subbuild1, ci_subbuild2],
+            launch_step="launch builds",
+            collect_step="collect builds",
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "launch_builds_use_shared_cache_ci_state_tracking_multiple_builds",
+        )
+        + ci_properties(
+            extra_properties={
+                "parent_id": "parentid",
+                "integration_base_revision": "abc123",
+                "use_shared_cache": "true",
+            }
+        )
+        + api.subbuild.mock_live_ci_zones(
+            zones=("us-central1-a", "us-central1-b", "us-central1-c"),
+            launch_step="launch builds",
+            count=2,
+        )
+        + api.subbuild.mock_previous_builds(
+            builder="builder-subbuild1",
+            builds=[
+                api.subbuild.ci_build_message(
+                    builder="builder-subbuild1",
+                    build_id=111,
+                    input_props={},
+                ),
+                api.subbuild.ci_build_message(
+                    builder="builder-subbuild1",
+                    build_id=222,
+                    input_props={"shared_cache_zone": "us-central1-a"},
+                ),
+            ],
+            launch_step="launch builds",
+        )
+        + api.subbuild.child_build_steps(
+            builds=[ci_subbuild1, ci_subbuild2],
+            launch_step="launch builds",
+            collect_step="collect builds",
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "launch_builds_use_shared_cache_ci_state_tracking_prefers_output_zone",
+        )
+        + ci_properties(
+            extra_properties={
+                "parent_id": "parentid",
+                "integration_base_revision": "abc123",
+                "use_shared_cache": "true",
+            }
+        )
+        + api.subbuild.mock_live_ci_zones(
+            zones=("us-central1-a", "us-central1-b", "us-central1-c"),
+            launch_step="launch builds",
+            count=2,
+        )
+        + api.subbuild.mock_previous_build(
+            builder="builder-subbuild1",
+            shared_cache_zone="us-central1-a",
+            output_shared_cache_zone="us-central1-b",
+            launch_step="launch builds",
+        )
+        + api.subbuild.mock_previous_build(
+            builder="builder-subbuild2",
+            shared_cache_zone="us-central1-c",
+            launch_step="launch builds",
+        )
+        + api.subbuild.child_build_steps(
+            builds=[ci_subbuild1, ci_subbuild2],
+            launch_step="launch builds",
+            collect_step="collect builds",
+        )
+    )
