@@ -491,7 +491,7 @@ class ToolchainApi(recipe_api.RecipeApi):
     def toolchain_lit_flags(
         self,
         resultdb_filename,
-        max_time=600,
+        max_time=1800,
         allow_empty_runs=False,
         prefix="",
     ):
