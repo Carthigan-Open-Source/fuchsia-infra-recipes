@@ -1139,37 +1139,3 @@ def GenTests(api):
             collect_step="collect builds",
         )
     )
-
-    yield (
-        api.buildbucket_util.test(
-            "launch_builds_use_shared_cache_ci_state_tracking_prefers_output_zone",
-        )
-        + ci_properties(
-            extra_properties={
-                "parent_id": "parentid",
-                "integration_base_revision": "abc123",
-                "use_shared_cache": "true",
-            }
-        )
-        + api.subbuild.mock_live_ci_zones(
-            zones=("us-central1-a", "us-central1-b", "us-central1-c"),
-            launch_step="launch builds",
-            count=2,
-        )
-        + api.subbuild.mock_previous_build(
-            builder="builder-subbuild1",
-            shared_cache_zone="us-central1-a",
-            output_shared_cache_zone="us-central1-b",
-            launch_step="launch builds",
-        )
-        + api.subbuild.mock_previous_build(
-            builder="builder-subbuild2",
-            shared_cache_zone="us-central1-c",
-            launch_step="launch builds",
-        )
-        + api.subbuild.child_build_steps(
-            builds=[ci_subbuild1, ci_subbuild2],
-            launch_step="launch builds",
-            collect_step="collect builds",
-        )
-    )

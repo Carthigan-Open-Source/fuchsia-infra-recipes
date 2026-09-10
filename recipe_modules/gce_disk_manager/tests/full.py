@@ -9,7 +9,6 @@ from recipe_engine import post_process
 DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/gce_disk_manager",
-    "recipe_engine/buildbucket",
     "recipe_engine/path",
     "recipe_engine/raw_io",
 ]
@@ -134,45 +133,5 @@ def GenTests(api):
             "test mount shared cache.mount cache directory",
         )
         + api.post_process(post_process.StatusException)
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    def check_no_shared_cache_zone(check, step_odict):
-        props = post_process.GetBuildProperties(step_odict)
-        check("shared_cache_zone" not in props)
-
-    build_with_zone = api.buildbucket.ci_build_message(builder="fake.x64-asan-subbuild")
-    build_with_zone.infra.swarming.bot_dimensions.add(key="zone", value="us-central1-b")
-
-    yield (
-        api.test("with_zone_dimension")
-        + api.buildbucket.build(build_with_zone)
-        + api.post_process(
-            post_process.PropertyEquals, "shared_cache_zone", "us-central1-b"
-        )
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    build_with_multi_zone = api.buildbucket.ci_build_message(
-        builder="fake.x64-asan-subbuild"
-    )
-    for z in ("us", "us-central", "us-central1", "us-central1-c"):
-        build_with_multi_zone.infra.swarming.bot_dimensions.add(key="zone", value=z)
-
-    yield (
-        api.test("with_multi_zone_dimensions")
-        + api.buildbucket.build(build_with_multi_zone)
-        + api.post_process(
-            post_process.PropertyEquals, "shared_cache_zone", "us-central1-c"
-        )
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        api.test("no_zone_dimension")
-        + api.post_process(check_no_shared_cache_zone)
-        + api.post_process(post_process.StatusSuccess)
         + api.post_process(post_process.DropExpectation)
     )

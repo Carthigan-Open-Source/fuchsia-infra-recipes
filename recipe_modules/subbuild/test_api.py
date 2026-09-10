@@ -148,22 +148,15 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
         build_id: int = 123456789,
         launch_step: str = "build",
         step_name_prefix: str = "",
-        output_shared_cache_zone: str | None = None,
     ) -> recipe_test_api.TestData:
         """Generates step data to mock previous build search for a builder."""
         input_props = (
             {"shared_cache_zone": shared_cache_zone} if shared_cache_zone else {}
         )
-        output_props = (
-            {"shared_cache_zone": output_shared_cache_zone}
-            if output_shared_cache_zone
-            else {}
-        )
         msg = self.ci_build_message(
             builder=builder,
             build_id=build_id,
             input_props=input_props,
-            output_props=output_props,
         )
         return self.mock_previous_builds(
             builder=builder,

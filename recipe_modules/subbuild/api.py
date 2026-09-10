@@ -218,19 +218,13 @@ class SubbuildApi(recipe_api.RecipeApi):
                                 step_name=(f"get previous build for {builder.builder}"),
                             )
                             for prev_b in prev_builds:
-                                zone = None
                                 if (
-                                    prev_b.output
-                                    and "shared_cache_zone" in prev_b.output.properties
-                                ):
-                                    zone = prev_b.output.properties["shared_cache_zone"]
-                                elif (
                                     prev_b.input
                                     and "shared_cache_zone" in prev_b.input.properties
                                 ):
-                                    zone = prev_b.input.properties["shared_cache_zone"]
-                                if zone:
-                                    prev_zone = zone
+                                    prev_zone = prev_b.input.properties[
+                                        "shared_cache_zone"
+                                    ]
                                     break
                         except (self.m.step.StepFailure, Exception):
                             pass
