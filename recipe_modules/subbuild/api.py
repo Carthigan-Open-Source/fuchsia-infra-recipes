@@ -549,18 +549,19 @@ class SubbuildApi(recipe_api.RecipeApi):
             eager=eager,
         )
 
-        failed_builds = [
-            b
+        failed_build_tasks_ids = [
+            task_id
             for b in builds.values()
-            if b.status != common_pb2.SUCCESS and b.status & common_pb2.ENDED_MASK
+            if (
+                b.status != common_pb2.SUCCESS
+                and b.status & common_pb2.ENDED_MASK
+                # Filter out unset task IDs, which may occur if Buildbucket
+                # failed to create a swarming task for the build for some
+                # reason.
+                and (task_id := self.m.buildbucket.backend_task_id_from_build(b))
+            )
         ]
-        if failed_builds:
-            task_ids = [
-                self.m.buildbucket.backend_task_id_from_build(b) for b in failed_builds
-            ]
-            # Make sure task IDs are non-empty.
-            assert all(task_ids), task_ids
-
+        if failed_build_tasks_ids:
             # Wait for the underlying Swarming tasks to complete. The Swarming
             # task for a Buildbucket build can take significantly longer to
             # complete than the build itself due to post-processing outside the
@@ -586,7 +587,8 @@ class SubbuildApi(recipe_api.RecipeApi):
             # subbuilds' tasks to complete asynchronously, so we don't want to
             # block here while the tasks complete.
             self.m.swarming.collect(
-                f"wait for {pluralize('task', task_ids)} to complete", task_ids
+                f"wait for {pluralize('task', failed_build_tasks_ids)} to complete",
+                failed_build_tasks_ids,
             )
         builds = {
             str(build.id): SubbuildResult(
