@@ -4,11 +4,26 @@
 
 from __future__ import annotations
 
+import dataclasses
 import datetime
 from collections.abc import Sequence
+from typing import Any
 from urllib.parse import urlparse
 
 from recipe_engine import recipe_api
+
+
+@dataclasses.dataclass(frozen=True)
+class Tag:
+    name: str
+    commit_sha: str
+    version: tuple[int, int, int]
+
+
+@dataclasses.dataclass(frozen=True)
+class TagBakingResult:
+    baked_tag: Tag | None
+    latest_tag: Tag
 
 
 class BakingDelayApi(recipe_api.RecipeApi):
@@ -16,8 +31,8 @@ class BakingDelayApi(recipe_api.RecipeApi):
 
     A "baking delay" is a mandatory stabilization window that commits must remain
     present in public branches before they are eligible to be rolled into
-    downstream integration trees. This mitigates the risk of importing unstable
-    revisions, regressions, or zero-day vulnerabilities from third-party sources.
+    downstream trees. This mitigates the risk of importing unstable revisions,
+    regressions, or zero-day vulnerabilities from third-party sources.
 
     To prevent the use of easily forgeable Git commit timestamps (which can be
     backdated by authors), this module enforces delays using a trusted ledger on
@@ -30,9 +45,9 @@ class BakingDelayApi(recipe_api.RecipeApi):
     - Checks: The age of the commit is calculated as the duration between the
       GCS creation time and the current time. If it exceeds the required delay,
       the commit is considered "baked."
-    - Writing: Safe "fail closed" semantics are used; only official integration
-      CI builders write new sentinels, while local dry-runs and try-jobs operate
-      in read-only mode.
+    - Writing: Safe "fail closed" semantics are used; only official CI builders
+      write new sentinels, while local dry-runs and try-jobs operate in
+      read-only mode.
     """
 
     BUCKET = "fuchsia-third-party-age"
@@ -161,6 +176,8 @@ class BakingDelayApi(recipe_api.RecipeApi):
                 dt = datetime.datetime.fromisoformat(create_time_str)
                 if dt.tzinfo is not None:
                     dt = dt.astimezone(datetime.UTC)
+                else:
+                    dt = dt.replace(tzinfo=datetime.UTC)
                 sentinels[commit_sha] = dt
 
         return sentinels
@@ -209,3 +226,268 @@ class BakingDelayApi(recipe_api.RecipeApi):
                 )
             else:
                 raise
+
+    def _filter_baked_commits(
+        self,
+        repo_url: str,
+        commit_shas: Sequence[str],
+        min_baking_delay_days: int,
+        readonly: bool | None = None,
+        ref: str | None = None,
+    ) -> str | None:
+        """Finds the first baked commit among commit_shas using GCS ledger.
+
+        Assumes commit_shas is ordered by preference (e.g., newest to oldest
+        chronologically for commits, or highest to lowest semver for tags).
+        Breaks and returns the first (highest preference) baked commit SHA, or None.
+        """
+        normalized_path = self._normalize_repo_url(repo_url, ref=ref)
+        sentinels = self._list_sentinels(normalized_path)
+
+        now = self.m.time.utcnow().replace(tzinfo=datetime.UTC)
+        delay = datetime.timedelta(days=min_baking_delay_days)
+
+        baked_sha = None
+        new_sentinels_to_upload = []
+
+        for sha in commit_shas:
+            if sha in sentinels:
+                discovery_time = sentinels[sha]
+                if now - discovery_time >= delay:
+                    baked_sha = sha
+                    break  # Stop iterating on first baked commit
+            else:
+                new_sentinels_to_upload.append(sha)
+
+        # The helper will handle empty lists and read-only checks internally.
+        # Limit sentinel uploads to the most recent 5 commits (initial seeding).
+        # commit_shas is ordered by preference, so new_sentinels_to_upload is too.
+        self._upload_sentinels(normalized_path, new_sentinels_to_upload[:5], readonly)
+
+        return baked_sha
+
+    def _get_linear_history_gitiles(
+        self,
+        repo_url: str,
+        old_rev: str,
+        head_rev: str,
+        ref: str | None = None,
+    ) -> list[dict[str, Any]]:
+        """Fetches history from Gitiles and filters it to the first-parent chain.
+
+        Why first-parent (linear) history is important:
+        1. Target Branch Stabilization: The baking delay enforces a stabilization
+           window starting from the time a change is merged into the main
+           branch. Commits on side branches (feature branches, PRs) have not yet
+           begun baking until they are officially rolled.
+        2. Avoiding Side Branches: If a merge commit brings in many side-branch
+           commits, tracing all parents would pull in those side commits. This would
+           force us to check and upload sentinels for every individual commit in the
+           PR history. Instead, we only track the merge commit itself which
+           transitively represents all the merged changes.
+        3. Efficiency: Only checking the merge commits (first-parent commits)
+           significantly reduces the number of GCS ledger lookups and sentinel
+           uploads compared to checking every commit in the merge history.
+        """
+        commits = self.m.gitiles.log(
+            repo_url,
+            f"{old_rev}..{head_rev}",
+            step_name=f"log for {self._normalize_repo_url(repo_url, ref=ref)}",
+        )
+        if not commits:
+            return []
+
+        commit_map = {c.get("id"): c for c in commits if c.get("id")}
+        walked_commits = []
+        current = head_rev
+        while current and current != old_rev:
+            commit = commit_map.get(current)
+            if not commit:
+                break
+            walked_commits.append(commit)
+            parents = commit.get("parents", [])
+            current = parents[0] if parents else None
+
+        return walked_commits
+
+    def get_newest_baked_commit(
+        self,
+        repo_url: str,
+        old_rev: str,
+        head_rev: str,
+        min_baking_delay_days: int,
+        readonly: bool | None = None,
+        ref: str | None = None,
+    ) -> str | None:
+        """Returns the newest baked commit in range old_rev..head_rev.
+
+        The old_rev will be considered "baked", regardless of its actual age.
+        This is to enable the transition period from no baking delay to baking
+        delay, as well as emergency overrides to support manually rolling a
+        security rev.
+
+        If there is no baked revision, we return None to indicate that there are
+        no baked commits.
+        """
+        if old_rev == head_rev or min_baking_delay_days == 0:
+            return head_rev
+
+        walked_commits = self._get_linear_history_gitiles(
+            repo_url, old_rev, head_rev, ref=ref
+        )
+        if not walked_commits:
+            return None
+
+        # Extract SHAs (already ordered newest to oldest from gitiles walk)
+        walked_shas = [c["id"] for c in walked_commits]
+
+        return self._filter_baked_commits(
+            repo_url, walked_shas, min_baking_delay_days, readonly, ref=ref
+        )
+
+    def _parse_semver(
+        self, tag_name: str, tag_prefix: str = "v"
+    ) -> tuple[int, int, int] | None:
+        """Parses a tag name into a (major, minor, patch) tuple strictly.
+
+        Ignores tags with pre-releases or invalid formats.
+        """
+        if not tag_name.startswith(tag_prefix):  # pragma: no cover
+            return None
+        version_str = tag_name[len(tag_prefix) :]
+        parts = version_str.split(".")
+        if len(parts) != 3:
+            return None
+        try:
+            return tuple(int(x) for x in parts)
+        except ValueError:
+            return None
+
+    def _fetch_remote_tags(self, repo_url: str, tag_prefix: str) -> dict[str, str]:
+        """Queries remote tags and resolves them to commit SHAs (peeling annotated tags)."""
+        pattern = f"refs/tags/{tag_prefix}*"
+        normalized_path = self._normalize_repo_url(repo_url)
+
+        # Run git ls-remote to get tags
+        step_result = self.m.git(
+            f"ls-remote tags for {normalized_path}",
+            "ls-remote",
+            "--tags",
+            repo_url,
+            pattern,
+            stdout=self.m.raw_io.output_text(add_output_log=True),
+        )
+        output = step_result.stdout or ""
+
+        # Parse tags: tag_name -> commit_sha
+        tags = {}
+        for line in output.splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            parts = line.split("\t", 1)
+            if len(parts) != 2:
+                continue
+            sha, ref = parts
+
+            if not ref.startswith("refs/tags/"):
+                continue
+
+            # Annotated tags output two entries in `git ls-remote`:
+            # 1. Tag object:         `<SHA_OF_TAG_OBJECT>   refs/tags/v1.0.0`
+            # 2. Dereferenced commit: `<SHA_OF_COMMIT>       refs/tags/v1.0.0^{}`
+            #
+            # Lightweight tags only output one entry (which is already the commit):
+            # 1. Commit pointer:     `<SHA_OF_COMMIT>       refs/tags/v1.0.0`
+            #
+            # We must resolve all tag types to their underlying commit SHA.
+            # Storing the commit SHA (peeled) in the GCS ledger (instead of the tag
+            # object SHA) is critical because:
+            # - It allows different tags pointing to the same code to share baking status.
+            # - It allows tag rollers and branch rollers (which check commit SHAs) to
+            #   share the same baking delay ledger.
+            tag_name = ref[len("refs/tags/") :]
+            is_peeled = tag_name.endswith("^{}")
+            if is_peeled:
+                tag_name = tag_name[:-3]
+
+            # If we see a peeled entry (is_peeled=True), we overwrite any existing
+            # tag object SHA we might have recorded for this tag name.
+            # Lightweight tags only have one entry, which we use if we haven't
+            # seen a peeled entry for it yet.
+            if is_peeled or tag_name not in tags:
+                tags[tag_name] = sha
+        return tags
+
+    def _get_sorted_tags(self, repo_url: str, tag_prefix: str = "v") -> list[Tag]:
+        """Fetches remote tags and returns them sorted by semver descending (newest first)."""
+        tags = self._fetch_remote_tags(repo_url, tag_prefix)
+
+        # Parse and sort tags by semver descending
+        parsed_tags = []
+        for tag_name, sha in tags.items():
+            ver = self._parse_semver(tag_name, tag_prefix)
+            if ver is not None:
+                parsed_tags.append(Tag(name=tag_name, commit_sha=sha, version=ver))
+
+        # Sort descending (greatest/newest semver version first)
+        parsed_tags.sort(key=lambda t: t.version, reverse=True)
+        return parsed_tags
+
+    def _deduplicate_preserving_order(self, shas: Sequence[str]) -> list[str]:
+        """Deduplicates a list of SHAs while preserving their original order."""
+        seen = set()
+        deduped = []
+        for sha in shas:
+            if sha not in seen:
+                seen.add(sha)
+                deduped.append(sha)
+        return deduped
+
+    def get_newest_baked_tag(
+        self,
+        repo_url: str,
+        min_baking_delay_days: int,
+        old_rev: str,
+        tag_prefix: str = "v",
+        readonly: bool | None = None,
+    ) -> TagBakingResult | None:
+        """Returns the TagBakingResult, or None if no tags exist.
+
+        The old_rev will be considered "baked", regardless of its actual age.
+        This is to enable the transition period from no baking delay to baking
+        delay, as well as emergency overrides to support manually rolling a
+        security rev.
+        """
+        parsed_tags = self._get_sorted_tags(repo_url, tag_prefix)
+        if not parsed_tags:
+            return None
+
+        latest_tag = parsed_tags[0]
+
+        # If delay is 0, bypass GCS and return the greatest tag immediately as baked
+        if min_baking_delay_days == 0 or old_rev == latest_tag.commit_sha:
+            return TagBakingResult(baked_tag=latest_tag, latest_tag=latest_tag)
+
+        # Extract SHAs (ordered newest first)
+        raw_shas = [t.commit_sha for t in parsed_tags]
+        # Deduplicate while preserving semver order (highest version first)
+        tag_shas = self._deduplicate_preserving_order(raw_shas)
+
+        baked_sha = self._filter_baked_commits(
+            repo_url,
+            tag_shas,
+            min_baking_delay_days,
+            readonly,
+            ref=f"refs/tags/{tag_prefix}",
+        )
+
+        if baked_sha:
+            # Return the Tag object corresponding to the baked SHA
+            # If multiple tags point to the same baked SHA, this returns the first one
+            # (which is the highest semver tag because parsed_tags is sorted).
+            for tag in parsed_tags:
+                if tag.commit_sha == baked_sha:
+                    return TagBakingResult(baked_tag=tag, latest_tag=latest_tag)
+
+        return TagBakingResult(baked_tag=None, latest_tag=latest_tag)
