@@ -20,4 +20,29 @@ message Options {
 
   // All groups of repositories for which circular dependencies are allowed.
   repeated AtomicCommitRepoGroup atomic_commit_repo_groups = 3;
+
+  message Roller {
+    // Canonical HTTPS URL of the source repository (e.g.
+    // "https://fuchsia.googlesource.com/cobalt").
+    string source_repo = 1;
+
+    // Canonical HTTPS URL of the destination repository (e.g.
+    // "https://turquoise-internal.googlesource.com/integration").
+    string dest_repo = 2;
+
+    // The ref on the source repo that triggers the roller (e.g.
+    // "refs/heads/main"). If empty, defaults to "refs/heads/main".
+    string source_ref = 3;
+
+    // The ref on the destination repo where the roll commits land (e.g.
+    // "refs/heads/main"). If empty, defaults to "refs/heads/main".
+    string dest_ref = 4;
+
+    // Optional name of the roller builder (e.g. "cobalt-roller") for step
+    // presentation.
+    string builder = 5;
+  }
+
+  // All rollers between repositories watched by this builder.
+  repeated Roller rollers = 4;
 }
