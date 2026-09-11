@@ -9,7 +9,9 @@ socat="${1:?}"
 shift
 
 "$socat" TCP-LISTEN:40000,fork,reuseaddr "UNIX-CONNECT:${BAZEL_auth_socket_path:?}" &
-# Inform Application Default Credentials (ADC) to query
-# the proxy metadata server.
-export GCE_METADATA_HOST='localhost:40000'
+# Inform Application Default Credentials (ADC) to query the proxy metadata server.
+# Note: Use the IPv4 literal '127.0.0.1' instead of 'localhost'. In network-sandboxed
+# environments (e.g. nsjail with disabled network/DNS), Go's pure-Go resolver attempts
+# to query external DNS (port 53) to resolve 'localhost', triggering a connection refused error.
+export GCE_METADATA_HOST='127.0.0.1:40000'
 exec "$@"
