@@ -8,6 +8,9 @@ import datetime
 
 from google.protobuf import json_format, timestamp_pb2
 
+from recipe_engine import post_process
+
+from PB.go.chromium.org.luci.cv.api.v0 import run as run_pb
 from PB.recipe_modules.fuchsia.gerrit_auto_submit import state as state_pb
 from PB.recipe_modules.fuchsia.gerrit_auto_submit.tests.full import InputProperties
 
@@ -15,6 +18,7 @@ DEPS = [
     "fuchsia/builder_state",
     "fuchsia/gerrit_auto_submit",
     "fuchsia/tree_status",
+    "recipe_engine/buildbucket",
     "recipe_engine/json",
     "recipe_engine/luci_config",
     "recipe_engine/properties",
@@ -61,6 +65,7 @@ config_groups {
         name: "project/bucket.try/builder"
         includable_only: true
         result_visibility: COMMENT_LEVEL_RESTRICTED
+        disable_reuse_footers: "Depends-On"
       }
     }
   }
@@ -77,6 +82,14 @@ def GenTests(api):
     def builder_state(state: state_pb.BuilderState):
         return api.builder_state(
             json_format.MessageToDict(state, preserving_proto_field_name=True)
+        )
+
+    def mock_cq_cfg(prefix="cq.3965"):
+        return api.luci_config.mock_config(
+            project="project",
+            config_name="commit-queue.cfg",
+            data=MOCK_COMMIT_QUEUE_CFG,
+            nesting=prefix,
         )
 
     previous_state_retryable = state_pb.BuilderState(
@@ -130,6 +143,32 @@ def GenTests(api):
         + builder_state(previous_state_attempts)
         + api.gerrit_auto_submit.changes_query_test_data()
         + api.gerrit_auto_submit.changes_submitted_together_test_data()
+    )
+
+    # A revision can accrue submit attempts under the auto-submit label and
+    # then have that label swapped for a manual CQ+2. Since state is keyed by
+    # revision, the attempt counter survives, and we hit the max-attempts path
+    # for a change that has no auto-submit vote to unset. This must not crash.
+    yield (
+        test("state_too_many_attempts_no_auto_submit_label")
+        + api.gerrit_auto_submit.options()
+        + builder_state(previous_state_attempts)
+        + api.gerrit_auto_submit.changes_query_test_data(
+            user_cq=True,
+            auto_submit=False,
+            presubmit_verified=True,
+            cq_setter={"email": "user@google.com"},
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "exceeded max attempts, no auto-submit vote to unset",
+        )
+        + api.post_process(
+            post_process.DoesNotRun, "cq.3965.unset Fuchsia-Auto-Submit+1"
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
     )
 
     # If the tree is closed we should wait to retry changes.
@@ -222,4 +261,790 @@ def GenTests(api):
         + api.gerrit_auto_submit.changes_submitted_together_test_data(iteration=1)
         # There will be more iterations, but since we don't provide any mock
         # data the queries will not return any more changes.
+    )
+
+    recent_verified_date = (now - datetime.timedelta(hours=2)).strftime(
+        "%Y-%m-%d %H:%M:%S.000000000"
+    )
+    expired_verified_date = (now - datetime.timedelta(hours=25)).strftime(
+        "%Y-%m-%d %H:%M:%S.000000000"
+    )
+
+    yield (
+        test("presubmit_verified")
+        + api.gerrit_auto_submit.options()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.cv_search_runs_test_data(status=run_pb.Run.PENDING)
+        + api.gerrit_auto_submit.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "presubmit verified, bypassing user quota",
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+    )
+
+    yield (
+        test("presubmit_verified_not_waiting_on_quota")
+        + api.gerrit_auto_submit.options()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.cv_search_runs_test_data(has_runs=False)
+        + api.gerrit_auto_submit.cq_success()
+        + api.post_process(post_process.StepTextEquals, "cq.3965", "")
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+    )
+
+    yield (
+        test("presubmit_verified_expired")
+        + api.gerrit_auto_submit.options()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            presubmit_verified=True,
+            presubmit_verified_date=expired_verified_date,
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.cq_success()
+        + api.post_process(post_process.StepTextEquals, "cq.3965", "")
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+    )
+
+    yield (
+        test("presubmit_verified_invalid_date")
+        + api.gerrit_auto_submit.options()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            presubmit_verified=True,
+            presubmit_verified_date="invalid-date",
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.cq_success()
+        + api.post_process(post_process.StepTextEquals, "cq.3965", "")
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+    )
+
+    yield (
+        test("auto_submit_cq_presubmit_verified")
+        + api.gerrit_auto_submit.options()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            user_cq=True,
+            auto_submit=False,
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+            cq_setter={"email": "auto-submit@fuchsia-infra.iam.gserviceaccount.com"},
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "CQ+2 already set by auto-submit, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    yield (
+        test("auto_submit_cq_matching_service_account")
+        + api.buildbucket.raw_swarming_build_message(
+            task_service_account="custom-bot@example.iam.gserviceaccount.com",
+        )
+        + api.gerrit_auto_submit.options()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            user_cq=True,
+            auto_submit=False,
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+            cq_setter={"email": "custom-bot@example.iam.gserviceaccount.com"},
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "CQ+2 already set by auto-submit, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    yield (
+        test("user_cq_pending_presubmit_verified")
+        + api.gerrit_auto_submit.options()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            user_cq=True,
+            auto_submit=False,
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+            cq_setter={"email": "user@google.com"},
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.cv_search_runs_test_data(status=run_pb.Run.PENDING)
+        + api.gerrit_auto_submit.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "waiting on quota with Presubmit-Verified, taking over as bot",
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+    )
+
+    yield (
+        test("user_cq_not_pending_presubmit_verified")
+        + api.gerrit_auto_submit.options()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            user_cq=True,
+            auto_submit=False,
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.cv_search_runs_test_data(status=run_pb.Run.RUNNING)
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "CQ+2 set by user but not waiting on quota, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    yield (
+        test("user_cq_no_runs_presubmit_verified")
+        + api.gerrit_auto_submit.options()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            user_cq=True,
+            auto_submit=False,
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.cv_search_runs_test_data(has_runs=False)
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "CQ+2 set by user but not waiting on quota, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    yield (
+        test("user_cq_without_presubmit_verified")
+        + api.gerrit_auto_submit.options()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            user_cq=True,
+            auto_submit=False,
+            presubmit_verified=False,
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "CQ+2 set by user but Presubmit-Verified missing/expired, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    yield (
+        test("user_cq_presubmit_verified_expired")
+        + api.gerrit_auto_submit.options()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            user_cq=True,
+            auto_submit=False,
+            presubmit_verified=True,
+            presubmit_verified_date=expired_verified_date,
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "CQ+2 set by user but Presubmit-Verified missing/expired, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    yield (
+        test("user_cq_cv_search_runs_failure")
+        + api.gerrit_auto_submit.options()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            user_cq=True,
+            auto_submit=False,
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.cv_search_runs_failure()
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    yield (
+        test("mergeable_step_failure")
+        + api.gerrit_auto_submit.options()
+        + api.gerrit_auto_submit.changes_query_test_data()
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_failure()
+    )
+
+    yield (
+        test("set_cq_failure")
+        + api.gerrit_auto_submit.options()
+        + api.gerrit_auto_submit.changes_query_test_data()
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.cq_failure()
+    )
+
+    yield (
+        test("custom_presubmit_verified_label")
+        + api.gerrit_auto_submit.options(
+            api.gerrit_auto_submit.host_config(
+                presubmit_verified_label="Custom-Presubmit-Verified",
+            )
+        )
+        + api.gerrit_auto_submit.changes_query_test_data(
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+            presubmit_verified_label="Custom-Presubmit-Verified",
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.cv_search_runs_test_data(status=run_pb.Run.PENDING)
+        + api.gerrit_auto_submit.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "presubmit verified, bypassing user quota",
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+    )
+
+    yield (
+        test("presubmit_verified_trivial_patchset_reused")
+        + api.gerrit_auto_submit.options()
+        + mock_cq_cfg()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            revision="rev2",
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+            revisions={
+                "rev1": {
+                    "_number": 1,
+                    "kind": "REWORK",
+                    "commit": {
+                        "message": "Title\n\nChange-Id: I123\n",
+                    },
+                },
+                "rev2": {
+                    "_number": 2,
+                    "kind": "TRIVIAL_REBASE",
+                    "commit": {
+                        "message": "Title\n\nChange-Id: I123\n",
+                    },
+                },
+            },
+            messages=[
+                {
+                    "id": "msg1",
+                    "date": recent_verified_date,
+                    "message": "Patch Set 1: Presubmit-Verified+1",
+                    "_revision_number": 1,
+                }
+            ],
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.cv_search_runs_test_data(status=run_pb.Run.PENDING)
+        + api.gerrit_auto_submit.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "presubmit verified, bypassing user quota",
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+    )
+
+    yield (
+        test("presubmit_verified_nontrivial_patchset_rework")
+        + api.gerrit_auto_submit.options()
+        + mock_cq_cfg()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            revision="rev2",
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+            revisions={
+                "rev1": {
+                    "_number": 1,
+                    "kind": "REWORK",
+                    "commit": {
+                        "message": "Title\n\nChange-Id: I123\n",
+                    },
+                },
+                "rev2": {
+                    "_number": 2,
+                    "kind": "REWORK",
+                    "commit": {
+                        "message": "Title\n\nChange-Id: I123\n",
+                    },
+                },
+            },
+            messages=[
+                {
+                    "id": "msg1",
+                    "date": recent_verified_date,
+                    "message": "Patch Set 1: Presubmit-Verified+1",
+                    "_revision_number": 1,
+                }
+            ],
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "",
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+    )
+
+    yield (
+        test("presubmit_verified_disable_reuse_footer_added")
+        + api.gerrit_auto_submit.options()
+        + mock_cq_cfg()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            revision="rev2",
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+            revisions={
+                "rev1": {
+                    "_number": 1,
+                    "kind": "REWORK",
+                    "commit": {
+                        "message": "Title\n\nChange-Id: I123\n",
+                    },
+                },
+                "rev2": {
+                    "_number": 2,
+                    "kind": "TRIVIAL_REBASE",
+                    "commit": {
+                        "message": "Title\n\nChange-Id: I123\nDepends-On: I456\n",
+                    },
+                },
+            },
+            messages=[
+                {
+                    "id": "msg1",
+                    "date": recent_verified_date,
+                    "message": "Patch Set 1: Presubmit-Verified+1",
+                    "_revision_number": 1,
+                }
+            ],
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "",
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+    )
+
+    yield (
+        test("presubmit_verified_disable_reuse_footer_modified")
+        + api.gerrit_auto_submit.options()
+        + mock_cq_cfg()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            revision="rev2",
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+            revisions={
+                "rev1": {
+                    "_number": 1,
+                    "kind": "REWORK",
+                    "commit": {
+                        "message": "Title\n\nChange-Id: I123\nDepends-On: I456\n",
+                    },
+                },
+                "rev2": {
+                    "_number": 2,
+                    "kind": "TRIVIAL_REBASE",
+                    "commit": {
+                        "message": "Title\n\nChange-Id: I123\nDepends-On: I789\n",
+                    },
+                },
+            },
+            messages=[
+                {
+                    "id": "msg1",
+                    "date": recent_verified_date,
+                    "message": "Patch Set 1: Presubmit-Verified+1",
+                    "_revision_number": 1,
+                }
+            ],
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "",
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+    )
+
+    yield (
+        test("presubmit_verified_unrelated_footer_changed")
+        + api.gerrit_auto_submit.options()
+        + mock_cq_cfg()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            revision="rev2",
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+            revisions={
+                "rev1": {
+                    "_number": 1,
+                    "kind": "REWORK",
+                    "commit": {
+                        "message": "Title\n\nChange-Id: I123\n",
+                    },
+                },
+                "rev2": {
+                    "_number": 2,
+                    "kind": "TRIVIAL_REBASE",
+                    "commit": {
+                        "message": "Title\n\nChange-Id: I123\nSome non-trailer note\nReviewed-by: someone@example.com\n",
+                    },
+                },
+            },
+            messages=[
+                {
+                    "id": "msg1",
+                    "date": recent_verified_date,
+                    "message": "Patch Set 1: Presubmit-Verified+1",
+                    "_revision_number": 1,
+                }
+            ],
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.cv_search_runs_test_data(status=run_pb.Run.PENDING)
+        + api.gerrit_auto_submit.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "presubmit verified, bypassing user quota",
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+    )
+
+    yield (
+        test("user_cq_pending_presubmit_verified_invalid_reuse")
+        + api.gerrit_auto_submit.options()
+        + mock_cq_cfg()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            revision="rev2",
+            user_cq=True,
+            auto_submit=False,
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+            cq_setter={"email": "user@google.com"},
+            revisions={
+                "rev1": {
+                    "_number": 1,
+                    "kind": "REWORK",
+                    "commit": {
+                        "message": "Title\n\nChange-Id: I123\n",
+                    },
+                },
+                "rev2": {
+                    "_number": 2,
+                    "kind": "REWORK",
+                    "commit": {
+                        "message": "Title\n\nChange-Id: I123\n",
+                    },
+                },
+            },
+            messages=[
+                {
+                    "id": "msg1",
+                    "date": recent_verified_date,
+                    "message": "Patch Set 1: Presubmit-Verified+1",
+                    "_revision_number": 1,
+                }
+            ],
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "CQ+2 set by user but Presubmit-Verified missing/expired, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    yield (
+        test("presubmit_verified_applied_patchset_from_regex")
+        + api.gerrit_auto_submit.options()
+        + mock_cq_cfg()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            revision="rev2",
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+            revisions={
+                "rev1": {
+                    "_number": 1,
+                    "kind": "REWORK",
+                    "commit": {
+                        "message": "Title\n\nChange-Id: I123\n",
+                    },
+                },
+                "rev2": {
+                    "_number": 2,
+                    "kind": "TRIVIAL_REBASE",
+                    "commit": {
+                        "message": "Title\n\nChange-Id: I123\n",
+                    },
+                },
+            },
+            messages=[
+                {
+                    "id": "msg1",
+                    "date": "2025-01-01 12:00:00.000000000",
+                    "message": "Patch Set 1: Presubmit-Verified+1",
+                },
+                {
+                    "id": "msg0",
+                    "date": "2025-01-01 12:00:00.000000000",
+                    "message": "Presubmit-Verified+1",
+                },
+            ],
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.cv_search_runs_test_data(status=run_pb.Run.PENDING)
+        + api.gerrit_auto_submit.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "presubmit verified, bypassing user quota",
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+    )
+
+    yield (
+        test("presubmit_verified_applied_rev_missing")
+        + api.gerrit_auto_submit.options()
+        + mock_cq_cfg()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            revision="rev2",
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+            revisions={
+                "rev2": {
+                    "_number": 2,
+                    "kind": "TRIVIAL_REBASE",
+                    "commit": {
+                        "message": "Title\n\nChange-Id: I123\n",
+                    },
+                },
+            },
+            messages=[
+                {
+                    "id": "msg1",
+                    "date": recent_verified_date,
+                    "message": "Patch Set 1: Presubmit-Verified+1",
+                    "_revision_number": 1,
+                }
+            ],
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "",
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+    )
+
+    yield (
+        test("presubmit_verified_intermediate_rev_missing")
+        + api.gerrit_auto_submit.options()
+        + mock_cq_cfg()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            revision="rev3",
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+            revisions={
+                "rev1": {
+                    "_number": 1,
+                    "kind": "REWORK",
+                    "commit": {
+                        "message": "Title\n\nChange-Id: I123\n",
+                    },
+                },
+                "rev3": {
+                    "_number": 3,
+                    "kind": "TRIVIAL_REBASE",
+                    "commit": {
+                        "message": "Title\n\nChange-Id: I123\n",
+                    },
+                },
+            },
+            messages=[
+                {
+                    "id": "msg1",
+                    "date": recent_verified_date,
+                    "message": "Patch Set 1: Presubmit-Verified+1",
+                    "_revision_number": 1,
+                }
+            ],
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "",
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+    )
+
+    yield (
+        test("presubmit_verified_latest_less_than_applied")
+        + api.gerrit_auto_submit.options()
+        + mock_cq_cfg()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            revision="rev1",
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+            revisions={
+                "rev1": {
+                    "_number": 1,
+                    "kind": "REWORK",
+                    "commit": {
+                        "message": "Title\n\nChange-Id: I123\n",
+                    },
+                },
+            },
+            messages=[
+                {
+                    "id": "msg1",
+                    "date": recent_verified_date,
+                    "message": "Patch Set 2: Presubmit-Verified+1",
+                    "_revision_number": 2,
+                }
+            ],
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "",
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+    )
+
+    yield (
+        test("presubmit_verified_applied_patchset_missing")
+        + api.gerrit_auto_submit.options()
+        + mock_cq_cfg()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+            messages=[],
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "",
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+    )
+
+    yield (
+        test("presubmit_verified_latest_patchset_fallback")
+        + api.gerrit_auto_submit.options()
+        + mock_cq_cfg()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+            revisions={},
+            messages=[
+                {
+                    "id": "msg1",
+                    "date": recent_verified_date,
+                    "message": "Patch Set 1: Presubmit-Verified+1",
+                    "_revision_number": 1,
+                }
+            ],
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "",
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+    )
+
+    yield (
+        test("presubmit_verified_voter_account_id_match")
+        + api.gerrit_auto_submit.options()
+        + mock_cq_cfg()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+            messages=[
+                {
+                    "id": "msg1",
+                    "author": {"_account_id": 999999},
+                    "date": "2025-01-01 12:00:00.000000000",
+                    "message": "Patch Set 1: Presubmit-Verified+1",
+                    "_revision_number": 1,
+                },
+                {
+                    "id": "msg0",
+                    "author": {"_account_id": 111111},
+                    "date": "2024-01-01 00:00:00.000000000",
+                    "message": "Patch Set 1: Presubmit-Verified+1",
+                    "_revision_number": 1,
+                },
+            ],
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.cv_search_runs_test_data(status=run_pb.Run.PENDING)
+        + api.gerrit_auto_submit.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "presubmit verified, bypassing user quota",
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
     )

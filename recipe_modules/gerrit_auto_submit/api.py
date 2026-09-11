@@ -9,6 +9,7 @@ import contextlib
 import datetime
 import functools
 import itertools
+import re
 from collections.abc import Sequence
 from typing import TypedDict
 
@@ -17,6 +18,7 @@ from google.protobuf import json_format
 from recipe_engine import recipe_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from PB.go.chromium.org.luci.cv.api.v0 import run as run_pb
 from PB.recipe_engine import result as result_pb2
 from PB.recipe_modules.fuchsia.gerrit_auto_submit import options as options_pb
 from PB.recipe_modules.fuchsia.gerrit_auto_submit import state as state_pb
@@ -28,6 +30,21 @@ from RECIPE_MODULES.fuchsia.utils import pluralize
 GERRIT_TIMEOUT = datetime.timedelta(minutes=2)
 
 DEFAULT_MAX_ATTEMPTS = 4
+
+# We check that the Presubmit-Verified+1 vote is less than 20 hours old
+# because the vote is applied when the CQ run finishes and a run can take
+# several hours. Using 20 hours rather than 24 hours provides a conservative
+# buffer to prevent reusing stale presubmit runs.
+MAX_PRESUBMIT_VERIFIED_AGE = datetime.timedelta(hours=20)
+
+TRIVIAL_CHANGE_KINDS = frozenset(
+    {
+        "TRIVIAL_REBASE",
+        "TRIVIAL_REBASE_WITH_MESSAGE_UPDATE",
+        "NO_CODE_CHANGE",
+        "NO_CHANGE",
+    }
+)
 
 
 # The return type of api.gerrit.change.change_details().
@@ -46,6 +63,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
 
     Gerrit project.config permissions required by service accounts that use this
     module's `__call__` method:
+      - label-Commit-Queue
       - labelAs-Commit-Queue
       - labelAs-Fuchsia-Auto-Submit (or whatever auto-submit label you use)
       - rebase
@@ -62,20 +80,142 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
     def _get_change_url(self, gerrit_host: str, change: Change) -> str:
         return f"https://{gerrit_host}/c/{change['project']}/+/{change['_number']}"
 
+    def _revision_from_message(self, msg: dict) -> int | None:
+        if "_revision_number" in msg:
+            return msg["_revision_number"]
+        match = re.search(r"Patch Set (\d+):", msg.get("message", ""))
+        if match:
+            return int(match.group(1))
+        return None
+
+    def _get_applied_patchset(
+        self,
+        change: Change,
+        vote: dict,
+        label: str,
+    ) -> int | None:
+        messages = change.get("messages", [])
+        label_tag = f"{label}+1"
+        voter_account_id = vote.get("_account_id")
+        for msg in reversed(messages):
+            if label_tag in msg.get("message", ""):
+                msg_author_id = msg.get("author", {}).get("_account_id")
+                if (
+                    voter_account_id
+                    and msg_author_id
+                    and msg_author_id != voter_account_id
+                ):
+                    continue
+                rev = self._revision_from_message(msg)
+                if rev is not None:
+                    return rev
+
+        return None
+
+    def _get_latest_patchset(self, change: Change) -> int:
+        current_rev = change.get("current_revision")
+        if current_rev and "revisions" in change:
+            rev_info = change["revisions"].get(current_rev)
+            if rev_info and "_number" in rev_info:
+                return rev_info["_number"]
+        return 1
+
+    def _is_presubmit_verified_reusable(
+        self,
+        change: Change,
+        vote: dict,
+        label: str,
+        disable_reuse_footers: frozenset[str],
+    ) -> bool:
+        applied_patchset = self._get_applied_patchset(change, vote, label)
+        if applied_patchset is None:
+            return False
+
+        latest_patchset = self._get_latest_patchset(change)
+
+        if latest_patchset < applied_patchset:
+            return False
+
+        if latest_patchset == applied_patchset:
+            return True
+
+        revisions = change.get("revisions", {})
+        revs_by_number = {r["_number"]: r for r in revisions.values() if "_number" in r}
+
+        applied_rev = revs_by_number.get(applied_patchset)
+        if not applied_rev:
+            return False
+
+        applied_commit_msg = applied_rev.get("commit", {}).get("message", "")
+
+        for p in range(applied_patchset + 1, latest_patchset + 1):
+            rev = revs_by_number.get(p)
+            if not rev:
+                return False
+
+            if rev.get("kind") not in TRIVIAL_CHANGE_KINDS:
+                return False
+
+            commit_msg = rev.get("commit", {}).get("message", "")
+            for footer in disable_reuse_footers:
+                if self.m.git.read_commit_footer(
+                    applied_commit_msg, footer
+                ) != self.m.git.read_commit_footer(commit_msg, footer):
+                    return False
+
+        return True
+
+    def _has_valid_presubmit_verified(
+        self,
+        change: Change,
+        now: datetime.datetime,
+        presubmit_verified_label: str,
+        disable_reuse_footers: frozenset[str] = frozenset(),
+    ) -> bool:
+        label_info = change.get("labels", {}).get(presubmit_verified_label, {})
+        for vote in label_info.get("all", []):
+            if vote.get("value") == 1:
+                date_str = vote.get("date")
+                if date_str:
+                    try:
+                        cleaned_date = date_str.split(".")[0]
+                        vote_time = datetime.datetime.strptime(
+                            cleaned_date, "%Y-%m-%d %H:%M:%S"
+                        )
+                        if now - vote_time <= MAX_PRESUBMIT_VERIFIED_AGE:
+                            if self._is_presubmit_verified_reusable(
+                                change,
+                                vote,
+                                presubmit_verified_label,
+                                disable_reuse_footers,
+                            ):
+                                return True
+                    except (ValueError, TypeError):
+                        pass
+        return False
+
     def get_eligible_changes(
         self,
         gerrit_host: str,
         auto_submit_label: str,
+        presubmit_verified_label: str = "Presubmit-Verified",
     ) -> list[Change]:
         raw_query = " ".join(
             [
                 "is:submittable",
                 "is:open",
                 "-is:wip",
-                "-(label:Commit-Queue+1 OR label:Commit-Queue+2)",
-                # Release-Approval+1 and Release-Approval=ok are not equivalent.
-                # We add an extra check to make sure we have all eligible CLs.
-                f"(label:{auto_submit_label}+1 OR label:{auto_submit_label}=ok)",
+                # Look for submittable changes that either:
+                # 1. Have CQ+2 and Presubmit-Verified+1 (quota bypass sweeper)
+                # 2. Have Auto-Submit+1 with no active CQ vote (standard auto-submit)
+                (
+                    "("
+                    f"(label:Commit-Queue+2 label:{presubmit_verified_label}+1) "
+                    "OR "
+                    "(-(label:Commit-Queue+1 OR label:Commit-Queue+2) "
+                    f"(label:{auto_submit_label}+1 OR label:{auto_submit_label}=ok))"
+                    ")"
+                ),
                 # Ignore changes that haven't been updated in a while to keep
                 # response sizes small. We look back at least a few days to ensure
                 # that we can recover missed CLs in case the auto-submit builder
@@ -95,6 +235,9 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                 # the auto-submit label on behalf of the person who set it when
                 # necessary.
                 "LABELS",
+                "MESSAGES",
+                "ALL_REVISIONS",
+                "ALL_COMMITS",
             ],
             host=gerrit_host,
             max_attempts=3,
@@ -127,17 +270,76 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                 eligible_changes.append(change)
         return eligible_changes
 
-    def _set_commit_queue(
-        self, gerrit_host: str, change: Change, auto_submit_label: str
+    def _is_cq_set_by_auto_submit(self, change: Change) -> bool:
+        """Checks if the Commit-Queue+2 label was set by the auto-submit bot."""
+        cq_label = change.get("labels", {}).get("Commit-Queue", {})
+        setter = cq_label.get("approved", {})
+        if not setter:
+            return False
+
+        bot_service_account = self.m.buildbucket.swarming_task_service_account
+        if bot_service_account and setter.get("email") == bot_service_account:
+            return True
+
+        email = setter.get("email", "")
+        username = setter.get("username", "")
+        name = setter.get("name", "")
+        return any(
+            "auto-submit" in field.lower() for field in (email, username, name) if field
+        )
+
+    def _is_waiting_on_quota(
+        self, project: str, gerrit_host: str, change: Change
     ) -> bool:
-        account_id = change["labels"][auto_submit_label]["approved"]["_account_id"]
+        """Checks if a change is currently waiting on quota in CV."""
+        try:
+            runs = self.m.change_verifier.search_runs(
+                project=project,
+                cls=(gerrit_host, change["_number"]),
+                limit=1,
+                step_name=f"check CV run for {change['_number']}",
+            )
+            if runs:
+                latest_run = runs[0]
+                # If the latest CV run is PENDING, it is waiting on quota.
+                return latest_run.status == run_pb.Run.PENDING
+        except (self.m.step.StepFailure, Exception):  # pragma: no cover
+            pass
+        return False
+
+    def _auto_submit_approver(
+        self, change: Change, auto_submit_label: str
+    ) -> int | None:
+        """Returns the account ID that set the auto-submit label, if any.
+
+        Changes picked up by the CQ+2 + Presubmit-Verified quota bypass path
+        may have no auto-submit label at all, so callers must handle None.
+        """
+        return (
+            change.get("labels", {})
+            .get(auto_submit_label, {})
+            .get("approved", {})
+            .get("_account_id")
+        )
+
+    def _set_commit_queue(
+        self,
+        gerrit_host: str,
+        change: Change,
+        auto_submit_label: str,
+        bypass_quota: bool = False,
+    ) -> bool:
+        account_id = None
+        if not bypass_quota:
+            account_id = self._auto_submit_approver(change, auto_submit_label)
         step = self.m.gerrit.set_review(
             name="set CQ+2",
             change_id=self.m.url.unquote(change["id"]),
             labels={"Commit-Queue": 2},
-            # Set CQ+2 on behalf of the auto-submit labeler so that CQ quota
-            # gets counted against a human and so the auto-submit service
-            # account doesn't need any CV ACLs.
+            # If bypass_quota is True (Presubmit-Verified is set and valid),
+            # omit on_behalf_of so CQ executes under the auto-submit bot's
+            # dedicated quota pool. Otherwise, set CQ+2 on behalf of the
+            # auto-submit labeler so that CQ quota gets counted against a human.
             on_behalf_of=account_id,
             host=gerrit_host,
             notify="NONE",
@@ -149,7 +351,9 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
     def _unset_auto_submit(
         self, gerrit_host: str, change: Change, auto_submit_label: str, attempts: int
     ) -> bool:
-        account_id = change["labels"][auto_submit_label]["approved"]["_account_id"]
+        # Callers must only reach this for changes that actually have the
+        # auto-submit label set; see `_auto_submit_approver`.
+        account_id = self._auto_submit_approver(change, auto_submit_label)
         step = self.m.gerrit.set_review(
             name=f"unset {auto_submit_label}+1",
             change_id=self.m.url.unquote(change["id"]),
@@ -279,9 +483,9 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         return rebase_step.retcode == 0
 
     @functools.cache
-    def _tree_name_for_change(
+    def _cq_config_for_change(
         self, gerrit_host: str, change_id: int, project: str, cq_config_name: str
-    ) -> str | None:
+    ) -> tuple[str | None, frozenset[str]]:
         group_name = self.m.change_verifier.match_config(
             gerrit_host,
             change_id,
@@ -297,20 +501,44 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         # anyway.
 
         tree_name = None
+        disable_reuse_footers = set()
         cfg = self.m.luci_config.commit_queue(
             project=project,
             config_name=cq_config_name,
             allow_unknown_fields=True,
         )
 
-        for group in cfg.config_groups:
-            # If running recipe tests just assume the first group is a match.
-            # This greatly simplifies test configuration.
-            if group.name == group_name or self._test_data.enabled:
-                tree_name = group.verifiers.tree_status.tree_name
-                break
+        if cfg:
+            for group in cfg.config_groups:
+                # If running recipe tests just assume the first group is a match.
+                # This greatly simplifies test configuration.
+                if group.name == group_name or self._test_data.enabled:
+                    if (
+                        group.verifiers.HasField("tree_status")
+                        and group.verifiers.tree_status.tree_name
+                    ):
+                        tree_name = group.verifiers.tree_status.tree_name
+                    for builder in group.verifiers.tryjob.builders:
+                        disable_reuse_footers.update(builder.disable_reuse_footers)
+                    break
 
+        return tree_name, frozenset(disable_reuse_footers)
+
+    def _tree_name_for_change(
+        self, gerrit_host: str, change_id: int, project: str, cq_config_name: str
+    ) -> str | None:
+        tree_name, _ = self._cq_config_for_change(
+            gerrit_host, change_id, project, cq_config_name
+        )
         return tree_name
+
+    def _disable_reuse_footers_for_change(
+        self, gerrit_host: str, change_id: int, project: str, cq_config_name: str
+    ) -> frozenset[str]:
+        _, disable_reuse_footers = self._cq_config_for_change(
+            gerrit_host, change_id, project, cq_config_name
+        )
+        return disable_reuse_footers
 
     def _tree_status(
         self,
@@ -343,6 +571,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         tree_status_cache: TreeStatusCache,
         auto_submit_label: str,
         dry_run: bool,
+        presubmit_verified_label: str,
     ) -> list[Change]:
         submitted_changes = []
         for change in changes:
@@ -359,6 +588,17 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                 change_state.last_seen_time.FromDatetime(now)
 
                 if change_state.submit_attempts >= max_attempts:
+                    if self._auto_submit_approver(change, auto_submit_label) is None:
+                        # The change is only eligible via the CQ+2 +
+                        # Presubmit-Verified quota bypass path, so there's no
+                        # auto-submit vote to remove. Stop taking over the
+                        # change and let the user's own CQ vote proceed under
+                        # their quota; state is retained so we don't keep
+                        # retrying this revision.
+                        presentation.step_text = (
+                            "exceeded max attempts, no auto-submit vote to unset"
+                        )
+                        continue
                     presentation.step_text = "exceeded max attempts"
                     success = self._unset_auto_submit(
                         gerrit_host, change, auto_submit_label, max_attempts
@@ -383,9 +623,58 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                     presentation.step_text = "merge conflict"
                     continue
 
+                has_cq = (
+                    change.get("labels", {}).get("Commit-Queue", {}).get("value") == 2
+                )
+                disable_reuse_footers = self._disable_reuse_footers_for_change(
+                    gerrit_host=gerrit_host,
+                    change_id=change["_number"],
+                    project=project,
+                    cq_config_name=cq_config_name,
+                )
+                has_presubmit_verified = self._has_valid_presubmit_verified(
+                    change,
+                    now,
+                    presubmit_verified_label=presubmit_verified_label,
+                    disable_reuse_footers=disable_reuse_footers,
+                )
+
+                if has_cq:
+                    if self._is_cq_set_by_auto_submit(change):
+                        presentation.step_text = (
+                            "CQ+2 already set by auto-submit, skipping"
+                        )
+                        continue
+                    if not has_presubmit_verified:
+                        presentation.step_text = "CQ+2 set by user but Presubmit-Verified missing/expired, skipping"
+                        continue
+                    if not self._is_waiting_on_quota(project, gerrit_host, change):
+                        presentation.step_text = (
+                            "CQ+2 set by user but not waiting on quota, skipping"
+                        )
+                        continue
+                    presentation.step_text = (
+                        "waiting on quota with Presubmit-Verified, taking over as bot"
+                    )
+                    bypass_quota = True
+                else:
+                    bypass_quota = False
+                    if has_presubmit_verified and self._is_waiting_on_quota(
+                        project, gerrit_host, change
+                    ):
+                        presentation.step_text = (
+                            "presubmit verified, bypassing user quota"
+                        )
+                        bypass_quota = True
+
                 if dry_run:
                     self.m.step.empty("dry run, skipping submit")
-                elif not self._set_commit_queue(gerrit_host, change, auto_submit_label):
+                elif not self._set_commit_queue(
+                    gerrit_host,
+                    change,
+                    auto_submit_label,
+                    bypass_quota=bypass_quota,
+                ):
                     # Failed to set CQ+2 for some reason, likely transient.
                     continue  # pragma: no cover
 
@@ -406,10 +695,13 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         host_state: state_pb.HostState,
         results: dict[str, list[str]],
         tree_status_cache: TreeStatusCache,
+        presubmit_verified_label: str,
     ) -> list[Change]:
         changes = None
         with self.m.step.nest("get eligible") as presentation:
-            changes = self.get_eligible_changes(gerrit_host, auto_submit_label)
+            changes = self.get_eligible_changes(
+                gerrit_host, auto_submit_label, presubmit_verified_label
+            )
             if not changes:
                 presentation.step_text = "\nno eligible changes."
 
@@ -428,6 +720,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                     tree_status_cache=tree_status_cache,
                     auto_submit_label=auto_submit_label,
                     dry_run=dry_run,
+                    presubmit_verified_label=presubmit_verified_label,
                 )
                 # Drop all state for changes that are no longer eligible
                 # (e.g. because they've been submitted).
@@ -521,6 +814,9 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         for host_config in host_configs:
             gerrit_host = host_config.gerrit_host or "fuchsia-review.googlesource.com"
             auto_submit_label = host_config.auto_submit_label or "Fuchsia-Auto-Submit"
+            presubmit_verified_label = (
+                host_config.presubmit_verified_label or "Presubmit-Verified"
+            )
 
             if len(opts.host_configs) == 1:
                 ctx = contextlib.nullcontext()
@@ -543,6 +839,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                     host_state=host_state,
                     results=results,
                     tree_status_cache=tree_status_cache,
+                    presubmit_verified_label=presubmit_verified_label,
                 )
                 submitted_changes.extend((gerrit_host, c) for c in changes)
 

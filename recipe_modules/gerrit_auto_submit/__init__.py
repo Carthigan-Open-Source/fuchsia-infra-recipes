@@ -10,6 +10,7 @@ from .test_api import GerritAutoSubmitTestApi as TEST_API
 DEPS = [
     "fuchsia/builder_state",
     "fuchsia/gerrit",
+    "fuchsia/git",
     "fuchsia/tree_status",
     "fuchsia/utils",
     "recipe_engine/buildbucket",
@@ -18,6 +19,7 @@ DEPS = [
     "recipe_engine/json",
     "recipe_engine/luci_config",
     "recipe_engine/properties",
+    "recipe_engine/proto",
     "recipe_engine/random",
     "recipe_engine/step",
     "recipe_engine/time",

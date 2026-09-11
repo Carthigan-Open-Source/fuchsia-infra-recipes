@@ -198,7 +198,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"params\": {\"o\": [\"CURRENT_REVISION\", \"LABELS\"], \"q\": \"is:submittable is:open -is:wip -(label:Commit-Queue+1 OR label:Commit-Queue+2) (label:Fuchsia-Auto-Submit+1 OR label:Fuchsia-Auto-Submit=ok) -age:10d -has:unresolved\"}}",
+      "{\"params\": {\"o\": [\"CURRENT_REVISION\", \"LABELS\", \"MESSAGES\", \"ALL_REVISIONS\", \"ALL_COMMITS\"], \"q\": \"is:submittable is:open -is:wip ((label:Commit-Queue+2 label:Presubmit-Verified+1) OR (-(label:Commit-Queue+1 OR label:Commit-Queue+2) (label:Fuchsia-Auto-Submit+1 OR label:Fuchsia-Auto-Submit=ok))) -age:10d -has:unresolved\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -222,10 +222,20 @@
       "@@@STEP_LOG_LINE@json.output@        }@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    },@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"messages\": [],@@@",
       "@@@STEP_LOG_LINE@json.output@    \"owner\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"name\": \"John Doe\"@@@",
       "@@@STEP_LOG_LINE@json.output@    },@@@",
       "@@@STEP_LOG_LINE@json.output@    \"project\": \"myProject\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"revisions\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"27cc4558b5a3d3387dd11ee2df7a117e7e581822\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"_number\": 1,@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"commit\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"message\": \"Revert \\\"Implementing Feature X\\\"\\n\\nChange-Id: I8473b95934b5732ac55d26311a706c9c2bde9939\\n\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        },@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"kind\": \"REWORK\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    },@@@",
       "@@@STEP_LOG_LINE@json.output@    \"status\": \"NEW\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"subject\": \"Revert \\\"Implementing Feature X\\\"\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"updated\": \"2013-02-21 11:16:36.775000000\"@@@",
@@ -236,9 +246,12 @@
       "@@@STEP_LOG_LINE@json.input@  \"params\": {@@@",
       "@@@STEP_LOG_LINE@json.input@    \"o\": [@@@",
       "@@@STEP_LOG_LINE@json.input@      \"CURRENT_REVISION\",@@@",
-      "@@@STEP_LOG_LINE@json.input@      \"LABELS\"@@@",
+      "@@@STEP_LOG_LINE@json.input@      \"LABELS\",@@@",
+      "@@@STEP_LOG_LINE@json.input@      \"MESSAGES\",@@@",
+      "@@@STEP_LOG_LINE@json.input@      \"ALL_REVISIONS\",@@@",
+      "@@@STEP_LOG_LINE@json.input@      \"ALL_COMMITS\"@@@",
       "@@@STEP_LOG_LINE@json.input@    ],@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"is:submittable is:open -is:wip -(label:Commit-Queue+1 OR label:Commit-Queue+2) (label:Fuchsia-Auto-Submit+1 OR label:Fuchsia-Auto-Submit=ok) -age:10d -has:unresolved\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"is:submittable is:open -is:wip ((label:Commit-Queue+2 label:Presubmit-Verified+1) OR (-(label:Commit-Queue+1 OR label:Commit-Queue+2) (label:Fuchsia-Auto-Submit+1 OR label:Fuchsia-Auto-Submit=ok))) -age:10d -has:unresolved\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
@@ -324,7 +337,7 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@proto.output@{@@@",
-      "@@@STEP_LOG_LINE@proto.output@  \"raw_content\": \"CmNxX3N0YXR1c19ob3N0OiAiaW50ZXJuYWwtY3Etc3RhdHVzLmFwcHNwb3QuY29tIgpjb25maWdfZ3JvdXBzIHsKICBuYW1lOiAicHJvamVjdCIKICBnZXJyaXQgewogICAgdXJsOiAiaHR0cHM6Ly9wcm9qZWN0LXJldmlldy5nb29nbGVzb3VyY2UuY29tIgogICAgcHJvamVjdHMgewogICAgICBuYW1lOiAicHJvamVjdCIKICAgICAgcmVmX3JlZ2V4cDogInJlZnMvaGVhZHMvLisiCiAgICB9CiAgfQogIHZlcmlmaWVycyB7CiAgICB0cmVlX3N0YXR1cyB7CiAgICAgIHRyZWVfbmFtZTogInRyZWUiCiAgICB9CiAgICB0cnlqb2IgewogICAgICBidWlsZGVycyB7CiAgICAgICAgbmFtZTogInByb2plY3QvYnVja2V0LnRyeS9idWlsZGVyIgogICAgICAgIGluY2x1ZGFibGVfb25seTogdHJ1ZQogICAgICAgIHJlc3VsdF92aXNpYmlsaXR5OiBDT01NRU5UX0xFVkVMX1JFU1RSSUNURUQKICAgICAgfQogICAgfQogIH0KfQo=\"@@@",
+      "@@@STEP_LOG_LINE@proto.output@  \"raw_content\": \"CmNxX3N0YXR1c19ob3N0OiAiaW50ZXJuYWwtY3Etc3RhdHVzLmFwcHNwb3QuY29tIgpjb25maWdfZ3JvdXBzIHsKICBuYW1lOiAicHJvamVjdCIKICBnZXJyaXQgewogICAgdXJsOiAiaHR0cHM6Ly9wcm9qZWN0LXJldmlldy5nb29nbGVzb3VyY2UuY29tIgogICAgcHJvamVjdHMgewogICAgICBuYW1lOiAicHJvamVjdCIKICAgICAgcmVmX3JlZ2V4cDogInJlZnMvaGVhZHMvLisiCiAgICB9CiAgfQogIHZlcmlmaWVycyB7CiAgICB0cmVlX3N0YXR1cyB7CiAgICAgIHRyZWVfbmFtZTogInRyZWUiCiAgICB9CiAgICB0cnlqb2IgewogICAgICBidWlsZGVycyB7CiAgICAgICAgbmFtZTogInByb2plY3QvYnVja2V0LnRyeS9idWlsZGVyIgogICAgICAgIGluY2x1ZGFibGVfb25seTogdHJ1ZQogICAgICAgIHJlc3VsdF92aXNpYmlsaXR5OiBDT01NRU5UX0xFVkVMX1JFU1RSSUNURUQKICAgICAgICBkaXNhYmxlX3JldXNlX2Zvb3RlcnM6ICJEZXBlbmRzLU9uIgogICAgICB9CiAgICB9CiAgfQp9Cg==\"@@@",
       "@@@STEP_LOG_LINE@proto.output@}@@@",
       "@@@STEP_LOG_END@proto.output@@@"
     ]
@@ -388,7 +401,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/luci-cv/90026cfdbec6795a35e48e95f30cbb0f779e0a4c35016adb14707e333aee4227/luci-cv",
       "match-config",
-      "\ncq_status_host: \"internal-cq-status.appspot.com\"\nconfig_groups {\n  name: \"project\"\n  gerrit {\n    url: \"https://project-review.googlesource.com\"\n    projects {\n      name: \"project\"\n      ref_regexp: \"refs/heads/.+\"\n    }\n  }\n  verifiers {\n    tree_status {\n      tree_name: \"tree\"\n    }\n    tryjob {\n      builders {\n        name: \"project/bucket.try/builder\"\n        includable_only: true\n        result_visibility: COMMENT_LEVEL_RESTRICTED\n      }\n    }\n  }\n}\n",
+      "\ncq_status_host: \"internal-cq-status.appspot.com\"\nconfig_groups {\n  name: \"project\"\n  gerrit {\n    url: \"https://project-review.googlesource.com\"\n    projects {\n      name: \"project\"\n      ref_regexp: \"refs/heads/.+\"\n    }\n  }\n  verifiers {\n    tree_status {\n      tree_name: \"tree\"\n    }\n    tryjob {\n      builders {\n        name: \"project/bucket.try/builder\"\n        includable_only: true\n        result_visibility: COMMENT_LEVEL_RESTRICTED\n        disable_reuse_footers: \"Depends-On\"\n      }\n    }\n  }\n}\n",
       "https://fuchsia-review.googlesource.com/3965"
     ],
     "name": "cq.3965.match-config",
