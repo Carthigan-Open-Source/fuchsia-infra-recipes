@@ -296,13 +296,15 @@ def RunSteps(api, props):
         )
 
         targets = [
-            "aarch64-unknown-linux-gnu",
-            "x86_64-unknown-linux-gnu",
             "thumbv6m-none-eabi",
             "thumbv7m-none-eabi",
             # FIXME(https://fxbug.dev/325488864): Enable once the build for this target is working again.
             # "wasm32-unknown-unknown",
         ]
+        if "amd64" in host_platform:
+            targets.append("x86_64-unknown-linux-gnu")
+        elif "arm64" in host_platform:
+            targets.append("aarch64-unknown-linux-gnu")
         if "mac" in host_platform:
             targets.append("aarch64-apple-darwin")
             targets.append("x86_64-apple-darwin")
@@ -1002,7 +1004,6 @@ def upload_targets(
                 "install.log",
                 "manifest-rustc",
                 "manifest-rust-std-aarch64-unknown-fuchsia",
-                "manifest-rust-std-aarch64-unknown-linux-gnu",
                 "manifest-rust-std-riscv32imc-unknown-none-elf",
                 "manifest-rust-std-riscv64gc-unknown-fuchsia",
                 "manifest-rust-std-thumbv7m-none-eabi",
@@ -1020,7 +1021,9 @@ def upload_targets(
     else:
         target_triple_groups.extend(
             {
-                "linux-arm64": [],
+                "linux-arm64": [
+                    "aarch64-unknown-linux-gnu",
+                ],
                 "mac-amd64": [
                     "x86_64-apple-darwin",
                 ],

@@ -3918,7 +3918,7 @@
       "RECIPE[fuchsia::rust_toolchain].resources/generate_config.py",
       "config_toml",
       "--targets",
-      "aarch64-unknown-linux-gnu,x86_64-unknown-linux-gnu,thumbv6m-none-eabi,thumbv7m-none-eabi,riscv32imc-unknown-none-elf,riscv64gc-unknown-linux-gnu",
+      "thumbv6m-none-eabi,thumbv7m-none-eabi,x86_64-unknown-linux-gnu,riscv32imc-unknown-none-elf,riscv64gc-unknown-linux-gnu",
       "--clang-prefix",
       "[START_DIR]/cipd",
       "--prefix",
@@ -3957,7 +3957,7 @@
       "RECIPE[fuchsia::rust_toolchain].resources/generate_config.py",
       "environment",
       "--targets",
-      "aarch64-unknown-linux-gnu,x86_64-unknown-linux-gnu,thumbv6m-none-eabi,thumbv7m-none-eabi,riscv32imc-unknown-none-elf,riscv64gc-unknown-linux-gnu",
+      "thumbv6m-none-eabi,thumbv7m-none-eabi,x86_64-unknown-linux-gnu,riscv32imc-unknown-none-elf,riscv64gc-unknown-linux-gnu",
       "--source",
       "[START_DIR]/fuchsia-third_party-rust",
       "--clang-prefix",
@@ -4144,98 +4144,6 @@
       "[START_DIR]/staging/rust/bin/cargo",
       "build",
       "--target",
-      "aarch64-unknown-linux-gnu",
-      "--release"
-    ],
-    "cwd": "RECIPE[fuchsia::rust_toolchain].resources/rust_hello_world",
-    "env": {
-      "CARGO_TARGET_AARCH64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
-      "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
-      "CARGO_TARGET_X86_64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
-      "CFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
-      "CXXFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
-      "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
-      "LLVM_PROFILE_FILE": "[CLEANUP]/tmp_tmp_3/default_%m_%p.profraw",
-      "RUSTFLAGS": " -Clink-arg=-L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -Clink-arg=-L[START_DIR]/install-zstd-x86_64-linux-gnu/lib -Clinker=[START_DIR]/cipd/bin/lld -Clink-arg=--sysroot=[START_DIR]/cipd/linux -Lnative=[START_DIR]/cipd/linux/usr/lib/aarch64-linux-gnu -Lnative=[START_DIR]/cipd/linux/lib/aarch64-linux-gnu",
-      "SOURCE_DATE_EPOCH": "1735689600",
-      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/staging/rust/bin",
-        "[START_DIR]/cipd",
-        "[START_DIR]/cipd/bin",
-        "[CLEANUP]/tmp_tmp_1"
-      ]
-    },
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "Rust PGO Corpus.Profiling rustc hello world for aarch64-unknown-linux-gnu release",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/staging/rust/bin/cargo",
-      "build",
-      "--target",
-      "x86_64-unknown-linux-gnu",
-      "--release"
-    ],
-    "cwd": "RECIPE[fuchsia::rust_toolchain].resources/rust_hello_world",
-    "env": {
-      "CARGO_TARGET_AARCH64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
-      "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
-      "CARGO_TARGET_X86_64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
-      "CFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
-      "CXXFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
-      "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
-      "LLVM_PROFILE_FILE": "[CLEANUP]/tmp_tmp_3/default_%m_%p.profraw",
-      "RUSTFLAGS": " -Clink-arg=-L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -Clink-arg=-L[START_DIR]/install-zstd-x86_64-linux-gnu/lib -Clinker=[START_DIR]/cipd/bin/lld -Clink-arg=--sysroot=[START_DIR]/cipd/linux -Lnative=[START_DIR]/cipd/linux/usr/lib/x86_64-linux-gnu -Lnative=[START_DIR]/cipd/linux/lib/x86_64-linux-gnu",
-      "SOURCE_DATE_EPOCH": "1735689600",
-      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/staging/rust/bin",
-        "[START_DIR]/cipd",
-        "[START_DIR]/cipd/bin",
-        "[CLEANUP]/tmp_tmp_1"
-      ]
-    },
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "Rust PGO Corpus.Profiling rustc hello world for x86_64-unknown-linux-gnu release",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/staging/rust/bin/cargo",
-      "build",
-      "--target",
       "thumbv6m-none-eabi",
       "--release"
     ],
@@ -4319,6 +4227,52 @@
       }
     },
     "name": "Rust PGO Corpus.Profiling rustc hello world for thumbv7m-none-eabi release",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/staging/rust/bin/cargo",
+      "build",
+      "--target",
+      "x86_64-unknown-linux-gnu",
+      "--release"
+    ],
+    "cwd": "RECIPE[fuchsia::rust_toolchain].resources/rust_hello_world",
+    "env": {
+      "CARGO_TARGET_AARCH64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_X86_64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
+      "CFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
+      "CXXFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
+      "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
+      "LLVM_PROFILE_FILE": "[CLEANUP]/tmp_tmp_3/default_%m_%p.profraw",
+      "RUSTFLAGS": " -Clink-arg=-L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -Clink-arg=-L[START_DIR]/install-zstd-x86_64-linux-gnu/lib -Clinker=[START_DIR]/cipd/bin/lld -Clink-arg=--sysroot=[START_DIR]/cipd/linux -Lnative=[START_DIR]/cipd/linux/usr/lib/x86_64-linux-gnu -Lnative=[START_DIR]/cipd/linux/lib/x86_64-linux-gnu",
+      "SOURCE_DATE_EPOCH": "1735689600",
+      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/rust/bin",
+        "[START_DIR]/cipd",
+        "[START_DIR]/cipd/bin",
+        "[CLEANUP]/tmp_tmp_1"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "Rust PGO Corpus.Profiling rustc hello world for x86_64-unknown-linux-gnu release",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -4558,96 +4512,6 @@
       "[START_DIR]/staging/rust/bin/cargo",
       "build",
       "--target",
-      "aarch64-unknown-linux-gnu"
-    ],
-    "cwd": "RECIPE[fuchsia::rust_toolchain].resources/rust_hello_world",
-    "env": {
-      "CARGO_TARGET_AARCH64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
-      "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
-      "CARGO_TARGET_X86_64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
-      "CFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
-      "CXXFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
-      "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
-      "LLVM_PROFILE_FILE": "[CLEANUP]/tmp_tmp_3/default_%m_%p.profraw",
-      "RUSTFLAGS": " -Clink-arg=-L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -Clink-arg=-L[START_DIR]/install-zstd-x86_64-linux-gnu/lib -Clinker=[START_DIR]/cipd/bin/lld -Clink-arg=--sysroot=[START_DIR]/cipd/linux -Lnative=[START_DIR]/cipd/linux/usr/lib/aarch64-linux-gnu -Lnative=[START_DIR]/cipd/linux/lib/aarch64-linux-gnu",
-      "SOURCE_DATE_EPOCH": "1735689600",
-      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/staging/rust/bin",
-        "[START_DIR]/cipd",
-        "[START_DIR]/cipd/bin",
-        "[CLEANUP]/tmp_tmp_1"
-      ]
-    },
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "Rust PGO Corpus.Profiling rustc hello world for aarch64-unknown-linux-gnu debug",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/staging/rust/bin/cargo",
-      "build",
-      "--target",
-      "x86_64-unknown-linux-gnu"
-    ],
-    "cwd": "RECIPE[fuchsia::rust_toolchain].resources/rust_hello_world",
-    "env": {
-      "CARGO_TARGET_AARCH64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
-      "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
-      "CARGO_TARGET_X86_64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
-      "CFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
-      "CXXFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
-      "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
-      "LLVM_PROFILE_FILE": "[CLEANUP]/tmp_tmp_3/default_%m_%p.profraw",
-      "RUSTFLAGS": " -Clink-arg=-L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -Clink-arg=-L[START_DIR]/install-zstd-x86_64-linux-gnu/lib -Clinker=[START_DIR]/cipd/bin/lld -Clink-arg=--sysroot=[START_DIR]/cipd/linux -Lnative=[START_DIR]/cipd/linux/usr/lib/x86_64-linux-gnu -Lnative=[START_DIR]/cipd/linux/lib/x86_64-linux-gnu",
-      "SOURCE_DATE_EPOCH": "1735689600",
-      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/staging/rust/bin",
-        "[START_DIR]/cipd",
-        "[START_DIR]/cipd/bin",
-        "[CLEANUP]/tmp_tmp_1"
-      ]
-    },
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "Rust PGO Corpus.Profiling rustc hello world for x86_64-unknown-linux-gnu debug",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/staging/rust/bin/cargo",
-      "build",
-      "--target",
       "thumbv6m-none-eabi"
     ],
     "cwd": "RECIPE[fuchsia::rust_toolchain].resources/rust_embedded_hello_world",
@@ -4729,6 +4593,51 @@
       }
     },
     "name": "Rust PGO Corpus.Profiling rustc hello world for thumbv7m-none-eabi debug",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/staging/rust/bin/cargo",
+      "build",
+      "--target",
+      "x86_64-unknown-linux-gnu"
+    ],
+    "cwd": "RECIPE[fuchsia::rust_toolchain].resources/rust_hello_world",
+    "env": {
+      "CARGO_TARGET_AARCH64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_X86_64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
+      "CFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
+      "CXXFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
+      "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
+      "LLVM_PROFILE_FILE": "[CLEANUP]/tmp_tmp_3/default_%m_%p.profraw",
+      "RUSTFLAGS": " -Clink-arg=-L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -Clink-arg=-L[START_DIR]/install-zstd-x86_64-linux-gnu/lib -Clinker=[START_DIR]/cipd/bin/lld -Clink-arg=--sysroot=[START_DIR]/cipd/linux -Lnative=[START_DIR]/cipd/linux/usr/lib/x86_64-linux-gnu -Lnative=[START_DIR]/cipd/linux/lib/x86_64-linux-gnu",
+      "SOURCE_DATE_EPOCH": "1735689600",
+      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/rust/bin",
+        "[START_DIR]/cipd",
+        "[START_DIR]/cipd/bin",
+        "[CLEANUP]/tmp_tmp_1"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "Rust PGO Corpus.Profiling rustc hello world for x86_64-unknown-linux-gnu debug",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -5914,7 +5823,6 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@listdir@[START_DIR]/staging/rust/lib/rustlib/install.log@@@",
       "@@@STEP_LOG_LINE@listdir@[START_DIR]/staging/rust/lib/rustlib/manifest-rust-std-aarch64-unknown-fuchsia@@@",
-      "@@@STEP_LOG_LINE@listdir@[START_DIR]/staging/rust/lib/rustlib/manifest-rust-std-aarch64-unknown-linux-gnu@@@",
       "@@@STEP_LOG_LINE@listdir@[START_DIR]/staging/rust/lib/rustlib/manifest-rust-std-riscv32imc-unknown-none-elf@@@",
       "@@@STEP_LOG_LINE@listdir@[START_DIR]/staging/rust/lib/rustlib/manifest-rust-std-riscv64gc-unknown-fuchsia@@@",
       "@@@STEP_LOG_LINE@listdir@[START_DIR]/staging/rust/lib/rustlib/manifest-rust-std-thumbv7m-none-eabi@@@",
@@ -6122,197 +6030,6 @@
       "RECIPE[fuchsia::rust_toolchain].resources/generate_manifest_file_paths.py",
       "read_manifests",
       "--manifests",
-      "manifest-rust-std-aarch64-unknown-linux-gnu",
-      "--pkg-dir",
-      "[START_DIR]/staging/rust"
-    ],
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "generate target manifest file paths for aarch64-unknown-linux-gnu",
-    "~followup_annotations": [
-      "@@@STEP_LOG_END@raw_io.output_text[package-manifest]@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "cipd (2)",
-    "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,\"@@@",
-      "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
-      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/rust/target/aarch64-unknown-linux-gnu\"@@@",
-      "@@@SET_BUILD_PROPERTY@rust_stage0_toolchain_revision@\"deadbeef\"@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "pkg-build",
-      "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/target_aarch64-unknown-linux-gnu.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust/target/aarch64-unknown-linux-gnu\", \"root\": \"[START_DIR]/staging/rust\"}",
-      "-out",
-      "[CLEANUP]/cipd-util-build_tmp_3/target_aarch64-unknown-linux-gnu.pkg",
-      "-hash-algo",
-      "sha256",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "cipd (2).build fuchsia/third_party/rust/target/aarch64-unknown-linux-gnu",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/rust/target/aarch64-unknown-linux-gnu\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "search",
-      "fuchsia/third_party/rust/target/aarch64-unknown-linux-gnu",
-      "-tag",
-      "git_revisions:deadbeef,",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "cipd (2).cipd search fuchsia/third_party/rust/target/aarch64-unknown-linux-gnu git_revisions:deadbeef,",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "search",
-      "fuchsia/third_party/rust/target/aarch64-unknown-linux-gnu",
-      "-tag",
-      "rust_stage0_toolchain_revision:deadbeef",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "cipd (2).cipd search fuchsia/third_party/rust/target/aarch64-unknown-linux-gnu rust_stage0_toolchain_revision:deadbeef",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "cipd",
-      "pkg-register",
-      "[CLEANUP]/cipd-util-build_tmp_3/target_aarch64-unknown-linux-gnu.pkg",
-      "-ref",
-      "latest_integration_clang",
-      "-tag",
-      "git_revisions:deadbeef,",
-      "-tag",
-      "llvm_revision:",
-      "-tag",
-      "llvm_version:19.0.0git",
-      "-tag",
-      "rust_revision:deadbeef",
-      "-tag",
-      "rust_stage0_toolchain_revision:deadbeef",
-      "-tag",
-      "rust_version:1.75.0-beta",
-      "-metadata",
-      "build_id:8945511751514863184",
-      "-metadata",
-      "git_repository:https://fuchsia.googlesource.com/third_party/rust,https://llvm.googlesource.com/llvm-project",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "cipd (2).register fuchsia/third_party/rust/target/aarch64-unknown-linux-gnu",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/rust/target/aarch64-unknown-linux-gnu\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@fuchsia/third_party/rust/target/aarch64-unknown-linux-gnu@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/rust/target/aarch64-unknown-linux-gnu/+/40-chars-fake-of-the-package-instance_id@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
-      "RECIPE[fuchsia::rust_toolchain].resources/generate_manifest_file_paths.py",
-      "read_manifests",
-      "--manifests",
       "manifest-rust-std-riscv32imc-unknown-none-elf",
       "--pkg-dir",
       "[START_DIR]/staging/rust"
@@ -6336,7 +6053,7 @@
   },
   {
     "cmd": [],
-    "name": "cipd (3)",
+    "name": "cipd (2)",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
@@ -6351,7 +6068,7 @@
       "-pkg-def",
       "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/target_riscv32imc-unknown-none-elf.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust/target/riscv32imc-unknown-none-elf\", \"root\": \"[START_DIR]/staging/rust\"}",
       "-out",
-      "[CLEANUP]/cipd-util-build_tmp_4/target_riscv32imc-unknown-none-elf.pkg",
+      "[CLEANUP]/cipd-util-build_tmp_3/target_riscv32imc-unknown-none-elf.pkg",
       "-hash-algo",
       "sha256",
       "-json-output",
@@ -6370,7 +6087,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (3).build fuchsia/third_party/rust/target/riscv32imc-unknown-none-elf",
+    "name": "cipd (2).build fuchsia/third_party/rust/target/riscv32imc-unknown-none-elf",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -6405,7 +6122,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (3).cipd search fuchsia/third_party/rust/target/riscv32imc-unknown-none-elf git_revisions:deadbeef,",
+    "name": "cipd (2).cipd search fuchsia/third_party/rust/target/riscv32imc-unknown-none-elf git_revisions:deadbeef,",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -6437,7 +6154,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (3).cipd search fuchsia/third_party/rust/target/riscv32imc-unknown-none-elf rust_stage0_toolchain_revision:deadbeef",
+    "name": "cipd (2).cipd search fuchsia/third_party/rust/target/riscv32imc-unknown-none-elf rust_stage0_toolchain_revision:deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -6450,7 +6167,7 @@
     "cmd": [
       "cipd",
       "pkg-register",
-      "[CLEANUP]/cipd-util-build_tmp_4/target_riscv32imc-unknown-none-elf.pkg",
+      "[CLEANUP]/cipd-util-build_tmp_3/target_riscv32imc-unknown-none-elf.pkg",
       "-ref",
       "latest_integration_clang",
       "-tag",
@@ -6485,7 +6202,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (3).register fuchsia/third_party/rust/target/riscv32imc-unknown-none-elf",
+    "name": "cipd (2).register fuchsia/third_party/rust/target/riscv32imc-unknown-none-elf",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -6527,7 +6244,7 @@
   },
   {
     "cmd": [],
-    "name": "cipd (4)",
+    "name": "cipd (3)",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
@@ -6542,7 +6259,7 @@
       "-pkg-def",
       "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/target_thumbv7m-none-eabi.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust/target/thumbv7m-none-eabi\", \"root\": \"[START_DIR]/staging/rust\"}",
       "-out",
-      "[CLEANUP]/cipd-util-build_tmp_5/target_thumbv7m-none-eabi.pkg",
+      "[CLEANUP]/cipd-util-build_tmp_4/target_thumbv7m-none-eabi.pkg",
       "-hash-algo",
       "sha256",
       "-json-output",
@@ -6561,7 +6278,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (4).build fuchsia/third_party/rust/target/thumbv7m-none-eabi",
+    "name": "cipd (3).build fuchsia/third_party/rust/target/thumbv7m-none-eabi",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -6596,7 +6313,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (4).cipd search fuchsia/third_party/rust/target/thumbv7m-none-eabi git_revisions:deadbeef,",
+    "name": "cipd (3).cipd search fuchsia/third_party/rust/target/thumbv7m-none-eabi git_revisions:deadbeef,",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -6628,7 +6345,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (4).cipd search fuchsia/third_party/rust/target/thumbv7m-none-eabi rust_stage0_toolchain_revision:deadbeef",
+    "name": "cipd (3).cipd search fuchsia/third_party/rust/target/thumbv7m-none-eabi rust_stage0_toolchain_revision:deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -6641,7 +6358,7 @@
     "cmd": [
       "cipd",
       "pkg-register",
-      "[CLEANUP]/cipd-util-build_tmp_5/target_thumbv7m-none-eabi.pkg",
+      "[CLEANUP]/cipd-util-build_tmp_4/target_thumbv7m-none-eabi.pkg",
       "-ref",
       "latest_integration_clang",
       "-tag",
@@ -6676,7 +6393,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (4).register fuchsia/third_party/rust/target/thumbv7m-none-eabi",
+    "name": "cipd (3).register fuchsia/third_party/rust/target/thumbv7m-none-eabi",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -6718,7 +6435,7 @@
   },
   {
     "cmd": [],
-    "name": "cipd (5)",
+    "name": "cipd (4)",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
@@ -6733,7 +6450,7 @@
       "-pkg-def",
       "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/target_wasm32-unknown-unknown.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust/target/wasm32-unknown-unknown\", \"root\": \"[START_DIR]/staging/rust\"}",
       "-out",
-      "[CLEANUP]/cipd-util-build_tmp_6/target_wasm32-unknown-unknown.pkg",
+      "[CLEANUP]/cipd-util-build_tmp_5/target_wasm32-unknown-unknown.pkg",
       "-hash-algo",
       "sha256",
       "-json-output",
@@ -6752,7 +6469,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (5).build fuchsia/third_party/rust/target/wasm32-unknown-unknown",
+    "name": "cipd (4).build fuchsia/third_party/rust/target/wasm32-unknown-unknown",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -6787,7 +6504,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (5).cipd search fuchsia/third_party/rust/target/wasm32-unknown-unknown git_revisions:deadbeef,",
+    "name": "cipd (4).cipd search fuchsia/third_party/rust/target/wasm32-unknown-unknown git_revisions:deadbeef,",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -6819,7 +6536,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (5).cipd search fuchsia/third_party/rust/target/wasm32-unknown-unknown rust_stage0_toolchain_revision:deadbeef",
+    "name": "cipd (4).cipd search fuchsia/third_party/rust/target/wasm32-unknown-unknown rust_stage0_toolchain_revision:deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -6832,7 +6549,7 @@
     "cmd": [
       "cipd",
       "pkg-register",
-      "[CLEANUP]/cipd-util-build_tmp_6/target_wasm32-unknown-unknown.pkg",
+      "[CLEANUP]/cipd-util-build_tmp_5/target_wasm32-unknown-unknown.pkg",
       "-ref",
       "latest_integration_clang",
       "-tag",
@@ -6867,7 +6584,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (5).register fuchsia/third_party/rust/target/wasm32-unknown-unknown",
+    "name": "cipd (4).register fuchsia/third_party/rust/target/wasm32-unknown-unknown",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -6909,7 +6626,7 @@
   },
   {
     "cmd": [],
-    "name": "cipd (6)",
+    "name": "cipd (5)",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
@@ -6924,7 +6641,7 @@
       "-pkg-def",
       "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/target_x86_64-unknown-linux-gnu.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust/target/x86_64-unknown-linux-gnu\", \"root\": \"[START_DIR]/staging/rust\"}",
       "-out",
-      "[CLEANUP]/cipd-util-build_tmp_7/target_x86_64-unknown-linux-gnu.pkg",
+      "[CLEANUP]/cipd-util-build_tmp_6/target_x86_64-unknown-linux-gnu.pkg",
       "-hash-algo",
       "sha256",
       "-json-output",
@@ -6943,7 +6660,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (6).build fuchsia/third_party/rust/target/x86_64-unknown-linux-gnu",
+    "name": "cipd (5).build fuchsia/third_party/rust/target/x86_64-unknown-linux-gnu",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -6978,7 +6695,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (6).cipd search fuchsia/third_party/rust/target/x86_64-unknown-linux-gnu git_revisions:deadbeef,",
+    "name": "cipd (5).cipd search fuchsia/third_party/rust/target/x86_64-unknown-linux-gnu git_revisions:deadbeef,",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -7010,7 +6727,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (6).cipd search fuchsia/third_party/rust/target/x86_64-unknown-linux-gnu rust_stage0_toolchain_revision:deadbeef",
+    "name": "cipd (5).cipd search fuchsia/third_party/rust/target/x86_64-unknown-linux-gnu rust_stage0_toolchain_revision:deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -7023,7 +6740,7 @@
     "cmd": [
       "cipd",
       "pkg-register",
-      "[CLEANUP]/cipd-util-build_tmp_7/target_x86_64-unknown-linux-gnu.pkg",
+      "[CLEANUP]/cipd-util-build_tmp_6/target_x86_64-unknown-linux-gnu.pkg",
       "-ref",
       "latest_integration_clang",
       "-tag",
@@ -7058,7 +6775,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (6).register fuchsia/third_party/rust/target/x86_64-unknown-linux-gnu",
+    "name": "cipd (5).register fuchsia/third_party/rust/target/x86_64-unknown-linux-gnu",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -7100,7 +6817,7 @@
   },
   {
     "cmd": [],
-    "name": "cipd (7)",
+    "name": "cipd (6)",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
@@ -7115,7 +6832,7 @@
       "-pkg-def",
       "{\"data\": [{\"file\": \"bin/llvm-profdata\"}, {\"version_file\": \".versions/rust.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust/host/linux-amd64\", \"root\": \"[START_DIR]/staging/rust\"}",
       "-out",
-      "[CLEANUP]/cipd-util-build_tmp_8/rust.pkg",
+      "[CLEANUP]/cipd-util-build_tmp_7/rust.pkg",
       "-hash-algo",
       "sha256",
       "-json-output",
@@ -7134,7 +6851,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (7).build fuchsia/third_party/rust/host/linux-amd64",
+    "name": "cipd (6).build fuchsia/third_party/rust/host/linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -7169,7 +6886,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (7).cipd search fuchsia/third_party/rust/host/linux-amd64 git_revisions:deadbeef,",
+    "name": "cipd (6).cipd search fuchsia/third_party/rust/host/linux-amd64 git_revisions:deadbeef,",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -7201,7 +6918,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (7).cipd search fuchsia/third_party/rust/host/linux-amd64 rust_stage0_toolchain_revision:deadbeef",
+    "name": "cipd (6).cipd search fuchsia/third_party/rust/host/linux-amd64 rust_stage0_toolchain_revision:deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -7214,7 +6931,7 @@
     "cmd": [
       "cipd",
       "pkg-register",
-      "[CLEANUP]/cipd-util-build_tmp_8/rust.pkg",
+      "[CLEANUP]/cipd-util-build_tmp_7/rust.pkg",
       "-ref",
       "latest_integration_clang",
       "-tag",
@@ -7249,7 +6966,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (7).register fuchsia/third_party/rust/host/linux-amd64",
+    "name": "cipd (6).register fuchsia/third_party/rust/host/linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -7291,7 +7008,7 @@
   },
   {
     "cmd": [],
-    "name": "cipd (8)",
+    "name": "cipd (7)",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
@@ -7306,7 +7023,7 @@
       "-pkg-def",
       "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/rustc-dev.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rustc-dev/linux-amd64\", \"root\": \"[START_DIR]/staging/rust\"}",
       "-out",
-      "[CLEANUP]/cipd-util-build_tmp_9/rustc-dev.pkg",
+      "[CLEANUP]/cipd-util-build_tmp_8/rustc-dev.pkg",
       "-hash-algo",
       "sha256",
       "-json-output",
@@ -7325,7 +7042,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (8).build fuchsia/third_party/rustc-dev/linux-amd64",
+    "name": "cipd (7).build fuchsia/third_party/rustc-dev/linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -7360,7 +7077,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (8).cipd search fuchsia/third_party/rustc-dev/linux-amd64 git_revisions:deadbeef,",
+    "name": "cipd (7).cipd search fuchsia/third_party/rustc-dev/linux-amd64 git_revisions:deadbeef,",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -7392,7 +7109,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (8).cipd search fuchsia/third_party/rustc-dev/linux-amd64 rust_stage0_toolchain_revision:deadbeef",
+    "name": "cipd (7).cipd search fuchsia/third_party/rustc-dev/linux-amd64 rust_stage0_toolchain_revision:deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -7405,7 +7122,7 @@
     "cmd": [
       "cipd",
       "pkg-register",
-      "[CLEANUP]/cipd-util-build_tmp_9/rustc-dev.pkg",
+      "[CLEANUP]/cipd-util-build_tmp_8/rustc-dev.pkg",
       "-ref",
       "latest_integration_clang",
       "-tag",
@@ -7440,7 +7157,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (8).register fuchsia/third_party/rustc-dev/linux-amd64",
+    "name": "cipd (7).register fuchsia/third_party/rustc-dev/linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
