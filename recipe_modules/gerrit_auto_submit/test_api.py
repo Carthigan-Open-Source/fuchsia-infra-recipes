@@ -8,6 +8,8 @@ import datetime
 
 from recipe_engine import recipe_test_api
 
+from PB.go.chromium.org.luci.cv.api.v0 import run as run_pb
+from PB.go.chromium.org.luci.cv.api.v0 import service_runs as service_runs_pb
 from PB.recipe_modules.fuchsia.gerrit_auto_submit import options as gas_options
 
 
@@ -46,13 +48,129 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
             retcode=0,
         )
 
+    def cq_failure(self, gerrit_host=None, iteration=None, change_num=3965):
+        return self.step_data(
+            f"{_step_name_prefix(gerrit_host, iteration)}cq.{change_num}.set CQ+2",
+            self.m.json.output({}),
+            retcode=1,
+        )
+
+    def cv_search_runs_test_data(
+        self,
+        gerrit_host=None,
+        iteration=None,
+        change_num=3965,
+        status=run_pb.Run.PENDING,
+        has_runs=True,
+    ):
+        runs = [run_pb.Run(status=status)] if has_runs else []
+        return self.step_data(
+            f"{_step_name_prefix(gerrit_host, iteration)}cq.{change_num}.check CV run for {change_num}.request page 1",
+            stdout=self.m.proto.output(service_runs_pb.SearchRunsResponse(runs=runs)),
+        )
+
+    def cv_search_runs_failure(
+        self,
+        gerrit_host=None,
+        iteration=None,
+        change_num=3965,
+    ):
+        return self.step_data(
+            f"{_step_name_prefix(gerrit_host, iteration)}cq.{change_num}.check CV run for {change_num}.request page 1",
+            retcode=1,
+        )
+
     def changes_query_test_data(
         self,
         gerrit_host=None,
         iteration=None,
         change_num=3965,
         revision="27cc4558b5a3d3387dd11ee2df7a117e7e581822",
+        presubmit_verified=False,
+        presubmit_verified_date=None,
+        user_cq=False,
+        user_cq_value=2,
+        auto_submit=True,
+        presubmit_verified_label="Presubmit-Verified",
+        cq_setter=None,
+        extra_cq_voters=None,
+        detailed_accounts=True,
+        messages=None,
+        revisions=None,
     ):
+        labels = {}
+        if auto_submit:
+            labels["Fuchsia-Auto-Submit"] = {
+                "approved": {"_account_id": 125215, "email": "labeler@google.com"}
+            }
+        if user_cq:
+            # Mirror what Gerrit actually returns for a 0/+1/+2 label: the
+            # maximum vote shows up in `approved` and the per-user votes in
+            # `all`. There is no top-level `value` key. DETAILED_ACCOUNTS adds
+            # `email` to every account reference.
+            voter = {"_account_id": 63704, "email": "user@google.com"}
+            if cq_setter:
+                voter.update(cq_setter)
+            votes = [{**voter, "value": user_cq_value}]
+            votes.extend({**extra, "value": 2} for extra in extra_cq_voters or [])
+            cq_label = {
+                "optional": True,
+                "all": votes,
+                "values": {" 0": "Not ready", "+1": "Dry run", "+2": "Commit"},
+            }
+            # Gerrit reports only one account for the label even when several
+            # accounts voted the maximum value, under `approved` for the
+            # maximum value and `recommended` for any lower positive value.
+            if user_cq_value == 2:
+                cq_label["approved"] = voter
+            else:
+                cq_label["recommended"] = voter
+            labels["Commit-Queue"] = cq_label
+        if presubmit_verified:
+            vote = {
+                "value": 1,
+                "_account_id": 999999,
+                "email": "presubmit-bot@example.com",
+            }
+            if presubmit_verified_date:
+                vote["date"] = presubmit_verified_date
+            labels[presubmit_verified_label] = {
+                "approved": {"_account_id": 999999},
+                "all": [vote],
+            }
+        if not detailed_accounts:
+            # Without DETAILED_ACCOUNTS, or when the caller may not see them,
+            # Gerrit returns bare account ids with no email.
+            for label in labels.values():
+                for account in (label.get("approved"), *label.get("all", [])):
+                    if account:
+                        account.pop("email", None)
+        if messages is None:
+            messages = []
+            if presubmit_verified:
+                vote_date = presubmit_verified_date or "2025-01-01 11:30:00.000000000"
+                messages.append(
+                    {
+                        "id": "msg_presubmit_verified",
+                        "author": {
+                            "_account_id": 999999,
+                            "name": "Presubmit-Verified Bot",
+                        },
+                        "date": vote_date,
+                        "message": f"Patch Set 1: {presubmit_verified_label}+1",
+                        "_revision_number": 1,
+                    }
+                )
+        if revisions is None:
+            revisions = {
+                revision: {
+                    "_number": 1,
+                    "kind": "REWORK",
+                    "commit": {
+                        "message": 'Revert "Implementing Feature X"\n\nChange-Id: I8473b95934b5732ac55d26311a706c9c2bde9939\n',
+                    },
+                }
+            }
         return self.step_data(
             f"{_step_name_prefix(gerrit_host, iteration)}get eligible.get changes",
             self.m.json.output(
@@ -69,9 +187,9 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
                         "_number": change_num,
                         "owner": {"name": "John Doe"},
                         "current_revision": revision,
-                        "labels": {
-                            "Fuchsia-Auto-Submit": {"approved": {"_account_id": 125215}}
-                        },
+                        "labels": labels,
+                        "messages": messages,
+                        "revisions": revisions,
                     }
                 ]
             ),
@@ -108,6 +226,17 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
             f"{_step_name_prefix(gerrit_host, iteration)}cq.{change_num}.get mergeable",
             self.m.json.output({"mergeable": mergeable}),
             retcode=retcode,
+        )
+
+    def mergeable_failure(
+        self,
+        gerrit_host=None,
+        iteration=None,
+        change_num=3965,
+    ):
+        return self.step_data(
+            f"{_step_name_prefix(gerrit_host, iteration)}cq.{change_num}.get mergeable",
+            retcode=2,
         )
 
     def rebase_test_data(
