@@ -47,6 +47,7 @@ class ShacApi(recipe_api.RecipeApi):
         show_repro_cmd: bool = True,
         emit_comments: bool = True,
         test_id_prefix: str | None = None,
+        all_files: bool = True,
     ) -> None:
         """Runs `shac check` and uploads results to ResultDB and Gerrit.
 
@@ -59,6 +60,8 @@ class ShacApi(recipe_api.RecipeApi):
               step UI.
             emit_comments (bool): Whether to emit comments to Gerrit.
             test_id_prefix (str): Optional prefix to add to ResultDB test IDs.
+            all_files (bool): Whether to pass --all to run on all files instead of
+              only affected files.
         """
         cmd = [
             shac_path,
@@ -70,16 +73,17 @@ class ShacApi(recipe_api.RecipeApi):
             "shac",
             "check",
         ]
-        common_args = [
+        common_args = []
+        if all_files:
             # Run checks on all files, not just affected files. New static
             # analysis errors can appear in unaffected files on changes that
             # affect shac Starlark files or any scripts/tools that shac
             # interfaces with, so it can't be assumed that new findings can only
             # show up in affected files.
-            "--all",
-        ]
+            common_args.append("--all")
         if entrypoint:
             common_args.extend(["--entrypoint", entrypoint])
+
         for k, v in sorted((runtime_vars or {}).items()):
             assert isinstance(k, str), f"runtime var keys must be strings: {k!r}"
             assert isinstance(v, str), f"runtime var values must be strings: {v!r}"

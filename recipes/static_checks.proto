@@ -7,19 +7,28 @@ syntax = "proto3";
 package recipes.fuchsia.static_checks;
 
 message InputProperties {
-  // Jiri manifest to use.
-  string manifest = 1;
+  // Whether to build incrementally using cached artifacts from previous builds.
+  bool incremental_build = 1;
 
-  // Remote manifest repository.
-  string remote = 2;
+  // Path to the fint params textproto file.
+  string fint_params_path = 2;
 
-  // Spec path to pass to fint.
-  string fint_params_path = 3;
+  // Manifest file to use for jiri checkout.
+  string manifest = 3;
 
-  // Whether to build incrementally.
-  bool incremental_build = 4;
+  // Remote url to use for jiri checkout.
+  string remote = 4;
 
   // Relative paths to other projects within the checkout that contain shac.star
   // files to run.
   repeated string additional_shac_project_dirs = 5;
+
+  // Whether to disable rebasing the patch on HEAD during checkout.
+  bool do_not_rebase_patch = 6;
+
+  // Whether to run shac checks only on affected files instead of all files.
+  bool affected_files_only = 7;
+
+  // Whether to emit comments to Gerrit.
+  bool emit_gerrit_comments = 8;
 }

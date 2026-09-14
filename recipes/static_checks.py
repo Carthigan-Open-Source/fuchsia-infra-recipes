@@ -40,6 +40,7 @@ def RunSteps(api, props):
         manifest=props.manifest,
         remote=props.remote,
         use_incremental_cache=props.incremental_build,
+        rebase_patch=not props.do_not_rebase_patch,
     )
 
     gerrit_project = None
@@ -55,6 +56,7 @@ def RunSteps(api, props):
         with api.context(cwd=checkout.root_dir):
             check_metadata(api, checkout)
         project_dirs = ["."] + list(props.additional_shac_project_dirs)
+        all_files = not props.affected_files_only
         for project_dir in project_dirs:
             step_name = "run shac checks"
             if project_dir != ".":
@@ -80,10 +82,14 @@ def RunSteps(api, props):
                     show_repro_cmd=False,
                     # Only emit comments for findings in the triggering repo.
                     emit_comments=(
-                        project_dir == gerrit_project
-                        or (project_dir == "." and gerrit_project == "fuchsia")
+                        props.emit_gerrit_comments
+                        and (
+                            project_dir == gerrit_project
+                            or (project_dir == "." and gerrit_project == "fuchsia")
+                        )
                     ),
                     test_id_prefix=(project_dir + "/" if project_dir != "." else None),
+                    all_files=all_files,
                 )
 
 
@@ -151,6 +157,15 @@ def GenTests(api):
     yield (
         api.buildbucket_util.test("default_cq", tryjob=True)
         + props(additional_shac_project_dirs=["vendor/foo"])
+    )
+
+    yield (
+        api.buildbucket_util.test("affected_only_cq", tryjob=True)
+        + props(
+            do_not_rebase_patch=True,
+            affected_files_only=True,
+            emit_gerrit_comments=True,
+        )
     )
 
     yield (

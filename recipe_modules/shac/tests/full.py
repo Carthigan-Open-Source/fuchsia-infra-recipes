@@ -7,6 +7,7 @@ from __future__ import annotations
 from google.protobuf import json_format, struct_pb2
 
 from PB.go.fuchsia.dev.shac_project.shac.internal.sarif import sarif as sarif_pb2
+from PB.recipe_modules.fuchsia.shac.tests.full import InputProperties
 
 DEPS = [
     "fuchsia/buildbucket_util",
@@ -14,11 +15,20 @@ DEPS = [
     "fuchsia/shac",
     "recipe_engine/json",
     "recipe_engine/path",
+    "recipe_engine/properties",
     "recipe_engine/proto",
 ]
 
+INLINE_PROPERTIES_PROTO = """
+message InputProperties {
+    bool no_all = 1;
+}
+"""
 
-def RunSteps(api):
+PROPERTIES = InputProperties
+
+
+def RunSteps(api, props):
     checkout_dir = api.path.mkdtemp("checkout")
     shac_path = checkout_dir / "shac"
     api.shac.check(
@@ -26,11 +36,14 @@ def RunSteps(api):
         shac_path=shac_path,
         runtime_vars={"foo": "bar", "baz": "quux"},
         entrypoint="other_shac.star",
+        all_files=not props.no_all,
     )
 
 
 def GenTests(api):
     yield api.buildbucket_util.test("pass")
+
+    yield (api.buildbucket_util.test("affected_only") + api.properties(no_all=True))
 
     yield api.buildbucket_util.test(
         "change_in_different_repo", repo="other_repo", tryjob=True
