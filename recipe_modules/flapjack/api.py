@@ -202,6 +202,33 @@ Evaluate the vulnerability report provided. Record the probability that the vuln
                     top_summary += (
                         f"\n• [{hcf.prob * 100:.0f}%] {hcf.finding.location.file_path}"
                     )
+
+                # Fetch commit message and check for Bypass-Vuln-Scanning footer
+                commit_message = self.m.gerrit.get_commit_message(
+                    "get commit message",
+                    gerrit_changes[0].change,
+                )
+                bypass_footer = self.m.git.read_commit_footer(
+                    commit_message, "Bypass-Vuln-Scanning"
+                )
+
+                if bypass_footer is not None:
+                    # Enforce that the footer value is a structured bug reference.
+                    # Permitted formats: 'b/<number>', 'fxbug.dev/<number>', or '<number>'.
+                    valid_pattern = r"(?:b/\d+|fxbug\.dev/\d+|\d+)"
+                    if re.fullmatch(valid_pattern, bypass_footer, re.IGNORECASE):
+                        top_summary += f"\n\n**Note: Build marked as SUCCESS due to 'Bypass-Vuln-Scanning:' commit footer ({bypass_footer}).**"
+                        return result_pb.RawResult(
+                            summary_markdown=top_summary,
+                            status=common_pb.SUCCESS,
+                        )
+                    else:
+                        top_summary += (
+                            "\n\n**Error: 'Bypass-Vuln-Scanning:' footer ignored. "
+                            "Value must be a valid bug reference (e.g., 'b/<number>', "
+                            "'fxbug.dev/<number>', or '<number>').**"
+                        )
+
                 return result_pb.RawResult(
                     summary_markdown=top_summary,
                     status=common_pb.FAILURE,

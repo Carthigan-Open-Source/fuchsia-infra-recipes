@@ -18,6 +18,7 @@ DEPS = [
     "fuchsia/flapjack",
     "fuchsia/git",
     "recipe_engine/file",
+    "recipe_engine/json",
     "recipe_engine/properties",
     "recipe_engine/raw_io",
 ]
@@ -48,6 +49,23 @@ def GenTests(api: Any) -> Any:
         )
 
     report_content = "Vulnerability report content\nFile: src/main.cc\nLine: 12"
+
+    def default_commit_message():
+        return api.step_data(
+            "get commit message",
+            api.json.output(
+                {
+                    "current_revision": "abc12345",
+                    "revisions": {
+                        "abc12345": {
+                            "commit": {
+                                "message": "Standard commit message without footers."
+                            }
+                        }
+                    },
+                }
+            ),
+        )
 
     yield (
         api.buildbucket_util.test("no_relevant_files", tryjob=True)
@@ -139,11 +157,95 @@ def GenTests(api: Any) -> Any:
             "read _vuln_1.md",
             api.file.read_text(report_content),
         )
+        + default_commit_message()
         + api.post_check(post_process.MustRun, "criticize _vuln_1.md")
         + api.post_check(post_process.MustRun, "read _vuln_1.md")
         + api.post_check(
             post_process.SummaryMarkdown,
             "Flapjack detected 1 high-confidence vulnerability(s) (>=80% exploitable):\n\n• [80%] src/main.cc",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test("critic_accepts_with_bypass_footer", tryjob=True)
+        + properties()
+        + api.git.get_changed_files("get changed files", ["src/main.cc"])
+        + api.step_data("list vulnerabilities", api.file.listdir(["_vuln_1.md"]))
+        + api.step_data(
+            "criticize _vuln_1.md",
+            stdout=api.raw_io.output_text(critic_output_accept),
+        )
+        + api.step_data(
+            "read _vuln_1.md",
+            api.file.read_text(report_content),
+        )
+        + api.step_data(
+            "get commit message",
+            api.json.output(
+                {
+                    "current_revision": "abc12345",
+                    "revisions": {
+                        "abc12345": {
+                            "commit": {
+                                "message": "My commit message\n\nBypass-Vuln-Scanning: b/123456"
+                            }
+                        }
+                    },
+                }
+            ),
+        )
+        + api.post_check(post_process.MustRun, "criticize _vuln_1.md")
+        + api.post_check(post_process.MustRun, "read _vuln_1.md")
+        + api.post_check(post_process.MustRun, "get commit message")
+        + api.post_check(
+            post_process.SummaryMarkdown,
+            "Flapjack detected 1 high-confidence vulnerability(s) (>=80% exploitable):\n"
+            "\n• [80%] src/main.cc\n\n"
+            "**Note: Build marked as SUCCESS due to 'Bypass-Vuln-Scanning:' commit footer (b/123456).**",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "critic_accepts_with_invalid_bypass_footer", tryjob=True
+        )
+        + properties()
+        + api.expect_status("FAILURE")
+        + api.git.get_changed_files("get changed files", ["src/main.cc"])
+        + api.step_data("list vulnerabilities", api.file.listdir(["_vuln_1.md"]))
+        + api.step_data(
+            "criticize _vuln_1.md",
+            stdout=api.raw_io.output_text(critic_output_accept),
+        )
+        + api.step_data(
+            "read _vuln_1.md",
+            api.file.read_text(report_content),
+        )
+        + api.step_data(
+            "get commit message",
+            api.json.output(
+                {
+                    "current_revision": "abc12345",
+                    "revisions": {
+                        "abc12345": {
+                            "commit": {
+                                "message": "My commit message\n\nBypass-Vuln-Scanning: False positive reason."
+                            }
+                        }
+                    },
+                }
+            ),
+        )
+        + api.post_check(post_process.MustRun, "criticize _vuln_1.md")
+        + api.post_check(post_process.MustRun, "read _vuln_1.md")
+        + api.post_check(post_process.MustRun, "get commit message")
+        + api.post_check(
+            post_process.SummaryMarkdown,
+            "Flapjack detected 1 high-confidence vulnerability(s) (>=80% exploitable):\n"
+            "\n• [80%] src/main.cc\n\n"
+            "**Error: 'Bypass-Vuln-Scanning:' footer ignored. Value must be a valid bug reference (e.g., 'b/<number>', 'fxbug.dev/<number>', or '<number>').**",
         )
         + api.post_process(post_process.DropExpectation)
     )
@@ -240,6 +342,7 @@ def GenTests(api: Any) -> Any:
             "read _vuln_1.md",
             api.file.read_text(report_content),
         )
+        + default_commit_message()
         + api.post_check(post_process.MustRun, "criticize _vuln_1.md")
         + api.post_check(post_process.MustRun, "read _vuln_1.md")
         + api.post_process(post_process.DropExpectation)
@@ -280,6 +383,7 @@ def GenTests(api: Any) -> Any:
             "read _vuln_1.md",
             api.file.read_text(long_report_content),
         )
+        + default_commit_message()
         + api.post_process(post_process.DropExpectation)
     )
 
@@ -297,6 +401,7 @@ def GenTests(api: Any) -> Any:
             "read _vuln_1.md",
             api.file.read_text("Vulnerability in src/main.cc without header"),
         )
+        + default_commit_message()
         + api.post_process(post_process.DropExpectation)
     )
 
@@ -314,6 +419,7 @@ def GenTests(api: Any) -> Any:
             "read _vuln_1.md",
             api.file.read_text("Vulnerability completely without filename"),
         )
+        + default_commit_message()
         + api.post_process(post_process.DropExpectation)
     )
 
@@ -335,6 +441,7 @@ def GenTests(api: Any) -> Any:
             "read _vuln_1.md",
             api.file.read_text(report_content),
         )
+        + default_commit_message()
         + api.post_check(post_process.MustRun, "criticize _vuln_1.md")
         + api.post_check(post_process.DoesNotRun, "upload 1 findings to ResultDB")
         + api.post_process(post_process.DropExpectation)
@@ -358,6 +465,7 @@ def GenTests(api: Any) -> Any:
             "read _vuln_1.md",
             api.file.read_text(report_content),
         )
+        + default_commit_message()
         + api.post_check(post_process.MustRun, "criticize _vuln_1.md")
         + api.post_check(post_process.MustRun, "upload 1 findings to ResultDB")
         + api.post_process(post_process.DropExpectation)
