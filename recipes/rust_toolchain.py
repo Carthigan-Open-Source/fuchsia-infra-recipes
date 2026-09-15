@@ -296,15 +296,13 @@ def RunSteps(api, props):
         )
 
         targets = [
+            "aarch64-unknown-linux-gnu",
+            "x86_64-unknown-linux-gnu",
             "thumbv6m-none-eabi",
             "thumbv7m-none-eabi",
             # FIXME(https://fxbug.dev/325488864): Enable once the build for this target is working again.
             # "wasm32-unknown-unknown",
         ]
-        if "amd64" in host_platform:
-            targets.append("x86_64-unknown-linux-gnu")
-        elif "arm64" in host_platform:
-            targets.append("aarch64-unknown-linux-gnu")
         if "mac" in host_platform:
             targets.append("aarch64-apple-darwin")
             targets.append("x86_64-apple-darwin")
