@@ -198,24 +198,30 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         self,
         gerrit_host: str,
         auto_submit_label: str,
-        presubmit_verified_label: str = "Presubmit-Verified",
+        presubmit_verified_label: str | None = None,
     ) -> list[Change]:
+        # Look for submittable changes that have Auto-Submit+1 with no active CQ
+        # vote (standard auto-submit)
+        label_query = (
+            "-(label:Commit-Queue+1 OR label:Commit-Queue+2) "
+            f"(label:{auto_submit_label}+1 OR label:{auto_submit_label}=ok)"
+        )
+        if presubmit_verified_label:
+            # Also look for submittable changes that have CQ+2 and
+            # Presubmit-Verified+1 (quota bypass sweeper)
+            label_query = (
+                "("
+                f"(label:Commit-Queue+2 label:{presubmit_verified_label}+1) "
+                "OR "
+                f"({label_query})"
+                ")"
+            )
         raw_query = " ".join(
             [
                 "is:submittable",
                 "is:open",
                 "-is:wip",
-                # Look for submittable changes that either:
-                # 1. Have CQ+2 and Presubmit-Verified+1 (quota bypass sweeper)
-                # 2. Have Auto-Submit+1 with no active CQ vote (standard auto-submit)
-                (
-                    "("
-                    f"(label:Commit-Queue+2 label:{presubmit_verified_label}+1) "
-                    "OR "
-                    "(-(label:Commit-Queue+1 OR label:Commit-Queue+2) "
-                    f"(label:{auto_submit_label}+1 OR label:{auto_submit_label}=ok))"
-                    ")"
-                ),
+                label_query,
                 # Ignore changes that haven't been updated in a while to keep
                 # response sizes small. We look back at least a few days to ensure
                 # that we can recover missed CLs in case the auto-submit builder

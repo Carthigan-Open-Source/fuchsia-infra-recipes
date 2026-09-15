@@ -98,7 +98,7 @@
       "-host",
       "https://fuchsia-review.googlesource.com",
       "-input",
-      "{\"params\": {\"o\": [\"CURRENT_REVISION\", \"LABELS\", \"DETAILED_ACCOUNTS\", \"MESSAGES\", \"ALL_REVISIONS\", \"ALL_COMMITS\"], \"q\": \"is:submittable is:open -is:wip ((label:Commit-Queue+2 label:Presubmit-Verified+1) OR (-(label:Commit-Queue+1 OR label:Commit-Queue+2) (label:Release-Approval+1 OR label:Release-Approval=ok))) -age:10d -has:unresolved\"}}",
+      "{\"params\": {\"o\": [\"CURRENT_REVISION\", \"LABELS\", \"DETAILED_ACCOUNTS\", \"MESSAGES\", \"ALL_REVISIONS\", \"ALL_COMMITS\"], \"q\": \"is:submittable is:open -is:wip -(label:Commit-Queue+1 OR label:Commit-Queue+2) (label:Release-Approval+1 OR label:Release-Approval=ok) -age:10d -has:unresolved\"}}",
       "-output",
       "/path/to/tmp/json"
     ],
@@ -153,7 +153,7 @@
       "@@@STEP_LOG_LINE@json.input@      \"ALL_REVISIONS\",@@@",
       "@@@STEP_LOG_LINE@json.input@      \"ALL_COMMITS\"@@@",
       "@@@STEP_LOG_LINE@json.input@    ],@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"q\": \"is:submittable is:open -is:wip ((label:Commit-Queue+2 label:Presubmit-Verified+1) OR (-(label:Commit-Queue+1 OR label:Commit-Queue+2) (label:Release-Approval+1 OR label:Release-Approval=ok))) -age:10d -has:unresolved\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"q\": \"is:submittable is:open -is:wip -(label:Commit-Queue+1 OR label:Commit-Queue+2) (label:Release-Approval+1 OR label:Release-Approval=ok) -age:10d -has:unresolved\"@@@",
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
