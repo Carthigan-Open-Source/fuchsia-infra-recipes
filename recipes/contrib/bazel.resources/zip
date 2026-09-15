@@ -1,0 +1,428 @@
+#!/usr/bin/env python3
+# Copyright 2026 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+"""A lightweight Info-ZIP 'zip' command-line emulator for Bazel builds.
+
+TODO(https://fxbug.dev/557132228): Remove this script once 'zip' and 'unzip'
+are part of the LUCI builder system images.
+
+Bazel's build rules invoke 'zip' directly in genrules and scripts:
+- zip -qA <archive> : adjust self-extracting zip archive offsets
+- zip -qd <archive> <patterns...> : delete matching entries from archive
+- zip -qXr <archive> <inputs...> : create/update archive recursively without extra attributes
+- zip -qj / -jq <archive> <inputs...> : junk paths (flatten directory hierarchy)
+- zip -qr <archive> . : create/update recursively from current directory
+- zip -0..-9 : compression level
+- zip -@ / --names-stdin : read file list from standard input
+- zip -y / --symlinks : preserve symbolic links
+- zip -D / --no-dir-entries : do not add directory entries
+"""
+
+from __future__ import annotations
+
+import fnmatch
+import os
+import struct
+import sys
+import tempfile
+import time
+import zipfile
+
+
+def adjust_sfx(zip_path: str) -> None:
+    """Adjust self-extracting zip archive offsets (emulating `zip -A`).
+
+    When an executable preamble is prepended to a zip file (e.g.
+    `cat client package-zip > bazel`), the central directory records still
+    contain offsets relative to the start of the original zip file, rather than
+    relative to the start of the combined file.
+    This function scans backwards for the End of Central Directory (EOCD),
+    determines the length of the prepended preamble, and adjusts all central
+    directory header offsets and the EOCD central directory offset in-place.
+    """
+    with open(zip_path, "r+b") as f:
+        f.seek(0, os.SEEK_END)
+        file_size = f.tell()
+        max_search = min(file_size, 65535 + 22)
+        f.seek(file_size - max_search)
+        data = f.read(max_search)
+        eocd_idx = data.rfind(b"PK\x05\x06")
+        if eocd_idx == -1:
+            sys.exit(f"zip: error: {zip_path} is not a valid zip file (EOCD not found)")
+        eocd_pos = file_size - max_search + eocd_idx
+
+        f.seek(eocd_pos)
+        eocd_record = f.read(22)
+        cd_size, cd_offset = struct.unpack("<II", eocd_record[12:20])
+
+        has_zip64 = False
+        actual_zip64_eocd_pos = 0
+        zip64_loc_pos = eocd_pos - 20
+        if zip64_loc_pos >= 0:
+            f.seek(zip64_loc_pos)
+            if f.read(4) == b"PK\x06\x07":
+                has_zip64 = True
+                f.seek(zip64_loc_pos + 8)
+                zip64_eocd_offset = struct.unpack("<Q", f.read(8))[0]
+                f.seek(zip64_loc_pos - 56)
+                if f.read(4) == b"PK\x06\x06":
+                    actual_zip64_eocd_pos = zip64_loc_pos - 56
+                else:
+                    search_start = max(0, zip64_loc_pos - 1024)
+                    f.seek(search_start)
+                    chunk = f.read(zip64_loc_pos - search_start)
+                    idx = chunk.rfind(b"PK\x06\x06")
+                    if idx == -1:
+                        sys.exit(f"zip: error: corrupt Zip64 EOCD in {zip_path}")
+                    actual_zip64_eocd_pos = search_start + idx
+
+                preamble_len = actual_zip64_eocd_pos - zip64_eocd_offset
+                if preamble_len < 0:
+                    sys.exit(
+                        f"zip: error: corrupt or invalid central directory in {zip_path}"
+                    )
+                if preamble_len == 0:
+                    return
+
+                f.seek(zip64_loc_pos + 8)
+                f.write(struct.pack("<Q", actual_zip64_eocd_pos))
+
+                f.seek(actual_zip64_eocd_pos + 48)
+                z64_cd_offset = struct.unpack("<Q", f.read(8))[0]
+                actual_cd_pos = z64_cd_offset + preamble_len
+                f.seek(actual_zip64_eocd_pos + 48)
+                f.write(struct.pack("<Q", actual_cd_pos))
+
+        if not has_zip64:
+            actual_cd_pos = eocd_pos - cd_size
+            preamble_len = actual_cd_pos - cd_offset
+            if preamble_len == 0:
+                return
+            if preamble_len < 0:
+                sys.exit(
+                    f"zip: error: corrupt or invalid central directory in {zip_path}"
+                )
+
+        curr = actual_cd_pos
+        cd_end = actual_zip64_eocd_pos if has_zip64 else eocd_pos
+        while curr < cd_end:
+            f.seek(curr)
+            sig = f.read(4)
+            if sig != b"PK\x01\x02":
+                break
+            header = f.read(42)
+            csize = struct.unpack("<I", header[16:20])[0]
+            usize = struct.unpack("<I", header[20:24])[0]
+            fname_len = struct.unpack("<H", header[24:26])[0]
+            extra_len = struct.unpack("<H", header[26:28])[0]
+            comment_len = struct.unpack("<H", header[28:30])[0]
+            local_hdr_offset = struct.unpack("<I", header[38:42])[0]
+
+            if local_hdr_offset != 0xFFFFFFFF:
+                new_local_hdr_offset = local_hdr_offset + preamble_len
+                f.seek(curr + 42)
+                f.write(struct.pack("<I", new_local_hdr_offset))
+            elif has_zip64 and extra_len > 0:
+                extra_pos = curr + 46 + fname_len
+                f.seek(extra_pos)
+                extra_bytes = f.read(extra_len)
+                idx = 0
+                while idx + 4 <= len(extra_bytes):
+                    tag, sz = struct.unpack("<HH", extra_bytes[idx : idx + 4])
+                    if tag == 1:
+                        offset_in_tag = 4
+                        if usize == 0xFFFFFFFF:
+                            offset_in_tag += 8
+                        if csize == 0xFFFFFFFF:
+                            offset_in_tag += 8
+                        if local_hdr_offset == 0xFFFFFFFF:
+                            offset_pos = extra_pos + idx + offset_in_tag
+                            f.seek(offset_pos)
+                            old_off = struct.unpack("<Q", f.read(8))[0]
+                            f.seek(offset_pos)
+                            f.write(struct.pack("<Q", old_off + preamble_len))
+                        break
+                    idx += 4 + sz
+
+            curr += 46 + fname_len + extra_len + comment_len
+
+        if cd_offset != 0xFFFFFFFF:
+            f.seek(eocd_pos + 16)
+            f.write(struct.pack("<I", actual_cd_pos))
+        f.flush()
+
+
+def _matches_pattern(name: str, pattern: str) -> bool:
+    if fnmatch.fnmatch(name, pattern):
+        return True
+    if fnmatch.fnmatch(name.lstrip("/"), pattern):
+        return True
+    if pattern.startswith("*/") and fnmatch.fnmatch(name, pattern[2:]):
+        return True
+    return False
+
+
+def delete_entries(zip_path: str, patterns: list[str]) -> None:
+    """Delete matching entries from archive (emulating `zip -d`)."""
+    if not os.path.exists(zip_path):
+        sys.exit(f"zip: error: file not found: {zip_path}")
+
+    temp_dir = os.path.dirname(os.path.abspath(zip_path)) or "."
+    temp_file = tempfile.NamedTemporaryFile(dir=temp_dir, delete=False, suffix=".zip")
+    temp_path = temp_file.name
+    temp_file.close()
+
+    try:
+        with zipfile.ZipFile(zip_path, "r") as zin, zipfile.ZipFile(
+            temp_path, "w", compression=zin.compression
+        ) as zout:
+            for item in zin.infolist():
+                if not any(_matches_pattern(item.filename, pat) for pat in patterns):
+                    zout.writestr(item, zin.read(item))
+        os.replace(temp_path, zip_path)
+    finally:
+        if os.path.exists(temp_path):
+            os.remove(temp_path)
+
+
+def _clean_arcname(name: str) -> str:
+    name = name.replace(os.sep, "/")
+    while name.startswith("./"):
+        name = name[2:]
+    return name.lstrip("/")
+
+
+def add_entries(
+    zip_path: str,
+    inputs: list[str],
+    recursive: bool,
+    junk_paths: bool,
+    compress_level: int,
+    preserve_symlinks: bool,
+    no_dir_entries: bool = False,
+) -> None:
+    """Add files and directories to archive (emulating `zip [-r] [-j] [-X] <zip> <inputs...>`)."""
+    comp_method = zipfile.ZIP_STORED if compress_level == 0 else zipfile.ZIP_DEFLATED
+    comp_kwargs = {"compresslevel": compress_level} if compress_level > 0 else {}
+
+    dest_real = (
+        os.path.realpath(os.path.abspath(zip_path))
+        if os.path.exists(zip_path)
+        else None
+    )
+
+    files_to_add: list[tuple[str, str, bool, bool]] = []
+    for inp in inputs:
+        if not inp:
+            continue
+        if preserve_symlinks and os.path.islink(inp):
+            arcname = os.path.basename(inp) if junk_paths else _clean_arcname(inp)
+            files_to_add.append((inp, arcname, False, True))
+        elif os.path.isdir(inp):
+            norm_inp = inp.rstrip("/\\")
+            if norm_inp == "." or not norm_inp:
+                base = "."
+            else:
+                base = os.path.dirname(norm_inp) or "."
+
+            if not recursive:
+                if not no_dir_entries and not junk_paths:
+                    arcname = _clean_arcname(inp) + "/"
+                    files_to_add.append((inp, arcname, True, False))
+            else:
+                for root, dirs, files in os.walk(inp):
+                    dirs.sort()
+                    files.sort()
+                    if preserve_symlinks:
+                        dir_symlinks = [
+                            d for d in dirs if os.path.islink(os.path.join(root, d))
+                        ]
+                        for d in dir_symlinks:
+                            dirs.remove(d)
+                            d_path = os.path.join(root, d)
+                            d_arc = (
+                                d
+                                if junk_paths
+                                else os.path.relpath(d_path, start=base)
+                            )
+                            files_to_add.append(
+                                (d_path, _clean_arcname(d_arc), False, True)
+                            )
+
+                    if not no_dir_entries and not junk_paths:
+                        for d in dirs:
+                            d_path = os.path.join(root, d)
+                            d_arc = (
+                                _clean_arcname(os.path.relpath(d_path, start=base))
+                                + "/"
+                            )
+                            files_to_add.append((d_path, d_arc, True, False))
+
+                    for f in files:
+                        full_path = os.path.join(root, f)
+                        arcname = (
+                            f if junk_paths else os.path.relpath(full_path, start=base)
+                        )
+                        arcname = _clean_arcname(arcname)
+                        is_sym = preserve_symlinks and os.path.islink(full_path)
+                        files_to_add.append((full_path, arcname, False, is_sym))
+        elif os.path.lexists(inp):
+            arcname = os.path.basename(inp) if junk_paths else _clean_arcname(inp)
+            is_sym = preserve_symlinks and os.path.islink(inp)
+            files_to_add.append((inp, arcname, False, is_sym))
+        else:
+            sys.exit(f"zip: error: file not found: {inp}")
+
+    # Deduplicate while preserving order of last occurrence
+    deduped_files: list[tuple[str, str, bool, bool]] = []
+    seen_arcnames: set[str] = set()
+    for item in reversed(files_to_add):
+        if item[1] not in seen_arcnames:
+            seen_arcnames.add(item[1])
+            deduped_files.append(item)
+    deduped_files.reverse()
+
+    # Filter out destination archive itself to prevent self-inclusion
+    final_files = [
+        item
+        for item in deduped_files
+        if dest_real is None or os.path.realpath(os.path.abspath(item[0])) != dest_real
+    ]
+
+    new_arcnames = {item[1] for item in final_files}
+
+    temp_dir = os.path.dirname(os.path.abspath(zip_path)) or "."
+    os.makedirs(temp_dir, exist_ok=True)
+    temp_file = tempfile.NamedTemporaryFile(dir=temp_dir, delete=False, suffix=".zip")
+    temp_path = temp_file.name
+    temp_file.close()
+
+    try:
+        with zipfile.ZipFile(
+            temp_path, "w", compression=comp_method, **comp_kwargs
+        ) as zout:
+            if os.path.exists(zip_path) and os.path.getsize(zip_path) > 0:
+                with zipfile.ZipFile(zip_path, "r") as zin:
+                    for item in zin.infolist():
+                        if item.filename not in new_arcnames:
+                            zout.writestr(item, zin.read(item))
+            for full_path, arcname, is_dir, is_sym in final_files:
+                if is_dir:
+                    zinfo = zipfile.ZipInfo(arcname)
+                    try:
+                        st = os.stat(full_path)
+                        zinfo.date_time = time.localtime(st.st_mtime)[:6]
+                        zinfo.external_attr = ((st.st_mode & 0xFFFF) << 16) | 0x10
+                    except OSError:
+                        zinfo.external_attr = (0o40755 << 16) | 0x10
+                    zinfo.create_system = 3
+                    zout.writestr(zinfo, b"")
+                elif is_sym:
+                    link_target = os.readlink(full_path)
+                    zinfo = zipfile.ZipInfo(arcname)
+                    try:
+                        st = os.lstat(full_path)
+                        zinfo.date_time = time.localtime(st.st_mtime)[:6]
+                    except OSError:
+                        pass
+                    zinfo.create_system = 3
+                    zinfo.external_attr = 0o120777 << 16
+                    zout.writestr(zinfo, link_target)
+                else:
+                    zout.write(full_path, arcname=arcname)
+        os.replace(temp_path, zip_path)
+    finally:
+        if os.path.exists(temp_path):
+            os.remove(temp_path)
+
+
+def test_archive(zip_path: str) -> None:
+    """Test archive integrity (emulating `zip -T`)."""
+    with zipfile.ZipFile(zip_path, "r") as z:
+        bad = z.testzip()
+        if bad:
+            sys.exit(f"zip: error: corrupted file in archive: {bad}")
+
+
+def main(argv: list[str]) -> int:
+    args = argv[1:]
+    flags: set[str] = set()
+    compress_level = 6
+    non_flags: list[str] = []
+
+    i = 0
+    while i < len(args):
+        arg = args[i]
+        if arg == "--":
+            non_flags.extend(args[i + 1 :])
+            break
+        if arg.startswith("--"):
+            opt = arg[2:]
+            if opt in ("quiet", "q"):
+                flags.add("q")
+            elif opt in ("recurse-paths", "r"):
+                flags.add("r")
+            elif opt in ("junk-paths", "j"):
+                flags.add("j")
+            elif opt in ("delete", "d"):
+                flags.add("d")
+            elif opt in ("adjust-sfx", "A"):
+                flags.add("A")
+            elif opt in ("test", "T"):
+                flags.add("T")
+            elif opt in ("help", "h"):
+                flags.add("h")
+            elif opt in ("symlinks", "y"):
+                flags.add("y")
+            elif opt in ("names-stdin", "@"):
+                flags.add("@")
+            elif opt in ("no-dir-entries", "D"):
+                flags.add("D")
+        elif arg.startswith("-") and len(arg) > 1:
+            for char in arg[1:]:
+                if char in "0123456789":
+                    compress_level = int(char)
+                else:
+                    flags.add(char)
+        else:
+            non_flags.append(arg)
+        i += 1
+
+    if "h" in flags or not non_flags:
+        print(
+            "Usage: zip [-q] [-r] [-j] [-d] [-A] [-T] [-X] [-y] [-D] [-@] [-0..9] <archive.zip> [inputs...]",
+            file=sys.stderr,
+        )
+        return 0 if "h" in flags else 1
+
+    zip_path = non_flags[0]
+    inputs = list(non_flags[1:])
+
+    if "@" in flags:
+        for line in sys.stdin:
+            stripped = line.rstrip("\r\n")
+            if stripped:
+                inputs.append(stripped)
+
+    if "A" in flags:
+        adjust_sfx(zip_path)
+    elif "d" in flags:
+        delete_entries(zip_path, inputs)
+    elif "T" in flags:
+        test_archive(zip_path)
+    else:
+        add_entries(
+            zip_path=zip_path,
+            inputs=inputs,
+            recursive=("r" in flags),
+            junk_paths=("j" in flags),
+            compress_level=compress_level,
+            preserve_symlinks=("y" in flags),
+            no_dir_entries=("D" in flags),
+        )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
