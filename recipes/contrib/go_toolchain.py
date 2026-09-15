@@ -133,17 +133,27 @@ def RunSteps(api, props):
         for dirname in POSTBUILD_CLEAN_DIRS:
             api.file.rmtree(dirname, go_dir / dirname)
 
-    # The builders cross-compile for arm64, which results in the bin/go binary
-    # being x86 with the actual arm binary at bin/linux_arm64/go.
-    # Modify the output to ensure that bin/go is the appropriate binary.
-    if cipd_os == "linux" and cipd_cpu == "arm64":
-        with api.step.nest("post-build linux-arm64 modifications"):
-            api.file.move(
-                "move bin/linux-arm64/go to bin/go",
-                go_dir / "bin/linux_arm64/go",
-                go_dir / "bin/go",
+    # Some builders cross-compile (e.g. linux-arm64 is built on x64 machines),
+    # in which case make.bash leaves the host binaries in bin/ and writes the
+    # target binaries to bin/{GOOS}_{GOARCH}/. Move all of the target binaries
+    # into bin/ so that everything in the package runs on the target platform.
+    if host_platform != target_platform:
+        cross_bin_dir = go_dir.joinpath("bin", f"{goos}_{goarch}")
+        with api.step.nest(f"post-build {target_platform} modifications"):
+            entries = api.file.listdir(
+                "list cross-compiled binaries",
+                cross_bin_dir,
+                test_data=["go", "gofmt"],
             )
-            api.file.rmtree("remove bin/linux_arm64/", go_dir / "bin/linux_arm64")
+            names = [api.path.basename(entry) for entry in entries]
+            assert {"go", "gofmt"}.issubset(names), (
+                f"unexpected contents of bin/{goos}_{goarch}: {names}"
+            )
+            for name in names:
+                api.file.move(
+                    f"move {name} to bin/", cross_bin_dir / name, go_dir / "bin" / name
+                )
+            api.file.rmtree(f"remove bin/{goos}_{goarch}/", cross_bin_dir)
 
     if props.dry_run:
         api.step.empty("Dry run: Skipping CIPD package upload")

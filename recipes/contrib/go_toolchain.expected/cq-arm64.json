@@ -1808,6 +1808,37 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
+      "listdir",
+      "[START_DIR]/fuchsia-third_party-go/bin/linux_arm64"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "post-build linux-arm64 modifications.list cross-compiled binaries",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/fuchsia-third_party-go/bin/linux_arm64/go@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/fuchsia-third_party-go/bin/linux_arm64/gofmt@@@",
+      "@@@STEP_LOG_END@listdir@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
       "move",
       "[START_DIR]/fuchsia-third_party-go/bin/linux_arm64/go",
       "[START_DIR]/fuchsia-third_party-go/bin/go"
@@ -1825,7 +1856,36 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "post-build linux-arm64 modifications.move bin/linux-arm64/go to bin/go",
+    "name": "post-build linux-arm64 modifications.move go to bin/",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[START_DIR]/fuchsia-third_party-go/bin/linux_arm64/gofmt",
+      "[START_DIR]/fuchsia-third_party-go/bin/gofmt"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "post-build linux-arm64 modifications.move gofmt to bin/",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
