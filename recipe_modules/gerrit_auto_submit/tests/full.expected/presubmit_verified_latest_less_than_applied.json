@@ -184,7 +184,6 @@
       "@@@STEP_LOG_LINE@json.output@        \"all\": [@@@",
       "@@@STEP_LOG_LINE@json.output@          {@@@",
       "@@@STEP_LOG_LINE@json.output@            \"_account_id\": 999999,@@@",
-      "@@@STEP_LOG_LINE@json.output@            \"date\": \"2025-01-01 10:00:00.000000000\",@@@",
       "@@@STEP_LOG_LINE@json.output@            \"email\": \"presubmit-bot@example.com\",@@@",
       "@@@STEP_LOG_LINE@json.output@            \"value\": 1@@@",
       "@@@STEP_LOG_LINE@json.output@          }@@@",

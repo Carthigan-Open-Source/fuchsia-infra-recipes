@@ -88,14 +88,18 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
         revision="27cc4558b5a3d3387dd11ee2df7a117e7e581822",
         presubmit_verified=False,
         presubmit_verified_date=None,
+        undated_presubmit_verified_message=False,
+        presubmit_verified_zero_vote=False,
         user_cq=False,
         user_cq_value=2,
         auto_submit=True,
         presubmit_verified_label="Presubmit-Verified",
+        extra_presubmit_verified_voters=None,
         cq_setter=None,
         extra_cq_voters=None,
         detailed_accounts=True,
         messages=None,
+        extra_messages=None,
         revisions=None,
     ):
         labels = {}
@@ -127,16 +131,34 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
                 cq_label["recommended"] = voter
             labels["Commit-Queue"] = cq_label
         if presubmit_verified:
+            # No `date` key: the `luci gerrit` CLI unmarshals votes through a
+            # struct that has no Date field, so real output never carries one.
+            # The date lives on the corresponding message instead.
             vote = {
                 "value": 1,
                 "_account_id": 999999,
                 "email": "presubmit-bot@example.com",
             }
-            if presubmit_verified_date:
-                vote["date"] = presubmit_verified_date
+            votes = []
+            if presubmit_verified_zero_vote:
+                # Gerrit lists accounts that have not actually approved in
+                # `all` with a value of 0, and never dates those entries.
+                votes.append(
+                    {
+                        "value": 0,
+                        "_account_id": 111111,
+                        "email": "reviewer@google.com",
+                    }
+                )
+            votes.append(vote)
+            # Gerrit reports one entry per account that voted, so a label can
+            # carry several +1s, e.g. when more than one presubmit bot votes.
+            votes.extend(
+                {**extra, "value": 1} for extra in extra_presubmit_verified_voters or []
+            )
             labels[presubmit_verified_label] = {
                 "approved": {"_account_id": 999999},
-                "all": [vote],
+                "all": votes,
             }
         if not detailed_accounts:
             # Without DETAILED_ACCOUNTS, or when the caller may not see them,
@@ -148,19 +170,23 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
         if messages is None:
             messages = []
             if presubmit_verified:
-                vote_date = presubmit_verified_date or "2025-01-01 11:30:00.000000000"
-                messages.append(
-                    {
-                        "id": "msg_presubmit_verified",
-                        "author": {
-                            "_account_id": 999999,
-                            "name": "Presubmit-Verified Bot",
-                        },
-                        "date": vote_date,
-                        "message": f"Patch Set 1: {presubmit_verified_label}+1",
-                        "_revision_number": 1,
-                    }
-                )
+                message = {
+                    "id": "msg_presubmit_verified",
+                    "author": {
+                        "_account_id": 999999,
+                        "name": "Presubmit-Verified Bot",
+                    },
+                    "message": f"Patch Set 1: {presubmit_verified_label}+1",
+                    "_revision_number": 1,
+                }
+                if not undated_presubmit_verified_message:
+                    message["date"] = (
+                        presubmit_verified_date or "2025-01-01 11:30:00.000000000"
+                    )
+                messages.append(message)
+            # Appended last so they are the newest, and therefore the first
+            # ones scanned when looking backwards for the label vote.
+            messages.extend(extra_messages or [])
         if revisions is None:
             revisions = {
                 revision: {

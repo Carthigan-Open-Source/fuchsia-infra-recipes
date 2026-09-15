@@ -36,6 +36,15 @@ DEFAULT_MAX_ATTEMPTS = 4
 # several hours. Using 20 hours rather than 24 hours provides a conservative
 # buffer to prevent reusing stale presubmit runs.
 MAX_PRESUBMIT_VERIFIED_AGE = datetime.timedelta(hours=20)
+MAX_PRESUBMIT_VERIFIED_AGE = datetime.timedelta(hours=20)
+# TODO(b/556362421): This bounds how long ago CV concluded the CL passed,
+# not how long ago the tryjobs behind that conclusion actually ran. CV
+# reuses tryjobs created within the last 24h (staleTryjobAge in
+# cv/internal/tryjob/execute/reuse_common.go), so a dry run can finish in
+# seconds without launching anything and still re-stamp Presubmit-Verified.
+# The two windows stack, so the results trusted here can be ~44h old --
+# past CV's own staleness bar. Bounding the real age means querying
+# Buildbucket for the change's tryjobs.
 
 TRIVIAL_CHANGE_KINDS = frozenset(
     {
@@ -80,35 +89,71 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
     def _get_change_url(self, gerrit_host: str, change: Change) -> str:
         return f"https://{gerrit_host}/c/{change['project']}/+/{change['_number']}"
 
-    def _revision_from_message(self, msg: dict) -> int | None:
-        if "_revision_number" in msg:
-            return msg["_revision_number"]
-        match = re.search(r"Patch Set (\d+):", msg.get("message", ""))
-        if match:
-            return int(match.group(1))
-        return None
+    def _parse_gerrit_timestamp(
+        self, timestamp: str | None
+    ) -> datetime.datetime | None:
+        """Parses a Gerrit timestamp, returning None if absent or malformed."""
+        if not timestamp:
+            return None
+        try:
+            # Gerrit reports nanosecond precision, e.g.
+            # "2025-01-01 11:30:00.000000000", which strptime cannot parse.
+            return datetime.datetime.strptime(
+                timestamp.split(".")[0], "%Y-%m-%d %H:%M:%S"
+            )
+        except (ValueError, TypeError):
+            return None
 
-    def _get_applied_patchset(
+    def _label_vote_message(
         self,
         change: Change,
         vote: dict,
         label: str,
-    ) -> int | None:
-        messages = change.get("messages", [])
-        label_tag = f"{label}+1"
+    ) -> tuple[dict, int] | None:
+        """Returns the message recording `vote` on `label`, and its patchset.
+
+        The vote object itself cannot say when the vote was cast: the
+        `luci gerrit` CLI unmarshals Gerrit's response through a struct that
+        models only the account fields and `value`, so `date` is dropped
+        before the recipe ever sees it. Messages survive that round trip.
+
+        The match is anchored to Gerrit's own "Patch Set N: <label>+1" vote
+        notification, and confined to that first line. Gerrit posts two other
+        kinds of notice that also contain "<label>+1" but are not votes:
+        "Outdated Votes" when a new patchset invalidates a vote, and "Copied
+        Votes" when a new patchset satisfies the label's copy condition. Both
+        list the label below a blank line and report the newest patchset, so
+        a bare substring search would date a vote to a patchset it was never
+        cast on. Confining the match to the first line also stops text quoted
+        in a reply body from counting as a vote.
+
+        Skipping Gerrit vote-outdate or "Copied Votes" notices is safe because
+        invalidated votes are dropped to 0 by Gerrit and won't match the
+        eligibility query anyway. If one did arrive, skipping the notice forces
+        the system to evaluate the original vote message (original patchset/date).
+        This is the safe direction: the vote must still clear age and patchset
+        checks, whereas matching the notice would incorrectly present a discarded
+        vote as a fresh vote on the current patchset. This also allows the recipe
+        to apply its own reuse rules instead of inheriting Gerrit's.
+
+        The label name must also stand on its own: a host can define both
+        "Verified" and "Presubmit-Verified", and a vote on the longer one
+        says nothing about the shorter one.
+        """
+        vote_message = re.compile(
+            rf"^Patch Set (\d+):.*(?<![-\w]){re.escape(label)}\+1"
+        )
         voter_account_id = vote.get("_account_id")
-        for msg in reversed(messages):
-            if label_tag in msg.get("message", ""):
-                msg_author_id = msg.get("author", {}).get("_account_id")
-                if (
-                    voter_account_id
-                    and msg_author_id
-                    and msg_author_id != voter_account_id
-                ):
-                    continue
-                rev = self._revision_from_message(msg)
-                if rev is not None:
-                    return rev
+        for msg in reversed(change.get("messages", [])):
+            match = vote_message.search(msg.get("message", ""))
+            if not match:
+                continue
+            msg_author_id = msg.get("author", {}).get("_account_id")
+            if voter_account_id and msg_author_id and msg_author_id != voter_account_id:
+                continue
+            # Prefer the structured field. The anchor guarantees the message
+            # text also carries the number, for the rare message without it.
+            return msg, msg.get("_revision_number", int(match.group(1)))
 
         return None
 
@@ -123,14 +168,9 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
     def _is_presubmit_verified_reusable(
         self,
         change: Change,
-        vote: dict,
-        label: str,
+        applied_patchset: int,
         disable_reuse_footers: frozenset[str],
     ) -> bool:
-        applied_patchset = self._get_applied_patchset(change, vote, label)
-        if applied_patchset is None:
-            return False
-
         latest_patchset = self._get_latest_patchset(change)
 
         if latest_patchset < applied_patchset:
@@ -174,24 +214,30 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
     ) -> bool:
         label_info = change.get("labels", {}).get(presubmit_verified_label, {})
         for vote in label_info.get("all", []):
-            if vote.get("value") == 1:
-                date_str = vote.get("date")
-                if date_str:
-                    try:
-                        cleaned_date = date_str.split(".")[0]
-                        vote_time = datetime.datetime.strptime(
-                            cleaned_date, "%Y-%m-%d %H:%M:%S"
-                        )
-                        if now - vote_time <= MAX_PRESUBMIT_VERIFIED_AGE:
-                            if self._is_presubmit_verified_reusable(
-                                change,
-                                vote,
-                                presubmit_verified_label,
-                                disable_reuse_footers,
-                            ):
-                                return True
-                    except (ValueError, TypeError):
-                        pass
+            if vote.get("value") != 1:
+                continue
+
+            found = self._label_vote_message(change, vote, presubmit_verified_label)
+            if found is None:
+                # Without a message, neither the vote's age nor the patchset
+                # it applied to can be established.
+                continue
+            msg, applied_patchset = found
+
+            vote_time = self._parse_gerrit_timestamp(msg.get("date"))
+            if vote_time is None:
+                continue
+
+            if now - vote_time > MAX_PRESUBMIT_VERIFIED_AGE:
+                continue
+
+            if self._is_presubmit_verified_reusable(
+                change,
+                applied_patchset,
+                disable_reuse_footers,
+            ):
+                return True
+
         return False
 
     def get_eligible_changes(

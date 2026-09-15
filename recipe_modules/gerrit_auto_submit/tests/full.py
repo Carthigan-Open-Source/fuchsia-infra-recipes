@@ -293,6 +293,17 @@ def GenTests(api):
     expired_verified_date = (now - datetime.timedelta(hours=25)).strftime(
         "%Y-%m-%d %H:%M:%S.000000000"
     )
+    # Pins the exact edge of api.MAX_PRESUBMIT_VERIFIED_AGE. The window is
+    # inclusive, so a vote of exactly this age is still reusable and one second
+    # more is not. Without both sides pinned, swapping `>` for `>=` in the
+    # freshness check would go unnoticed.
+    max_presubmit_verified_age = datetime.timedelta(hours=20)
+    boundary_verified_date = (now - max_presubmit_verified_age).strftime(
+        "%Y-%m-%d %H:%M:%S.000000000"
+    )
+    just_expired_verified_date = (
+        now - max_presubmit_verified_age - datetime.timedelta(seconds=1)
+    ).strftime("%Y-%m-%d %H:%M:%S.000000000")
 
     yield (
         test("presubmit_verified")
@@ -333,6 +344,52 @@ def GenTests(api):
         + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
     )
 
+    # A vote of exactly MAX_PRESUBMIT_VERIFIED_AGE is still inside the window.
+    # `time.step(0)` freezes the simulated clock, which otherwise advances on
+    # every read and would push the vote past the limit, quietly turning this
+    # into a duplicate of the expiry test.
+    yield (
+        test("presubmit_verified_age_exactly_at_limit")
+        + api.time.step(0)
+        + api.gerrit_auto_submit.options()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            user_cq=True,
+            presubmit_verified=True,
+            presubmit_verified_date=boundary_verified_date,
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.cv_search_runs_test_data(status=run_pb.Run.PENDING)
+        + api.gerrit_auto_submit.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "waiting on quota with Presubmit-Verified, taking over as bot",
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+    )
+
+    # One second older than the window, i.e. the smallest expiry the clock can
+    # express. `presubmit_verified_expired` only covers a vote long past it.
+    yield (
+        test("presubmit_verified_age_just_past_limit")
+        + api.time.step(0)
+        + api.gerrit_auto_submit.options()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            user_cq=True,
+            presubmit_verified=True,
+            presubmit_verified_date=just_expired_verified_date,
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "CQ+2 set by user but Presubmit-Verified missing/expired, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
     yield (
         test("presubmit_verified_expired")
         + api.gerrit_auto_submit.options()
@@ -351,6 +408,8 @@ def GenTests(api):
         + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
     )
 
+    # A date that cannot be parsed leaves the vote's age unknown, so the vote
+    # is not reusable.
     yield (
         test("presubmit_verified_invalid_date")
         + api.gerrit_auto_submit.options()
@@ -358,6 +417,344 @@ def GenTests(api):
             user_cq=True,
             presubmit_verified=True,
             presubmit_verified_date="invalid-date",
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "CQ+2 set by user but Presubmit-Verified missing/expired, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    # The message recording the vote carries no `date` at all. An undated vote
+    # must never be treated as fresh, since its age cannot be established.
+    yield (
+        test("presubmit_verified_undated_message")
+        + api.gerrit_auto_submit.options()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            user_cq=True,
+            presubmit_verified=True,
+            undated_presubmit_verified_message=True,
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "CQ+2 set by user but Presubmit-Verified missing/expired, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    # Real changes carry votes the recipe must ignore (Gerrit lists non-voters
+    # in `all` with a value of 0) and messages that have nothing to do with the
+    # label. Neither may prevent the vote's own message from being found.
+    yield (
+        test("presubmit_verified_ignores_zero_vote_and_unrelated_message")
+        + api.gerrit_auto_submit.options()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            user_cq=True,
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+            presubmit_verified_zero_vote=True,
+            extra_messages=[
+                {
+                    "id": "msg_unrelated",
+                    "author": {"_account_id": 63704, "name": "User"},
+                    "date": recent_verified_date,
+                    "message": "Patch Set 1: Looks good to me",
+                    "_revision_number": 1,
+                }
+            ],
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.cv_search_runs_test_data(status=run_pb.Run.PENDING)
+        + api.gerrit_auto_submit.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "waiting on quota with Presubmit-Verified, taking over as bot",
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+    )
+
+    # When a new patchset invalidates a vote, Gerrit posts an "Outdated Votes"
+    # notice that contains "Presubmit-Verified+1" but means the vote was
+    # discarded. It also reports the new patchset, so a bare substring match
+    # would read it as a fresh vote on the current patchset and bypass quota
+    # on code presubmit never verified. The notice here is authored by the
+    # voter, so the author check cannot reject it and only the anchored match
+    # stands between this change and an unverified submit.
+    yield (
+        test("presubmit_verified_outdated_votes_notice_ignored")
+        + api.gerrit_auto_submit.options()
+        + mock_cq_cfg()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            user_cq=True,
+            revision="rev2",
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+            revisions={
+                "rev1": {
+                    "_number": 1,
+                    "kind": "REWORK",
+                    "commit": {"message": "Title\n\nChange-Id: I123\n"},
+                },
+                "rev2": {
+                    "_number": 2,
+                    "kind": "REWORK",
+                    "commit": {"message": "Title\n\nChange-Id: I123\n"},
+                },
+            },
+            messages=[
+                {
+                    "id": "msg_vote",
+                    "author": {"_account_id": 999999},
+                    "date": recent_verified_date,
+                    "message": "Patch Set 1: Presubmit-Verified+1",
+                    "_revision_number": 1,
+                },
+                {
+                    "id": "msg_outdated",
+                    "author": {"_account_id": 999999},
+                    "date": recent_verified_date,
+                    "message": (
+                        "Uploaded patch set 2.\n\nOutdated Votes:\n"
+                        "* Presubmit-Verified+1 (copy condition: is:MIN)\n"
+                    ),
+                    "_revision_number": 2,
+                },
+            ],
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "CQ+2 set by user but Presubmit-Verified missing/expired, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    # The counterpart notice, and the one that actually shows up in production:
+    # when a new patchset satisfies the label's copy condition Gerrit carries
+    # the vote forward and posts "Copied Votes". Unlike the "Outdated Votes"
+    # notice, its first line really does start with "Patch Set N:", so only
+    # confining the match to that first line rejects it. Matching it would date
+    # the vote to the new patchset and swap this recipe's reuse rules for
+    # Gerrit's copy condition, skipping the disable_reuse_footers check.
+    yield (
+        test("presubmit_verified_copied_votes_notice_ignored")
+        + api.gerrit_auto_submit.options()
+        + mock_cq_cfg()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            user_cq=True,
+            revision="rev2",
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+            revisions={
+                "rev1": {
+                    "_number": 1,
+                    "kind": "REWORK",
+                    "commit": {"message": "Title\n\nChange-Id: I123\n"},
+                },
+                "rev2": {
+                    "_number": 2,
+                    "kind": "REWORK",
+                    "commit": {"message": "Title\n\nChange-Id: I123\n"},
+                },
+            },
+            messages=[
+                {
+                    "id": "msg_vote",
+                    "author": {"_account_id": 999999},
+                    "date": expired_verified_date,
+                    "message": "Patch Set 1: Presubmit-Verified+1",
+                    "_revision_number": 1,
+                },
+                {
+                    "id": "msg_copied",
+                    "author": {"_account_id": 999999},
+                    "date": recent_verified_date,
+                    "message": (
+                        "Patch Set 2: Commit message was updated.\n\n"
+                        "Copied Votes:\n"
+                        "* Presubmit-Verified+1 (copy condition: "
+                        '"changekind:NO_CHANGE")\n'
+                    ),
+                    "_revision_number": 2,
+                },
+            ],
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "CQ+2 set by user but Presubmit-Verified missing/expired, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    # Gerrit lists every label voted in one message, so the label being looked
+    # for is usually not the only one on the line.
+    yield (
+        test("presubmit_verified_vote_message_with_other_labels")
+        + api.gerrit_auto_submit.options()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            user_cq=True,
+            presubmit_verified=True,
+            messages=[
+                {
+                    "id": "msg_vote",
+                    "author": {"_account_id": 999999},
+                    "date": recent_verified_date,
+                    "message": (
+                        "Patch Set 1: Code-Review+2 Presubmit-Verified+1 "
+                        "Commit-Queue+2\n\n(1 comment)"
+                    ),
+                    "_revision_number": 1,
+                },
+            ],
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.cv_search_runs_test_data(status=run_pb.Run.PENDING)
+        + api.gerrit_auto_submit.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "waiting on quota with Presubmit-Verified, taking over as bot",
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+    )
+
+    # Replying to a vote quotes it into the body of the reply, prefixed with
+    # "> ". The quote names the patchset the original vote applied to, so a
+    # match inside the body would resurrect a vote that a later patchset may
+    # have invalidated, and would date it to the reply.
+    yield (
+        test("presubmit_verified_quoted_vote_ignored")
+        + api.gerrit_auto_submit.options()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            user_cq=True,
+            presubmit_verified=True,
+            messages=[
+                {
+                    "id": "msg_reply",
+                    "author": {"_account_id": 999999},
+                    "date": recent_verified_date,
+                    "message": (
+                        "Patch Set 1:\n\n"
+                        "> Patch Set 1: Presubmit-Verified+1\n"
+                        "> presubmit passed\n"
+                    ),
+                    "_revision_number": 1,
+                },
+            ],
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "CQ+2 set by user but Presubmit-Verified missing/expired, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    # Several accounts can hold the label. An expired vote from one of them
+    # must not end the search before a valid vote from another is considered.
+    yield (
+        test("presubmit_verified_expired_vote_then_valid_vote")
+        + api.gerrit_auto_submit.options()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            user_cq=True,
+            presubmit_verified=True,
+            extra_presubmit_verified_voters=[
+                {"_account_id": 888888, "email": "second-presubmit-bot@example.com"}
+            ],
+            messages=[
+                {
+                    "id": "msg_stale_vote",
+                    "author": {"_account_id": 999999},
+                    "date": expired_verified_date,
+                    "message": "Patch Set 1: Presubmit-Verified+1",
+                    "_revision_number": 1,
+                },
+                {
+                    "id": "msg_fresh_vote",
+                    "author": {"_account_id": 888888},
+                    "date": recent_verified_date,
+                    "message": "Patch Set 1: Presubmit-Verified+1",
+                    "_revision_number": 1,
+                },
+            ],
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.cv_search_runs_test_data(status=run_pb.Run.PENDING)
+        + api.gerrit_auto_submit.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "waiting on quota with Presubmit-Verified, taking over as bot",
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+    )
+
+    # The label is configurable, and a host can carry another label that ends
+    # with the configured one, e.g. "Verified" alongside "Presubmit-Verified".
+    # A vote notification for the longer label says nothing about the shorter
+    # one, but contains its name followed by "+1". Here the same bot holds
+    # both labels, so the author check cannot reject the wrong message: the
+    # stale "Verified+1" vote from patch set 1 would otherwise be read as
+    # freshly applied to patch set 2 and bypass quota on a REWORK that was
+    # never verified.
+    yield (
+        test("presubmit_verified_longer_label_vote_ignored")
+        + api.gerrit_auto_submit.options(
+            api.gerrit_auto_submit.host_config(
+                presubmit_verified_label="Verified",
+            )
+        )
+        + mock_cq_cfg()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            user_cq=True,
+            revision="rev2",
+            presubmit_verified=True,
+            presubmit_verified_label="Verified",
+            revisions={
+                "rev1": {
+                    "_number": 1,
+                    "kind": "REWORK",
+                    "commit": {"message": "Title\n\nChange-Id: I123\n"},
+                },
+                "rev2": {
+                    "_number": 2,
+                    "kind": "REWORK",
+                    "commit": {"message": "Title\n\nChange-Id: I123\n"},
+                },
+            },
+            messages=[
+                {
+                    "id": "msg_verified_vote",
+                    "author": {"_account_id": 999999},
+                    "date": expired_verified_date,
+                    "message": "Patch Set 1: Verified+1",
+                    "_revision_number": 1,
+                },
+                {
+                    "id": "msg_presubmit_verified_vote",
+                    "author": {"_account_id": 999999},
+                    "date": recent_verified_date,
+                    "message": "Patch Set 2: Presubmit-Verified+1",
+                    "_revision_number": 2,
+                },
+            ],
         )
         + api.gerrit_auto_submit.changes_submitted_together_test_data()
         + api.gerrit_auto_submit.mergeable_test_data()
@@ -651,6 +1048,66 @@ def GenTests(api):
         + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
     )
 
+    # `presubmit_verified_trivial_patchset_reused` only walks a TRIVIAL_REBASE.
+    # Reuse has to survive a chain of every kind in api.TRIVIAL_CHANGE_KINDS,
+    # otherwise dropping one from the set would go unnoticed.
+    yield (
+        test("presubmit_verified_all_trivial_patchset_kinds_reused")
+        + api.gerrit_auto_submit.options()
+        + mock_cq_cfg()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            user_cq=True,
+            revision="rev5",
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+            revisions={
+                "rev1": {
+                    "_number": 1,
+                    "kind": "REWORK",
+                    "commit": {"message": "Title\n\nChange-Id: I123\n"},
+                },
+                "rev2": {
+                    "_number": 2,
+                    "kind": "TRIVIAL_REBASE",
+                    "commit": {"message": "Title\n\nChange-Id: I123\n"},
+                },
+                "rev3": {
+                    "_number": 3,
+                    "kind": "TRIVIAL_REBASE_WITH_MESSAGE_UPDATE",
+                    "commit": {"message": "Title\n\nChange-Id: I123\n"},
+                },
+                "rev4": {
+                    "_number": 4,
+                    "kind": "NO_CODE_CHANGE",
+                    "commit": {"message": "Title\n\nChange-Id: I123\n"},
+                },
+                "rev5": {
+                    "_number": 5,
+                    "kind": "NO_CHANGE",
+                    "commit": {"message": "Title\n\nChange-Id: I123\n"},
+                },
+            },
+            messages=[
+                {
+                    "id": "msg1",
+                    "date": recent_verified_date,
+                    "message": "Patch Set 1: Presubmit-Verified+1",
+                    "_revision_number": 1,
+                }
+            ],
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.cv_search_runs_test_data(status=run_pb.Run.PENDING)
+        + api.gerrit_auto_submit.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "waiting on quota with Presubmit-Verified, taking over as bot",
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+    )
+
     yield (
         test("presubmit_verified_nontrivial_patchset_rework")
         + api.gerrit_auto_submit.options()
@@ -862,6 +1319,53 @@ def GenTests(api):
                     "date": recent_verified_date,
                     "message": "Patch Set 1: Presubmit-Verified+1",
                     "_revision_number": 1,
+                }
+            ],
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "CQ+2 set by user but Presubmit-Verified missing/expired, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    # `presubmit_verified_applied_patchset_from_regex` reaches the fallback but
+    # would pass for any patchset it returned, because every candidate is
+    # reusable there. Here only the right answer works: the vote applies to
+    # patch set 1, patch set 2 is a REWORK, so reuse must be refused. Reading
+    # the patchset as 2 would wrongly bypass quota on unverified code.
+    yield (
+        test("presubmit_verified_patchset_from_message_text_respected")
+        + api.gerrit_auto_submit.options()
+        + mock_cq_cfg()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            user_cq=True,
+            revision="rev2",
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+            revisions={
+                "rev1": {
+                    "_number": 1,
+                    "kind": "REWORK",
+                    "commit": {"message": "Title\n\nChange-Id: I123\n"},
+                },
+                "rev2": {
+                    "_number": 2,
+                    "kind": "REWORK",
+                    "commit": {"message": "Title\n\nChange-Id: I123\n"},
+                },
+            },
+            messages=[
+                {
+                    # No `_revision_number`, so the patchset can only come from
+                    # the message text.
+                    "id": "msg1",
+                    "author": {"_account_id": 999999},
+                    "date": recent_verified_date,
+                    "message": "Patch Set 1: Presubmit-Verified+1",
                 }
             ],
         )
