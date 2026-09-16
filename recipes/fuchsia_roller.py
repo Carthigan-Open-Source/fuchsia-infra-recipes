@@ -27,6 +27,7 @@ DEPS = [
     "fuchsia/buildbucket_util",
     "fuchsia/checkout",
     "fuchsia/cipd_ensure",
+    "fuchsia/gcloud",
     "fuchsia/git",
     "fuchsia/git_roll_util",
     "fuchsia/gitiles",
@@ -114,6 +115,7 @@ def RunSteps(api, props):
             props.default_ref,
             old_rev=old_rev,
             min_baking_delay_days=props.min_baking_delay_days,
+            readonly=props.roll_options.dry_run,
         )
         assert new_rev, "failed to resolve commit to roll"
 
@@ -392,7 +394,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("baking_delay_nothing_ready")
+        test("baking_delay_nothing_ready", repo="integration")
         + properties(min_baking_delay_days=10)
         + read_manifest_element(
             {
@@ -404,15 +406,14 @@ def GenTests(api):
         + api.git.get_remote_branch_head("git ls-remote", DEFAULT_NEW_REV)
         + api.time.seed(1700000000)
         + api.step_data(
-            "log for baking check (https://fuchsia.googlesource.com/fuchsia)",
-            api.json.output(
-                [
-                    {
-                        "id": DEFAULT_NEW_REV,
-                        "committer": {"time": "Sun Nov 12 00:00:00 2023"},
-                    }
-                ]
-            ),
+            "log for fuchsia-fuchsia/main",
+            api.json.output([{"id": DEFAULT_NEW_REV, "parents": ["123abc"]}]),
+        )
+        + api.gcloud.storage_list(
+            [],
+            bucket="fuchsia-third-party-age",
+            path="fuchsia-fuchsia/main/",
+            step_name="list sentinels for fuchsia-fuchsia/main",
         )
         + resolve_roll_data([])
         + api.post_process(
@@ -424,7 +425,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("baking_delay_skips_recent_commit")
+        test("baking_delay_skips_recent_commit", repo="integration")
         + properties(min_baking_delay_days=10)
         + read_manifest_element(
             {
@@ -436,19 +437,26 @@ def GenTests(api):
         + api.git.get_remote_branch_head("git ls-remote", DEFAULT_NEW_REV)
         + api.time.seed(1700000000)
         + api.step_data(
-            "log for baking check (https://fuchsia.googlesource.com/fuchsia)",
+            "log for fuchsia-fuchsia/main",
             api.json.output(
                 [
-                    {
-                        "id": DEFAULT_NEW_REV,
-                        "committer": {"time": "Sun Nov 12 00:00:00 2023"},
-                    },
-                    {
-                        "id": "456def",
-                        "committer": {"time": "Wed Nov 01 00:00:00 2023"},
-                    },
+                    {"id": DEFAULT_NEW_REV, "parents": ["456def"]},
+                    {"id": "456def", "parents": ["123abc"]},
                 ]
             ),
+        )
+        + api.gcloud.storage_list(
+            [
+                # 456def discovered 12 days ago (baked)
+                {
+                    "name": "gs://fuchsia-third-party-age/fuchsia-fuchsia/main/456def",
+                    "create_time": "2023-11-02T22:13:20Z",
+                },
+                # DEFAULT_NEW_REV is unseen
+            ],
+            bucket="fuchsia-third-party-age",
+            path="fuchsia-fuchsia/main/",
+            step_name="list sentinels for fuchsia-fuchsia/main",
         )
         + resolve_roll_data(
             [
@@ -460,6 +468,67 @@ def GenTests(api):
             ]
         )
         + api.auto_roller.success()
+        + api.post_process(
+            PropertyEquals,
+            "stem[fuchsia]",
+            {
+                "name": "fuchsia",
+                "old": "123abc",
+                "new": "456def",
+                "remote": "https://fuchsia.googlesource.com/fuchsia",
+            },
+        )
+        + api.post_process(DropExpectation)
+    )
+
+    yield (
+        test("baking_delay_dry_run", repo="integration")
+        + properties(min_baking_delay_days=10, dry_run=True)
+        + read_manifest_element(
+            {
+                "remote": "https://fuchsia.googlesource.com/fuchsia",
+                "revision": "123abc",
+                "path": "path",
+            }
+        )
+        + api.git.get_remote_branch_head("git ls-remote", DEFAULT_NEW_REV)
+        + api.time.seed(1700000000)
+        + api.step_data(
+            "log for fuchsia-fuchsia/main",
+            api.json.output(
+                [
+                    {"id": DEFAULT_NEW_REV, "parents": ["456def"]},
+                    {"id": "456def", "parents": ["123abc"]},
+                ]
+            ),
+        )
+        + api.gcloud.storage_list(
+            [
+                # 456def discovered 12 days ago (baked)
+                {
+                    "name": "gs://fuchsia-third-party-age/fuchsia-fuchsia/main/456def",
+                    "create_time": "2023-11-02T22:13:20Z",
+                },
+                # DEFAULT_NEW_REV is unseen
+            ],
+            bucket="fuchsia-third-party-age",
+            path="fuchsia-fuchsia/main/",
+            step_name="list sentinels for fuchsia-fuchsia/main",
+        )
+        + resolve_roll_data(
+            [
+                {
+                    "https://fuchsia.googlesource.com/fuchsia": api.gitiles.log_data(
+                        "A", n=1, add_change_id=True
+                    )
+                }
+            ]
+        )
+        + api.auto_roller.dry_run_success()
+        + api.post_process(
+            DoesNotRun,
+            "upload sentinels for fuchsia-fuchsia/main",
+        )
         + api.post_process(
             PropertyEquals,
             "stem[fuchsia]",
@@ -495,7 +564,15 @@ def GenTests(api):
         + api.auto_roller.success()
         + api.post_process(
             DoesNotRun,
-            "log for baking check (https://fuchsia.googlesource.com/fuchsia)",
+            "log for fuchsia-fuchsia/main",
+        )
+        + api.post_process(
+            DoesNotRun,
+            "list sentinels for fuchsia-fuchsia/main",
+        )
+        + api.post_process(
+            DoesNotRun,
+            "upload sentinels for fuchsia-fuchsia/main",
         )
         + api.post_process(
             PropertyEquals,
@@ -511,7 +588,7 @@ def GenTests(api):
     )
 
     yield (
-        api.test("baking_delay_multi_repo")
+        test("baking_delay_multi_repo", repo="integration")
         + properties(
             min_baking_delay_days=10,
             repos_to_roll=[
@@ -540,34 +617,48 @@ def GenTests(api):
         + api.git.get_remote_branch_head("git ls-remote (2)", DEFAULT_NEW_REV)
         + api.time.seed(1700000000)
         + api.step_data(
-            "log for baking check (https://foo.googlesource.com/foo)",
+            "log for foo-foo/main",
             api.json.output(
                 [
-                    {
-                        "id": DEFAULT_NEW_REV,
-                        "committer": {"time": "Sun Nov 12 00:00:00 2023"},
-                    },
-                    {
-                        "id": "baked_foo",
-                        "committer": {"time": "Wed Nov 01 00:00:00 2023"},
-                    },
+                    {"id": DEFAULT_NEW_REV, "parents": ["baked_foo"]},
+                    {"id": "baked_foo", "parents": ["old_foo"]},
                 ]
             ),
         )
+        + api.gcloud.storage_list(
+            [
+                # baked_foo discovered 12 days ago (baked)
+                {
+                    "name": "gs://fuchsia-third-party-age/foo-foo/main/baked_foo",
+                    "create_time": "2023-11-02T22:13:20Z",
+                },
+                # DEFAULT_NEW_REV is unseen
+            ],
+            bucket="fuchsia-third-party-age",
+            path="foo-foo/main/",
+            step_name="list sentinels for foo-foo/main",
+        )
         + api.step_data(
-            "log for baking check (https://foo.googlesource.com/bar)",
+            "log for foo-bar/main",
             api.json.output(
                 [
-                    {
-                        "id": DEFAULT_NEW_REV,
-                        "committer": {"time": "Sun Nov 12 00:00:00 2023"},
-                    },
-                    {
-                        "id": "baked_bar",
-                        "committer": {"time": "Wed Nov 01 00:00:00 2023"},
-                    },
+                    {"id": DEFAULT_NEW_REV, "parents": ["baked_bar"]},
+                    {"id": "baked_bar", "parents": ["old_bar"]},
                 ]
             ),
+        )
+        + api.gcloud.storage_list(
+            [
+                # baked_bar discovered 12 days ago (baked)
+                {
+                    "name": "gs://fuchsia-third-party-age/foo-bar/main/baked_bar",
+                    "create_time": "2023-11-02T22:13:20Z",
+                },
+                # DEFAULT_NEW_REV is unseen
+            ],
+            bucket="fuchsia-third-party-age",
+            path="foo-bar/main/",
+            step_name="list sentinels for foo-bar/main",
         )
         + resolve_roll_data(
             [

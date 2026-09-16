@@ -7,6 +7,7 @@ from __future__ import annotations
 from .api import GitRepoRollerApi as API
 
 DEPS = [
+    "fuchsia/baking_delay",
     "fuchsia/gerrit",
     "fuchsia/git",
     "fuchsia/gitiles",
