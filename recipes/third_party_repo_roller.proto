@@ -28,4 +28,7 @@ message InputProperties {
 
   // The owners responsible for watching this roller e.g. username@google.com.
   repeated string owners = 7;
+
+  // Minimum baking delay in days for the tags.
+  int32 min_baking_delay_days = 8;
 }

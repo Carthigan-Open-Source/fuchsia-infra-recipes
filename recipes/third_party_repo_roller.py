@@ -20,6 +20,8 @@ api.auto_roller.attempt_roll() which handles committing changes.
 
 from __future__ import annotations
 
+from recipe_engine import post_process
+
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.recipes.fuchsia.third_party_repo_roller import InputProperties
 
@@ -27,7 +29,9 @@ from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 
 DEPS = [
     "fuchsia/auto_roller",
+    "fuchsia/baking_delay",
     "fuchsia/checkout",
+    "fuchsia/gcloud",
     "fuchsia/git",
     "fuchsia/gitiles",
     "fuchsia/jiri",
@@ -38,6 +42,7 @@ DEPS = [
     "recipe_engine/properties",
     "recipe_engine/raw_io",
     "recipe_engine/step",
+    "recipe_engine/time",
 ]
 
 PROPERTIES = InputProperties
@@ -102,8 +107,21 @@ def RunSteps(api, props):
         roll_from_repo = api.sso.sso_to_https(roll_from_repo)
 
         old_rev = import_from_project["revision"]
-        new_rev = resolve_new_revision(api, roll_from_repo)
+        new_rev = resolve_new_revision(
+            api,
+            roll_from_repo,
+            props.min_baking_delay_days,
+            old_rev,
+            readonly=props.dry_run,
+        )
 
+        if not new_rev:
+            api.step.empty(
+                "nothing to roll",
+                step_text=f"Waiting for tags to bake (min_baking_delay_days={props.min_baking_delay_days}).<br>"
+                "To override for urgent CVEs: re-run builder with property min_baking_delay_days=0.",
+            )
+            return api.auto_roller.nothing_to_roll()
         if old_rev == new_rev:
             api.step.empty("nothing to roll", step_text="manifest up-to-date")
             return api.auto_roller.nothing_to_roll()
@@ -169,46 +187,23 @@ def write_commit_message(
     return COMMIT_MESSAGE.format(header=header, body=body)
 
 
-def to_semantic_version_tuple(git_ref):
-    """Returns a tuple of ints: (major, minor, patch) or None."""
-    ref_prefix = "refs/tags/v"
-    if not git_ref.startswith(ref_prefix):
-        return None
-    sem_ver_parts = git_ref.removeprefix(ref_prefix).split(".")
-    if len(sem_ver_parts) != 3:
-        return None
-    try:
-        return tuple(int(x) for x in sem_ver_parts)
-    except ValueError:
-        return None
-
-
-def resolve_new_revision(api, repo):
+def resolve_new_revision(api, repo, min_baking_delay_days, old_rev, readonly=None):
+    """Returns the latest baked revision, if all code needs to bake, returns None."""
     with api.step.nest("resolve new revision") as presentation:
-        ls_output = api.git(
-            "ls-remote",
-            "ls-remote",
-            repo,
-            "--tags",
-            "refs/tags/v*",
-            stdout=api.raw_io.output_text(),
-        ).stdout
-        # Each line looks like:
-        # <commit ID> <refs/tags/...>
-        refs_commits = [
-            tuple(reversed(commit_ref.split()))
-            for commit_ref in ls_output.split("\n")
-            if commit_ref
-        ]
-        semantic_versions_commits = sorted(
-            (to_semantic_version_tuple(ref), commit)
-            for ref, commit in refs_commits
-            if to_semantic_version_tuple(ref)
+        res = api.baking_delay.get_newest_baked_tag(
+            repo_url=repo,
+            min_baking_delay_days=min_baking_delay_days,
+            old_rev=old_rev,
+            tag_prefix="v",
+            readonly=readonly,
         )
-        assert semantic_versions_commits, "failed to resolve commit to roll"
-        greatest_version, greatest_commit = semantic_versions_commits[-1]
-        presentation.logs["greatest semantic version"] = "v%d.%d.%d" % greatest_version
-        return greatest_commit
+        assert res, "failed to resolve commit to roll (no tags found)"
+
+        presentation.logs["greatest semantic version"] = res.latest_tag.name
+        if not res.baked_tag:
+            return None
+
+        return res.baked_tag.commit_sha
 
 
 def GenTests(api):
@@ -226,15 +221,15 @@ def GenTests(api):
 
     def ls_remote(greatest_release_revision="123abd"):
         return api.step_data(
-            "edit manifest.resolve new revision.ls-remote",
+            "edit manifest.resolve new revision.ls-remote tags for fuchsia-fuchsia",
             api.raw_io.stream_output_text(
                 "\n".join(
                     [
-                        "a21bf2e6466095c7a2cdb991017da9639cf496e5        refs/tags/v2.6.0",
-                        f"{greatest_release_revision}        refs/tags/v2.10.1",
-                        "419c94b6e07f93610e5124a0be0a7ee7140006ed        refs/tags/v2.6.1rc1",
-                        "e8ae137c96444ea313485ed1118c5e43b2099cf1        foo/bar/baz",
-                        "e8ae137c96444ea313485ed1118c5e43b2099cf2        refs/tags/v1.2.3.4",
+                        "a21bf2e6466095c7a2cdb991017da9639cf496e5\trefs/tags/v2.6.0",
+                        f"{greatest_release_revision}\trefs/tags/v2.10.1",
+                        "419c94b6e07f93610e5124a0be0a7ee7140006ed\trefs/tags/v2.6.1rc1",
+                        "e8ae137c96444ea313485ed1118c5e43b2099cf1\tfoo/bar/baz",
+                        "e8ae137c96444ea313485ed1118c5e43b2099cf2\trefs/tags/v1.2.3.4",
                     ]
                 )
             ),
@@ -277,4 +272,128 @@ def GenTests(api):
         + properties()
         + ls_remote()
         + api.gitiles.log("edit manifest.log", "A", n=0)
+    )
+
+    # Baking delay tests
+    base_time_epoch = 1787922000  # 2026-08-28T13:00:00Z
+    seed_time = api.time.seed(base_time_epoch)
+
+    yield (
+        api.test("baking_delay_noop")
+        + properties(min_baking_delay_days=10)
+        + ls_remote("123abc")
+        + seed_time
+        + api.step_data(
+            "jiri project",
+            api.jiri.project(
+                [
+                    {
+                        "remote": "https://fuchsia.googlesource.com/fuchsia",
+                        "revision": "123abc",
+                    },
+                ]
+            ),
+        )
+        + api.post_process(post_process.StepSuccess, "edit manifest.nothing to roll")
+        + api.post_process(
+            post_process.DoesNotRun,
+            "edit manifest.resolve new revision.list sentinels for fuchsia-fuchsia/v",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("baking_delay_nothing_ready")
+        + properties(min_baking_delay_days=10)
+        + ls_remote("123abd")
+        + seed_time
+        + api.gcloud.storage_list(
+            [],
+            bucket="fuchsia-third-party-age",
+            path="fuchsia-fuchsia/v/",
+            step_name="edit manifest.resolve new revision.list sentinels for fuchsia-fuchsia/v",
+        )
+        + api.post_process(post_process.StepSuccess, "edit manifest.nothing to roll")
+        + api.post_process(
+            post_process.StepTextContains,
+            "edit manifest.nothing to roll",
+            ["Waiting for tags to bake"],
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("baking_delay_skips_recent_tag")
+        + properties(min_baking_delay_days=10)
+        + ls_remote("123abd")
+        + seed_time
+        + api.gcloud.storage_list(
+            [
+                # v2.6.0 (a21bf2e...) discovered 12 days ago (baked)
+                {
+                    "name": "gs://fuchsia-third-party-age/fuchsia-fuchsia/v/a21bf2e6466095c7a2cdb991017da9639cf496e5",
+                    "create_time": "2026-08-16T13:00:00Z",
+                },
+                # v2.10.1 (123abd) is unseen
+            ],
+            bucket="fuchsia-third-party-age",
+            path="fuchsia-fuchsia/v/",
+            step_name="edit manifest.resolve new revision.list sentinels for fuchsia-fuchsia/v",
+        )
+        + api.gitiles.log(
+            "edit manifest.log",
+            "A",
+            n=2,
+            add_change_id=True,
+        )
+        + api.auto_roller.success()
+        + api.post_process(
+            post_process.StepCommandContains,
+            "fast forward main",
+            ["a21bf2e6466095c7a2cdb991017da9639cf496e5:main"],
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("baking_delay_success")
+        + properties(min_baking_delay_days=10)
+        + ls_remote("123abd")
+        + seed_time
+        + api.gcloud.storage_list(
+            [
+                # v2.10.1 (123abd) discovered 12 days ago (baked)
+                {
+                    "name": "gs://fuchsia-third-party-age/fuchsia-fuchsia/v/123abd",
+                    "create_time": "2026-08-16T13:00:00Z",
+                },
+            ],
+            bucket="fuchsia-third-party-age",
+            path="fuchsia-fuchsia/v/",
+            step_name="edit manifest.resolve new revision.list sentinels for fuchsia-fuchsia/v",
+        )
+        + api.gitiles.log(
+            "edit manifest.log",
+            "A",
+            n=2,
+            add_change_id=True,
+        )
+        + api.auto_roller.success()
+        + api.post_process(
+            post_process.StepCommandContains,
+            "fast forward main",
+            ["123abd:main"],
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("no_tags_found")
+        + properties()
+        + api.step_data(
+            "edit manifest.resolve new revision.ls-remote tags for fuchsia-fuchsia",
+            api.raw_io.stream_output_text(""),
+        )
+        + api.expect_exception("AssertionError")
+        + api.post_process(post_process.DropExpectation)
     )

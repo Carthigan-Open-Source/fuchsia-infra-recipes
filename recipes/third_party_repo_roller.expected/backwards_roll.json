@@ -564,8 +564,8 @@
     "cmd": [
       "git",
       "ls-remote",
-      "https://fuchsia.googlesource.com/fuchsia",
       "--tags",
+      "https://fuchsia.googlesource.com/fuchsia",
       "refs/tags/v*"
     ],
     "cwd": "[START_DIR]/fuchsia/integration",
@@ -582,10 +582,16 @@
       "GIT_CONFIG_VALUE_3": "0"
     },
     "infra_step": true,
-    "name": "edit manifest.resolve new revision.ls-remote",
+    "name": "edit manifest.resolve new revision.ls-remote tags for fuchsia-fuchsia",
     "timeout": 1200.0,
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@a21bf2e6466095c7a2cdb991017da9639cf496e5\trefs/tags/v2.6.0@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@123abd\trefs/tags/v2.10.1@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@419c94b6e07f93610e5124a0be0a7ee7140006ed\trefs/tags/v2.6.1rc1@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@e8ae137c96444ea313485ed1118c5e43b2099cf1\tfoo/bar/baz@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@e8ae137c96444ea313485ed1118c5e43b2099cf2\trefs/tags/v1.2.3.4@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
     ]
   },
   {
