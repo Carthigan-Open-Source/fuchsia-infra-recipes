@@ -76,7 +76,7 @@ static-libstdcpp = false
 assertions = {llvm_assertions}
 
 [build]
-ccache = false
+ccache = {ccache}
 target = [{target}]
 {host_triple}
 build-dir = "fuchsia-build"
@@ -255,6 +255,7 @@ def generate_config_toml(args):
         windows_rc=f'windows-rc = "{clang_tool(args, "llvm-rc")}"'
         if "windows" in args.host and args.override_windows_rc
         else "",
+        ccache="false" if args.ccache is None else f'"{args.ccache}"',
     )
     for target in targets:
         cflags = None
@@ -579,6 +580,11 @@ def main():
         "--temp-dir",
         help="path to dir that store temporary toolchain wrapper",
         default="",
+    )
+    parser_config.add_argument(
+        "--ccache",
+        default=None,
+        help="path to the ccache-compatible binary in PATH, or omit to disable",
     )
     parser_config.set_defaults(func=generate_config_toml)
 
