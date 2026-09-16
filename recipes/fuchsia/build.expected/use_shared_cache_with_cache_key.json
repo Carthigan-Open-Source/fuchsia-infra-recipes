@@ -275,7 +275,9 @@
       "--builder-name",
       "builder",
       "--cache-key",
-      "board=x64/product=core/variants=asan"
+      "board=x64/product=core/variants=asan",
+      "--max-retained-generations",
+      "2"
     ],
     "infra_step": true,
     "luci_context": {
@@ -7725,7 +7727,9 @@
       "--builder-name",
       "builder",
       "--cache-key",
-      "board=x64/product=core/variants=asan"
+      "board=x64/product=core/variants=asan",
+      "--max-retained-generations",
+      "2"
     ],
     "infra_step": true,
     "luci_context": {

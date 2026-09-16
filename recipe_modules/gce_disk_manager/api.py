@@ -40,6 +40,7 @@ class GCEDiskManager(recipe_api.RecipeApi):
         step_name: str,
         builder_name: str,
         cache_key: str | None = None,
+        max_retained_generations: int | None = 2,
         timeout: int | None = None,
     ):
         if timeout is None:
@@ -58,6 +59,10 @@ class GCEDiskManager(recipe_api.RecipeApi):
             ]
             if cache_key:
                 args.extend(["--cache-key", cache_key])
+            if max_retained_generations is not None:
+                args.extend(
+                    ["--max-retained-generations", str(max_retained_generations)]
+                )
             self._run("mount cache directory", args, timeout=timeout)
             # This brings down the time needed for the checkout step when using the
             # shared cache infrastructure by loading critical data structures into
@@ -155,6 +160,7 @@ class GCEDiskManager(recipe_api.RecipeApi):
         zones: Sequence[str] | None = None,
         builder_name: str | None = None,
         cache_key: str | None = None,
+        max_retained_generations: int | None = 2,
         timeout: int | None = None,
     ):
         if timeout is None:
@@ -168,6 +174,8 @@ class GCEDiskManager(recipe_api.RecipeApi):
             args += ["--builder-name", builder_name]
         if cache_key:
             args += ["--cache-key", cache_key]
+        if max_retained_generations is not None:
+            args += ["--max-retained-generations", str(max_retained_generations)]
         return self._run(step_name, args, timeout=timeout)
 
     def get_valid_snapshot_zones(

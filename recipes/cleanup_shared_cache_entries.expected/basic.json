@@ -91,7 +91,9 @@
       "--projects",
       "project-a,project-b",
       "--zones",
-      "zone-a,zone-b"
+      "zone-a,zone-b",
+      "--max-retained-generations",
+      "2"
     ],
     "infra_step": true,
     "name": "delete old cache entries",
