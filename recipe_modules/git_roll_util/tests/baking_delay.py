@@ -5,23 +5,50 @@
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 
-from recipe_engine import post_process
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/gcloud",
-    "fuchsia/git",
-    "fuchsia/git_roll_util",
-    "recipe_engine/buildbucket",
-    "recipe_engine/json",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-    "recipe_engine/time",
-]
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    gcloud as gcloud_module,
+    git as git_module,
+    git_roll_util as git_roll_util_module,
+)
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    json as json_module,
+    properties as properties_module,
+    step as step_module,
+    time as time_module,
+)
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket: buildbucket_module.API
+    buildbucket_util: buildbucket_util_module.API
+    gcloud: gcloud_module.API
+    git: git_module.API
+    git_roll_util: git_roll_util_module.API
+    json: json_module.API
+    properties: properties_module.API
+    step: step_module.API
+    time: time_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket: buildbucket_module.TEST_API
+    buildbucket_util: buildbucket_util_module.TEST_API
+    gcloud: gcloud_module.TEST_API
+    git: git_module.TEST_API
+    json: json_module.TEST_API
+    properties: properties_module.TEST_API
+    time: time_module.TEST_API
+
+
+def RunSteps(api: DEPS):
     repo_url = api.properties.get(
         "repo_url", "https://fuchsia.googlesource.com/test_repo"
     )
@@ -37,7 +64,7 @@ def RunSteps(api):
     api.step.empty("result").presentation.properties["new_rev"] = res
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def build_with_bucket(bucket):
         return api.buildbucket.try_build(
             project="fuchsia",

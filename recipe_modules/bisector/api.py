@@ -75,12 +75,12 @@ from google.protobuf import json_format as jsonpb
 
 from recipe_engine import recipe_api
 
-from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb
 from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb,
     builds_service as builds_service_pb,
+    common as common_pb,
+    project_config as bb_pb,
 )
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb
-from PB.go.chromium.org.luci.buildbucket.proto import project_config as bb_pb
 from PB.recipe_engine import result as result_pb
 from PB.recipe_modules.fuchsia.bisector import properties as properties_pb2
 from PB.recipe_modules.fuchsia.bisector.options import Options as BisectorOptions

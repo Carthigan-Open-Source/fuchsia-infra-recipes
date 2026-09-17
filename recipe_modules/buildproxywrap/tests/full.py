@@ -4,12 +4,19 @@
 
 from __future__ import annotations
 
-DEPS = [
-    "fuchsia/buildproxywrap",
-]
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import buildproxywrap as buildproxywrap_module
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildproxywrap: buildproxywrap_module.API
+
+
+def RunSteps(api: DEPS):
     bpw = api.buildproxywrap.new_instance()
     bpw.env()
     bpw.ro_mounts()
@@ -23,5 +30,5 @@ def RunSteps(api):
     )
 
 
-def GenTests(api):
+def GenTests(api: recipe_test_api.RecipeTestApi):
     yield api.test("default")

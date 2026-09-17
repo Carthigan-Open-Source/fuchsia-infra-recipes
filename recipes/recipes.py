@@ -5,24 +5,47 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.recipes.fuchsia.recipes import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    git_checkout as git_checkout_module,
+    raw_result as raw_result_module,
+    recipe_testing as recipe_testing_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    defer as defer_module,
+    properties as properties_module,
+)
 
-DEPS = [
-    "fuchsia/git_checkout",
-    "fuchsia/raw_result",
-    "fuchsia/recipe_testing",
-    "recipe_engine/buildbucket",
-    "recipe_engine/defer",
-    "recipe_engine/properties",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket: buildbucket_module.API
+    defer: defer_module.API
+    git_checkout: git_checkout_module.API
+    properties: properties_module.API
+    raw_result: raw_result_module.API
+    recipe_testing: recipe_testing_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket: buildbucket_module.TEST_API
+    properties: properties_module.TEST_API
+    recipe_testing: recipe_testing_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     """Run tests for recipes."""
     recipes_path, _ = api.git_checkout(props.remote)
 
@@ -43,7 +66,7 @@ def RunSteps(api, props):
         api.recipe_testing.run_tests(recipes_path, opts=props.recipe_testing_options)
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def test(name, status="SUCCESS", run_tests=True, projects=(), **props):
         ret = (
             api.test(name, status=status)

@@ -4,17 +4,32 @@
 
 from __future__ import annotations
 
-from recipe_engine.post_process import SummaryMarkdown
+from dataclasses import dataclass
 
-DEPS = [
-    "fuchsia/cache",
-    "recipe_engine/context",
-    "recipe_engine/path",
-    "recipe_engine/step",
-]
+from recipe_engine import post_process, recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import cache as cache_module
+from RECIPE_MODULES.recipe_engine import (
+    context as context_module,
+    path as path_module,
+    step as step_module,
+)
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    cache: cache_module.API
+    context: context_module.API
+    path: path_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    path: path_module.TEST_API
+
+
+def RunSteps(api: DEPS):
     with api.cache.guard(cache="example"):
         api.step("echo", ["echo", "hello"])
 
@@ -39,7 +54,7 @@ def RunSteps(api):
             pass
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield (
         api.test("default")
         + api.path.exists(api.path.cache_dir.joinpath("example", ".GUARD_FILE"))
@@ -54,5 +69,5 @@ def GenTests(api):
         # If an error happens during cache purging, the build summary markdown
         # should still represent the original failure mode, not the purge
         # failure.
-        + api.post_process(SummaryMarkdown, "Step('echo') (retcode: 1)")
+        + api.post_process(post_process.SummaryMarkdown, "Step('echo') (retcode: 1)")
     )

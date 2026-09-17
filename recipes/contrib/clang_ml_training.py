@@ -5,42 +5,85 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from urllib.parse import urlparse
 
-from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from recipe_engine import recipe_api, recipe_test_api
+
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb2,
+    common as common_pb2,
+)
 from PB.recipes.fuchsia.contrib.clang_ml_training import InputProperties, TrainingMode
 
+from RECIPE_MODULES.fuchsia import (
+    build as build_module,
+    buildbucket_util as buildbucket_util_module,
+    cas_util as cas_util_module,
+    checkout as checkout_module,
+    cipd_util as cipd_util_module,
+    cmake as cmake_module,
+    docker as docker_module,
+    git as git_module,
+    git_checkout as git_checkout_module,
+    jiri as jiri_module,
+    ninja as ninja_module,
+    platform_util as platform_util_module,
+    raw_result as raw_result_module,
+    sso as sso_module,
+    toolchain as toolchain_module,
+    toolchain_3p_libs as toolchain_3p_libs_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    cipd as cipd_module,
+    context as context_module,
+    file as file_module,
+    json as json_module,
+    path as path_module,
+    platform as platform_module,
+    properties as properties_module,
+    raw_io as raw_io_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/build",
-    "fuchsia/buildbucket_util",
-    "fuchsia/cas_util",
-    "fuchsia/checkout",
-    "fuchsia/cipd_util",
-    "fuchsia/cmake",
-    "fuchsia/docker",
-    "fuchsia/git",
-    "fuchsia/git_checkout",
-    "fuchsia/jiri",
-    "fuchsia/ninja",
-    "fuchsia/platform_util",
-    "fuchsia/raw_result",
-    "fuchsia/sso",
-    "fuchsia/toolchain",
-    "fuchsia/toolchain_3p_libs",
-    "recipe_engine/buildbucket",
-    "recipe_engine/cipd",
-    "recipe_engine/context",
-    "recipe_engine/file",
-    "recipe_engine/json",
-    "recipe_engine/path",
-    "recipe_engine/platform",
-    "recipe_engine/properties",
-    "recipe_engine/raw_io",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    build: build_module.API
+    buildbucket: buildbucket_module.API
+    buildbucket_util: buildbucket_util_module.API
+    cas_util: cas_util_module.API
+    checkout: checkout_module.API
+    cipd: cipd_module.API
+    cipd_util: cipd_util_module.API
+    cmake: cmake_module.API
+    context: context_module.API
+    docker: docker_module.API
+    file: file_module.API
+    git: git_module.API
+    git_checkout: git_checkout_module.API
+    jiri: jiri_module.API
+    json: json_module.API
+    ninja: ninja_module.API
+    path: path_module.API
+    platform: platform_module.API
+    platform_util: platform_util_module.API
+    properties: properties_module.API
+    raw_io: raw_io_module.API
+    raw_result: raw_result_module.API
+    sso: sso_module.API
+    step: step_module.API
+    toolchain: toolchain_module.API
+    toolchain_3p_libs: toolchain_3p_libs_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
@@ -63,7 +106,7 @@ IMAGE_NAME = "ml-compiler-opt"
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     props.revision = props.revision or api.git.get_remote_branch_head(
         api.sso.sso_to_https(props.remote),
         "refs/heads/releases/canary",
@@ -628,7 +671,7 @@ def RunSteps(api, props):
                             )
 
 
-def docker_run(api, pyscript, args=None, env=None, **kwargs):
+def docker_run(api: DEPS, pyscript, args=None, env=None, **kwargs):
     cmd = [
         "python3",
         "/ml-compiler-opt/" + pyscript,
@@ -654,7 +697,7 @@ def docker_run(api, pyscript, args=None, env=None, **kwargs):
     )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield (
         api.buildbucket_util.test("default", bucket="prod")
         + api.properties(

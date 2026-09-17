@@ -4,19 +4,37 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builder_common as builder_common_pb2,
 )
 
-DEPS = [
-    "fuchsia/binary_size",
-    "recipe_engine/json",
-    "recipe_engine/path",
-    "recipe_engine/raw_io",
-]
+from RECIPE_MODULES.fuchsia import binary_size as binary_size_module
+from RECIPE_MODULES.recipe_engine import (
+    json as json_module,
+    path as path_module,
+    raw_io as raw_io_module,
+)
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    binary_size: binary_size_module.API
+    json: json_module.API
+    path: path_module.API
+    raw_io: raw_io_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    json: json_module.TEST_API
+    raw_io: raw_io_module.TEST_API
+
+
+def RunSteps(api: DEPS):
     binary_sizes_json_input = api.path.start_dir / "binary_sizes.json"
     api.binary_size.check_budgets(
         "check budgets",
@@ -47,7 +65,7 @@ def RunSteps(api):
     )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield (
         api.test("basic")
         + api.step_data(

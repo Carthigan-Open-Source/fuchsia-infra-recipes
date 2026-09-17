@@ -8,38 +8,84 @@ from __future__ import annotations
 
 import datetime
 from collections import namedtuple
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.rust_toolchain import BuildType, InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    cas_util as cas_util_module,
+    cipd_util as cipd_util_module,
+    git as git_module,
+    git_checkout as git_checkout_module,
+    macos_sdk as macos_sdk_module,
+    platform_util as platform_util_module,
+    python3 as python3_module,
+    raw_result as raw_result_module,
+    toml as toml_module,
+    toolchain as toolchain_module,
+    toolchain_3p_libs as toolchain_3p_libs_module,
+    windows_sdk as windows_sdk_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    cipd as cipd_module,
+    context as context_module,
+    file as file_module,
+    json as json_module,
+    path as path_module,
+    platform as platform_module,
+    properties as properties_module,
+    raw_io as raw_io_module,
+    step as step_module,
+    time as time_module,
+    url as url_module,
+)
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/cas_util",
-    "fuchsia/cipd_util",
-    "fuchsia/git",
-    "fuchsia/git_checkout",
-    "fuchsia/macos_sdk",
-    "fuchsia/platform_util",
-    "fuchsia/python3",
-    "fuchsia/raw_result",
-    "fuchsia/toml",
-    "fuchsia/toolchain",
-    "fuchsia/toolchain_3p_libs",
-    "fuchsia/windows_sdk",
-    "recipe_engine/buildbucket",
-    "recipe_engine/cipd",
-    "recipe_engine/context",
-    "recipe_engine/file",
-    "recipe_engine/json",
-    "recipe_engine/path",
-    "recipe_engine/platform",
-    "recipe_engine/properties",
-    "recipe_engine/raw_io",
-    "recipe_engine/step",
-    "recipe_engine/time",
-    "recipe_engine/url",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket: buildbucket_module.API
+    buildbucket_util: buildbucket_util_module.API
+    cas_util: cas_util_module.API
+    cipd: cipd_module.API
+    cipd_util: cipd_util_module.API
+    context: context_module.API
+    file: file_module.API
+    git: git_module.API
+    git_checkout: git_checkout_module.API
+    json: json_module.API
+    macos_sdk: macos_sdk_module.API
+    path: path_module.API
+    platform: platform_module.API
+    platform_util: platform_util_module.API
+    properties: properties_module.API
+    python3: python3_module.API
+    raw_io: raw_io_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+    time: time_module.API
+    toml: toml_module.API
+    toolchain: toolchain_module.API
+    toolchain_3p_libs: toolchain_3p_libs_module.API
+    url: url_module.API
+    windows_sdk: windows_sdk_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+    cipd: cipd_module.TEST_API
+    file: file_module.TEST_API
+    json: json_module.TEST_API
+    path: path_module.TEST_API
+    platform: platform_module.TEST_API
+    properties: properties_module.TEST_API
+    raw_io: raw_io_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
@@ -125,7 +171,7 @@ RUST_EXCLUDED_SUBMODULES = [
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     insteadof_map = dict(RUST_INSTEADOF_MAP)
     if props.build_type == BuildType.Stage0:
         # Workaround for upstream Enzyme repo case sensitivity issue. Will be a No-op for branches
@@ -594,7 +640,7 @@ FUCHSIA_TRIPLE_TO_GN_ARCH = {
 }
 
 
-def GetTargetInfo(api, pgo_dirs: PGODirs):
+def GetTargetInfo(api: DEPS, pgo_dirs: PGODirs):
     with api.macos_sdk(), api.windows_sdk():
         lld = f"{pgo_dirs.cipd_dir}/bin/lld"
         linux = f"{pgo_dirs.cipd_dir}/linux"
@@ -634,7 +680,7 @@ def GetTargetInfo(api, pgo_dirs: PGODirs):
 
 
 def pgo_optimize_rustc(
-    api,
+    api: DEPS,
     pgo_dirs,
     pgo_build,
     use_upstream_stage0,
@@ -770,7 +816,7 @@ def pgo_optimize_rustc(
     )
 
 
-def profile_rustc(api, profile_args):
+def profile_rustc(api: DEPS, profile_args):
     cargo_bin = profile_args.pkg_dir.joinpath("bin", "cargo")
     env_prefixes = {"PATH": [profile_args.pkg_dir.joinpath("bin")]}
 
@@ -801,7 +847,7 @@ def profile_rustc(api, profile_args):
 
 
 def fetch_cipd_packages(
-    api,
+    api: DEPS,
     stage0_rust_commit_hash,
     host_platform,
     use_breakpad,
@@ -894,7 +940,7 @@ def fetch_cipd_packages(
 
 
 def search_and_wait_for_stage0(
-    api, pkgs, host_platform, host_triple, stage0_rust_commit_hash, wait_iteration
+    api: DEPS, pkgs, host_platform, host_triple, stage0_rust_commit_hash, wait_iteration
 ):
     def search_and_add_stage0(pkgs, tag_name):
         results = api.cipd.search(
@@ -925,7 +971,9 @@ def search_and_wait_for_stage0(
     return False
 
 
-def upload_host(api, pkg_dir, product, pkg_info: PackageInfo, fail_if_exists, pretend):
+def upload_host(
+    api: DEPS, pkg_dir, product, pkg_info: PackageInfo, fail_if_exists, pretend
+):
     """
     Depending on host triple, uploads host toolchain
     """
@@ -958,7 +1006,9 @@ def upload_host(api, pkg_dir, product, pkg_info: PackageInfo, fail_if_exists, pr
     )
 
 
-def upload_rustc_dev(api, pkg_dir, pkg_info: PackageInfo, fail_if_exists, pretend):
+def upload_rustc_dev(
+    api: DEPS, pkg_dir, pkg_info: PackageInfo, fail_if_exists, pretend
+):
     """
     Depending on host triple, uploads the compiler libraries.
     """
@@ -985,7 +1035,7 @@ def upload_rustc_dev(api, pkg_dir, pkg_info: PackageInfo, fail_if_exists, preten
 
 
 def upload_targets(
-    api, pkg_dir, product, pkg_info: PackageInfo, fail_if_exists, pretend
+    api: DEPS, pkg_dir, product, pkg_info: PackageInfo, fail_if_exists, pretend
 ):
     """
     Depending on host platform, uploads necessary std library files
@@ -1067,7 +1117,7 @@ def upload_targets(
 
 
 def upload_package_from_toolchain_manifests(
-    api,
+    api: DEPS,
     manifests,
     pkg_dir,
     extra_files,
@@ -1110,7 +1160,7 @@ def upload_package_from_toolchain_manifests(
 
 
 def upload_package(
-    api,
+    api: DEPS,
     pkg_name,
     pkg_root,
     pkg_info: PackageInfo,
@@ -1166,7 +1216,7 @@ def upload_package(
 
 
 # TODO(haowei): Implement this in a module.
-def get_stage0_rust_commit_hash(api, rust_dir):
+def get_stage0_rust_commit_hash(api: DEPS, rust_dir):
     stage0_file = rust_dir.joinpath("src", "stage0")
     stage0_date = None
     stage0_version = None
@@ -1246,7 +1296,7 @@ def parse_llvm_version(version_data):
 
 
 def run_tests(
-    api,
+    api: DEPS,
     env,
     cipd_dir,
     rust_dir,
@@ -1375,13 +1425,13 @@ def run_tests(
                 )
 
 
-def exe(name, api):
+def exe(name, api: DEPS):
     if api.platform.is_win:
         return name + ".exe"
     return name
 
 
-def checkout_llvm(api, llvm_dir, llvm_repo=None, llvm_revision=None):
+def checkout_llvm(api: DEPS, llvm_dir, llvm_repo=None, llvm_revision=None):
     if llvm_repo and llvm_revision:
         return checkout_llvm_impl(api, llvm_dir, llvm_repo, llvm_revision)
     # Check the gitilescommit property.
@@ -1396,7 +1446,7 @@ def checkout_llvm(api, llvm_dir, llvm_repo=None, llvm_revision=None):
     return None, None
 
 
-def checkout_llvm_impl(api, llvm_dir, llvm_repo, llvm_revision):
+def checkout_llvm_impl(api: DEPS, llvm_dir, llvm_repo, llvm_revision):
     with api.context(cwd=llvm_dir):
         git_remote_step = api.git(
             "remote",
@@ -1413,7 +1463,7 @@ def checkout_llvm_impl(api, llvm_dir, llvm_repo, llvm_revision):
         return llvm_repo, revision
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     recipe_arch_to_cipd_arch = {
         "intel": "amd64",
         "arm": "arm64",
@@ -1470,17 +1520,17 @@ endif()"""
         }
         return api.properties(**{**default_props, **kwargs})
 
-    for platform in ("linux", "mac", "win"):
-        for arch in ("intel", "arm") if platform == "linux" else ("intel",):
+    for plat in ("linux", "mac", "win"):
+        for arch in ("intel", "arm") if plat == "linux" else ("intel",):
             for legacy_stage0 in ("_legacy_stage0", ""):
                 for branch in ("main", "upstream/beta"):
                     test = (
                         api.buildbucket_util.test(
-                            f"rust_{arch}_{platform}_{branch.split('/')[-1]}{legacy_stage0}",
+                            f"rust_{arch}_{plat}_{branch.split('/')[-1]}{legacy_stage0}",
                             repo="third_party/rust",
                             git_ref=f"refs/heads/{branch}",
                         )
-                        + api.platform.name(platform)
+                        + api.platform.name(plat)
                         + api.platform.arch(arch)
                         + properties(
                             use_upstream_stage0=False,
@@ -1499,23 +1549,23 @@ endif()"""
                         )
                         + read_llvm_test_data
                     )
-                    if platform != "win":
+                    if plat != "win":
                         test += api.step_data(
                             "generate runtime spec", stdout=api.json.output([])
                         )
                         test += stage0_test_data(
-                            platform,
+                            plat,
                             "amd64" if arch == "intel" else "arm64",
                             "git_revision",
                             0,
                         )
                         test += stage0_test_data(
-                            platform,
+                            plat,
                             "amd64" if arch == "intel" else "arm64",
                             "rust_stage0_toolchain_revision",
                             1,
                         )
-                    cipd_platform = platform.replace("win", "windows")
+                    cipd_platform = plat.replace("win", "windows")
                     test += api.step_data(
                         f"generate host manifest file paths for {cipd_platform}-{recipe_arch_to_cipd_arch[arch]}",
                         stdout=api.raw_io.output_text("relative/file/path"),

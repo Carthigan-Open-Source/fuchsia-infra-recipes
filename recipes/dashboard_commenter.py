@@ -5,23 +5,44 @@
 
 from __future__ import annotations
 
-from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from dataclasses import dataclass
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/gerrit",
-    "fuchsia/raw_result",
-    "recipe_engine/buildbucket",
-    "recipe_engine/time",
-    "recipe_engine/url",
-]
+from recipe_engine import recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    gerrit as gerrit_module,
+    raw_result as raw_result_module,
+)
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    time as time_module,
+    url as url_module,
+)
+
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket: buildbucket_module.API
+    buildbucket_util: buildbucket_util_module.API
+    gerrit: gerrit_module.API
+    raw_result: raw_result_module.API
+    time: time_module.API
+    url: url_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+
 
 BASE_URL = "https://goto2.corp.google.com/fuchsia-cl-tests"
 GO_LINK = "go/fuchsia-cl-tests"
 
 
 @wrap_run_steps
-def RunSteps(api):
+def RunSteps(api: DEPS):
     # Create dashboard link
     gerrit_change = api.buildbucket.build.input.gerrit_changes[0]
     current_time_in_utc = api.time.utcnow()
@@ -48,7 +69,7 @@ def RunSteps(api):
     )
 
 
-def add_parameters_to_url(api, base_url, host, change, patchset, timestamp):
+def add_parameters_to_url(api: DEPS, base_url, host, change, patchset, timestamp):
     script_params = {
         "host": host,
         "change": str(change),
@@ -62,7 +83,7 @@ def add_parameters_to_url(api, base_url, host, change, patchset, timestamp):
     return completed_url
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield api.buildbucket_util.test(
         "basic",
         tryjob=True,

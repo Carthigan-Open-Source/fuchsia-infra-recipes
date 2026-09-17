@@ -8,39 +8,70 @@ from __future__ import annotations
 import collections
 import datetime
 import functools
+from dataclasses import dataclass
 
-from recipe_engine.post_process import (
-    DoesNotRun,
-    DropExpectation,
-    PropertyEquals,
-    StepCommandContains,
-    StepSuccess,
-)
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.recipes.fuchsia.fuchsia_roller import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    auto_roller as auto_roller_module,
+    buildbucket_util as buildbucket_util_module,
+    checkout as checkout_module,
+    cipd_ensure as cipd_ensure_module,
+    gcloud as gcloud_module,
+    git as git_module,
+    git_roll_util as git_roll_util_module,
+    gitiles as gitiles_module,
+    jiri as jiri_module,
+    raw_result as raw_result_module,
+    roll_commit_message as roll_commit_message_module,
+    sso as sso_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    context as context_module,
+    json as json_module,
+    properties as properties_module,
+    step as step_module,
+    time as time_module,
+)
 
-DEPS = [
-    "fuchsia/auto_roller",
-    "fuchsia/buildbucket_util",
-    "fuchsia/checkout",
-    "fuchsia/cipd_ensure",
-    "fuchsia/gcloud",
-    "fuchsia/git",
-    "fuchsia/git_roll_util",
-    "fuchsia/gitiles",
-    "fuchsia/jiri",
-    "fuchsia/raw_result",
-    "fuchsia/roll_commit_message",
-    "fuchsia/sso",
-    "recipe_engine/context",
-    "recipe_engine/json",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-    "recipe_engine/time",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    auto_roller: auto_roller_module.API
+    buildbucket_util: buildbucket_util_module.API
+    checkout: checkout_module.API
+    cipd_ensure: cipd_ensure_module.API
+    context: context_module.API
+    gcloud: gcloud_module.API
+    git: git_module.API
+    git_roll_util: git_roll_util_module.API
+    gitiles: gitiles_module.API
+    jiri: jiri_module.API
+    json: json_module.API
+    properties: properties_module.API
+    raw_result: raw_result_module.API
+    roll_commit_message: roll_commit_message_module.API
+    sso: sso_module.API
+    step: step_module.API
+    time: time_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    auto_roller: auto_roller_module.TEST_API
+    buildbucket_util: buildbucket_util_module.TEST_API
+    gcloud: gcloud_module.TEST_API
+    git: git_module.TEST_API
+    gitiles: gitiles_module.TEST_API
+    jiri: jiri_module.TEST_API
+    json: json_module.TEST_API
+    properties: properties_module.TEST_API
+    time: time_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
@@ -53,7 +84,7 @@ PROPERTIES = InputProperties
 # updates behind 'dry_run' as a sort of feature gate. It is passed to
 # api.auto_roller.attempt_roll() which handles committing changes.
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     with api.context(infra_steps=True):
         if props.roll_options.roller_owners:
             api.step.empty(
@@ -253,7 +284,7 @@ def RunSteps(api, props):
     return api.auto_roller.raw_result(change)
 
 
-def update_submodule(api, remote, new_revision, path):
+def update_submodule(api: DEPS, remote, new_revision, path):
     """Update the submodule corresponding to a Jiri project.
 
     This is a best effort at keeping submodules in fuchsia.git (which are used
@@ -278,7 +309,7 @@ def update_submodule(api, remote, new_revision, path):
     )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     DEFAULT_NEW_REV = "fc4dc762688d2263b254208f444f5c0a4b91bc07"
 
     def properties(
@@ -355,7 +386,7 @@ def GenTests(api):
             ]
         )
         + api.post_process(
-            PropertyEquals,
+            post_process.PropertyEquals,
             "stem[fuchsia]",
             {
                 "name": "fuchsia",
@@ -417,11 +448,11 @@ def GenTests(api):
         )
         + resolve_roll_data([])
         + api.post_process(
-            StepSuccess,
+            post_process.StepSuccess,
             "waiting for commits to bake in https://fuchsia.googlesource.com/fuchsia",
         )
-        + api.post_process(StepSuccess, "nothing to roll")
-        + api.post_process(DropExpectation)
+        + api.post_process(post_process.StepSuccess, "nothing to roll")
+        + api.post_process(post_process.DropExpectation)
     )
 
     yield (
@@ -469,7 +500,7 @@ def GenTests(api):
         )
         + api.auto_roller.success()
         + api.post_process(
-            PropertyEquals,
+            post_process.PropertyEquals,
             "stem[fuchsia]",
             {
                 "name": "fuchsia",
@@ -478,7 +509,7 @@ def GenTests(api):
                 "remote": "https://fuchsia.googlesource.com/fuchsia",
             },
         )
-        + api.post_process(DropExpectation)
+        + api.post_process(post_process.DropExpectation)
     )
 
     yield (
@@ -526,11 +557,11 @@ def GenTests(api):
         )
         + api.auto_roller.dry_run_success()
         + api.post_process(
-            DoesNotRun,
+            post_process.DoesNotRun,
             "upload sentinels for fuchsia-fuchsia/main",
         )
         + api.post_process(
-            PropertyEquals,
+            post_process.PropertyEquals,
             "stem[fuchsia]",
             {
                 "name": "fuchsia",
@@ -539,7 +570,7 @@ def GenTests(api):
                 "remote": "https://fuchsia.googlesource.com/fuchsia",
             },
         )
-        + api.post_process(DropExpectation)
+        + api.post_process(post_process.DropExpectation)
     )
 
     yield (
@@ -563,19 +594,19 @@ def GenTests(api):
         )
         + api.auto_roller.success()
         + api.post_process(
-            DoesNotRun,
+            post_process.DoesNotRun,
             "log for fuchsia-fuchsia/main",
         )
         + api.post_process(
-            DoesNotRun,
+            post_process.DoesNotRun,
             "list sentinels for fuchsia-fuchsia/main",
         )
         + api.post_process(
-            DoesNotRun,
+            post_process.DoesNotRun,
             "upload sentinels for fuchsia-fuchsia/main",
         )
         + api.post_process(
-            PropertyEquals,
+            post_process.PropertyEquals,
             "stem[fuchsia]",
             {
                 "name": "fuchsia",
@@ -584,7 +615,7 @@ def GenTests(api):
                 "remote": "https://fuchsia.googlesource.com/fuchsia",
             },
         )
-        + api.post_process(DropExpectation)
+        + api.post_process(post_process.DropExpectation)
     )
 
     yield (
@@ -674,16 +705,16 @@ def GenTests(api):
                 },
             ]
         )
-        + api.post_process(StepSuccess, "resolve rolls")
+        + api.post_process(post_process.StepSuccess, "resolve rolls")
         + api.post_process(
-            StepCommandContains,
+            post_process.StepCommandContains,
             "resolve rolls",
             [
                 "https://foo.googlesource.com/foo,old_foo,baked_foo",
                 "https://foo.googlesource.com/bar,old_bar,baked_bar",
             ],
         )
-        + api.post_process(DropExpectation)
+        + api.post_process(post_process.DropExpectation)
     )
 
     # Test when the project to roll from is missing a 'remote' manifest attribute.

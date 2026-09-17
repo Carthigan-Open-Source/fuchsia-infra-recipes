@@ -6,25 +6,53 @@ from __future__ import annotations
 
 import datetime
 import json
+from dataclasses import dataclass
 
 from google.protobuf import json_format, timestamp_pb2
 
-from recipe_engine import post_process
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.cv.api.v0 import run as run_pb
 from PB.recipe_modules.fuchsia.gerrit_auto_submit import state as state_pb
 from PB.recipe_modules.fuchsia.gerrit_auto_submit.tests.full import InputProperties
 
-DEPS = [
-    "fuchsia/builder_state",
-    "fuchsia/gerrit_auto_submit",
-    "fuchsia/tree_status",
-    "recipe_engine/buildbucket",
-    "recipe_engine/json",
-    "recipe_engine/luci_config",
-    "recipe_engine/properties",
-    "recipe_engine/time",
-]
+from RECIPE_MODULES.fuchsia import (
+    builder_state as builder_state_module,
+    gerrit_auto_submit as gerrit_auto_submit_module,
+    tree_status as tree_status_module,
+)
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    json as json_module,
+    luci_config as luci_config_module,
+    properties as properties_module,
+    time as time_module,
+)
+
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket: buildbucket_module.API
+    builder_state: builder_state_module.API
+    gerrit_auto_submit: gerrit_auto_submit_module.API
+    json: json_module.API
+    luci_config: luci_config_module.API
+    properties: properties_module.API
+    time: time_module.API
+    tree_status: tree_status_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket: buildbucket_module.TEST_API
+    builder_state: builder_state_module.TEST_API
+    gerrit_auto_submit: gerrit_auto_submit_module.TEST_API
+    json: json_module.TEST_API
+    luci_config: luci_config_module.TEST_API
+    properties: properties_module.TEST_API
+    time: time_module.TEST_API
+    tree_status: tree_status_module.TEST_API
+
 
 INLINE_PROPERTIES_PROTO = """
 import "recipe_modules/fuchsia/gerrit_auto_submit/options.proto";
@@ -39,7 +67,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     api.gerrit_auto_submit(
         opts=props.gerrit_auto_submit_options,
         dry_run=props.dry_run,
@@ -96,7 +124,7 @@ config_groups {
 """
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     now = datetime.datetime.fromisoformat("2025-01-01T12:00:00+00:00")
     bot_account = "auto-submit-builder@fuchsia-infra.iam.gserviceaccount.com"
 

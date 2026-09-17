@@ -33,6 +33,7 @@ Interacting with each project only via such a target has severalbenefits:
 from __future__ import annotations
 
 from collections.abc import Generator
+from dataclasses import dataclass
 
 from google.protobuf import json_format as jsonpb
 
@@ -42,40 +43,82 @@ from PB.infra.build_test_upload.test_manifest import TestManifest
 from PB.recipe_modules.fuchsia.cipd_util.upload_manifest import CIPDUploadManifest
 from PB.recipes.fuchsia.bazel_build_test_upload import BuilderManifest, InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    artifacts as artifacts_module,
+    buildbucket_util as buildbucket_util_module,
+    cas_util as cas_util_module,
+    cipd_util as cipd_util_module,
+    dpi as dpi_module,
+    fxt as fxt_module,
+    git_checkout as git_checkout_module,
+    presubmit_util as presubmit_util_module,
+    raw_result as raw_result_module,
+    release as release_module,
+    swarming_retry as swarming_retry_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    cipd as cipd_module,
+    context as context_module,
+    file as file_module,
+    json as json_module,
+    path as path_module,
+    properties as properties_module,
+    proto as proto_module,
+    raw_io as raw_io_module,
+    resultdb as resultdb_module,
+    step as step_module,
+    swarming as swarming_module,
+)
 
-DEPS = [
-    "fuchsia/artifacts",
-    "fuchsia/buildbucket_util",
-    "fuchsia/cas_util",
-    "fuchsia/cipd_util",
-    "fuchsia/dpi",
-    "fuchsia/fxt",
-    "fuchsia/git_checkout",
-    "fuchsia/presubmit_util",
-    "fuchsia/raw_result",
-    "fuchsia/release",
-    "fuchsia/swarming_retry",
-    "recipe_engine/buildbucket",
-    "recipe_engine/cipd",
-    "recipe_engine/context",
-    "recipe_engine/file",
-    "recipe_engine/json",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-    "recipe_engine/proto",
-    "recipe_engine/raw_io",
-    "recipe_engine/resultdb",
-    "recipe_engine/step",
-    "recipe_engine/swarming",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    artifacts: artifacts_module.API
+    buildbucket: buildbucket_module.API
+    buildbucket_util: buildbucket_util_module.API
+    cas_util: cas_util_module.API
+    cipd: cipd_module.API
+    cipd_util: cipd_util_module.API
+    context: context_module.API
+    dpi: dpi_module.API
+    file: file_module.API
+    fxt: fxt_module.API
+    git_checkout: git_checkout_module.API
+    json: json_module.API
+    path: path_module.API
+    presubmit_util: presubmit_util_module.API
+    properties: properties_module.API
+    proto: proto_module.API
+    raw_io: raw_io_module.API
+    raw_result: raw_result_module.API
+    release: release_module.API
+    resultdb: resultdb_module.API
+    step: step_module.API
+    swarming: swarming_module.API
+    swarming_retry: swarming_retry_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+    file: file_module.TEST_API
+    fxt: fxt_module.TEST_API
+    json: json_module.TEST_API
+    presubmit_util: presubmit_util_module.TEST_API
+    properties: properties_module.TEST_API
+    proto: proto_module.TEST_API
+    release: release_module.TEST_API
+    swarming_retry: swarming_retry_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: recipe_api.RecipeScriptApi, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties):
     # Projects should not assume they'll always be checked out at the same
     # absolute path, so do the checkout in a random temporary directory.
     checkout_dir = api.path.mkdtemp("checkout")
@@ -254,7 +297,7 @@ def RunSteps(api: recipe_api.RecipeScriptApi, props: InputProperties):
 
 
 def create_task_requests(
-    api,
+    api: DEPS,
     testing_manifest,
     testing_pool,
     default_service_account,
@@ -313,7 +356,7 @@ def create_task_requests(
     return task_requests
 
 
-def run_tests(api, task_requests):
+def run_tests(api: DEPS, task_requests):
     tasks = [Task(request, api) for request in task_requests]
     api.swarming_retry.run_and_present_tasks(
         tasks, max_attempts=1, collect_output_dir=api.path.mkdtemp("testing_outputs")
@@ -329,7 +372,7 @@ class Task(swarming_retry_api.TriggeredTask):
         super().present_attempt(task_step_presentation, attempt, **kwargs)
 
 
-def GenTests(api) -> Generator[recipe_test_api.TestData, None, None]:
+def GenTests(api: TEST_DEPS) -> Generator[recipe_test_api.TestData, None, None]:
     default_remote = "https://fuchsia.googlesource.com/foo"
 
     def properties(**kwargs):

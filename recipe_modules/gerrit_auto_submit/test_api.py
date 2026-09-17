@@ -8,8 +8,10 @@ import datetime
 
 from recipe_engine import recipe_test_api
 
-from PB.go.chromium.org.luci.cv.api.v0 import run as run_pb
-from PB.go.chromium.org.luci.cv.api.v0 import service_runs as service_runs_pb
+from PB.go.chromium.org.luci.cv.api.v0 import (
+    run as run_pb,
+    service_runs as service_runs_pb,
+)
 from PB.recipe_modules.fuchsia.gerrit_auto_submit import options as gas_options
 
 

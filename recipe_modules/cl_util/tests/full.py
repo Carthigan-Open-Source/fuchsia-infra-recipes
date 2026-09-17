@@ -4,12 +4,19 @@
 
 from __future__ import annotations
 
-DEPS = [
-    "fuchsia/cl_util",
-]
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import cl_util as cl_util_module
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    cl_util: cl_util_module.API
+
+
+def RunSteps(api: DEPS):
     api.cl_util.get_postsubmit_tryjobs(
         change_id="704503",
         host="fuchsia-review.googlesource.com",
@@ -18,5 +25,5 @@ def RunSteps(api):
     )
 
 
-def GenTests(api):
+def GenTests(api: recipe_test_api.RecipeTestApi):
     yield api.test("basic")

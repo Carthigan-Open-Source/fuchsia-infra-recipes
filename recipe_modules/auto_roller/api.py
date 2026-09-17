@@ -16,14 +16,12 @@ from typing import Any
 
 from recipe_engine import config_types, engine_types, recipe_api, step_data
 
-from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb
 from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb,
     builder_common as builder_common_pb,
-)
-from PB.go.chromium.org.luci.buildbucket.proto import (
     builds_service as builds_service_pb,
+    common as common_pb,
 )
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb
 from PB.recipe_engine import result
 from PB.recipe_modules.fuchsia.auto_roller.options import Options
 

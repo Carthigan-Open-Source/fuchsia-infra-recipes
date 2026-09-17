@@ -5,27 +5,54 @@
 
 from __future__ import annotations
 
-from recipe_engine import post_process
+from dataclasses import dataclass
+
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import common
 from PB.recipe_modules.fuchsia.auto_roller.tests.full import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    auto_roller as auto_roller_module,
+    buildbucket_util as buildbucket_util_module,
+    git_checkout as git_checkout_module,
+)
 from RECIPE_MODULES.fuchsia.auto_roller.api import (
     CQ_SERVICE_ACCOUNT_DOMAIN,
     FAILED_DRY_RUN_MESSAGES,
     PASSED_DRY_RUN_MESSAGES,
 )
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    json as json_module,
+    properties as properties_module,
+    raw_io as raw_io_module,
+    time as time_module,
+)
 
-DEPS = [
-    "fuchsia/auto_roller",
-    "fuchsia/buildbucket_util",
-    "fuchsia/git_checkout",
-    "recipe_engine/buildbucket",
-    "recipe_engine/json",
-    "recipe_engine/properties",
-    "recipe_engine/raw_io",
-    "recipe_engine/time",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    auto_roller: auto_roller_module.API
+    buildbucket: buildbucket_module.API
+    buildbucket_util: buildbucket_util_module.API
+    git_checkout: git_checkout_module.API
+    json: json_module.API
+    properties: properties_module.API
+    raw_io: raw_io_module.API
+    time: time_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    auto_roller: auto_roller_module.TEST_API
+    buildbucket: buildbucket_module.TEST_API
+    buildbucket_util: buildbucket_util_module.TEST_API
+    json: json_module.TEST_API
+    properties: properties_module.TEST_API
+    raw_io: raw_io_module.TEST_API
+    time: time_module.TEST_API
+
 
 INLINE_PROPERTIES_PROTO = """
 import "recipe_modules/fuchsia/auto_roller/options.proto";
@@ -42,7 +69,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     checkout_dir, _ = api.git_checkout(props.remote)
 
     # Do some changes to the repo.
@@ -60,7 +87,7 @@ def RunSteps(api, props):
     return api.auto_roller.raw_result(change)
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def test(*args, **kwargs):
         kwargs.setdefault("execution_timeout", 100)
         return (

@@ -23,31 +23,60 @@ notably, the recipe engine sets the --output flag).
 
 from __future__ import annotations
 
-from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb2,
+    common as common_pb2,
+)
 from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.recipe_wrapper_test.parent import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    git_checkout as git_checkout_module,
+    go as go_module,
+    raw_result as raw_result_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    context as context_module,
+    path as path_module,
+    properties as properties_module,
+    proto as proto_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/git_checkout",
-    "fuchsia/go",
-    "fuchsia/raw_result",
-    "recipe_engine/buildbucket",
-    "recipe_engine/context",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-    "recipe_engine/proto",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket: buildbucket_module.API
+    buildbucket_util: buildbucket_util_module.API
+    context: context_module.API
+    git_checkout: git_checkout_module.API
+    go: go_module.API
+    path: path_module.API
+    properties: properties_module.API
+    proto: proto_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+    properties: properties_module.TEST_API
+    step: step_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     checkout_dir, _ = api.git_checkout(props.repo)
 
     recipe_wrapper = api.path.mkdtemp("build") / "recipe_wrapper"
@@ -112,7 +141,7 @@ def mock_output_build(status=common_pb2.SUCCESS, output_properties=None, **kwarg
     return build
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def properties():
         return api.properties(
             repo="https://host.googlesource.com/infra",

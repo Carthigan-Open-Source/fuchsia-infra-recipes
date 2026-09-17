@@ -4,16 +4,33 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.recipe_modules.fuchsia.swarming_retry.tests.full import InputProperties
 
-from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
+from RECIPE_MODULES.fuchsia import swarming_retry as swarming_retry_module
+from RECIPE_MODULES.recipe_engine import (
+    properties as properties_module,
+    step as step_module,
+    swarming as swarming_module,
+)
 
-DEPS = [
-    "fuchsia/swarming_retry",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-    "recipe_engine/swarming",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    properties: properties_module.API
+    step: step_module.API
+    swarming: swarming_module.API
+    swarming_retry: swarming_retry_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    properties: properties_module.TEST_API
+    swarming_retry: swarming_retry_module.TEST_API
+
 
 INLINE_PROPERTIES_PROTO = """
 message InputProperties {
@@ -29,7 +46,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-class Task(swarming_retry_api.Task):
+class Task(swarming_retry_module.API.Task):
     """Required subclass for testing swarming_retry.
 
     Defined inside a function because base class is inside api object.
@@ -89,7 +106,7 @@ class InfraFailureTask(Task):
         attempt.has_infra_failures = True
 
 
-class TriggeredTask(swarming_retry_api.TriggeredTask):
+class TriggeredTask(swarming_retry_module.API.TriggeredTask):
     def __init__(self, api, name, initial_task_id, **kwargs):
         del initial_task_id  # Unused.
 
@@ -104,7 +121,7 @@ class TriggeredTask(swarming_retry_api.TriggeredTask):
         super().__init__(request, api, **kwargs)
 
 
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     task_type = props.task_type or "test"
     max_attempts = props.max_attempts or 2
     run_count = props.run_count or 1
@@ -151,7 +168,7 @@ def RunSteps(api, props):
     )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     test_api = api.swarming_retry
 
     yield (

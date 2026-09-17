@@ -7,30 +7,61 @@ Recipe to roll base/source_images for Packer.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.recipes.fuchsia.contrib.salt_packer_base_image_roller import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    auto_roller as auto_roller_module,
+    buildbucket_util as buildbucket_util_module,
+    gcloud as gcloud_module,
+    git as git_module,
+    git_checkout as git_checkout_module,
+    raw_result as raw_result_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    context as context_module,
+    file as file_module,
+    json as json_module,
+    properties as properties_module,
+    raw_io as raw_io_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/auto_roller",
-    "fuchsia/buildbucket_util",
-    "fuchsia/gcloud",
-    "fuchsia/git",
-    "fuchsia/git_checkout",
-    "fuchsia/raw_result",
-    "recipe_engine/context",
-    "recipe_engine/file",
-    "recipe_engine/json",
-    "recipe_engine/properties",
-    "recipe_engine/raw_io",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    auto_roller: auto_roller_module.API
+    buildbucket_util: buildbucket_util_module.API
+    context: context_module.API
+    file: file_module.API
+    gcloud: gcloud_module.API
+    git: git_module.API
+    git_checkout: git_checkout_module.API
+    json: json_module.API
+    properties: properties_module.API
+    raw_io: raw_io_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    auto_roller: auto_roller_module.TEST_API
+    buildbucket_util: buildbucket_util_module.TEST_API
+    file: file_module.TEST_API
+    json: json_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     salt_path, revision = api.git_checkout(props.repo)
 
     # Get a short revision, image names must be < 64 characters
@@ -89,7 +120,7 @@ def RunSteps(api, props):
     )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     repo = "https://fuchsia.googlesource.com/infra/salt"
     yield (
         api.buildbucket_util.test("update", git_repo=repo)

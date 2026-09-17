@@ -6,38 +6,78 @@
 from __future__ import annotations
 
 import contextlib
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 from PB.recipes.fuchsia.contrib.lldb import InputProperties, LTOMode
 
+from RECIPE_MODULES.fuchsia import (
+    cas_util as cas_util_module,
+    cipd_util as cipd_util_module,
+    cmake as cmake_module,
+    git_checkout as git_checkout_module,
+    go as go_module,
+    macos_sdk as macos_sdk_module,
+    ninja as ninja_module,
+    platform_util as platform_util_module,
+    raw_result as raw_result_module,
+    rbe as rbe_module,
+    resultdb_util as resultdb_util_module,
+    toolchain as toolchain_module,
+    toolchain_3p_libs as toolchain_3p_libs_module,
+    windows_sdk as windows_sdk_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    cipd as cipd_module,
+    context as context_module,
+    file as file_module,
+    path as path_module,
+    platform as platform_module,
+    properties as properties_module,
+    proto as proto_module,
+    step as step_module,
+    url as url_module,
+)
 
-DEPS = [
-    "fuchsia/cas_util",
-    "fuchsia/cipd_util",
-    "fuchsia/cmake",
-    "fuchsia/git_checkout",
-    "fuchsia/go",
-    "fuchsia/macos_sdk",
-    "fuchsia/ninja",
-    "fuchsia/platform_util",
-    "fuchsia/raw_result",
-    "fuchsia/rbe",
-    "fuchsia/resultdb_util",
-    "fuchsia/toolchain",
-    "fuchsia/toolchain_3p_libs",
-    "fuchsia/windows_sdk",
-    "recipe_engine/buildbucket",
-    "recipe_engine/cipd",
-    "recipe_engine/context",
-    "recipe_engine/file",
-    "recipe_engine/path",
-    "recipe_engine/platform",
-    "recipe_engine/properties",
-    "recipe_engine/proto",
-    "recipe_engine/step",
-    "recipe_engine/url",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket: buildbucket_module.API
+    cas_util: cas_util_module.API
+    cipd: cipd_module.API
+    cipd_util: cipd_util_module.API
+    cmake: cmake_module.API
+    context: context_module.API
+    file: file_module.API
+    git_checkout: git_checkout_module.API
+    go: go_module.API
+    macos_sdk: macos_sdk_module.API
+    ninja: ninja_module.API
+    path: path_module.API
+    platform: platform_module.API
+    platform_util: platform_util_module.API
+    properties: properties_module.API
+    proto: proto_module.API
+    raw_result: raw_result_module.API
+    rbe: rbe_module.API
+    resultdb_util: resultdb_util_module.API
+    step: step_module.API
+    toolchain: toolchain_module.API
+    toolchain_3p_libs: toolchain_3p_libs_module.API
+    url: url_module.API
+    windows_sdk: windows_sdk_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket: buildbucket_module.TEST_API
+    platform: platform_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
@@ -47,7 +87,7 @@ CPYTHON_VERSION = "3.11.4"
 
 @wrap_run_steps
 def RunSteps(
-    api,
+    api: DEPS,
     props,
 ):
     # default values
@@ -587,7 +627,7 @@ def RunSteps(
             )
 
 
-def fetch_and_extract_windows_python(api, py_version, install_dir):
+def fetch_and_extract_windows_python(api: DEPS, py_version, install_dir):
     list_of_installers = [
         f"https://www.python.org/ftp/python/{py_version}/amd64/core.msi",
         f"https://www.python.org/ftp/python/{py_version}/amd64/dev.msi",
@@ -620,7 +660,7 @@ def fetch_and_extract_windows_python(api, py_version, install_dir):
 
 
 def ensure_llvm_deps_prebuilts(
-    api,
+    api: DEPS,
     fetch_make=False,
     fetch_toolchain=True,
     manifest=None,
@@ -657,7 +697,7 @@ def ensure_llvm_deps_prebuilts(
         return cipd_dir
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield (
         api.test("ci_linux_x64")
         + api.buildbucket.ci_build(

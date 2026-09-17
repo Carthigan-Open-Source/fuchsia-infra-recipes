@@ -4,19 +4,41 @@
 
 from __future__ import annotations
 
-from recipe_engine import post_process
+from dataclasses import dataclass
 
-DEPS = [
-    "fuchsia/baking_delay",
-    "fuchsia/gcloud",
-    "recipe_engine/buildbucket",
-    "recipe_engine/properties",
-    "recipe_engine/raw_io",
-    "recipe_engine/step",
-]
+from recipe_engine import post_process, recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import (
+    baking_delay as baking_delay_module,
+    gcloud as gcloud_module,
+)
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    properties as properties_module,
+    raw_io as raw_io_module,
+    step as step_module,
+)
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    baking_delay: baking_delay_module.API
+    buildbucket: buildbucket_module.API
+    gcloud: gcloud_module.API
+    properties: properties_module.API
+    raw_io: raw_io_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket: buildbucket_module.TEST_API
+    gcloud: gcloud_module.TEST_API
+    properties: properties_module.TEST_API
+    raw_io: raw_io_module.TEST_API
+
+
+def RunSteps(api: DEPS):
     readonly_override = api.properties.get("readonly_override", None)
 
     # Test GCS list
@@ -35,7 +57,7 @@ def RunSteps(api):
         )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def build_with_bucket(bucket):
         return api.buildbucket.try_build(
             project="fuchsia",

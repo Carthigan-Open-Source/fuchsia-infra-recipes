@@ -4,26 +4,59 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
     set_artifacts as fint_set_artifacts_pb2,
 )
 from PB.recipe_modules.fuchsia.testing.tests.full import InputProperties
 from PB.recipes.fuchsia.fuchsia.spec import Fuchsia
 
-DEPS = [
-    "fuchsia/artifacts",
-    "fuchsia/build",
-    "fuchsia/buildbucket_util",
-    "fuchsia/checkout",
-    "fuchsia/testing",
-    "fuchsia/testing_requests",
-    "fuchsia/testsharder",
-    "recipe_engine/buildbucket",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-    "recipe_engine/swarming",
-]
+from RECIPE_MODULES.fuchsia import (
+    artifacts as artifacts_module,
+    build as build_module,
+    buildbucket_util as buildbucket_util_module,
+    checkout as checkout_module,
+    testing as testing_module,
+    testing_requests as testing_requests_module,
+    testsharder as testsharder_module,
+)
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    path as path_module,
+    properties as properties_module,
+    step as step_module,
+    swarming as swarming_module,
+)
+
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    artifacts: artifacts_module.API
+    build: build_module.API
+    buildbucket: buildbucket_module.API
+    buildbucket_util: buildbucket_util_module.API
+    checkout: checkout_module.API
+    path: path_module.API
+    properties: properties_module.API
+    step: step_module.API
+    swarming: swarming_module.API
+    testing: testing_module.API
+    testing_requests: testing_requests_module.API
+    testsharder: testsharder_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+    properties: properties_module.TEST_API
+    swarming: swarming_module.TEST_API
+    testing: testing_module.TEST_API
+    testing_requests: testing_requests_module.TEST_API
+    testsharder: testsharder_module.TEST_API
+
 
 INLINE_PROPERTIES_PROTO = """
 import "google/protobuf/struct.proto";
@@ -53,7 +86,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     props.gcs_bucket = props.gcs_bucket or "fuchsia_infra"
     props.max_attempts = props.max_attempts or 1
     remote = "https://fuchsia.googlesource.com/integration"
@@ -140,7 +173,7 @@ def RunSteps(api, props):
     api.testing.raise_failures(api.testing.testing_metrics(testing_tasks))
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     # For coverage
     api.testing.task_requests_step_data([api.testing.task_request_jsonish(False)], "")
 

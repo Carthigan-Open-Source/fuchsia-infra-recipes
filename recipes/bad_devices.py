@@ -6,27 +6,54 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.recipes.fuchsia.bad_devices import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    bigquery as bigquery_module,
+    bqupload as bqupload_module,
+    raw_result as raw_result_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    file as file_module,
+    json as json_module,
+    path as path_module,
+    properties as properties_module,
+    raw_io as raw_io_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/bigquery",
-    "fuchsia/bqupload",
-    "fuchsia/raw_result",
-    "recipe_engine/file",
-    "recipe_engine/json",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-    "recipe_engine/raw_io",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    bigquery: bigquery_module.API
+    bqupload: bqupload_module.API
+    file: file_module.API
+    json: json_module.API
+    path: path_module.API
+    properties: properties_module.API
+    raw_io: raw_io_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    file: file_module.TEST_API
+    json: json_module.TEST_API
+    properties: properties_module.TEST_API
+    raw_io: raw_io_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     # 1. Run unit tests to verify statistical engine
     runner_test_py = api.resource("bad_devices_runner_test.py")
     runner_spec = api.resource("bad_devices_runner.vpython3")
@@ -104,7 +131,7 @@ def RunSteps(api, props):
         )
 
 
-def present_summary_step(api, summary_step, results):
+def present_summary_step(api: DEPS, summary_step, results):
     """Attach presentation summary HTML and raw JSON logs to summary_step."""
     anomalies = results["anomalies"]
     unique_bots = results["unique_bots"]
@@ -120,7 +147,7 @@ def present_summary_step(api, summary_step, results):
     summary_step.presentation.step_text = summary_html
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def properties(
         dest_bigquery_project="fuchsia-infra-monitoring-prod",
         lookback_days=30,

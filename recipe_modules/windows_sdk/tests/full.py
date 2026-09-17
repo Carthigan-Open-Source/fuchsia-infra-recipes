@@ -4,14 +4,30 @@
 
 from __future__ import annotations
 
-DEPS = [
-    "fuchsia/windows_sdk",
-    "recipe_engine/platform",
-    "recipe_engine/step",
-]
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import windows_sdk as windows_sdk_module
+from RECIPE_MODULES.recipe_engine import (
+    platform as platform_module,
+    step as step_module,
+)
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    platform: platform_module.API
+    step: step_module.API
+    windows_sdk: windows_sdk_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    platform: platform_module.TEST_API
+
+
+def RunSteps(api: DEPS):
     with api.windows_sdk():
         if api.platform.is_win:
             assert api.windows_sdk.sdk_dir
@@ -19,6 +35,6 @@ def RunSteps(api):
         api.step("ninja", ["ninja", "-C", "out/Release"])
 
 
-def GenTests(api):
-    for platform in ("linux", "mac", "win"):
-        yield api.test(platform) + api.platform.name(platform)
+def GenTests(api: TEST_DEPS):
+    for plat in ("linux", "mac", "win"):
+        yield api.test(plat) + api.platform.name(plat)

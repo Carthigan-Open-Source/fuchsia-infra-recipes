@@ -4,8 +4,16 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api
+
 from .api import EmuApi as API
 
-DEPS = []
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    pass
+
 
 __all__ = ["API", "DEPS"]

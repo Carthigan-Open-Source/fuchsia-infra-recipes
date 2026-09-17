@@ -4,17 +4,34 @@
 
 from __future__ import annotations
 
-from recipe_engine import post_process
+from dataclasses import dataclass
 
-DEPS = [
-    "fuchsia/disk_util",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-    "recipe_engine/raw_io",
-]
+from recipe_engine import post_process, recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import disk_util as disk_util_module
+from RECIPE_MODULES.recipe_engine import (
+    path as path_module,
+    properties as properties_module,
+    raw_io as raw_io_module,
+)
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    disk_util: disk_util_module.API
+    path: path_module.API
+    properties: properties_module.API
+    raw_io: raw_io_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    disk_util: disk_util_module.TEST_API
+    properties: properties_module.TEST_API
+    raw_io: raw_io_module.TEST_API
+
+
+def RunSteps(api: DEPS):
     arch = api.properties.get("architecture", "shared_cache")
     if api.properties.get("no_path"):
         path = None
@@ -25,7 +42,7 @@ def RunSteps(api):
     api.disk_util.record_usage("record disk usage", path, architecture=arch)
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield (
         api.test("basic")
         + api.post_process(post_process.PropertyEquals, "disk_used_gb", 200.0)

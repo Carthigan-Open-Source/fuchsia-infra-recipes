@@ -6,7 +6,11 @@ go/change-control-in-gerrit."""
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 from google.protobuf import json_format
+
+from recipe_engine import recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_engine.result import RawResult
@@ -15,24 +19,43 @@ from PB.recipes.fuchsia.release.cherry_pick import (
     InputProperties as CherryPickProperties,
 )
 
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    gerrit_auto_submit as gerrit_auto_submit_module,
+    raw_result as raw_result_module,
+    utils as utils_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.fuchsia.utils import pluralize
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    properties as properties_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/gerrit_auto_submit",
-    "fuchsia/raw_result",
-    "fuchsia/utils",
-    "recipe_engine/buildbucket",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket: buildbucket_module.API
+    buildbucket_util: buildbucket_util_module.API
+    gerrit_auto_submit: gerrit_auto_submit_module.API
+    properties: properties_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+    utils: utils_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    gerrit_auto_submit: gerrit_auto_submit_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     changes = []
     for gerrit_host in props.gerrit_hosts:
         with api.step.nest("get eligible"):
@@ -81,7 +104,7 @@ def RunSteps(api, props):
     )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield (
         api.test("basic")
         + api.gerrit_auto_submit.changes_query_test_data()

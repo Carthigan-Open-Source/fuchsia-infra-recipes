@@ -5,28 +5,55 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.recipes.fuchsia.lockfile import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    checkout as checkout_module,
+    git as git_module,
+    jiri as jiri_module,
+    raw_result as raw_result_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    context as context_module,
+    path as path_module,
+    properties as properties_module,
+    raw_io as raw_io_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/checkout",
-    "fuchsia/git",
-    "fuchsia/jiri",
-    "fuchsia/raw_result",
-    "recipe_engine/context",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-    "recipe_engine/raw_io",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket_util: buildbucket_util_module.API
+    checkout: checkout_module.API
+    context: context_module.API
+    git: git_module.API
+    jiri: jiri_module.API
+    path: path_module.API
+    properties: properties_module.API
+    raw_io: raw_io_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+    properties: properties_module.TEST_API
+    raw_io: raw_io_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     checkout = api.checkout.with_options(
         manifest=props.manifest,
         remote=props.remote,
@@ -62,7 +89,7 @@ def RunSteps(api, props):
             )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     default_properties = api.properties(
         project="integration",
         manifest="minimal",

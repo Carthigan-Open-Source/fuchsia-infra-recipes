@@ -4,18 +4,31 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.go.chromium.org.luci.lucictx import sections as sections_pb2
 from PB.go.chromium.org.luci.resultdb.proto.v1.failure_reason import FailureReason
 from PB.go.chromium.org.luci.resultdb.proto.v1.test_result import TestResult
 
-DEPS = [
-    "fuchsia/reported_step",
-    "recipe_engine/context",
-    "recipe_engine/step",
-]
+from RECIPE_MODULES.fuchsia import reported_step as reported_step_module
+from RECIPE_MODULES.recipe_engine import context as context_module, step as step_module
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    context: context_module.API
+    reported_step: reported_step_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    context: context_module.TEST_API
+
+
+def RunSteps(api: DEPS):
     step = api.step("echo", ["echo", "reported_step_test"])
     step.presentation.logs["test"] = "This is a test log"
     api.reported_step.upload("echo_test_id", step)
@@ -62,7 +75,7 @@ def RunSteps(api):
     prepared_step.upload()
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     luci_context = api.context.luci_context(
         realm=sections_pb2.Realm(name="proj:realm"),
         resultdb=sections_pb2.ResultDB(

@@ -6,38 +6,72 @@
 from __future__ import annotations
 
 import datetime
+from dataclasses import dataclass
 
-from recipe_engine.post_process import DoesNotRunRE
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.recipes.fuchsia.fuchsia_cipd_roller import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    auto_roller as auto_roller_module,
+    buildbucket_util as buildbucket_util_module,
+    checkout as checkout_module,
+    cipd_ensure as cipd_ensure_module,
+    cipd_resolver as cipd_resolver_module,
+    cipd_util as cipd_util_module,
+    debug_symbols as debug_symbols_module,
+    jiri as jiri_module,
+    raw_result as raw_result_module,
+    roll_commit_message as roll_commit_message_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    cipd as cipd_module,
+    context as context_module,
+    json as json_module,
+    properties as properties_module,
+    step as step_module,
+    time as time_module,
+)
 
-DEPS = [
-    "fuchsia/auto_roller",
-    "fuchsia/buildbucket_util",
-    "fuchsia/checkout",
-    "fuchsia/cipd_ensure",
-    "fuchsia/cipd_resolver",
-    "fuchsia/cipd_util",
-    "fuchsia/debug_symbols",
-    "fuchsia/jiri",
-    "fuchsia/raw_result",
-    "fuchsia/roll_commit_message",
-    "recipe_engine/cipd",
-    "recipe_engine/context",
-    "recipe_engine/json",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-    "recipe_engine/time",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    auto_roller: auto_roller_module.API
+    buildbucket_util: buildbucket_util_module.API
+    checkout: checkout_module.API
+    cipd: cipd_module.API
+    cipd_ensure: cipd_ensure_module.API
+    cipd_resolver: cipd_resolver_module.API
+    cipd_util: cipd_util_module.API
+    context: context_module.API
+    debug_symbols: debug_symbols_module.API
+    jiri: jiri_module.API
+    json: json_module.API
+    properties: properties_module.API
+    raw_result: raw_result_module.API
+    roll_commit_message: roll_commit_message_module.API
+    step: step_module.API
+    time: time_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    auto_roller: auto_roller_module.TEST_API
+    buildbucket_util: buildbucket_util_module.TEST_API
+    cipd: cipd_module.TEST_API
+    jiri: jiri_module.TEST_API
+    json: json_module.TEST_API
+    properties: properties_module.TEST_API
+    time: time_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     props.debug_symbol_attribute = props.debug_symbol_attribute or "debug-symbols"
     props.tag = props.tag or "version"
     props.ref = props.ref or "latest"
@@ -232,7 +266,7 @@ def format_multiplier(multiplier):
     return result
 
 
-def manifest_up_to_date(api, manifest, packages, candidate_versions):
+def manifest_up_to_date(api: DEPS, manifest, packages, candidate_versions):
     """Determines whether every package in the manifest is pinned to one of
     the candidate versions.
 
@@ -262,7 +296,7 @@ def manifest_up_to_date(api, manifest, packages, candidate_versions):
     return True
 
 
-def check_packages_not_stale(api, manifest, packages, max_stale_days):
+def check_packages_not_stale(api: DEPS, manifest, packages, max_stale_days):
     if max_stale_days <= 0:
         return True
     for package in packages:
@@ -281,7 +315,7 @@ def check_packages_not_stale(api, manifest, packages, max_stale_days):
     return True
 
 
-def get_platform_specific_packages(api, manifest, package):
+def get_platform_specific_packages(api: DEPS, manifest, package):
     """Resolve the platform-specific versions of a package name.
 
     Uses jiri to determine the platform-specific versions that are included
@@ -323,7 +357,7 @@ def get_platform_specific_packages(api, manifest, package):
     )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     default_packages = ["pkgA", "pkgB", "pkgC"]
 
     def properties(dry_run=False, **kwargs):
@@ -364,7 +398,7 @@ def GenTests(api):
     # Use this to assert that no commit is made, and thus that no roll CL is
     # created.
     def assert_no_roll():
-        return api.post_process(DoesNotRunRE, r".*commit.*")
+        return api.post_process(post_process.DoesNotRunRE, r".*commit.*")
 
     def resolved_tags(tags):
         return api.step_data("resolve common tags", api.json.output(tags))

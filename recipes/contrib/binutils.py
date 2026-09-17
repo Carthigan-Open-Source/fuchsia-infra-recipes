@@ -6,26 +6,57 @@
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 
+from recipe_engine import recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    cas_util as cas_util_module,
+    cipd_util as cipd_util_module,
+    git as git_module,
+    git_checkout as git_checkout_module,
+    macos_sdk as macos_sdk_module,
+    raw_result as raw_result_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    cipd as cipd_module,
+    context as context_module,
+    file as file_module,
+    path as path_module,
+    platform as platform_module,
+    raw_io as raw_io_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/cas_util",
-    "fuchsia/cipd_util",
-    "fuchsia/git",
-    "fuchsia/git_checkout",
-    "fuchsia/macos_sdk",
-    "fuchsia/raw_result",
-    "recipe_engine/buildbucket",
-    "recipe_engine/cipd",
-    "recipe_engine/context",
-    "recipe_engine/file",
-    "recipe_engine/path",
-    "recipe_engine/platform",
-    "recipe_engine/raw_io",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket: buildbucket_module.API
+    buildbucket_util: buildbucket_util_module.API
+    cas_util: cas_util_module.API
+    cipd: cipd_module.API
+    cipd_util: cipd_util_module.API
+    context: context_module.API
+    file: file_module.API
+    git: git_module.API
+    git_checkout: git_checkout_module.API
+    macos_sdk: macos_sdk_module.API
+    path: path_module.API
+    platform: platform_module.API
+    raw_io: raw_io_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+    platform: platform_module.TEST_API
+    raw_io: raw_io_module.TEST_API
+
 
 BINUTILS_PROJECT = "binutils-gdb"
 BINUTILS_GIT = "https://gnu.googlesource.com/" + BINUTILS_PROJECT
@@ -38,7 +69,7 @@ RECIPE_SALT = ""
 
 
 @wrap_run_steps
-def RunSteps(api):
+def RunSteps(api: DEPS):
     compile_jobs = api.platform.cpu_count
 
     run_tests = api.platform.name == "linux"  # Mac doesn't have dejagnu.
@@ -461,7 +492,7 @@ exec %s --embed "$@"
         )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     binutils_revision = "3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f"
 
     def test(
@@ -486,9 +517,9 @@ def GenTests(api):
             + api.platform.bits(64)
         )
 
-    for platform, arch in (("linux", "intel"), ("linux", "arm"), ("mac", "intel")):
+    for plat, arch in (("linux", "intel"), ("linux", "arm"), ("mac", "intel")):
         yield (
-            test(f"{platform}_{arch}", platform=platform, arch=arch)
+            test(f"{plat}_{arch}", platform=plat, arch=arch)
             + api.step_data(
                 "checkout.git rev-parse",
                 api.raw_io.stream_output_text(binutils_revision),

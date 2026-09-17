@@ -4,23 +4,46 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.recipes.fuchsia.contrib.clang import InputProperties
 
-DEPS = [
-    "fuchsia/toolchain",
-    "recipe_engine/buildbucket",
-    "recipe_engine/cipd",
-    "recipe_engine/context",
-    "recipe_engine/file",
-    "recipe_engine/path",
-    "recipe_engine/platform",
-    "recipe_engine/step",
-]
+from RECIPE_MODULES.fuchsia import toolchain as toolchain_module
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    cipd as cipd_module,
+    context as context_module,
+    file as file_module,
+    path as path_module,
+    platform as platform_module,
+    step as step_module,
+)
+
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket: buildbucket_module.API
+    cipd: cipd_module.API
+    context: context_module.API
+    file: file_module.API
+    path: path_module.API
+    platform: platform_module.API
+    step: step_module.API
+    toolchain: toolchain_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket: buildbucket_module.TEST_API
+    platform: platform_module.TEST_API
+
 
 PROPS = InputProperties
 
 
-def RunSteps(api):
+def RunSteps(api: DEPS):
     with api.step.nest("ensure_packages"):
         with api.context(infra_steps=True):
             pkgs = api.cipd.EnsureFile()
@@ -224,6 +247,6 @@ def RunSteps(api):
     _ = wrapper.python3_path
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield api.test("full") + api.buildbucket.ci_build()
     yield api.test("win") + api.platform.name("win") + api.buildbucket.ci_build()

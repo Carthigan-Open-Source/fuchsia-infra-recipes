@@ -4,13 +4,21 @@
 
 from __future__ import annotations
 
-DEPS = [
-    "fuchsia/make",
-    "recipe_engine/path",
-]
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import make as make_module
+from RECIPE_MODULES.recipe_engine import path as path_module
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    make: make_module.API
+    path: path_module.API
+
+
+def RunSteps(api: DEPS):
     api.make(
         step_name="run make",
         build_dir=api.path.start_dir / "out",
@@ -18,7 +26,7 @@ def RunSteps(api):
     )
 
 
-def GenTests(api):
+def GenTests(api: recipe_test_api.RecipeTestApi):
     yield api.test("basic")
 
     yield api.test("fail", status="FAILURE") + api.step_data("run make", retcode=1)

@@ -5,15 +5,19 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
 
-DEPS = [
-    "fuchsia/cipd_ensure",
-]
+from RECIPE_MODULES.fuchsia import cipd_ensure as cipd_ensure_module
 
 
-def RunSteps(api: recipe_api.RecipeApi) -> None:
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    cipd_ensure: cipd_ensure_module.API
+
+
+def RunSteps(api: DEPS) -> None:
     test_cases = [
         [
             ["fuchsia/foo/xyz"],

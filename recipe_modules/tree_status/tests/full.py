@@ -4,12 +4,27 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.recipe_modules.fuchsia.tree_status.tests.full import InputProperties
 
-DEPS = [
-    "fuchsia/tree_status",
-    "recipe_engine/properties",
-]
+from RECIPE_MODULES.fuchsia import tree_status as tree_status_module
+from RECIPE_MODULES.recipe_engine import properties as properties_module
+
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    properties: properties_module.API
+    tree_status: tree_status_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    properties: properties_module.TEST_API
+    tree_status: tree_status_module.TEST_API
+
 
 TREE_NAME = "fuchsia"
 
@@ -22,7 +37,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     status = api.tree_status.get(tree_name=TREE_NAME)
     status.open  # noqa: B018
 
@@ -38,7 +53,7 @@ def RunSteps(api, props):
     )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield api.test("closed") + api.tree_status.get(state="CLOSED", tree_name=TREE_NAME)
     yield (
         api.test("collision", status="FAILURE")

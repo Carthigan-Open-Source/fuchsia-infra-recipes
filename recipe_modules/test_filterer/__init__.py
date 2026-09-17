@@ -4,13 +4,27 @@
 
 from __future__ import annotations
 
-from .api import TestFiltererApi as API
+from dataclasses import dataclass
 
-DEPS = [
-    "fuchsia/testsharder",
-    "recipe_engine/json",
-    "recipe_engine/step",
-    "recipe_engine/swarming",
-]
+from recipe_engine import recipe_api
+
+from RECIPE_MODULES.fuchsia import testsharder as testsharder_module
+from RECIPE_MODULES.recipe_engine import (
+    json as json_module,
+    step as step_module,
+    swarming as swarming_module,
+)
+
+from .api import TestFiltererApi as API
+from .test_api import TestFiltererTestApi as TEST_API
+
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    json: json_module.API
+    step: step_module.API
+    swarming: swarming_module.API
+    testsharder: testsharder_module.API
+
 
 __all__ = ["API", "DEPS", "TEST_API"]

@@ -5,29 +5,62 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 from PB.recipes.fuchsia.contrib.clang_runtimes import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    cas_util as cas_util_module,
+    cipd_util as cipd_util_module,
+    cmake as cmake_module,
+    git_checkout as git_checkout_module,
+    ninja as ninja_module,
+    raw_result as raw_result_module,
+    toolchain as toolchain_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    cipd as cipd_module,
+    context as context_module,
+    file as file_module,
+    path as path_module,
+    platform as platform_module,
+    properties as properties_module,
+    proto as proto_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/cas_util",
-    "fuchsia/cipd_util",
-    "fuchsia/cmake",
-    "fuchsia/git_checkout",
-    "fuchsia/ninja",
-    "fuchsia/raw_result",
-    "fuchsia/toolchain",
-    "recipe_engine/buildbucket",
-    "recipe_engine/cipd",
-    "recipe_engine/context",
-    "recipe_engine/file",
-    "recipe_engine/path",
-    "recipe_engine/platform",
-    "recipe_engine/properties",
-    "recipe_engine/proto",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket: buildbucket_module.API
+    cas_util: cas_util_module.API
+    cipd: cipd_module.API
+    cipd_util: cipd_util_module.API
+    cmake: cmake_module.API
+    context: context_module.API
+    file: file_module.API
+    git_checkout: git_checkout_module.API
+    ninja: ninja_module.API
+    path: path_module.API
+    platform: platform_module.API
+    properties: properties_module.API
+    proto: proto_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+    toolchain: toolchain_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket: buildbucket_module.TEST_API
+    platform: platform_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
@@ -73,7 +106,7 @@ FUCHSIA_MULTILIBS_TARGET = {
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     # default values
     if not props.remote:
         props.remote = "https://llvm.googlesource.com/llvm-project"
@@ -322,7 +355,7 @@ endif()""",
 
 
 def build_builtins(
-    api,
+    api: DEPS,
     runtime_triple,
     toolchain_dir,
     llvm_dir,
@@ -370,7 +403,7 @@ def build_builtins(
 
 
 def build_runtimes(
-    api,
+    api: DEPS,
     runtime_triple,
     toolchain_dir,
     llvm_dir,
@@ -523,7 +556,9 @@ def build_runtimes(
             )
 
 
-def ensure_llvm_deps_prebuilts(api, manifest=None, fetch_integration_toolchain=True):
+def ensure_llvm_deps_prebuilts(
+    api: DEPS, manifest=None, fetch_integration_toolchain=True
+):
     with api.step.nest("ensure packages"):
         cipd_dir = api.path.start_dir.joinpath("cipd")
         pkgs = api.cipd.EnsureFile()
@@ -590,7 +625,7 @@ def parse_triple(triple):
     return (arch, platform)
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield (
         api.test("ci_linux_x64")
         + api.buildbucket.ci_build(

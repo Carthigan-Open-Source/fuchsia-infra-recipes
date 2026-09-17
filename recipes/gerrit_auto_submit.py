@@ -5,27 +5,42 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.recipes.fuchsia.gerrit_auto_submit import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    gerrit_auto_submit as gerrit_auto_submit_module,
+    raw_result as raw_result_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 
-DEPS = [
-    "fuchsia/gerrit_auto_submit",
-    "fuchsia/raw_result",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    gerrit_auto_submit: gerrit_auto_submit_module.API
+    raw_result: raw_result_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    gerrit_auto_submit: gerrit_auto_submit_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     return api.gerrit_auto_submit(
         opts=props.gerrit_auto_submit_options,
         dry_run=props.dry_run,
     )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield (
         api.test("default")
         + api.gerrit_auto_submit.options()

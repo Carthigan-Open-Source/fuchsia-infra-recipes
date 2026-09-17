@@ -5,30 +5,58 @@
 
 from __future__ import annotations
 
-from recipe_engine import post_process
+from dataclasses import dataclass
+
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 from PB.recipes.fuchsia.contrib.bazel import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    cipd_util as cipd_util_module,
+    git as git_module,
+    git_checkout as git_checkout_module,
+    platform_util as platform_util_module,
+    raw_result as raw_result_module,
+    uploader_util as uploader_util_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    cipd as cipd_module,
+    context as context_module,
+    file as file_module,
+    path as path_module,
+    platform as platform_module,
+    properties as properties_module,
+    proto as proto_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/cipd_util",
-    "fuchsia/git",
-    "fuchsia/git_checkout",
-    "fuchsia/platform_util",
-    "fuchsia/raw_result",
-    "fuchsia/uploader_util",
-    "recipe_engine/cipd",
-    "recipe_engine/context",
-    "recipe_engine/file",
-    "recipe_engine/path",
-    "recipe_engine/platform",
-    "recipe_engine/properties",
-    "recipe_engine/proto",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    cipd: cipd_module.API
+    cipd_util: cipd_util_module.API
+    context: context_module.API
+    file: file_module.API
+    git_checkout: git_checkout_module.API
+    path: path_module.API
+    platform_util: platform_util_module.API
+    proto: proto_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+    uploader_util: uploader_util_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+    cipd: cipd_module.TEST_API
+    git: git_module.TEST_API
+    platform: platform_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
@@ -61,7 +89,7 @@ BAZEL_GIT_BRANCH = f"refs/heads/upstream/release-{BAZEL_VERSION}"
 
 
 @wrap_run_steps
-def RunSteps(api, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties):
     host_platform = api.platform_util.host
     if not host_platform.is_linux:
         raise api.step.StepFailure("Only Linux is supported")
@@ -175,7 +203,7 @@ def RunSteps(api, props: InputProperties):
         )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield (
         api.buildbucket_util.test(
             "linux-amd64",

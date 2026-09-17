@@ -4,23 +4,42 @@
 
 from __future__ import annotations
 
-from recipe_engine.post_process import StepCanceled
+from dataclasses import dataclass
 
+from recipe_engine import post_process, recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import (
+    artifacts as artifacts_module,
+    build as build_module,
+    checkout as checkout_module,
+)
 from RECIPE_MODULES.fuchsia.artifacts.api import TRANSIENT_ERROR_RETCODE
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    json as json_module,
+    path as path_module,
+)
 
-DEPS = [
-    "fuchsia/artifacts",
-    "fuchsia/build",
-    "fuchsia/checkout",
-    "recipe_engine/buildbucket",
-    "recipe_engine/json",
-    "recipe_engine/path",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    artifacts: artifacts_module.API
+    build: build_module.API
+    buildbucket: buildbucket_module.API
+    checkout: checkout_module.API
+    json: json_module.API
+    path: path_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket: buildbucket_module.TEST_API
+
 
 UPLOAD_TIMEOUT = 30 * 60
 
 
-def RunSteps(api):
+def RunSteps(api: DEPS):
     checkout = api.checkout.fuchsia_with_options(
         manifest="minimal",
         remote="https://fuchsia.googlesource.com/manifest",
@@ -60,7 +79,7 @@ def RunSteps(api):
     api.artifacts.assembly_manifest_url()
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield api.test("basic") + api.buildbucket.try_build()
     yield (
         api.test("transient_failure", status="INFRA_FAILURE")
@@ -73,7 +92,7 @@ def GenTests(api):
     yield (
         api.test("build_cancelled", status="INFRA_FAILURE")
         + api.step_data("upload artifacts", cancel=True)
-        + api.post_process(StepCanceled, "upload artifacts")
+        + api.post_process(post_process.StepCanceled, "upload artifacts")
     )
     yield (
         api.test("timeout", status="INFRA_FAILURE")

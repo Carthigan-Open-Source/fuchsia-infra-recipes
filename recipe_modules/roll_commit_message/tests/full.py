@@ -4,14 +4,30 @@
 
 from __future__ import annotations
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/roll_commit_message",
-    "recipe_engine/step",
-]
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    roll_commit_message as roll_commit_message_module,
+)
+from RECIPE_MODULES.recipe_engine import step as step_module
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket_util: buildbucket_util_module.API
+    roll_commit_message: roll_commit_message_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+
+
+def RunSteps(api: DEPS):
     api.roll_commit_message.package(
         ["foo", "bar"],
         "version:2",
@@ -116,5 +132,5 @@ def RunSteps(api):
     )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield api.buildbucket_util.test("basic")

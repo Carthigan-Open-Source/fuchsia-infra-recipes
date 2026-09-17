@@ -4,14 +4,22 @@
 
 from __future__ import annotations
 
-DEPS = [
-    "fuchsia/cas_util",
-    "recipe_engine/file",
-    "recipe_engine/path",
-]
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import cas_util as cas_util_module
+from RECIPE_MODULES.recipe_engine import file as file_module, path as path_module
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    cas_util: cas_util_module.API
+    file: file_module.API
+    path: path_module.API
+
+
+def RunSteps(api: DEPS):
     dir_path = api.path.cleanup_dir / "dir-to-upload"
     tree = api.file.symlink_tree(dir_path)
     temp_dir = api.path.mkdtemp()
@@ -32,5 +40,5 @@ def RunSteps(api):
     api.cas_util.download("", api.path.cleanup_dir / "output_dir")
 
 
-def GenTests(api):
+def GenTests(api: recipe_test_api.RecipeTestApi):
     yield api.test("basic")

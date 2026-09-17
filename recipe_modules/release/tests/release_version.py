@@ -4,16 +4,27 @@
 
 from __future__ import annotations
 
-from recipe_engine import post_process
+from dataclasses import dataclass
+
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.recipe_modules.fuchsia.release.tests.release_version import InputProperties
 
+from RECIPE_MODULES.fuchsia import release as release_module
 from RECIPE_MODULES.fuchsia.release.api import ReleaseVersion
+from RECIPE_MODULES.recipe_engine import properties as properties_module
 
-DEPS = [
-    "fuchsia/release",
-    "recipe_engine/properties",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    properties: properties_module.API
+    release: release_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    properties: properties_module.TEST_API
+
 
 INLINE_PROPERTIES_PROTO = """
 message InputProperties {
@@ -34,7 +45,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     del api
     version_a = ReleaseVersion(
         major=props.major,
@@ -59,7 +70,7 @@ def RunSteps(api, props):
     assert version_b > version_a, 'version with larger "major" should be greater'
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def test(name, fail=False, major=0, date="20191019", release=0, candidate=1):
         res = api.test(name, status="INFRA_FAILURE" if fail else "SUCCESS")
         res += api.properties(

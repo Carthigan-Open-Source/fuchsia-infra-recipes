@@ -5,29 +5,62 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.recipes.fuchsia.contrib.breakpad_tools import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    cipd_util as cipd_util_module,
+    git as git_module,
+    git_checkout as git_checkout_module,
+    linux_sdk as linux_sdk_module,
+    platform_util as platform_util_module,
+    raw_result as raw_result_module,
+    toolchain as toolchain_module,
+    zlib as zlib_module,
+    zstd as zstd_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    cipd as cipd_module,
+    context as context_module,
+    file as file_module,
+    json as json_module,
+    path as path_module,
+    platform as platform_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/cipd_util",
-    "fuchsia/git",
-    "fuchsia/git_checkout",
-    "fuchsia/linux_sdk",
-    "fuchsia/platform_util",
-    "fuchsia/raw_result",
-    "fuchsia/toolchain",
-    "fuchsia/zlib",
-    "fuchsia/zstd",
-    "recipe_engine/cipd",
-    "recipe_engine/context",
-    "recipe_engine/file",
-    "recipe_engine/json",
-    "recipe_engine/path",
-    "recipe_engine/platform",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket_util: buildbucket_util_module.API
+    cipd: cipd_module.API
+    cipd_util: cipd_util_module.API
+    context: context_module.API
+    file: file_module.API
+    git: git_module.API
+    git_checkout: git_checkout_module.API
+    json: json_module.API
+    linux_sdk: linux_sdk_module.API
+    path: path_module.API
+    platform: platform_module.API
+    platform_util: platform_util_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+    toolchain: toolchain_module.API
+    zlib: zlib_module.API
+    zstd: zstd_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    git: git_module.TEST_API
+    platform: platform_module.TEST_API
+
 
 BREAKPAD_GIT = "https://chromium.googlesource.com/breakpad/breakpad"
 DEPOT_TOOLS_GIT = "https://chromium.googlesource.com/chromium/tools/depot_tools.git"
@@ -48,7 +81,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     cipd_dir = api.path.start_dir / "cipd"
     with api.context(infra_steps=True):
         pkgs = api.cipd.EnsureFile()
@@ -197,7 +230,7 @@ def RunSteps(api, props):
             )
 
 
-def build_rustc_demangle(api, src, target):
+def build_rustc_demangle(api: DEPS, src, target):
     with api.step.nest("build rustc_demangle"), api.context(cwd=src):
         cargo_args = [
             "--verbose",
@@ -208,7 +241,7 @@ def build_rustc_demangle(api, src, target):
         api.step("cargo build", ["cargo", "build"] + cargo_args)
 
 
-def checkout_breakpad(api, url, ref):
+def checkout_breakpad(api: DEPS, url, ref):
     revision = api.git.get_remote_branch_head(url, ref)
 
     depot_tools_path, _ = api.git_checkout(
@@ -248,7 +281,7 @@ def checkout_breakpad(api, url, ref):
         return src_dir, revision
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield (
         api.test("default")
         + api.platform.name("linux")

@@ -6,31 +6,62 @@
 from __future__ import annotations
 
 import functools
+from dataclasses import dataclass
 
-from recipe_engine.post_process import MustRun
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.tricium.tricium import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    build as build_module,
+    buildbucket_util as buildbucket_util_module,
+    checkout as checkout_module,
+    git as git_module,
+    git_checkout as git_checkout_module,
+    raw_result as raw_result_module,
+    tricium_analyze as tricium_analyze_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    cipd as cipd_module,
+    context as context_module,
+    json as json_module,
+    path as path_module,
+    platform as platform_module,
+    properties as properties_module,
+    raw_io as raw_io_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/build",
-    "fuchsia/buildbucket_util",
-    "fuchsia/checkout",
-    "fuchsia/git",
-    "fuchsia/git_checkout",
-    "fuchsia/raw_result",
-    "fuchsia/tricium_analyze",
-    "recipe_engine/buildbucket",
-    "recipe_engine/cipd",
-    "recipe_engine/context",
-    "recipe_engine/json",
-    "recipe_engine/path",
-    "recipe_engine/platform",
-    "recipe_engine/properties",
-    "recipe_engine/raw_io",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    build: build_module.API
+    buildbucket: buildbucket_module.API
+    buildbucket_util: buildbucket_util_module.API
+    checkout: checkout_module.API
+    cipd: cipd_module.API
+    context: context_module.API
+    git: git_module.API
+    git_checkout: git_checkout_module.API
+    json: json_module.API
+    path: path_module.API
+    platform: platform_module.API
+    properties: properties_module.API
+    raw_io: raw_io_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+    tricium_analyze: tricium_analyze_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+    git: git_module.TEST_API
+    properties: properties_module.TEST_API
+    raw_io: raw_io_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
@@ -41,7 +72,7 @@ TRICIUM_GIT_ATTR = "tricium"
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     project_name = api.buildbucket.build.input.gerrit_changes[0].project
 
     # TODO(olivernewman): This is basically `if fuchsia.git: ... else: ...`
@@ -113,7 +144,7 @@ def RunSteps(api, props):
         )
 
 
-def filter_by_git_attrs(api, paths):
+def filter_by_git_attrs(api: DEPS, paths):
     """Remove files that have Tricium disabled by a git attribute."""
     filtered_files = []
     # Process long lists of files in chunks to avoid exceeding command length
@@ -153,7 +184,7 @@ def filter_by_git_attrs(api, paths):
     return filtered_files
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     DIFF = """diff --git a/{0} b/{0}
 index e684c1e..a76a10e 100644
 --- a/{0}
@@ -237,5 +268,5 @@ index e684c1e..a76a10e 100644
         + properties(analyses=["ClangTidy"])
         + changed_files_data(["hello.cc"])
         + api.step_data("analyze hello.cc.clang-tidy.clang-tidy-diff.py", retcode=2)
-        + api.post_process(MustRun, "write results")
+        + api.post_process(post_process.MustRun, "write results")
     )

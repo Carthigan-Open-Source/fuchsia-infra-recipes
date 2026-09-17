@@ -6,27 +6,58 @@
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.recipes.fuchsia.contrib.crashpad_roller import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    auto_roller as auto_roller_module,
+    checkout as checkout_module,
+    git as git_module,
+    git_checkout as git_checkout_module,
+    jiri as jiri_module,
+    raw_result as raw_result_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    context as context_module,
+    file as file_module,
+    json as json_module,
+    properties as properties_module,
+    raw_io as raw_io_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/auto_roller",
-    "fuchsia/checkout",
-    "fuchsia/git",
-    "fuchsia/git_checkout",
-    "fuchsia/jiri",
-    "fuchsia/raw_result",
-    "recipe_engine/buildbucket",
-    "recipe_engine/context",
-    "recipe_engine/file",
-    "recipe_engine/json",
-    "recipe_engine/properties",
-    "recipe_engine/raw_io",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    auto_roller: auto_roller_module.API
+    buildbucket: buildbucket_module.API
+    checkout: checkout_module.API
+    context: context_module.API
+    file: file_module.API
+    git: git_module.API
+    git_checkout: git_checkout_module.API
+    jiri: jiri_module.API
+    json: json_module.API
+    properties: properties_module.API
+    raw_io: raw_io_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    auto_roller: auto_roller_module.TEST_API
+    git: git_module.TEST_API
+    json: json_module.TEST_API
+    properties: properties_module.TEST_API
+    raw_io: raw_io_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
@@ -51,7 +82,7 @@ TEST_DEPS_DATA_TEMPLATE = """\
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     checkout = api.checkout.with_options(
         remote=props.remote,
         manifest=props.manifest,
@@ -83,7 +114,7 @@ def RunSteps(api, props):
     return api.auto_roller.raw_result(change)
 
 
-def extract_revision_from_deps(api, deps_path, dep_name):
+def extract_revision_from_deps(api: DEPS, deps_path, dep_name):
     """Extracts the dependency version from Crashpad's DEPS file.
 
     Args:
@@ -106,7 +137,7 @@ def extract_revision_from_deps(api, deps_path, dep_name):
     raise api.step.InfraFailure(f"failed to find {dep_id} in DEPS")
 
 
-def update_crashpad_deps(api, crashpad_revision, manifest):
+def update_crashpad_deps(api: DEPS, crashpad_revision, manifest):
     """Update manifest for all Crashpad dependencies.
 
     Args:
@@ -144,7 +175,7 @@ def update_crashpad_deps(api, crashpad_revision, manifest):
         )
 
 
-def update_manifest_project(api, manifest, project_name, revision):
+def update_manifest_project(api: DEPS, manifest, project_name, revision):
     """Updates the revision for a project in a manifest.
 
     Args:
@@ -165,7 +196,7 @@ def update_manifest_project(api, manifest, project_name, revision):
         )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def properties(**kwargs):
         props = {
             "revision": "abc123",

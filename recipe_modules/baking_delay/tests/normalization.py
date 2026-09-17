@@ -4,15 +4,26 @@
 
 from __future__ import annotations
 
-from recipe_engine import post_process
+from dataclasses import dataclass
 
-DEPS = [
-    "fuchsia/baking_delay",
-    "recipe_engine/properties",
-]
+from recipe_engine import post_process, recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import baking_delay as baking_delay_module
+from RECIPE_MODULES.recipe_engine import properties as properties_module
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    baking_delay: baking_delay_module.API
+    properties: properties_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    properties: properties_module.TEST_API
+
+
+def RunSteps(api: DEPS):
     url = api.properties.get("url")
     ref = api.properties.get("ref", None)
     expected = api.properties.get("expected")
@@ -23,7 +34,7 @@ def RunSteps(api):
     )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     cases = [
         (
             "fuchsia_3p",

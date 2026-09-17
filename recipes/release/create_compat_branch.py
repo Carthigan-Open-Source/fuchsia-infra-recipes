@@ -21,36 +21,70 @@ makes the recipe idempotent and self-healing.
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 from urllib.parse import urlparse
 
-from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from recipe_engine import recipe_api, recipe_test_api
+
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb2,
+    common as common_pb2,
+)
 from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.release.create_compat_branch import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    checkout as checkout_module,
+    gerrit as gerrit_module,
+    git as git_module,
+    gitiles as gitiles_module,
+    jiri as jiri_module,
+    raw_result as raw_result_module,
+    sso as sso_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    context as context_module,
+    json as json_module,
+    properties as properties_module,
+    raw_io as raw_io_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/checkout",
-    "fuchsia/gerrit",
-    "fuchsia/git",
-    "fuchsia/gitiles",
-    "fuchsia/jiri",
-    "fuchsia/raw_result",
-    "fuchsia/sso",
-    "recipe_engine/buildbucket",
-    "recipe_engine/context",
-    "recipe_engine/json",
-    "recipe_engine/properties",
-    "recipe_engine/raw_io",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket: buildbucket_module.API
+    checkout: checkout_module.API
+    context: context_module.API
+    gerrit: gerrit_module.API
+    git: git_module.API
+    gitiles: gitiles_module.API
+    jiri: jiri_module.API
+    json: json_module.API
+    properties: properties_module.API
+    raw_io: raw_io_module.API
+    raw_result: raw_result_module.API
+    sso: sso_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket: buildbucket_module.TEST_API
+    gitiles: gitiles_module.TEST_API
+    jiri: jiri_module.TEST_API
+    json: json_module.TEST_API
+    properties: properties_module.TEST_API
+    raw_io: raw_io_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     https_remote = api.sso.sso_to_https(props.remote)
     parsed_url = urlparse(https_remote)
     project = parsed_url.path.strip("/")
@@ -193,7 +227,7 @@ def get_existing_compat_levels(ls_remote_output: str) -> set[int]:
     return {int(m.group(1)) for m in matches if m}
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     VERSION_HISTORY = {
         "data": {
             "api_levels": {

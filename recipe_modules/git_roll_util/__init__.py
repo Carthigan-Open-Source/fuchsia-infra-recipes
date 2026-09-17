@@ -4,20 +4,42 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api
+
+from RECIPE_MODULES.fuchsia import (
+    baking_delay as baking_delay_module,
+    gerrit as gerrit_module,
+    git as git_module,
+    gitiles as gitiles_module,
+    roll_commit_message as roll_commit_message_module,
+    sso as sso_module,
+    utils as utils_module,
+)
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    json as json_module,
+    step as step_module,
+    time as time_module,
+)
+
 from .api import GitRepoRollerApi as API
 
-DEPS = [
-    "fuchsia/baking_delay",
-    "fuchsia/gerrit",
-    "fuchsia/git",
-    "fuchsia/gitiles",
-    "fuchsia/roll_commit_message",
-    "fuchsia/sso",
-    "fuchsia/utils",
-    "recipe_engine/buildbucket",
-    "recipe_engine/json",
-    "recipe_engine/step",
-    "recipe_engine/time",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    baking_delay: baking_delay_module.API
+    buildbucket: buildbucket_module.API
+    gerrit: gerrit_module.API
+    git: git_module.API
+    gitiles: gitiles_module.API
+    json: json_module.API
+    roll_commit_message: roll_commit_message_module.API
+    sso: sso_module.API
+    step: step_module.API
+    time: time_module.API
+    utils: utils_module.API
+
 
 __all__ = ["API", "DEPS"]

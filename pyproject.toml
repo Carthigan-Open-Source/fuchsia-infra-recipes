@@ -43,6 +43,7 @@ ignore = [
 dummy-variable-rgx = "^(_.*|api)$"
 
 [tool.ruff.lint.isort]
+combine-as-imports = true
 split-on-trailing-comma = false
 section-order = [
   "future",
@@ -70,3 +71,6 @@ protos = ["PB"]
 venvPath = '.recipe_deps/_venv'
 venv = 'normal'
 extraPaths = ['.recipe_deps/_path']
+
+[tool.mypy]
+mypy_path = ".recipe_deps/_path"

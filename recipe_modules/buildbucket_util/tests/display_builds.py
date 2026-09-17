@@ -4,13 +4,26 @@
 
 from __future__ import annotations
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "recipe_engine/buildbucket",
-]
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import buildbucket_util as buildbucket_util_module
+from RECIPE_MODULES.recipe_engine import buildbucket as buildbucket_module
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket: buildbucket_module.API
+    buildbucket_util: buildbucket_util_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket: buildbucket_module.TEST_API
+
+
+def RunSteps(api: DEPS):
     builds = api.buildbucket.collect_builds(
         build_ids=[
             123456789012345678,
@@ -22,7 +35,7 @@ def RunSteps(api):
     api.buildbucket_util.display_builds("display builds", builds, raise_on_failure=True)
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def build(summary_markdown=None, **kwargs):
         b = api.buildbucket.ci_build_message(**kwargs)
         if summary_markdown:

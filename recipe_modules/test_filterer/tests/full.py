@@ -4,11 +4,28 @@
 
 from __future__ import annotations
 
-DEPS = [
-    "fuchsia/test_filterer",
-    "fuchsia/testsharder",
-    "recipe_engine/properties",
-]
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import (
+    test_filterer as test_filterer_module,
+    testsharder as testsharder_module,
+)
+from RECIPE_MODULES.recipe_engine import properties as properties_module
+
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    properties: properties_module.API
+    test_filterer: test_filterer_module.API
+    testsharder: testsharder_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    properties: properties_module.TEST_API
+    test_filterer: test_filterer_module.TEST_API
 
 
 SHARDS = [
@@ -212,7 +229,7 @@ SHARDS_TO_FAILED_TESTS_MAP = {
 SHARDS_WITH_TEFMOCHECK_FAILURES = ["NUC-(1)|builder", "NUC-(2)|builder"]
 
 
-def RunSteps(api):
+def RunSteps(api: DEPS):
     api.test_filterer.generate_filtered_files(
         test_filterer_path="test_filterer_path",
         shards=[api.testsharder.Shard.from_jsonish(s) for s in SHARDS],
@@ -228,7 +245,7 @@ def RunSteps(api):
     )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield (
         api.test("basic")
         + api.properties(target_tests=["test1"])

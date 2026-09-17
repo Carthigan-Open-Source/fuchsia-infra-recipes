@@ -20,30 +20,64 @@ api.auto_roller.attempt_roll() which handles committing changes.
 
 from __future__ import annotations
 
-from recipe_engine import post_process
+from dataclasses import dataclass
+
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.recipes.fuchsia.third_party_repo_roller import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    auto_roller as auto_roller_module,
+    baking_delay as baking_delay_module,
+    checkout as checkout_module,
+    gcloud as gcloud_module,
+    git as git_module,
+    gitiles as gitiles_module,
+    jiri as jiri_module,
+    raw_result as raw_result_module,
+    sso as sso_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    context as context_module,
+    path as path_module,
+    properties as properties_module,
+    raw_io as raw_io_module,
+    step as step_module,
+    time as time_module,
+)
 
-DEPS = [
-    "fuchsia/auto_roller",
-    "fuchsia/baking_delay",
-    "fuchsia/checkout",
-    "fuchsia/gcloud",
-    "fuchsia/git",
-    "fuchsia/gitiles",
-    "fuchsia/jiri",
-    "fuchsia/raw_result",
-    "fuchsia/sso",
-    "recipe_engine/context",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-    "recipe_engine/raw_io",
-    "recipe_engine/step",
-    "recipe_engine/time",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    auto_roller: auto_roller_module.API
+    baking_delay: baking_delay_module.API
+    checkout: checkout_module.API
+    context: context_module.API
+    gcloud: gcloud_module.API
+    git: git_module.API
+    gitiles: gitiles_module.API
+    jiri: jiri_module.API
+    path: path_module.API
+    properties: properties_module.API
+    raw_io: raw_io_module.API
+    raw_result: raw_result_module.API
+    sso: sso_module.API
+    step: step_module.API
+    time: time_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    auto_roller: auto_roller_module.TEST_API
+    gcloud: gcloud_module.TEST_API
+    gitiles: gitiles_module.TEST_API
+    jiri: jiri_module.TEST_API
+    properties: properties_module.TEST_API
+    raw_io: raw_io_module.TEST_API
+    time: time_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
@@ -83,7 +117,7 @@ FILTER_TAGS = [
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     if props.owners:
         api.step.empty("owners", step_text=", ".join(props.owners))
 
@@ -187,7 +221,9 @@ def write_commit_message(
     return COMMIT_MESSAGE.format(header=header, body=body)
 
 
-def resolve_new_revision(api, repo, min_baking_delay_days, old_rev, readonly=None):
+def resolve_new_revision(
+    api: DEPS, repo, min_baking_delay_days, old_rev, readonly=None
+):
     """Returns the latest baked revision, if all code needs to bake, returns None."""
     with api.step.nest("resolve new revision") as presentation:
         res = api.baking_delay.get_newest_baked_tag(
@@ -206,7 +242,7 @@ def resolve_new_revision(api, repo, min_baking_delay_days, old_rev, readonly=Non
         return res.baked_tag.commit_sha
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def properties(**kwargs):
         props = dict(
             project="integration",

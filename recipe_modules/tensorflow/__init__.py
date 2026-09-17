@@ -4,12 +4,24 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api
+
+from RECIPE_MODULES.recipe_engine import (
+    path as path_module,
+    raw_io as raw_io_module,
+    step as step_module,
+)
+
 from .api import TensorFlowApi as API
 
-DEPS = [
-    "recipe_engine/path",
-    "recipe_engine/raw_io",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    path: path_module.API
+    raw_io: raw_io_module.API
+    step: step_module.API
+
 
 __all__ = ["API", "DEPS"]

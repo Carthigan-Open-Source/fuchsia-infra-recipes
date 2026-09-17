@@ -4,18 +4,42 @@
 
 from __future__ import annotations
 
-from recipe_engine import post_process
+from dataclasses import dataclass
+
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.recipe_modules.fuchsia.cipd_util.tests.upload import InputProperties
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/cipd_util",
-    "recipe_engine/cipd",
-    "recipe_engine/path",
-    "recipe_engine/platform",
-    "recipe_engine/properties",
-]
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    cipd_util as cipd_util_module,
+)
+from RECIPE_MODULES.recipe_engine import (
+    cipd as cipd_module,
+    path as path_module,
+    platform as platform_module,
+    properties as properties_module,
+)
+
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket_util: buildbucket_util_module.API
+    cipd: cipd_module.API
+    cipd_util: cipd_util_module.API
+    path: path_module.API
+    platform: platform_module.API
+    properties: properties_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+    cipd: cipd_module.TEST_API
+    platform: platform_module.TEST_API
+    properties: properties_module.TEST_API
+
+
 INLINE_PROPERTIES_PROTO = """
 message InputProperties {
     bool fail_if_exists = 1;
@@ -26,7 +50,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     assert api.cipd_util.platform_name == "linux-amd64"
     source_dir = api.path.start_dir
     upload_paths = [
@@ -51,7 +75,7 @@ def RunSteps(api, props):
     api.cipd_util.hardlink_tree(source_dir)
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     pkg = "fuchsia/foo/${platform}"
     revision_git = "abc1234"
     revision_rust = "1" * 40

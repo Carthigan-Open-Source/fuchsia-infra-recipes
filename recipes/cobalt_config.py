@@ -9,32 +9,59 @@ runs it on Cobalt's `config` repo.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from urllib.parse import urlparse
+
+from recipe_engine import recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.cobalt_config import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    build as build_module,
+    buildbucket_util as buildbucket_util_module,
+    checkout as checkout_module,
+    jiri as jiri_module,
+    raw_result as raw_result_module,
+    sso as sso_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    context as context_module,
+    path as path_module,
+    properties as properties_module,
+    raw_io as raw_io_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/build",
-    "fuchsia/buildbucket_util",
-    "fuchsia/checkout",
-    "fuchsia/jiri",
-    "fuchsia/raw_result",
-    "fuchsia/sso",
-    "recipe_engine/buildbucket",
-    "recipe_engine/context",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-    "recipe_engine/raw_io",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    build: build_module.API
+    buildbucket: buildbucket_module.API
+    buildbucket_util: buildbucket_util_module.API
+    checkout: checkout_module.API
+    context: context_module.API
+    jiri: jiri_module.API
+    path: path_module.API
+    properties: properties_module.API
+    raw_io: raw_io_module.API
+    raw_result: raw_result_module.API
+    sso: sso_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     # Check out the project from the specified manifest.
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest, remote=props.remote
@@ -128,7 +155,7 @@ def RunSteps(api, props):
         )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def properties():
         return api.properties(
             remote="https://fuchsia.googlesource.com/manifest",

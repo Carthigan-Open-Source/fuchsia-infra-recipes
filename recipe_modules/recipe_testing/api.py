@@ -12,19 +12,20 @@ import functools
 from collections.abc import Mapping
 from typing import Any
 
-from google.protobuf import json_format as jsonpb
-from google.protobuf import timestamp_pb2
+from google.protobuf import json_format as jsonpb, timestamp_pb2
 
 from recipe_engine import config_types, recipe_api
 
-from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb2,
     builds_service as builds_service_pb2,
+    common as common_pb2,
 )
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.cv.api.config.v2 import config as config_pb2
-from PB.recipe_modules.fuchsia.recipe_testing import options as options_pb2
-from PB.recipe_modules.fuchsia.recipe_testing import properties as properties_pb2
+from PB.recipe_modules.fuchsia.recipe_testing import (
+    options as options_pb2,
+    properties as properties_pb2,
+)
 
 
 class Build:

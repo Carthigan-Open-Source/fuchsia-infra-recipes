@@ -4,29 +4,56 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from urllib.parse import urlparse
+
+from recipe_engine import recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.roller_config_deployer import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    auto_roller as auto_roller_module,
+    git_checkout as git_checkout_module,
+    raw_result as raw_result_module,
+    roller_configurator as roller_configurator_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    file as file_module,
+    path as path_module,
+    properties as properties_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/auto_roller",
-    "fuchsia/git_checkout",
-    "fuchsia/raw_result",
-    "fuchsia/roller_configurator",
-    "recipe_engine/buildbucket",
-    "recipe_engine/file",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    auto_roller: auto_roller_module.API
+    buildbucket: buildbucket_module.API
+    file: file_module.API
+    git_checkout: git_checkout_module.API
+    path: path_module.API
+    properties: properties_module.API
+    raw_result: raw_result_module.API
+    roller_configurator: roller_configurator_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    auto_roller: auto_roller_module.TEST_API
+    buildbucket: buildbucket_module.TEST_API
+    file: file_module.TEST_API
+    path: path_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     integration_checkout_dir, _ = api.git_checkout(
         props.integration_remote, ignore_build_input=True
     )
@@ -87,7 +114,7 @@ def RunSteps(api, props):
     return api.auto_roller.raw_result(gerrit_change)
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     input_properties = InputProperties(
         integration_remote="https://fuchsia.googlesource.com/integration",
         roll_options=api.auto_roller.Options(

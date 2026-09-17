@@ -12,11 +12,11 @@ from collections.abc import Sequence
 
 from recipe_engine import recipe_api
 
-from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb2,
     builder_common as builder_common_pb2,
+    common as common_pb2,
 )
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
 import RECIPE_MODULES.fuchsia.buildbucket_util.api as buildbucket_util
 

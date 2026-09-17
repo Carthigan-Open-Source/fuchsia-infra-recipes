@@ -5,18 +5,32 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
 
-DEPS = [
-    "fuchsia/cipd_ensure",
-    "recipe_engine/cipd",
-    "recipe_engine/file",
-    "recipe_engine/path",
-]
+from RECIPE_MODULES.fuchsia import cipd_ensure as cipd_ensure_module
+from RECIPE_MODULES.recipe_engine import (
+    cipd as cipd_module,
+    file as file_module,
+    path as path_module,
+)
 
 
-def RunSteps(api: recipe_api.RecipeApi) -> None:
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    cipd: cipd_module.API
+    cipd_ensure: cipd_ensure_module.API
+    file: file_module.API
+    path: path_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    cipd_ensure: cipd_ensure_module.TEST_API
+
+
+def RunSteps(api: DEPS) -> None:
     ensure_file = api.cipd.EnsureFile()
     ensure_file.add_package("infra/tool/${platform}", "version:1")
     ensure_file_path = api.path.start_dir / "cipd.ensure"
@@ -41,7 +55,7 @@ def RunSteps(api: recipe_api.RecipeApi) -> None:
 
 
 def GenTests(
-    api: recipe_test_api.RecipeTestApi,
+    api: TEST_DEPS,
 ) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("basic")

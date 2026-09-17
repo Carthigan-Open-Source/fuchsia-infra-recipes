@@ -4,15 +4,23 @@
 
 from __future__ import annotations
 
-DEPS = [
-    "fuchsia/catapult",
-    "recipe_engine/path",
-]
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import catapult as catapult_module
+from RECIPE_MODULES.recipe_engine import path as path_module
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    catapult: catapult_module.API
+    path: path_module.API
+
+
+def RunSteps(api: DEPS):
     api.catapult.upload_test_outputs(api.path.start_dir)
 
 
-def GenTests(api):
+def GenTests(api: recipe_test_api.RecipeTestApi):
     yield api.test("basic")

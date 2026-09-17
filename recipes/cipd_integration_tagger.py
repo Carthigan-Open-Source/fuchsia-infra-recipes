@@ -6,31 +6,52 @@
 from __future__ import annotations
 
 import enum
+from dataclasses import dataclass
 
-from recipe_engine import post_process, recipe_api
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_engine import result as result_pb2
 from PB.recipes.fuchsia.cipd_integration_tagger import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    checkout as checkout_module,
+    jiri as jiri_module,
+    raw_result as raw_result_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    cipd as cipd_module,
+    context as context_module,
+    properties as properties_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/checkout",
-    "fuchsia/jiri",
-    "fuchsia/raw_result",
-    "recipe_engine/cipd",
-    "recipe_engine/context",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    checkout: checkout_module.API
+    cipd: cipd_module.API
+    context: context_module.API
+    jiri: jiri_module.API
+    properties: properties_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    cipd: cipd_module.TEST_API
+    jiri: jiri_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
 
 @wrap_run_steps
 def RunSteps(
-    api: recipe_api.RecipeScriptApi,
+    api: DEPS,
     props: InputProperties,
 ):
     props.ref = props.ref or "integration"
@@ -115,7 +136,7 @@ class SetStatus(enum.Enum):
 
 
 def set_ref(
-    api: recipe_api.RecipeScriptApi,
+    api: DEPS,
     name: str,
     version: str,
     ref: str,
@@ -142,7 +163,7 @@ def set_ref(
         return SetStatus.NEWLY_SET
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     version = "0123456789ABCDEF"
     version_1 = "0123456789ABCDEF,1"
     unset_version = "DEADBEAF"

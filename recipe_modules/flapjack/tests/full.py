@@ -5,28 +5,54 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Any
 
-from recipe_engine import post_process
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.recipe_engine import result as result_pb
 from PB.recipes.fuchsia.flapjack import InputProperties
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/checkout",
-    "fuchsia/flapjack",
-    "fuchsia/git",
-    "recipe_engine/file",
-    "recipe_engine/json",
-    "recipe_engine/properties",
-    "recipe_engine/raw_io",
-]
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    checkout as checkout_module,
+    flapjack as flapjack_module,
+    git as git_module,
+)
+from RECIPE_MODULES.recipe_engine import (
+    file as file_module,
+    json as json_module,
+    properties as properties_module,
+    raw_io as raw_io_module,
+)
+
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket_util: buildbucket_util_module.API
+    checkout: checkout_module.API
+    file: file_module.API
+    flapjack: flapjack_module.API
+    git: git_module.API
+    json: json_module.API
+    properties: properties_module.API
+    raw_io: raw_io_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+    file: file_module.TEST_API
+    git: git_module.TEST_API
+    json: json_module.TEST_API
+    properties: properties_module.TEST_API
+    raw_io: raw_io_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: Any, props: InputProperties) -> result_pb.RawResult:
+def RunSteps(api: DEPS, props: InputProperties) -> result_pb.RawResult:
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest or "flower",
         remote=props.remote or "https://fuchsia.googlesource.com/integration",
@@ -40,7 +66,7 @@ def RunSteps(api: Any, props: InputProperties) -> result_pb.RawResult:
     )
 
 
-def GenTests(api: Any) -> Any:
+def GenTests(api: TEST_DEPS) -> Any:
     def properties(**kwargs):
         return api.properties(
             manifest="flower",

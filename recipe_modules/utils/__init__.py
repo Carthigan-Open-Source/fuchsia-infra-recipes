@@ -8,13 +8,20 @@ import collections
 import datetime
 import functools
 import operator
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api
+
+from RECIPE_MODULES.recipe_engine import step as step_module, time as time_module
 
 from .api import UtilsApi as API
 
-DEPS = [
-    "recipe_engine/step",
-    "recipe_engine/time",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    step: step_module.API
+    time: time_module.API
+
 
 # We store top-level util functions in __init__.py rather than api.py to make
 # them slightly less verbose to import.

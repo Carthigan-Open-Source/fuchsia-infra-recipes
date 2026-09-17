@@ -12,11 +12,11 @@ from google.protobuf import timestamp_pb2
 
 from recipe_engine import recipe_test_api
 
-from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb2,
     builder_common as builder_common_pb2,
+    common as common_pb2,
 )
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.led.job import job as job_pb2
 from PB.recipe_modules.fuchsia.recipe_testing import options as options_pb2
 

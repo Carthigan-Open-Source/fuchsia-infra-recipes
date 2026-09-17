@@ -4,26 +4,48 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.recipe_modules.fuchsia.resultstore.properties import InputProperties
 
-DEPS = [
-    "fuchsia/buildproxywrap",
-    "fuchsia/resultstore",
-    "recipe_engine/buildbucket",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-]
+from RECIPE_MODULES.fuchsia import (
+    buildproxywrap as buildproxywrap_module,
+    resultstore as resultstore_module,
+)
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    path as path_module,
+    properties as properties_module,
+    step as step_module,
+)
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket: buildbucket_module.API
+    buildproxywrap: buildproxywrap_module.API
+    path: path_module.API
+    properties: properties_module.API
+    resultstore: resultstore_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket: buildbucket_module.TEST_API
+    properties: properties_module.TEST_API
+
+
+def RunSteps(api: DEPS):
     bpw = api.buildproxywrap.new_instance()
     log_dir = api.path.mkdtemp(prefix="build_logs")
     with api.resultstore(log_dir, bpw.env()):
         api.step("build", ["echo", "Mission accomplished."])
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def resultstore_properties(**kwargs):
         kwargs.setdefault(
             "resultstore_instance", "projects/fuchsia-infra/instance/default"

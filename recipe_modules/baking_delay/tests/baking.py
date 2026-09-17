@@ -5,22 +5,47 @@
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 
-from recipe_engine import post_process
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
-DEPS = [
-    "fuchsia/baking_delay",
-    "fuchsia/gcloud",
-    "recipe_engine/buildbucket",
-    "recipe_engine/json",
-    "recipe_engine/properties",
-    "recipe_engine/raw_io",
-    "recipe_engine/step",
-    "recipe_engine/time",
-]
+from RECIPE_MODULES.fuchsia import (
+    baking_delay as baking_delay_module,
+    gcloud as gcloud_module,
+)
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    json as json_module,
+    properties as properties_module,
+    raw_io as raw_io_module,
+    step as step_module,
+    time as time_module,
+)
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    baking_delay: baking_delay_module.API
+    buildbucket: buildbucket_module.API
+    gcloud: gcloud_module.API
+    json: json_module.API
+    properties: properties_module.API
+    raw_io: raw_io_module.API
+    step: step_module.API
+    time: time_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket: buildbucket_module.TEST_API
+    gcloud: gcloud_module.TEST_API
+    json: json_module.TEST_API
+    properties: properties_module.TEST_API
+    raw_io: raw_io_module.TEST_API
+    time: time_module.TEST_API
+
+
+def RunSteps(api: DEPS):
     repo_url = api.properties.get("repo_url")
     min_baking_delay_days = api.properties.get("min_baking_delay_days", 1)
     readonly = api.properties.get("readonly", None)
@@ -57,7 +82,7 @@ def RunSteps(api):
             pres.properties["latest_tag"] = latest
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def build_with_bucket(bucket):
         return api.buildbucket.try_build(
             project="fuchsia",

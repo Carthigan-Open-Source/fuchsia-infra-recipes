@@ -5,24 +5,40 @@
 from __future__ import annotations
 
 import datetime
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builder_common as builder_common_pb2,
-)
-from PB.go.chromium.org.luci.buildbucket.proto import (
     builds_service as builds_service_pb2,
+    common as common_pb2,
 )
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "recipe_engine/buildbucket",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-]
+from RECIPE_MODULES.fuchsia import buildbucket_util as buildbucket_util_module
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    properties as properties_module,
+    step as step_module,
+)
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket: buildbucket_module.API
+    buildbucket_util: buildbucket_util_module.API
+    properties: properties_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket: buildbucket_module.TEST_API
+    buildbucket_util: buildbucket_util_module.TEST_API
+    properties: properties_module.TEST_API
+
+
+def RunSteps(api: DEPS):
     api.buildbucket_util.log_input_properties()
 
     builds = api.buildbucket.collect_builds(
@@ -188,7 +204,12 @@ def RunSteps(api):
 
 
 def gen_build_message(
-    api, id_offset, builder, revision, bucket="toolchain.ci", status="SUCCESS"
+    api: TEST_DEPS,
+    id_offset,
+    builder,
+    revision,
+    bucket="toolchain.ci",
+    status="SUCCESS",
 ):
     return api.buildbucket.ci_build_message(
         build_id=8945511751514863184 + id_offset,
@@ -200,7 +221,7 @@ def gen_build_message(
     )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     mock_search_data = api.buildbucket.simulated_multi_predicates_search_results(
         step_name="lookup build history (2).lookup existing builds",
         builds=[

@@ -5,12 +5,16 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from dataclasses import dataclass
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb
 from PB.recipe_engine import result as result_pb
 from PB.recipe_modules.fuchsia.bisector.tests.summary import InputProperties
+
+from RECIPE_MODULES.fuchsia import bisector as bisector_module
+from RECIPE_MODULES.recipe_engine import properties as properties_module
 
 _FUCHSIA = "https://fuchsia.googlesource.com/fuchsia"
 
@@ -22,13 +26,20 @@ message InputProperties {
 
 PROPERTIES = InputProperties
 
-DEPS = [
-    "fuchsia/bisector",
-    "recipe_engine/properties",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    bisector: bisector_module.API
+    properties: properties_module.API
 
 
-def RunSteps(api: recipe_api.RecipeApi, props: InputProperties):
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    bisector: bisector_module.TEST_API
+    properties: properties_module.TEST_API
+
+
+def RunSteps(api: DEPS, props: InputProperties):
     status = common_pb.SUCCESS if props.success else common_pb.FAILURE
 
     # Deliberately call api.bisector.summary() twice for coverage.
@@ -45,7 +56,7 @@ def RunSteps(api: recipe_api.RecipeApi, props: InputProperties):
 
 
 def GenTests(
-    api: recipe_test_api.RecipeTestApi,
+    api: TEST_DEPS,
 ) -> Iterator[recipe_test_api.TestData]:
     def test(*args, status: str = "SUCCESS", **kwargs):
         return api.test(*args, status=status, **kwargs) + api.properties(

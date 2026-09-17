@@ -4,24 +4,30 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import timedelta
 
+from recipe_engine import recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import utils as utils_module
 from RECIPE_MODULES.fuchsia.utils import nice_duration, pluralize
-
-DEPS = [
-    "fuchsia/utils",
-    "recipe_engine/step",
-]
+from RECIPE_MODULES.recipe_engine import step as step_module
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    step: step_module.API
+    utils: utils_module.API
+
+
+def RunSteps(api: DEPS):
     test_retry(api)
     test_nice_duration()
     test_pluralize()
     test_traceback_format_exc(api)
 
 
-def test_retry(api):
+def test_retry(api: DEPS):
     max_attempts = 2
 
     call_count = {"count": 0}
@@ -77,7 +83,7 @@ def test_pluralize():
 # Test that the interface of traceback_format_exc() stays the same
 # whether or not its test mode is enabled.  As a side effect, this
 # enables its test mode (prune_tracebacks_for_testing()).
-def test_traceback_format_exc(api):
+def test_traceback_format_exc(api: DEPS):
     text = ""
     try:
         raise AssertionError()
@@ -87,5 +93,5 @@ def test_traceback_format_exc(api):
     assert "line " not in text, repr(text)
 
 
-def GenTests(api):
+def GenTests(api: recipe_test_api.RecipeTestApi):
     yield api.test("basic")

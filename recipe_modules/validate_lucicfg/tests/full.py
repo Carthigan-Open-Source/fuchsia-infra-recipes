@@ -5,22 +5,45 @@
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 
-from recipe_engine import post_process
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
     project_config as project_config_pb2,
 )
 from PB.recipe_modules.fuchsia.validate_lucicfg.tests.full import InputProperties
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/git_checkout",
-    "fuchsia/validate_lucicfg",
-    "recipe_engine/luci_config",
-    "recipe_engine/properties",
-    "recipe_engine/raw_io",
-]
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    git_checkout as git_checkout_module,
+    validate_lucicfg as validate_lucicfg_module,
+)
+from RECIPE_MODULES.recipe_engine import (
+    luci_config as luci_config_module,
+    properties as properties_module,
+    raw_io as raw_io_module,
+)
+
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket_util: buildbucket_util_module.API
+    git_checkout: git_checkout_module.API
+    luci_config: luci_config_module.API
+    properties: properties_module.API
+    raw_io: raw_io_module.API
+    validate_lucicfg: validate_lucicfg_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+    luci_config: luci_config_module.TEST_API
+    properties: properties_module.TEST_API
+    raw_io: raw_io_module.TEST_API
+    validate_lucicfg: validate_lucicfg_module.TEST_API
+
 
 INLINE_PROPERTIES_PROTO = """
 import "recipe_modules/fuchsia/validate_lucicfg/options.proto";
@@ -34,12 +57,12 @@ PROPERTIES = InputProperties
 _REMOTE = "https://fuchsia.googlesource.com/infra/config"
 
 
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     checkout_root, _ = api.git_checkout(_REMOTE)
     api.validate_lucicfg(checkout_root, props.validate_lucicfg_options)
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def properties(**kwargs):
         return api.properties(
             InputProperties(

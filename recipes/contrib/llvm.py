@@ -7,36 +7,77 @@ from __future__ import annotations
 
 import contextlib
 import re
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.contrib.llvm import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    cas_util as cas_util_module,
+    cipd_util as cipd_util_module,
+    cmake as cmake_module,
+    git_checkout as git_checkout_module,
+    gitiles as gitiles_module,
+    linux_sdk as linux_sdk_module,
+    macos_sdk as macos_sdk_module,
+    ninja as ninja_module,
+    platform_util as platform_util_module,
+    python3 as python3_module,
+    raw_result as raw_result_module,
+    rbe as rbe_module,
+    toolchain as toolchain_module,
+    toolchain_3p_libs as toolchain_3p_libs_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    cipd as cipd_module,
+    context as context_module,
+    file as file_module,
+    path as path_module,
+    platform as platform_module,
+    properties as properties_module,
+    raw_io as raw_io_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/cas_util",
-    "fuchsia/cipd_util",
-    "fuchsia/cmake",
-    "fuchsia/git_checkout",
-    "fuchsia/gitiles",
-    "fuchsia/linux_sdk",
-    "fuchsia/macos_sdk",
-    "fuchsia/ninja",
-    "fuchsia/platform_util",
-    "fuchsia/python3",
-    "fuchsia/raw_result",
-    "fuchsia/rbe",
-    "fuchsia/toolchain",
-    "fuchsia/toolchain_3p_libs",
-    "recipe_engine/buildbucket",
-    "recipe_engine/cipd",
-    "recipe_engine/context",
-    "recipe_engine/file",
-    "recipe_engine/path",
-    "recipe_engine/platform",
-    "recipe_engine/properties",
-    "recipe_engine/raw_io",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket: buildbucket_module.API
+    cas_util: cas_util_module.API
+    cipd: cipd_module.API
+    cipd_util: cipd_util_module.API
+    cmake: cmake_module.API
+    context: context_module.API
+    file: file_module.API
+    git_checkout: git_checkout_module.API
+    gitiles: gitiles_module.API
+    linux_sdk: linux_sdk_module.API
+    macos_sdk: macos_sdk_module.API
+    ninja: ninja_module.API
+    path: path_module.API
+    platform: platform_module.API
+    platform_util: platform_util_module.API
+    properties: properties_module.API
+    python3: python3_module.API
+    raw_io: raw_io_module.API
+    raw_result: raw_result_module.API
+    rbe: rbe_module.API
+    step: step_module.API
+    toolchain: toolchain_module.API
+    toolchain_3p_libs: toolchain_3p_libs_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket: buildbucket_module.TEST_API
+    cipd: cipd_module.TEST_API
+    platform: platform_module.TEST_API
+    properties: properties_module.TEST_API
+    raw_io: raw_io_module.TEST_API
+
 
 ARCH_TO_TARGET = {
     "x86_64": "x64",
@@ -165,7 +206,7 @@ RECIPE_SALT = "1"
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     props.remote = props.remote or LLVM_PROJECT_GIT
     props.version = props.version or "integration"
 
@@ -483,7 +524,7 @@ def RunSteps(api, props):
             )
 
 
-def get_fuchsia_sdk_version_from_cipd(api, sdk_pkg, sdk_ref):
+def get_fuchsia_sdk_version_from_cipd(api: DEPS, sdk_pkg, sdk_ref):
     instance = api.cipd.describe(sdk_pkg, sdk_ref)
     for entry in instance.tags:
         if entry.tag.startswith("version:"):
@@ -493,7 +534,7 @@ def get_fuchsia_sdk_version_from_cipd(api, sdk_pkg, sdk_ref):
 
 @contextlib.contextmanager
 def fuchsia_test_context(
-    api,
+    api: DEPS,
     fuchsia_test_dir,
     runner_script,
     llvm_build_dir,
@@ -545,7 +586,7 @@ def fuchsia_test_context(
             )
 
 
-def fetch_fuchsia_sdk_helper_scripts(api):
+def fetch_fuchsia_sdk_helper_scripts(api: DEPS):
     fuchsia_test_dir = api.path.start_dir / "fuchsia_test"
     sdk_cmake_generator = fuchsia_test_dir / "generate_cmake_sdk.py"
     fuchsia_test_runner = fuchsia_test_dir / "fuchsia_test_runner.py"
@@ -575,7 +616,7 @@ def fetch_fuchsia_sdk_helper_scripts(api):
     return (fuchsia_test_dir, sdk_cmake_generator, fuchsia_test_runner)
 
 
-def build_sdk_pkgs(api, pkgs, fuchsia_sdk_dir, gen_script_path, cmake_options=()):
+def build_sdk_pkgs(api: DEPS, pkgs, fuchsia_sdk_dir, gen_script_path, cmake_options=()):
     sdk_build_dir = api.path.start_dir / "sdk_build"
     cmake_options = cmake_options[:]
     api.file.ensure_directory("create build dir for Fuchsia SDK", sdk_build_dir)
@@ -604,7 +645,7 @@ def build_sdk_pkgs(api, pkgs, fuchsia_sdk_dir, gen_script_path, cmake_options=()
     return sdk_build_dir
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     revision = "75b05681239cb309a23fcb4f8864f177e5aa62da"
 
     def cipd_describe(package: str, version, tag: str):
@@ -617,19 +658,19 @@ def GenTests(api):
             ),
         )
 
-    for platform in PLATFORMS:
-        host_os = "mac" if platform.startswith("mac") else "linux"
-        if platform.startswith("fuchsia"):
-            expect_fail = "arm64" in platform
+    for plat in PLATFORMS:
+        host_os = "mac" if plat.startswith("mac") else "linux"
+        if plat.startswith("fuchsia"):
+            expect_fail = "arm64" in plat
             yield (
                 api.test(
-                    platform.replace("-", "_"),
+                    plat.replace("-", "_"),
                     status="FAILURE" if expect_fail else "SUCCESS",
                 )
                 + api.platform(host_os, 64)
                 + api.buildbucket.ci_build(git_repo=LLVM_PROJECT_GIT, revision=revision)
                 + api.properties(
-                    platform=platform,
+                    platform=plat,
                     upload_package=True,
                     ignore_test_failure=not expect_fail,
                 )
@@ -645,10 +686,10 @@ def GenTests(api):
             )
         else:
             yield (
-                api.test(platform.replace("-", "_"))
+                api.test(plat.replace("-", "_"))
                 + api.platform(host_os, 64)
                 + api.buildbucket.ci_build(git_repo=LLVM_PROJECT_GIT, revision=revision)
-                + api.properties(platform=platform, upload_package=True)
+                + api.properties(platform=plat, upload_package=True)
                 + api.step_data(
                     "checkout.git rev-parse", api.raw_io.stream_output_text(revision)
                 )

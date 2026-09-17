@@ -4,29 +4,64 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
     set_artifacts as fint_set_artifacts_pb2,
 )
 from PB.recipe_modules.fuchsia.testing_requests.tests.full import InputProperties
 from PB.recipes.fuchsia.fuchsia.spec import Fuchsia
 
-DEPS = [
-    "fuchsia/artifacts",
-    "fuchsia/build",
-    "fuchsia/buildbucket_util",
-    "fuchsia/checkout",
-    "fuchsia/emu",
-    "fuchsia/git",
-    "fuchsia/testing_requests",
-    "fuchsia/testsharder",
-    "recipe_engine/assertions",
-    "recipe_engine/buildbucket",
-    "recipe_engine/json",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-    "recipe_engine/swarming",
-]
+from RECIPE_MODULES.fuchsia import (
+    artifacts as artifacts_module,
+    build as build_module,
+    buildbucket_util as buildbucket_util_module,
+    checkout as checkout_module,
+    emu as emu_module,
+    git as git_module,
+    testing_requests as testing_requests_module,
+    testsharder as testsharder_module,
+)
+from RECIPE_MODULES.recipe_engine import (
+    assertions as assertions_module,
+    buildbucket as buildbucket_module,
+    json as json_module,
+    path as path_module,
+    properties as properties_module,
+    step as step_module,
+    swarming as swarming_module,
+)
+
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    artifacts: artifacts_module.API
+    assertions: assertions_module.API
+    build: build_module.API
+    buildbucket: buildbucket_module.API
+    buildbucket_util: buildbucket_util_module.API
+    checkout: checkout_module.API
+    emu: emu_module.API
+    git: git_module.API
+    json: json_module.API
+    path: path_module.API
+    properties: properties_module.API
+    step: step_module.API
+    swarming: swarming_module.API
+    testing_requests: testing_requests_module.API
+    testsharder: testsharder_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+    git: git_module.TEST_API
+    properties: properties_module.TEST_API
+    swarming: swarming_module.TEST_API
+    testing_requests: testing_requests_module.TEST_API
+
 
 INLINE_PROPERTIES_PROTO = """
 message InputProperties {
@@ -74,7 +109,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     props.build_artifact_hash = props.build_artifact_hash or "abc"
     props.device_type = props.device_type or "QEMU"
     props.pool = props.pool or "fuchsia.tests"
@@ -222,7 +257,7 @@ def RunSteps(api, props):
     )
 
 
-def unit_tests(api):
+def unit_tests(api: DEPS):
     assert api.testing_requests._get_catapult_dashboard_env_vars(
         "example.fuchsia.global.ci", "example-core.x64-nuc", "refs/heads/main"
     ) == {
@@ -279,7 +314,7 @@ def unit_tests(api):
         )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     # For coverage
     api.testing_requests.task_requests_step_data(
         [api.swarming.example_task_request_jsonish()], ""

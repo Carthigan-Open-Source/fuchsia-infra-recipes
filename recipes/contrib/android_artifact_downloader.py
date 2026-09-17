@@ -11,30 +11,62 @@ from collections import defaultdict
 from dataclasses import dataclass
 from urllib.parse import urlparse
 
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.go.chromium.org.luci.buildbucket.proto import common
 from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.contrib.android_artifact_downloader import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    artifact_versioning as artifact_versioning_module,
+    buildbucket_util as buildbucket_util_module,
+    cas_util as cas_util_module,
+    cipd_ensure as cipd_ensure_module,
+    cipd_util as cipd_util_module,
+    gitiles as gitiles_module,
+    python3 as python3_module,
+    raw_result as raw_result_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    archive as archive_module,
+    cipd as cipd_module,
+    file as file_module,
+    json as json_module,
+    path as path_module,
+    properties as properties_module,
+    raw_io as raw_io_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/artifact_versioning",
-    "fuchsia/buildbucket_util",
-    "fuchsia/cas_util",
-    "fuchsia/cipd_ensure",
-    "fuchsia/cipd_util",
-    "fuchsia/gitiles",
-    "fuchsia/python3",
-    "fuchsia/raw_result",
-    "recipe_engine/archive",
-    "recipe_engine/cipd",
-    "recipe_engine/file",
-    "recipe_engine/json",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-    "recipe_engine/raw_io",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    archive: archive_module.API
+    artifact_versioning: artifact_versioning_module.API
+    buildbucket_util: buildbucket_util_module.API
+    cas_util: cas_util_module.API
+    cipd: cipd_module.API
+    cipd_ensure: cipd_ensure_module.API
+    cipd_util: cipd_util_module.API
+    file: file_module.API
+    gitiles: gitiles_module.API
+    json: json_module.API
+    path: path_module.API
+    properties: properties_module.API
+    python3: python3_module.API
+    raw_io: raw_io_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+    cipd: cipd_module.TEST_API
+    properties: properties_module.TEST_API
+    raw_io: raw_io_module.TEST_API
+
 
 # Service account used to obtain OAuth for accessing Android build service.
 # We use LUCI Auth Impersonation go/luci-authorization#service-accounts-impersonation
@@ -69,7 +101,7 @@ class Project:
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     """Checks latest available build from the target branch containing all
     targets, then build and upload cipd packages if they don't already exist
     for that build id.
@@ -144,8 +176,8 @@ def RunSteps(api, props):
     ]
 
     for target, paths in ad_artifacts.items():
-        for path in paths:
-            args.extend(["-artifact", f"{target},{path}"])
+        for p in paths:
+            args.extend(["-artifact", f"{target},{p}"])
 
     api.step(f"download artifacts from branch: {props.git_branch} bid: {bid}", args)
 
@@ -211,7 +243,7 @@ def RunSteps(api, props):
     )
 
 
-def find_bid(api, artifacts, branch, luci_auth, ab_downloader):
+def find_bid(api: DEPS, artifacts, branch, luci_auth, ab_downloader):
     with api.step.nest("find latest build containing all artifacts"):
         args = [
             luci_auth,
@@ -252,7 +284,7 @@ def find_bid(api, artifacts, branch, luci_auth, ab_downloader):
         return bid
 
 
-def check_if_build_exists(api, cipd_tag, cipd_pkg_paths):
+def check_if_build_exists(api: DEPS, cipd_tag, cipd_pkg_paths):
     with api.step.nest("check if CIPD packages already exist for this bid"):
         for path in cipd_pkg_paths:
             found_pkgs = api.cipd.search(
@@ -265,7 +297,7 @@ def check_if_build_exists(api, cipd_tag, cipd_pkg_paths):
         return True
 
 
-def apply_transformations(api, artifacts, bid, download_root, pkg_to_path):
+def apply_transformations(api: DEPS, artifacts, bid, download_root, pkg_to_path):
     # TODO(fxb/125660): move transformations to android_downloader.
     """Apply transformations to files to make them suitable for the package.
     This currently supports a minimum set of exclusive transformations:
@@ -374,7 +406,7 @@ def apply_transformations(api, artifacts, bid, download_root, pkg_to_path):
 
 # Parses a given Android manifest, returning the dictionary mapping project name to its
 # associated Project object (with a None `checkout` field).
-def parse_manifest(api, manifest) -> dict[str, Project]:
+def parse_manifest(api: DEPS, manifest) -> dict[str, Project]:
     name_to_properties = api.python3(
         f"parse manifest: {api.path.basename(manifest)}",
         [api.resource("parse_manifest.py"), "--manifest", manifest],
@@ -399,7 +431,7 @@ def parse_manifest(api, manifest) -> dict[str, Project]:
     return projects
 
 
-def warn(api, text: str):
+def warn(api: DEPS, text: str):
     # It doesn't look like there's a better way to issue a warning: https://crbug.com/40581344.
     api.step.empty(
         text,
@@ -408,7 +440,7 @@ def warn(api, text: str):
     )
 
 
-def report_version_history(api, pkg_to_path):
+def report_version_history(api: DEPS, pkg_to_path):
     with api.step.nest("report version history"):
         previous_timestamp_versions: list[tuple[int, str]] = []
         current_repository_versions: dict[tuple[str, str], bool] = dict()
@@ -488,7 +520,7 @@ def report_version_history(api, pkg_to_path):
             )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def properties(**kwargs):
         defaults = {
             "git_branch": "android-branch",

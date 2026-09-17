@@ -10,23 +10,39 @@ recipe. See parent.py for details.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.recipe_wrapper_test.child import InputProperties
 
+from RECIPE_MODULES.fuchsia import raw_result as raw_result_module
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    properties as properties_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/raw_result",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    properties: properties_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    properties: properties_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     if not props.recipe_wrapper_enabled:
         return RawResult(
             summary_markdown="checks failed: recipe_wrapper didn't forward "
@@ -39,7 +55,7 @@ def RunSteps(api, props):
     step.presentation.properties["output_property"] = "arbitrary-value"
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield api.test("basic") + api.properties(recipe_wrapper_enabled=True)
 
     yield api.test("properties_missing", status="FAILURE")

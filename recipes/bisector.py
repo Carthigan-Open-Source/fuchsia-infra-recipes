@@ -6,26 +6,31 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from dataclasses import dataclass
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.recipe_engine import result as result_pb
 from PB.recipes.fuchsia.bisector import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    bisector as bisector_module,
+    raw_result as raw_result_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 
-DEPS = [
-    "fuchsia/bisector",
-    "fuchsia/raw_result",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    bisector: bisector_module.API
+    raw_result: raw_result_module.API
+
 
 PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(
-    api: recipe_api.RecipeScriptApi, props: InputProperties
-) -> result_pb.RawResult | None:
+def RunSteps(api: DEPS, props: InputProperties) -> result_pb.RawResult | None:
     return api.bisector(props.bisector_options)
 
 

@@ -4,14 +4,27 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api
+
+from RECIPE_MODULES.fuchsia import cipd_ensure as cipd_ensure_module
+from RECIPE_MODULES.recipe_engine import (
+    json as json_module,
+    raw_io as raw_io_module,
+    step as step_module,
+)
+
 from .api import GitilesApi as API
 from .test_api import GitilesTestApi as TEST_API
 
-DEPS = [
-    "fuchsia/cipd_ensure",
-    "recipe_engine/json",
-    "recipe_engine/raw_io",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    cipd_ensure: cipd_ensure_module.API
+    json: json_module.API
+    raw_io: raw_io_module.API
+    step: step_module.API
+
 
 __all__ = ["API", "DEPS", "TEST_API"]

@@ -5,27 +5,49 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.recipes.fuchsia.contrib.mingw import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    git_checkout as git_checkout_module,
+    raw_result as raw_result_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    platform as platform_module,
+    properties as properties_module,
+)
 
-DEPS = [
-    "fuchsia/git_checkout",
-    "fuchsia/raw_result",
-    "recipe_engine/buildbucket",
-    "recipe_engine/platform",
-    "recipe_engine/properties",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket: buildbucket_module.API
+    git_checkout: git_checkout_module.API
+    platform: platform_module.API
+    properties: properties_module.API
+    raw_result: raw_result_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket: buildbucket_module.TEST_API
+    platform: platform_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     api.git_checkout(props.remote, fallback_ref=props.revision)
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield (
         api.test("ci_linux_x64")
         + api.buildbucket.ci_build(

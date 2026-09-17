@@ -4,18 +4,38 @@
 
 from __future__ import annotations
 
-from recipe_engine import post_process
+from dataclasses import dataclass
+
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.recipe_modules.fuchsia.cipd_util.tests.service_account import (
     ServiceAccountInputProperties,
 )
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/cipd_util",
-    "recipe_engine/cipd",
-    "recipe_engine/properties",
-]
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    cipd_util as cipd_util_module,
+)
+from RECIPE_MODULES.recipe_engine import (
+    cipd as cipd_module,
+    properties as properties_module,
+)
+
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket_util: buildbucket_util_module.API
+    cipd: cipd_module.API
+    cipd_util: cipd_util_module.API
+    properties: properties_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+    cipd: cipd_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 _PACKAGE = "fuchsia/test/package"
 
@@ -31,7 +51,7 @@ PROPERTIES = ServiceAccountInputProperties
 _AUTHORIZED_UPLOADER = "service@fuchsia-infra.iam.gserviceaccount.com"
 
 
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     package = props.package or _PACKAGE
     api.cipd_util.check_uploader(
         [package],
@@ -40,7 +60,7 @@ def RunSteps(api, props):
     )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def props(
         *,
         allowed_uploader: str = _AUTHORIZED_UPLOADER,

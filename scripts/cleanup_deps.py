@@ -306,6 +306,8 @@ def analyze_module(module_dir, repo_name):
     if not os.path.exists(init_path):
         raise Exception(f"recipe module {module_name} has no __init__.py file")
     init_file = FileWithDEPS(init_path, repo_name)
+    if not init_file.original_deps:
+        return init_file
     for subdir, subdirs, files in os.walk(module_dir, topdown=True):
         # The "examples" directory contains standalone recipes that don't
         # relate to the recipe module's DEPS and shouldn't be taken into
@@ -397,7 +399,11 @@ class FindDepsVisitor(ast.NodeTransformer):
         if node.module:
             parts = node.module.split(".")
             if parts[0] == "RECIPE_MODULES":
-                self._deps.append(f"{parts[1]}/{parts[2]}")
+                if len(parts) >= 3:
+                    self._deps.append(f"{parts[1]}/{parts[2]}")
+                elif len(parts) == 2:
+                    for alias in node.names:
+                        self._deps.append(f"{parts[1]}/{alias.name}")
 
         return self.generic_visit(node)
 

@@ -7,24 +7,44 @@ Recipe to roll the last known good fuchsia images for hardware in infrastructure
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.recipe_modules.fuchsia.auto_roller.options import Options
 
+from RECIPE_MODULES.fuchsia import (
+    auto_roller as auto_roller_module,
+    git_checkout as git_checkout_module,
+    lkg as lkg_module,
+    raw_result as raw_result_module,
+    yaml as yaml_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import properties as properties_module
 
-DEPS = [
-    "fuchsia/auto_roller",
-    "fuchsia/git_checkout",
-    "fuchsia/lkg",
-    "fuchsia/raw_result",
-    "fuchsia/yaml",
-    "recipe_engine/properties",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    auto_roller: auto_roller_module.API
+    git_checkout: git_checkout_module.API
+    lkg: lkg_module.API
+    properties: properties_module.API
+    raw_result: raw_result_module.API
+    yaml: yaml_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    auto_roller: auto_roller_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 PROPERTIES = Options
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     salt_path, _ = api.git_checkout(props.remote)
     lkg_path = salt_path / "pillar" / "known_good_versions.sls"
 
@@ -68,7 +88,7 @@ def RunSteps(api, props):
     )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     repo = "https://fuchsia.googlesource.com/infra/salt"
     yield (
         api.test("roll")

@@ -4,14 +4,30 @@
 
 from __future__ import annotations
 
-DEPS = [
-    "fuchsia/platform_util",
-    "recipe_engine/platform",
-    "recipe_engine/step",
-]
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import platform_util as platform_util_module
+from RECIPE_MODULES.recipe_engine import (
+    platform as platform_module,
+    step as step_module,
+)
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    platform: platform_module.API
+    platform_util: platform_util_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    platform: platform_module.TEST_API
+
+
+def RunSteps(api: DEPS):
     platform = api.platform_util.platform("fuchsia-arm64")
     assert platform.is_fuchsia
     assert platform.normalized_platform_name == "fuchsia"
@@ -42,6 +58,6 @@ def RunSteps(api):
     step_result.presentation.logs["string"] = [str(platform)]
 
 
-def GenTests(api):
-    for platform in ("linux", "mac", "win"):
-        yield api.test(platform) + api.platform.name(platform)
+def GenTests(api: TEST_DEPS):
+    for plat in ("linux", "mac", "win"):
+        yield api.test(plat) + api.platform.name(plat)

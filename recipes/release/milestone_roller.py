@@ -6,30 +6,57 @@
 
 from __future__ import annotations
 
-from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb2,
+    common as common_pb2,
+)
 from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.release.milestone_roller import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    auto_roller as auto_roller_module,
+    checkout as checkout_module,
+    raw_result as raw_result_module,
+    release as release_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    file as file_module,
+    json as json_module,
+    properties as properties_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/auto_roller",
-    "fuchsia/checkout",
-    "fuchsia/raw_result",
-    "fuchsia/release",
-    "recipe_engine/file",
-    "recipe_engine/json",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    auto_roller: auto_roller_module.API
+    checkout: checkout_module.API
+    file: file_module.API
+    json: json_module.API
+    properties: properties_module.API
+    raw_result: raw_result_module.API
+    release: release_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    auto_roller: auto_roller_module.TEST_API
+    properties: properties_module.TEST_API
+    release: release_module.TEST_API
+
 
 PROPERTIES = InputProperties
 COMMIT_MESSAGE = """[roll] Roll MILESTONE from {current} to {target}"""
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest,
         remote=props.remote,
@@ -127,7 +154,7 @@ def RunSteps(api, props):
     return api.auto_roller.raw_result(change)
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     default_props = api.properties(
         project="integration",
         manifest="minimal",

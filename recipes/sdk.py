@@ -33,33 +33,71 @@ SDK (and possibly companion images) are compatible.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 from google.protobuf import json_format, struct_pb2
+
+from recipe_engine import recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.fuchsia.build import InputProperties as SubbuildProperties
 from PB.recipes.fuchsia.sdk import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    bundle_fetcher as bundle_fetcher_module,
+    cas_util as cas_util_module,
+    checkout as checkout_module,
+    cipd_util as cipd_util_module,
+    fxt as fxt_module,
+    gsutil as gsutil_module,
+    presubmit_util as presubmit_util_module,
+    raw_result as raw_result_module,
+    subbuild as subbuild_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    archive as archive_module,
+    buildbucket as buildbucket_module,
+    file as file_module,
+    path as path_module,
+    platform as platform_module,
+    properties as properties_module,
+    raw_io as raw_io_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/bundle_fetcher",
-    "fuchsia/cas_util",
-    "fuchsia/checkout",
-    "fuchsia/cipd_util",
-    "fuchsia/fxt",
-    "fuchsia/gsutil",
-    "fuchsia/presubmit_util",
-    "fuchsia/raw_result",
-    "fuchsia/subbuild",
-    "recipe_engine/archive",
-    "recipe_engine/buildbucket",
-    "recipe_engine/file",
-    "recipe_engine/path",
-    "recipe_engine/platform",
-    "recipe_engine/properties",
-    "recipe_engine/raw_io",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    archive: archive_module.API
+    buildbucket: buildbucket_module.API
+    buildbucket_util: buildbucket_util_module.API
+    bundle_fetcher: bundle_fetcher_module.API
+    cas_util: cas_util_module.API
+    checkout: checkout_module.API
+    cipd_util: cipd_util_module.API
+    file: file_module.API
+    fxt: fxt_module.API
+    gsutil: gsutil_module.API
+    path: path_module.API
+    platform: platform_module.API
+    presubmit_util: presubmit_util_module.API
+    properties: properties_module.API
+    raw_io: raw_io_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+    subbuild: subbuild_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket: buildbucket_module.TEST_API
+    buildbucket_util: buildbucket_util_module.TEST_API
+    fxt: fxt_module.TEST_API
+    presubmit_util: presubmit_util_module.TEST_API
+    properties: properties_module.TEST_API
+    subbuild: subbuild_module.TEST_API
+
 
 # The name of the output file from bundle_fetcher describing the product bundles
 # which should be uploaded with the SDK.
@@ -80,7 +118,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     companion_image_builds = {}
     if props.companion_images:
         with api.step.nest("launch companion image subbuilds") as presentation:
@@ -245,7 +283,7 @@ def RunSteps(api, props):
         )
 
 
-def fetch_sdk_from_subbuild(api, build_proto, output_key, artifact_type):
+def fetch_sdk_from_subbuild(api: DEPS, build_proto, output_key, artifact_type):
     with api.step.nest(f"fetch {artifact_type} artifacts"):
         try:
             digest = api.subbuild.get_property(build_proto, output_key)
@@ -256,7 +294,7 @@ def fetch_sdk_from_subbuild(api, build_proto, output_key, artifact_type):
         return output_path
 
 
-def run_core_sdk_steps(api, sdk_build):
+def run_core_sdk_steps(api: DEPS, sdk_build):
     core_sdk_path = fetch_sdk_from_subbuild(
         api,
         sdk_build,
@@ -276,7 +314,7 @@ def run_core_sdk_steps(api, sdk_build):
     return core_sdk_archive_paths[0]
 
 
-def run_bazel_sdk_steps(api, sdk_build):
+def run_bazel_sdk_steps(api: DEPS, sdk_build):
     return fetch_sdk_from_subbuild(
         api,
         sdk_build,
@@ -285,7 +323,7 @@ def run_bazel_sdk_steps(api, sdk_build):
     )
 
 
-def run_rules_fuchsia_steps(api, sdk_build):
+def run_rules_fuchsia_steps(api: DEPS, sdk_build):
     return fetch_sdk_from_subbuild(
         api,
         sdk_build,
@@ -295,7 +333,7 @@ def run_rules_fuchsia_steps(api, sdk_build):
 
 
 def run_companion_image_steps(
-    api,
+    api: DEPS,
     companion_image_builds,
     package_overrides,
     product_bundles,
@@ -335,7 +373,7 @@ def run_companion_image_steps(
 
 
 def run_upload_steps(
-    api,
+    api: DEPS,
     props,
     core_sdk_archive_path,
     bazel_sdk_path,
@@ -480,7 +518,7 @@ def run_upload_steps(
 
 
 def run_external_tests(
-    api,
+    api: DEPS,
     sdk_id,
     bucket,
     sdk_gcs_prefix,
@@ -527,7 +565,7 @@ def run_external_tests(
     )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def properties(**kwargs):
         props = {
             "gcs_bucket": "fuchsia",

@@ -4,15 +4,26 @@
 
 from __future__ import annotations
 
-from recipe_engine import post_process
+from dataclasses import dataclass
 
-DEPS = [
-    "fuchsia/gerrit",
-    "recipe_engine/buildbucket",
-]
+from recipe_engine import post_process, recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import gerrit as gerrit_module
+from RECIPE_MODULES.recipe_engine import buildbucket as buildbucket_module
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket: buildbucket_module.API
+    gerrit: gerrit_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket: buildbucket_module.TEST_API
+
+
+def RunSteps(api: DEPS):
     change_details = {
         "id": "project~branch~Iabcdef",
         "current_revision_number": 2,
@@ -75,7 +86,7 @@ def RunSteps(api):
     )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield (
         api.test("basic")
         + api.buildbucket.try_build(

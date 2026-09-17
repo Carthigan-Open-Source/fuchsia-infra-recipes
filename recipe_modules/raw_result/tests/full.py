@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from dataclasses import dataclass
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
 
@@ -14,13 +15,25 @@ from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb
 from PB.recipe_engine import result as result_pb
 from PB.recipe_modules.fuchsia.raw_result.tests.full import InputProperties
 
+from RECIPE_MODULES.fuchsia import raw_result as raw_result_module
 from RECIPE_MODULES.fuchsia.raw_result import api as raw_result_api
+from RECIPE_MODULES.recipe_engine import (
+    properties as properties_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/raw_result",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    properties: properties_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    properties: properties_module.TEST_API
+
 
 INLINE_PROPERTIES_PROTO = """
 message InputProperties {
@@ -35,7 +48,7 @@ PROPERTIES = InputProperties
 
 @raw_result_api.wrap_run_steps
 def RunSteps(
-    api: recipe_api.RecipeScriptApi,
+    api: DEPS,
     props: InputProperties,
 ) -> result_pb.RawResult | None:
     if props.result == "step_failure":
@@ -68,7 +81,7 @@ def RunSteps(
     api.step.empty("should never get here")  # pragma: no cover
 
 
-def GenTests(api) -> Iterator[recipe_test_api.TestData]:
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     def test(name, *args, **kwargs) -> recipe_test_api.TestData:
         bisector = False
         result = name

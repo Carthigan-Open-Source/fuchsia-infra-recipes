@@ -6,40 +6,80 @@
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 
-from recipe_engine import post_process
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 from PB.recipes.fuchsia.contrib.cmake import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    cas_util as cas_util_module,
+    cipd_util as cipd_util_module,
+    cmake as cmake_module,
+    git as git_module,
+    git_checkout as git_checkout_module,
+    go as go_module,
+    linux_sdk as linux_sdk_module,
+    macos_sdk as macos_sdk_module,
+    ninja as ninja_module,
+    platform_util as platform_util_module,
+    raw_result as raw_result_module,
+    toolchain_3p_libs as toolchain_3p_libs_module,
+    uploader_util as uploader_util_module,
+    windows_sdk as windows_sdk_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    cipd as cipd_module,
+    context as context_module,
+    file as file_module,
+    path as path_module,
+    platform as platform_module,
+    properties as properties_module,
+    proto as proto_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/cas_util",
-    "fuchsia/cipd_util",
-    "fuchsia/cmake",
-    "fuchsia/git",
-    "fuchsia/git_checkout",
-    "fuchsia/go",
-    "fuchsia/linux_sdk",
-    "fuchsia/macos_sdk",
-    "fuchsia/ninja",
-    "fuchsia/platform_util",
-    "fuchsia/raw_result",
-    "fuchsia/toolchain_3p_libs",
-    "fuchsia/uploader_util",
-    "fuchsia/windows_sdk",
-    "recipe_engine/buildbucket",
-    "recipe_engine/cipd",
-    "recipe_engine/context",
-    "recipe_engine/file",
-    "recipe_engine/path",
-    "recipe_engine/platform",
-    "recipe_engine/properties",
-    "recipe_engine/proto",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket: buildbucket_module.API
+    buildbucket_util: buildbucket_util_module.API
+    cas_util: cas_util_module.API
+    cipd: cipd_module.API
+    cipd_util: cipd_util_module.API
+    cmake: cmake_module.API
+    context: context_module.API
+    file: file_module.API
+    git: git_module.API
+    git_checkout: git_checkout_module.API
+    go: go_module.API
+    linux_sdk: linux_sdk_module.API
+    macos_sdk: macos_sdk_module.API
+    ninja: ninja_module.API
+    path: path_module.API
+    platform: platform_module.API
+    platform_util: platform_util_module.API
+    properties: properties_module.API
+    proto: proto_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+    toolchain_3p_libs: toolchain_3p_libs_module.API
+    uploader_util: uploader_util_module.API
+    windows_sdk: windows_sdk_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+    cipd: cipd_module.TEST_API
+    git: git_module.TEST_API
+    platform: platform_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
@@ -51,7 +91,7 @@ CIPD_SERVER_HOST = "chrome-infra-packages.appspot.com"
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     host_platform = api.platform_util.host
     target_platform = (
         api.platform_util.platform(props.platform) if props.platform else host_platform
@@ -213,17 +253,17 @@ def RunSteps(api, props):
         )
 
 
-def relpath(api, path):
+def relpath(api: DEPS, path):
     return str(api.path.relpath(path, api.path.start_dir))
 
 
-def GenTests(api):
-    for platform in ("linux", "mac", "win"):
+def GenTests(api: TEST_DEPS):
+    for plat in ("linux", "mac", "win"):
         yield (
             api.buildbucket_util.test(
-                platform, bucket="prod", git_repo=GIT_URL, revision="a" * 40
+                plat, bucket="prod", git_repo=GIT_URL, revision="a" * 40
             )
-            + api.platform.name(platform)
+            + api.platform.name(plat)
         )
 
     yield (

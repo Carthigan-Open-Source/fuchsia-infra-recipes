@@ -4,13 +4,21 @@
 
 from __future__ import annotations
 
-DEPS = [
-    "fuchsia/dpi",
-    "recipe_engine/path",
-]
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import dpi as dpi_module
+from RECIPE_MODULES.recipe_engine import path as path_module
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    dpi: dpi_module.API
+    path: path_module.API
+
+
+def RunSteps(api: DEPS):
     api.dpi.upload(
         "upload",
         api.path.start_dir / "build",
@@ -28,5 +36,5 @@ def RunSteps(api):
     )
 
 
-def GenTests(api):
+def GenTests(api: recipe_test_api.RecipeTestApi):
     yield api.test("basic")

@@ -25,29 +25,62 @@ A separate pgo recipe will optimize using the profiles to better optimize compil
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.recipe_modules.recipe_engine.led.properties import (
     InputProperties as LedInputProperties,
 )
 from PB.recipes.fuchsia.fuchsia.profile import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    build as build_module,
+    buildbucket_util as buildbucket_util_module,
+    cas_util as cas_util_module,
+    checkout as checkout_module,
+    cipd_util as cipd_util_module,
+    raw_result as raw_result_module,
+    subbuild as subbuild_module,
+    testing as testing_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    file as file_module,
+    path as path_module,
+    properties as properties_module,
+    step as step_module,
+    swarming as swarming_module,
+)
 
-DEPS = [
-    "fuchsia/build",
-    "fuchsia/buildbucket_util",
-    "fuchsia/cas_util",
-    "fuchsia/checkout",
-    "fuchsia/cipd_util",
-    "fuchsia/raw_result",
-    "fuchsia/subbuild",
-    "fuchsia/testing",
-    "recipe_engine/buildbucket",
-    "recipe_engine/file",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-    "recipe_engine/swarming",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    build: build_module.API
+    buildbucket: buildbucket_module.API
+    buildbucket_util: buildbucket_util_module.API
+    cas_util: cas_util_module.API
+    checkout: checkout_module.API
+    cipd_util: cipd_util_module.API
+    file: file_module.API
+    path: path_module.API
+    properties: properties_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+    subbuild: subbuild_module.API
+    swarming: swarming_module.API
+    testing: testing_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket: buildbucket_module.TEST_API
+    buildbucket_util: buildbucket_util_module.TEST_API
+    properties: properties_module.TEST_API
+    subbuild: subbuild_module.TEST_API
+    swarming: swarming_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
@@ -56,7 +89,7 @@ TASK_IDS_PROPERTY = "test-swarming-task-ids"
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     build_ids = list(props.child_build_ids)
     if not props.child_build_ids:
         with api.step.nest("get builders to launch") as pres:
@@ -87,8 +120,8 @@ def RunSteps(api, props):
 
     profile_file_list = []
     profile_inputs_tree = api.file.symlink_tree(api.path.mkdtemp("profile_inputs"))
-    for build in builds:
-        task_ids = get_output_property(build, TASK_IDS_PROPERTY)
+    for b in builds:
+        task_ids = get_output_property(b, TASK_IDS_PROPERTY)
         if not task_ids:
             continue
         # All tasks should have been completed, so there's no need to have a timeout.
@@ -110,7 +143,7 @@ def RunSteps(api, props):
                 profile_inputs_tree.register_link(
                     target=results_dir,
                     linkname=profile_inputs_tree.root.joinpath(
-                        f"{build.builder.builder}-{api.testing.shard_name_from_task(result.name)}"
+                        f"{b.builder.builder}-{api.testing.shard_name_from_task(result.name)}"
                     ),
                 )
                 host_profiles = api.file.listdir(
@@ -196,7 +229,7 @@ def get_output_property(build, property_name):
     return property_value
 
 
-def get_builds(api, builder_names, properties=None, step_name="launch builders"):
+def get_builds(api: DEPS, builder_names, properties=None, step_name="launch builders"):
     builders_to_launch = list(builder_names)
     with api.step.nest(step_name) as presentation:
         builds = api.subbuild.launch(
@@ -208,7 +241,7 @@ def get_builds(api, builder_names, properties=None, step_name="launch builders")
     return [build.build_id for build in builds.values()]
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     collect_steps = api.step_data(
         "collect",
         api.swarming.collect(

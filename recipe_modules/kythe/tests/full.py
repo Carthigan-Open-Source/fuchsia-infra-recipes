@@ -4,16 +4,38 @@
 
 from __future__ import annotations
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/kythe",
-    "recipe_engine/buildbucket",
-    "recipe_engine/file",
-    "recipe_engine/path",
-]
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    kythe as kythe_module,
+)
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    file as file_module,
+    path as path_module,
+)
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket: buildbucket_module.API
+    buildbucket_util: buildbucket_util_module.API
+    file: file_module.API
+    kythe: kythe_module.API
+    path: path_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket: buildbucket_module.TEST_API
+    file: file_module.TEST_API
+    kythe: kythe_module.TEST_API
+
+
+def RunSteps(api: DEPS):
     # api.kythe.kythe_dir needs to be both set and not set for coverage to be
     # complete, and this was easy.
     if api.buildbucket_util.is_tryjob:
@@ -30,7 +52,7 @@ def RunSteps(api):
     )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield api.test("try") + api.buildbucket.try_build() + api.kythe.valid()
 
     yield (

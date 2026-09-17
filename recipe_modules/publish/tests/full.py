@@ -4,13 +4,26 @@
 
 from __future__ import annotations
 
-DEPS = [
-    "fuchsia/publish",
-    "recipe_engine/json",
-]
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import publish as publish_module
+from RECIPE_MODULES.recipe_engine import json as json_module
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    json: json_module.API
+    publish: publish_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    json: json_module.TEST_API
+
+
+def RunSteps(api: DEPS):
     api.publish.release(
         "propose release",
         "product",
@@ -31,7 +44,7 @@ def RunSteps(api):
     )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield (
         api.test("basic")
         + api.step_data(

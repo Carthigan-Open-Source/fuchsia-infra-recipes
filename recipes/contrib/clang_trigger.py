@@ -7,32 +7,56 @@
 from __future__ import annotations
 
 import datetime
+from dataclasses import dataclass
 from urllib.parse import urlparse
 
 from google.protobuf import timestamp_pb2
 
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builder_common as builder_common_pb2,
-)
-from PB.go.chromium.org.luci.buildbucket.proto import (
     builds_service as builds_service_pb2,
+    common as common_pb2,
 )
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipes.fuchsia.contrib.clang_trigger import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    gitiles as gitiles_module,
+    raw_result as raw_result_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    json as json_module,
+    properties as properties_module,
+    step as step_module,
+    swarming as swarming_module,
+    time as time_module,
+)
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/gitiles",
-    "fuchsia/raw_result",
-    "recipe_engine/buildbucket",
-    "recipe_engine/json",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-    "recipe_engine/swarming",
-    "recipe_engine/time",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket: buildbucket_module.API
+    buildbucket_util: buildbucket_util_module.API
+    gitiles: gitiles_module.API
+    json: json_module.API
+    properties: properties_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+    swarming: swarming_module.API
+    time: time_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket: buildbucket_module.TEST_API
+    buildbucket_util: buildbucket_util_module.TEST_API
+    json: json_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 PROPERTIES = InputProperties
 _SECONDS_PER_DAY = 24 * 3600
@@ -41,7 +65,7 @@ MAX_NUMBER_OF_BUILD = 30
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     if not props.start_time_delta_days:
         props.start_time_delta_days = 1
     # Read commit history.
@@ -183,7 +207,12 @@ def RunSteps(api, props):
 
 
 def gen_build_message(
-    api, id_offset, builder, revision, bucket="toolchain.ci", status="SUCCESS"
+    api: TEST_DEPS,
+    id_offset,
+    builder,
+    revision,
+    bucket="toolchain.ci",
+    status="SUCCESS",
 ):
     return api.buildbucket.ci_build_message(
         build_id=8945511751514863184 + id_offset,
@@ -195,7 +224,7 @@ def gen_build_message(
     )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     default_properties = api.properties(
         input_builders=[
             "clang-linux-arm64",

@@ -4,20 +4,46 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_modules.fuchsia.subbuild.tests.full import InputProperties
 from PB.recipe_modules.recipe_engine.led.properties import (
     InputProperties as LedInputProperties,
 )
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/subbuild",
-    "recipe_engine/json",
-    "recipe_engine/properties",
-    "recipe_engine/raw_io",
-    "recipe_engine/step",
-]
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    subbuild as subbuild_module,
+)
+from RECIPE_MODULES.recipe_engine import (
+    json as json_module,
+    properties as properties_module,
+    raw_io as raw_io_module,
+    step as step_module,
+)
+
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket_util: buildbucket_util_module.API
+    json: json_module.API
+    properties: properties_module.API
+    raw_io: raw_io_module.API
+    step: step_module.API
+    subbuild: subbuild_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+    json: json_module.TEST_API
+    properties: properties_module.TEST_API
+    raw_io: raw_io_module.TEST_API
+    subbuild: subbuild_module.TEST_API
+
 
 INLINE_PROPERTIES_PROTO = """
 message InputProperties {
@@ -35,7 +61,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     with api.step.nest("launch builds") as presentation:
         builds = api.subbuild.launch(
             props.builder_names,
@@ -53,7 +79,7 @@ def RunSteps(api, props):
             )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     ci_subbuild1 = api.subbuild.ci_build_message(
         build_id=8945511751514863184,
         builder="builder-subbuild1",

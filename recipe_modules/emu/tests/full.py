@@ -4,16 +4,23 @@
 
 from __future__ import annotations
 
-DEPS = [
-    "fuchsia/emu",
-]
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import emu as emu_module
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    emu: emu_module.API
+
+
+def RunSteps(api: DEPS):
     api.emu.is_emulator_type("AEMU")
     api.emu.is_emulator_type("crosvm")
     api.emu.is_emulator_type("QEMU")
 
 
-def GenTests(api):
-    yield api.emu.test("default")
+def GenTests(api: recipe_test_api.RecipeTestApi):
+    yield api.test("default")

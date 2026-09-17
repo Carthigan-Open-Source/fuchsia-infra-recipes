@@ -7,23 +7,43 @@ from __future__ import annotations
 
 import datetime
 import enum
+from dataclasses import dataclass
 
-from recipe_engine import recipe_api
+from recipe_engine import recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_engine import result as result_pb2
 from PB.recipes.fuchsia.contrib.toolchain_cipd_ref_tagger import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    raw_result as raw_result_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    cipd as cipd_module,
+    properties as properties_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/raw_result",
-    "recipe_engine/buildbucket",
-    "recipe_engine/cipd",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket: buildbucket_module.API
+    buildbucket_util: buildbucket_util_module.API
+    cipd: cipd_module.API
+    properties: properties_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket: buildbucket_module.TEST_API
+    cipd: cipd_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 PROPERTIES = InputProperties
 _SECONDS_PER_DAY = 24 * 3600
@@ -34,7 +54,7 @@ LLVM_OUTPUT_PROPERTY = "candidate_llvm_version"
 
 @wrap_run_steps
 def RunSteps(
-    api: recipe_api.RecipeScriptApi,
+    api: DEPS,
     props: InputProperties,
 ):
     refs = props.refs or ["nightly"]
@@ -92,7 +112,7 @@ class SetStatus(enum.Enum):
 
 
 def set_ref(
-    api: recipe_api.RecipeScriptApi,
+    api: DEPS,
     name: str,
     version: str,
     ref: str,
@@ -119,7 +139,7 @@ def set_ref(
         return SetStatus.NEWLY_SET
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     version = "git_revision:521080386e13f6708dff74e80008aa276ee3cde9"
     # roller_name="clang-rust-toolchain-latest-roller-dryrun"
     roller_name = "dryrunroller"

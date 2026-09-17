@@ -4,12 +4,19 @@
 
 from __future__ import annotations
 
-DEPS = [
-    "fuchsia/cipd_resolver",
-]
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import cipd_resolver as cipd_resolver_module
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    cipd_resolver: cipd_resolver_module.API
+
+
+def RunSteps(api: DEPS):
     api.cipd_resolver.resolve_common_tags(
         ref="latest",
         tag_name="git_revision",
@@ -18,5 +25,5 @@ def RunSteps(api):
     )
 
 
-def GenTests(api):
+def GenTests(api: recipe_test_api.RecipeTestApi):
     yield api.test("basic")

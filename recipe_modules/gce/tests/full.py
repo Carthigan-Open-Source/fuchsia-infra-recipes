@@ -4,16 +4,32 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 
-DEPS = [
-    "fuchsia/gce",
-    "recipe_engine/buildbucket",
-    "recipe_engine/path",
-]
+from RECIPE_MODULES.fuchsia import gce as gce_module
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    path as path_module,
+)
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket: buildbucket_module.API
+    gce: gce_module.API
+    path: path_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket: buildbucket_module.TEST_API
+
+
+def RunSteps(api: DEPS):
     api.gce.create_image(
         "http://gce-endpoint",
         "cloud-project",
@@ -33,7 +49,7 @@ def RunSteps(api):
     )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield api.test("basic") + api.buildbucket.build(
         build_pb2.Build(
             infra=build_pb2.BuildInfra(

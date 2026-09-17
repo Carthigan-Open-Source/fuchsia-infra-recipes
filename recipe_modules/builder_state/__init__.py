@@ -4,16 +4,28 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api
+
 from PB.recipe_modules.fuchsia.builder_state.properties import InputProperties
+
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    json as json_module,
+    step as step_module,
+)
 
 from .api import BuilderStateApi as API
 from .test_api import BuilderStateTestApi as TEST_API
 
-DEPS = [
-    "recipe_engine/buildbucket",
-    "recipe_engine/json",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket: buildbucket_module.API
+    json: json_module.API
+    step: step_module.API
+
 
 PROPERTIES = InputProperties
 

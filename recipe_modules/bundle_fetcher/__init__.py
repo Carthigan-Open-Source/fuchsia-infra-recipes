@@ -4,11 +4,20 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api
+
+from RECIPE_MODULES.fuchsia import cipd_ensure as cipd_ensure_module
+from RECIPE_MODULES.recipe_engine import step as step_module
+
 from .api import BundleFetcherApi as API
 
-DEPS = [
-    "fuchsia/cipd_ensure",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    cipd_ensure: cipd_ensure_module.API
+    step: step_module.API
+
 
 __all__ = ["API", "DEPS"]

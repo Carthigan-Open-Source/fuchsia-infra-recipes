@@ -4,10 +4,18 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api
+
+from RECIPE_MODULES.recipe_engine import platform as platform_module
+
 from .api import PlatformUtilApi as API
 
-DEPS = [
-    "recipe_engine/platform",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    platform: platform_module.API
+
 
 __all__ = ["API", "DEPS"]

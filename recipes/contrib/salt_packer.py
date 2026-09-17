@@ -8,31 +8,59 @@ Recipe to build GCE images with Packer.
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.contrib.salt_packer import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    git as git_module,
+    git_checkout as git_checkout_module,
+    raw_result as raw_result_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    context as context_module,
+    file as file_module,
+    futures as futures_module,
+    path as path_module,
+    properties as properties_module,
+    raw_io as raw_io_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/git",
-    "fuchsia/git_checkout",
-    "fuchsia/raw_result",
-    "recipe_engine/context",
-    "recipe_engine/file",
-    "recipe_engine/futures",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-    "recipe_engine/raw_io",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket_util: buildbucket_util_module.API
+    context: context_module.API
+    file: file_module.API
+    futures: futures_module.API
+    git: git_module.API
+    git_checkout: git_checkout_module.API
+    path: path_module.API
+    properties: properties_module.API
+    raw_io: raw_io_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+    file: file_module.TEST_API
+    properties: properties_module.TEST_API
+    raw_io: raw_io_module.TEST_API
+
 
 PROPERTIES = InputProperties
 TEMPLATE_SUFFIX = ".packer.generated.json"
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     salt_path, revision = api.git_checkout(props.repo)
 
     # Get a short revision, image names must be < 64 characters
@@ -88,7 +116,7 @@ def RunSteps(api, props):
             raise api.step.StepFailure("BUILDS FAILED")
 
 
-def do_packer_builder(api, revision, dry_run, template_path):
+def do_packer_builder(api: DEPS, revision, dry_run, template_path):
     build = api.path.basename(template_path).replace(TEMPLATE_SUFFIX, "")
     with api.step.nest(build):
         result = api.step(
@@ -134,7 +162,7 @@ def do_packer_builder(api, revision, dry_run, template_path):
         return False
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     state_failures = """
      fail: ----------
      fail:           ID: /etc/systemd/system/gce-provider-start-agent.service

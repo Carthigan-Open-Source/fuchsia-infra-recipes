@@ -4,16 +4,27 @@
 
 from __future__ import annotations
 
-from recipe_engine import post_process
+from dataclasses import dataclass
 
-DEPS = [
-    "fuchsia/gcloud",
-    "recipe_engine/path",
-    "recipe_engine/step",
-]
+from recipe_engine import post_process, recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import gcloud as gcloud_module
+from RECIPE_MODULES.recipe_engine import path as path_module, step as step_module
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    gcloud: gcloud_module.API
+    path: path_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    gcloud: gcloud_module.TEST_API
+
+
+def RunSteps(api: DEPS):
     api.gcloud(
         "alpha",
         "remote-build-execution",
@@ -85,7 +96,7 @@ def RunSteps(api):
     )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield (
         api.test("example")
         + api.gcloud.storage_list(

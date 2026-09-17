@@ -4,18 +4,35 @@
 
 from __future__ import annotations
 
-from recipe_engine import post_process
+from dataclasses import dataclass
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/git_roll_util",
-    "fuchsia/gitiles",
-    "fuchsia/roll_commit_message",
-    "recipe_engine/step",
-]
+from recipe_engine import post_process, recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    git_roll_util as git_roll_util_module,
+    gitiles as gitiles_module,
+    roll_commit_message as roll_commit_message_module,
+)
+from RECIPE_MODULES.recipe_engine import step as step_module
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket_util: buildbucket_util_module.API
+    git_roll_util: git_roll_util_module.API
+    gitiles: gitiles_module.API
+    roll_commit_message: roll_commit_message_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+    gitiles: gitiles_module.TEST_API
+
+
+def RunSteps(api: DEPS):
     project_remote = "../test_repo"
     base_remote = "http://foobaz.googlesource.com/root_repo"
 
@@ -44,7 +61,7 @@ def RunSteps(api):
     api.git_roll_util.resolve_new_revision("test_repo", "123")
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     DEFAULT_NEW_REV = "fc4dc762688d2263b254208f444f5c0a4b91bc07"
 
     def test(name, *args, **kwargs):

@@ -4,17 +4,33 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.go.chromium.org.luci.lucictx import sections as sections_pb2
 
-DEPS = [
-    "fuchsia/ninja",
-    "fuchsia/resultdb_util",
-    "recipe_engine/context",
-    "recipe_engine/path",
-]
+from RECIPE_MODULES.fuchsia import (
+    ninja as ninja_module,
+    resultdb_util as resultdb_util_module,
+)
+from RECIPE_MODULES.recipe_engine import context as context_module, path as path_module
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    context: context_module.API
+    ninja: ninja_module.API
+    path: path_module.API
+    resultdb_util: resultdb_util_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    context: context_module.TEST_API
+
+
+def RunSteps(api: DEPS):
     build_dir = api.path.start_dir
     api.resultdb_util.resultdb_filename  # noqa: B018
     with api.resultdb_util.upload_to_resultdb(build_dir):
@@ -29,7 +45,7 @@ def RunSteps(api):
         )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     luci_context = api.context.luci_context(
         realm=sections_pb2.Realm(name="proj:realm"),
         resultdb=sections_pb2.ResultDB(

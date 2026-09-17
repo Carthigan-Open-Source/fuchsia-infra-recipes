@@ -4,18 +4,42 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 from google.protobuf import json_format
+
+from recipe_engine import recipe_api, recipe_test_api
 
 from PB.recipe_modules.fuchsia.presubmit_util.options import DownstreamProject, Options
 from PB.recipe_modules.fuchsia.presubmit_util.tests.full import InputProperties
 
-DEPS = [
-    "fuchsia/auto_roller",
-    "fuchsia/presubmit_util",
-    "recipe_engine/buildbucket",
-    "recipe_engine/json",
-    "recipe_engine/properties",
-]
+from RECIPE_MODULES.fuchsia import (
+    auto_roller as auto_roller_module,
+    presubmit_util as presubmit_util_module,
+)
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    json as json_module,
+    properties as properties_module,
+)
+
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    auto_roller: auto_roller_module.API
+    buildbucket: buildbucket_module.API
+    json: json_module.API
+    presubmit_util: presubmit_util_module.API
+    properties: properties_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    auto_roller: auto_roller_module.TEST_API
+    buildbucket: buildbucket_module.TEST_API
+    json: json_module.TEST_API
+    presubmit_util: presubmit_util_module.TEST_API
+    properties: properties_module.TEST_API
 
 
 INLINE_PROPERTIES_PROTO = """
@@ -35,7 +59,7 @@ PROPERTIES = InputProperties
 TIMEOUT_SECS = 30 * 60
 
 
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     api.presubmit_util.orchestrate(
         options=Options(
             downstream_projects=props.downstream_projects,
@@ -57,7 +81,7 @@ def RunSteps(api, props):
     )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def downstream_project(
         name="foo_external_presubmit",
         gerrit_host="fuchsia-review.googlesource.com",

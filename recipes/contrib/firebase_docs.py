@@ -5,25 +5,54 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.recipes.fuchsia.contrib.firebase_docs import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    build as build_module,
+    buildbucket_util as buildbucket_util_module,
+    cas_util as cas_util_module,
+    checkout as checkout_module,
+    git_checkout as git_checkout_module,
+    python3 as python3_module,
+    raw_result as raw_result_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    cipd as cipd_module,
+    context as context_module,
+    file as file_module,
+    path as path_module,
+    properties as properties_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/build",
-    "fuchsia/buildbucket_util",
-    "fuchsia/cas_util",
-    "fuchsia/checkout",
-    "fuchsia/git_checkout",
-    "fuchsia/python3",
-    "fuchsia/raw_result",
-    "recipe_engine/cipd",
-    "recipe_engine/context",
-    "recipe_engine/file",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    build: build_module.API
+    buildbucket_util: buildbucket_util_module.API
+    cas_util: cas_util_module.API
+    checkout: checkout_module.API
+    cipd: cipd_module.API
+    context: context_module.API
+    file: file_module.API
+    git_checkout: git_checkout_module.API
+    path: path_module.API
+    properties: properties_module.API
+    python3: python3_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 GENERATORS = ["clang-doc", "rustdoc"]
 
@@ -34,7 +63,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     if not props.generators:
         props.generators.extend(GENERATORS)
 
@@ -96,7 +125,7 @@ def RunSteps(api, props):
         api.cas_util.upload(docs_dir, step_name=step_name)
 
 
-def gen_rustdoc(api, checkout_root, docs_dir, build_results):
+def gen_rustdoc(api: DEPS, checkout_root, docs_dir, build_results):
     """Generate rust output.
 
     The rustdoc script runs on GN targets.
@@ -219,7 +248,7 @@ def gen_rustdoc(api, checkout_root, docs_dir, build_results):
     )
 
 
-def execute_target_action(api, target_action, build_results) -> None:
+def execute_target_action(api: DEPS, target_action, build_results) -> None:
     """Merges docs for a particular target (host or fuchsia) into build_dir/docs/rust/doc."""
 
     rustdoc_executable = build_results.tool("rustdoc")
@@ -242,7 +271,7 @@ def execute_target_action(api, target_action, build_results) -> None:
                 pass
 
 
-def copytree_dirs_exist_ok(api, name, src, dst) -> None:
+def copytree_dirs_exist_ok(api: DEPS, name, src, dst) -> None:
     """Behaves like shutil.copytree(src, dst, dirs_exist_ok=True).
 
     api.file.copytree doesn't yet support this option
@@ -259,7 +288,7 @@ def copytree_dirs_exist_ok(api, name, src, dst) -> None:
     )
 
 
-def gen_clang_doc(api, docs_dir, build_results):
+def gen_clang_doc(api: DEPS, docs_dir, build_results):
     """Generate clang-doc output.
 
     clang-doc runs on the translation units specified in the compilation database
@@ -297,7 +326,7 @@ def gen_clang_doc(api, docs_dir, build_results):
     )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def properties(dry_run: bool):
         return api.properties(
             dry_run=dry_run,

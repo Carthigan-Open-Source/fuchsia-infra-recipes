@@ -4,17 +4,33 @@
 
 from __future__ import annotations
 
-from recipe_engine import post_process
+from dataclasses import dataclass
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/gce_disk_manager",
-    "recipe_engine/path",
-    "recipe_engine/raw_io",
-]
+from recipe_engine import post_process, recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    gce_disk_manager as gce_disk_manager_module,
+)
+from RECIPE_MODULES.recipe_engine import path as path_module, raw_io as raw_io_module
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket_util: buildbucket_util_module.API
+    gce_disk_manager: gce_disk_manager_module.API
+    path: path_module.API
+    raw_io: raw_io_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+    path: path_module.TEST_API
+    raw_io: raw_io_module.TEST_API
+
+
+def RunSteps(api: DEPS):
     # Exercises main entry points
     api.gce_disk_manager.mount_shared_cache(
         "test mount shared cache",
@@ -79,7 +95,7 @@ def RunSteps(api):
     )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield api.test("basic")
 
     yield (

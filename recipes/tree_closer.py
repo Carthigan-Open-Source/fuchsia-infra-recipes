@@ -10,38 +10,67 @@ import datetime
 import hashlib
 import re
 import textwrap
+from dataclasses import dataclass
 
-from recipe_engine import post_process
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
-from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb2,
     builder_common as builder_common_pb2,
-)
-from PB.go.chromium.org.luci.buildbucket.proto import (
     builds_service as builds_service_pb2,
+    common as common_pb2,
 )
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.milo.proto.projectconfig import project as milo_pb2
 from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.tree_closer import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    cipd_ensure as cipd_ensure_module,
+    issuetracker as issuetracker_module,
+    raw_result as raw_result_module,
+    tree_status as tree_status_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    context as context_module,
+    json as json_module,
+    luci_config as luci_config_module,
+    properties as properties_module,
+    raw_io as raw_io_module,
+    step as step_module,
+    time as time_module,
+)
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/cipd_ensure",
-    "fuchsia/issuetracker",
-    "fuchsia/raw_result",
-    "fuchsia/tree_status",
-    "recipe_engine/buildbucket",
-    "recipe_engine/context",
-    "recipe_engine/json",
-    "recipe_engine/luci_config",
-    "recipe_engine/properties",
-    "recipe_engine/raw_io",
-    "recipe_engine/step",
-    "recipe_engine/time",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket: buildbucket_module.API
+    buildbucket_util: buildbucket_util_module.API
+    cipd_ensure: cipd_ensure_module.API
+    context: context_module.API
+    issuetracker: issuetracker_module.API
+    json: json_module.API
+    luci_config: luci_config_module.API
+    properties: properties_module.API
+    raw_io: raw_io_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+    time: time_module.API
+    tree_status: tree_status_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket: buildbucket_module.TEST_API
+    buildbucket_util: buildbucket_util_module.TEST_API
+    json: json_module.TEST_API
+    luci_config: luci_config_module.TEST_API
+    properties: properties_module.TEST_API
+    raw_io: raw_io_module.TEST_API
+    time: time_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
@@ -55,7 +84,7 @@ MESSAGE_SUFFIX = " (automatic)"
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     now = los_angeles_now(api)
 
     closing_disabled_reason = None
@@ -270,7 +299,7 @@ def formatted_summary_lines(build):
     return lines
 
 
-def get_tree_closure_reason(api, consoles, rules, summary_regexp_ignore):
+def get_tree_closure_reason(api: DEPS, consoles, rules, summary_regexp_ignore):
     """Determines if and why the tree should be closed.
 
     Args:
@@ -412,15 +441,15 @@ def has_matching_failure(build, rule):
         return False
     if not rule.failed_step_regexp:
         return True
-    for step in build.steps:
-        if step.status != common_pb2.SUCCESS and re.search(
-            rule.failed_step_regexp, step.name
+    for s in build.steps:
+        if s.status != common_pb2.SUCCESS and re.search(
+            rule.failed_step_regexp, s.name
         ):
             return True
     return False
 
 
-def last_n_builds(api, console_builder, n, create_time=None):
+def last_n_builds(api: DEPS, console_builder, n, create_time=None):
     # builder.name is of the form
     # "buildbucket/luci.{project}.{bucket}/{builder}".
     _, full_bucket, builder_name = console_builder.name.split("/")
@@ -462,7 +491,7 @@ def last_n_builds(api, console_builder, n, create_time=None):
     return valid_builds
 
 
-def run_autogardener(api, build_ids):
+def run_autogardener(api: DEPS, build_ids):
     """Given IDs of failed buildbucket builds, run culprit analysis.
 
     Args:
@@ -492,7 +521,7 @@ def run_autogardener(api, build_ids):
     ).json.output["markdown_output"]
 
 
-def file_bug(api, closure_reason, bug_component_id, culprit_ranking):
+def file_bug(api: DEPS, closure_reason, bug_component_id, culprit_ranking):
     """Every tree closure needs a tracking bug linked from the tree status.
 
     Returns:
@@ -509,7 +538,7 @@ def file_bug(api, closure_reason, bug_component_id, culprit_ranking):
     )
 
 
-def los_angeles_now(api):
+def los_angeles_now(api: DEPS):
     # The `time` recipe module and Python's stdlib don't have good timezone
     # support, so shell out to unix `date` to get the timezone-aware time.
     with api.context(env={"TZ": "America/Los_Angeles"}):
@@ -532,7 +561,7 @@ def during_working_hours(now):
     return 0 <= now.weekday() <= 4 and 9 <= now.hour < 17
 
 
-def parse_bug_id(api, tree_status_message):
+def parse_bug_id(api: DEPS, tree_status_message):
     match = re.search(
         f"{re.escape(api.issuetracker.BUG_LINK_PREFIX)}([0-9]+)", tree_status_message
     )
@@ -541,7 +570,7 @@ def parse_bug_id(api, tree_status_message):
     return match.group(1)
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def pseudo_random_build_id(builder_string):
         return int(int(hashlib.sha256(builder_string.encode()).hexdigest(), 16) % 1e8)
 

@@ -4,23 +4,50 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.recipes.fuchsia.contrib.winsdk import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    cipd_util as cipd_util_module,
+    docker as docker_module,
+    gitiles as gitiles_module,
+    raw_result as raw_result_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    cipd as cipd_module,
+    context as context_module,
+    file as file_module,
+    path as path_module,
+    platform as platform_module,
+    properties as properties_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/cipd_util",
-    "fuchsia/docker",
-    "fuchsia/gitiles",
-    "fuchsia/raw_result",
-    "recipe_engine/cipd",
-    "recipe_engine/context",
-    "recipe_engine/file",
-    "recipe_engine/path",
-    "recipe_engine/platform",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    cipd: cipd_module.API
+    cipd_util: cipd_util_module.API
+    context: context_module.API
+    docker: docker_module.API
+    file: file_module.API
+    gitiles: gitiles_module.API
+    path: path_module.API
+    platform: platform_module.API
+    properties: properties_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    platform: platform_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
@@ -32,7 +59,7 @@ WINSDK_PATH = "tools/winsdk/winsdk.go"
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     # This recipe only works under windows.
     if not api.platform.is_win:
         raise api.step.InfraFailure("This recipe only works on windows")
@@ -119,7 +146,7 @@ def RunSteps(api, props):
         )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     default_properties = api.properties(
         dry_run=False,
         cipd_path="fuchsia/test/winsdk",

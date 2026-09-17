@@ -6,36 +6,70 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.recipes.fuchsia.contrib.bindgen import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    cas_util as cas_util_module,
+    cipd_util as cipd_util_module,
+    cmake as cmake_module,
+    git as git_module,
+    git_checkout as git_checkout_module,
+    macos_sdk as macos_sdk_module,
+    ninja as ninja_module,
+    platform_util as platform_util_module,
+    raw_result as raw_result_module,
+    toolchain as toolchain_module,
+    toolchain_3p_libs as toolchain_3p_libs_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    cipd as cipd_module,
+    context as context_module,
+    file as file_module,
+    path as path_module,
+    platform as platform_module,
+    properties as properties_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/cas_util",
-    "fuchsia/cipd_util",
-    "fuchsia/cmake",
-    "fuchsia/git",
-    "fuchsia/git_checkout",
-    "fuchsia/macos_sdk",
-    "fuchsia/ninja",
-    "fuchsia/platform_util",
-    "fuchsia/raw_result",
-    "fuchsia/toolchain",
-    "fuchsia/toolchain_3p_libs",
-    "recipe_engine/cipd",
-    "recipe_engine/context",
-    "recipe_engine/file",
-    "recipe_engine/path",
-    "recipe_engine/platform",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    cas_util: cas_util_module.API
+    cipd: cipd_module.API
+    cipd_util: cipd_util_module.API
+    cmake: cmake_module.API
+    context: context_module.API
+    file: file_module.API
+    git: git_module.API
+    git_checkout: git_checkout_module.API
+    macos_sdk: macos_sdk_module.API
+    ninja: ninja_module.API
+    path: path_module.API
+    platform: platform_module.API
+    platform_util: platform_util_module.API
+    properties: properties_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+    toolchain: toolchain_module.API
+    toolchain_3p_libs: toolchain_3p_libs_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    platform: platform_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     if not props.remote:
         props.remote = "https://fuchsia.googlesource.com/third_party/github.com/rust-lang/rust-bindgen"
     if not props.revision:
@@ -250,7 +284,7 @@ def RunSteps(api, props):
         )
 
 
-def ensure_prebuilts(api, host_triple, rust_version, llvm_version):
+def ensure_prebuilts(api: DEPS, host_triple, rust_version, llvm_version):
     with api.context(infra_steps=True):
         cipd_dir = api.path.start_dir / "cipd"
         pkgs = api.cipd.EnsureFile()
@@ -268,7 +302,7 @@ def ensure_prebuilts(api, host_triple, rust_version, llvm_version):
         return cipd_dir
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     test_cipd = "fuchsia/third_party/rust_bindgen/${platform}"
     yield (
         api.test("ci_linux_x64")

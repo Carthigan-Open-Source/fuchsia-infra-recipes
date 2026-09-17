@@ -6,28 +6,58 @@
 
 from __future__ import annotations
 
-from recipe_engine import post_process
+from dataclasses import dataclass
+
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.contrib.jq import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    cas_util as cas_util_module,
+    cipd_util as cipd_util_module,
+    git as git_module,
+    git_checkout as git_checkout_module,
+    macos_sdk as macos_sdk_module,
+    raw_result as raw_result_module,
+    uploader_util as uploader_util_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    cipd as cipd_module,
+    context as context_module,
+    file as file_module,
+    path as path_module,
+    platform as platform_module,
+    properties as properties_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/cas_util",
-    "fuchsia/cipd_util",
-    "fuchsia/git",
-    "fuchsia/git_checkout",
-    "fuchsia/macos_sdk",
-    "fuchsia/raw_result",
-    "fuchsia/uploader_util",
-    "recipe_engine/cipd",
-    "recipe_engine/context",
-    "recipe_engine/file",
-    "recipe_engine/path",
-    "recipe_engine/platform",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    cas_util: cas_util_module.API
+    cipd: cipd_module.API
+    cipd_util: cipd_util_module.API
+    context: context_module.API
+    file: file_module.API
+    git: git_module.API
+    git_checkout: git_checkout_module.API
+    macos_sdk: macos_sdk_module.API
+    path: path_module.API
+    platform: platform_module.API
+    properties: properties_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+    uploader_util: uploader_util_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    cipd: cipd_module.TEST_API
+    git: git_module.TEST_API
+    platform: platform_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
@@ -51,7 +81,7 @@ LINUX_SYSROOT_PKG = (
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     cipd_dir = api.path.start_dir / "cipd"
     with api.context(infra_steps=True):
         to_ensure = list(CIPD_DEPENDENCIES)
@@ -162,7 +192,7 @@ def RunSteps(api, props):
         )
 
 
-def sysroot(api, cipd_dir):
+def sysroot(api: DEPS, cipd_dir):
     if api.platform.is_linux:
         return cipd_dir / LINUX_SYSROOT_PKG[-1]
     elif api.platform.is_mac:
@@ -171,7 +201,7 @@ def sysroot(api, cipd_dir):
     raise api.step.StepFailure("unsupported platform")  # pragma: no cover
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield api.test("mac") + api.platform.name("mac")
     yield (
         api.test("linux_dry_run")

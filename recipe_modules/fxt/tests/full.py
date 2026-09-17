@@ -4,14 +4,29 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 from google.protobuf import json_format, struct_pb2
+
+from recipe_engine import recipe_api, recipe_test_api
 
 from PB.recipe_modules.fuchsia.fxt.tests.full import InputProperties
 
-DEPS = [
-    "fuchsia/fxt",
-    "recipe_engine/properties",
-]
+from RECIPE_MODULES.fuchsia import fxt as fxt_module
+from RECIPE_MODULES.recipe_engine import properties as properties_module
+
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    fxt: fxt_module.API
+    properties: properties_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    fxt: fxt_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 INLINE_PROPERTIES_PROTO = """
 message InputProperties {
@@ -23,7 +38,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     api.fxt.orchestrate_fxt_tests(
         "foo-bucket",
         "123456",
@@ -43,7 +58,7 @@ def RunSteps(api, props):
     )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield api.test("successful_tests") + api.fxt.orchestrate_fxt_tests()
     yield (
         api.test("failed_tests_sdk_mode", status="FAILURE")

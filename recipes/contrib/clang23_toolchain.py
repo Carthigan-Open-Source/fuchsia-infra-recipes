@@ -6,44 +6,88 @@
 from __future__ import annotations
 
 import contextlib
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 from PB.recipes.fuchsia.contrib.clang23_toolchain import InputProperties, LTOMode
 
+from RECIPE_MODULES.fuchsia import (
+    cas_util as cas_util_module,
+    cipd_util as cipd_util_module,
+    cmake as cmake_module,
+    git as git_module,
+    git_checkout as git_checkout_module,
+    go as go_module,
+    gsutil as gsutil_module,
+    macos_sdk as macos_sdk_module,
+    ninja as ninja_module,
+    python3 as python3_module,
+    raw_result as raw_result_module,
+    rbe as rbe_module,
+    resultdb_util as resultdb_util_module,
+    tensorflow as tensorflow_module,
+    toolchain as toolchain_module,
+    toolchain_3p_libs as toolchain_3p_libs_module,
+    windows_sdk as windows_sdk_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    archive as archive_module,
+    buildbucket as buildbucket_module,
+    cipd as cipd_module,
+    context as context_module,
+    file as file_module,
+    path as path_module,
+    platform as platform_module,
+    properties as properties_module,
+    proto as proto_module,
+    raw_io as raw_io_module,
+    step as step_module,
+)
 
 GIT_VERSION = "version:2@2.35.1.chromium.8"
 
-DEPS = [
-    "fuchsia/cas_util",
-    "fuchsia/cipd_util",
-    "fuchsia/cmake",
-    "fuchsia/git",
-    "fuchsia/git_checkout",
-    "fuchsia/go",
-    "fuchsia/gsutil",
-    "fuchsia/macos_sdk",
-    "fuchsia/ninja",
-    "fuchsia/python3",
-    "fuchsia/raw_result",
-    "fuchsia/rbe",
-    "fuchsia/resultdb_util",
-    "fuchsia/tensorflow",
-    "fuchsia/toolchain",
-    "fuchsia/toolchain_3p_libs",
-    "fuchsia/windows_sdk",
-    "recipe_engine/archive",
-    "recipe_engine/buildbucket",
-    "recipe_engine/cipd",
-    "recipe_engine/context",
-    "recipe_engine/file",
-    "recipe_engine/path",
-    "recipe_engine/platform",
-    "recipe_engine/properties",
-    "recipe_engine/proto",
-    "recipe_engine/raw_io",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    archive: archive_module.API
+    buildbucket: buildbucket_module.API
+    cas_util: cas_util_module.API
+    cipd: cipd_module.API
+    cipd_util: cipd_util_module.API
+    cmake: cmake_module.API
+    context: context_module.API
+    file: file_module.API
+    git: git_module.API
+    git_checkout: git_checkout_module.API
+    go: go_module.API
+    gsutil: gsutil_module.API
+    macos_sdk: macos_sdk_module.API
+    ninja: ninja_module.API
+    path: path_module.API
+    platform: platform_module.API
+    properties: properties_module.API
+    proto: proto_module.API
+    python3: python3_module.API
+    raw_io: raw_io_module.API
+    raw_result: raw_result_module.API
+    rbe: rbe_module.API
+    resultdb_util: resultdb_util_module.API
+    step: step_module.API
+    tensorflow: tensorflow_module.API
+    toolchain: toolchain_module.API
+    toolchain_3p_libs: toolchain_3p_libs_module.API
+    windows_sdk: windows_sdk_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket: buildbucket_module.TEST_API
+    platform: platform_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 TARGET_TO_ARCH = {
     "x64": "x86_64",
@@ -65,7 +109,7 @@ NINJATRACE_REVISION = "git_revision:cdfa7852faa83b43bc6f4884c7daf3439246d8c9"
 
 @wrap_run_steps
 def RunSteps(
-    api,
+    api: DEPS,
     props,
 ):
     # default values
@@ -918,7 +962,7 @@ def make_runtimes_spec(clang_version):
     return runtimes
 
 
-def extract_trace_filename(api, build_dir, trace):
+def extract_trace_filename(api: DEPS, build_dir, trace):
     if str(build_dir) not in trace:
         # trace file should be always in build_dir.
         # But if it happens, just upload it anyway
@@ -929,7 +973,7 @@ def extract_trace_filename(api, build_dir, trace):
     return relative_path
 
 
-def upload_crash_reproducer(api, crashreports_dir, gcs_bucket, build_id):
+def upload_crash_reproducer(api: DEPS, crashreports_dir, gcs_bucket, build_id):
     with api.step.nest("upload crash reproducer"), api.context(infra_steps=True):
         temp = api.path.mkdtemp("reproducers")
         reproducers = api.file.glob_paths(
@@ -964,7 +1008,7 @@ def upload_crash_reproducer(api, crashreports_dir, gcs_bucket, build_id):
             )
 
 
-def upload_cmake_logs(api, build_dir):
+def upload_cmake_logs(api: DEPS, build_dir):
     with api.step.nest("collect cmake logs"):
         test_data = f"{build_dir.joinpath('CMakeFiles', 'CMakeConfigureLog.yaml')}\n"
         file_list = api.python3(
@@ -989,7 +1033,7 @@ def upload_cmake_logs(api, build_dir):
 
 
 def upload_build_traces(
-    api, ninjatrace_available, cipd_dir, build_dir, artifact_gcs_bucket, build_id
+    api: DEPS, ninjatrace_available, cipd_dir, build_dir, artifact_gcs_bucket, build_id
 ):
     with api.step.nest("ninja log and traces"):
         test_data = f"{build_dir.joinpath(NINJA_LOG)}\n{build_dir.joinpath('test', NINJA_LOG)}\n"
@@ -1062,7 +1106,7 @@ def upload_build_traces(
 
 
 def generate_clang_runtime_json(
-    api,
+    api: DEPS,
     pkg_dir,
     cipd_dir,
     use_breakpad,
@@ -1083,7 +1127,7 @@ def generate_clang_runtime_json(
     )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     builders = {
         "linux-amd64": ["fuchsia/linux-x64-builder"],
         "mac-amd64": ["fuchsia/mac-x64-builder"],

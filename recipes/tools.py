@@ -11,25 +11,48 @@ from __future__ import annotations
 
 import functools
 import re
+from dataclasses import dataclass
 
-from recipe_engine import post_process
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.tools import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    cipd_util as cipd_util_module,
+    git_checkout as git_checkout_module,
+    go as go_module,
+    raw_result as raw_result_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    context as context_module,
+    path as path_module,
+    properties as properties_module,
+    raw_io as raw_io_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/cipd_util",
-    "fuchsia/git_checkout",
-    "fuchsia/go",
-    "fuchsia/raw_result",
-    "recipe_engine/context",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-    "recipe_engine/raw_io",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket_util: buildbucket_util_module.API
+    cipd_util: cipd_util_module.API
+    context: context_module.API
+    git_checkout: git_checkout_module.API
+    go: go_module.API
+    path: path_module.API
+    properties: properties_module.API
+    raw_io: raw_io_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
@@ -43,7 +66,7 @@ GO_OS_ARCH = [
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     assert not any(token in props.remote for token in ("third_party", "3pp")), (
         f"recipes/tools.py is intended strictly for first-party tools, got remote {props.remote!r}"
     )
@@ -126,7 +149,7 @@ def RunSteps(api, props):
                         )
 
 
-def list_main_packages(api, path):
+def list_main_packages(api: DEPS, path):
     """Returns the 'main' go packages seq(str) on a given path (str)."""
     # Template to pass to `go list` under -f; the listed output will be in that
     # format. See https://golang.org/pkg/cmd/go/internal/list/ for more details.
@@ -181,7 +204,7 @@ def coverage_percentage(coverage_line):
     return match[1] if match else "[no test files]"
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def properties(**kwargs):
         props = {
             "remote": "https://fuchsia.googlesource.com/tools",

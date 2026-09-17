@@ -4,11 +4,19 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api
+
+from RECIPE_MODULES.recipe_engine import json as json_module, step as step_module
+
 from .api import TomlApi as API
 
-DEPS = [
-    "recipe_engine/json",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    json: json_module.API
+    step: step_module.API
+
 
 __all__ = ["API", "DEPS"]

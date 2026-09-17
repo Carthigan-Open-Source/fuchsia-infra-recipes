@@ -5,28 +5,49 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 from google.protobuf import timestamp_pb2
 
-from recipe_engine import post_process
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
-from PB.go.chromium.org.luci.cv.api.v0 import run as run_pb
-from PB.go.chromium.org.luci.cv.api.v0 import service_runs as service_runs_pb
+from PB.go.chromium.org.luci.cv.api.v0 import (
+    run as run_pb,
+    service_runs as service_runs_pb,
+)
 from PB.recipe_modules.fuchsia.gerrit_dependency_satisfy import options as gds_options
 from PB.recipe_modules.fuchsia.gerrit_dependency_satisfy.tests.full import (
     InputProperties,
 )
 
+from RECIPE_MODULES.fuchsia import (
+    gerrit_dependency_satisfy as gerrit_dependency_satisfy_module,
+)
 from RECIPE_MODULES.fuchsia.gerrit_dependency_satisfy.api import (
     BAD_DEPENDS_ON_MAYBE_TRANSIENT_TAG,
     BAD_DEPENDS_ON_TAG,
 )
+from RECIPE_MODULES.recipe_engine import (
+    json as json_module,
+    properties as properties_module,
+    proto as proto_module,
+)
 
-DEPS = [
-    "fuchsia/gerrit_dependency_satisfy",
-    "recipe_engine/json",
-    "recipe_engine/properties",
-    "recipe_engine/proto",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    gerrit_dependency_satisfy: gerrit_dependency_satisfy_module.API
+    json: json_module.API
+    properties: properties_module.API
+    proto: proto_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    json: json_module.TEST_API
+    properties: properties_module.TEST_API
+    proto: proto_module.TEST_API
+
 
 INLINE_PROPERTIES_PROTO = """
 import "recipe_modules/fuchsia/gerrit_dependency_satisfy/options.proto";
@@ -41,14 +62,14 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     api.gerrit_dependency_satisfy(
         opts=props.gerrit_dependency_satisfy_options,
         dry_run=props.dry_run,
     )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def options(**kwargs):
         return api.properties(
             gerrit_dependency_satisfy_options=gds_options.Options(

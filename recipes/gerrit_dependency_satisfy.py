@@ -5,25 +5,35 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.recipes.fuchsia.gerrit_dependency_satisfy import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    gerrit_dependency_satisfy as gerrit_dependency_satisfy_module,
+    raw_result as raw_result_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 
-DEPS = [
-    "fuchsia/gerrit_dependency_satisfy",
-    "fuchsia/raw_result",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    gerrit_dependency_satisfy: gerrit_dependency_satisfy_module.API
+    raw_result: raw_result_module.API
+
 
 PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     return api.gerrit_dependency_satisfy(
         opts=props.gerrit_dependency_satisfy_options,
         dry_run=props.dry_run,
     )
 
 
-def GenTests(api):
+def GenTests(api: recipe_test_api.RecipeTestApi):
     yield api.test("default")

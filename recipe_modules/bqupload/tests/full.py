@@ -4,12 +4,19 @@
 
 from __future__ import annotations
 
-DEPS = [
-    "fuchsia/bqupload",
-]
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import bqupload as bqupload_module
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    bqupload: bqupload_module.API
+
+
+def RunSteps(api: DEPS):
     rows = [
         {
             "Name": "Name",
@@ -31,5 +38,5 @@ def RunSteps(api):
     )
 
 
-def GenTests(api):
+def GenTests(api: recipe_test_api.RecipeTestApi):
     yield api.test("basic")

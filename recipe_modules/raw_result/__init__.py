@@ -4,10 +4,18 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api
+
+from RECIPE_MODULES.fuchsia import bisector as bisector_module
+
 from .api import RawResultApi as API
 
-DEPS = [
-    "fuchsia/bisector",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    bisector: bisector_module.API
+
 
 __all__ = ["API", "DEPS"]

@@ -4,15 +4,26 @@
 
 from __future__ import annotations
 
-from recipe_engine import post_process
+from dataclasses import dataclass
 
-DEPS = [
-    "fuchsia/gitiles",
-    "recipe_engine/step",
-]
+from recipe_engine import post_process, recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import gitiles as gitiles_module
+from RECIPE_MODULES.recipe_engine import step as step_module
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    gitiles: gitiles_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    gitiles: gitiles_module.TEST_API
+
+
+def RunSteps(api: DEPS):
     url = "https://fuchsia.googlesource.com/fuchsia?format=TEXT"
     for ref in ("refs/heads/A", "refs/heads/B"):
         api.gitiles.log(url, ref, limit=10)
@@ -36,7 +47,7 @@ def RunSteps(api):
     assert data.decode() == "foobar"
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield (
         api.test("basic")
         + api.gitiles.log("gitiles log: refs/heads/A", "A")

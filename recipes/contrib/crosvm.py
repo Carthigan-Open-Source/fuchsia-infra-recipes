@@ -5,28 +5,57 @@
 
 from __future__ import annotations
 
-from recipe_engine import post_process
+from dataclasses import dataclass
+
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.contrib.crosvm import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    cas_util as cas_util_module,
+    cipd_util as cipd_util_module,
+    git as git_module,
+    git_checkout as git_checkout_module,
+    make as make_module,
+    raw_result as raw_result_module,
+    toolchain as toolchain_module,
+    uploader_util as uploader_util_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    cipd as cipd_module,
+    context as context_module,
+    file as file_module,
+    path as path_module,
+    properties as properties_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/cas_util",
-    "fuchsia/cipd_util",
-    "fuchsia/git",
-    "fuchsia/git_checkout",
-    "fuchsia/make",
-    "fuchsia/raw_result",
-    "fuchsia/toolchain",
-    "fuchsia/uploader_util",
-    "recipe_engine/cipd",
-    "recipe_engine/context",
-    "recipe_engine/file",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    cas_util: cas_util_module.API
+    cipd: cipd_module.API
+    cipd_util: cipd_util_module.API
+    context: context_module.API
+    file: file_module.API
+    git: git_module.API
+    git_checkout: git_checkout_module.API
+    make: make_module.API
+    path: path_module.API
+    properties: properties_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+    toolchain: toolchain_module.API
+    uploader_util: uploader_util_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    cipd: cipd_module.TEST_API
+    git: git_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
@@ -52,7 +81,7 @@ LIBCAP_REF = "refs/tags/cap/v1.2.70"
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     checkout_dir, revision = api.git_checkout(
         CROSVM_REPO,
         fallback_ref=CROSVM_REF,
@@ -215,7 +244,7 @@ def RunSteps(api, props):
 
 
 # Builds libcap.a and installs it in the pkgconfig.
-def build_libcap(api, sysroot, pkg_dir, env):
+def build_libcap(api: DEPS, sysroot, pkg_dir, env):
     checkout_dir, _ = api.git_checkout(LIBCAP_REPO, fallback_ref=LIBCAP_REF)
     api.make(
         checkout_dir / "libcap",
@@ -233,7 +262,7 @@ def build_libcap(api, sysroot, pkg_dir, env):
 
 
 # Builds libminijail.a and installs it in the pkgconfig.
-def build_libminijail(api, root, sysroot, pkg_dir, env):
+def build_libminijail(api: DEPS, root, sysroot, pkg_dir, env):
     out_dir = root / "out"
     env = env.copy()
     env.update(
@@ -267,7 +296,7 @@ def build_libminijail(api, root, sysroot, pkg_dir, env):
         )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield (api.test("no-upload") + api.properties(upload_package=False))
     yield (api.test("upload") + api.properties(upload_package=True))
 

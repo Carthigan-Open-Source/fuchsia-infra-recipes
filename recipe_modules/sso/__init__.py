@@ -4,15 +4,24 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api
+
 from PB.recipe_modules.fuchsia.sso.properties import InputProperties
+
+from RECIPE_MODULES.fuchsia import git as git_module
+from RECIPE_MODULES.recipe_engine import step as step_module
 
 from .api import SSOApi as API
 from .test_api import SsoTestApi as TEST_API
 
-DEPS = [
-    "fuchsia/git",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    git: git_module.API
+    step: step_module.API
+
 
 PROPERTIES = InputProperties
 

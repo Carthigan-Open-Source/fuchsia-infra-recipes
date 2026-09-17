@@ -5,23 +5,51 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.recipes.fuchsia.docs_roller import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    auto_roller as auto_roller_module,
+    build as build_module,
+    buildbucket_util as buildbucket_util_module,
+    checkout as checkout_module,
+    raw_result as raw_result_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    cipd as cipd_module,
+    context as context_module,
+    json as json_module,
+    path as path_module,
+    properties as properties_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/auto_roller",
-    "fuchsia/build",
-    "fuchsia/buildbucket_util",
-    "fuchsia/checkout",
-    "fuchsia/raw_result",
-    "recipe_engine/cipd",
-    "recipe_engine/context",
-    "recipe_engine/json",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    auto_roller: auto_roller_module.API
+    build: build_module.API
+    buildbucket_util: buildbucket_util_module.API
+    checkout: checkout_module.API
+    cipd: cipd_module.API
+    context: context_module.API
+    json: json_module.API
+    path: path_module.API
+    properties: properties_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    auto_roller: auto_roller_module.TEST_API
+    buildbucket_util: buildbucket_util_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
@@ -32,7 +60,7 @@ COMMIT_MESSAGE = """\
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     gndoc_path = api.cipd.ensure_tool("fuchsia/tools/gndoc/${platform}", "latest")
 
     checkout = api.checkout.fuchsia_with_options(
@@ -76,7 +104,7 @@ def RunSteps(api, props):
     return api.auto_roller.raw_result(change)
 
 
-def gn_args_json(step_name, api, gn_results, build_dir):
+def gn_args_json(step_name, api: DEPS, gn_results, build_dir):
     """Return a path to a JSON file containing the GN args."""
     cmd = [gn_results.tool("gn"), "args", build_dir, "--list", "--json"]
 
@@ -93,7 +121,7 @@ def gn_args_json(step_name, api, gn_results, build_dir):
     return path
 
 
-def gndoc(api, gndoc_path, args_files, out_file):
+def gndoc(api: DEPS, gndoc_path, args_files, out_file):
     gndoc_cmd = [
         gndoc_path,
         "-key",
@@ -101,13 +129,13 @@ def gndoc(api, gndoc_path, args_files, out_file):
         "-out",
         out_file,
     ]
-    for path in args_files:
-        gndoc_cmd.extend(["-in", path])
+    for p in args_files:
+        gndoc_cmd.extend(["-in", p])
 
     api.step("gndoc", gndoc_cmd)
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield (
         api.buildbucket_util.test("basic")
         + api.properties(

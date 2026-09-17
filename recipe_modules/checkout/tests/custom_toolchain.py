@@ -4,18 +4,35 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 from google.protobuf import json_format as jsonpb
+
+from recipe_engine import recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/checkout",
-    "recipe_engine/properties",
-]
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    checkout as checkout_module,
+)
+from RECIPE_MODULES.recipe_engine import properties as properties_module
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket_util: buildbucket_util_module.API
+    checkout: checkout_module.API
+    properties: properties_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+    properties: properties_module.TEST_API
+
+
+def RunSteps(api: DEPS):
     checkout = api.checkout.fuchsia_with_options(
         manifest="flower",
         remote="https://fuchsia.googlesource.com/integration",
@@ -29,7 +46,7 @@ def RunSteps(api):
     checkout.pgo_profile_path = ""
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield api.buildbucket_util.test("default") + api.properties(
         **{
             "$fuchsia/checkout": {

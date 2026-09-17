@@ -5,9 +5,11 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 from google.protobuf import json_format
 
-from recipe_engine import post_process
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.infra.coverage import CoverageCollectionType
@@ -15,7 +17,43 @@ from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.fuchsia.build import InputProperties
 from PB.recipes.fuchsia.fuchsia.spec import Fuchsia
 
+from RECIPE_MODULES.fuchsia import (
+    artifact_versioning as artifact_versioning_module,
+    artifacts as artifacts_module,
+    autocorrelator as autocorrelator_module,
+    build as build_module,
+    buildbucket_util as buildbucket_util_module,
+    cas_util as cas_util_module,
+    checkout as checkout_module,
+    cipd_util as cipd_util_module,
+    disk_util as disk_util_module,
+    gce as gce_module,
+    gce_disk_manager as gce_disk_manager_module,
+    gerrit as gerrit_module,
+    git as git_module,
+    gsutil as gsutil_module,
+    jiri as jiri_module,
+    raw_result as raw_result_module,
+    recipe_testing as recipe_testing_module,
+    release as release_module,
+    sso as sso_module,
+    swarming_retry as swarming_retry_module,
+    testing as testing_module,
+    testing_requests as testing_requests_module,
+    testsharder as testsharder_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    context as context_module,
+    file as file_module,
+    json as json_module,
+    path as path_module,
+    properties as properties_module,
+    raw_io as raw_io_module,
+    step as step_module,
+    swarming as swarming_module,
+)
 
 # These represent the location of the CAS digest in the output of this
 # recipe when building SDK archives. Must be kept in sync with sdk.py.
@@ -26,46 +64,62 @@ RULES_FUCHSIA_OUTPUT_KEY = "rules_fuchsia_cas_digest"
 # cas_tools property. Must be kept in sync with sdk.py.
 CAS_TOOLS_OUTPUT_KEY = "tools_cas_digests"
 
-DEPS = [
-    "fuchsia/artifact_versioning",
-    "fuchsia/artifacts",
-    "fuchsia/autocorrelator",
-    "fuchsia/build",
-    "fuchsia/buildbucket_util",
-    "fuchsia/cas_util",
-    "fuchsia/checkout",
-    "fuchsia/cipd_util",
-    "fuchsia/disk_util",
-    "fuchsia/gce",
-    "fuchsia/gce_disk_manager",
-    "fuchsia/gerrit",
-    "fuchsia/git",
-    "fuchsia/gsutil",
-    "fuchsia/jiri",
-    "fuchsia/raw_result",
-    "fuchsia/recipe_testing",
-    "fuchsia/release",
-    "fuchsia/sso",
-    "fuchsia/swarming_retry",
-    "fuchsia/testing",
-    "fuchsia/testing_requests",
-    "fuchsia/testsharder",
-    "recipe_engine/buildbucket",
-    "recipe_engine/context",
-    "recipe_engine/file",
-    "recipe_engine/json",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-    "recipe_engine/raw_io",
-    "recipe_engine/step",
-    "recipe_engine/swarming",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    artifact_versioning: artifact_versioning_module.API
+    artifacts: artifacts_module.API
+    autocorrelator: autocorrelator_module.API
+    build: build_module.API
+    buildbucket: buildbucket_module.API
+    buildbucket_util: buildbucket_util_module.API
+    cas_util: cas_util_module.API
+    checkout: checkout_module.API
+    cipd_util: cipd_util_module.API
+    context: context_module.API
+    disk_util: disk_util_module.API
+    file: file_module.API
+    gce: gce_module.API
+    gce_disk_manager: gce_disk_manager_module.API
+    gerrit: gerrit_module.API
+    git: git_module.API
+    gsutil: gsutil_module.API
+    jiri: jiri_module.API
+    json: json_module.API
+    path: path_module.API
+    properties: properties_module.API
+    raw_io: raw_io_module.API
+    raw_result: raw_result_module.API
+    recipe_testing: recipe_testing_module.API
+    release: release_module.API
+    sso: sso_module.API
+    step: step_module.API
+    swarming: swarming_module.API
+    swarming_retry: swarming_retry_module.API
+    testing: testing_module.API
+    testing_requests: testing_requests_module.API
+    testsharder: testsharder_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    autocorrelator: autocorrelator_module.TEST_API
+    build: build_module.TEST_API
+    buildbucket: buildbucket_module.TEST_API
+    buildbucket_util: buildbucket_util_module.TEST_API
+    file: file_module.TEST_API
+    json: json_module.TEST_API
+    path: path_module.TEST_API
+    properties: properties_module.TEST_API
+    raw_io: raw_io_module.TEST_API
+    release: release_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     api.buildbucket_util.log_input_properties()
 
     if props.parent_id:
@@ -170,7 +224,7 @@ def RunSteps(api, props):
                     pass
 
 
-def build(api, props, spec, path, bb_input, use_shared_cache=False):
+def build(api: DEPS, props, spec, path, bb_input, use_shared_cache=False):
     checkout = api.checkout.from_spec(
         spec.checkout,
         use_incremental_cache=spec.build.incremental,
@@ -355,7 +409,7 @@ def build(api, props, spec, path, bb_input, use_shared_cache=False):
 
 
 def run_build_steps(
-    api,
+    api: DEPS,
     props,
     spec,
     upload_namespace,
@@ -904,7 +958,7 @@ def run_build_steps(
 
 
 def publish_tree(
-    api,
+    api: DEPS,
     checkout,
     spec,
     pkg_name,
@@ -952,13 +1006,13 @@ def publish_tree(
             )
 
 
-def parent_build_url(api, parent_id):
+def parent_build_url(api: DEPS, parent_id):
     if parent_id.isdigit():
         return f"https://ci.chromium.org/b/{parent_id}"
     return f"https://ci.chromium.org/swarming/task/{api.swarming.task_id}?server={api.buildbucket.backend_hostname}"
 
 
-def get_commit_msg(api, bb_input) -> str:
+def get_commit_msg(api: DEPS, bb_input) -> str:
     """Gets the commit message for a gerrit change from Gerrit."""
     gerrit_change = bb_input.gerrit_changes[0]
     # We query Gerrit for change details instead of reading from the checkout
@@ -1002,7 +1056,7 @@ def get_commit_msg(api, bb_input) -> str:
     return ""
 
 
-def report_multipliers(api, shards, gerrit_change, build_url):
+def report_multipliers(api: DEPS, shards, gerrit_change, build_url):
     has_multiplier_shards = False
     for shard in shards:
         # A multiplier shard will start with "multiplied:".
@@ -1045,7 +1099,7 @@ def multiplier_comment(patchset):
     return f"At least one builder created multiplier shards on patchset {patchset}."
 
 
-def set_gerrit_comment(api, step_name, gerrit_change, message, tag=None):
+def set_gerrit_comment(api: DEPS, step_name, gerrit_change, message, tag=None):
     try:
         api.gerrit.set_review(
             step_name,
@@ -1060,7 +1114,7 @@ def set_gerrit_comment(api, step_name, gerrit_change, message, tag=None):
 
 
 def resolve_cipd_ref_to_update(
-    api, remote, integration_repo, release_version, ref_settings
+    api: DEPS, remote, integration_repo, release_version, ref_settings
 ):
     for settings in ref_settings:
         rev = api.git.get_remote_branch_head(
@@ -1078,7 +1132,7 @@ def resolve_cipd_ref_to_update(
     return None  # pragma: no cover
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     # We rely on the buildbucket test API using this same
     # ID for ci_build_message and the builds returned by get().
     default_parent_id = str(api.buildbucket.ci_build_message().id)

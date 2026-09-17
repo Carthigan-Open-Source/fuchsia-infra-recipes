@@ -17,23 +17,49 @@ any interactions with the filesystem or the internet must be done by calling
 Aside from the Python standard library and third party packages, recipes don't
 share code via imports. Instead, shared recipe code is defined in a recipe
 module under the recipe_modules directory. A recipe can import a recipe module
-by listing the module in its DEPS list. Then the module will be accessible via
-the `api` object that's passed to RunSteps.
+by listing the module in its DEPS dataclass. Then the module will be accessible
+via the `api` object that's passed to RunSteps.
 
 For example, a call to a `api.foo.bar()` function in a recipe's `RunSteps`
 function calls the `bar` method of the `recipe_api.RecipeApi` subclass
 defined in `recipe_modules/foo/api.py`. Any recipe module that a recipe calls
-must also be listed in the recipe's `DEPS` variable, e.g. `DEPS =
-["fuchsia/foo"]`.
+must also be listed in the recipe's `DEPS` dataclass, e.g.:
+
+```python
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api
+
+from RECIPE_MODULES.fuchsia import foo as foo_module
+
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    foo: foo_module.API
+```
 
 In a recipe module, dependencies are injected via the `self.m` object instead of
 `api`, but it works the same way - `self.m.foo.bar()` calls the `foo` recipe
 module's `bar` method. The dependencies of recipe module `foo` are listed in the
-`DEPS` variable in `recipe_modules/foo/__init__.py`.
+`DEPS` dataclass in `recipe_modules/foo/__init__.py`.
 
 On the other hand, a call to `api.foo.bar()` in a `GenTests` function refers to
 the `bar` method in `recipe_modules/foo/test_api.py`. `test_api.py` files
-provide helper functions for mocking results of various recipe steps.
+provide helper functions for mocking results of various recipe steps. Modules
+accessed in `GenTests` are listed in the recipe's `TEST_DEPS` dataclass:
+
+```python
+from dataclasses import dataclass
+
+from recipe_engine import recipe_test_api
+
+from RECIPE_MODULES.fuchsia import foo as foo_module
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    foo: foo_module.TEST_API
+```
 
 ## Running tests
 

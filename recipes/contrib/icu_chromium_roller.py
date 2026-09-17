@@ -15,6 +15,9 @@ in Chromium.
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 
@@ -22,21 +25,47 @@ from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 # in the 'prop' parameter of RunSteps(api, props) below.
 from PB.recipes.fuchsia.contrib.icu_chromium_roller import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    auto_roller as auto_roller_module,
+    checkout as checkout_module,
+    gitiles as gitiles_module,
+    jiri as jiri_module,
+    raw_result as raw_result_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    cipd as cipd_module,
+    context as context_module,
+    path as path_module,
+    properties as properties_module,
+    raw_io as raw_io_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/auto_roller",
-    "fuchsia/checkout",
-    "fuchsia/gitiles",
-    "fuchsia/jiri",
-    "fuchsia/raw_result",
-    "recipe_engine/cipd",
-    "recipe_engine/context",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-    "recipe_engine/raw_io",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    auto_roller: auto_roller_module.API
+    checkout: checkout_module.API
+    cipd: cipd_module.API
+    context: context_module.API
+    gitiles: gitiles_module.API
+    jiri: jiri_module.API
+    path: path_module.API
+    properties: properties_module.API
+    raw_io: raw_io_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    auto_roller: auto_roller_module.TEST_API
+    gitiles: gitiles_module.TEST_API
+    jiri: jiri_module.TEST_API
+    properties: properties_module.TEST_API
+    raw_io: raw_io_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
@@ -57,7 +86,7 @@ just revert this change.
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     web_engine_checkout = jiri_checkout(api, props.web_engine_checkout_params)
     fuchsia_checkout = jiri_checkout(api, props.fuchsia_checkout_params)
 
@@ -173,7 +202,7 @@ def RunSteps(api, props):
     return api.auto_roller.raw_result(change)
 
 
-def jiri_checkout(api, params: InputProperties.CheckoutParams):
+def jiri_checkout(api: DEPS, params: InputProperties.CheckoutParams):
     return api.checkout.with_options(
         manifest=params.manifest,
         remote=params.remote,
@@ -191,7 +220,7 @@ def jiri_checkout(api, params: InputProperties.CheckoutParams):
 ICUDTL_STR = "icudtl.dat="
 
 
-def icudtl_blob_id_from_meta_contents(api, meta_contents):
+def icudtl_blob_id_from_meta_contents(api: DEPS, meta_contents):
     """Extracts the blob ID associated with icudtl.dat from meta_contents
 
     Args:
@@ -215,7 +244,7 @@ def icudtl_blob_id_from_meta_contents(api, meta_contents):
     return blob_id
 
 
-def extract_revision_from_deps(api, contents):
+def extract_revision_from_deps(api: DEPS, contents):
     """Extracts the dependency version from a DEPS file for the ICU library.
 
     Assumes that the DEPS file has a particular format, see below.
@@ -240,7 +269,7 @@ def extract_revision_from_deps(api, contents):
     raise api.step.InfraFailure("failed to find ICU revision in DEPS")
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def deps_contents(commit_id):
         """Returns a snippet of chromium/DEPS
 

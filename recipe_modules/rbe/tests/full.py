@@ -4,21 +4,42 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.go.api.command import command as command_pb2
 from PB.go.fuchsia.dev.foundry_x.re_client.api.proxy import log as log_pb2
 from PB.recipe_modules.fuchsia.rbe.properties import InputProperties
 
-DEPS = [
-    "fuchsia/rbe",
-    "recipe_engine/buildbucket",
-    "recipe_engine/file",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-]
+from RECIPE_MODULES.fuchsia import rbe as rbe_module
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    file as file_module,
+    path as path_module,
+    properties as properties_module,
+    step as step_module,
+)
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket: buildbucket_module.API
+    file: file_module.API
+    path: path_module.API
+    properties: properties_module.API
+    rbe: rbe_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket: buildbucket_module.TEST_API
+    file: file_module.TEST_API
+    properties: properties_module.TEST_API
+
+
+def RunSteps(api: DEPS):
     api.rbe.jobs  # noqa: B018
     api.rbe.is_supported  # noqa: B018
     with api.rbe(
@@ -72,7 +93,7 @@ def RunSteps(api):
         api.step("build", ["echo", "Mission Complete!"])
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def rbe_properties(**kwargs):
         kwargs.setdefault("instance", "projects/fuchsia-infra/instance/default")
         kwargs.setdefault(

@@ -4,16 +4,39 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.recipe_modules.fuchsia.jiri.tests.full import InputProperties
 
-DEPS = [
-    "fuchsia/jiri",
-    "recipe_engine/context",
-    "recipe_engine/path",
-    "recipe_engine/platform",
-    "recipe_engine/properties",
-    "recipe_engine/raw_io",
-]
+from RECIPE_MODULES.fuchsia import jiri as jiri_module
+from RECIPE_MODULES.recipe_engine import (
+    context as context_module,
+    path as path_module,
+    platform as platform_module,
+    properties as properties_module,
+    raw_io as raw_io_module,
+)
+
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    context: context_module.API
+    jiri: jiri_module.API
+    path: path_module.API
+    platform: platform_module.API
+    properties: properties_module.API
+    raw_io: raw_io_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    jiri: jiri_module.TEST_API
+    platform: platform_module.TEST_API
+    properties: properties_module.TEST_API
+    raw_io: raw_io_module.TEST_API
+
 
 INLINE_PROPERTIES_PROTO = """
 message InputProperties {
@@ -26,7 +49,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     directory = api.path.start_dir / "dir"
 
     # Setup jiri root.
@@ -185,7 +208,7 @@ def RunSteps(api, props):
     api.jiri.clean()
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield (
         api.test("basic_ci")
         + api.jiri.read_manifest_element(

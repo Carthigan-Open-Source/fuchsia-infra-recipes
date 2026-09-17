@@ -5,27 +5,61 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.recipes.fuchsia.run_script import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    auto_roller as auto_roller_module,
+    build as build_module,
+    checkout as checkout_module,
+    git_checkout as git_checkout_module,
+    raw_result as raw_result_module,
+    repo as repo_module,
+    sso as sso_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    cipd as cipd_module,
+    context as context_module,
+    file as file_module,
+    path as path_module,
+    properties as properties_module,
+    resultdb as resultdb_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/auto_roller",
-    "fuchsia/build",
-    "fuchsia/checkout",
-    "fuchsia/git_checkout",
-    "fuchsia/raw_result",
-    "fuchsia/repo",
-    "fuchsia/sso",
-    "recipe_engine/buildbucket",
-    "recipe_engine/cipd",
-    "recipe_engine/context",
-    "recipe_engine/file",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-    "recipe_engine/resultdb",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    auto_roller: auto_roller_module.API
+    build: build_module.API
+    buildbucket: buildbucket_module.API
+    checkout: checkout_module.API
+    cipd: cipd_module.API
+    context: context_module.API
+    file: file_module.API
+    git_checkout: git_checkout_module.API
+    path: path_module.API
+    properties: properties_module.API
+    raw_result: raw_result_module.API
+    repo: repo_module.API
+    resultdb: resultdb_module.API
+    sso: sso_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    auto_roller: auto_roller_module.TEST_API
+    buildbucket: buildbucket_module.TEST_API
+    file: file_module.TEST_API
+    properties: properties_module.TEST_API
+    repo: repo_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
@@ -35,7 +69,7 @@ COMMIT_MESSAGE_FILE_ENV = "COMMIT_MESSAGE_FILE"
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     checkout_dir = api.path.start_dir / "checkout"
     if props.checkout_with_repo:
         assert not props.shallow_checkout, (
@@ -114,7 +148,7 @@ def RunSteps(api, props):
             return api.auto_roller.raw_result(change)
 
 
-def process_script(api, script_config, props, checkout_dir):
+def process_script(api: DEPS, script_config, props, checkout_dir):
     cmd = [checkout_dir / script_config.script]
 
     cmd.extend(script_config.script_args)
@@ -150,7 +184,7 @@ def process_script(api, script_config, props, checkout_dir):
 
 
 def upload_to_cipd(
-    api,
+    api: DEPS,
     checkout_dir,
     cipd_yaml_manifest,
     set_repo_tags=False,
@@ -219,7 +253,7 @@ def upload_to_cipd(
         )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     remote = "https://fuchsia.googlesource.com/foo"
     sso_remote = "sso://fuchsia/foo"
 

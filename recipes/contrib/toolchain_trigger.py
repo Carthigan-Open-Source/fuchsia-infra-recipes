@@ -5,28 +5,52 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builds_service as builds_service_pb2,
 )
 from PB.recipes.fuchsia.contrib.toolchain_trigger import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    raw_result as raw_result_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    properties as properties_module,
+    scheduler as scheduler_module,
+    step as step_module,
+    swarming as swarming_module,
+)
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/raw_result",
-    "recipe_engine/buildbucket",
-    "recipe_engine/properties",
-    "recipe_engine/scheduler",
-    "recipe_engine/step",
-    "recipe_engine/swarming",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket: buildbucket_module.API
+    buildbucket_util: buildbucket_util_module.API
+    properties: properties_module.API
+    raw_result: raw_result_module.API
+    scheduler: scheduler_module.API
+    step: step_module.API
+    swarming: swarming_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket: buildbucket_module.TEST_API
+    buildbucket_util: buildbucket_util_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     # Trigger the builders.
     builds = api.buildbucket.schedule(
         [
@@ -73,7 +97,7 @@ def RunSteps(api, props):
     )
 
 
-def retrieve_revision(api, results):
+def retrieve_revision(api: DEPS, results):
     revision = None
     for result in results:
         output = result.output.properties
@@ -89,7 +113,7 @@ def retrieve_revision(api, results):
     return revision
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     default_properties = api.properties(
         builders=["clang-linux-x64", "clang-mac-x64"],
         nonblocking_builders=["clang-windows-x64"],

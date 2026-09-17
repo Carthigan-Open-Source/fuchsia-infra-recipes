@@ -6,26 +6,49 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.recipes.fuchsia.fuchsia.agent import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    checkout as checkout_module,
+    raw_result as raw_result_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    context as context_module,
+    file as file_module,
+    path as path_module,
+    properties as properties_module,
+    resultdb as resultdb_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/checkout",
-    "fuchsia/raw_result",
-    "recipe_engine/context",
-    "recipe_engine/file",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-    "recipe_engine/resultdb",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    checkout: checkout_module.API
+    context: context_module.API
+    file: file_module.API
+    path: path_module.API
+    properties: properties_module.API
+    raw_result: raw_result_module.API
+    resultdb: resultdb_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    properties: properties_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest,
         remote=props.remote,
@@ -66,7 +89,7 @@ def RunSteps(api, props):
         )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def properties(
         manifest="minimal",
         remote="https://fuchsia.googlesource.com/manifest",

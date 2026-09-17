@@ -18,22 +18,48 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.recipes.fuchsia.contrib.third_party_prebuilts import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    cas_util as cas_util_module,
+    checkout as checkout_module,
+    cipd_util as cipd_util_module,
+    raw_result as raw_result_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    context as context_module,
+    file as file_module,
+    path as path_module,
+    properties as properties_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/cas_util",
-    "fuchsia/checkout",
-    "fuchsia/cipd_util",
-    "fuchsia/raw_result",
-    "recipe_engine/context",
-    "recipe_engine/file",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket_util: buildbucket_util_module.API
+    cas_util: cas_util_module.API
+    checkout: checkout_module.API
+    cipd_util: cipd_util_module.API
+    context: context_module.API
+    file: file_module.API
+    path: path_module.API
+    properties: properties_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
@@ -49,7 +75,7 @@ CONTENTS_JSON_TEST_DATA = [
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     checkout = api.checkout.with_options(
         manifest=props.manifest,
         remote=props.remote,
@@ -92,7 +118,7 @@ def RunSteps(api, props):
             )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     properties = api.properties(
         project="third_party/prebuilts",
         manifest="third_party/prebuilts",

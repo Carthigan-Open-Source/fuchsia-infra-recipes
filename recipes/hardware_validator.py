@@ -5,24 +5,52 @@
 from __future__ import annotations
 
 from collections import deque
+from dataclasses import dataclass
 from datetime import datetime
+
+from recipe_engine import recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.hardware_validator import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    builder_state as builder_state_module,
+    cas_util as cas_util_module,
+    raw_result as raw_result_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    cipd as cipd_module,
+    file as file_module,
+    path as path_module,
+    properties as properties_module,
+    step as step_module,
+    swarming as swarming_module,
+    time as time_module,
+)
 
-DEPS = [
-    "fuchsia/builder_state",
-    "fuchsia/cas_util",
-    "fuchsia/raw_result",
-    "recipe_engine/cipd",
-    "recipe_engine/file",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-    "recipe_engine/swarming",
-    "recipe_engine/time",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    builder_state: builder_state_module.API
+    cas_util: cas_util_module.API
+    cipd: cipd_module.API
+    file: file_module.API
+    path: path_module.API
+    properties: properties_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+    swarming: swarming_module.API
+    time: time_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    builder_state: builder_state_module.TEST_API
+    file: file_module.TEST_API
+    properties: properties_module.TEST_API
+    swarming: swarming_module.TEST_API
+    time: time_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
@@ -30,7 +58,7 @@ DATE_TIME_FORMAT = "%Y-%m-%d %H:%M:%S.%f"
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     dimensions = {
         "device_type": props.device_type,
         "pool": props.pool,
@@ -221,7 +249,7 @@ def update_last_seen(current_time, data, bots):
             data[bot] = {"last_seen": current_time}
 
 
-def remove_bot(api, data, props):
+def remove_bot(api: DEPS, data, props):
     """function to remove bots that have been in the file in cas beyond the threshold time"""
 
     for bot in data.copy():
@@ -261,7 +289,7 @@ def get_requests(request, ensure_file, props, env_vars, dimension):
     return get_request
 
 
-def trigger_task(api, request, ensure_file, props, env_vars, dimension):
+def trigger_task(api: DEPS, request, ensure_file, props, env_vars, dimension):
     """function to trigger a new task"""
 
     requests = get_requests(
@@ -278,7 +306,7 @@ def trigger_task(api, request, ensure_file, props, env_vars, dimension):
 
 
 def trigger_tasks_with_previous_state(
-    api,
+    api: DEPS,
     prev_cas_digest,
     temp_download_dir,
     json_file_path,
@@ -322,7 +350,7 @@ def trigger_tasks_with_previous_state(
     return bots_to_test_on, sorted_data
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     task_fail = api.swarming.task_result(
         id="0",
         name="memory_validation",

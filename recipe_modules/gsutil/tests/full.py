@@ -4,17 +4,38 @@
 
 from __future__ import annotations
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/gsutil",
-    "recipe_engine/path",
-    "recipe_engine/platform",
-]
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    gsutil as gsutil_module,
+)
+from RECIPE_MODULES.recipe_engine import (
+    path as path_module,
+    platform as platform_module,
+)
+
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket_util: buildbucket_util_module.API
+    gsutil: gsutil_module.API
+    path: path_module.API
+    platform: platform_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+    platform: platform_module.TEST_API
+
 
 BUCKET = "example"
 
 
-def RunSteps(api):
+def RunSteps(api: DEPS):
     api.gsutil.upload_namespaced_file(
         BUCKET,
         api.path.cleanup_dir / "file",
@@ -53,7 +74,7 @@ def RunSteps(api):
     assert dir_url.endswith("builds/8945511751514863184/foo"), dir_url
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield api.buildbucket_util.test("basic")
     yield (
         api.buildbucket_util.test("retry_on_failure")

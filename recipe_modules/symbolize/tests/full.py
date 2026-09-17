@@ -4,15 +4,31 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.recipe_modules.fuchsia.symbolize.tests.full import InputProperties
 
+from RECIPE_MODULES.fuchsia import symbolize as symbolize_module
 from RECIPE_MODULES.fuchsia.symbolize.api import SYMBOLIZER_TIMEOUT_SECS
+from RECIPE_MODULES.recipe_engine import (
+    properties as properties_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/symbolize",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    properties: properties_module.API
+    step: step_module.API
+    symbolize: symbolize_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    properties: properties_module.TEST_API
+
 
 INLINE_PROPERTIES_PROTO = """
 message InputProperties {
@@ -27,7 +43,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     # Need to nest because symbolize requires a parent step. (The parent
     # step does not need to be read in but is required nonetheless.)
     with api.step.nest("nest") as presentation:
@@ -53,7 +69,7 @@ def RunSteps(api, props):
             )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield api.test("debug_symbol_url") + api.properties(
         debug_symbol_url="gs://artifacts/debug"
     )

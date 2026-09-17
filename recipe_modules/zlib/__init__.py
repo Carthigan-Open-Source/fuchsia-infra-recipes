@@ -4,11 +4,22 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api
+
+from RECIPE_MODULES.fuchsia import (
+    cmake as cmake_module,
+    git_checkout as git_checkout_module,
+)
+
 from .api import ZlibApi as API
 
-DEPS = [
-    "fuchsia/cmake",
-    "fuchsia/git_checkout",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    cmake: cmake_module.API
+    git_checkout: git_checkout_module.API
+
 
 __all__ = ["API", "DEPS"]

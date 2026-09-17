@@ -6,25 +6,47 @@
 from __future__ import annotations
 
 import datetime
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.run_postsubmit_tryjobs import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    cl_util as cl_util_module,
+    raw_result as raw_result_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    json as json_module,
+    properties as properties_module,
+)
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/cl_util",
-    "fuchsia/raw_result",
-    "recipe_engine/buildbucket",
-    "recipe_engine/json",
-    "recipe_engine/properties",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket: buildbucket_module.API
+    buildbucket_util: buildbucket_util_module.API
+    cl_util: cl_util_module.API
+    json: json_module.API
+    properties: properties_module.API
+    raw_result: raw_result_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+    json: json_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     gerrit_change = api.buildbucket.build.input.gerrit_changes[0]
     rpt_builder_names = api.cl_util.get_postsubmit_tryjobs(
         change_id=str(gerrit_change.change),
@@ -47,7 +69,7 @@ def RunSteps(api, props):
     schedule_collect_display(api, other_builders, "others")
 
 
-def schedule_collect_display(api, builder_names, step_suffix):
+def schedule_collect_display(api: DEPS, builder_names, step_suffix):
     reqs = []
     for full_name in builder_names:
         project, bucket, builder = full_name.split("/")
@@ -78,7 +100,7 @@ def schedule_collect_display(api, builder_names, step_suffix):
     return collected_builds
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def properties():
         return api.properties(
             trigger_all_presubmit=False,

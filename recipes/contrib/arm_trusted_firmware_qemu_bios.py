@@ -5,22 +5,49 @@
 
 from __future__ import annotations
 
-from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from dataclasses import dataclass
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/cas_util",
-    "fuchsia/cipd_util",
-    "fuchsia/cmake",
-    "fuchsia/git_checkout",
-    "fuchsia/ninja",
-    "fuchsia/raw_result",
-    "recipe_engine/cipd",
-    "recipe_engine/context",
-    "recipe_engine/file",
-    "recipe_engine/path",
-    "recipe_engine/step",
-]
+from recipe_engine import recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    cas_util as cas_util_module,
+    cipd_util as cipd_util_module,
+    cmake as cmake_module,
+    git_checkout as git_checkout_module,
+    ninja as ninja_module,
+    raw_result as raw_result_module,
+)
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    cipd as cipd_module,
+    context as context_module,
+    file as file_module,
+    path as path_module,
+    step as step_module,
+)
+
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket_util: buildbucket_util_module.API
+    cas_util: cas_util_module.API
+    cipd: cipd_module.API
+    cipd_util: cipd_util_module.API
+    cmake: cmake_module.API
+    context: context_module.API
+    file: file_module.API
+    git_checkout: git_checkout_module.API
+    ninja: ninja_module.API
+    path: path_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+
 
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
@@ -37,7 +64,7 @@ BORINGSSL_REF = "refs/tags/0.20250514.0"
 
 
 @wrap_run_steps
-def RunSteps(api):
+def RunSteps(api: DEPS):
     # * u-boot needs bison, clang for host, flex, gcc for target (u-boot is
     #   harder to build with clang), m4, and make.
     # * boringssl needs clang and make
@@ -197,6 +224,6 @@ def RunSteps(api):
         )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield api.buildbucket_util.test("try", tryjob=True)
     yield api.buildbucket_util.test("prod")

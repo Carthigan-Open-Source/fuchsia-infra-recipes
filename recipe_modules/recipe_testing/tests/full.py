@@ -6,20 +6,43 @@
 from __future__ import annotations
 
 import datetime
+from dataclasses import dataclass
 
-from recipe_engine import post_process
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
-from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb2,
+    common as common_pb2,
+)
 from PB.recipe_modules.fuchsia.recipe_testing.tests.full import InputProperties
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/recipe_testing",
-    "recipe_engine/buildbucket",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-]
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    recipe_testing as recipe_testing_module,
+)
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    path as path_module,
+    properties as properties_module,
+)
+
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket: buildbucket_module.API
+    buildbucket_util: buildbucket_util_module.API
+    path: path_module.API
+    properties: properties_module.API
+    recipe_testing: recipe_testing_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket: buildbucket_module.TEST_API
+    buildbucket_util: buildbucket_util_module.TEST_API
+    properties: properties_module.TEST_API
+    recipe_testing: recipe_testing_module.TEST_API
+
 
 INLINE_PROPERTIES_PROTO = """
 import "recipe_modules/fuchsia/recipe_testing/options.proto";
@@ -36,7 +59,7 @@ MAX_BUILD_AGE_SECONDS = int(datetime.timedelta(days=28).total_seconds())
 PROPERTIES = InputProperties
 
 
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     recipes_path = api.path.start_dir / "recipe_path"
 
     api.recipe_testing.run_lint(recipes_path, allowlist=r"allowed_module")
@@ -45,7 +68,7 @@ def RunSteps(api, props):
     api.recipe_testing.run_tests(recipes_path, opts=props.recipe_testing_options)
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     test = api.recipe_testing
 
     project = "fuchsia"

@@ -5,37 +5,76 @@
 
 from __future__ import annotations
 
-from recipe_engine import post_process
+from dataclasses import dataclass
+
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 from PB.recipes.fuchsia.contrib.ninja import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    cas_util as cas_util_module,
+    cipd_util as cipd_util_module,
+    cmake as cmake_module,
+    git as git_module,
+    git_checkout as git_checkout_module,
+    macos_sdk as macos_sdk_module,
+    make as make_module,
+    ninja as ninja_module,
+    platform_util as platform_util_module,
+    raw_result as raw_result_module,
+    uploader_util as uploader_util_module,
+    windows_sdk as windows_sdk_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    cipd as cipd_module,
+    context as context_module,
+    file as file_module,
+    path as path_module,
+    platform as platform_module,
+    properties as properties_module,
+    proto as proto_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/cas_util",
-    "fuchsia/cipd_util",
-    "fuchsia/cmake",
-    "fuchsia/git",
-    "fuchsia/git_checkout",
-    "fuchsia/macos_sdk",
-    "fuchsia/make",
-    "fuchsia/ninja",
-    "fuchsia/platform_util",
-    "fuchsia/raw_result",
-    "fuchsia/uploader_util",
-    "fuchsia/windows_sdk",
-    "recipe_engine/buildbucket",
-    "recipe_engine/cipd",
-    "recipe_engine/context",
-    "recipe_engine/file",
-    "recipe_engine/path",
-    "recipe_engine/platform",
-    "recipe_engine/properties",
-    "recipe_engine/proto",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket: buildbucket_module.API
+    buildbucket_util: buildbucket_util_module.API
+    cas_util: cas_util_module.API
+    cipd: cipd_module.API
+    cipd_util: cipd_util_module.API
+    cmake: cmake_module.API
+    context: context_module.API
+    file: file_module.API
+    git: git_module.API
+    git_checkout: git_checkout_module.API
+    macos_sdk: macos_sdk_module.API
+    make: make_module.API
+    ninja: ninja_module.API
+    path: path_module.API
+    platform: platform_module.API
+    platform_util: platform_util_module.API
+    properties: properties_module.API
+    proto: proto_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+    uploader_util: uploader_util_module.API
+    windows_sdk: windows_sdk_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+    cipd: cipd_module.TEST_API
+    git: git_module.TEST_API
+    platform: platform_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
@@ -72,7 +111,7 @@ RPMALLOC_MAP = {
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     host_platform = api.platform_util.host
     target_platform = (
         api.platform_util.platform(props.platform) if props.platform else host_platform
@@ -354,7 +393,7 @@ target_link_libraries(ninja PRIVATE "{cmake_rpmalloc_lib}" -lpthread -ldl)
         )
 
 
-def read_revision(api, source):
+def read_revision(api: DEPS, source):
     for curline in source.splitlines():
         if "kNinjaVersion" in curline:
             revision = curline[curline.find("=") + 1 : curline.find(";")].strip(' "')
@@ -362,7 +401,7 @@ def read_revision(api, source):
     raise api.step.StepFailure("revision string not found")  # pragma no cover
 
 
-def get_sysroot(api, cipd_dir, platform):
+def get_sysroot(api: DEPS, cipd_dir, platform):
     if platform.is_linux:
         return cipd_dir / "sysroot"
     if platform.is_mac:
@@ -370,7 +409,7 @@ def get_sysroot(api, cipd_dir, platform):
     raise api.step.StepFailure("unsupported platform")  # pragma: no cover
 
 
-def get_build_config(api, cipd_dir, platform):
+def get_build_config(api: DEPS, cipd_dir, platform):
     config = {
         "ninja": api.ninja.path,
     }
@@ -419,13 +458,13 @@ def get_cmake_options(target_platform, host_platform):
     return options
 
 
-def GenTests(api):
-    for platform in ("linux", "mac", "win"):
+def GenTests(api: TEST_DEPS):
+    for plat in ("linux", "mac", "win"):
         yield (
             api.buildbucket_util.test(
-                platform, bucket="prod", git_repo=GIT_URL, revision="a" * 40
+                plat, bucket="prod", git_repo=GIT_URL, revision="a" * 40
             )
-            + api.platform.name(platform)
+            + api.platform.name(plat)
         )
 
     yield (

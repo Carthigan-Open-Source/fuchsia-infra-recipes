@@ -5,25 +5,54 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.recipes.fuchsia.contrib.ffmpeg import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    artifacts as artifacts_module,
+    build as build_module,
+    buildbucket_util as buildbucket_util_module,
+    cas_util as cas_util_module,
+    checkout as checkout_module,
+    cipd_util as cipd_util_module,
+    raw_result as raw_result_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    context as context_module,
+    file as file_module,
+    path as path_module,
+    properties as properties_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/artifacts",
-    "fuchsia/build",
-    "fuchsia/buildbucket_util",
-    "fuchsia/cas_util",
-    "fuchsia/checkout",
-    "fuchsia/cipd_util",
-    "fuchsia/raw_result",
-    "recipe_engine/buildbucket",
-    "recipe_engine/context",
-    "recipe_engine/file",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    artifacts: artifacts_module.API
+    build: build_module.API
+    buildbucket: buildbucket_module.API
+    buildbucket_util: buildbucket_util_module.API
+    cas_util: cas_util_module.API
+    checkout: checkout_module.API
+    cipd_util: cipd_util_module.API
+    context: context_module.API
+    file: file_module.API
+    path: path_module.API
+    properties: properties_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
@@ -37,7 +66,7 @@ SECONDARY_SOURCE_PATTERN = "config/**/*"
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest,
         remote=props.remote,
@@ -50,15 +79,15 @@ def RunSteps(api, props):
 
     # Build and archive for all targets before uploading any to avoid an
     # incomplete upload.
-    for idx, build in enumerate(props.builds):
+    for idx, b in enumerate(props.builds):
         api.artifacts.gcs_bucket = props.artifact_gcs_bucket
-        with api.step.nest(f"{build.target}-{build.profile}"):
+        with api.step.nest(f"{b.target}-{b.profile}"):
             # Create a unique namespace per-build since we may build and upload
             # more than once.
             api.artifacts.namespace = f"{api.buildbucket.build.id}_{int(idx)}"
             build_results = api.build.with_options(
                 checkout=checkout,
-                fint_params_path=build.fint_params_path,
+                fint_params_path=b.fint_params_path,
                 artifact_gcs_bucket=props.artifact_gcs_bucket,
                 upload_namespace=api.artifacts.namespace,
             )
@@ -67,9 +96,9 @@ def RunSteps(api, props):
 
             with api.context(infra_steps=True):
                 shared_build_dir = build_results.build_dir.joinpath(
-                    f"{build.target}-novariant-shared"
+                    f"{b.target}-novariant-shared"
                 )
-                lib_dir = pkg_dir.joinpath(build.profile, build.target, "lib")
+                lib_dir = pkg_dir.joinpath(b.profile, b.target, "lib")
                 api.file.ensure_directory("create lib dir", lib_dir)
                 api.file.copy(
                     "copy libffmpeg.so", shared_build_dir / "libffmpeg.so", lib_dir
@@ -91,7 +120,7 @@ def RunSteps(api, props):
                     prebuilt_variants.add(variant)
                     with api.step.nest(variant):
                         shared_variant_build_dir = build_results.build_dir.joinpath(
-                            f"{build.target}-{variant}-shared"
+                            f"{b.target}-{variant}-shared"
                         )
                         lib_variant_dir = lib_dir / variant
                         api.file.ensure_directory("create lib dir", lib_variant_dir)
@@ -219,7 +248,7 @@ def RunSteps(api, props):
     )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def properties():
         return api.properties(
             manifest="third_party/ffmpeg",

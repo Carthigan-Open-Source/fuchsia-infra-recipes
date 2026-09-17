@@ -13,33 +13,59 @@ integration.git.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from urllib.parse import urlparse
 
-from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from recipe_engine import recipe_api, recipe_test_api
+
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb2,
+    common as common_pb2,
+)
 from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.release.init_project_branch import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    checkout as checkout_module,
+    gerrit as gerrit_module,
+    git as git_module,
+    jiri as jiri_module,
+    raw_result as raw_result_module,
+    release as release_module,
+    sso as sso_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    context as context_module,
+    properties as properties_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/checkout",
-    "fuchsia/gerrit",
-    "fuchsia/git",
-    "fuchsia/jiri",
-    "fuchsia/raw_result",
-    "fuchsia/release",
-    "fuchsia/sso",
-    "recipe_engine/context",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    checkout: checkout_module.API
+    context: context_module.API
+    gerrit: gerrit_module.API
+    git: git_module.API
+    jiri: jiri_module.API
+    properties: properties_module.API
+    raw_result: raw_result_module.API
+    release: release_module.API
+    sso: sso_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    properties: properties_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     with api.step.nest("check inputs"):
         if not api.release.validate_branch(props.target_branch):
             return RawResult(
@@ -100,7 +126,7 @@ def RunSteps(api, props):
                 )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def properties(**kwargs):
         props = dict(
             target_branch="releases/f2",

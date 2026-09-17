@@ -6,17 +6,23 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import raw_result as raw_result_module
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 
-DEPS = [
-    "fuchsia/raw_result",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    raw_result: raw_result_module.API
 
 
 @wrap_run_steps
-def RunSteps(api):
+def RunSteps(api: DEPS):
     pass
 
 
-def GenTests(api):
+def GenTests(api: recipe_test_api.RecipeTestApi):
     yield api.test("basic")

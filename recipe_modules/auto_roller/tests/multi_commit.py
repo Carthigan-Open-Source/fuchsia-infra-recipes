@@ -6,16 +6,38 @@
 from __future__ import annotations
 
 import functools
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
 
 from PB.recipe_modules.fuchsia.auto_roller.tests.multi_commit import InputProperties
 
-DEPS = [
-    "fuchsia/auto_roller",
-    "fuchsia/git_checkout",
-    "recipe_engine/buildbucket",
-    "recipe_engine/file",
-    "recipe_engine/properties",
-]
+from RECIPE_MODULES.fuchsia import (
+    auto_roller as auto_roller_module,
+    git_checkout as git_checkout_module,
+)
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    file as file_module,
+    properties as properties_module,
+)
+
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    auto_roller: auto_roller_module.API
+    buildbucket: buildbucket_module.API
+    file: file_module.API
+    git_checkout: git_checkout_module.API
+    properties: properties_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    auto_roller: auto_roller_module.TEST_API
+    buildbucket: buildbucket_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 INLINE_PROPERTIES_PROTO = """
 import "recipe_modules/fuchsia/auto_roller/options.proto";
@@ -32,7 +54,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     checkout_dir, _ = api.git_checkout(props.remote)
 
     def edit(num):
@@ -47,7 +69,7 @@ def RunSteps(api, props):
     return api.auto_roller.raw_result(change)
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     remote = "https://fuchsia.googlesource.com/foo"
     yield (
         api.buildbucket.test("basic")

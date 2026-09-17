@@ -7,9 +7,11 @@ from __future__ import annotations
 
 from recipe_engine import recipe_test_api
 
-from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
-from PB.go.chromium.org.luci.buildbucket.proto import project_config as bb_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb2,
+    common as common_pb2,
+    project_config as bb_pb2,
+)
 
 
 class BuilderStatusTestApi(recipe_test_api.RecipeTestApi):

@@ -4,21 +4,37 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.recipes.fuchsia.cleanup_shared_cache_entries import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    gce_disk_manager as gce_disk_manager_module,
+    raw_result as raw_result_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import properties as properties_module
 
-DEPS = [
-    "fuchsia/gce_disk_manager",
-    "fuchsia/raw_result",
-    "recipe_engine/properties",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    gce_disk_manager: gce_disk_manager_module.API
+    properties: properties_module.API
+    raw_result: raw_result_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    properties: properties_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     api.gce_disk_manager.delete_old_cache_entries(
         "delete old cache entries",
         projects=props.projects,
@@ -26,7 +42,7 @@ def RunSteps(api, props):
     )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield (
         api.test("basic")
         + api.properties(

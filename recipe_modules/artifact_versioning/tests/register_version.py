@@ -4,13 +4,21 @@
 
 from __future__ import annotations
 
-DEPS = [
-    "fuchsia/artifact_versioning",
-    "recipe_engine/step",
-]
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import artifact_versioning as artifact_versioning_module
+from RECIPE_MODULES.recipe_engine import step as step_module
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    artifact_versioning: artifact_versioning_module.API
+    step: step_module.API
+
+
+def RunSteps(api: DEPS):
     # These may raise a StepFailure, depending on the test.
     try:
         api.artifact_versioning.register_version(
@@ -67,7 +75,7 @@ def RunSteps(api):
     api.step.empty(f"return code: {result.retcode}")
 
 
-def GenTests(api):
+def GenTests(api: recipe_test_api.RecipeTestApi):
     yield api.test("basic")
 
     yield (

@@ -4,16 +4,23 @@
 
 from __future__ import annotations
 
-DEPS = [
-    "fuchsia/tensorflow",
-]
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import tensorflow as tensorflow_module
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    tensorflow: tensorflow_module.API
+
+
+def RunSteps(api: DEPS):
     assert api.tensorflow.path
     assert api.tensorflow.aot_compiler
     assert api.tensorflow.vpython_spec
 
 
-def GenTests(api):
+def GenTests(api: recipe_test_api.RecipeTestApi):
     yield api.test("basic")

@@ -8,23 +8,37 @@
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass
 
-from recipe_engine import post_process
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
-DEPS = [
-    "fuchsia/builder_state",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-]
+from RECIPE_MODULES.fuchsia import builder_state as builder_state_module
+from RECIPE_MODULES.recipe_engine import (
+    properties as properties_module,
+    step as step_module,
+)
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    builder_state: builder_state_module.API
+    properties: properties_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    builder_state: builder_state_module.TEST_API
+    properties: properties_module.TEST_API
+
+
+def RunSteps(api: DEPS):
     with api.step.nest("nest"):
         state = api.builder_state.fetch_previous_state()
         api.builder_state.save(state)
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield (
         api.test("basic")
         + api.builder_state({"foo": "bar"}, prefix="nest")

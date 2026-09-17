@@ -4,16 +4,34 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api
+
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    cipd_ensure as cipd_ensure_module,
+)
+from RECIPE_MODULES.recipe_engine import (
+    context as context_module,
+    file as file_module,
+    path as path_module,
+    raw_io as raw_io_module,
+    step as step_module,
+)
+
 from .api import GCEDiskManager as API
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/cipd_ensure",
-    "recipe_engine/context",
-    "recipe_engine/file",
-    "recipe_engine/path",
-    "recipe_engine/raw_io",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket_util: buildbucket_util_module.API
+    cipd_ensure: cipd_ensure_module.API
+    context: context_module.API
+    file: file_module.API
+    path: path_module.API
+    raw_io: raw_io_module.API
+    step: step_module.API
+
 
 __all__ = ["API", "DEPS"]

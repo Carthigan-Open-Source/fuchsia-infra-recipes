@@ -8,24 +8,46 @@ fuchsia_internal/infra/images/nuc11/bootx64_glb.efi.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.recipes.fuchsia.nuc11_fastboot_images import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    build as build_module,
+    checkout as checkout_module,
+    cipd_util as cipd_util_module,
+    raw_result as raw_result_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    file as file_module,
+    properties as properties_module,
+)
 
-DEPS = [
-    "fuchsia/build",
-    "fuchsia/checkout",
-    "fuchsia/cipd_util",
-    "fuchsia/raw_result",
-    "recipe_engine/file",
-    "recipe_engine/properties",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    build: build_module.API
+    checkout: checkout_module.API
+    cipd_util: cipd_util_module.API
+    file: file_module.API
+    properties: properties_module.API
+    raw_result: raw_result_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    file: file_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest,
         remote=props.remote,
@@ -66,7 +88,7 @@ def RunSteps(api, props):
     )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield (
         api.test("basic")
         + api.properties(

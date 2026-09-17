@@ -4,15 +4,33 @@
 
 from __future__ import annotations
 
-DEPS = [
-    "fuchsia/macos_sdk",
-    "recipe_engine/platform",
-    "recipe_engine/raw_io",
-    "recipe_engine/step",
-]
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import macos_sdk as macos_sdk_module
+from RECIPE_MODULES.recipe_engine import (
+    platform as platform_module,
+    raw_io as raw_io_module,
+    step as step_module,
+)
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    macos_sdk: macos_sdk_module.API
+    platform: platform_module.API
+    raw_io: raw_io_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    platform: platform_module.TEST_API
+    raw_io: raw_io_module.TEST_API
+
+
+def RunSteps(api: DEPS):
     with api.macos_sdk(additional_sdks=[("sdk_version", "xcode_version")]):
         if api.platform.is_mac:
             assert api.macos_sdk.sdk_dir
@@ -21,9 +39,9 @@ def RunSteps(api):
         api.step("ninja", ["ninja", "-C", "out/Release"])
 
 
-def GenTests(api):
-    for platform in ("linux", "mac", "win"):
-        yield api.test(platform) + api.platform.name(platform)
+def GenTests(api: TEST_DEPS):
+    for plat in ("linux", "mac", "win"):
+        yield api.test(plat) + api.platform.name(plat)
 
     yield (
         api.test("mac_9", status="INFRA_FAILURE")

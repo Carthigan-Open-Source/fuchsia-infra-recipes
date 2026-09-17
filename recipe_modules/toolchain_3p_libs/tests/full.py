@@ -4,16 +4,32 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 
-DEPS = [
-    "fuchsia/toolchain_3p_libs",
-    "recipe_engine/path",
-    "recipe_engine/platform",
-]
+from RECIPE_MODULES.fuchsia import toolchain_3p_libs as toolchain_3p_libs_module
+from RECIPE_MODULES.recipe_engine import (
+    path as path_module,
+    platform as platform_module,
+)
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    path: path_module.API
+    platform: platform_module.API
+    toolchain_3p_libs: toolchain_3p_libs_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    platform: platform_module.TEST_API
+
+
+def RunSteps(api: DEPS):
     dep_libs = api.toolchain_3p_libs(
         manifest=Manifest(),
         compiler_wrapper=api.path.start_dir.joinpath("goma", "gomacc"),
@@ -77,6 +93,6 @@ def RunSteps(api):
     )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield api.test("basic_win") + api.platform.name("win")
     yield api.test("basic_mac") + api.platform.name("mac")

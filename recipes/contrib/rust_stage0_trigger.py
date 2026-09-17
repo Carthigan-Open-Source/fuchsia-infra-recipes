@@ -7,38 +7,68 @@
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 
 from google.protobuf import timestamp_pb2
 
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builder_common as builder_common_pb2,
-)
-from PB.go.chromium.org.luci.buildbucket.proto import (
     builds_service as builds_service_pb2,
+    common as common_pb2,
 )
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipes.fuchsia.contrib.rust_stage0_trigger import (
     InputProperties,
     TriggeringMode,
 )
 
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    gitiles as gitiles_module,
+    raw_result as raw_result_module,
+    toml as toml_module,
+    toolchain as toolchain_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    cipd as cipd_module,
+    json as json_module,
+    properties as properties_module,
+    step as step_module,
+    swarming as swarming_module,
+    time as time_module,
+    url as url_module,
+)
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/gitiles",
-    "fuchsia/raw_result",
-    "fuchsia/toml",
-    "fuchsia/toolchain",
-    "recipe_engine/buildbucket",
-    "recipe_engine/cipd",
-    "recipe_engine/json",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-    "recipe_engine/swarming",
-    "recipe_engine/time",
-    "recipe_engine/url",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket: buildbucket_module.API
+    buildbucket_util: buildbucket_util_module.API
+    cipd: cipd_module.API
+    gitiles: gitiles_module.API
+    json: json_module.API
+    properties: properties_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+    swarming: swarming_module.API
+    time: time_module.API
+    toml: toml_module.API
+    toolchain: toolchain_module.API
+    url: url_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket: buildbucket_module.TEST_API
+    buildbucket_util: buildbucket_util_module.TEST_API
+    cipd: cipd_module.TEST_API
+    json: json_module.TEST_API
+    properties: properties_module.TEST_API
+
+
 PROPERTIES = InputProperties
 
 DEFAULT_RUST_REPO = "https://rust.googlesource.com/rust-lang/rust"
@@ -57,7 +87,7 @@ STAGE0_LOOKUP_DEPTH = 20
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     if not props.remote:
         props.remote = DEFAULT_RUST_REPO
     if not props.revision:
@@ -172,7 +202,9 @@ def RunSteps(api, props):
         )
 
 
-def lookup_stage0_chain_recursively(api, host, project, bootstrap_chain, max_depth):
+def lookup_stage0_chain_recursively(
+    api: DEPS, host, project, bootstrap_chain, max_depth
+):
     with api.step.nest("lookup stage0 recursively"):
         while max_depth > 0:
             max_depth -= 1
@@ -188,7 +220,7 @@ def lookup_stage0_chain_recursively(api, host, project, bootstrap_chain, max_dep
 
 
 def trigger_stage0_builders(
-    api, host, project, bucket, builders, revision, timeout_secs
+    api: DEPS, host, project, bucket, builders, revision, timeout_secs
 ):
     with api.step.nest(f"trigger stage0 builders with revision {revision}"):
         gitiles_commit = common_pb2.GitilesCommit(
@@ -242,7 +274,7 @@ def trigger_stage0_builders(
             )
 
 
-def read_stage0_git_revision(api, host, project, revision):
+def read_stage0_git_revision(api: DEPS, host, project, revision):
     with api.step.nest(f"read stage0 revision from {revision}"):
         stage0_file = api.gitiles.fetch(
             host=host,
@@ -268,7 +300,7 @@ def read_stage0_git_revision(api, host, project, revision):
         )["pkg"]["rust"]["git_commit_hash"]
 
 
-def find_already_built_cipd(api, revision):
+def find_already_built_cipd(api: DEPS, revision):
     with api.step.nest(f"looking for stage0 in CIPD for {revision}"):
 
         def search_stage0(platform, tag_name):
@@ -290,7 +322,7 @@ def find_already_built_cipd(api, revision):
 
 
 # TODO(haowei): make it part of a module.
-def find_already_built(api, revision, bucket, builders):
+def find_already_built(api: DEPS, revision, bucket, builders):
     with api.step.nest(f"check stage0 is already built for {revision}"):
         now = int(api.time.time())
         # stage0 in primary branch are usually updated once per month
@@ -322,7 +354,7 @@ def find_already_built(api, revision, bucket, builders):
         return matched
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def stage0_file_data(stage0_rev="main", revision="1dea1", prefix=""):
         return api.step_data(
             f"{prefix}read stage0 revision from {stage0_rev}.parse commit_hash from manifest",

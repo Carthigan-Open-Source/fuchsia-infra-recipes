@@ -4,15 +4,29 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api
+
+from RECIPE_MODULES.fuchsia import buildbucket_util as buildbucket_util_module
+from RECIPE_MODULES.recipe_engine import (
+    file as file_module,
+    json as json_module,
+    raw_io as raw_io_module,
+    step as step_module,
+)
+
 from .api import TestsharderApi as API
 from .test_api import TestsharderTestApi as TEST_API
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "recipe_engine/file",
-    "recipe_engine/json",
-    "recipe_engine/raw_io",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket_util: buildbucket_util_module.API
+    file: file_module.API
+    json: json_module.API
+    raw_io: raw_io_module.API
+    step: step_module.API
+
 
 __all__ = ["API", "DEPS", "TEST_API"]

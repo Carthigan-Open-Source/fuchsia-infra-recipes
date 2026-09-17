@@ -6,21 +6,50 @@
 from __future__ import annotations
 
 import textwrap
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
 
 from PB.recipe_modules.fuchsia.tricium_analyze.tests.full import InputProperties
 
-DEPS = [
-    "fuchsia/build",
-    "fuchsia/checkout",
-    "fuchsia/tricium_analyze",
-    "recipe_engine/buildbucket",
-    "recipe_engine/context",
-    "recipe_engine/file",
-    "recipe_engine/json",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-    "recipe_engine/raw_io",
-]
+from RECIPE_MODULES.fuchsia import (
+    build as build_module,
+    checkout as checkout_module,
+    tricium_analyze as tricium_analyze_module,
+)
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    context as context_module,
+    file as file_module,
+    json as json_module,
+    path as path_module,
+    properties as properties_module,
+    raw_io as raw_io_module,
+)
+
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    build: build_module.API
+    buildbucket: buildbucket_module.API
+    checkout: checkout_module.API
+    context: context_module.API
+    file: file_module.API
+    json: json_module.API
+    path: path_module.API
+    properties: properties_module.API
+    raw_io: raw_io_module.API
+    tricium_analyze: tricium_analyze_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket: buildbucket_module.TEST_API
+    file: file_module.TEST_API
+    json: json_module.TEST_API
+    properties: properties_module.TEST_API
+    raw_io: raw_io_module.TEST_API
+
 
 INLINE_PROPERTIES_PROTO = """
 message InputProperties {
@@ -31,7 +60,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     checkout = api.checkout.fuchsia_with_options(
         manifest="minimal",
         path=api.path.start_dir / "checkout",
@@ -72,7 +101,7 @@ def RunSteps(api, props):
         )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def change_diff_data(filename):
         # This data isn't very realistic, but we only care about the line
         # numbers - the file contents don't matter.

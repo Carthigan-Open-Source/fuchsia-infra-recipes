@@ -20,8 +20,10 @@ from recipe_engine import recipe_api
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.cv.api.v0 import run as run_pb
 from PB.recipe_engine import result as result_pb2
-from PB.recipe_modules.fuchsia.gerrit_auto_submit import options as options_pb
-from PB.recipe_modules.fuchsia.gerrit_auto_submit import state as state_pb
+from PB.recipe_modules.fuchsia.gerrit_auto_submit import (
+    options as options_pb,
+    state as state_pb,
+)
 
 from RECIPE_MODULES.fuchsia.tree_status import api as tree_status_api
 from RECIPE_MODULES.fuchsia.utils import pluralize

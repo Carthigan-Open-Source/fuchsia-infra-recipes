@@ -4,12 +4,19 @@
 
 from __future__ import annotations
 
-DEPS = [
-    "fuchsia/lkg",
-]
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import lkg as lkg_module
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    lkg: lkg_module.API
+
+
+def RunSteps(api: DEPS):
     gitiles_ref = "refs/heads/foo"
     api.lkg.revision(
         "get lkgr",
@@ -28,5 +35,5 @@ def RunSteps(api):
     )
 
 
-def GenTests(api):
+def GenTests(api: recipe_test_api.RecipeTestApi):
     yield api.test("basic")

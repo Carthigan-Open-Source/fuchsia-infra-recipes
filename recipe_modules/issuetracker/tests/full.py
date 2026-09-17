@@ -4,12 +4,19 @@
 
 from __future__ import annotations
 
-DEPS = [
-    "fuchsia/issuetracker",
-]
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import issuetracker as issuetracker_module
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    issuetracker: issuetracker_module.API
+
+
+def RunSteps(api: DEPS):
     api.issuetracker.file_bug(
         "file bug",
         "Bug title",
@@ -19,5 +26,5 @@ def RunSteps(api):
     api.issuetracker.mark_issue_as_fixed("make issue as fixed", "12345678")
 
 
-def GenTests(api):
+def GenTests(api: recipe_test_api.RecipeTestApi):
     yield api.test("basic")

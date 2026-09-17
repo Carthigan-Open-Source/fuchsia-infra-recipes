@@ -4,18 +4,31 @@
 
 from __future__ import annotations
 
-DEPS = [
-    "fuchsia/linux_sdk",
-    "recipe_engine/platform",
-]
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import linux_sdk as linux_sdk_module
+from RECIPE_MODULES.recipe_engine import platform as platform_module
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    linux_sdk: linux_sdk_module.API
+    platform: platform_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    platform: platform_module.TEST_API
+
+
+def RunSteps(api: DEPS):
     with api.linux_sdk():
         if api.platform.is_linux:
             assert api.linux_sdk.sysroot
 
 
-def GenTests(api):
-    for platform in ("linux", "mac", "win"):
-        yield api.test(platform) + api.platform.name(platform)
+def GenTests(api: TEST_DEPS):
+    for plat in ("linux", "mac", "win"):
+        yield api.test(plat) + api.platform.name(plat)

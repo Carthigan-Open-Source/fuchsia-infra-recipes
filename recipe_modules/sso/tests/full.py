@@ -4,14 +4,33 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.recipe_modules.fuchsia.sso.tests.full import InputProperties
 
-DEPS = [
-    "fuchsia/sso",
-    "recipe_engine/defer",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-]
+from RECIPE_MODULES.fuchsia import sso as sso_module
+from RECIPE_MODULES.recipe_engine import (
+    defer as defer_module,
+    properties as properties_module,
+    step as step_module,
+)
+
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    defer: defer_module.API
+    properties: properties_module.API
+    sso: sso_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    properties: properties_module.TEST_API
+    sso: sso_module.TEST_API
+
 
 INLINE_PROPERTIES_PROTO = """
 message InputProperties {
@@ -24,7 +43,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     with api.step.nest("steps"):
         api.sso.initialize()
         api.sso.configure_insteadof("fuchsia")
@@ -44,13 +63,13 @@ def RunSteps(api, props):
                 defer(api.sso.configure_insteadof, host)
 
 
-def sso_to_https(api, sso):
+def sso_to_https(api: DEPS, sso):
     with api.step.nest("sso to https") as pres:
         pres.logs["sso"] = sso
         pres.logs["https"] = api.sso.sso_to_https(sso)
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def props(*args, **kwargs):
         extra_hosts = kwargs.pop("extra_hosts", [])
         return api.properties(

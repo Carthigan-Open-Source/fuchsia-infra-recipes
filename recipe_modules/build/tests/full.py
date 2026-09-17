@@ -5,29 +5,69 @@
 
 from __future__ import annotations
 
-from recipe_engine.post_process import DropExpectation
+from dataclasses import dataclass
+
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.recipe_modules.fuchsia.build.tests.full import InputProperties
 from PB.recipes.fuchsia.fuchsia.spec import Fuchsia
 
-DEPS = [
-    "fuchsia/artifacts",
-    "fuchsia/build",
-    "fuchsia/buildbucket_util",
-    "fuchsia/checkout",
-    "fuchsia/recipe_testing",
-    "fuchsia/release",
-    "fuchsia/testing_requests",
-    "fuchsia/testsharder",
-    "recipe_engine/buildbucket",
-    "recipe_engine/file",
-    "recipe_engine/json",
-    "recipe_engine/path",
-    "recipe_engine/platform",
-    "recipe_engine/properties",
-    "recipe_engine/raw_io",
-    "recipe_engine/swarming",
-]
+from RECIPE_MODULES.fuchsia import (
+    artifacts as artifacts_module,
+    build as build_module,
+    buildbucket_util as buildbucket_util_module,
+    checkout as checkout_module,
+    recipe_testing as recipe_testing_module,
+    release as release_module,
+    testing_requests as testing_requests_module,
+    testsharder as testsharder_module,
+)
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    file as file_module,
+    json as json_module,
+    path as path_module,
+    platform as platform_module,
+    properties as properties_module,
+    raw_io as raw_io_module,
+    swarming as swarming_module,
+)
+
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    artifacts: artifacts_module.API
+    build: build_module.API
+    buildbucket: buildbucket_module.API
+    buildbucket_util: buildbucket_util_module.API
+    checkout: checkout_module.API
+    file: file_module.API
+    json: json_module.API
+    path: path_module.API
+    platform: platform_module.API
+    properties: properties_module.API
+    raw_io: raw_io_module.API
+    recipe_testing: recipe_testing_module.API
+    release: release_module.API
+    swarming: swarming_module.API
+    testing_requests: testing_requests_module.API
+    testsharder: testsharder_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    build: build_module.TEST_API
+    buildbucket_util: buildbucket_util_module.TEST_API
+    file: file_module.TEST_API
+    json: json_module.TEST_API
+    path: path_module.TEST_API
+    platform: platform_module.TEST_API
+    properties: properties_module.TEST_API
+    raw_io: raw_io_module.TEST_API
+    release: release_module.TEST_API
+    swarming: swarming_module.TEST_API
+    testing_requests: testing_requests_module.TEST_API
+
 
 INLINE_PROPERTIES_PROTO = """
 message InputProperties {
@@ -57,7 +97,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     gcs_bucket = props.gcs_bucket or "###fuchsia-build###"
     sdk_id = props.sdk_id or "sdk-id"
     remote = "https://fuchsia.googlesource.com/integration"
@@ -165,13 +205,13 @@ def RunSteps(api, props):
         api.build.test_orchestration_inputs_property_name(True)
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def test(name, **kwargs):
         return (
             api.buildbucket_util.test(name, **kwargs)
             # Checkout steps aren't particularly relevant to tests for the build
             # module and just clutter up expectation files.
-            + api.post_process(DropExpectation, "checkout")
+            + api.post_process(post_process.DropExpectation, "checkout")
         )
 
     yield (

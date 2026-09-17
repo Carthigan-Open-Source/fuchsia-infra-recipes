@@ -4,16 +4,41 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.recipe_modules.fuchsia.git_checkout.tests.full import InputProperties
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/git",
-    "fuchsia/git_checkout",
-    "recipe_engine/assertions",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-]
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    git as git_module,
+    git_checkout as git_checkout_module,
+)
+from RECIPE_MODULES.recipe_engine import (
+    assertions as assertions_module,
+    path as path_module,
+    properties as properties_module,
+)
+
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    assertions: assertions_module.API
+    buildbucket_util: buildbucket_util_module.API
+    git: git_module.API
+    git_checkout: git_checkout_module.API
+    path: path_module.API
+    properties: properties_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+    git: git_module.TEST_API
+    path: path_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 REMOTE = "https://foo.googlesource.com/foo"
 
@@ -27,7 +52,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     use_packfiles = not props.no_packfiles
     api.git_checkout(
         REMOTE,
@@ -61,7 +86,7 @@ def RunSteps(api, props):
         api.git_checkout(REMOTE, path=api.path.start_dir)
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     gitmodule_test_data = api.git.list_submodules(
         step_name="checkout (2).submodule.list submodules",
         submodules="""submodule.src/doc/nomicon.path=src/doc/nomicon

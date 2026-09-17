@@ -6,30 +6,61 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.recipes.fuchsia.submodule_roller import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    auto_roller as auto_roller_module,
+    buildbucket_util as buildbucket_util_module,
+    gerrit as gerrit_module,
+    git as git_module,
+    git_checkout as git_checkout_module,
+    git_roll_util as git_roll_util_module,
+    gitiles as gitiles_module,
+    raw_result as raw_result_module,
+    roll_commit_message as roll_commit_message_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    context as context_module,
+    properties as properties_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/auto_roller",
-    "fuchsia/buildbucket_util",
-    "fuchsia/gerrit",
-    "fuchsia/git",
-    "fuchsia/git_checkout",
-    "fuchsia/git_roll_util",
-    "fuchsia/gitiles",
-    "fuchsia/raw_result",
-    "fuchsia/roll_commit_message",
-    "recipe_engine/context",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    auto_roller: auto_roller_module.API
+    buildbucket_util: buildbucket_util_module.API
+    context: context_module.API
+    gerrit: gerrit_module.API
+    git: git_module.API
+    git_checkout: git_checkout_module.API
+    git_roll_util: git_roll_util_module.API
+    gitiles: gitiles_module.API
+    properties: properties_module.API
+    raw_result: raw_result_module.API
+    roll_commit_message: roll_commit_message_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    auto_roller: auto_roller_module.TEST_API
+    buildbucket_util: buildbucket_util_module.TEST_API
+    git: git_module.TEST_API
+    gitiles: gitiles_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     assert props.submodule_path, "submodule_path is required"
 
     checkout_dir, _ = api.git_checkout(
@@ -113,7 +144,7 @@ def RunSteps(api, props):
     return api.auto_roller.raw_result(change)
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def properties(**kwargs):
         props = {
             "submodule_path": "foo/bar",

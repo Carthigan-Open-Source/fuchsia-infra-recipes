@@ -9,6 +9,10 @@ in the ICU data repository.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_engine import result as result_pb2
 
@@ -16,20 +20,43 @@ from PB.recipe_engine import result as result_pb2
 # in the 'prop' parameter of RunSteps(api, props) below.
 from PB.recipes.fuchsia.contrib.tzres_publisher import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    cipd_resolver as cipd_resolver_module,
+    cipd_util as cipd_util_module,
+    git_checkout as git_checkout_module,
+    issuetracker as issuetracker_module,
+    raw_result as raw_result_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    file as file_module,
+    json as json_module,
+    path as path_module,
+    properties as properties_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/cipd_resolver",
-    "fuchsia/cipd_util",
-    "fuchsia/git_checkout",
-    "fuchsia/issuetracker",
-    "fuchsia/raw_result",
-    "recipe_engine/file",
-    "recipe_engine/json",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    cipd_resolver: cipd_resolver_module.API
+    cipd_util: cipd_util_module.API
+    file: file_module.API
+    git_checkout: git_checkout_module.API
+    issuetracker: issuetracker_module.API
+    json: json_module.API
+    path: path_module.API
+    properties: properties_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    file: file_module.TEST_API
+    json: json_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
@@ -54,7 +81,7 @@ disappear altogether.
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     # Check out timezone data.
     tmp_root_dir = api.path.cleanup_dir
     repo_dir, rev = api.git_checkout(repo=props.repo)
@@ -111,11 +138,15 @@ def RunSteps(api, props):
     )
 
     tzdata_dir = tzdata_dirs / latest_version
-    for file in ["metaZones.res", "timezoneTypes.res", "zoneinfo64.res"]:
-        src_file = tzdata_dir.joinpath(props.icu_data_version, props.endianness, file)
-        dest_file = staging_dir / file
+    for filename in ["metaZones.res", "timezoneTypes.res", "zoneinfo64.res"]:
+        src_file = tzdata_dir.joinpath(
+            props.icu_data_version, props.endianness, filename
+        )
+        dest_file = staging_dir / filename
 
-        api.file.copy(name="staging: {}".format(file), source=src_file, dest=dest_file)
+        api.file.copy(
+            name="staging: {}".format(filename), source=src_file, dest=dest_file
+        )
 
     # upload the cipd package
     api.cipd_util.upload_package(
@@ -135,7 +166,7 @@ def RunSteps(api, props):
     return None
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def properties(**kwargs):
         props = {
             "repo": "https://host/foo",

@@ -4,23 +4,39 @@
 
 from __future__ import annotations
 
-from recipe_engine import post_process
+from dataclasses import dataclass
 
-DEPS = [
-    "fuchsia/baking_delay",
-    "recipe_engine/buildbucket",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-]
+from recipe_engine import post_process, recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import baking_delay as baking_delay_module
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    properties as properties_module,
+    step as step_module,
+)
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    baking_delay: baking_delay_module.API
+    buildbucket: buildbucket_module.API
+    properties: properties_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket: buildbucket_module.TEST_API
+    properties: properties_module.TEST_API
+
+
+def RunSteps(api: DEPS):
     readonly_override = api.properties.get("readonly_override", None)
     resolved = api.baking_delay._resolve_readonly(readonly_override)
     api.step.empty("resolved readonly", step_text=str(resolved))
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def build_with_bucket(bucket):
         return api.buildbucket.try_build(
             project="fuchsia",

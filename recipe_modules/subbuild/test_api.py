@@ -8,8 +8,8 @@ from typing import Any
 
 from recipe_engine import recipe_test_api
 
-from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb2,
     builds_service as builds_service_pb2,
 )
 

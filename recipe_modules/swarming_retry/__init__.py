@@ -4,15 +4,29 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api
+
+from RECIPE_MODULES.fuchsia import utils as utils_module
+from RECIPE_MODULES.recipe_engine import (
+    context as context_module,
+    path as path_module,
+    step as step_module,
+    swarming as swarming_module,
+)
+
 from .api import RetrySwarmingApi as API
 from .test_api import FuchsiaSwarmingRetryTestApi as TEST_API
 
-DEPS = [
-    "fuchsia/utils",
-    "recipe_engine/context",
-    "recipe_engine/path",
-    "recipe_engine/step",
-    "recipe_engine/swarming",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    context: context_module.API
+    path: path_module.API
+    step: step_module.API
+    swarming: swarming_module.API
+    utils: utils_module.API
+
 
 __all__ = ["API", "DEPS", "TEST_API"]

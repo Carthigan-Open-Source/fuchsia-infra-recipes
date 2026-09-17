@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 from collections.abc import Generator
+from dataclasses import dataclass
 
 from google.protobuf import json_format as jsonpb
 
@@ -13,22 +14,46 @@ from recipe_engine import recipe_api, recipe_test_api
 from PB.recipe_modules.fuchsia.cipd_util.upload_manifest import CIPDUploadManifest
 from PB.recipes.fuchsia.bazel_build_test_upload import BuilderManifest, InputProperties
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/cipd_util",
-    "fuchsia/git_checkout",
-    "recipe_engine/context",
-    "recipe_engine/file",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-    "recipe_engine/proto",
-    "recipe_engine/step",
-]
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    cipd_util as cipd_util_module,
+    git_checkout as git_checkout_module,
+)
+from RECIPE_MODULES.recipe_engine import (
+    context as context_module,
+    file as file_module,
+    path as path_module,
+    properties as properties_module,
+    proto as proto_module,
+    step as step_module,
+)
+
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket_util: buildbucket_util_module.API
+    cipd_util: cipd_util_module.API
+    context: context_module.API
+    file: file_module.API
+    git_checkout: git_checkout_module.API
+    path: path_module.API
+    properties: properties_module.API
+    proto: proto_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+    file: file_module.TEST_API
+    properties: properties_module.TEST_API
+    proto: proto_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: recipe_api.RecipeScriptApi, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties):
     # Projects should not assume they'll always be checked out at the same
     # absolute path, so do the checkout in a random temporary directory.
     checkout_dir = api.path.mkdtemp("checkout")
@@ -70,7 +95,7 @@ def RunSteps(api: recipe_api.RecipeScriptApi, props: InputProperties):
                 )
 
 
-def GenTests(api) -> Generator[recipe_test_api.TestData, None, None]:
+def GenTests(api: TEST_DEPS) -> Generator[recipe_test_api.TestData, None, None]:
     default_remote = "https://fuchsia.googlesource.com/foo"
 
     def properties(**kwargs):

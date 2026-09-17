@@ -12,8 +12,10 @@ from urllib.parse import urlparse
 from recipe_engine import config_types, recipe_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
-from PB.go.chromium.org.luci.resultdb.proto.v1 import common as resultdb_common_pb2
-from PB.go.chromium.org.luci.resultdb.proto.v1 import invocation as invocation_pb2
+from PB.go.chromium.org.luci.resultdb.proto.v1 import (
+    common as resultdb_common_pb2,
+    invocation as invocation_pb2,
+)
 
 # Set as an output property and consumed by other recipes code and the results
 # uploader code in google3.

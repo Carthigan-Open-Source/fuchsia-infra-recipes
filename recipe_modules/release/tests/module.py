@@ -4,16 +4,38 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.recipe_modules.fuchsia.release.tests.module import InputProperties
 
-DEPS = [
-    "fuchsia/release",
-    "recipe_engine/buildbucket",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-    "recipe_engine/raw_io",
-    "recipe_engine/step",
-]
+from RECIPE_MODULES.fuchsia import release as release_module
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    path as path_module,
+    properties as properties_module,
+    raw_io as raw_io_module,
+    step as step_module,
+)
+
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket: buildbucket_module.API
+    path: path_module.API
+    properties: properties_module.API
+    raw_io: raw_io_module.API
+    release: release_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    properties: properties_module.TEST_API
+    raw_io: raw_io_module.TEST_API
+    release: release_module.TEST_API
+
 
 INLINE_PROPERTIES_PROTO = """
 message InputProperties {
@@ -28,7 +50,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     repo_path = api.path.start_dir
     if not api.release.ref_to_release_version(ref=props.ref, repo_path=repo_path):
         raise api.step.StepFailure("not a release version")
@@ -155,7 +177,7 @@ Release-Operation-Build: {api.buildbucket.build_url()}"""
     assert got == want
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     test_tags = [
         "releases/0.20191019.1.2",
         "releases/0.20191019.1.1",

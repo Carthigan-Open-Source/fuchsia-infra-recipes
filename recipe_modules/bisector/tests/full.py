@@ -8,36 +8,59 @@ import itertools
 import json
 import urllib
 from collections.abc import Iterator, Sequence
+from dataclasses import dataclass
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
 
-from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb
 from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb,
     builder_common as builder_common_pb,
+    common as common_pb,
+    project_config as bb_pb,
 )
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb
-from PB.go.chromium.org.luci.buildbucket.proto import project_config as bb_pb
 from PB.go.chromium.org.luci.milo.proto.projectconfig import project as milo_pb
 from PB.recipes.fuchsia.bisector import InputProperties
+
+from RECIPE_MODULES.fuchsia import (
+    bisector as bisector_module,
+    builder_state as builder_state_module,
+    builder_status as builder_status_module,
+)
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    luci_config as luci_config_module,
+    properties as properties_module,
+)
 
 _FUCHSIA = "https://fuchsia.googlesource.com/fuchsia"
 PROPERTIES = InputProperties
 
-DEPS = [
-    "fuchsia/bisector",
-    "fuchsia/builder_state",
-    "fuchsia/builder_status",
-    "recipe_engine/buildbucket",
-    "recipe_engine/luci_config",
-    "recipe_engine/properties",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    bisector: bisector_module.API
+    buildbucket: buildbucket_module.API
+    builder_state: builder_state_module.API
+    builder_status: builder_status_module.API
+    luci_config: luci_config_module.API
+    properties: properties_module.API
 
 
-def RunSteps(api: recipe_api.RecipeApi, props: InputProperties):
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    bisector: bisector_module.TEST_API
+    buildbucket: buildbucket_module.TEST_API
+    builder_state: builder_state_module.TEST_API
+    builder_status: builder_status_module.TEST_API
+    luci_config: luci_config_module.TEST_API
+    properties: properties_module.TEST_API
+
+
+def RunSteps(api: DEPS, props: InputProperties):
     return api.bisector(props.bisector_options)
 
 
-def GenTests(api) -> Iterator[recipe_test_api.TestData]:
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     def test(name, **kwargs):
         return api.test(
             name,

@@ -6,37 +6,68 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from operator import xor
+
+from recipe_engine import recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.release.publish import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    git as git_module,
+    git_checkout as git_checkout_module,
+    lkg as lkg_module,
+    publish as publish_module,
+    raw_result as raw_result_module,
+    release as release_module,
+    sso as sso_module,
+    utils as utils_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.fuchsia.utils import pluralize
+from RECIPE_MODULES.recipe_engine import (
+    context as context_module,
+    json as json_module,
+    properties as properties_module,
+    raw_io as raw_io_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/git",
-    "fuchsia/git_checkout",
-    "fuchsia/lkg",
-    "fuchsia/publish",
-    "fuchsia/raw_result",
-    "fuchsia/release",
-    "fuchsia/sso",
-    "fuchsia/utils",
-    "recipe_engine/context",
-    "recipe_engine/json",
-    "recipe_engine/properties",
-    "recipe_engine/raw_io",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket_util: buildbucket_util_module.API
+    context: context_module.API
+    git: git_module.API
+    git_checkout: git_checkout_module.API
+    json: json_module.API
+    lkg: lkg_module.API
+    properties: properties_module.API
+    publish: publish_module.API
+    raw_io: raw_io_module.API
+    raw_result: raw_result_module.API
+    release: release_module.API
+    sso: sso_module.API
+    step: step_module.API
+    utils: utils_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    json: json_module.TEST_API
+    properties: properties_module.TEST_API
+    raw_io: raw_io_module.TEST_API
+    release: release_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     with api.step.nest("check inputs"):
         if not (
             xor(bool(props.lkg_builders), bool(props.release_version))
@@ -161,7 +192,7 @@ def RunSteps(api, props):
         )
 
 
-def resolve_checkout_ref(api, lkg_builders, target_branch, release_version):
+def resolve_checkout_ref(api: DEPS, lkg_builders, target_branch, release_version):
     if lkg_builders:
         return api.lkg.revision(
             step_name="get last-known-good revision",
@@ -171,7 +202,7 @@ def resolve_checkout_ref(api, lkg_builders, target_branch, release_version):
     return target_branch or f"refs/tags/releases/{release_version}"
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield (
         api.test("invalid_version_input", status="FAILURE")
         + api.properties(

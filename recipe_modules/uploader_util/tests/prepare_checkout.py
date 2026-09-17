@@ -4,22 +4,48 @@
 
 from __future__ import annotations
 
-from recipe_engine import post_process
+from dataclasses import dataclass
+
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.recipe_modules.fuchsia.uploader_util.tests.prepare_checkout import (
     InputProperties,
 )
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/git",
-    "fuchsia/uploader_util",
-    "recipe_engine/assertions",
-    "recipe_engine/cipd",
-    "recipe_engine/path",
-    "recipe_engine/platform",
-    "recipe_engine/properties",
-]
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    git as git_module,
+    uploader_util as uploader_util_module,
+)
+from RECIPE_MODULES.recipe_engine import (
+    assertions as assertions_module,
+    cipd as cipd_module,
+    path as path_module,
+    platform as platform_module,
+    properties as properties_module,
+)
+
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    assertions: assertions_module.API
+    buildbucket_util: buildbucket_util_module.API
+    cipd: cipd_module.API
+    git: git_module.API
+    path: path_module.API
+    platform: platform_module.API
+    properties: properties_module.API
+    uploader_util: uploader_util_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+    cipd: cipd_module.TEST_API
+    git: git_module.TEST_API
+    platform: platform_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 INLINE_PROPERTIES_PROTO = """
 message InputProperties {
@@ -37,7 +63,7 @@ PROPERTIES = InputProperties
 _PACKAGE = "fuchsia/test/package/${platform}"
 
 
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     checkout_dir = api.path.start_dir / "src"
     # Default upload_package to True in tests if not explicitly set,
     # to match the default behavior of the API.
@@ -57,7 +83,7 @@ def RunSteps(api, props):
     api.assertions.assertEqual(result.commit, expect_commit)
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield (
         api.buildbucket_util.test("delay_0_days")
         + api.platform.name("linux")

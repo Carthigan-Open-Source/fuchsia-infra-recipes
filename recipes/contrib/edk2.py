@@ -6,24 +6,51 @@
 from __future__ import annotations
 
 from collections import namedtuple
+from dataclasses import dataclass
 
+from recipe_engine import recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    cas_util as cas_util_module,
+    cipd_util as cipd_util_module,
+    git as git_module,
+    git_checkout as git_checkout_module,
+    python3 as python3_module,
+    raw_result as raw_result_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    cipd as cipd_module,
+    context as context_module,
+    file as file_module,
+    path as path_module,
+    platform as platform_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/cas_util",
-    "fuchsia/cipd_util",
-    "fuchsia/git",
-    "fuchsia/git_checkout",
-    "fuchsia/python3",
-    "fuchsia/raw_result",
-    "recipe_engine/cipd",
-    "recipe_engine/context",
-    "recipe_engine/file",
-    "recipe_engine/path",
-    "recipe_engine/platform",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket_util: buildbucket_util_module.API
+    cas_util: cas_util_module.API
+    cipd: cipd_module.API
+    cipd_util: cipd_util_module.API
+    context: context_module.API
+    file: file_module.API
+    git: git_module.API
+    git_checkout: git_checkout_module.API
+    path: path_module.API
+    platform: platform_module.API
+    python3: python3_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+
 
 # Bump this number whenever changing this recipe in ways that affect the
 # package built without also changing any upstream revision pin.
@@ -94,7 +121,7 @@ SizeConstraint = namedtuple(
 
 
 @wrap_run_steps
-def RunSteps(api):
+def RunSteps(api: DEPS):
     checkout_dir, revision = api.git_checkout(
         EDK2_REPO, fallback_ref=EDK2_REF, submodules=True, recursive=True
     )
@@ -335,7 +362,7 @@ def Packages(checkout_dir):
     ]
 
 
-def BuildGettext(api, src_dir, pkg_dir, sysroot):
+def BuildGettext(api: DEPS, src_dir, pkg_dir, sysroot):
     with api.step.nest("build gettext"):
         ConfigureAndMake(
             api,
@@ -367,7 +394,7 @@ def BuildGettext(api, src_dir, pkg_dir, sysroot):
         )
 
 
-def BuildUuid(api, pkg_dir, sysroot):
+def BuildUuid(api: DEPS, pkg_dir, sysroot):
     with api.step.nest("build uuid"):
         src_dir, _ = api.git_checkout(
             LIBUUID_REPO,
@@ -401,7 +428,9 @@ def BuildUuid(api, pkg_dir, sysroot):
 #
 # The configure flag `--prefix` is set by this function (to the package
 # directory) and should not be supplied.
-def ConfigureAndMake(api, src_dir, pkg_dir, sysroot, configure_flags, ldflags=None):
+def ConfigureAndMake(
+    api: DEPS, src_dir, pkg_dir, sysroot, configure_flags, ldflags=None
+):
     with api.context(cwd=pkg_dir):
         try:
             api.step(
@@ -445,6 +474,6 @@ def Environment(sysroot, cflags=None, ldflags=None):
     }
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield api.buildbucket_util.test("ci")
     yield api.buildbucket_util.test("cq", tryjob=True)

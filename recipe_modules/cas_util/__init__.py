@@ -4,12 +4,21 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api
+
+from RECIPE_MODULES.fuchsia import utils as utils_module
+from RECIPE_MODULES.recipe_engine import cas as cas_module, step as step_module
+
 from .api import CasUtilApi as API
 
-DEPS = [
-    "fuchsia/utils",
-    "recipe_engine/cas",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    cas: cas_module.API
+    step: step_module.API
+    utils: utils_module.API
+
 
 __all__ = ["API", "DEPS"]

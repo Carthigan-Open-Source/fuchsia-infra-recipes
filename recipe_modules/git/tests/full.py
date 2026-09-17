@@ -4,22 +4,48 @@
 
 from __future__ import annotations
 
-from recipe_engine import post_process
+from dataclasses import dataclass
+
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.recipe_modules.fuchsia.git.tests.full import InputProperties
 
-DEPS = [
-    "fuchsia/git",
-    "recipe_engine/assertions",
-    "recipe_engine/buildbucket",
-    "recipe_engine/context",
-    "recipe_engine/file",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-    "recipe_engine/raw_io",
-    "recipe_engine/step",
-    "recipe_engine/time",
-]
+from RECIPE_MODULES.fuchsia import git as git_module
+from RECIPE_MODULES.recipe_engine import (
+    assertions as assertions_module,
+    buildbucket as buildbucket_module,
+    context as context_module,
+    file as file_module,
+    path as path_module,
+    properties as properties_module,
+    raw_io as raw_io_module,
+    step as step_module,
+    time as time_module,
+)
+
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    assertions: assertions_module.API
+    buildbucket: buildbucket_module.API
+    context: context_module.API
+    file: file_module.API
+    git: git_module.API
+    path: path_module.API
+    properties: properties_module.API
+    raw_io: raw_io_module.API
+    step: step_module.API
+    time: time_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket: buildbucket_module.TEST_API
+    git: git_module.TEST_API
+    properties: properties_module.TEST_API
+    raw_io: raw_io_module.TEST_API
+    time: time_module.TEST_API
+
 
 INLINE_PROPERTIES_PROTO = """
 message InputProperties {
@@ -60,7 +86,7 @@ URL = "https://fuchsia.googlesource.com/fuchsia"
 
 
 def RunSteps(
-    api,
+    api: DEPS,
     props,
 ):
     if props.test_trace:
@@ -354,7 +380,7 @@ def RunSteps(
     )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield (
         api.test("basic")
         + api.properties(**{"fuchsia/git": {"trace": True}})

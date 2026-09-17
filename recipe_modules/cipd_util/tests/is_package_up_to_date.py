@@ -4,19 +4,40 @@
 
 from __future__ import annotations
 
-from recipe_engine import post_process
+from dataclasses import dataclass
+
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.recipe_modules.fuchsia.cipd_util.tests.is_package_up_to_date import (
     InputProperties,
 )
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/cipd_util",
-    "recipe_engine/assertions",
-    "recipe_engine/cipd",
-    "recipe_engine/properties",
-]
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    cipd_util as cipd_util_module,
+)
+from RECIPE_MODULES.recipe_engine import (
+    assertions as assertions_module,
+    cipd as cipd_module,
+    properties as properties_module,
+)
+
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    assertions: assertions_module.API
+    buildbucket_util: buildbucket_util_module.API
+    cipd: cipd_module.API
+    cipd_util: cipd_util_module.API
+    properties: properties_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+    cipd: cipd_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 INLINE_PROPERTIES_PROTO = """
 message InputProperties {
@@ -31,7 +52,7 @@ PROPERTIES = InputProperties
 _PACKAGE = "fuchsia/test/package/${platform}"
 
 
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     up_to_date = api.cipd_util.is_package_up_to_date(
         props.package_name,
         props.tags,
@@ -39,7 +60,7 @@ def RunSteps(api, props):
     api.assertions.assertEqual(up_to_date, props.expect_up_to_date)
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     tag_key = "git_revision"
     tag_value = "abc1234"
     search_tags = {tag_key: tag_value}

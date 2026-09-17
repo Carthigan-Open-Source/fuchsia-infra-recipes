@@ -4,12 +4,19 @@
 
 from __future__ import annotations
 
-DEPS = [
-    "fuchsia/buildsetlookup",
-]
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import buildsetlookup as buildsetlookup_module
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildsetlookup: buildsetlookup_module.API
+
+
+def RunSteps(api: DEPS):
     api.buildsetlookup(
         step_name="test",
         builder="fuchsia/ci/core.64-release",
@@ -21,7 +28,7 @@ def RunSteps(api):
     )
 
 
-def GenTests(api):
+def GenTests(api: recipe_test_api.RecipeTestApi):
     yield api.test("retry_into_success") + api.step_data("test.attempt 0", retcode=1)
     yield (
         api.test("retry_multi_failure", status="INFRA_FAILURE")

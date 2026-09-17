@@ -30,22 +30,23 @@ from __future__ import annotations
 import datetime
 import re
 from contextlib import nullcontext
+from dataclasses import dataclass
 
 from google.protobuf import json_format, struct_pb2, timestamp_pb2
 
-from recipe_engine import post_process, recipe_api
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
-from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb2,
     builder_common as builder_common_pb2,
-)
-from PB.go.chromium.org.luci.buildbucket.proto import (
     builds_service as builds_service_pb2,
+    common as common_pb2,
+    step as step_pb2,
 )
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
-from PB.go.chromium.org.luci.buildbucket.proto import step as step_pb2
-from PB.go.chromium.org.luci.resultdb.proto.v1 import common as resultdb_common_pb2
-from PB.go.chromium.org.luci.resultdb.proto.v1 import invocation as invocation_pb2
+from PB.go.chromium.org.luci.resultdb.proto.v1 import (
+    common as resultdb_common_pb2,
+    invocation as invocation_pb2,
+)
 from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
     set_artifacts as fint_set_artifacts_pb2,
 )
@@ -57,42 +58,97 @@ from PB.recipes.fuchsia.fuchsia.build import InputProperties as SubbuildInputPro
 from PB.recipes.fuchsia.fuchsia.fuchsia import InputProperties
 from PB.recipes.fuchsia.fuchsia.spec import Fuchsia
 
+from RECIPE_MODULES.fuchsia import (
+    artifacts as artifacts_module,
+    autocorrelator as autocorrelator_module,
+    bisector as bisector_module,
+    build as build_module,
+    buildbucket_util as buildbucket_util_module,
+    cas_util as cas_util_module,
+    checkout as checkout_module,
+    fxt as fxt_module,
+    python3 as python3_module,
+    raw_result as raw_result_module,
+    recipe_testing as recipe_testing_module,
+    reported_step as reported_step_module,
+    subbuild as subbuild_module,
+    swarming_retry as swarming_retry_module,
+    test_filterer as test_filterer_module,
+    testing as testing_module,
+    testing_requests as testing_requests_module,
+    testsharder as testsharder_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.fuchsia.testing.api import FuchsiaTestResults
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    cas as cas_module,
+    file as file_module,
+    futures as futures_module,
+    json as json_module,
+    led as led_module,
+    path as path_module,
+    properties as properties_module,
+    resultdb as resultdb_module,
+    runtime as runtime_module,
+    step as step_module,
+    swarming as swarming_module,
+    time as time_module,
+)
 
-DEPS = [
-    "fuchsia/artifacts",
-    "fuchsia/autocorrelator",
-    "fuchsia/bisector",
-    "fuchsia/build",
-    "fuchsia/buildbucket_util",
-    "fuchsia/cas_util",
-    "fuchsia/checkout",
-    "fuchsia/fxt",
-    "fuchsia/python3",
-    "fuchsia/raw_result",
-    "fuchsia/recipe_testing",
-    "fuchsia/reported_step",
-    "fuchsia/subbuild",
-    "fuchsia/swarming_retry",
-    "fuchsia/test_filterer",
-    "fuchsia/testing",
-    "fuchsia/testing_requests",
-    "fuchsia/testsharder",
-    "recipe_engine/buildbucket",
-    "recipe_engine/cas",
-    "recipe_engine/file",
-    "recipe_engine/futures",
-    "recipe_engine/json",
-    "recipe_engine/led",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-    "recipe_engine/resultdb",
-    "recipe_engine/runtime",
-    "recipe_engine/step",
-    "recipe_engine/swarming",
-    "recipe_engine/time",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    artifacts: artifacts_module.API
+    autocorrelator: autocorrelator_module.API
+    bisector: bisector_module.API
+    build: build_module.API
+    buildbucket: buildbucket_module.API
+    buildbucket_util: buildbucket_util_module.API
+    cas: cas_module.API
+    cas_util: cas_util_module.API
+    checkout: checkout_module.API
+    file: file_module.API
+    futures: futures_module.API
+    fxt: fxt_module.API
+    json: json_module.API
+    led: led_module.API
+    path: path_module.API
+    properties: properties_module.API
+    python3: python3_module.API
+    raw_result: raw_result_module.API
+    recipe_testing: recipe_testing_module.API
+    reported_step: reported_step_module.API
+    resultdb: resultdb_module.API
+    runtime: runtime_module.API
+    step: step_module.API
+    subbuild: subbuild_module.API
+    swarming: swarming_module.API
+    swarming_retry: swarming_retry_module.API
+    test_filterer: test_filterer_module.API
+    testing: testing_module.API
+    testing_requests: testing_requests_module.API
+    testsharder: testsharder_module.API
+    time: time_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    autocorrelator: autocorrelator_module.TEST_API
+    build: build_module.TEST_API
+    buildbucket: buildbucket_module.TEST_API
+    buildbucket_util: buildbucket_util_module.TEST_API
+    file: file_module.TEST_API
+    fxt: fxt_module.TEST_API
+    properties: properties_module.TEST_API
+    runtime: runtime_module.TEST_API
+    subbuild: subbuild_module.TEST_API
+    swarming: swarming_module.TEST_API
+    swarming_retry: swarming_retry_module.TEST_API
+    test_filterer: test_filterer_module.TEST_API
+    testing: testing_module.TEST_API
+    testsharder: testsharder_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
@@ -104,7 +160,7 @@ SHARDS_WITH_TEFMOCHECK_FAILURES_PROPERTY = "shards_with_tefmocheck_failures"
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     api.buildbucket_util.log_input_properties()
 
     spec = props.spec
@@ -186,7 +242,7 @@ def RunSteps(api, props):
             return build_fuchsia_future.result()
 
 
-def get_reusable_child_build_id(api) -> tuple[int, int] | tuple[None, None]:
+def get_reusable_child_build_id(api: DEPS) -> tuple[int, int] | tuple[None, None]:
     """
     Return the ids of the previous child build and previous build and that used the same patchset.
 
@@ -219,7 +275,7 @@ def get_reusable_child_build_id(api) -> tuple[int, int] | tuple[None, None]:
         return id_of_potential_child_build_to_reuse, previous_build.id
 
 
-def get_reusable_previous_build_on_same_patchset(api) -> build_pb2.Build | None:
+def get_reusable_previous_build_on_same_patchset(api: DEPS) -> build_pb2.Build | None:
     """
     Return the previous build on the same patchset if there is only one previous build.
 
@@ -245,7 +301,7 @@ def get_reusable_previous_build_on_same_patchset(api) -> build_pb2.Build | None:
     return previous_builds[0]
 
 
-def previous_runs_on_patchset(api) -> list[build_pb2.Build]:
+def previous_runs_on_patchset(api: DEPS) -> list[build_pb2.Build]:
     if len(api.buildbucket.build.input.gerrit_changes) == 0:
         return []
     one_day_ago = timestamp_pb2.Timestamp()
@@ -294,7 +350,7 @@ def has_unmodified_request_properties(build: build_pb2.Build):
 
 
 def run_tests_on_previous_child_build_in_subbuild(
-    api,
+    api: DEPS,
     child_build_id: int,
     skip_test_shards_on_cq_retry: bool,
     only_run_previously_failed_tests: bool,
@@ -328,7 +384,7 @@ def run_tests_on_previous_child_build_in_subbuild(
 
 
 def build_and_run_tests(
-    api,
+    api: DEPS,
     spec,
     props,
     child_build_id,
@@ -345,7 +401,7 @@ def build_and_run_tests(
 
 
 def build_and_run_tests_impl(
-    api,
+    api: DEPS,
     spec,
     props,
     child_build_id,
@@ -579,7 +635,7 @@ def build_and_run_tests_impl(
 
 
 def run_build_steps(
-    api,
+    api: DEPS,
     presentation,
     child_build_id,
     child_input_properties,
@@ -655,8 +711,8 @@ def run_build_steps(
     # The subbuild attaches many useful logs to its top-level build step. Copy
     # them through so they're accessible from the parent build without needing
     # to click through to the subbuild.
-    for step in output_build.steps:
-        if step.name == api.build.BUILD_STEP_NAME:
+    for s in output_build.steps:
+        if s.name == api.build.BUILD_STEP_NAME:
             # Step links are not part of the build protocol and are instead
             # included in the step summary_markdown, so we extract them to show
             # them in the parent build.
@@ -665,11 +721,11 @@ def run_build_steps(
                     m.group("name"): m.group("url")
                     for m in re.finditer(
                         r"\*\s+\[(?P<name>[^\]]*)\]\((?P<url>[^)]*)\)",
-                        step.summary_markdown,
+                        s.summary_markdown,
                     )
                 }
             )
-            presentation.links.update({log.name: log.view_url for log in step.logs})
+            presentation.links.update({log.name: log.view_url for log in s.logs})
 
     if output_build.status != common_pb2.SUCCESS:
         presentation.properties["failed_to_build"] = True
@@ -701,7 +757,7 @@ def run_build_steps(
     return output_build, output_props
 
 
-def run_with_prebuilt_artifacts(api, spec, props):
+def run_with_prebuilt_artifacts(api: DEPS, spec, props):
     checkout_root = api.path.mkdtemp("local_checkout")
     if props.build_dir_contents_cas_digest and props.local_build_artifacts_cas_digest:
         raise api.step.StepFailure(
@@ -768,7 +824,7 @@ def run_with_prebuilt_artifacts(api, spec, props):
 
 
 def run_test_steps(
-    api, props, orchestration_inputs, spec, runs_per_shard, run_all_tests=False
+    api: DEPS, props, orchestration_inputs, spec, runs_per_shard, run_all_tests=False
 ):
     tryjob = api.buildbucket_util.is_tryjob
 
@@ -946,13 +1002,13 @@ def get_shards_with_tefmocheck_failures(build: build_pb2.Build) -> list[str]:
 
 
 def get_skipped_results_from_skipped_shards(
-    api,
+    api: DEPS,
     skipped_shards: list[str],
 ) -> list[FuchsiaTestResults]:
     return api.testing.test_results_from_skipped_shards(skipped_shards)
 
 
-def collect_test_orchestration_inputs(api, build_proto, without_cl):
+def collect_test_orchestration_inputs(api: DEPS, build_proto, without_cl):
     """Downloads archived orchestration inputs from a build.
 
     Args:
@@ -976,7 +1032,7 @@ def collect_test_orchestration_inputs(api, build_proto, without_cl):
 
 
 def compute_ctf_fidl_coverage(
-    api, fidl_coverage_tool_dir, fidl_coverage_api_file, results
+    api: DEPS, fidl_coverage_tool_dir, fidl_coverage_api_file, results
 ):
     json_output_key = "ctf_coverage_json"
     json_file_name = "ctf_fidl_coverage.json"
@@ -1017,7 +1073,7 @@ def compute_ctf_fidl_coverage(
 
 
 def display_performance_results(
-    api, perfcompare_tool_dir, results_without_cl, results_with_cl, runs_per_shard
+    api: DEPS, perfcompare_tool_dir, results_without_cl, results_with_cl, runs_per_shard
 ):
     dest_dir = api.path.cleanup_dir / "perf_dataset"
     with_cl_dir = dest_dir / "with_cl"
@@ -1083,7 +1139,7 @@ def display_performance_results(
 
 # Convert test results into the directory layout accepted by the
 # perfcompare.py tool for a multi-boot dataset.
-def coalesce_multi_boot_dataset(api, dest_dir, all_results):
+def coalesce_multi_boot_dataset(api: DEPS, dest_dir, all_results):
     by_boot_dir = dest_dir / "by_boot"
     api.file.ensure_directory("make results directory", by_boot_dir)
     futures = []
@@ -1103,7 +1159,7 @@ def coalesce_multi_boot_dataset(api, dest_dir, all_results):
     api.futures.wait(futures)
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def download_step_data(step_name_prefix=""):
         task_request_jsonish = api.testing.task_request_jsonish()
         return api.testing.task_requests_step_data(

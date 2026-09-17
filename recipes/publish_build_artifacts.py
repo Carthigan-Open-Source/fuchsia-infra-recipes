@@ -6,31 +6,58 @@
 from __future__ import annotations
 
 import string
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.publish_build_artifacts import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    build as build_module,
+    cas_util as cas_util_module,
+    checkout as checkout_module,
+    cipd_util as cipd_util_module,
+    gsutil as gsutil_module,
+    raw_result as raw_result_module,
+    sso as sso_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    file as file_module,
+    path as path_module,
+    properties as properties_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/build",
-    "fuchsia/cas_util",
-    "fuchsia/checkout",
-    "fuchsia/cipd_util",
-    "fuchsia/gsutil",
-    "fuchsia/raw_result",
-    "fuchsia/sso",
-    "recipe_engine/buildbucket",
-    "recipe_engine/file",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    build: build_module.API
+    buildbucket: buildbucket_module.API
+    cas_util: cas_util_module.API
+    checkout: checkout_module.API
+    cipd_util: cipd_util_module.API
+    file: file_module.API
+    gsutil: gsutil_module.API
+    path: path_module.API
+    properties: properties_module.API
+    raw_result: raw_result_module.API
+    sso: sso_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket: buildbucket_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest,
         remote=props.remote,
@@ -122,7 +149,7 @@ def RunSteps(api, props):
 
 
 def publish_artifact(
-    api,
+    api: DEPS,
     publish,
     name,
     path,
@@ -156,7 +183,7 @@ def publish_artifact(
         )
 
 
-def with_package_metadata(api, name, path, checkout_root, remote):
+def with_package_metadata(api: DEPS, name, path, checkout_root, remote):
     pkg_root = api.path.mkdtemp(name)
     api.file.copy(
         name=f"copy {name} to build artifact directory",
@@ -186,7 +213,7 @@ License File: LICENSE
 
 
 def maybe_upload_cipd(
-    api, publish, name, path, checkout_root, remote, cas_digests, cipd_pkg
+    api: DEPS, publish, name, path, checkout_root, remote, cas_digests, cipd_pkg
 ):
     if not cipd_pkg:
         return
@@ -208,7 +235,7 @@ def maybe_upload_cipd(
     )
 
 
-def maybe_upload_gcs(api, publish, name, path, cas_digests, gcs_bucket, gcs_path):
+def maybe_upload_gcs(api: DEPS, publish, name, path, cas_digests, gcs_bucket, gcs_path):
     assert bool(gcs_bucket) == bool(gcs_path), (
         f"{name}: both gcs_bucket and gcs_path need to be specified, or neither."
     )
@@ -230,7 +257,7 @@ def maybe_upload_gcs(api, publish, name, path, cas_digests, gcs_bucket, gcs_path
     )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def test(name, tryjob=False):
         repo = "https://fuchsia.googlesource.com/integration"
         properties = InputProperties(

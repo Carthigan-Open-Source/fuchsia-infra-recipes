@@ -8,26 +8,50 @@ Runs static analysis checks defined in shac.star in an arbitrary repository.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.recipes.fuchsia.shac import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    cipd_ensure as cipd_ensure_module,
+    git_checkout as git_checkout_module,
+    raw_result as raw_result_module,
+    shac as shac_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    context as context_module,
+    properties as properties_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/cipd_ensure",
-    "fuchsia/git_checkout",
-    "fuchsia/raw_result",
-    "fuchsia/shac",
-    "recipe_engine/context",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket_util: buildbucket_util_module.API
+    cipd_ensure: cipd_ensure_module.API
+    context: context_module.API
+    git_checkout: git_checkout_module.API
+    properties: properties_module.API
+    raw_result: raw_result_module.API
+    shac: shac_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     checkout_dir, _ = api.git_checkout(repo=props.remote)
     if props.bootstrap_step:
         with api.context(cwd=checkout_dir):
@@ -51,7 +75,7 @@ def RunSteps(api, props):
     )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def properties(**kwargs):
         return api.properties(remote="https://foo.googlesource.com/bar", **kwargs)
 

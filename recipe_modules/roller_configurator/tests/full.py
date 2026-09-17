@@ -4,13 +4,28 @@
 
 from __future__ import annotations
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/roller_configurator",
-]
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    roller_configurator as roller_configurator_module,
+)
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket_util: buildbucket_util_module.API
+    roller_configurator: roller_configurator_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+
+
+def RunSteps(api: DEPS):
     api.roller_configurator.validate()
     api.roller_configurator.resolve(".")
 
@@ -18,7 +33,7 @@ def RunSteps(api):
     api.roller_configurator.resolve(".", "/fuchsia")
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield api.buildbucket_util.test(
         "basic", project="fuchsia", git_repo="https://fuchsia.googlesource.com/fuchsia"
     )

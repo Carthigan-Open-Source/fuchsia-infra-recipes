@@ -6,30 +6,62 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.recipes.fuchsia.cipd_ensure_file_roller import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    auto_roller as auto_roller_module,
+    buildbucket_util as buildbucket_util_module,
+    cipd_ensure as cipd_ensure_module,
+    cipd_resolver as cipd_resolver_module,
+    cipd_util as cipd_util_module,
+    git_checkout as git_checkout_module,
+    raw_result as raw_result_module,
+    roll_commit_message as roll_commit_message_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    cipd as cipd_module,
+    json as json_module,
+    path as path_module,
+    properties as properties_module,
+)
 
-DEPS = [
-    "fuchsia/auto_roller",
-    "fuchsia/buildbucket_util",
-    "fuchsia/cipd_ensure",
-    "fuchsia/cipd_resolver",
-    "fuchsia/cipd_util",
-    "fuchsia/git_checkout",
-    "fuchsia/raw_result",
-    "fuchsia/roll_commit_message",
-    "recipe_engine/cipd",
-    "recipe_engine/json",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    auto_roller: auto_roller_module.API
+    buildbucket_util: buildbucket_util_module.API
+    cipd: cipd_module.API
+    cipd_ensure: cipd_ensure_module.API
+    cipd_resolver: cipd_resolver_module.API
+    cipd_util: cipd_util_module.API
+    git_checkout: git_checkout_module.API
+    json: json_module.API
+    path: path_module.API
+    properties: properties_module.API
+    raw_result: raw_result_module.API
+    roll_commit_message: roll_commit_message_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    auto_roller: auto_roller_module.TEST_API
+    buildbucket_util: buildbucket_util_module.TEST_API
+    cipd: cipd_module.TEST_API
+    cipd_ensure: cipd_ensure_module.TEST_API
+    json: json_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     props.tag = props.tag or "version"
     props.ref = props.ref or "latest"
 
@@ -82,7 +114,7 @@ def RunSteps(api, props):
     return api.auto_roller.raw_result(change)
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     ensure_file = "foo.ensure"
     packages = ["fuchsia/foo/${platform}", "fuchsia/bar/${platform}"]
     default_props = api.properties(

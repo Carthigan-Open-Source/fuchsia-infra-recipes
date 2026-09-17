@@ -4,15 +4,39 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.recipe_modules.fuchsia.autocorrelator.tests.full import InputProperties
 
-DEPS = [
-    "fuchsia/autocorrelator",
-    "fuchsia/buildbucket_util",
-    "recipe_engine/properties",
-    "recipe_engine/runtime",
-    "recipe_engine/step",
-]
+from RECIPE_MODULES.fuchsia import (
+    autocorrelator as autocorrelator_module,
+    buildbucket_util as buildbucket_util_module,
+)
+from RECIPE_MODULES.recipe_engine import (
+    properties as properties_module,
+    runtime as runtime_module,
+    step as step_module,
+)
+
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    autocorrelator: autocorrelator_module.API
+    buildbucket_util: buildbucket_util_module.API
+    properties: properties_module.API
+    runtime: runtime_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    autocorrelator: autocorrelator_module.TEST_API
+    buildbucket_util: buildbucket_util_module.TEST_API
+    properties: properties_module.TEST_API
+    runtime: runtime_module.TEST_API
+
 
 INLINE_PROPERTIES_PROTO = """
 message InputProperties {
@@ -24,7 +48,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     with api.autocorrelator.context(
         ci_base_commit="foo",
         ignore_failed_build=True,
@@ -34,7 +58,7 @@ def RunSteps(api, props):
         api.step.empty("wrapped step", status=props.step_status or api.step.FAILURE)
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     check_ci_test_data = {
         "build_id": "123",
         "score": 0.97,

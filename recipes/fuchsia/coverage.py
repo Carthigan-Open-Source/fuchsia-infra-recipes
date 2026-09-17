@@ -23,15 +23,18 @@ coverage report based on the coverage data.
 from __future__ import annotations
 
 import functools
+from dataclasses import dataclass
 from urllib.parse import urlparse
 
 from google.protobuf import json_format, struct_pb2
 
-from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb2,
     builds_service as builds_service_pb2,
+    common as common_pb2,
 )
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.infra.coverage import CoverageCollectionType
 from PB.recipe_engine.result import RawResult
 from PB.recipe_modules.recipe_engine.led.properties import (
@@ -40,34 +43,76 @@ from PB.recipe_modules.recipe_engine.led.properties import (
 from PB.recipes.fuchsia.fuchsia.coverage import InputProperties
 from PB.recipes.fuchsia.fuchsia.fuchsia import InputProperties as FuchsiaInputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    artifacts as artifacts_module,
+    build as build_module,
+    buildbucket_util as buildbucket_util_module,
+    cas_util as cas_util_module,
+    checkout as checkout_module,
+    cipd_ensure as cipd_ensure_module,
+    gerrit as gerrit_module,
+    gsutil as gsutil_module,
+    jiri as jiri_module,
+    python3 as python3_module,
+    raw_result as raw_result_module,
+    recipe_testing as recipe_testing_module,
+    subbuild as subbuild_module,
+    testing as testing_module,
+    utils as utils_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    context as context_module,
+    file as file_module,
+    json as json_module,
+    path as path_module,
+    platform as platform_module,
+    properties as properties_module,
+    step as step_module,
+    swarming as swarming_module,
+)
 
-DEPS = [
-    "fuchsia/artifacts",
-    "fuchsia/build",
-    "fuchsia/buildbucket_util",
-    "fuchsia/cas_util",
-    "fuchsia/checkout",
-    "fuchsia/cipd_ensure",
-    "fuchsia/gerrit",
-    "fuchsia/gsutil",
-    "fuchsia/jiri",
-    "fuchsia/python3",
-    "fuchsia/raw_result",
-    "fuchsia/recipe_testing",
-    "fuchsia/subbuild",
-    "fuchsia/testing",
-    "fuchsia/utils",
-    "recipe_engine/buildbucket",
-    "recipe_engine/context",
-    "recipe_engine/file",
-    "recipe_engine/json",
-    "recipe_engine/path",
-    "recipe_engine/platform",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-    "recipe_engine/swarming",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    artifacts: artifacts_module.API
+    build: build_module.API
+    buildbucket: buildbucket_module.API
+    buildbucket_util: buildbucket_util_module.API
+    cas_util: cas_util_module.API
+    checkout: checkout_module.API
+    cipd_ensure: cipd_ensure_module.API
+    context: context_module.API
+    file: file_module.API
+    gerrit: gerrit_module.API
+    gsutil: gsutil_module.API
+    jiri: jiri_module.API
+    json: json_module.API
+    path: path_module.API
+    platform: platform_module.API
+    properties: properties_module.API
+    python3: python3_module.API
+    raw_result: raw_result_module.API
+    recipe_testing: recipe_testing_module.API
+    step: step_module.API
+    subbuild: subbuild_module.API
+    swarming: swarming_module.API
+    testing: testing_module.API
+    utils: utils_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket: buildbucket_module.TEST_API
+    buildbucket_util: buildbucket_util_module.TEST_API
+    file: file_module.TEST_API
+    jiri: jiri_module.TEST_API
+    properties: properties_module.TEST_API
+    subbuild: subbuild_module.TEST_API
+    swarming: swarming_module.TEST_API
+    testing: testing_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
@@ -97,7 +142,7 @@ RUST_TYPE = "rust"
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     # Collect non-fatal errors here to return at the end.
     errors = []
 
@@ -402,7 +447,7 @@ def get_output_property(build, property_name):
     return property_value
 
 
-def commit_already_processed(api, fuchsia_revision: str):
+def commit_already_processed(api: DEPS, fuchsia_revision: str):
     builds = api.buildbucket.search(
         predicate=builds_service_pb2.BuildPredicate(
             builder=api.buildbucket.build.builder,
@@ -423,7 +468,7 @@ def commit_already_processed(api, fuchsia_revision: str):
     )
 
 
-def download_artifact(api, artifact_name, bid, errors):
+def download_artifact(api: DEPS, artifact_name, bid, errors):
     local_path = None
     try:
         local_path = api.path.mkstemp()
@@ -438,7 +483,9 @@ def download_artifact(api, artifact_name, bid, errors):
     return local_path
 
 
-def get_builds(api, builder_names, affected_tests_only=False, collect_absolute=False):
+def get_builds(
+    api: DEPS, builder_names, affected_tests_only=False, collect_absolute=False
+):
     # TODO(fxb/9847): Instead of launching all builds, get existing builds
     # corresponding to same gerrit_change or gitiles_commit.
     builders_to_launch = list(builder_names)
@@ -474,13 +521,13 @@ def get_builds(api, builder_names, affected_tests_only=False, collect_absolute=F
     return [build.build_id for build in builds.values()]
 
 
-def collect_builds(api, build_ids, eager=False):
+def collect_builds(api: DEPS, build_ids, eager=False):
     with api.step.nest("collect builds"):
         builds = api.subbuild.collect(build_ids, eager=eager)
         return [build.build_proto for build in builds.values()]
 
 
-def upload_incremental(api, test_coverage, build_dir):
+def upload_incremental(api: DEPS, test_coverage, build_dir):
     change = api.buildbucket.build.input.gerrit_changes[0]
     tool_path = api.cipd_ensure(
         api.resource("incremental_uploader/coverage_cipd.ensure"),
@@ -505,7 +552,12 @@ def upload_incremental(api, test_coverage, build_dir):
 
 
 def upload_absolute(
-    api, test_coverage, absolute_coverage_args, build_dir, fuchsia_commit, requests_log
+    api: DEPS,
+    test_coverage,
+    absolute_coverage_args,
+    build_dir,
+    fuchsia_commit,
+    requests_log,
 ):
     tool_path = api.cipd_ensure(
         api.resource("absolute_uploader/coverage_cipd.ensure"),
@@ -535,7 +587,7 @@ def upload_absolute(
 
 
 def process_coverage(
-    api,
+    api: DEPS,
     checkout_root,
     fuchsia_commit,
     covargs_path,
@@ -856,7 +908,7 @@ def process_coverage(
             )
 
 
-def builders_by_filetype(api, builders_to_filetypes, launch_all):
+def builders_by_filetype(api: DEPS, builders_to_filetypes, launch_all):
     if not api.buildbucket_util.is_tryjob or launch_all:
         return builders_to_filetypes.keys()
 
@@ -905,7 +957,7 @@ def builders_by_filetype(api, builders_to_filetypes, launch_all):
     ]
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     collect_steps = (
         api.step_data(
             "process builds.collect",

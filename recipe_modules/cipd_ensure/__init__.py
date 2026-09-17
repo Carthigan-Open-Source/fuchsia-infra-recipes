@@ -4,15 +4,29 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api
+
+from RECIPE_MODULES.recipe_engine import (
+    cipd as cipd_module,
+    file as file_module,
+    futures as futures_module,
+    proto as proto_module,
+    step as step_module,
+)
+
 from .api import CIPDEnsureApi as API
 from .test_api import CIPDEnsureTestApi as TEST_API
 
-DEPS = [
-    "recipe_engine/cipd",
-    "recipe_engine/file",
-    "recipe_engine/futures",
-    "recipe_engine/proto",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    cipd: cipd_module.API
+    file: file_module.API
+    futures: futures_module.API
+    proto: proto_module.API
+    step: step_module.API
+
 
 __all__ = ["API", "DEPS", "TEST_API"]

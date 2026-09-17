@@ -10,11 +10,11 @@ from google.protobuf import json_format as jsonpb
 
 from recipe_engine import recipe_test_api
 
-from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb
 from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb,
     builds_service as builds_service_pb,
+    common as common_pb,
 )
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb
 from PB.recipe_modules.fuchsia.auto_roller.options import Options
 
 from RECIPE_MODULES.fuchsia.auto_roller.api import (

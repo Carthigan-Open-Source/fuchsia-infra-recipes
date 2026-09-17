@@ -18,33 +18,68 @@ Options
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from urllib.parse import urlparse
 
-from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from recipe_engine import recipe_api, recipe_test_api
+
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb2,
+    common as common_pb2,
+)
 from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.release.snap_branch import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    artifact_versioning as artifact_versioning_module,
+    checkout as checkout_module,
+    git as git_module,
+    git_checkout as git_checkout_module,
+    jiri as jiri_module,
+    lkg as lkg_module,
+    raw_result as raw_result_module,
+    release as release_module,
+    sso as sso_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    context as context_module,
+    file as file_module,
+    path as path_module,
+    properties as properties_module,
+    raw_io as raw_io_module,
+    step as step_module,
+    time as time_module,
+)
 
-DEPS = [
-    "fuchsia/artifact_versioning",
-    "fuchsia/checkout",
-    "fuchsia/git",
-    "fuchsia/git_checkout",
-    "fuchsia/jiri",
-    "fuchsia/lkg",
-    "fuchsia/raw_result",
-    "fuchsia/release",
-    "fuchsia/sso",
-    "recipe_engine/context",
-    "recipe_engine/file",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-    "recipe_engine/raw_io",
-    "recipe_engine/step",
-    "recipe_engine/time",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    artifact_versioning: artifact_versioning_module.API
+    checkout: checkout_module.API
+    context: context_module.API
+    file: file_module.API
+    git: git_module.API
+    git_checkout: git_checkout_module.API
+    jiri: jiri_module.API
+    lkg: lkg_module.API
+    path: path_module.API
+    properties: properties_module.API
+    raw_io: raw_io_module.API
+    raw_result: raw_result_module.API
+    release: release_module.API
+    sso: sso_module.API
+    step: step_module.API
+    time: time_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    file: file_module.TEST_API
+    properties: properties_module.TEST_API
+    raw_io: raw_io_module.TEST_API
+    release: release_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
@@ -85,7 +120,7 @@ PROJECTS_TEST_DATA_TEMPLATE = [
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     with api.step.nest("check inputs"):
         if not (
             bool(props.revision) ^ bool(props.lkg_builders) ^ bool(props.source_branch)
@@ -399,7 +434,7 @@ def RunSteps(api, props):
         )
 
 
-def snap_projects(api, target_branch, checkout_root, integration_project):
+def snap_projects(api: DEPS, target_branch, checkout_root, integration_project):
     """Snap any existing project branches to their global integration revisions.
     Sync manifest revisions in global integration to their new snap revisions
     created by the snaps.
@@ -481,7 +516,7 @@ def snap_projects(api, target_branch, checkout_root, integration_project):
     return project_paths
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     default_revision = "foo"
     default_project = "integration"
     default_manifest = "integration"

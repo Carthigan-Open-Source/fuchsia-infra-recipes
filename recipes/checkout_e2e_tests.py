@@ -15,26 +15,48 @@ from __future__ import annotations
 
 import difflib
 import re
+from dataclasses import dataclass
 from urllib.parse import urlparse
 
-from recipe_engine import config_types, post_process
+from recipe_engine import config_types, post_process, recipe_api, recipe_test_api
 
-from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb2,
+    common as common_pb2,
+)
 from PB.recipe_engine import result as result_pb2
 
+from RECIPE_MODULES.fuchsia import (
+    checkout as checkout_module,
+    git as git_module,
+    raw_result as raw_result_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    context as context_module,
+    defer as defer_module,
+    path as path_module,
+    raw_io as raw_io_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/checkout",
-    "fuchsia/git",
-    "fuchsia/raw_result",
-    "recipe_engine/context",
-    "recipe_engine/defer",
-    "recipe_engine/path",
-    "recipe_engine/raw_io",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    checkout: checkout_module.API
+    context: context_module.API
+    defer: defer_module.API
+    git: git_module.API
+    path: path_module.API
+    raw_io: raw_io_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    raw_io: raw_io_module.TEST_API
+
 
 MANIFEST_REMOTE = "https://fuchsia.googlesource.com/infra/checkout-tests/integration"
 MANIFEST = "manifest"
@@ -48,7 +70,7 @@ CHECKOUT_KWARGS = {
 
 
 @wrap_run_steps
-def RunSteps(api):
+def RunSteps(api: DEPS):
     def run_test(test_func):
         test_case_name = test_func.__name__
         with api.step.nest(f"run {test_case_name}") as pres:
@@ -84,7 +106,7 @@ def RunSteps(api):
 ############################    BEGIN TEST CASES    ############################
 
 
-def test_specific_commit(api):
+def test_specific_commit(api: DEPS):
     """Test triggering the checkout on a specific commit."""
     checkout = api.checkout.with_options(
         build_input=build_pb2.Build.Input(
@@ -104,7 +126,7 @@ def test_specific_commit(api):
     )
 
 
-def test_unsubmitted_change(api):
+def test_unsubmitted_change(api: DEPS):
     """Test checkouts in a build triggered by an unsubmitted Gerrit CL."""
     checkout = api.checkout.with_options(
         build_input=build_pb2.Build.Input(
@@ -135,7 +157,7 @@ def test_unsubmitted_change(api):
     )
 
 
-def test_unsubmitted_change_in_unrolled_repo(api):
+def test_unsubmitted_change_in_unrolled_repo(api: DEPS):
     """Test checkouts in a build triggered by an unsubmitted Gerrit CL.
 
     The CL is in a repository whose pinned version in the integration repo is
@@ -165,7 +187,7 @@ def test_unsubmitted_change_in_unrolled_repo(api):
     )
 
 
-def test_stacked_change(api):
+def test_stacked_change(api: DEPS):
     """Test checkouts in a build triggered by an unsubmitted Gerrit CL with an
     unsubmitted parent CL.
     """
@@ -192,7 +214,7 @@ def test_stacked_change(api):
     )
 
 
-def test_depends_on_change_in_other_repo(api):
+def test_depends_on_change_in_other_repo(api: DEPS):
     """Test checkouts in a build triggered by an unsubmitted Gerrit CL with a
     "Depends-on" footer.
     """
@@ -225,7 +247,7 @@ def test_depends_on_change_in_other_repo(api):
     )
 
 
-def test_reuse_checkout(api):
+def test_reuse_checkout(api: DEPS):
     """Test doing a second checkout operation in the same directory.
 
     Setting `use_incremental_cache=True` should ensure that any patches from the
@@ -312,7 +334,7 @@ def parse_gerrit_change(url: str) -> list[common_pb2.GerritChange]:
 
 
 def check_log_change_ids(
-    api,
+    api: DEPS,
     directory: config_types.Path,
     want_change_ids: list[str],
 ):
@@ -343,7 +365,7 @@ def check_log_change_ids(
         raise api.step.StepFailure("test case failed")
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield (
         api.test("pass")
         # Expectation files aren't necessary because this is not a production

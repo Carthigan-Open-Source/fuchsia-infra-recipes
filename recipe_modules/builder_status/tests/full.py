@@ -6,18 +6,39 @@
 from __future__ import annotations
 
 import datetime
+from dataclasses import dataclass
 
-from recipe_engine import post_process
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.recipe_modules.fuchsia.builder_status.tests.full import InputProperties
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/builder_status",
-    "recipe_engine/buildbucket",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-]
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    builder_status as builder_status_module,
+)
+from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
+    properties as properties_module,
+    step as step_module,
+)
+
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket: buildbucket_module.API
+    buildbucket_util: buildbucket_util_module.API
+    builder_status: builder_status_module.API
+    properties: properties_module.API
+    step: step_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket: buildbucket_module.TEST_API
+    buildbucket_util: buildbucket_util_module.TEST_API
+    builder_status: builder_status_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 INLINE_PROPERTIES_PROTO = """
 message InputProperties {
@@ -29,7 +50,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     # Invoking _does_builder_exist directly for coverage.
     this_builder = api.buildbucket.build.builder
     api.builder_status._does_builder_exist(
@@ -79,7 +100,7 @@ def RunSteps(api, props):
         pres.links["link"] = builder.link
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def props(include_incomplete=True, include_canceled=False):
         _ = api.builder_status.canceled()
         return api.properties(

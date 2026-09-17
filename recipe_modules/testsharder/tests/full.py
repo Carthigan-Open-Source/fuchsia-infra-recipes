@@ -4,17 +4,37 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
 from PB.recipe_modules.fuchsia.testsharder.tests.full import InputProperties
 
+from RECIPE_MODULES.fuchsia import testsharder as testsharder_module
 from RECIPE_MODULES.fuchsia.testsharder.api import Shard, TestModifier
+from RECIPE_MODULES.recipe_engine import (
+    path as path_module,
+    properties as properties_module,
+    raw_io as raw_io_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/testsharder",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-    "recipe_engine/raw_io",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    path: path_module.API
+    properties: properties_module.API
+    raw_io: raw_io_module.API
+    step: step_module.API
+    testsharder: testsharder_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    properties: properties_module.TEST_API
+    raw_io: raw_io_module.TEST_API
+    testsharder: testsharder_module.TEST_API
+
 
 INLINE_PROPERTIES_PROTO = """
 message InputProperties {
@@ -26,7 +46,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     multiplier_unittests(api)
     should_skip_unittests()
     run_all_tests_unittests(api)
@@ -92,7 +112,7 @@ def should_skip_unittests():
     assert shard2.should_skip
 
 
-def run_all_tests_unittests(api):
+def run_all_tests_unittests(api: DEPS):
     cases = {
         """
         [tag] Arbitrary commit message
@@ -128,7 +148,7 @@ def run_all_tests_unittests(api):
         )
 
 
-def multiplier_unittests(api):
+def multiplier_unittests(api: DEPS):
     cases = {
         # Friendly format
         "MULTIPLY: testsharder_tests (linux): 123": [
@@ -205,7 +225,7 @@ def multiplier_unittests(api):
             )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     def shards_data(name="shard test specs", multiply=False, no_tests=False):
         shards = [
             api.testsharder.shard(

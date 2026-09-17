@@ -4,20 +4,26 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 from google.protobuf import json_format, struct_pb2
+
+from recipe_engine import recipe_api, recipe_test_api
 
 from PB.go.fuchsia.dev.shac_project.shac.internal.sarif import sarif as sarif_pb2
 from PB.recipe_modules.fuchsia.shac.tests.full import InputProperties
 
-DEPS = [
-    "fuchsia/buildbucket_util",
-    "fuchsia/git",
-    "fuchsia/shac",
-    "recipe_engine/json",
-    "recipe_engine/path",
-    "recipe_engine/properties",
-    "recipe_engine/proto",
-]
+from RECIPE_MODULES.fuchsia import (
+    buildbucket_util as buildbucket_util_module,
+    git as git_module,
+    shac as shac_module,
+)
+from RECIPE_MODULES.recipe_engine import (
+    json as json_module,
+    path as path_module,
+    properties as properties_module,
+    proto as proto_module,
+)
 
 INLINE_PROPERTIES_PROTO = """
 message InputProperties {
@@ -25,10 +31,31 @@ message InputProperties {
 }
 """
 
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket_util: buildbucket_util_module.API
+    git: git_module.API
+    json: json_module.API
+    path: path_module.API
+    properties: properties_module.API
+    proto: proto_module.API
+    shac: shac_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket_util: buildbucket_util_module.TEST_API
+    git: git_module.TEST_API
+    json: json_module.TEST_API
+    properties: properties_module.TEST_API
+    proto: proto_module.TEST_API
+
+
 PROPERTIES = InputProperties
 
 
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     checkout_dir = api.path.mkdtemp("checkout")
     shac_path = checkout_dir / "shac"
     api.shac.check(
@@ -40,7 +67,7 @@ def RunSteps(api, props):
     )
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield api.buildbucket_util.test("pass")
 
     yield (api.buildbucket_util.test("affected_only") + api.properties(no_all=True))

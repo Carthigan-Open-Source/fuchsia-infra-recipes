@@ -4,13 +4,26 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api
+
+from RECIPE_MODULES.fuchsia import cipd_ensure as cipd_ensure_module
+from RECIPE_MODULES.recipe_engine import (
+    cipd as cipd_module,
+    path as path_module,
+    step as step_module,
+)
+
 from .api import DebugSymbolsApi as API
 
-DEPS = [
-    "fuchsia/cipd_ensure",
-    "recipe_engine/cipd",
-    "recipe_engine/path",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    cipd: cipd_module.API
+    cipd_ensure: cipd_ensure_module.API
+    path: path_module.API
+    step: step_module.API
+
 
 __all__ = ["API", "DEPS"]

@@ -4,17 +4,33 @@
 
 from __future__ import annotations
 
-DEPS = [
-    "fuchsia/python3",
-    "recipe_engine/path",
-    "recipe_engine/platform",
-]
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
+
+from RECIPE_MODULES.fuchsia import python3 as python3_module
+from RECIPE_MODULES.recipe_engine import (
+    path as path_module,
+    platform as platform_module,
+)
 
 
-def RunSteps(api):
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    path: path_module.API
+    platform: platform_module.API
+    python3: python3_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    platform: platform_module.TEST_API
+
+
+def RunSteps(api: DEPS):
     api.python3("run script.py", [api.path.start_dir / "script.py"])
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield api.test("basic")
     yield api.test("windows") + api.platform.name("win")

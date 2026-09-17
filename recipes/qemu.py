@@ -5,43 +5,82 @@
 
 from __future__ import annotations
 
-from recipe_engine import post_process
+from dataclasses import dataclass
+
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 from PB.recipes.fuchsia.qemu import InputProperties
 
+from RECIPE_MODULES.fuchsia import (
+    cas_util as cas_util_module,
+    cipd_util as cipd_util_module,
+    cmake as cmake_module,
+    git as git_module,
+    git_checkout as git_checkout_module,
+    linux_sdk as linux_sdk_module,
+    macos_sdk as macos_sdk_module,
+    ninja as ninja_module,
+    platform_util as platform_util_module,
+    raw_result as raw_result_module,
+    toolchain as toolchain_module,
+    toolchain_3p_libs as toolchain_3p_libs_module,
+    uploader_util as uploader_util_module,
+    zlib as zlib_module,
+)
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    cipd as cipd_module,
+    context as context_module,
+    file as file_module,
+    path as path_module,
+    platform as platform_module,
+    properties as properties_module,
+    proto as proto_module,
+    step as step_module,
+)
 
-DEPS = [
-    "fuchsia/cas_util",
-    "fuchsia/cipd_util",
-    "fuchsia/cmake",
-    "fuchsia/git",
-    "fuchsia/git_checkout",
-    "fuchsia/linux_sdk",
-    "fuchsia/macos_sdk",
-    "fuchsia/ninja",
-    "fuchsia/platform_util",
-    "fuchsia/raw_result",
-    "fuchsia/toolchain",
-    "fuchsia/toolchain_3p_libs",
-    "fuchsia/uploader_util",
-    "fuchsia/zlib",
-    "recipe_engine/cipd",
-    "recipe_engine/context",
-    "recipe_engine/file",
-    "recipe_engine/path",
-    "recipe_engine/platform",
-    "recipe_engine/properties",
-    "recipe_engine/proto",
-    "recipe_engine/step",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    cas_util: cas_util_module.API
+    cipd: cipd_module.API
+    cipd_util: cipd_util_module.API
+    cmake: cmake_module.API
+    context: context_module.API
+    file: file_module.API
+    git: git_module.API
+    git_checkout: git_checkout_module.API
+    linux_sdk: linux_sdk_module.API
+    macos_sdk: macos_sdk_module.API
+    ninja: ninja_module.API
+    path: path_module.API
+    platform: platform_module.API
+    platform_util: platform_util_module.API
+    properties: properties_module.API
+    proto: proto_module.API
+    raw_result: raw_result_module.API
+    step: step_module.API
+    toolchain: toolchain_module.API
+    toolchain_3p_libs: toolchain_3p_libs_module.API
+    uploader_util: uploader_util_module.API
+    zlib: zlib_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    cipd: cipd_module.TEST_API
+    file: file_module.TEST_API
+    git: git_module.TEST_API
+    platform: platform_module.TEST_API
+    properties: properties_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     manifest = Manifest()
 
     ref = props.ref or "refs/heads/master"
@@ -274,7 +313,7 @@ def RunSteps(api, props):
         )
 
 
-def cmake_args(api, cipd_dir, platform):
+def cmake_args(api: DEPS, cipd_dir, platform):
     # TODO(b/270963251): Enable optimizations for cmake.
     args = [
         f"-DCMAKE_MAKE_PROGRAM={api.ninja.path}",
@@ -294,7 +333,7 @@ def cmake_args(api, cipd_dir, platform):
     return args
 
 
-def platform_sysroot(api, platform):
+def platform_sysroot(api: DEPS, platform):
     if platform.is_linux:
         return api.linux_sdk.sysroot
     if platform.is_mac:
@@ -303,7 +342,7 @@ def platform_sysroot(api, platform):
 
 
 def environment(
-    api, cipd_dir, platform, host, optimize, cflags=(), cxxflags=(), ldflags=()
+    api: DEPS, cipd_dir, platform, host, optimize, cflags=(), cxxflags=(), ldflags=()
 ):
     sysroot = [f"--sysroot={str(platform_sysroot(api, platform)).replace('%', '%%')}"]
     target = (
@@ -341,7 +380,7 @@ def environment(
 
 
 def configure(
-    api,
+    api: DEPS,
     cipd_dir,
     src_dir,
     platform,
@@ -375,7 +414,7 @@ def configure(
 
 
 def meson(
-    api, cipd_dir, platform, _host, _optimize, cflags=(), cxxflags=(), ldflags=()
+    api: DEPS, cipd_dir, platform, _host, _optimize, cflags=(), cxxflags=(), ldflags=()
 ):
     cross_file = api.path.start_dir.joinpath("%s.txt" % platform.triple)
     api.file.write_text(
@@ -421,7 +460,7 @@ endian = 'little'
     return cross_file
 
 
-def build_meson(api, pkg_dir):
+def build_meson(api: DEPS, pkg_dir):
     MESON_GIT = "https://qemu.googlesource.com/meson"
     src_dir, _ = api.git_checkout(MESON_GIT, revision="refs/tags/1.6.0")
 
@@ -445,7 +484,7 @@ def build_meson(api, pkg_dir):
     return outfile
 
 
-def build_sdl(api, cipd_dir, pkg_dir, platform, _host, _optimize, manifest):
+def build_sdl(api: DEPS, cipd_dir, pkg_dir, platform, _host, _optimize, manifest):
     SDL_GIT = "https://fuchsia.googlesource.com/third_party/sdl"
     src_dir, revision = api.git_checkout(SDL_GIT, revision="refs/tags/release-2.26.5")
     git_checkout = manifest.directories[str(src_dir)].git_checkout
@@ -466,7 +505,7 @@ def build_sdl(api, cipd_dir, pkg_dir, platform, _host, _optimize, manifest):
     )
 
 
-def build_bzip2(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
+def build_bzip2(api: DEPS, cipd_dir, pkg_dir, platform, host, optimize, manifest):
     BZIP2_GIT = "https://fuchsia.googlesource.com/third_party/bzip2"
     src_dir, revision = api.git_checkout(BZIP2_GIT, revision="refs/heads/main")
     git_checkout = manifest.directories[str(src_dir)].git_checkout
@@ -511,7 +550,7 @@ def build_bzip2(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
         )
 
 
-def build_pixman(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
+def build_pixman(api: DEPS, cipd_dir, pkg_dir, platform, host, optimize, manifest):
     PIXMAN_GIT = "https://fuchsia.googlesource.com/third_party/pixman"
     src_dir, revision = api.git_checkout(
         PIXMAN_GIT, revision="593a970266042d702c1577fdec8c33449f60b628"
@@ -558,7 +597,7 @@ def build_pixman(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
         api.ninja("install", ["install", "-v"], build_dir=build_dir)
 
 
-def build_libpng(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
+def build_libpng(api: DEPS, cipd_dir, pkg_dir, platform, host, optimize, manifest):
     # TODO(phosek): Newer versions require autoconf >=2.71.
     LIBPNG_GIT = "https://fuchsia.googlesource.com/third_party/libpng"
     src_dir, revision = api.git_checkout(LIBPNG_GIT, revision="refs/tags/v1.6.37")
@@ -619,7 +658,7 @@ def build_libpng(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
         api.step("install", ["make", "install"])
 
 
-def build_libffi(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
+def build_libffi(api: DEPS, cipd_dir, pkg_dir, platform, host, optimize, manifest):
     # TODO(phosek): Newer versions require autoconf >=2.71.
     LIBFFI_GIT = "https://fuchsia.googlesource.com/third_party/libffi"
     src_dir, revision = api.git_checkout(LIBFFI_GIT, revision="refs/tags/v3.4.2")
@@ -680,7 +719,7 @@ def build_libffi(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
         api.step("install", ["make", "install"])  # , f"DESTDIR={pkg_dir}"])
 
 
-def build_gettext(api, cipd_dir, pkg_dir, platform, host, optimize, _manifest):
+def build_gettext(api: DEPS, cipd_dir, pkg_dir, platform, host, optimize, _manifest):
     # Build gettext-{runtime,tools} separately, when cross-compiling we need to
     # always build `tools` for the host and the `runtime` for the target. This
     # is how the PACKAGING file recommends we split them.
@@ -729,7 +768,7 @@ def build_gettext(api, cipd_dir, pkg_dir, platform, host, optimize, _manifest):
                 api.step("install", ["make", "install"])
 
 
-def build_pcre2(api, cipd_dir, pkg_dir, platform, _host, _optimize, manifest):
+def build_pcre2(api: DEPS, cipd_dir, pkg_dir, platform, _host, _optimize, manifest):
     PCRE2_GIT = (
         "https://fuchsia.googlesource.com/third_party/github.com/PCRE2Project/pcre2"
     )
@@ -748,7 +787,7 @@ def build_pcre2(api, cipd_dir, pkg_dir, platform, _host, _optimize, manifest):
     )
 
 
-def build_glib(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
+def build_glib(api: DEPS, cipd_dir, pkg_dir, platform, host, optimize, manifest):
     GLIB_GIT = "https://fuchsia.googlesource.com/third_party/github.com/GNOME/glib"
     src_dir, revision = api.git_checkout(
         GLIB_GIT,
@@ -803,7 +842,7 @@ def build_glib(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
         api.ninja("install", ["install"], build_dir=build_dir)
 
 
-def build_libslirp(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
+def build_libslirp(api: DEPS, cipd_dir, pkg_dir, platform, host, optimize, manifest):
     LIBSLIRP_GIT = "https://qemu.googlesource.com/libslirp"
     src_dir, revision = api.git_checkout(LIBSLIRP_GIT, revision="refs/tags/v4.7.0")
     git_checkout = manifest.directories[str(src_dir)].git_checkout
@@ -846,7 +885,7 @@ def build_libslirp(api, cipd_dir, pkg_dir, platform, host, optimize, manifest):
 
 
 def build_qemu(
-    api,
+    api: DEPS,
     checkout_dir,
     pkg_dir,
     cipd_dir,
@@ -1145,7 +1184,7 @@ def build_qemu(
 # TODO(https://github.com/mesonbuild/meson/issues/8592): Meson links against
 # libstdc++ by default when using clang. We use libc++ and so need to filter
 # that out.
-def wrap_clang(api, clang):
+def wrap_clang(api: DEPS, clang):
     contents = (
         """#!/bin/sh
 args=("$@")
@@ -1163,7 +1202,7 @@ exec %s "${args[@]}"
     return wrapper
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     version = "8.0.50"
 
     def properties(platform, prod=True, builders=None):
