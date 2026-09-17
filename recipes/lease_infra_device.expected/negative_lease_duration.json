@@ -1,0 +1,9 @@
+[
+  {
+    "failure": {
+      "failure": {},
+      "humanReason": "Lease duration must be a positive integer."
+    },
+    "name": "$result"
+  }
+]

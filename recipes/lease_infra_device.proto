@@ -1,0 +1,18 @@
+// Copyright 2026 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.lease_infra_device;
+
+message InputProperties {
+  // REQUIRED. The device type to lease.
+  string device_type = 1;
+  // The duration of the lease in minutes. Default and max is 60.
+  int32 lease_duration_minutes = 2;
+  // The pool to get devices from. Defaults to fuchsia.tests.
+  string pool = 3;
+  // REQUIRED. The service account to use for the lease.
+  string service_account = 4;
+}

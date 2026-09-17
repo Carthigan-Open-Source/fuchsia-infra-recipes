@@ -1,0 +1,9 @@
+[
+  {
+    "failure": {
+      "failure": {},
+      "humanReason": "Lease duration cannot exceed 60 minutes."
+    },
+    "name": "$result"
+  }
+]

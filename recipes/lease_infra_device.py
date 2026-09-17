@@ -1,0 +1,133 @@
+# Copyright 2026 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+"""Recipe for leasing an infra device."""
+
+from __future__ import annotations
+
+import re
+
+from PB.recipes.fuchsia.lease_infra_device import InputProperties
+
+from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+
+DEPS = [
+    "fuchsia/raw_result",
+    "recipe_engine/properties",
+    "recipe_engine/step",
+    "recipe_engine/swarming",
+]
+
+PROPERTIES = InputProperties
+
+# Default to 60 minutes
+DEFAULT_LEASE_DURATION_MINUTES = 60
+MAX_LEASE_DURATION_MINUTES = 60
+
+# Default pool
+DEFAULT_POOL = "fuchsia.tests"
+
+# Allowed device types. Only devices that have fuchsia cell host testbeds can be leased.
+ALLOWED_DEVICE_TYPES = {"sorrel", "iris"}
+
+# Matches GCP service account email addresses.
+SERVICE_ACCOUNT_RE = re.compile(
+    r"^[\w\.-]+@[\w\.-]+\.gserviceaccount\.com$", re.IGNORECASE
+)
+
+
+@wrap_run_steps
+def RunSteps(api, props):
+    assert props.device_type, "device_type is required."
+    assert props.service_account, "service_account is required."
+
+    service_account = props.service_account.strip()
+    if not SERVICE_ACCOUNT_RE.match(service_account):
+        raise api.step.StepFailure(
+            f"Invalid service_account '{props.service_account}': expected a valid "
+            "GCP service account email ending in '.gserviceaccount.com'."
+        )
+
+    device_type = props.device_type.lower()
+    if device_type not in ALLOWED_DEVICE_TYPES:
+        raise api.step.StepFailure(f"Device type {device_type} is not supported.")
+
+    lease_duration_minutes = (
+        props.lease_duration_minutes or DEFAULT_LEASE_DURATION_MINUTES
+    )
+    if lease_duration_minutes < 0:
+        raise api.step.StepFailure("Lease duration must be a positive integer.")
+    if lease_duration_minutes > MAX_LEASE_DURATION_MINUTES:
+        raise api.step.StepFailure(
+            f"Lease duration cannot exceed {MAX_LEASE_DURATION_MINUTES} minutes."
+        )
+
+    dimensions = {
+        "device_type": device_type,
+        "pool": props.pool or DEFAULT_POOL,
+    }
+
+    request = (
+        api.swarming.task_request()
+        .with_name("lease_infra_device")
+        .with_service_account(service_account)
+    )
+    request = request.with_slice(
+        0,
+        request[0]
+        .with_dimensions(**dimensions)
+        .with_execution_timeout_secs(lease_duration_minutes * 60),
+    )
+    api.swarming.trigger("lease " + device_type, requests=[request])
+
+
+def GenTests(api):
+    yield (
+        api.test("basic_test")
+        + api.properties(
+            device_type="sorrel",
+            service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
+        )
+    )
+    yield (
+        api.test("invalid_service_account", status="FAILURE")
+        + api.properties(
+            device_type="sorrel",
+            service_account="user@google.com",
+        )
+    )
+    yield (
+        api.test("disallowed_device_type", status="FAILURE")
+        + api.properties(
+            device_type="unsupported",
+            service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
+        )
+    )
+
+    yield (
+        api.test("custom_pool")
+        + api.properties(
+            device_type="iris",
+            pool="fuchsia.custom.pool",
+            service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
+        )
+    )
+
+    yield (
+        api.test("exceed_max_lease_duration", status="FAILURE")
+        + api.properties(
+            device_type="sorrel",
+            lease_duration_minutes=MAX_LEASE_DURATION_MINUTES + 1,
+            service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
+        )
+    )
+
+    yield (
+        api.test("negative_lease_duration", status="FAILURE")
+        + api.properties(
+            device_type="sorrel",
+            lease_duration_minutes=-1,
+            service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
+        )
+    )
