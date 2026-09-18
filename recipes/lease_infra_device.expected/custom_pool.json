@@ -58,12 +58,12 @@
       "-server",
       "https://example.swarmingserver.appspot.com",
       "-json-input",
-      "{\"requests\": [{\"name\": \"lease_infra_device\", \"priority\": \"200\", \"service_account\": \"my-service-account@fuchsia-infra.iam.gserviceaccount.com\", \"task_slices\": [{\"expiration_secs\": \"300\", \"properties\": {\"command\": [\"echo\", \"lease successful!\"], \"containment\": {\"containment_type\": \"NONE\"}, \"dimensions\": [{\"key\": \"device_type\", \"value\": \"iris\"}, {\"key\": \"pool\", \"value\": \"fuchsia.custom.pool\"}], \"env\": [], \"env_prefixes\": [], \"execution_timeout_secs\": \"3600\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"io_timeout_secs\": \"60\", \"outputs\": [], \"relative_cwd\": \"\"}, \"wait_for_capacity\": false}]}]}",
+      "{\"requests\": [{\"name\": \"lease_infra_device\", \"priority\": \"200\", \"service_account\": \"my-service-account@fuchsia-infra.iam.gserviceaccount.com\", \"task_slices\": [{\"expiration_secs\": \"300\", \"properties\": {\"command\": [\"echo\", \"lease successful!\"], \"containment\": {\"containment_type\": \"NONE\"}, \"dimensions\": [{\"key\": \"device_type\", \"value\": \"Iris\"}, {\"key\": \"pool\", \"value\": \"fuchsia.custom.pool\"}], \"env\": [], \"env_prefixes\": [], \"execution_timeout_secs\": \"3600\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"io_timeout_secs\": \"60\", \"outputs\": [], \"relative_cwd\": \"\"}, \"wait_for_capacity\": false}]}]}",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "lease iris",
+    "name": "lease Iris",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"tasks\": [@@@",
@@ -96,7 +96,7 @@
       "@@@STEP_LOG_LINE@json.input@            \"dimensions\": [@@@",
       "@@@STEP_LOG_LINE@json.input@              {@@@",
       "@@@STEP_LOG_LINE@json.input@                \"key\": \"device_type\",@@@",
-      "@@@STEP_LOG_LINE@json.input@                \"value\": \"iris\"@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"value\": \"Iris\"@@@",
       "@@@STEP_LOG_LINE@json.input@              },@@@",
       "@@@STEP_LOG_LINE@json.input@              {@@@",
       "@@@STEP_LOG_LINE@json.input@                \"key\": \"pool\",@@@",

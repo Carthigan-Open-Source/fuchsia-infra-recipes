@@ -29,7 +29,7 @@ MAX_LEASE_DURATION_MINUTES = 60
 DEFAULT_POOL = "fuchsia.tests"
 
 # Allowed device types. Only devices that have fuchsia cell host testbeds can be leased.
-ALLOWED_DEVICE_TYPES = {"sorrel", "iris"}
+ALLOWED_DEVICE_TYPES = {"Sorrel", "Iris"}
 
 # Matches GCP service account email addresses.
 SERVICE_ACCOUNT_RE = re.compile(
@@ -49,9 +49,11 @@ def RunSteps(api, props):
             "GCP service account email ending in '.gserviceaccount.com'."
         )
 
-    device_type = props.device_type.lower()
+    device_type = props.device_type
     if device_type not in ALLOWED_DEVICE_TYPES:
-        raise api.step.StepFailure(f"Device type {device_type} is not supported.")
+        raise api.step.StepFailure(
+            f"Device type {device_type} is not supported. Options: {ALLOWED_DEVICE_TYPES}"
+        )
 
     lease_duration_minutes = (
         props.lease_duration_minutes or DEFAULT_LEASE_DURATION_MINUTES
@@ -87,14 +89,14 @@ def GenTests(api):
     yield (
         api.test("basic_test")
         + api.properties(
-            device_type="sorrel",
+            device_type="Sorrel",
             service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
         )
     )
     yield (
         api.test("invalid_service_account", status="FAILURE")
         + api.properties(
-            device_type="sorrel",
+            device_type="Sorrel",
             service_account="user@google.com",
         )
     )
@@ -109,7 +111,7 @@ def GenTests(api):
     yield (
         api.test("custom_pool")
         + api.properties(
-            device_type="iris",
+            device_type="Iris",
             pool="fuchsia.custom.pool",
             service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
         )
@@ -118,7 +120,7 @@ def GenTests(api):
     yield (
         api.test("exceed_max_lease_duration", status="FAILURE")
         + api.properties(
-            device_type="sorrel",
+            device_type="Sorrel",
             lease_duration_minutes=MAX_LEASE_DURATION_MINUTES + 1,
             service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
         )
@@ -127,7 +129,7 @@ def GenTests(api):
     yield (
         api.test("negative_lease_duration", status="FAILURE")
         + api.properties(
-            device_type="sorrel",
+            device_type="Sorrel",
             lease_duration_minutes=-1,
             service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
         )
