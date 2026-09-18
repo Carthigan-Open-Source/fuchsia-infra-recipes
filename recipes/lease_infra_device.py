@@ -77,7 +77,8 @@ def RunSteps(api, props):
         0,
         request[0]
         .with_dimensions(**dimensions)
-        .with_execution_timeout_secs(lease_duration_minutes * 60),
+        .with_execution_timeout_secs(lease_duration_minutes * 60)
+        .with_command(["echo", "lease successful!"]),
     )
     api.swarming.trigger("lease " + device_type, requests=[request])
 
