@@ -12,4 +12,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-fuchsia/infra/buildproxywrap/${platform} git_revision:d843989857c98ceba98ca83f6dbee46c827a3ce5
+fuchsia/infra/buildproxywrap/${platform} git_revision:d9c3abd336edaad5d1976bcf4cf686905c5905e4
