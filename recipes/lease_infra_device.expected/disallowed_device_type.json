@@ -2,7 +2,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Device type unsupported is not supported. Options: {'Iris', 'Sorrel'}"
+      "humanReason": "Device type unsupported is not supported. Options: Iris, Sorrel"
     },
     "name": "$result"
   }

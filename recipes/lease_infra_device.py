@@ -52,7 +52,8 @@ def RunSteps(api, props):
     device_type = props.device_type
     if device_type not in ALLOWED_DEVICE_TYPES:
         raise api.step.StepFailure(
-            f"Device type {device_type} is not supported. Options: {ALLOWED_DEVICE_TYPES}"
+            f"Device type {device_type} is not supported. "
+            f"Options: {', '.join(sorted(ALLOWED_DEVICE_TYPES))}"
         )
 
     lease_duration_minutes = (
