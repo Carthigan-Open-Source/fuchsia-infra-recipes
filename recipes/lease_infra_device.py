@@ -7,17 +7,32 @@
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
+
+from recipe_engine import recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.lease_infra_device import InputProperties
 
+from RECIPE_MODULES.fuchsia import raw_result as raw_result_module
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.recipe_engine import (
+    properties as properties_module,
+    step as step_module,
+    swarming as swarming_module,
+)
 
-DEPS = [
-    "fuchsia/raw_result",
-    "recipe_engine/properties",
-    "recipe_engine/step",
-    "recipe_engine/swarming",
-]
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    raw_result: raw_result_module.API
+    step: step_module.API
+    swarming: swarming_module.API
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    properties: properties_module.TEST_API
+
 
 PROPERTIES = InputProperties
 
@@ -38,7 +53,7 @@ SERVICE_ACCOUNT_RE = re.compile(
 
 
 @wrap_run_steps
-def RunSteps(api, props):
+def RunSteps(api: DEPS, props):
     assert props.device_type, "device_type is required."
     assert props.service_account, "service_account is required."
 
@@ -86,7 +101,7 @@ def RunSteps(api, props):
     api.swarming.trigger("lease " + device_type, requests=[request])
 
 
-def GenTests(api):
+def GenTests(api: TEST_DEPS):
     yield (
         api.test("basic_test")
         + api.properties(
