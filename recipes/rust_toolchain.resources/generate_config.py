@@ -172,8 +172,9 @@ def clang_tool(args, tool, flags=None, mode="", triple=""):
         ".exe" if "windows" in args.host else ""
     )
 
-    # Create a wrapper script to include necessary args (e.g. --sysroot) as
-    # Cargo does not properly select RUSTFLAGS when `--target` is passed.
+    # FIXME(https://github.com/rust-lang/cargo/issues/4423): Cargo does not correctly set
+    # `RUSTFLAGS` when cross compiling with the `--target` flag. To avoid that, we'll create wrapper
+    # scripts to include the necessary arguments (e.g. --sysroot).
     if flags:
         if not args.temp_dir:
             fd, name = tempfile.mkstemp()
@@ -265,9 +266,13 @@ def generate_config_toml(args):
             cflags = _cflags(args.host_sysroot)
             cxxflags = _cxxflags(args.host_sysroot)
             ldflags = _ldflags(args, args.host_sysroot)
-        cc = clang_tool(args, "clang", cflags, mode="cfg", triple=target.lower())
-        cxx = clang_tool(args, "clang++", cxxflags, mode="cfg", triple=target.lower())
-        linker = clang_tool(args, "clang++", ldflags, mode="cfg", triple=target.lower())
+        cc = clang_tool(args, "clang", cflags, mode="cfg_cc", triple=target.lower())
+        cxx = clang_tool(
+            args, "clang++", cxxflags, mode="cfg_cxx", triple=target.lower()
+        )
+        linker = clang_tool(
+            args, "clang++", ldflags, mode="cfg_linker", triple=target.lower()
+        )
         ar = clang_tool(args, "llvm-ar", mode="cfg", triple=target.lower())
         if "fuchsia" in target:
             linker = clang_tool(args, "ld.lld", mode="cfg", triple=target.lower())
