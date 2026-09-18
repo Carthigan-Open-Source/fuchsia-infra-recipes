@@ -22,9 +22,9 @@ message Options {
   // <file>`. Only used in error messages.
   string generate_script = 4;
 
-  // Number of times to retry the race condition check. Default: 4.
+  // Number of times to retry the race condition check. Default: 20.
   int64 max_attempts = 5;
 
-  // Amount of time to wait between attempts. Default: 5 * 60.
+  // Amount of time to wait between attempts. Default: 60.
   int64 retry_sleep_secs = 6;
 }

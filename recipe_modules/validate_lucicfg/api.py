@@ -6,11 +6,12 @@ from __future__ import annotations
 
 import re
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builder_common as builder_common_pb2,
 )
+from PB.recipe_modules.fuchsia.validate_lucicfg.options import Options
 
 from RECIPE_MODULES.fuchsia.validate_lucicfg.test_api import (
     CQ_BUILDERS_DELETED_MSG,
@@ -31,18 +32,23 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
     NEW_BUILDERS_IN_CQ_MSG = NEW_BUILDERS_IN_CQ_MSG
     CQ_BUILDERS_DELETED_MSG = CQ_BUILDERS_DELETED_MSG
 
-    def __call__(self, checkout_root, opts):
+    def __call__(
+        self,
+        checkout_root: config_types.Path,
+        opts: Options,
+        check_race_conditions: bool = True,
+    ) -> None:
         """Test a LUCI config.
 
         Args:
             checkout_root: Path to checkout of config repo, with any triggering CLs
                 applied
             opts: validate_lucicfg module options (see options.proto)
+            check_race_conditions: Whether to also check for config deployment
+                race conditions. Set to False if the caller intends to call
+                check_race_conditions() itself at a later point.
         """
         assert opts.starlark_paths, "starlark_paths must not be empty"
-
-        opts.max_attempts = opts.max_attempts or 20
-        opts.retry_sleep_secs = opts.retry_sleep_secs or 60
 
         if opts.lucicfg_ensure_file:
             # TODO(olivernewman): The cleanup directory is supposed to already
@@ -74,6 +80,19 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
                     opts.generate_script,
                 )
 
+        if check_race_conditions:
+            self.check_race_conditions(checkout_root, opts)
+
+    def check_race_conditions(
+        self, checkout_root: config_types.Path, opts: Options
+    ) -> None:
+        """Check for LUCI config deployment race conditions.
+
+        Args:
+            checkout_root: Path to checkout of config repo, with any triggering CLs
+                applied
+            opts: validate_lucicfg module options (see options.proto)
+        """
         # The LUCI Config service tracks the "main" branch of all config repos, so
         # we should skip the race condition check if we're running on a branch other
         # than "main" because:
@@ -92,8 +111,8 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
                     lambda: self._check_for_deployment_race_conditions(
                         checkout_root / opts.generated_dir,
                     ),
-                    max_attempts=opts.max_attempts,
-                    sleep=opts.retry_sleep_secs,
+                    max_attempts=opts.max_attempts or 20,
+                    sleep=opts.retry_sleep_secs or 60,
                     backoff_factor=1,
                 )
 
