@@ -233,5 +233,11 @@ message Fuchsia {
     // Whether to allow a build to have no tests to run. If true and there are
     // no tests to run, the build will pass instead of fail.
     bool allow_no_tests = 17;
+
+    // Whether to enable multi-device builder support for performance
+    // testing. If true, this tells the perf_publish library to encode
+    // device type names into the "test_suite" fields in *.fuchsiaperf.json
+    // files.
+    bool perf_publish_multi_device_builder = 18;
   }
 }

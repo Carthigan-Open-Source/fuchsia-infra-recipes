@@ -1140,6 +1140,7 @@ def GenTests(api: TEST_DEPS):
         run_tests=True,
         catapult_dashboard_master=None,
         catapult_dashboard_bot=None,
+        perf_publish_multi_device_builder=False,
         max_attempts_per_test=0,
         retry_task_on_test_failure=False,
         gce_mediator=None,
@@ -1167,6 +1168,7 @@ def GenTests(api: TEST_DEPS):
                 test_on_gce=test_on_gce,
                 catapult_dashboard_master=catapult_dashboard_master,
                 catapult_dashboard_bot=catapult_dashboard_bot,
+                perf_publish_multi_device_builder=perf_publish_multi_device_builder,
                 max_attempts_per_test=max_attempts_per_test,
                 retry_task_on_test_failure=retry_task_on_test_failure,
                 gce_mediator=gce_mediator,
@@ -1424,6 +1426,7 @@ def GenTests(api: TEST_DEPS):
             run_tests=True,
             catapult_dashboard_master="example.fuchsia.global.ci",
             catapult_dashboard_bot="example-core.x64-nuc",
+            perf_publish_multi_device_builder=True,
         )
         + api.build.create_shards()
     )

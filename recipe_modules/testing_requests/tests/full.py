@@ -99,6 +99,12 @@ message InputProperties {
 
     // Which integration remote (Git URL) to use.
     string remote = 15;
+
+    // Copies of parameter definitions from the real recipes/fuchsia/spec.proto
+    // file.
+    string catapult_dashboard_master = 16;
+    string catapult_dashboard_bot = 17;
+    bool perf_publish_multi_device_builder = 18;
 }
 """
 
@@ -169,6 +175,9 @@ def RunSteps(api: DEPS, props):
         ),
         test_on_gce=props.test_on_gce,
         enable_sandboxing=True,
+        catapult_dashboard_master=props.catapult_dashboard_master,
+        catapult_dashboard_bot=props.catapult_dashboard_bot,
+        perf_publish_multi_device_builder=props.perf_publish_multi_device_builder,
     )
 
     shards = (
@@ -381,5 +390,14 @@ Change-Id: I1c8bba9e37aac395db3c83988ec27d8567ab5c89
         + api.properties(remote="sso://turquoise-internal/smart-integration")
         + api.git.get_commit_message(
             "shard NAME.get commit msg", sample_public_commit_message
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test("perf_publish_parameters", tryjob=False)
+        + api.properties(
+            catapult_dashboard_master="example.fuchsia.global.ci",
+            catapult_dashboard_bot="example-core.x64-nuc",
+            perf_publish_multi_device_builder=True,
         )
     )

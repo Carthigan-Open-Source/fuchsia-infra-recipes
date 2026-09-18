@@ -342,6 +342,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             shard.device_type,
             catapult_dashboard_master=test_spec.catapult_dashboard_master,
             catapult_dashboard_bot=test_spec.catapult_dashboard_bot,
+            perf_publish_multi_device_builder=test_spec.perf_publish_multi_device_builder,
             release_branch=checkout.release_branch,
             release_version=checkout.release_version,
             llvm_symbolizer_path=(
@@ -407,6 +408,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         device_type,
         catapult_dashboard_master,
         catapult_dashboard_bot,
+        perf_publish_multi_device_builder,
         release_branch,
         release_version,
         llvm_symbolizer_path,
@@ -481,6 +483,8 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 catapult_dashboard_master, catapult_dashboard_bot, commit_ref
             )
         )
+        if perf_publish_multi_device_builder:
+            env_vars["PERF_PUBLISH_MULTI_DEVICE_BUILDER"] = "1"
 
         main_debuginfod = {"url": self.m.artifacts.debuginfod_url()}
         if is_internal:
