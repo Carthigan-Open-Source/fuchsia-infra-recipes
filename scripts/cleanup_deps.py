@@ -96,7 +96,7 @@ def parse_dataclass_deps(
     while not lines[header_end - 1].split("#")[0].rstrip().endswith(":"):
         header_end += 1
     body_start_line = header_end + 1
-    body_end_line = node.body[-1].end_lineno
+    body_end_line = header_end
 
     fields: dict[str, str] = {}
     is_pass = False
@@ -106,8 +106,10 @@ def parse_dataclass_deps(
         prev_end = item.end_lineno
         if isinstance(item, ast.AnnAssign) and isinstance(item.target, ast.Name):
             fields[item.target.id] = item_text
+            body_end_line = item.end_lineno
         elif isinstance(item, ast.Pass):
             is_pass = True
+            body_end_line = item.end_lineno
 
     return DataclassDeps(
         name=node.name,
