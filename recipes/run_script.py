@@ -44,7 +44,6 @@ class DEPS(recipe_api.RecipeScriptApi):
     file: file_module.API
     git_checkout: git_checkout_module.API
     path: path_module.API
-    properties: properties_module.API
     raw_result: raw_result_module.API
     repo: repo_module.API
     resultdb: resultdb_module.API

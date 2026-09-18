@@ -17,7 +17,6 @@ from RECIPE_MODULES.recipe_engine import path as path_module
 
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
-    buildbucket_util: buildbucket_util_module.API
     path: path_module.API
     repo: repo_module.API
 

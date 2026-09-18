@@ -28,11 +28,7 @@ from RECIPE_MODULES.recipe_engine import (
 
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
-    buildbucket_util: buildbucket_util_module.API
     git_checkout: git_checkout_module.API
-    luci_config: luci_config_module.API
-    properties: properties_module.API
-    raw_io: raw_io_module.API
     validate_lucicfg: validate_lucicfg_module.API
 
 

@@ -40,12 +40,10 @@ class DEPS(recipe_api.RecipeScriptApi):
     cipd_util: cipd_util_module.API
     context: context_module.API
     file: file_module.API
-    git: git_module.API
     git_checkout: git_checkout_module.API
     macos_sdk: macos_sdk_module.API
     path: path_module.API
     platform: platform_module.API
-    properties: properties_module.API
     raw_result: raw_result_module.API
     step: step_module.API
     uploader_util: uploader_util_module.API

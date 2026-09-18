@@ -24,7 +24,6 @@ from RECIPE_MODULES.recipe_engine import properties as properties_module
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
     git_checkout: git_checkout_module.API
-    properties: properties_module.API
     raw_result: raw_result_module.API
     sso: sso_module.API
     validate_lucicfg: validate_lucicfg_module.API

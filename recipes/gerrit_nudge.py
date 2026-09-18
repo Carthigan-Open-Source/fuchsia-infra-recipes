@@ -28,7 +28,6 @@ from RECIPE_MODULES.recipe_engine import (
 class DEPS(recipe_api.RecipeScriptApi):
     gerrit: gerrit_module.API
     json: json_module.API
-    properties: properties_module.API
     raw_result: raw_result_module.API
     url: url_module.API
 

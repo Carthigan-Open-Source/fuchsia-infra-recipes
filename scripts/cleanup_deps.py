@@ -3,12 +3,11 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 """
-A hacky script to clean up recipe DEPS:
-- Delete unused recipe and recipe module DEPS, and automatically add entries to
-  DEPS for potential dependencies that aren't yet in DEPS. Whether a module is
+A script to clean up recipe DEPS and TEST_DEPS:
+- Delete unused recipe and recipe module DEPS and TEST_DEPS. Whether a module is
   used is determined based on AST analysis.
-- Ensure all deps are prefixed with a repo name (e.g. "fuchsia").
-- Sort all DEPS lists alphabetically.
+- Ensure all legacy deps are prefixed with a repo name (e.g. "fuchsia").
+- Sort all DEPS and TEST_DEPS entries alphabetically.
 """
 
 from __future__ import annotations
@@ -20,8 +19,125 @@ import functools
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 import warnings
+from collections.abc import Sequence
+from dataclasses import dataclass
+
+
+@dataclass
+class Edit:
+    start_line: int  # 1-based, inclusive
+    end_line: int  # 1-based, inclusive
+    replacement: str
+
+
+class DataclassDeps:
+    """Represents a dataclass DEPS or TEST_DEPS definition."""
+
+    def __init__(
+        self,
+        name: str,
+        class_lineno: int,
+        body_start_line: int,
+        body_end_line: int,
+        fields: dict[str, str],
+        is_pass: bool,
+    ):
+        self.name = name
+        self.class_lineno = class_lineno
+        self.body_start_line = body_start_line
+        self.body_end_line = body_end_line
+        self.fields = fields
+        self.is_pass = is_pass
+
+    def get_new_body(self, used_names: set[str]) -> str:
+        # Usages may be repo-qualified (e.g. "fuchsia/foo" for a RECIPE_MODULES
+        # import) whereas dataclass field names never are.
+        used_basenames = {u.split("/")[-1] for u in used_names}
+        kept = {k: v for k, v in self.fields.items() if k in used_basenames}
+        if not kept:
+            return "    pass\n"
+        return "".join(v for _, v in sorted(kept.items()))
+
+    def get_edit(
+        self, original_lines: Sequence[str], used_names: set[str]
+    ) -> Edit | None:
+        new_body = self.get_new_body(used_names)
+        orig_body = "".join(
+            original_lines[self.body_start_line - 1 : self.body_end_line]
+        )
+        if new_body != orig_body:
+            return Edit(
+                start_line=self.body_start_line,
+                end_line=self.body_end_line,
+                replacement=new_body,
+            )
+        return None
+
+
+def parse_dataclass_deps(
+    node: ast.ClassDef, lines: Sequence[str]
+) -> DataclassDeps | None:
+    if not node.body:
+        return None
+
+    class_lineno = node.lineno
+    # The class header may span multiple lines, e.g. if the base class list is
+    # wrapped. Find the line containing the header's closing colon so fields and
+    # their preceding comments aren't confused with the tail of the header.
+    header_end = max(
+        [node.lineno]
+        + [b.end_lineno for b in node.bases if b.end_lineno]
+        + [k.end_lineno for k in node.keywords if k.end_lineno]
+    )
+    while not lines[header_end - 1].split("#")[0].rstrip().endswith(":"):
+        header_end += 1
+    body_start_line = header_end + 1
+    body_end_line = node.body[-1].end_lineno
+
+    fields: dict[str, str] = {}
+    is_pass = False
+    prev_end = header_end
+    for item in node.body:
+        item_text = "".join(lines[prev_end : item.end_lineno])
+        prev_end = item.end_lineno
+        if isinstance(item, ast.AnnAssign) and isinstance(item.target, ast.Name):
+            fields[item.target.id] = item_text
+        elif isinstance(item, ast.Pass):
+            is_pass = True
+
+    return DataclassDeps(
+        name=node.name,
+        class_lineno=class_lineno,
+        body_start_line=body_start_line,
+        body_end_line=body_end_line,
+        fields=fields,
+        is_pass=is_pass,
+    )
+
+
+def _fix_imports_and_format(file_paths: Sequence[str], cwd: str) -> None:
+    ruff_path = os.path.join(cwd, ".tools", "ruff")
+    if not os.path.isfile(ruff_path) or not os.access(ruff_path, os.X_OK):
+        ruff_path = shutil.which("ruff")
+    if not ruff_path:
+        return
+
+    # F401 is unused imports and I is import sorting.
+    subprocess.run(
+        [ruff_path, "check", "--select=F401,I", "--fix", *file_paths],
+        cwd=cwd,
+        check=False,
+    )
+
+    subprocess.run(
+        [ruff_path, "format", *file_paths],
+        cwd=cwd,
+        check=False,
+    )
 
 
 def main():
@@ -67,11 +183,11 @@ def main():
             with open(config_path) as ins:
                 config = json.load(ins)
             recipe_root = os.path.join(repo_dir, config.get("recipes_path", ""))
-            for module in os.listdir(os.path.join(recipe_root, "recipe_modules")):
-                if os.path.exists(
-                    os.path.join(recipe_root, "recipe_modules", module, "api.py")
-                ):
-                    upstream_modules.setdefault(upstream_repo, set()).add(module)
+            modules_path = os.path.join(recipe_root, "recipe_modules")
+            if os.path.isdir(modules_path):
+                for module in os.listdir(modules_path):
+                    if os.path.exists(os.path.join(modules_path, module, "api.py")):
+                        upstream_modules.setdefault(upstream_repo, set()).add(module)
 
     recipes_dir = os.path.join(cwd, "recipes")
     modules_dir = os.path.join(cwd, "recipe_modules")
@@ -89,14 +205,18 @@ def main():
                 # in the directory.
                 if relpath == "__init__.py":
                     continue
-                files_with_deps.append(analyze_recipe(path, repo_name))
+                recipe_file = analyze_recipe(path, repo_name)
+                if recipe_file.has_deps:
+                    files_with_deps.append(recipe_file)
 
     for relpath in os.listdir(modules_dir):
         if relpath.startswith("."):
             continue
         path = os.path.join(modules_dir, relpath)
         if os.path.exists(os.path.join(path, "api.py")):
-            files_with_deps.append(analyze_module(path, repo_name))
+            module_file = analyze_module(path, repo_name)
+            if module_file.has_deps:
+                files_with_deps.append(module_file)
 
     for f in files_with_deps:
         f.upstream_modules = upstream_modules
@@ -113,15 +233,19 @@ def main():
         else:
             f.rewrite()
 
+    if not args.check and files_to_fix:
+        _fix_imports_and_format([f.path for f in files_to_fix], cwd)
+
     if args.json_output:
         j = [
             {
                 "path": os.path.relpath(f.path, cwd),
-                "replacement": "".join(f.new_deps_lines),
-                "line": f._deps_start_line + 1,
-                "end_line": f._deps_end_line,
+                "replacement": edit.replacement,
+                "line": edit.start_line,
+                "end_line": edit.end_line,
             }
             for f in files_to_fix
+            for edit in f.edits
         ]
         if args.json_output == "-":
             print(json.dumps(j))
@@ -134,36 +258,49 @@ def main():
 
 
 class FileWithDEPS:
-    def __init__(self, path, repo_name):
+    def __init__(self, path: str, repo_name: str):
         """Read the file and its DEPS."""
         self.path = path
         self._repo_name = repo_name
-        self.upstream_modules = {}
+        self.upstream_modules: dict[str, set[str]] = {}
 
         # To be updated by the caller after static analysis.
-        self.used_deps = set()
+        self.used_deps: set[str] = set()
+        self.used_test_deps: set[str] = set()
 
-        # A mapping from full dep name (e.g. "fuchsia/foo") to a list of lines
-        # that correspond to that dep - the actual import line that names the
-        # dep, along with any comments preceding the import line. All lines
-        # include any trailing newline.
-        self.original_deps = {}
-        # The original lines of the file, including trailing newlines.
-        self.original_lines = []
+        self.dataclass_deps: DataclassDeps | None = None
+        self.dataclass_test_deps: DataclassDeps | None = None
 
-        # The line number of the first dep.
+        # Legacy list-based DEPS mapping from full dep name (e.g. "fuchsia/foo")
+        # to a list of lines for that dep.
+        self.original_deps: dict[str, str] = {}
+        self.original_lines: list[str] = []
         self._deps_start_line = -1
-        # The line number of the line after the last dep.
         self._deps_end_line = -1
+        self._quote = '"'
 
         with open(self.path) as f:
             self.original_lines = f.readlines()
 
-        single_quote_count = double_quote_count = 0
+        content = "".join(self.original_lines)
+        try:
+            tree = ast.parse(content, filename=self.path)
+            for node in tree.body:
+                if isinstance(node, ast.ClassDef):
+                    if node.name == "DEPS":
+                        self.dataclass_deps = parse_dataclass_deps(
+                            node, self.original_lines
+                        )
+                    elif node.name == "TEST_DEPS":
+                        self.dataclass_test_deps = parse_dataclass_deps(
+                            node, self.original_lines
+                        )
+        except Exception:
+            pass
 
-        # The lines associated with the dep currently being parsed, including any
-        # comment lines preceding the dep.
-        current_dep_lines = []
+        # Legacy list-based DEPS = [
+        single_quote_count = double_quote_count = 0
+        current_dep_lines: list[str] = []
 
         for i, original_line in enumerate(self.original_lines):
             line = original_line.strip()
@@ -207,15 +344,35 @@ class FileWithDEPS:
             self.original_deps[dep] = "".join(current_dep_lines)
             current_dep_lines = []
 
-        self._quote = '"'
         if single_quote_count > double_quote_count:
             self._quote = "'"
 
     @property
+    def has_deps(self) -> bool:
+        return bool(
+            self.dataclass_deps
+            or self.dataclass_test_deps
+            or self._deps_start_line != -1
+        )
+
+    @property
+    def _deps_names(self) -> set[str]:
+        """Names that should be retained in DEPS.
+
+        If a file declares no TEST_DEPS, the recipe engine falls back to DEPS
+        when running GenTests, so DEPS must also retain any dependencies that
+        are only used by GenTests. This is always the case for legacy
+        list-based DEPS, which have no TEST_DEPS equivalent.
+        """
+        if self.dataclass_test_deps:
+            return self.used_deps
+        return self.used_deps | self.used_test_deps
+
+    @property
     @functools.lru_cache
-    def new_deps_lines(self):
+    def new_deps_lines(self) -> list[str]:
         new_deps = {}
-        used_deps = self.used_deps.copy()
+        used_deps = self._deps_names.copy()
         for dep, lines in self.original_deps.items():
             dep_basename = dep.split("/")[-1]
             if dep in used_deps or dep_basename in used_deps:
@@ -239,29 +396,66 @@ class FileWithDEPS:
 
     @property
     @functools.lru_cache
-    def new_lines(self):
-        """Returns a list of the lines of the file with formatting applied."""
-        new_lines = self.original_lines[:]
-        new_lines[self._deps_start_line : self._deps_end_line] = self.new_deps_lines
-        return new_lines
+    def edits(self) -> list[Edit]:
+        edits: list[Edit] = []
+        if self.dataclass_test_deps:
+            edit = self.dataclass_test_deps.get_edit(
+                self.original_lines, self.used_test_deps
+            )
+            if edit:
+                edits.append(edit)
+
+        if self.dataclass_deps:
+            edit = self.dataclass_deps.get_edit(self.original_lines, self._deps_names)
+            if edit:
+                edits.append(edit)
+
+        if self._deps_start_line != -1:
+            new_legacy = self.new_deps_lines
+            orig_legacy = self.original_lines[
+                self._deps_start_line : self._deps_end_line
+            ]
+            if new_legacy != orig_legacy:
+                edits.append(
+                    Edit(
+                        start_line=self._deps_start_line + 1,
+                        end_line=self._deps_end_line,
+                        replacement="".join(new_legacy),
+                    )
+                )
+
+        # Sort from bottom to top so line numbers of earlier edits stay valid.
+        edits.sort(key=lambda e: e.start_line, reverse=True)
+        return edits
 
     @property
     @functools.lru_cache
-    def diff(self):
+    def new_lines(self) -> list[str]:
+        """Returns a list of the lines of the file with formatting applied."""
+        lines = self.original_lines[:]
+        for edit in self.edits:
+            lines[edit.start_line - 1 : edit.end_line] = edit.replacement.splitlines(
+                keepends=True
+            )
+        return lines
+
+    @property
+    @functools.lru_cache
+    def diff(self) -> str:
         """Returns a git-style rendering of the diff that would be produced."""
         return "".join(
             difflib.unified_diff(
-                self.original_lines, self.new_lines, "a" + self.path, "b" + self.path
+                self.original_lines, self.new_lines, "a/" + self.path, "b/" + self.path
             )
         ).rstrip()
 
-    def rewrite(self):
+    def rewrite(self) -> None:
         print(f"rewriting {os.path.relpath(self.path, os.getcwd())}")
         with open(self.path, "w") as f:
             f.writelines(self.new_lines)
 
 
-def _parse(path):
+def _parse(path: str) -> ast.AST:
     with open(path) as f:
         try:
             # Turn all warnings into errors. (No filtering arguments are supplied
@@ -272,32 +466,81 @@ def _parse(path):
             warnings.resetwarnings()
 
 
-def analyze_recipe(path, repo_name):
+def analyze_recipe(path: str, repo_name: str) -> FileWithDEPS:
     """Check for unused DEPS in a recipe file.
 
     Args:
-        path (str): The absolute path to the recipe Python file.
-        repo_name (str): The name of the current recipes repo.
+        path: The absolute path to the recipe Python file.
+        repo_name: The name of the current recipes repo.
     """
     recipe_file = FileWithDEPS(path, repo_name)
-    if not recipe_file.original_deps:
-        # If there are no original deps it may mean that this isn't actually a
-        # recipe file, so skip it.
+    if not recipe_file.has_deps:
         return recipe_file
 
     tree = _parse(path)
 
-    recipe_file.used_deps.update(find_usages(tree))
+    # Distinguish test functions from runtime functions via call graph analysis
+    # from GenTests and RunSteps.
+    funcs = {
+        node.name: node
+        for node in tree.body
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+    }
+
+    call_graph: dict[str, set[str]] = {}
+    for name, func_node in funcs.items():
+        calls = set()
+        # Match any reference to a top-level function rather than only direct
+        # calls, since helpers are also passed around by reference, e.g. via
+        # `functools.partial(helper, api)` or `api.post_check(helper)`.
+        for n in ast.walk(func_node):
+            if isinstance(n, ast.Name) and n.id in funcs:
+                calls.add(n.id)
+        call_graph[name] = calls
+
+    def get_reach(start_node: str) -> set[str]:
+        visited: set[str] = set()
+        stack = [start_node] if start_node in funcs else []
+        while stack:
+            curr = stack.pop()
+            if curr not in visited:
+                visited.add(curr)
+                for neighbor in call_graph.get(curr, set()):
+                    if neighbor in funcs:
+                        stack.append(neighbor)
+        return visited
+
+    test_reach = get_reach("GenTests")
+    run_reach = get_reach("RunSteps")
+
+    for node in tree.body:
+        if isinstance(node, ast.ClassDef) and node.name in ("DEPS", "TEST_DEPS"):
+            continue
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            name = node.name
+            usages = find_usages(node)
+            is_test = name in test_reach
+            is_run = name in run_reach or not is_test
+
+            if is_test:
+                recipe_file.used_test_deps.update(usages)
+            if is_run:
+                recipe_file.used_deps.update(usages)
+        else:
+            # Top-level statements outside of functions (e.g. imports, global
+            # variables, or helper classes) are evaluated at module load time for
+            # recipe execution, so their dependencies belong in runtime DEPS.
+            recipe_file.used_deps.update(find_usages(node))
 
     return recipe_file
 
 
-def analyze_module(module_dir, repo_name):
+def analyze_module(module_dir: str, repo_name: str) -> FileWithDEPS:
     """Check for unused DEPS in a recipe module's __init__.py file.
 
     Args:
-        module_dir (str): The absolute path to the root of the recipe module.
-        repo_name (str): The name of the current recipes repo.
+        module_dir: The absolute path to the root of the recipe module.
+        repo_name: The name of the current recipes repo.
     """
     # We'll search for matches of this regex in each of this module's files as
     # a heuristic for determining which dependencies the module uses.
@@ -306,8 +549,9 @@ def analyze_module(module_dir, repo_name):
     if not os.path.exists(init_path):
         raise Exception(f"recipe module {module_name} has no __init__.py file")
     init_file = FileWithDEPS(init_path, repo_name)
-    if not init_file.original_deps:
+    if not init_file.has_deps:
         return init_file
+
     for subdir, subdirs, files in os.walk(module_dir, topdown=True):
         # The "examples" directory contains standalone recipes that don't
         # relate to the recipe module's DEPS and shouldn't be taken into
@@ -321,6 +565,8 @@ def analyze_module(module_dir, repo_name):
                     subdirs.remove(special_subdir)
 
         for relpath in files:
+            if relpath == "__init__.py":
+                continue
             _, ext = os.path.splitext(relpath)
             if ext != ".py":
                 continue
@@ -335,17 +581,23 @@ def analyze_module(module_dir, repo_name):
     return init_file
 
 
-# RecipeApi attributes that should be ignored because they are methods
+# RecipeApi / RecipeTestApi attributes that should be ignored because they are methods
 # provided by the recipe engine internals, rather than imported modules.
-_IGNORE_ATTRS = (
-    "test",
-    "step_data",
-    "post_check",
-    "post_process",
-    "resource",
-    "expect_exception",
-    "expect_status",
-    "override_step_data",
+_IGNORE_ATTRS = frozenset(
+    (
+        "empty_test_data",
+        "expect_exception",
+        "expect_status",
+        "m",
+        "override_step_data",
+        "post_check",
+        "post_process",
+        "recipe_test_data",
+        "repo_resource",
+        "resource",
+        "step_data",
+        "test",
+    )
 )
 
 # Potential references to a RecipeApi object that dependencies are attached to.
@@ -353,7 +605,7 @@ _IGNORE_ATTRS = (
 # equality. Use `ast.unparse()` instead once Python 3.9 is everywhere.
 _API_REFS = [
     ast.dump(ast.parse(r).body[0].value)
-    for r in ("self.api", "self._api", "self.m", "api")
+    for r in ("self.api", "self._api", "self.m", "api", "api.m")
 ]
 
 
@@ -364,18 +616,17 @@ class FindDepsVisitor(ast.NodeTransformer):
         super().__init__(*args, **kwargs)
         self._deps: list[str] = []
 
-    def accept(self, node: ast.AST):
+    def accept(self, node: ast.AST) -> list[str]:
         self._deps = []
         self.visit(node)
         return self._deps
 
-    def _is_type_checking(self, node: ast.AST):
+    def _is_type_checking(self, node: ast.AST) -> bool:
         if isinstance(node, ast.Name):
             return node.id == "TYPE_CHECKING"
 
-        if isinstance(node, ast.Attribute):
-            if isinstance(node.value, ast.Name):
-                return node.value.id == "typing" and node.attr == "TYPE_CHECKING"
+        if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
+            return node.value.id == "typing" and node.attr == "TYPE_CHECKING"
 
         return False
 
@@ -390,21 +641,24 @@ class FindDepsVisitor(ast.NodeTransformer):
         recurses.
         """
         if self._is_type_checking(node.test):
-            node.body = ast.Pass()
+            node.body = [ast.Pass()]
 
+        return self.generic_visit(node)
+
+    def _handle_import_parts(self, parts: Sequence[str]) -> None:
+        if parts[0] == "RECIPE_MODULES" and len(parts) >= 3:
+            self._deps.append(f"{parts[1]}/{parts[2]}")
+
+    def visit_Import(self, node: ast.Import) -> ast.AST:
+        """Find explicit RECIPE_MODULES imports."""
+        for alias in node.names:
+            self._handle_import_parts(alias.name.split("."))
         return self.generic_visit(node)
 
     def visit_ImportFrom(self, node: ast.ImportFrom) -> ast.AST:
         """Find explicit RECIPE_MODULES imports."""
         if node.module:
-            parts = node.module.split(".")
-            if parts[0] == "RECIPE_MODULES":
-                if len(parts) >= 3:
-                    self._deps.append(f"{parts[1]}/{parts[2]}")
-                elif len(parts) == 2:
-                    for alias in node.names:
-                        self._deps.append(f"{parts[1]}/{alias.name}")
-
+            self._handle_import_parts(node.module.split("."))
         return self.generic_visit(node)
 
     def visit_Attribute(self, node: ast.Attribute) -> ast.AST:

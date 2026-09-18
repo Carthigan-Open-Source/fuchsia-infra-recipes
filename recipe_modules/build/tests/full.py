@@ -39,17 +39,8 @@ class DEPS(recipe_api.RecipeScriptApi):
     artifacts: artifacts_module.API
     build: build_module.API
     buildbucket: buildbucket_module.API
-    buildbucket_util: buildbucket_util_module.API
     checkout: checkout_module.API
-    file: file_module.API
-    json: json_module.API
-    path: path_module.API
-    platform: platform_module.API
-    properties: properties_module.API
-    raw_io: raw_io_module.API
     recipe_testing: recipe_testing_module.API
-    release: release_module.API
-    swarming: swarming_module.API
     testing_requests: testing_requests_module.API
     testsharder: testsharder_module.API
 

@@ -44,7 +44,6 @@ from RECIPE_MODULES.recipe_engine import (
 class DEPS(recipe_api.RecipeScriptApi):
     archive: archive_module.API
     artifact_versioning: artifact_versioning_module.API
-    buildbucket_util: buildbucket_util_module.API
     cas_util: cas_util_module.API
     cipd: cipd_module.API
     cipd_ensure: cipd_ensure_module.API
@@ -53,7 +52,6 @@ class DEPS(recipe_api.RecipeScriptApi):
     gitiles: gitiles_module.API
     json: json_module.API
     path: path_module.API
-    properties: properties_module.API
     python3: python3_module.API
     raw_io: raw_io_module.API
     raw_result: raw_result_module.API

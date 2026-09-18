@@ -24,7 +24,6 @@ from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
-    buildbucket_util: buildbucket_util_module.API
     checkout: checkout_module.API
     flapjack: flapjack_module.API
     raw_result: raw_result_module.API

@@ -24,7 +24,6 @@ from RECIPE_MODULES.recipe_engine import properties as properties_module
 
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
-    properties: properties_module.API
     raw_result: raw_result_module.API
 
 

@@ -24,12 +24,10 @@ from RECIPE_MODULES.recipe_engine import (
 
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
-    buildbucket: buildbucket_module.API
     cipd: cipd_module.API
     context: context_module.API
     file: file_module.API
     path: path_module.API
-    platform: platform_module.API
     step: step_module.API
     toolchain: toolchain_module.API
 

@@ -35,7 +35,6 @@ class DEPS(recipe_api.RecipeScriptApi):
     checkout: checkout_module.API
     context: context_module.API
     kythe: kythe_module.API
-    properties: properties_module.API
     raw_result: raw_result_module.API
     time: time_module.API
 

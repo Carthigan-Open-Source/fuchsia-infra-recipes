@@ -21,9 +21,7 @@ from RECIPE_MODULES.recipe_engine import properties as properties_module
 
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
-    buildbucket_util: buildbucket_util_module.API
     checkout: checkout_module.API
-    properties: properties_module.API
 
 
 @dataclass

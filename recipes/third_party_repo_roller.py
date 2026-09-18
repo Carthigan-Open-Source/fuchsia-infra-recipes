@@ -55,17 +55,13 @@ class DEPS(recipe_api.RecipeScriptApi):
     baking_delay: baking_delay_module.API
     checkout: checkout_module.API
     context: context_module.API
-    gcloud: gcloud_module.API
     git: git_module.API
     gitiles: gitiles_module.API
     jiri: jiri_module.API
     path: path_module.API
-    properties: properties_module.API
-    raw_io: raw_io_module.API
     raw_result: raw_result_module.API
     sso: sso_module.API
     step: step_module.API
-    time: time_module.API
 
 
 @dataclass

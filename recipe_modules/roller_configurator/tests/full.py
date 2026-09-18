@@ -16,7 +16,6 @@ from RECIPE_MODULES.fuchsia import (
 
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
-    buildbucket_util: buildbucket_util_module.API
     roller_configurator: roller_configurator_module.API
 
 

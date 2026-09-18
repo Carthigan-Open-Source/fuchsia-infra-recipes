@@ -33,7 +33,6 @@ class DEPS(recipe_api.RecipeScriptApi):
     checkout: checkout_module.API
     cipd_util: cipd_util_module.API
     file: file_module.API
-    properties: properties_module.API
     raw_result: raw_result_module.API
 
 

@@ -21,7 +21,6 @@ class DEPS(recipe_api.RecipeScriptApi):
     disk_util: disk_util_module.API
     path: path_module.API
     properties: properties_module.API
-    raw_io: raw_io_module.API
 
 
 @dataclass

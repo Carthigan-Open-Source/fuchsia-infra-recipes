@@ -41,15 +41,11 @@ class DEPS(recipe_api.RecipeScriptApi):
     assertions: assertions_module.API
     build: build_module.API
     buildbucket: buildbucket_module.API
-    buildbucket_util: buildbucket_util_module.API
     checkout: checkout_module.API
     emu: emu_module.API
-    git: git_module.API
     json: json_module.API
     path: path_module.API
-    properties: properties_module.API
     step: step_module.API
-    swarming: swarming_module.API
     testing_requests: testing_requests_module.API
     testsharder: testsharder_module.API
 

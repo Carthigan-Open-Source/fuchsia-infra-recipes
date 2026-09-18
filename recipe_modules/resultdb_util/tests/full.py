@@ -19,7 +19,6 @@ from RECIPE_MODULES.recipe_engine import context as context_module, path as path
 
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
-    context: context_module.API
     ninja: ninja_module.API
     path: path_module.API
     resultdb_util: resultdb_util_module.API

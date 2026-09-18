@@ -58,14 +58,11 @@ class DEPS(recipe_api.RecipeScriptApi):
     artifact_versioning: artifact_versioning_module.API
     checkout: checkout_module.API
     context: context_module.API
-    file: file_module.API
     git: git_module.API
     git_checkout: git_checkout_module.API
     jiri: jiri_module.API
     lkg: lkg_module.API
     path: path_module.API
-    properties: properties_module.API
-    raw_io: raw_io_module.API
     raw_result: raw_result_module.API
     release: release_module.API
     sso: sso_module.API

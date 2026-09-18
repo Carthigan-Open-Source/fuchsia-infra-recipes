@@ -34,15 +34,12 @@ from RECIPE_MODULES.recipe_engine import (
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
     auto_roller: auto_roller_module.API
-    buildbucket_util: buildbucket_util_module.API
     cipd: cipd_module.API
     cipd_ensure: cipd_ensure_module.API
     cipd_resolver: cipd_resolver_module.API
     cipd_util: cipd_util_module.API
     git_checkout: git_checkout_module.API
-    json: json_module.API
     path: path_module.API
-    properties: properties_module.API
     raw_result: raw_result_module.API
     roll_commit_message: roll_commit_message_module.API
 

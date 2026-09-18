@@ -44,14 +44,12 @@ from RECIPE_MODULES.recipe_engine import (
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
     buildbucket: buildbucket_module.API
-    buildbucket_util: buildbucket_util_module.API
     cas_util: cas_util_module.API
     cipd: cipd_module.API
     cipd_util: cipd_util_module.API
     cmake: cmake_module.API
     context: context_module.API
     file: file_module.API
-    git: git_module.API
     git_checkout: git_checkout_module.API
     macos_sdk: macos_sdk_module.API
     make: make_module.API
@@ -59,7 +57,6 @@ class DEPS(recipe_api.RecipeScriptApi):
     path: path_module.API
     platform: platform_module.API
     platform_util: platform_util_module.API
-    properties: properties_module.API
     proto: proto_module.API
     raw_result: raw_result_module.API
     step: step_module.API

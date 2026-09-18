@@ -17,10 +17,7 @@ from RECIPE_MODULES.recipe_engine import path as path_module, raw_io as raw_io_m
 
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
-    buildbucket_util: buildbucket_util_module.API
     gce_disk_manager: gce_disk_manager_module.API
-    path: path_module.API
-    raw_io: raw_io_module.API
 
 
 @dataclass

@@ -19,9 +19,7 @@ from RECIPE_MODULES.recipe_engine import step as step_module
 
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
-    buildbucket_util: buildbucket_util_module.API
     git_roll_util: git_roll_util_module.API
-    gitiles: gitiles_module.API
     roll_commit_message: roll_commit_message_module.API
     step: step_module.API
 

@@ -19,7 +19,6 @@ from RECIPE_MODULES.recipe_engine import (
 
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
-    buildbucket: buildbucket_module.API
     gce: gce_module.API
     path: path_module.API
 

@@ -26,15 +26,9 @@ from RECIPE_MODULES.recipe_engine import (
 
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
-    buildbucket: buildbucket_module.API
-    buildbucket_util: buildbucket_util_module.API
-    gcloud: gcloud_module.API
-    git: git_module.API
     git_roll_util: git_roll_util_module.API
-    json: json_module.API
     properties: properties_module.API
     step: step_module.API
-    time: time_module.API
 
 
 @dataclass

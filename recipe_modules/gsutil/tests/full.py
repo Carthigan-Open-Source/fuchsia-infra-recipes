@@ -20,10 +20,8 @@ from RECIPE_MODULES.recipe_engine import (
 
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
-    buildbucket_util: buildbucket_util_module.API
     gsutil: gsutil_module.API
     path: path_module.API
-    platform: platform_module.API
 
 
 @dataclass

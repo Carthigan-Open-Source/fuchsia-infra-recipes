@@ -39,11 +39,6 @@ PROPERTIES = InputProperties
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
     bisector: bisector_module.API
-    buildbucket: buildbucket_module.API
-    builder_state: builder_state_module.API
-    builder_status: builder_status_module.API
-    luci_config: luci_config_module.API
-    properties: properties_module.API
 
 
 @dataclass

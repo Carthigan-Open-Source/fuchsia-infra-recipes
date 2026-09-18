@@ -24,9 +24,6 @@ from RECIPE_MODULES.recipe_engine import (
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
     autocorrelator: autocorrelator_module.API
-    buildbucket_util: buildbucket_util_module.API
-    properties: properties_module.API
-    runtime: runtime_module.API
     step: step_module.API
 
 

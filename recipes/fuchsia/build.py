@@ -87,8 +87,6 @@ class DEPS(recipe_api.RecipeScriptApi):
     jiri: jiri_module.API
     json: json_module.API
     path: path_module.API
-    properties: properties_module.API
-    raw_io: raw_io_module.API
     raw_result: raw_result_module.API
     recipe_testing: recipe_testing_module.API
     release: release_module.API

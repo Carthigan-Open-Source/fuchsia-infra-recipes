@@ -32,7 +32,6 @@ from RECIPE_MODULES.recipe_engine import (
 
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
-    buildbucket: buildbucket_module.API
     buildbucket_util: buildbucket_util_module.API
     cipd_util: cipd_util_module.API
     context: context_module.API
@@ -40,7 +39,6 @@ class DEPS(recipe_api.RecipeScriptApi):
     go: go_module.API
     gsutil: gsutil_module.API
     path: path_module.API
-    properties: properties_module.API
     raw_result: raw_result_module.API
     step: step_module.API
     time: time_module.API

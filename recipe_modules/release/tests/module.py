@@ -24,8 +24,6 @@ from RECIPE_MODULES.recipe_engine import (
 class DEPS(recipe_api.RecipeScriptApi):
     buildbucket: buildbucket_module.API
     path: path_module.API
-    properties: properties_module.API
-    raw_io: raw_io_module.API
     release: release_module.API
     step: step_module.API
 

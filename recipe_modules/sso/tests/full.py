@@ -21,7 +21,6 @@ from RECIPE_MODULES.recipe_engine import (
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
     defer: defer_module.API
-    properties: properties_module.API
     sso: sso_module.API
     step: step_module.API
 

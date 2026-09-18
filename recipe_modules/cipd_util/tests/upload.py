@@ -24,12 +24,9 @@ from RECIPE_MODULES.recipe_engine import (
 
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
-    buildbucket_util: buildbucket_util_module.API
     cipd: cipd_module.API
     cipd_util: cipd_util_module.API
     path: path_module.API
-    platform: platform_module.API
-    properties: properties_module.API
 
 
 @dataclass

@@ -20,7 +20,6 @@ from RECIPE_MODULES.recipe_engine import (
 class DEPS(recipe_api.RecipeScriptApi):
     nsjail: nsjail_module.API
     path: path_module.API
-    raw_io: raw_io_module.API
     step: step_module.API
 
 

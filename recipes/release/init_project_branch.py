@@ -49,7 +49,6 @@ class DEPS(recipe_api.RecipeScriptApi):
     gerrit: gerrit_module.API
     git: git_module.API
     jiri: jiri_module.API
-    properties: properties_module.API
     raw_result: raw_result_module.API
     release: release_module.API
     sso: sso_module.API

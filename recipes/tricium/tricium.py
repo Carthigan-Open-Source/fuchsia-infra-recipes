@@ -39,7 +39,6 @@ from RECIPE_MODULES.recipe_engine import (
 class DEPS(recipe_api.RecipeScriptApi):
     build: build_module.API
     buildbucket: buildbucket_module.API
-    buildbucket_util: buildbucket_util_module.API
     checkout: checkout_module.API
     cipd: cipd_module.API
     context: context_module.API
@@ -48,7 +47,6 @@ class DEPS(recipe_api.RecipeScriptApi):
     json: json_module.API
     path: path_module.API
     platform: platform_module.API
-    properties: properties_module.API
     raw_io: raw_io_module.API
     raw_result: raw_result_module.API
     step: step_module.API

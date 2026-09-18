@@ -38,8 +38,6 @@ class DEPS(recipe_api.RecipeScriptApi):
     context: context_module.API
     git: git_module.API
     git_checkout: git_checkout_module.API
-    properties: properties_module.API
-    raw_io: raw_io_module.API
     raw_result: raw_result_module.API
     release: release_module.API
     step: step_module.API

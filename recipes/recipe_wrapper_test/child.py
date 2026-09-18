@@ -28,7 +28,6 @@ from RECIPE_MODULES.recipe_engine import (
 
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
-    properties: properties_module.API
     raw_result: raw_result_module.API
     step: step_module.API
 

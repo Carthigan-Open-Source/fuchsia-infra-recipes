@@ -38,7 +38,6 @@ class DEPS(recipe_api.RecipeScriptApi):
     gitiles: gitiles_module.API
     path: path_module.API
     platform: platform_module.API
-    properties: properties_module.API
     raw_result: raw_result_module.API
     step: step_module.API
 

@@ -42,8 +42,6 @@ class DEPS(recipe_api.RecipeScriptApi):
     buildbucket: buildbucket_module.API
     buildbucket_util: buildbucket_util_module.API
     gitiles: gitiles_module.API
-    json: json_module.API
-    properties: properties_module.API
     raw_result: raw_result_module.API
     step: step_module.API
     swarming: swarming_module.API

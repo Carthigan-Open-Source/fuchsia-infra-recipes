@@ -39,7 +39,6 @@ class DEPS(recipe_api.RecipeScriptApi):
     buildbucket: buildbucket_module.API
     buildbucket_util: buildbucket_util_module.API
     gerrit_auto_submit: gerrit_auto_submit_module.API
-    properties: properties_module.API
     raw_result: raw_result_module.API
     step: step_module.API
     utils: utils_module.API

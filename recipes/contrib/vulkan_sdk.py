@@ -30,7 +30,6 @@ class DEPS(recipe_api.RecipeScriptApi):
     archive: archive_module.API
     cipd_util: cipd_util_module.API
     path: path_module.API
-    properties: properties_module.API
     raw_result: raw_result_module.API
     step: step_module.API
     url: url_module.API

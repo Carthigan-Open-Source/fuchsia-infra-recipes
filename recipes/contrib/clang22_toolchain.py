@@ -68,7 +68,6 @@ class DEPS(recipe_api.RecipeScriptApi):
     ninja: ninja_module.API
     path: path_module.API
     platform: platform_module.API
-    properties: properties_module.API
     proto: proto_module.API
     python3: python3_module.API
     raw_io: raw_io_module.API

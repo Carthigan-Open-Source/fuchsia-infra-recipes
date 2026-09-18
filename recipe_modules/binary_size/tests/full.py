@@ -23,9 +23,7 @@ from RECIPE_MODULES.recipe_engine import (
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
     binary_size: binary_size_module.API
-    json: json_module.API
     path: path_module.API
-    raw_io: raw_io_module.API
 
 
 @dataclass

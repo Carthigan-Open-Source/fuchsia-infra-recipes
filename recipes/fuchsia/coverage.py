@@ -87,11 +87,9 @@ class DEPS(recipe_api.RecipeScriptApi):
     file: file_module.API
     gerrit: gerrit_module.API
     gsutil: gsutil_module.API
-    jiri: jiri_module.API
     json: json_module.API
     path: path_module.API
     platform: platform_module.API
-    properties: properties_module.API
     python3: python3_module.API
     raw_result: raw_result_module.API
     recipe_testing: recipe_testing_module.API

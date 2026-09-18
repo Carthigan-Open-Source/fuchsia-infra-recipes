@@ -25,10 +25,7 @@ from RECIPE_MODULES.recipe_engine import (
 
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
-    buildbucket: buildbucket_module.API
     git_checkout: git_checkout_module.API
-    platform: platform_module.API
-    properties: properties_module.API
     raw_result: raw_result_module.API
 
 

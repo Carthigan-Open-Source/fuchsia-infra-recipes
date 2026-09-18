@@ -15,7 +15,6 @@ from RECIPE_MODULES.recipe_engine import platform as platform_module
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
     go: go_module.API
-    platform: platform_module.API
 
 
 @dataclass

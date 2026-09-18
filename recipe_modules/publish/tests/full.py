@@ -14,7 +14,6 @@ from RECIPE_MODULES.recipe_engine import json as json_module
 
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
-    json: json_module.API
     publish: publish_module.API
 
 

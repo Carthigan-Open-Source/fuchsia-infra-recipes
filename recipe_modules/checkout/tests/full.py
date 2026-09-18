@@ -35,15 +35,8 @@ from RECIPE_MODULES.recipe_engine import (
 class DEPS(recipe_api.RecipeScriptApi):
     assertions: assertions_module.API
     buildbucket: buildbucket_module.API
-    buildbucket_util: buildbucket_util_module.API
     checkout: checkout_module.API
-    file: file_module.API
-    git: git_module.API
-    json: json_module.API
     path: path_module.API
-    properties: properties_module.API
-    raw_io: raw_io_module.API
-    release: release_module.API
 
 
 @dataclass

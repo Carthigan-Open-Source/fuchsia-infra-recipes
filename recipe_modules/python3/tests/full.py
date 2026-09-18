@@ -18,7 +18,6 @@ from RECIPE_MODULES.recipe_engine import (
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
     path: path_module.API
-    platform: platform_module.API
     python3: python3_module.API
 
 

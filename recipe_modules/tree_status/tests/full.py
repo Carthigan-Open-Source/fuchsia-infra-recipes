@@ -16,7 +16,6 @@ from RECIPE_MODULES.recipe_engine import properties as properties_module
 
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
-    properties: properties_module.API
     tree_status: tree_status_module.API
 
 

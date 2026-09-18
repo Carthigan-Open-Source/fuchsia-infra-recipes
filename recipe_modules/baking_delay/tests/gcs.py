@@ -23,10 +23,7 @@ from RECIPE_MODULES.recipe_engine import (
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
     baking_delay: baking_delay_module.API
-    buildbucket: buildbucket_module.API
-    gcloud: gcloud_module.API
     properties: properties_module.API
-    raw_io: raw_io_module.API
     step: step_module.API
 
 

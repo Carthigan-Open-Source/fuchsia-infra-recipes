@@ -54,12 +54,10 @@ from RECIPE_MODULES.recipe_engine import (
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
     buildbucket: buildbucket_module.API
-    buildbucket_util: buildbucket_util_module.API
     context: context_module.API
     git_checkout: git_checkout_module.API
     go: go_module.API
     path: path_module.API
-    properties: properties_module.API
     proto: proto_module.API
     raw_result: raw_result_module.API
     step: step_module.API

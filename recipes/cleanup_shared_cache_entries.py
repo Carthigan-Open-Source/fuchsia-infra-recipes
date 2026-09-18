@@ -21,7 +21,6 @@ from RECIPE_MODULES.recipe_engine import properties as properties_module
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
     gce_disk_manager: gce_disk_manager_module.API
-    properties: properties_module.API
     raw_result: raw_result_module.API
 
 

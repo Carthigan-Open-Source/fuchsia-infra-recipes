@@ -29,14 +29,8 @@ from RECIPE_MODULES.recipe_engine import (
 
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
-    buildbucket_util: buildbucket_util_module.API
     checkout: checkout_module.API
-    file: file_module.API
     flapjack: flapjack_module.API
-    git: git_module.API
-    json: json_module.API
-    properties: properties_module.API
-    raw_io: raw_io_module.API
 
 
 @dataclass

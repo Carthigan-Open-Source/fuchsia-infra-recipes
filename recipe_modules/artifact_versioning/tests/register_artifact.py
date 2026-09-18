@@ -16,7 +16,6 @@ from RECIPE_MODULES.recipe_engine import path as path_module, raw_io as raw_io_m
 class DEPS(recipe_api.RecipeScriptApi):
     artifact_versioning: artifact_versioning_module.API
     path: path_module.API
-    raw_io: raw_io_module.API
 
 
 @dataclass

@@ -35,14 +35,12 @@ from RECIPE_MODULES.recipe_engine import (
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
     auto_roller: auto_roller_module.API
-    buildbucket_util: buildbucket_util_module.API
     context: context_module.API
     file: file_module.API
     gcloud: gcloud_module.API
     git: git_module.API
     git_checkout: git_checkout_module.API
     json: json_module.API
-    properties: properties_module.API
     raw_io: raw_io_module.API
     raw_result: raw_result_module.API
     step: step_module.API

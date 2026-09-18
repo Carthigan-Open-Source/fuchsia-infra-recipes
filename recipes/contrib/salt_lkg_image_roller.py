@@ -29,7 +29,6 @@ class DEPS(recipe_api.RecipeScriptApi):
     auto_roller: auto_roller_module.API
     git_checkout: git_checkout_module.API
     lkg: lkg_module.API
-    properties: properties_module.API
     raw_result: raw_result_module.API
     yaml: yaml_module.API
 

@@ -27,13 +27,10 @@ from RECIPE_MODULES.recipe_engine import (
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
     assertions: assertions_module.API
-    buildbucket: buildbucket_module.API
     context: context_module.API
     file: file_module.API
     git: git_module.API
     path: path_module.API
-    properties: properties_module.API
-    raw_io: raw_io_module.API
     step: step_module.API
     time: time_module.API
 

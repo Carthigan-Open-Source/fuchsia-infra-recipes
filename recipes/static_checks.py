@@ -46,9 +46,7 @@ class DEPS(recipe_api.RecipeScriptApi):
     checkout: checkout_module.API
     context: context_module.API
     file: file_module.API
-    git: git_module.API
     path: path_module.API
-    properties: properties_module.API
     proto: proto_module.API
     raw_result: raw_result_module.API
     reported_step: reported_step_module.API

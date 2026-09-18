@@ -30,7 +30,6 @@ PROPERTIES = InputProperties
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
     bisector: bisector_module.API
-    properties: properties_module.API
 
 
 @dataclass

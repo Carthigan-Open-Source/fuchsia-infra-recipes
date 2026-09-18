@@ -32,7 +32,6 @@ from RECIPE_MODULES.recipe_engine import (
 
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
-    buildbucket: buildbucket_module.API
     buildbucket_util: buildbucket_util_module.API
     cas_util: cas_util_module.API
     cipd_util: cipd_util_module.API

@@ -17,7 +17,6 @@ from RECIPE_MODULES.recipe_engine import (
 
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
-    buildbucket: buildbucket_module.API
     gerrit: gerrit_module.API
     json: json_module.API
 

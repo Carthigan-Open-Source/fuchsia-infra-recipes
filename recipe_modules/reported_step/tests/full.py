@@ -18,7 +18,6 @@ from RECIPE_MODULES.recipe_engine import context as context_module, step as step
 
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
-    context: context_module.API
     reported_step: reported_step_module.API
     step: step_module.API
 

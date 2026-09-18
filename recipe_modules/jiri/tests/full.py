@@ -25,9 +25,6 @@ class DEPS(recipe_api.RecipeScriptApi):
     context: context_module.API
     jiri: jiri_module.API
     path: path_module.API
-    platform: platform_module.API
-    properties: properties_module.API
-    raw_io: raw_io_module.API
 
 
 @dataclass

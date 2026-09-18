@@ -20,7 +20,6 @@ from RECIPE_MODULES.recipe_engine import (
 class DEPS(recipe_api.RecipeScriptApi):
     macos_sdk: macos_sdk_module.API
     platform: platform_module.API
-    raw_io: raw_io_module.API
     step: step_module.API
 
 

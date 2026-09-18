@@ -26,11 +26,7 @@ from RECIPE_MODULES.recipe_engine import (
 
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
-    auto_roller: auto_roller_module.API
-    buildbucket: buildbucket_module.API
-    json: json_module.API
     presubmit_util: presubmit_util_module.API
-    properties: properties_module.API
 
 
 @dataclass

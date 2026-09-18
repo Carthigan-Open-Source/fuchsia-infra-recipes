@@ -32,14 +32,7 @@ from RECIPE_MODULES.recipe_engine import (
 
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
-    buildbucket: buildbucket_module.API
-    builder_state: builder_state_module.API
     gerrit_auto_submit: gerrit_auto_submit_module.API
-    json: json_module.API
-    luci_config: luci_config_module.API
-    properties: properties_module.API
-    time: time_module.API
-    tree_status: tree_status_module.API
 
 
 @dataclass

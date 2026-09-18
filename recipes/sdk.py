@@ -82,7 +82,6 @@ class DEPS(recipe_api.RecipeScriptApi):
     path: path_module.API
     platform: platform_module.API
     presubmit_util: presubmit_util_module.API
-    properties: properties_module.API
     raw_io: raw_io_module.API
     raw_result: raw_result_module.API
     step: step_module.API

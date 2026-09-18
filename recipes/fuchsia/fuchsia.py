@@ -114,17 +114,13 @@ class DEPS(recipe_api.RecipeScriptApi):
     json: json_module.API
     led: led_module.API
     path: path_module.API
-    properties: properties_module.API
     python3: python3_module.API
     raw_result: raw_result_module.API
     recipe_testing: recipe_testing_module.API
     reported_step: reported_step_module.API
     resultdb: resultdb_module.API
-    runtime: runtime_module.API
     step: step_module.API
     subbuild: subbuild_module.API
-    swarming: swarming_module.API
-    swarming_retry: swarming_retry_module.API
     test_filterer: test_filterer_module.API
     testing: testing_module.API
     testing_requests: testing_requests_module.API

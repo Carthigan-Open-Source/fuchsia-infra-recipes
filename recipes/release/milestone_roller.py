@@ -38,7 +38,6 @@ class DEPS(recipe_api.RecipeScriptApi):
     checkout: checkout_module.API
     file: file_module.API
     json: json_module.API
-    properties: properties_module.API
     raw_result: raw_result_module.API
     release: release_module.API
     step: step_module.API
