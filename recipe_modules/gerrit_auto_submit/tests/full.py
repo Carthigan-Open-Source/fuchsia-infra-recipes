@@ -96,6 +96,23 @@ def QueryOptionsContain(check, steps, step_name: str, option: str):
     check(option in gerrit_input["params"]["o"])
 
 
+# The revision `changes_query_test_data` reports as current by default.
+DEFAULT_REVISION = "27cc4558b5a3d3387dd11ee2df7a117e7e581822"
+
+
+def QuotaBypassAttempted(check, steps, revision: str, expected: bool):
+    """Checks the quota-bypass flag persisted for a revision.
+
+    The flag is one-shot per revision, so a change that was blocked before
+    voting must not have spent it.
+    """
+    state = json.loads(steps["record state"].output_properties["state"])
+    change_state = state["host_states"]["fuchsia-review.googlesource.com"][
+        "change_states"
+    ][revision]
+    check(change_state.get("quota_bypass_attempted", False) == expected)
+
+
 MOCK_COMMIT_QUEUE_CFG = """
 cq_status_host: "internal-cq-status.appspot.com"
 config_groups {
@@ -1787,4 +1804,203 @@ def GenTests(api: TEST_DEPS):
             "CQ+2 voter identity unavailable, skipping",
         )
         + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    def timestamp(dt: datetime.datetime) -> timestamp_pb2.Timestamp:
+        # `Timestamp.FromDatetime` mutates in place and returns None, so it
+        # cannot be used directly as a field value.
+        ts = timestamp_pb2.Timestamp()
+        ts.FromDatetime(dt)
+        return ts
+
+    def state_at(age: datetime.timedelta, **change_state_kwargs):
+        """State for the default revision, one attempt made `age` ago."""
+        when = now - age
+        return state_pb.BuilderState(
+            host_states={
+                "fuchsia-review.googlesource.com": state_pb.HostState(
+                    change_states={
+                        DEFAULT_REVISION: state_pb.ChangeState(
+                            submit_attempts=1,
+                            last_action_time=timestamp(when),
+                            last_seen_time=timestamp(when),
+                            **change_state_kwargs,
+                        ),
+                    },
+                )
+            }
+        )
+
+    def backoff_state(**kwargs):
+        """One minute into the 1h backoff, so retries are still blocked."""
+        return state_at(datetime.timedelta(minutes=1), **kwargs)
+
+    def expired_backoff_state(**kwargs):
+        """Past the 1h backoff, so retries are allowed again."""
+        return state_at(datetime.timedelta(hours=1, minutes=1), **kwargs)
+
+    # Auto-submit's own on-behalf-of vote already consumed attempt #1, so a
+    # change that only later turns out to be queued on the triggering user's
+    # quota would otherwise sit through a full hour of backoff before the bot
+    # could re-vote under its own quota pool -- most of the delay the takeover
+    # exists to avoid.
+    yield (
+        test("quota_bypass_ignores_backoff")
+        + api.gerrit_auto_submit.options()
+        + builder_state(backoff_state())
+        + api.gerrit_auto_submit.changes_query_test_data(
+            user_cq=True,
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.cv_search_runs_test_data(status=run_pb.Run.PENDING)
+        + api.gerrit_auto_submit.cq_success()
+        + api.post_process(
+            post_process.MustRun,
+            "cq.3965.waiting on quota, ignoring retry backoff",
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "waiting on quota with Presubmit-Verified, taking over as bot",
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+        + api.post_process(OnBehalfOfEquals, "cq.3965.set CQ+2", None)
+        + api.post_process(QuotaBypassAttempted, DEFAULT_REVISION, True)
+    )
+
+    # The exemption is specific to the quota takeover. A change auto-submit is
+    # driving through its own label has no quota to escape, so it stays on the
+    # ordinary retry schedule. Being backed off, it is dropped before any
+    # network call, so it never checks mergeability or consults CV.
+    yield (
+        test("backoff_still_applies_without_quota_takeover")
+        + api.gerrit_auto_submit.options()
+        + builder_state(backoff_state())
+        + api.gerrit_auto_submit.changes_query_test_data()
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.post_process(
+            post_process.DoesNotRun,
+            "cq.3965.waiting on quota, ignoring retry backoff",
+        )
+        + api.post_process(
+            post_process.StepTextEquals, "cq.3965", "waiting for next retry"
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.get mergeable")
+        + api.post_process(post_process.DoesNotRun, "cq.3965.check CV run for 3965")
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    # CV's answer, not a guess, is what waives the backoff. A change that is
+    # merely eligible for the takeover but is not actually queued on quota is
+    # dropped before the backoff is ever consulted, so it cannot loop.
+    yield (
+        test("quota_bypass_skipped_when_cv_says_not_waiting")
+        + api.gerrit_auto_submit.options()
+        + builder_state(backoff_state())
+        + api.gerrit_auto_submit.changes_query_test_data(
+            user_cq=True,
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.cv_search_runs_test_data(has_runs=False)
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "CQ+2 set by user but not waiting on quota, skipping",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "cq.3965.waiting on quota, ignoring retry backoff",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+        + api.post_process(QuotaBypassAttempted, DEFAULT_REVISION, False)
+    )
+
+    # The exemption waives the backoff only. A closed tree still blocks the
+    # takeover, so quota pressure cannot push CQ runs into a tree that is
+    # deliberately holding them back -- and the blocked attempt must not spend
+    # the one exemption this revision gets.
+    yield (
+        test("quota_bypass_respects_tree_closed")
+        + api.gerrit_auto_submit.options()
+        + builder_state(backoff_state())
+        + mock_cq_cfg()
+        + api.tree_status.get(
+            state="CLOSED",
+            tree_name="fuchsia",
+            prefix="cq.3965",
+        )
+        + api.gerrit_auto_submit.changes_query_test_data(
+            user_cq=True,
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.cv_search_runs_test_data(status=run_pb.Run.PENDING)
+        + api.post_process(post_process.MustRun, "cq.3965.tree closed, do not submit")
+        + api.post_process(
+            post_process.DoesNotRun,
+            "cq.3965.waiting on quota, ignoring retry backoff",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+        + api.post_process(QuotaBypassAttempted, DEFAULT_REVISION, False)
+    )
+
+    # Once the takeover vote has been attempted the backoff comes back. Without
+    # this a vote that keeps failing would be retried on every iteration, i.e.
+    # every 30 seconds for the rest of the build. The spent exemption also
+    # makes the change an ordinary backed-off change, so it is dropped before
+    # any network call.
+    yield (
+        test("quota_bypass_only_once_per_revision")
+        + api.gerrit_auto_submit.options()
+        + builder_state(backoff_state(quota_bypass_attempted=True))
+        + api.gerrit_auto_submit.changes_query_test_data(
+            user_cq=True,
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.post_process(
+            post_process.DoesNotRun,
+            "cq.3965.waiting on quota, ignoring retry backoff",
+        )
+        + api.post_process(
+            post_process.StepTextEquals, "cq.3965", "waiting for next retry"
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.get mergeable")
+        + api.post_process(post_process.DoesNotRun, "cq.3965.check CV run for 3965")
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    # The one-shot guard is scoped to the backoff exemption, not to the
+    # takeover itself: once the backoff has expired the bot may vote again,
+    # otherwise a single transient Gerrit failure would strand the change.
+    yield (
+        test("quota_bypass_retries_after_backoff_expires")
+        + api.gerrit_auto_submit.options()
+        + builder_state(
+            expired_backoff_state(quota_bypass_attempted=True),
+        )
+        + api.gerrit_auto_submit.changes_query_test_data(
+            user_cq=True,
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.cv_search_runs_test_data(status=run_pb.Run.PENDING)
+        + api.gerrit_auto_submit.cq_success()
+        + api.post_process(
+            post_process.MustRun,
+            "cq.3965.not too recent, not too many attempts, can submit",
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+        + api.post_process(OnBehalfOfEquals, "cq.3965.set CQ+2", None)
     )

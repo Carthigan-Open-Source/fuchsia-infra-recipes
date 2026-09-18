@@ -28,4 +28,7 @@ message ChangeState {
   google.protobuf.Timestamp last_action_time = 2;
   // The last time this revision was seen as eligible for auto-submission.
   google.protobuf.Timestamp last_seen_time = 3;
+  // Whether auto-submit has already cast a quota-bypass Commit-Queue+2 vote
+  // for this revision.
+  bool quota_bypass_attempted = 4;
 }

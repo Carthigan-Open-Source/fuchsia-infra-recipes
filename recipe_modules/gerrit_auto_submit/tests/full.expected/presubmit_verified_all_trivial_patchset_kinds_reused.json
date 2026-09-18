@@ -440,13 +440,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "cq.3965.new change, can submit",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
     "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gerrit",
       "get-mergeable",
@@ -505,6 +498,13 @@
     ]
   },
   {
+    "cmd": [],
+    "name": "cq.3965.new change, can submit",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
     "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gerrit",
       "set-review",
@@ -541,7 +541,7 @@
     "cmd": [],
     "name": "record state",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@state@\"{\\\"host_states\\\": {\\\"fuchsia-review.googlesource.com\\\": {\\\"change_states\\\": {\\\"rev5\\\": {\\\"last_action_time\\\": \\\"2025-01-01T12:00:03Z\\\", \\\"last_seen_time\\\": \\\"2025-01-01T12:00:03Z\\\", \\\"submit_attempts\\\": 1}}}}}\"@@@"
+      "@@@SET_BUILD_PROPERTY@state@\"{\\\"host_states\\\": {\\\"fuchsia-review.googlesource.com\\\": {\\\"change_states\\\": {\\\"rev5\\\": {\\\"last_action_time\\\": \\\"2025-01-01T12:00:03Z\\\", \\\"last_seen_time\\\": \\\"2025-01-01T12:00:03Z\\\", \\\"quota_bypass_attempted\\\": true, \\\"submit_attempts\\\": 1}}}}}\"@@@"
     ]
   },
   {

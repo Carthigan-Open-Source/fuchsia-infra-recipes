@@ -38,7 +38,6 @@ DEFAULT_MAX_ATTEMPTS = 4
 # several hours. Using 20 hours rather than 24 hours provides a conservative
 # buffer to prevent reusing stale presubmit runs.
 MAX_PRESUBMIT_VERIFIED_AGE = datetime.timedelta(hours=20)
-MAX_PRESUBMIT_VERIFIED_AGE = datetime.timedelta(hours=20)
 # TODO(b/556362421): This bounds how long ago CV concluded the CL passed,
 # not how long ago the tryjobs behind that conclusion actually ran. CV
 # reuses tryjobs created within the last 24h (staleTryjobAge in
@@ -462,11 +461,24 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         for revision in delete:
             del host_state.change_states[revision]
 
+    def _in_backoff(
+        self, now: datetime.datetime, change_state: state_pb.ChangeState
+    ) -> bool:
+        # Report whether the retry backoff for this change is still running.
+        if change_state.submit_attempts == 0:
+            return False
+        # Exponential backoff: wait 1 hour before retrying after the first
+        # attempt, 2 hours after the second attempt, 4 after the third, etc.
+        next_action_time = change_state.last_action_time.ToDatetime() + (
+            datetime.timedelta(hours=2 ** (change_state.submit_attempts - 1))
+        )
+        return now < next_action_time
+
     def can_try_submit(
         self,
-        now: int,
         change_state: state_pb.ChangeState,
         tree_status: tree_status_api.TreeStatus | None,
+        backoff_waived: bool = False,
     ) -> bool:
         # Haven't attempted presubmit yet on this change, do an initial attempt
         # even if the tree is closed.
@@ -488,21 +500,12 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             self.m.step.empty("tree closed, do not submit")
             return False
 
-        # Check if we attempted to submit too recently, based on an exponential
-        # backoff. We'll wait 1 hour before retrying after the first attempt, 2
-        # hours after the second attempt, 4 after the third, etc.
-        next_action_time = (
-            change_state.last_action_time.ToDatetime()
-            + datetime.timedelta(hours=2 ** (change_state.submit_attempts - 1))
-        )
-        if now >= next_action_time:
-            self.m.step.empty(
-                "not too recent, not too many attempts, can submit",
-            )
+        if backoff_waived:
+            self.m.step.empty("waiting on quota, ignoring retry backoff")
             return True
 
-        self.m.step.empty("last attempt too recent, do not submit")
-        return False
+        self.m.step.empty("not too recent, not too many attempts, can submit")
+        return True
 
     def attempt_conflict_resolution(
         self,
@@ -689,19 +692,6 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                         del host_state.change_states[current_rev]
                     continue
 
-                if not self.can_try_submit(now, change_state, tree_status):
-                    presentation.step_text = "waiting for next retry"
-                    continue
-
-                if not self.attempt_conflict_resolution(
-                    current_rev, change, gerrit_host, dry_run
-                ):
-                    # If automatic merge conflict resolution fails, that means
-                    # there's a true merge conflict that must be resolved
-                    # manually by the change owner.
-                    presentation.step_text = "merge conflict"
-                    continue
-
                 has_cq = bool(self._cq_plus_two_votes(change))
                 disable_reuse_footers = self._disable_reuse_footers_for_change(
                     gerrit_host=gerrit_host,
@@ -715,6 +705,29 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                     presubmit_verified_label=presubmit_verified_label,
                     disable_reuse_footers=disable_reuse_footers,
                 )
+
+                # quota_bypass_attempted limits a revision to one exemption: if
+                # the takeover vote fails, the change returns to the ordinary
+                # retry schedule instead of re-voting every 30 seconds.
+                may_take_over_quota = (
+                    has_cq
+                    and has_presubmit_verified
+                    and not change_state.quota_bypass_attempted
+                )
+                in_backoff = self._in_backoff(now, change_state)
+                if in_backoff and not may_take_over_quota:
+                    self.m.step.empty("last attempt too recent, do not submit")
+                    presentation.step_text = "waiting for next retry"
+                    continue
+
+                if not self.attempt_conflict_resolution(
+                    current_rev, change, gerrit_host, dry_run
+                ):
+                    # If automatic merge conflict resolution fails, that means
+                    # there's a true merge conflict that must be resolved
+                    # manually by the change owner.
+                    presentation.step_text = "merge conflict"
+                    continue
 
                 if has_cq:
                     if not self._cq_votes_identifiable(change):
@@ -753,6 +766,18 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                 else:
                     bypass_quota = False
 
+                # Safe only because every takeover check above skips the change
+                # on failure, so anything still in backoff here is CV-confirmed.
+                backoff_waived = in_backoff and bypass_quota
+
+                if not self.can_try_submit(
+                    change_state,
+                    tree_status,
+                    backoff_waived=backoff_waived,
+                ):
+                    presentation.step_text = "waiting for next retry"
+                    continue
+
                 if (
                     not bypass_quota
                     and self._auto_submit_approver(change, auto_submit_label) is None
@@ -763,6 +788,12 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                         "no auto-submit approver and no quota bypass, skipping"
                     )
                     continue
+
+                # Recorded only once the change has cleared every gate, so a
+                # closed tree does not silently consume the one exemption this
+                # revision gets.
+                if bypass_quota:
+                    change_state.quota_bypass_attempted = True
 
                 if dry_run:
                     self.m.step.empty("dry run, skipping submit")
