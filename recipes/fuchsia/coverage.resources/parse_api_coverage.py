@@ -143,6 +143,24 @@ def analyze_file(
     return results
 
 
+def load_sdk_libraries(scan_dir: str) -> dict[str, str]:
+    """Loads SDK library names and their sdk_category from sdk_fidl_json.json."""
+    sdk_fidl_path = os.path.join(scan_dir, "sdk_fidl_json.json")
+    try:
+        with open(sdk_fidl_path, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, json.JSONDecodeError) as e:
+        print(f"Warning: Failed to load '{sdk_fidl_path}': {e}", file=sys.stderr)
+        return {}
+
+    sdk_libs: dict[str, str] = {}
+    if isinstance(data, list):
+        for item in data:
+            if isinstance(item, dict) and "name" in item and "category" in item:
+                sdk_libs[str(item["name"])] = str(item["category"])
+    return dict(sorted(sdk_libs.items()))
+
+
 def write_empty_report(output_json_path: str) -> None:
     """Writes a fallback empty API coverage JSON report."""
     empty_report = {
@@ -152,6 +170,7 @@ def write_empty_report(output_json_path: str) -> None:
             "covered_methods": 0,
             "coverage_pct": 0.0,
         },
+        "sdk_libraries": {},
         "files": {},
     }
     os.makedirs(os.path.dirname(os.path.abspath(output_json_path)), exist_ok=True)
@@ -276,6 +295,7 @@ def main() -> int:
             "covered_methods": covered_methods,
             "coverage_pct": coverage_pct,
         },
+        "sdk_libraries": load_sdk_libraries(opts.scan_dir),
         "files": dict(sorted(files_data.items())),
     }
 
