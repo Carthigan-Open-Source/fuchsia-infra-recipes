@@ -29,9 +29,69 @@ from dataclasses import dataclass
 
 @dataclass
 class Edit:
+    """A replacement for a range of lines.
+
+    The range must cover at least one line, because edits are also reported as
+    shac findings and shac rejects a finding whose end_line precedes its line.
+    To insert, replace an adjacent line with itself plus the new text.
+    """
+
     start_line: int  # 1-based, inclusive
     end_line: int  # 1-based, inclusive
     replacement: str
+
+
+@dataclass(frozen=True)
+class ModuleInfo:
+    """A recipe module that can be depended upon."""
+
+    repo: str
+    has_test_api: bool
+
+
+def _read_modules(recipes_root: str, repo: str, modules: dict[str, ModuleInfo]) -> None:
+    modules_dir = os.path.join(recipes_root, "recipe_modules")
+    if not os.path.isdir(modules_dir):
+        return
+    for name in os.listdir(modules_dir):
+        module_dir = os.path.join(modules_dir, name)
+        if not os.path.exists(os.path.join(module_dir, "api.py")):
+            continue
+        modules.setdefault(
+            name,
+            ModuleInfo(
+                repo=repo,
+                has_test_api=os.path.exists(os.path.join(module_dir, "test_api.py")),
+            ),
+        )
+
+
+def find_modules(cwd: str, repo_name: str) -> dict[str, ModuleInfo]:
+    """Maps module name to the repo that provides it.
+
+    Modules in this repo take precedence over upstream modules of the same
+    name, matching how the recipe engine resolves a bare `api.foo` reference
+    once "<repo_name>/foo" is declared.
+    """
+    modules: dict[str, ModuleInfo] = {}
+    _read_modules(cwd, repo_name, modules)
+
+    recipe_deps_dir = os.path.join(cwd, ".recipe_deps")
+    if not os.path.isdir(recipe_deps_dir):
+        return modules
+
+    for repo in sorted(os.listdir(recipe_deps_dir)):
+        repo_dir = os.path.join(recipe_deps_dir, repo)
+        config_path = os.path.join(repo_dir, "infra", "config", "recipes.cfg")
+        if not os.path.exists(config_path):
+            continue
+        with open(config_path) as f:
+            config = json.load(f)
+        _read_modules(
+            os.path.join(repo_dir, config.get("recipes_path", "")), repo, modules
+        )
+
+    return modules
 
 
 class DataclassDeps:
@@ -40,32 +100,39 @@ class DataclassDeps:
     def __init__(
         self,
         name: str,
-        class_lineno: int,
+        start_lineno: int,
         body_start_line: int,
         body_end_line: int,
         fields: dict[str, str],
         is_pass: bool,
     ):
         self.name = name
-        self.class_lineno = class_lineno
+        # First line of the definition, including any decorators.
+        self.start_lineno = start_lineno
         self.body_start_line = body_start_line
         self.body_end_line = body_end_line
         self.fields = fields
         self.is_pass = is_pass
 
-    def get_new_body(self, used_names: set[str]) -> str:
+    def get_new_body(
+        self, used_names: set[str], added_fields: dict[str, str] | None = None
+    ) -> str:
         # Usages may be repo-qualified (e.g. "fuchsia/foo" for a RECIPE_MODULES
         # import) whereas dataclass field names never are.
         used_basenames = {u.split("/")[-1] for u in used_names}
         kept = {k: v for k, v in self.fields.items() if k in used_basenames}
+        kept.update(added_fields or {})
         if not kept:
             return "    pass\n"
         return "".join(v for _, v in sorted(kept.items()))
 
     def get_edit(
-        self, original_lines: Sequence[str], used_names: set[str]
+        self,
+        original_lines: Sequence[str],
+        used_names: set[str],
+        added_fields: dict[str, str] | None = None,
     ) -> Edit | None:
-        new_body = self.get_new_body(used_names)
+        new_body = self.get_new_body(used_names, added_fields)
         orig_body = "".join(
             original_lines[self.body_start_line - 1 : self.body_end_line]
         )
@@ -84,7 +151,9 @@ def parse_dataclass_deps(
     if not node.body:
         return None
 
-    class_lineno = node.lineno
+    # Decorator-inclusive, so that anything inserted above the class doesn't
+    # land between the decorator and the `class` statement.
+    start_lineno = min([node.lineno] + [d.lineno for d in node.decorator_list])
     # The class header may span multiple lines, e.g. if the base class list is
     # wrapped. Find the line containing the header's closing colon so fields and
     # their preceding comments aren't confused with the tail of the header.
@@ -113,7 +182,7 @@ def parse_dataclass_deps(
 
     return DataclassDeps(
         name=node.name,
-        class_lineno=class_lineno,
+        start_lineno=start_lineno,
         body_start_line=body_start_line,
         body_end_line=body_end_line,
         fields=fields,
@@ -171,25 +240,9 @@ def main():
 
     files_with_deps = []
 
-    # Collect a mapping of upstream repo to list of module names, so we can
-    # infer the source repo for `api.foo` references that don't yet have an
-    # entry in DEPS.
-    upstream_modules = {}
-    recipe_deps_dir = os.path.join(cwd, ".recipe_deps")
-    if os.path.isdir(recipe_deps_dir):
-        for upstream_repo in os.listdir(recipe_deps_dir):
-            repo_dir = os.path.join(recipe_deps_dir, upstream_repo)
-            config_path = os.path.join(repo_dir, "infra", "config", "recipes.cfg")
-            if not os.path.exists(config_path):
-                continue
-            with open(config_path) as ins:
-                config = json.load(ins)
-            recipe_root = os.path.join(repo_dir, config.get("recipes_path", ""))
-            modules_path = os.path.join(recipe_root, "recipe_modules")
-            if os.path.isdir(modules_path):
-                for module in os.listdir(modules_path):
-                    if os.path.exists(os.path.join(modules_path, module, "api.py")):
-                        upstream_modules.setdefault(upstream_repo, set()).add(module)
+    # Maps module name to the repo that provides it, so we can infer the source
+    # repo for `api.foo` references that don't yet have an entry in DEPS.
+    modules = find_modules(cwd, repo_name)
 
     recipes_dir = os.path.join(cwd, "recipes")
     modules_dir = os.path.join(cwd, "recipe_modules")
@@ -221,7 +274,7 @@ def main():
                 files_with_deps.append(module_file)
 
     for f in files_with_deps:
-        f.upstream_modules = upstream_modules
+        f.modules = modules
 
     files_to_fix = [f for f in files_with_deps if f.diff]
     for f in files_to_fix:
@@ -264,7 +317,8 @@ class FileWithDEPS:
         """Read the file and its DEPS."""
         self.path = path
         self._repo_name = repo_name
-        self.upstream_modules: dict[str, set[str]] = {}
+        # Maps module name to the repo providing it. Set by the caller.
+        self.modules: dict[str, ModuleInfo] = {}
 
         # To be updated by the caller after static analysis.
         self.used_deps: set[str] = set()
@@ -280,6 +334,9 @@ class FileWithDEPS:
         self._deps_start_line = -1
         self._deps_end_line = -1
         self._quote = '"'
+        # Line number of the last top-level import, where any newly required
+        # imports get inserted.
+        self._last_import_line = -1
 
         with open(self.path) as f:
             self.original_lines = f.readlines()
@@ -288,7 +345,11 @@ class FileWithDEPS:
         try:
             tree = ast.parse(content, filename=self.path)
             for node in tree.body:
-                if isinstance(node, ast.ClassDef):
+                if isinstance(node, (ast.Import, ast.ImportFrom)):
+                    self._last_import_line = max(
+                        self._last_import_line, node.end_lineno
+                    )
+                elif isinstance(node, ast.ClassDef):
                     if node.name == "DEPS":
                         self.dataclass_deps = parse_dataclass_deps(
                             node, self.original_lines
@@ -387,28 +448,113 @@ class FileWithDEPS:
         for dep in used_deps:
             full_dep = dep
             if "/" not in dep:
-                full_dep = f"{self._repo_name}/{dep}"
-                for upstream_repo, mods in self.upstream_modules.items():
-                    if dep in mods:
-                        full_dep = f"{upstream_repo}/{dep}"
-                        break
+                info = self.modules.get(dep)
+                full_dep = f"{info.repo if info else self._repo_name}/{dep}"
             new_deps[full_dep] = f"    {self._quote}{full_dep}{self._quote},\n"
 
         return [text for _, text in sorted(new_deps.items())]
+
+    def _fields_to_add(
+        self,
+        deps: DataclassDeps,
+        used_names: set[str],
+        annotation: str,
+        new_imports: set[tuple[str, str]],
+    ) -> dict[str, str]:
+        """Builds dataclass fields for used modules that aren't declared yet.
+
+        Records the imports those fields need in `new_imports` as (repo, name)
+        pairs. Names that don't resolve to a known module are skipped, since
+        they're more likely a false positive than a real missing dep.
+        """
+        # Prefer the repo from a repo-qualified usage (which comes from an
+        # explicit RECIPE_MODULES import) over the module registry.
+        repos = {}
+        for name in used_names:
+            if "/" in name:
+                repo, _, basename = name.partition("/")
+                repos[basename] = repo
+
+        fields = {}
+        for name in sorted({n.split("/")[-1] for n in used_names} - set(deps.fields)):
+            repo = repos.get(name)
+            if not repo:
+                info = self.modules.get(name)
+                # An unknown module can't be imported, and for TEST_DEPS the
+                # module must actually provide a TEST_API.
+                if not info or (annotation == "TEST_API" and not info.has_test_api):
+                    continue
+                repo = info.repo
+            fields[name] = f"    {name}: {name}_module.{annotation}\n"
+            new_imports.add((repo, name))
+
+        return fields
+
+    def _import_edit(self, new_imports: set[tuple[str, str]]) -> Edit | None:
+        """Inserts imports for newly added deps.
+
+        They're inserted as individual statements after the last existing
+        import; ruff's isort pass merges them into the right import block.
+
+        An insertion could be expressed as an empty line range, but these
+        edits are also emitted as shac findings, and shac requires that
+        end_line >= line. So they instead replace an existing line with itself
+        plus the new imports.
+        """
+        additions = "".join(
+            f"from RECIPE_MODULES.{repo} import {name} as {name}_module\n"
+            for repo, name in sorted(new_imports)
+        )
+        if self._last_import_line != -1:
+            # Insert immediately after the last import.
+            return Edit(
+                start_line=self._last_import_line,
+                end_line=self._last_import_line,
+                replacement=self.original_lines[self._last_import_line - 1] + additions,
+            )
+        deps = self.dataclass_deps or self.dataclass_test_deps
+        if not deps:  # pragma: no cover
+            return None
+        # Insert just above the first DEPS class.
+        return Edit(
+            start_line=deps.start_lineno,
+            end_line=deps.start_lineno,
+            replacement=additions + "\n" + self.original_lines[deps.start_lineno - 1],
+        )
 
     @property
     @functools.lru_cache
     def edits(self) -> list[Edit]:
         edits: list[Edit] = []
+        new_imports: set[tuple[str, str]] = set()
+
         if self.dataclass_test_deps:
             edit = self.dataclass_test_deps.get_edit(
-                self.original_lines, self.used_test_deps
+                self.original_lines,
+                self.used_test_deps,
+                self._fields_to_add(
+                    self.dataclass_test_deps,
+                    self.used_test_deps,
+                    "TEST_API",
+                    new_imports,
+                ),
             )
             if edit:
                 edits.append(edit)
 
         if self.dataclass_deps:
-            edit = self.dataclass_deps.get_edit(self.original_lines, self._deps_names)
+            edit = self.dataclass_deps.get_edit(
+                self.original_lines,
+                self._deps_names,
+                self._fields_to_add(
+                    self.dataclass_deps, self._deps_names, "API", new_imports
+                ),
+            )
+            if edit:
+                edits.append(edit)
+
+        if new_imports:
+            edit = self._import_edit(new_imports)
             if edit:
                 edits.append(edit)
 
