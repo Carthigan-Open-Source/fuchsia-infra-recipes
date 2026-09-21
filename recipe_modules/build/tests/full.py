@@ -497,3 +497,55 @@ def GenTests(api: TEST_DEPS):
         )
         + api.build.create_shards()
     )
+
+    yield (
+        test("empty_rbe_metadata")
+        + api.step_data(
+            "build.read build metadata json",
+            api.file.read_json({}),
+        )
+        + api.build.create_shards()
+    )
+
+    yield (
+        test("no_build_metadata_json")
+        + api.step_data(
+            "build.read build metadata json",
+            api.file.errno("ENOENT"),
+        )
+        + api.build.create_shards()
+    )
+
+    yield (
+        test("resultstore_with_sockets")
+        + api.properties(
+            extract_artifacts=True,
+            **{
+                "$fuchsia/rbe": {
+                    "instance": "projects/fake-instance/instances/default_instance"
+                }
+            },
+        )
+        + api.build.fint_set_artifacts(
+            enable_rbe=True,
+            build_event_service="resultstore",
+        )
+        + api.step_data(
+            "build.render buildproxywrap config",
+            api.json.output(
+                [
+                    {
+                        "name": "rsclient",
+                        "socket_file_name": "rsclient.sock",
+                        "socket_path_env_var": "RESULTSTORE_PROXY_SOCKET",
+                    },
+                    {
+                        "name": "RBE",
+                        "socket_file_name": "rbe.sock",
+                        "socket_path_env_var": "RBE_PROXY_SOCKET",
+                    },
+                ]
+            ),
+        )
+        + api.build.create_shards()
+    )
