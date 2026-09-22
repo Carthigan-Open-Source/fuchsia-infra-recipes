@@ -6,15 +6,21 @@
 from __future__ import annotations
 
 import re
+from typing import TYPE_CHECKING
 from urllib.parse import urlparse
 
 from recipe_engine import recipe_api
 
 from PB.recipe_modules.fuchsia.sso.properties import InputProperties
 
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
+
 
 class SSOApi(recipe_api.RecipeApi):
     """API for SSO utility functions."""
+
+    m: DEPS
 
     def __init__(self, props: InputProperties, *args, **kwargs):
         super().__init__(*args, **kwargs)

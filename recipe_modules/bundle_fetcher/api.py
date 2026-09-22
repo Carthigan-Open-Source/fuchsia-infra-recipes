@@ -4,11 +4,18 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from recipe_engine import recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 
 class BundleFetcherApi(recipe_api.RecipeApi):
     """APIs for interacting with the bundle_fetcher tool."""
+
+    m: DEPS
 
     def __call__(self, *args, **kwargs):
         name = kwargs.pop("name", "bundle_fetcher")

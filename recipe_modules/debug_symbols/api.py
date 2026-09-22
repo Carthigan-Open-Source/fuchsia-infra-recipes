@@ -4,11 +4,18 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from recipe_engine import recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 
 class DebugSymbolsApi(recipe_api.RecipeApi):
     """APIs for fetching and uploading debug symbols."""
+
+    m: DEPS
 
     def fetch_and_upload(self, packages, version, buckets):
         """Fetch CIPD debug symbol packages at a common version, and upload

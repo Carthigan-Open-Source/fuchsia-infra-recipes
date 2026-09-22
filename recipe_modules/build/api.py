@@ -10,6 +10,7 @@ import dataclasses
 import difflib
 import functools
 import json
+from typing import TYPE_CHECKING
 
 from google.protobuf import json_format as jsonpb
 
@@ -30,6 +31,9 @@ from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
 from RECIPE_MODULES.fuchsia.checkout.api import FuchsiaCheckoutResults
 
 from .orchestration_inputs import TestOrchestrationInputs
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 # `fint set` and `fint build`, respectively, will write these files to the
 # artifact directory specified by the context spec.
@@ -1074,6 +1078,8 @@ class GNResults:
 
 class FuchsiaBuildApi(recipe_api.RecipeApi):
     """APIs for building Fuchsia."""
+
+    m: DEPS
 
     # Name of the top-level nest step created by `with_options()` that contains
     # all of the other build steps. Can be used by orchestrator recipes to

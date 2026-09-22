@@ -13,12 +13,17 @@ from __future__ import annotations
 
 import traceback
 from collections.abc import Mapping, Sequence
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from recipe_engine import recipe_api
 
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
+
 
 class UtilsApi(recipe_api.RecipeApi):
+    m: DEPS
+
     def retry(
         self,
         func,

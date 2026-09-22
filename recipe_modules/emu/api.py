@@ -4,10 +4,17 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from recipe_engine import recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 
 class EmuApi(recipe_api.RecipeApi):
+    m: DEPS
+
     def is_emulator_type(self, device_type):
         """Determines if the given device is an emulator.
 

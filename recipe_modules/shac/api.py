@@ -7,13 +7,16 @@ from __future__ import annotations
 import collections
 import dataclasses
 import functools
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from recipe_engine import config_types, recipe_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.common.proto.findings import findings as findings_pb
 from PB.go.fuchsia.dev.shac_project.shac.internal.sarif import sarif as sarif_pb2
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 # Keep in sync with the Aye-Aye configs; see http://cl/744779279.
 #
@@ -33,6 +36,8 @@ class ShacFindings:
 
 
 class ShacApi(recipe_api.RecipeApi):
+    m: DEPS
+
     def _resultdb_wrap(self, cmd, *args, **kwargs):
         if self.m.resultdb.enabled:
             return self.m.resultdb.wrap(cmd, *args, **kwargs)

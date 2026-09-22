@@ -8,13 +8,16 @@ from __future__ import annotations
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from recipe_engine import config_types, recipe_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb
 from PB.go.chromium.org.luci.common.proto.findings import findings as findings_pb
 from PB.recipe_engine import result as result_pb
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 DEFAULT_FLAPJACK_VERSION = "dogfood"
 DEFAULT_GCP_PROJECT = (
@@ -37,6 +40,8 @@ class CriticFinding:
 
 class FlapjackApi(recipe_api.RecipeApi):
     """API for running Flapjack static analysis on changelists."""
+
+    m: DEPS
 
     def __call__(
         self,

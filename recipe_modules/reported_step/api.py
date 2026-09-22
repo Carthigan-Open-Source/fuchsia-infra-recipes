@@ -4,10 +4,15 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from recipe_engine import recipe_api
 
 from PB.go.chromium.org.luci.resultdb.proto.v1.failure_reason import FailureReason
 from PB.go.chromium.org.luci.resultdb.proto.v1.test_result import TestResult
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 # step_name must include all parents steps separated by | (pipe), this is the
 # default for `step.name` e.g. parent|nested|step
@@ -220,6 +225,8 @@ class ReportedStepApi(recipe_api.RecipeApi):
     """ReportedStepApi is a wrapper for steps that can be treated as tests,
     i.e. they verify the code on some criteria, emit logs, can fail the build,
     etc. And whose results should be uploaded to resultdb"""
+
+    m: DEPS
 
     def prepare_step(self, test_id, step):
         """

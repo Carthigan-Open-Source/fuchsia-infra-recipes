@@ -7,6 +7,7 @@ from __future__ import annotations
 import os
 from contextlib import contextmanager
 from enum import Enum
+from typing import TYPE_CHECKING
 
 from google.protobuf import json_format
 
@@ -17,6 +18,9 @@ from PB.go.fuchsia.dev.foundry_x.re_client.api.stats import stats as stats_pb2
 from PB.recipe_modules.fuchsia.rbe import rbe_metrics
 
 from RECIPE_MODULES.fuchsia.utils import pluralize
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 RECLIENT_CXX_WRAPPER = "reclient-cxx-wrapper.sh"
 
@@ -93,6 +97,8 @@ def record_to_bq_dict(record):
 class RbeApi(recipe_api.RecipeApi):
     """RemoteExecutionApi contains helper functions for using remote execution
     services via re-client/re-proxy."""
+
+    m: DEPS
 
     class AbsolutePathPolicy(Enum):
         """This controls how absolute paths are to be treated.

@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from recipe_engine import recipe_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
@@ -12,6 +14,9 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
 )
 from PB.recipe_modules.fuchsia.builder_state.properties import InputProperties
 
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
+
 
 class BuilderStateApi(recipe_api.RecipeApi):
     """Provides common logic for passing generic "state" data between
@@ -19,6 +24,8 @@ class BuilderStateApi(recipe_api.RecipeApi):
 
     `state` can be any JSON-serializable Python object.
     """
+
+    m: DEPS
 
     def __init__(self, props: InputProperties, *args, **kwargs):
         super().__init__(*args, **kwargs)

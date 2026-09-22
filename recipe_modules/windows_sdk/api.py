@@ -10,8 +10,12 @@ Available only to Google-run bots.
 from __future__ import annotations
 
 from contextlib import contextmanager
+from typing import TYPE_CHECKING
 
 from recipe_engine import recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 WINDOWS_SDK_CIPD_PACKAGE = "fuchsia_internal/third_party/sdk/windows"
 WINDOWS_SDK_CIPD_VERSION = (
@@ -21,6 +25,8 @@ WINDOWS_SDK_CIPD_VERSION = (
 
 class WindowsSDKApi(recipe_api.RecipeApi):
     """API for using Windows SDK distributed via CIPD."""
+
+    m: DEPS
 
     def __init__(self, props, *args, **kwargs):
         super().__init__(*args, **kwargs)

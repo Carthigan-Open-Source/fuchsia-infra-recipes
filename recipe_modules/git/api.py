@@ -10,12 +10,15 @@ import datetime
 import hashlib
 import re
 from collections.abc import Callable, Mapping, Sequence
-from typing import Literal, TypedDict
+from typing import TYPE_CHECKING, Literal, TypedDict
 from urllib.parse import urlparse
 
 from recipe_engine import config_types, recipe_api, recipe_test_api, step_data
 
 from PB.recipe_modules.fuchsia.git.properties import InputProperties
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 
 class Author(TypedDict):
@@ -31,6 +34,8 @@ class CherryPair:
 
 class GitApi(recipe_api.RecipeApi):
     """GitApi provides support for Git."""
+
+    m: DEPS
 
     LOCAL_OPERATION_TIMEOUT = datetime.timedelta(minutes=5)
     REMOTE_OPERATION_TIMEOUT = datetime.timedelta(minutes=10)

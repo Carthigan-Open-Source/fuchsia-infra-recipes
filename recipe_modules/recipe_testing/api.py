@@ -10,7 +10,7 @@ import datetime
 import fnmatch
 import functools
 from collections.abc import Mapping
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from google.protobuf import json_format as jsonpb, timestamp_pb2
 
@@ -26,6 +26,9 @@ from PB.recipe_modules.fuchsia.recipe_testing import (
     options as options_pb2,
     properties as properties_pb2,
 )
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 
 class Build:
@@ -81,6 +84,8 @@ def led_task_name(builder: str) -> str:
 
 class RecipeTestingApi(recipe_api.RecipeApi):
     """API for running tests and processing test results."""
+
+    m: DEPS
 
     _recipe_depth: int
     enabled: bool

@@ -6,10 +6,14 @@ from __future__ import annotations
 
 import dataclasses
 import re
+from typing import TYPE_CHECKING
 
 from recipe_engine import recipe_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 # Regex patterns for each part of a release version.
 MAJOR_PATTERN = r"[0-9]{1,10}"
@@ -104,6 +108,8 @@ class ReleaseVersion:
 class ReleaseApi(recipe_api.RecipeApi):
     """The release module provides utilities for release commit and version
     generation on a git repository."""
+
+    m: DEPS
 
     ReleaseVersion = ReleaseVersion
 

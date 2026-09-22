@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
 from recipe_engine import config_types, recipe_api
 
@@ -13,6 +14,9 @@ from PB.recipe_modules.fuchsia.cipd_util.upload_manifest import CIPDUploadManife
 
 from RECIPE_MODULES.recipe_engine.cipd.api import InstallMode, Metadata
 from RECIPE_MODULES.recipe_engine.file.api import SymlinkTree
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 
 class HardlinkTree(SymlinkTree):
@@ -25,6 +29,8 @@ class HardlinkTree(SymlinkTree):
 
 class CIPDUtilApi(recipe_api.RecipeApi):
     """Utilities for interacting with CIPD."""
+
+    m: DEPS
 
     @property
     def platform_name(self) -> str:

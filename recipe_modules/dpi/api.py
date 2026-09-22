@@ -4,9 +4,14 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from recipe_engine import recipe_api
 
 from PB.recipe_modules.fuchsia.dpi.options import DPIUploadOptions
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 SCOPES = [
     "https://www.googleapis.com/auth/cloud-platform",
@@ -16,6 +21,8 @@ SCOPES = [
 
 class DpiAPI(recipe_api.RecipeApi):
     """APIs for running Decentralized Product Integration operations."""
+
+    m: DEPS
 
     Options = DPIUploadOptions
 

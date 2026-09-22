@@ -8,8 +8,12 @@ import dataclasses
 import datetime
 import enum
 import re
+from typing import TYPE_CHECKING
 
 from recipe_engine import recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 # The format used for the "date" field in HTTP responses from requests to the
 # tree status page.
@@ -55,6 +59,8 @@ class TreeStatus:
 
 
 class TreeStatusApi(recipe_api.RecipeApi):
+    m: DEPS
+
     TreeStatus = TreeStatus
 
     @property

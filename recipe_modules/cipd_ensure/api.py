@@ -7,15 +7,20 @@ from __future__ import annotations
 import functools
 import re
 from collections.abc import Sequence
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from recipe_engine import config_types, recipe_api
 
 from PB.infra.roller_metadata import RollerMetadata
 
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
+
 
 class CIPDEnsureApi(recipe_api.RecipeApi):
     """APIs for CIPD ensure files."""
+
+    m: DEPS
 
     OS_RE = re.compile(r"\${os=?([^}]*)}")
     ARCH_RE = re.compile(r"\${arch=?(.*)}")

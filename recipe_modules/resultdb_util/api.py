@@ -5,8 +5,12 @@
 from __future__ import annotations
 
 import contextlib
+from typing import TYPE_CHECKING
 
 from recipe_engine import recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 # TODD(fxbug.dev/91157): Restore the file name once
 # path length issue is properly fixed.
@@ -14,6 +18,8 @@ RESULTDB_FILENAME = "r.j"
 
 
 class ResultDBUtilApi(recipe_api.RecipeApi):
+    m: DEPS
+
     @property
     def resultdb_filename(self):
         """Returns the filename of resultdb's JSON output."""

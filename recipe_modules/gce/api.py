@@ -4,7 +4,12 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from recipe_engine import recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 GCEM_CLIENT_CIPD_PATH = "fuchsia/gce_mediator/client/gcem_client"
 GCEM_CLIENT_CIPD_REVISION = "g3-revision:gce-mediator-client_20210405_RC00"
@@ -12,6 +17,8 @@ GCEM_CLIENT_CIPD_REVISION = "g3-revision:gce-mediator-client_20210405_RC00"
 
 class GCEApi(recipe_api.RecipeApi):
     """API to create GCE Images and Instances via the GCE Mediator"""
+
+    m: DEPS
 
     def _swarming_host(self):
         """Returns the swarming host this task is running on"""

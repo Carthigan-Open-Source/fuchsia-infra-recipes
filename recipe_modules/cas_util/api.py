@@ -5,12 +5,18 @@
 from __future__ import annotations
 
 import datetime
+from typing import TYPE_CHECKING
 
 from recipe_engine import recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 
 class CasUtilApi(recipe_api.RecipeApi):
     """API for archiving and accessing archived files in RBE-CAS."""
+
+    m: DEPS
 
     def upload(
         self,

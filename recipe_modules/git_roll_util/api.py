@@ -8,7 +8,7 @@ import dataclasses
 import datetime
 import re
 from collections.abc import Callable, Sequence
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import urlparse
 
 from recipe_engine import recipe_api
@@ -16,6 +16,9 @@ from recipe_engine import recipe_api
 from RECIPE_MODULES.fuchsia.git import api as git_api
 from RECIPE_MODULES.fuchsia.roll_commit_message import api as roll_commit_message_api
 from RECIPE_MODULES.fuchsia.utils import pluralize
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 # A newline is required between the divider and the real footers. Otherwise the
 # divider will be in the last paragraph of the commit message, which will break
@@ -250,6 +253,8 @@ class BackwardsRollError(recipe_api.InfraFailure):
 
 class GitRepoRollerApi(recipe_api.RecipeApi):
     """GitRepoRollerApi provides logic for roller recipes."""
+
+    m: DEPS
 
     BackwardsRollError = BackwardsRollError
     Roll = Roll

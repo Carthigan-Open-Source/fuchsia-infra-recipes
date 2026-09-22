@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 from functools import cached_property
+from typing import TYPE_CHECKING
 
 from recipe_engine import recipe_api
 
@@ -28,6 +29,9 @@ from .tensorflow import TensorFlow
 from .yasm import Yasm
 from .zlib import Zlib
 from .zstd import Zstd
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 # TODO(haowei): Implement support for mac and win
 
@@ -156,6 +160,8 @@ class Toolchain3PLibs:
 
 class Toolchain3PLibsApi(recipe_api.RecipeApi):
     """APIs for building common libraries which use cmake build systems"""
+
+    m: DEPS
 
     def __call__(
         self, toolchain_dir=None, sysroot_dir=None, manifest=None, compiler_wrapper=None

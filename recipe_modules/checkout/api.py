@@ -7,6 +7,7 @@ from __future__ import annotations
 import contextlib
 import datetime
 import functools
+from typing import TYPE_CHECKING
 from urllib.parse import urlparse
 
 from recipe_engine import config_types, recipe_api
@@ -16,6 +17,9 @@ from PB.go.chromium.org.luci.resultdb.proto.v1 import (
     common as resultdb_common_pb2,
     invocation as invocation_pb2,
 )
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 # Set as an output property and consumed by other recipes code and the results
 # uploader code in google3.
@@ -421,6 +425,8 @@ def _nest(func):
 class CheckoutApi(recipe_api.RecipeApi):
     """An abstraction over how Jiri checkouts are created during Fuchsia CI/CQ
     builds."""
+
+    m: DEPS
 
     CHECKOUT_INFO_PROPERTY = "checkout_info"
     GOT_REVISION_PROPERTY = "got_revision"

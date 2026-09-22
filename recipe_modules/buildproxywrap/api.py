@@ -3,7 +3,12 @@
 # found in the LICENSE file.
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from recipe_engine import recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 
 class BuildProxyWrapInstance:
@@ -123,6 +128,8 @@ class BuildProxyWrapInstance:
 
 class BuildProxyWrapApi(recipe_api.RecipeApi):
     """BuildProxyWrapApi allows callers to run steps with buildproxywrap."""
+
+    m: DEPS
 
     def new_instance(self) -> BuildProxyWrapInstance:
         """Sets up state necessary to run buildproxywrap with sandboxed builds.

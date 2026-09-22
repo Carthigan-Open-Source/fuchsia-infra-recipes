@@ -9,10 +9,14 @@ import functools
 import itertools
 import re
 from contextlib import contextmanager
+from typing import TYPE_CHECKING
 
 from recipe_engine import recipe_api
 
 from PB.go.chromium.org.luci.common.proto.findings import findings as findings_pb
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 Range = collections.namedtuple("Range", "start end")
 
@@ -130,6 +134,8 @@ def _analyzer_name(analyzer_func):
 
 class TriciumAnalyzeApi(recipe_api.RecipeApi):
     """API for running analyses on Tricium."""
+
+    m: DEPS
 
     _FILENAME_RE = re.compile(r"^\+\+\+\ [^/]+/(.*)")
     _CHUNK_RE = re.compile(

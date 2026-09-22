@@ -9,7 +9,7 @@ import contextlib
 import dataclasses
 import datetime
 import itertools
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from recipe_engine import recipe_api
 
@@ -19,6 +19,9 @@ from PB.recipe_engine import result as result_pb2
 from PB.recipe_modules.fuchsia.gerrit_dependency_satisfy import options
 
 from RECIPE_MODULES.fuchsia.utils import pluralize
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 # Timeout for Gerrit API operations.
 GERRIT_TIMEOUT = datetime.timedelta(seconds=120)
@@ -92,6 +95,8 @@ class Change:
 
 
 class GerritDependencySatisfyApi(recipe_api.RecipeApi):
+    m: DEPS
+
     def __call__(self, opts: options.Options, dry_run: bool) -> result_pb2.RawResult:
         results: dict[str, list[str]] = collections.defaultdict(list)
 

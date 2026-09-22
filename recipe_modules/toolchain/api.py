@@ -7,6 +7,7 @@ from __future__ import annotations
 import collections
 import re
 from functools import cached_property
+from typing import TYPE_CHECKING
 
 from google.protobuf import json_format as jsonpb
 
@@ -14,9 +15,14 @@ from recipe_engine import recipe_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
+
 
 class ToolchainApi(recipe_api.RecipeApi):
     """Helpers for building Fuchsia toolchains."""
+
+    m: DEPS
 
     # Maps a platform string in our infrastructure (<os>-<arch>) to the triple
     # for that platform.

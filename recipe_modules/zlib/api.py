@@ -5,14 +5,20 @@
 from __future__ import annotations
 
 from functools import cached_property
+from typing import TYPE_CHECKING
 
 from recipe_engine import recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 
 # TODO(fxbug.dev/122100): Consider deleting this dedicated module since this is
 # now only a very thin wrapper around the checkout and cmake.build_with_ninja().
 class ZlibApi(recipe_api.RecipeApi):
     """APIs for building zlib."""
+
+    m: DEPS
 
     def build(self, platform, cmake_extra_args=(), **kwargs):
         """

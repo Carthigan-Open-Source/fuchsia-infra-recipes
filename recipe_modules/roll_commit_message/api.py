@@ -8,9 +8,12 @@ import abc
 import re
 import textwrap
 from collections.abc import Sequence
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from recipe_engine import recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 # A newline is required between the divider and the real footers. Otherwise the
 # divider will be in the last paragraph of the commit message, which will break
@@ -56,6 +59,8 @@ class BaseRoll(abc.ABC):
 
 class RollCommitMessageApi(recipe_api.RecipeApi):
     """RollCommitMessageApi provides logic for roller recipes."""
+
+    m: DEPS
 
     BaseRoll = BaseRoll
 

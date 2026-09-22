@@ -9,6 +9,7 @@ import datetime
 import functools
 from collections import OrderedDict
 from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
 from recipe_engine import recipe_api
 
@@ -21,11 +22,16 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
 
 from RECIPE_MODULES.fuchsia.utils import pluralize
 
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
+
 DEFAULT_SEARCH_TIMEOUT = datetime.timedelta(minutes=5)
 
 
 class BuildbucketUtilApi(recipe_api.RecipeApi):
     """Module for high-level buildbucket utilities specific to Fuchsia infra."""
+
+    m: DEPS
 
     # The maximum number of bytes allowed in a Buildbucket build's summary
     # markdown.

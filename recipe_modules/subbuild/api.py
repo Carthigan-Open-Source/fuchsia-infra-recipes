@@ -8,7 +8,7 @@ import collections
 import dataclasses
 import datetime
 import re
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from google.protobuf import duration_pb2
 
@@ -22,6 +22,9 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
 )
 
 from RECIPE_MODULES.fuchsia.utils import pluralize
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 # As of 2021-10-19, the `api.buildbucket.collect()` timeout defaults to
 # something too short. We never want subbuild collection to timeout; we'd rather
@@ -88,6 +91,8 @@ class SubbuildResult:
 
 class SubbuildApi(recipe_api.RecipeApi):
     """API for launching subbuilds and collecting the results."""
+
+    m: DEPS
 
     SubbuildResult = SubbuildResult
 

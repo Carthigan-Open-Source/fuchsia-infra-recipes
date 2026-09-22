@@ -5,12 +5,18 @@
 from __future__ import annotations
 
 import functools
+from typing import TYPE_CHECKING
 
 from recipe_engine import recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 
 class GoApi(recipe_api.RecipeApi):
     """GoApi provides support for Go."""
+
+    m: DEPS
 
     def build(self, args, step_name="go build"):
         cmd = [

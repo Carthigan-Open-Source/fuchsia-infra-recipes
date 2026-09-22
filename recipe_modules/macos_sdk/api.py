@@ -11,8 +11,12 @@ from __future__ import annotations
 
 import contextlib
 import datetime
+from typing import TYPE_CHECKING
 
 from recipe_engine import recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 # Map OSX to default XCode versions. Recipes can override
 # this value by setting macos_sdk.version.
@@ -32,6 +36,8 @@ MAC_TOOLCHAIN_CIPD_VERSION = "git_revision:07e67ff89ff11ed0e3071867ed6bb49319a91
 
 class MacOSSDKApi(recipe_api.RecipeApi):
     """API for using OS X SDK distributed via CIPD."""
+
+    m: DEPS
 
     def __init__(self, props, *args, **kwargs):
         super().__init__(*args, **kwargs)

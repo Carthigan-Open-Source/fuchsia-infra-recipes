@@ -4,11 +4,18 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from recipe_engine import recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 
 class ChangeListUtilApi(recipe_api.RecipeApi):
     """APIs for interacting with presubmit-kitchen-sink."""
+
+    m: DEPS
 
     def get_postsubmit_tryjobs(
         self,

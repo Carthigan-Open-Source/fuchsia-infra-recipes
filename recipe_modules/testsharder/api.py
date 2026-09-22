@@ -14,8 +14,12 @@ from __future__ import annotations
 
 import dataclasses
 import re
+from typing import TYPE_CHECKING
 
 from recipe_engine import recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 
 @dataclasses.dataclass(frozen=True)
@@ -197,6 +201,8 @@ class TestsharderApi(recipe_api.RecipeApi):
     The testsharder tool accepts a set of test specifications and
     produces a file containing shards of execution.
     """
+
+    m: DEPS
 
     Shard = Shard
     TestModifier = TestModifier

@@ -4,12 +4,19 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from recipe_engine import recipe_api
 from recipe_engine.config_types import Path
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 
 class DiskUtilApi(recipe_api.RecipeApi):
     """Module for querying and recording disk usage metrics across builds."""
+
+    m: DEPS
 
     def record_usage(
         self,

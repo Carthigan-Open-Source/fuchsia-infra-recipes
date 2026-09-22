@@ -6,8 +6,12 @@ from __future__ import annotations
 
 import dataclasses
 import functools
+from typing import TYPE_CHECKING
 
 from recipe_engine import config_types, recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 SCOPES = [
     "https://www.googleapis.com/auth/cloud-platform",
@@ -26,6 +30,8 @@ class ArtifactMetadata:
 
 class ArtifactVersioningAPI(recipe_api.RecipeApi):
     """APIs for registering versioned assembly artifacts with an update server."""
+
+    m: DEPS
 
     ArtifactMetadata = ArtifactMetadata
 

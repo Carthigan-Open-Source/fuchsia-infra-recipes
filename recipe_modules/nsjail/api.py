@@ -6,8 +6,12 @@ from __future__ import annotations
 
 import collections
 import functools
+from typing import TYPE_CHECKING
 
 from recipe_engine import config_types, recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 NSJAIL_PKG = "infra/3pp/tools/nsjail/${platform}"
 
@@ -268,6 +272,8 @@ class NsjailCmdBuilder:
 
 class NsjailApi(recipe_api.RecipeApi):
     """NsjailApi allows callers to run steps in lightweight sandboxes."""
+
+    m: DEPS
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

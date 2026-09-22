@@ -4,13 +4,20 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from recipe_engine import recipe_api
 
 from PB.recipe_modules.fuchsia.fxt.options import Options
 
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
+
 
 class FxtApi(recipe_api.RecipeApi):
     """APIs for the Fuchsia external tests client."""
+
+    m: DEPS
 
     Options = Options
 

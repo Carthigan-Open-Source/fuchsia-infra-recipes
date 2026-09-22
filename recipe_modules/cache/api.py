@@ -5,8 +5,12 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
+from typing import TYPE_CHECKING
 
 from recipe_engine import recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 # Name of the file whose presence indicates a corrupted cache.
 #
@@ -16,6 +20,8 @@ GUARD_FILE_NAME = ".GUARD_FILE"
 
 
 class CacheApi(recipe_api.RecipeApi):
+    m: DEPS
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._enabled = set()

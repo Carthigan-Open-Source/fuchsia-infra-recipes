@@ -4,11 +4,18 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from recipe_engine import recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 
 class TomlApi(recipe_api.RecipeApi):
     """Provides functions to parse TOML files."""
+
+    m: DEPS
 
     def read_file(self, name, file_path, test_data=None):
         """Parse a TOML file and return its content as a dictionary.

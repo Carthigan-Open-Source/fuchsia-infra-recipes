@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import contextlib
+from typing import TYPE_CHECKING
 
 from recipe_engine import recipe_api
 
@@ -14,6 +15,9 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
 
 from RECIPE_MODULES.fuchsia.utils import pluralize
 
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
+
 AUTOCORRELATOR_MAX_SUMMARY_SIZE = 750
 AUTOCORRELATOR_HEADER = "This failure may be a false rejection."
 AUTOCORRELATOR_FOOTER = "Original failure continues below."
@@ -21,6 +25,8 @@ AUTOCORRELATOR_FOOTER = "Original failure continues below."
 
 class AutocorrelatorApi(recipe_api.RecipeApi):
     """APIs for finding correlations between failures in Fuchsia CI/CQ."""
+
+    m: DEPS
 
     AUTOCORRELATOR_HEADER = AUTOCORRELATOR_HEADER
 

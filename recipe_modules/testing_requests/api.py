@@ -5,10 +5,14 @@
 from __future__ import annotations
 
 import hashlib
+from typing import TYPE_CHECKING
 
 from recipe_engine import recipe_api
 
 from RECIPE_MODULES.fuchsia.gce import api as gce_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 # The path to the botanist config on the host.
 BOTANIST_DEVICE_CONFIG = "/etc/botanist/config.json"
@@ -24,6 +28,8 @@ BLOB_DOWNLOAD_MANIFEST = "blob_downloads.json"
 
 class TestingRequestsApi(recipe_api.RecipeApi):
     """APIs for constructing Swarming task requests to test Fuchsia."""
+
+    m: DEPS
 
     SNAPSHOT_NAME = "snapshot.zip"
     SERIAL_LOG_DIR = "serial_logs"

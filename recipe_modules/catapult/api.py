@@ -4,13 +4,20 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from recipe_engine import recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 CATAPULT_URL = "https://chromeperf.appspot.com"
 
 
 class CatapultApi(recipe_api.RecipeApi):
     """CatapultApi provides support for the Catapult infra tool."""
+
+    m: DEPS
 
     @property
     def _catapult(self):

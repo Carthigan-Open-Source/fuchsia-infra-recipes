@@ -5,8 +5,12 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
+from typing import TYPE_CHECKING
 
 from recipe_engine import recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 
 class ResultStoreApi(recipe_api.RecipeApi):
@@ -14,6 +18,8 @@ class ResultStoreApi(recipe_api.RecipeApi):
 
     Specifically, this configures and uses tools from the 'rsclient' package.
     """
+
+    m: DEPS
 
     def __init__(self, props, *args, **kwargs):
         super().__init__(*args, **kwargs)

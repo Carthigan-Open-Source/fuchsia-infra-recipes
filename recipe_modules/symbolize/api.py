@@ -6,8 +6,12 @@ from __future__ import annotations
 
 import collections
 from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
 from recipe_engine import config_types, recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 # 5 minutes should be long enough for symbol downloading & symbolizing.
 SYMBOLIZER_TIMEOUT_SECS = 5 * 60
@@ -15,6 +19,8 @@ SYMBOLIZER_TIMEOUT_SECS = 5 * 60
 
 class SymbolizeApi(recipe_api.RecipeApi):
     """Symbolizes logs."""
+
+    m: DEPS
 
     OUTPUT_JSON = "symbolizer-output.json"
 

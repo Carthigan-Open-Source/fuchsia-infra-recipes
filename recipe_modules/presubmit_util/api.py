@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import json
+from typing import TYPE_CHECKING
 
 from recipe_engine import recipe_api
 
@@ -13,9 +14,14 @@ from PB.recipe_modules.fuchsia.presubmit_util.options import Options
 
 from RECIPE_MODULES.fuchsia.utils import nice_duration, pluralize
 
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
+
 
 class PresubmitUtilApi(recipe_api.RecipeApi):
     """APIs for running presubmit tests in external projects."""
+
+    m: DEPS
 
     Options = Options
 

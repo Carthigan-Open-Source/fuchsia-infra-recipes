@@ -5,13 +5,18 @@
 from __future__ import annotations
 
 import datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from recipe_engine import recipe_api, step_data
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 
 class GitilesApi(recipe_api.RecipeApi):
     """Module for polling a Git repository using the Gitiles web interface."""
+
+    m: DEPS
 
     def log(
         self,

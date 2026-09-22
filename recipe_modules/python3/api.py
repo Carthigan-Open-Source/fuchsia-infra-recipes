@@ -4,11 +4,18 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from recipe_engine import recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 
 class Python3Api(recipe_api.RecipeApi):
     """API for running scripts with python3."""
+
+    m: DEPS
 
     def __call__(self, name, args, **kwargs):
         """Run a script using python3.

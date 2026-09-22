@@ -4,8 +4,12 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
 from recipe_engine import recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 DEFAULT_SNAPSHOTS_PER_DISK: int = 6
 DEFAULT_SOURCE_DISKS: int = 2
@@ -22,6 +26,8 @@ DEFAULT_WARMUP_TIMEOUT_SECS: int = 30
 
 class GCEDiskManager(recipe_api.RecipeApi):
     """Module for interacting with GCEDiskManager"""
+
+    m: DEPS
 
     @property
     def MOUNT_PATH(self):

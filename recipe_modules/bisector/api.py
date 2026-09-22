@@ -69,7 +69,7 @@ import datetime
 import fnmatch
 import json
 from collections.abc import Sequence
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from google.protobuf import json_format as jsonpb
 
@@ -85,6 +85,9 @@ from PB.recipe_engine import result as result_pb
 from PB.recipe_modules.fuchsia.bisector import properties as properties_pb2
 from PB.recipe_modules.fuchsia.bisector.options import Options as BisectorOptions
 from PB.recipe_modules.fuchsia.bisector.properties import Commit, InputProperties
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 USER_AGENT_KEY = "user_agent"
 BISECTOR_USER_AGENT = "bisector"
@@ -125,6 +128,8 @@ class AgeCommit:
 
 
 class BisectorApi(recipe_api.RecipeApi):
+    m: DEPS
+
     props: InputProperties
 
     def __init__(

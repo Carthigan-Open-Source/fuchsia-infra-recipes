@@ -4,11 +4,18 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from recipe_engine import recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 
 class BigQueryApi(recipe_api.RecipeApi):
     """APIs for BigQuery."""
+
+    m: DEPS
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

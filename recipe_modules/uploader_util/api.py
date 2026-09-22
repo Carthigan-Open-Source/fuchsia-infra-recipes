@@ -4,9 +4,12 @@
 
 from __future__ import annotations
 
-from typing import NamedTuple
+from typing import TYPE_CHECKING, NamedTuple
 
 from recipe_engine import config_types, recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 
 class UploaderRevisionResult(NamedTuple):
@@ -16,6 +19,8 @@ class UploaderRevisionResult(NamedTuple):
 
 class UploaderUtilApi(recipe_api.RecipeApi):
     """Utilities for orchestrating CIPD uploader recipes."""
+
+    m: DEPS
 
     def prepare_checkout(
         self,

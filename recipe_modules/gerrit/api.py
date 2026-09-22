@@ -7,7 +7,7 @@ from __future__ import annotations
 import functools
 import re
 from collections.abc import Mapping, Sequence
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import urlparse
 
 from recipe_engine import recipe_api, step_data
@@ -15,12 +15,17 @@ from recipe_engine import recipe_api, step_data
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.common.proto.gerrit import gerrit as gerrit_pb2
 
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
+
 # The return type of api.gerrit.change.change_details().
 ChangeDetails = dict[str, Any]
 
 
 class GerritApi(recipe_api.RecipeApi):
     """Module for querying a Gerrit host through the Gerrit API."""
+
+    m: DEPS
 
     def host_basename(self, host: str) -> str:
         """https://fuchsia-review.googlesource.com/fuchsia -> fuchsia"""

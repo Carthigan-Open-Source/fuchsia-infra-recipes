@@ -8,12 +8,16 @@ from __future__ import annotations
 import abc
 import dataclasses
 import itertools
+from typing import TYPE_CHECKING
 from urllib.parse import urlparse
 
 from recipe_engine import recipe_api
 
 from RECIPE_MODULES.fuchsia.utils import pluralize
 from RECIPE_MODULES.recipe_engine.swarming import api as swarming_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 DEFAULT_MAX_ATTEMPTS = 2
 
@@ -384,6 +388,8 @@ class TriggeredTask(Task):
 
 class RetrySwarmingApi(recipe_api.RecipeApi):
     """Launch and retry swarming jobs until they pass or we hit max attempts."""
+
+    m: DEPS
 
     Task = Task
     TriggeredTask = TriggeredTask

@@ -5,8 +5,12 @@
 from __future__ import annotations
 
 import dataclasses
+from typing import TYPE_CHECKING
 
 from recipe_engine import config_types, recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 
 @dataclasses.dataclass
@@ -17,6 +21,8 @@ class Bug:
 
 class IssueTrackerApi(recipe_api.RecipeApi):
     """APIs for IssueTracker."""
+
+    m: DEPS
 
     Bug = Bug
 

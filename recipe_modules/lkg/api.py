@@ -4,11 +4,18 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from recipe_engine import recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 
 class LKGApi(recipe_api.RecipeApi):
     """APIs for retrieving last-known-good entities."""
+
+    m: DEPS
 
     def revision(
         self, step_name, builders, gitiles_ref=None, search_range=100, test_data=None

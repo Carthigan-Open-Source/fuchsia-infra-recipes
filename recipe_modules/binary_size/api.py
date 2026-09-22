@@ -4,13 +4,20 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from recipe_engine import recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 SCOPES = ["https://www.googleapis.com/auth/cloud-platform"]
 
 
 class BinarySizeApi(recipe_api.RecipeApi):
     """APIs for checking and diffing binary sizes."""
+
+    m: DEPS
 
     # This exit code indicates that the CI build was not successful and thus the
     # the size diff could not be computed.

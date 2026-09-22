@@ -11,7 +11,7 @@ import functools
 import itertools
 import re
 from collections.abc import Sequence
-from typing import TypedDict
+from typing import TYPE_CHECKING, TypedDict
 
 from google.protobuf import json_format
 
@@ -27,6 +27,9 @@ from PB.recipe_modules.fuchsia.gerrit_auto_submit import (
 
 from RECIPE_MODULES.fuchsia.tree_status import api as tree_status_api
 from RECIPE_MODULES.fuchsia.utils import pluralize
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 # Timeout for Gerrit API operations.
 GERRIT_TIMEOUT = datetime.timedelta(minutes=2)
@@ -78,6 +81,8 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
       - labelAs-Fuchsia-Auto-Submit (or whatever auto-submit label you use)
       - rebase
     """
+
+    m: DEPS
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

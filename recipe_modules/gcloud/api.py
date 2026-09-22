@@ -5,13 +5,18 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from recipe_engine import config_types, recipe_api, step_data
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 
 class GCloudApi(recipe_api.RecipeApi):
     """GCloudApi provides support for common gcloud operations."""
+
+    m: DEPS
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

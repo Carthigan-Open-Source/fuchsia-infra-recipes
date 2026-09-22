@@ -7,10 +7,13 @@ from __future__ import annotations
 import dataclasses
 import datetime
 from collections.abc import Sequence
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import urlparse
 
 from recipe_engine import recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 
 @dataclasses.dataclass(frozen=True)
@@ -49,6 +52,8 @@ class BakingDelayApi(recipe_api.RecipeApi):
       write new sentinels, while local dry-runs and try-jobs operate in
       read-only mode.
     """
+
+    m: DEPS
 
     BUCKET = "fuchsia-third-party-age"
 

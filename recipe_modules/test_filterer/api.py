@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
 from google.protobuf import json_format
 
@@ -13,6 +14,9 @@ from PB.go.chromium.org.luci.swarming.proto.api_v2 import swarming as swarming_p
 
 from RECIPE_MODULES.fuchsia.testsharder.api import Shard
 from RECIPE_MODULES.recipe_engine.swarming.api import TaskRequest
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 
 @dataclass
@@ -31,6 +35,8 @@ class TestFiltererMetadata:
 
 class TestFiltererApi(recipe_api.RecipeApi):
     """API for interacting with the cmd line tool for presubmit retries."""
+
+    m: DEPS
 
     def _convert_task_requests_to_jsonish(self, task_requests):
         task_requests_json = []

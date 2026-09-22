@@ -9,6 +9,7 @@ import dataclasses
 import hashlib
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
 from recipe_engine import recipe_api
 from recipe_engine.config_types import Path
@@ -17,6 +18,9 @@ from RECIPE_MODULES.fuchsia.build.orchestration_inputs import TestOrchestrationI
 from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
 from RECIPE_MODULES.fuchsia.testsharder.api import Shard
 from RECIPE_MODULES.fuchsia.utils import nice_duration, pluralize
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 # Name of the file produced by a testing task that contains results and outputs
 # of the tests that were run.
@@ -897,6 +901,8 @@ class TestingMetrics:
 
 class TestingApi(recipe_api.RecipeApi):
     """API for running tests and processing test results."""
+
+    m: DEPS
 
     FuchsiaTestResults = FuchsiaTestResults
 

@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import re
+from typing import TYPE_CHECKING
 
 from recipe_engine import config_types, recipe_api
 
@@ -18,6 +19,9 @@ from RECIPE_MODULES.fuchsia.validate_lucicfg.test_api import (
     NEW_BUILDERS_IN_CQ_MSG,
 )
 
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
+
 # lucicfg version used when the `lucicfg_ensure_file` option is not set.
 # TODO(olivernewman): Convert each repository that uses this recipe to declare a
 # compatible lucicfg version in a cipd.ensure checked into the repo that this
@@ -28,6 +32,8 @@ LUCICFG_CIPD_PACKAGE = "infra/tools/luci/lucicfg/${platform}"
 
 class ValidateLucicfgApi(recipe_api.RecipeApi):
     """Module for polling, parsing, and validating luci config files."""
+
+    m: DEPS
 
     NEW_BUILDERS_IN_CQ_MSG = NEW_BUILDERS_IN_CQ_MSG
     CQ_BUILDERS_DELETED_MSG = CQ_BUILDERS_DELETED_MSG

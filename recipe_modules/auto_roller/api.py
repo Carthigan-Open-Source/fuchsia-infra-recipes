@@ -12,7 +12,7 @@ import itertools
 import re
 import textwrap
 from collections.abc import Callable, Mapping, Sequence
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from recipe_engine import config_types, engine_types, recipe_api, step_data
 
@@ -26,6 +26,9 @@ from PB.recipe_engine import result
 from PB.recipe_modules.fuchsia.auto_roller.options import Options
 
 from RECIPE_MODULES.fuchsia.git import api as git_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 DEFAULT_UPSTREAM_REF = "main"
 
@@ -306,6 +309,8 @@ class GerritChange:
 
 class AutoRollerApi(recipe_api.RecipeApi):
     """API for writing auto-roller recipes."""
+
+    m: DEPS
 
     Options = Options
 

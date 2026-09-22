@@ -4,7 +4,12 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from recipe_engine import recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 PLATFORM_TO_TRIPLE = {
     "fuchsia-amd64": "x86_64-fuchsia",
@@ -118,6 +123,8 @@ class Platform:
 
 
 class PlatformUtilApi(recipe_api.RecipeApi):
+    m: DEPS
+
     def platform(self, name):
         return Platform(self.m, *name.split("-", 2))
 

@@ -5,12 +5,18 @@
 from __future__ import annotations
 
 from functools import cached_property, lru_cache
+from typing import TYPE_CHECKING
 
 from recipe_engine import recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 
 class TensorFlowApi(recipe_api.RecipeApi):
     """Provides functions to interact with TensorFlow installed via vpython."""
+
+    m: DEPS
 
     @property
     def aot_compiler(self):

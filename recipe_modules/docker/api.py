@@ -6,12 +6,18 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from functools import cached_property
+from typing import TYPE_CHECKING
 
 from recipe_engine import recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 
 class DockerApi(recipe_api.RecipeApi):
     """Provides steps to connect and run Docker images."""
+
+    m: DEPS
 
     def __call__(self, *args, **kwargs):
         """Executes specified docker command.

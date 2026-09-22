@@ -4,11 +4,18 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from recipe_engine import recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 
 class GSUtilApi(recipe_api.RecipeApi):
     """GSUtilApi provides support for GSUtil."""
+
+    m: DEPS
 
     def join(self, *parts):
         """Constructs a GS path from composite parts."""

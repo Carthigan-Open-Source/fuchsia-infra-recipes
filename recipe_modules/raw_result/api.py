@@ -8,11 +8,15 @@ from __future__ import annotations
 
 import functools
 from collections.abc import Callable
+from typing import TYPE_CHECKING
 
 from recipe_engine import recipe_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb
 from PB.recipe_engine import result as result_pb
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 
 def _get_reasons(*exceptions: Exception) -> list[str]:
@@ -100,6 +104,8 @@ def wrap_run_steps(RunSteps: Callable[..., result_pb.RawResult | None]):
 
 
 class RawResultApi(recipe_api.RecipeApi):
+    m: DEPS
+
     @property
     def bisector(self):
         # Don't make all recipes using this module also explicitly depend on

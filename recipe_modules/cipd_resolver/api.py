@@ -4,11 +4,18 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from recipe_engine import recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 
 class CipdResolverApi(recipe_api.RecipeApi):
     """API for finding common tags from a list of CIPD packages."""
+
+    m: DEPS
 
     def resolve_common_tags(
         self,

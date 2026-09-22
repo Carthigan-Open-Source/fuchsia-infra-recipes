@@ -10,16 +10,21 @@ import json
 import re
 from collections import namedtuple
 from collections.abc import Mapping, Sequence
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import urlparse
 
 from recipe_engine import recipe_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
+
 
 class GitCheckoutApi(recipe_api.RecipeApi):
     """GitCheckoutApi provides support for cloning repositories using pure git."""
+
+    m: DEPS
 
     _GIT_HASH_RE = re.compile("[0-9a-fA-F]{40}")
 

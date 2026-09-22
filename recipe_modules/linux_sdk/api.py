@@ -5,12 +5,18 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
+from typing import TYPE_CHECKING
 
 from recipe_engine import recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 
 class LinuxSDKApi(recipe_api.RecipeApi):
     """API for the Linux SDK."""
+
+    m: DEPS
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

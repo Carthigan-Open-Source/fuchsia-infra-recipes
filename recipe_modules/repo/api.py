@@ -5,12 +5,18 @@
 from __future__ import annotations
 
 import datetime
+from typing import TYPE_CHECKING
 
 from recipe_engine import recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 
 class RepoApi(recipe_api.RecipeApi):
     """APIs for invoking the repo tool."""
+
+    m: DEPS
 
     def checkout_from_build_input(
         self, remote, path, fallback_ref=None, timeout=datetime.timedelta(minutes=15)

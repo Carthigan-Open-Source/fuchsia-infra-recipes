@@ -9,6 +9,7 @@ import dataclasses
 import datetime
 import functools
 from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
 from recipe_engine import recipe_api
 
@@ -19,6 +20,9 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
 )
 
 import RECIPE_MODULES.fuchsia.buildbucket_util.api as buildbucket_util
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 
 @dataclasses.dataclass
@@ -46,6 +50,8 @@ class BuilderStatus:
 
 class BuilderStatusApi(recipe_api.RecipeApi):
     """Check the status of builders."""
+
+    m: DEPS
 
     BuilderStatus = BuilderStatus
 

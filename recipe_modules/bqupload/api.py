@@ -4,11 +4,18 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from recipe_engine import recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 
 class BquploadApi(recipe_api.RecipeApi):
     """BquploadApi provides support for BigQuery upload."""
+
+    m: DEPS
 
     @property
     def _bqupload_tool(self):

@@ -4,7 +4,12 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from recipe_engine import recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 # [finished actions/remaining actions](running actions)
 DEFAULT_NINJA_STATUS = "[%%f/%%t](%%r) "
@@ -18,6 +23,8 @@ class NinjaApi(recipe_api.RecipeApi):
     Ninja directly. Only recipes that build code outside of a Fuchsia
     checkout should use this `ninja` module.
     """
+
+    m: DEPS
 
     def __call__(
         self,

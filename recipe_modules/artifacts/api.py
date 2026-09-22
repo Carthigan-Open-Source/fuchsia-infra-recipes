@@ -4,7 +4,12 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from recipe_engine import recipe_api
+
+if TYPE_CHECKING:  # pragma: no cover
+    from . import DEPS
 
 # The path to the private key used to sign release builds. Only set on release
 # builders.
@@ -17,6 +22,8 @@ TRANSIENT_ERROR_RETCODE = 3
 
 class ArtifactsApi(recipe_api.RecipeApi):
     """API for interacting with build and test artifacts."""
+
+    m: DEPS
 
     GCS_BUCKET_PROPERTY = "artifact_gcs_bucket"
 
