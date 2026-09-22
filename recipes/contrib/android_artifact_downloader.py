@@ -30,6 +30,7 @@ from RECIPE_MODULES.fuchsia import (
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.recipe_engine import (
     archive as archive_module,
+    buildbucket as buildbucket_module,
     cipd as cipd_module,
     file as file_module,
     json as json_module,
@@ -44,6 +45,7 @@ from RECIPE_MODULES.recipe_engine import (
 class DEPS(recipe_api.RecipeScriptApi):
     archive: archive_module.API
     artifact_versioning: artifact_versioning_module.API
+    buildbucket: buildbucket_module.API
     cas_util: cas_util_module.API
     cipd: cipd_module.API
     cipd_ensure: cipd_ensure_module.API
@@ -66,11 +68,17 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
     raw_io: raw_io_module.TEST_API
 
 
-# Service account used to obtain OAuth for accessing Android build service.
+# Service account used to obtain OAuth for accessing Android build service
+# on internal builders.
 # We use LUCI Auth Impersonation go/luci-authorization#service-accounts-impersonation
 # to get authentication for accessing Android build API. This allows us to keep
 # separate Cloud projects for using different Google Cloud APIs.
 SERVICE_ACCOUNT = "buildbot-atp@fuchsia-hsp.iam.gserviceaccount.com"
+
+# Cloud project used for Android Build API v4 quota when running on public
+# builders with their ambient @fuchsia-service-accounts.iam.gserviceaccount.com
+# identity.
+USER_PROJECT = "fuchsia-hsp"
 
 # Auth scope used with luci-auth. Note that we need the additional scope
 # "https://www.googleapis.com/auth/androidbuild.internal" in order to access
@@ -156,15 +164,7 @@ def RunSteps(api: DEPS, props):
 
     # Download all artifacts from the build.
     download_root = api.path.mkdtemp(bid)
-    args = [
-        luci_auth,
-        "context",
-        "-scopes",
-        " ".join(SCOPES),
-        "-act-as-service-account",
-        SERVICE_ACCOUNT,
-        "--",
-        ab_downloader,
+    args = ab_downloader_base_args(api, luci_auth, ab_downloader) + [
         "-bid",
         bid,
         "-output",
@@ -241,17 +241,33 @@ def RunSteps(api: DEPS, props):
     )
 
 
-def find_bid(api: DEPS, artifacts, branch, luci_auth, ab_downloader):
-    with api.step.nest("find latest build containing all artifacts"):
-        args = [
+def ab_downloader_base_args(api: DEPS, luci_auth, ab_downloader):
+    if api.buildbucket.build.builder.project == "fuchsia":
+        return [
             luci_auth,
             "context",
             "-scopes",
             " ".join(SCOPES),
-            "-act-as-service-account",
-            SERVICE_ACCOUNT,
             "--",
             ab_downloader,
+            "-user_project",
+            USER_PROJECT,
+        ]
+    return [
+        luci_auth,
+        "context",
+        "-scopes",
+        " ".join(SCOPES),
+        "-act-as-service-account",
+        SERVICE_ACCOUNT,
+        "--",
+        ab_downloader,
+    ]
+
+
+def find_bid(api: DEPS, artifacts, branch, luci_auth, ab_downloader):
+    with api.step.nest("find latest build containing all artifacts"):
+        args = ab_downloader_base_args(api, luci_auth, ab_downloader) + [
             "-find_bid",
             "-branch",
             branch,
@@ -587,7 +603,7 @@ def GenTests(api: TEST_DEPS):
     )
 
     yield (
-        api.buildbucket_util.test("dry_run")
+        api.buildbucket_util.test("dry_run", project="turquoise")
         + properties(dry_run=True)
         + api.step_data(
             "register artifact versions.get artifact metadata: path-to-pkg_tmp_1.ffx product get-version path-to-pkg_tmp_1",
