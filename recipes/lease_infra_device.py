@@ -41,7 +41,7 @@ DEFAULT_LEASE_DURATION_MINUTES = 60
 MAX_LEASE_DURATION_MINUTES = 60
 
 # Default pool
-DEFAULT_POOL = "fuchsia.tests"
+DEFAULT_POOL = "fuchsia.tests.cell"
 
 # Allowed device types. Only devices that have fuchsia cell host testbeds can be leased.
 ALLOWED_DEVICE_TYPES = {"Sorrel", "Iris"}

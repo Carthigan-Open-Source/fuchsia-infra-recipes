@@ -58,7 +58,7 @@
       "-server",
       "https://example.swarmingserver.appspot.com",
       "-json-input",
-      "{\"requests\": [{\"name\": \"lease_infra_device\", \"priority\": \"200\", \"service_account\": \"my-service-account@fuchsia-infra.iam.gserviceaccount.com\", \"task_slices\": [{\"expiration_secs\": \"300\", \"properties\": {\"command\": [\"echo\", \"lease successful!\"], \"containment\": {\"containment_type\": \"NONE\"}, \"dimensions\": [{\"key\": \"device_type\", \"value\": \"Sorrel\"}, {\"key\": \"host_isolation\", \"value\": \"cell\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [], \"env_prefixes\": [], \"execution_timeout_secs\": \"3600\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"io_timeout_secs\": \"60\", \"outputs\": [], \"relative_cwd\": \"\"}, \"wait_for_capacity\": false}]}]}",
+      "{\"requests\": [{\"name\": \"lease_infra_device\", \"priority\": \"200\", \"service_account\": \"my-service-account@fuchsia-infra.iam.gserviceaccount.com\", \"task_slices\": [{\"expiration_secs\": \"300\", \"properties\": {\"command\": [\"echo\", \"lease successful!\"], \"containment\": {\"containment_type\": \"NONE\"}, \"dimensions\": [{\"key\": \"device_type\", \"value\": \"Sorrel\"}, {\"key\": \"host_isolation\", \"value\": \"cell\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests.cell\"}], \"env\": [], \"env_prefixes\": [], \"execution_timeout_secs\": \"3600\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"io_timeout_secs\": \"60\", \"outputs\": [], \"relative_cwd\": \"\"}, \"wait_for_capacity\": false}]}]}",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -104,7 +104,7 @@
       "@@@STEP_LOG_LINE@json.input@              },@@@",
       "@@@STEP_LOG_LINE@json.input@              {@@@",
       "@@@STEP_LOG_LINE@json.input@                \"key\": \"pool\",@@@",
-      "@@@STEP_LOG_LINE@json.input@                \"value\": \"fuchsia.tests\"@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"value\": \"fuchsia.tests.cell\"@@@",
       "@@@STEP_LOG_LINE@json.input@              }@@@",
       "@@@STEP_LOG_LINE@json.input@            ],@@@",
       "@@@STEP_LOG_LINE@json.input@            \"env\": [],@@@",
