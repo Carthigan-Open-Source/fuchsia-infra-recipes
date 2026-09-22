@@ -3337,8 +3337,6 @@
       "--bindmount",
       "[CLEANUP]/buildproxy_socket_dir_tmp_1",
       "--bindmount",
-      "[CLEANUP]/buildproxy_socket_dir_tmp_1/foo.sock",
-      "--bindmount",
       "[CLEANUP]/fint_artifacts_tmp_1",
       "--bindmount_ro",
       "[CLEANUP]/fint_tmp_1/fint",

@@ -112,8 +112,11 @@ class BuildProxyWrapInstance:
             str,
             [
                 # Used by buildproxywrap to share IPC sockets with the sandbox.
+                # Note: We must only mount the parent socket directory itself.
+                # Attempting to mount individual UNIX domain socket files inside
+                # nsjail fails with ENXIO because nsjail opens them with O_RDONLY,
+                # which fails if there is no active listener yet.
                 self._socket_dir,
-                *self.env().values(),
             ],
         )
 
