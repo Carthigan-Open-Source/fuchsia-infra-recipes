@@ -1133,9 +1133,9 @@
       "edit",
       "-json-output",
       "/path/to/tmp/json",
-      "-project",
+      "-import",
       "foo=deadbeef",
-      "local/path/to/foo/manifest"
+      "[START_DIR]/fuchsia/integration/foo/import"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "infra_step": true,
@@ -1144,9 +1144,7 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"imports\": [],@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"packages\": [],@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"projects\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"imports\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"name\": \"foo\",@@@",
       "@@@STEP_LOG_LINE@json.output@      \"new_revision\": \"deadbeef\",@@@",
@@ -1154,7 +1152,9 @@
       "@@@STEP_LOG_LINE@json.output@      \"path\": \"/path/to/foo\",@@@",
       "@@@STEP_LOG_LINE@json.output@      \"remote\": \"http://example.com\"@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  ],@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"packages\": [],@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"projects\": []@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"

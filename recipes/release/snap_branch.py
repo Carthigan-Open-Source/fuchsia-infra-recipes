@@ -18,10 +18,11 @@ Options
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from urllib.parse import urlparse
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
     build as build_pb2,
@@ -370,6 +371,8 @@ def RunSteps(api: DEPS, props):
                 target_branch=props.target_branch,
                 checkout_root=checkout.root_dir,
                 integration_project=props.project,
+                integration_root=integration_root,
+                subimports=props.subimports,
             )
             for path in snapped_project_paths:
                 with api.context(cwd=path):
@@ -431,17 +434,29 @@ def RunSteps(api: DEPS, props):
         )
 
 
-def snap_projects(api: DEPS, target_branch, checkout_root, integration_project):
+def snap_projects(
+    api: DEPS,
+    target_branch: str,
+    checkout_root: config_types.Path,
+    integration_project: str,
+    integration_root: config_types.Path,
+    subimports: Sequence[InputProperties.SubimportRepo],
+) -> list[config_types.Path]:
     """Snap any existing project branches to their global integration revisions.
     Sync manifest revisions in global integration to their new snap revisions
     created by the snaps.
 
     Args:
-        target_branch (str): Branch to snap to.
-        checkout_root (Path): Path including all project checkouts.
+        api: Recipe API object.
+        target_branch: Branch to snap to.
+        checkout_root: Path including all project checkouts.
+        integration_project: Name of the integration project.
+        integration_root: Path to the integration checkout.
+        subimports: Subimport repos pinned as <import> elements in
+            integration.git.
 
     Returns:
-        list(Path): Paths of snapped project directories.
+        Paths of snapped project directories.
     """
     with api.context(cwd=checkout_root):
         # Format test data with start directory.
@@ -491,17 +506,24 @@ def snap_projects(api: DEPS, target_branch, checkout_root, integration_project):
             # For snapped project, sync its manifest revision to the new revision
             # created by the snap.
             with api.context(cwd=checkout_root):
-                if (
-                    project["name"] == "fuchsia"
-                    and "/integration/" not in project["manifest"]
-                ):
-                    # This hack is necessary because fuchsia.git is pinned as an
-                    # <import> rather than a <project> in integration.git.
-                    # TODO(fxbug.dev/385378627): Remove this hack by
-                    # automatically detecting when a repository is pinned as an
-                    # <import>.
+                subimport_manifest = None
+                for subimport in subimports:
+                    if (
+                        project["name"] == subimport.name
+                        and "/integration/" not in project["manifest"]
+                    ):
+                        # This hack is necessary because some repos (e.g.
+                        # fuchsia.git, vendor/google) are pinned as an <import>
+                        # rather than a <project> in integration.git.
+                        # TODO(fxbug.dev/385378627): Remove this hack by
+                        # automatically detecting when a repository is pinned as an
+                        # <import>.
+                        subimport_manifest = integration_root / subimport.import_in
+                        break
+
+                if subimport_manifest:
                     api.jiri.edit_manifest(
-                        manifest=checkout_root / "integration" / "fuchsia" / "stem",
+                        manifest=subimport_manifest,
                         imports={project["name"]: new_project_revision},
                     )
                 else:
@@ -685,6 +707,10 @@ def GenTests(api: TEST_DEPS):
             remote=default_remote,
             rollback=True,
             snap_projects=True,
+            subimports=[
+                {"name": "foo", "import_in": "foo/import"},
+                {"name": "fuchsia", "import_in": "fuchsia/stem"},
+            ],
         )
         + rollback_source_version
         + rollback_branch_version
