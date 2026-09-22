@@ -84,6 +84,7 @@ def RunSteps(api: DEPS, props):
     dimensions = {
         "device_type": device_type,
         "pool": props.pool or DEFAULT_POOL,
+        "host_isolation": "cell",
     }
 
     request = (
