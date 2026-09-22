@@ -395,9 +395,7 @@
     "infra_step": true,
     "name": "checkout.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-integration/objects@@@",
-      "@@@STEP_LOG_END@alternates@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1028,9 +1026,7 @@
     "infra_step": true,
     "name": "checkout (2).cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-boards-emac/objects@@@",
-      "@@@STEP_LOG_END@alternates@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {

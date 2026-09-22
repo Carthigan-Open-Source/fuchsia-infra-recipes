@@ -525,9 +525,7 @@
     "infra_step": true,
     "name": "checkout rustc_demangle.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-github.com-rust--lang-rustc--demangle/objects@@@",
-      "@@@STEP_LOG_END@alternates@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1418,9 +1416,7 @@
     "infra_step": true,
     "name": "checkout breakpad.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/chromium.googlesource.com-chromium-tools-depot_tools.git/objects@@@",
-      "@@@STEP_LOG_END@alternates@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -2498,9 +2494,7 @@
     "infra_step": true,
     "name": "zlib.checkout.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-zlib/objects@@@",
-      "@@@STEP_LOG_END@alternates@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -3866,9 +3860,7 @@
     "infra_step": true,
     "name": "zstd.checkout.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-zstd/objects@@@",
-      "@@@STEP_LOG_END@alternates@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {

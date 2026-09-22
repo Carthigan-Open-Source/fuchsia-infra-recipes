@@ -587,9 +587,7 @@
     },
     "name": "checkout.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]\\git\\fuchsia.googlesource.com-third_party-github.com-ninja--build-ninja\\objects@@@",
-      "@@@STEP_LOG_END@alternates@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1565,9 +1563,7 @@
     },
     "name": "googletest.checkout.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]\\git\\fuchsia.googlesource.com-third_party-github.com-google-googletest\\objects@@@",
-      "@@@STEP_LOG_END@alternates@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {

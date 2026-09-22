@@ -246,8 +246,13 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                     # https://docs.gitlab.com/ee/development/git_object_deduplication.html#understanding-git-alternates
                     info = path / ".git" / "objects" / "info"
                     self.m.file.ensure_directory("makedirs object/info", info)
-                    self.m.file.write_text(
-                        "alternates", info / "alternates", f"{objects_path}\n"
+                    # On Windows, using file.write_text will result in CRLF line separator.
+                    # CRLF cannot be correctly parsed by git when performing parse_alternates,
+                    # the cache won't be used. Use file.write_raw to force LF line separator.
+                    self.m.file.write_raw(
+                        "alternates",
+                        info / "alternates",
+                        f"{objects_path}\n".encode(),
                     )
 
             if not ref:

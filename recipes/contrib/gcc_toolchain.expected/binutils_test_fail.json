@@ -587,9 +587,7 @@
     },
     "name": "binutils-gdb.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/gnu.googlesource.com-binutils--gdb/objects@@@",
-      "@@@STEP_LOG_END@alternates@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -1429,9 +1427,7 @@
     },
     "name": "gcc.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/gnu.googlesource.com-gcc/objects@@@",
-      "@@@STEP_LOG_END@alternates@@@"
+      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
@@ -3073,9 +3069,7 @@
     },
     "name": "build required dependencies.zstd.checkout.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-zstd/objects@@@",
-      "@@@STEP_LOG_END@alternates@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {

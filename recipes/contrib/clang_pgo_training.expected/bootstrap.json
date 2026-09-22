@@ -1439,9 +1439,7 @@
     },
     "name": "zstd.checkout.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/fuchsia.googlesource.com-third_party-zstd/objects@@@",
-      "@@@STEP_LOG_END@alternates@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
@@ -2677,9 +2675,7 @@
     },
     "name": "llvm.checkout.cache.alternates",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LOG_LINE@alternates@[CACHE]/git/llvm.googlesource.com-llvm--project/objects@@@",
-      "@@@STEP_LOG_END@alternates@@@"
+      "@@@STEP_NEST_LEVEL@3@@@"
     ]
   },
   {
