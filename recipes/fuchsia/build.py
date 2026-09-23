@@ -1326,7 +1326,11 @@ def GenTests(api: TEST_DEPS):
         )
         + api.step_data(
             "mount shared cache.mount cache directory",
-            times_out_after=301,
+            times_out_after=601,
+        )
+        + api.step_data(
+            "mount shared cache.mount clean cache directory",
+            retcode=1,
         )
         + api.step_data("cleanup failed shared cache", retcode=1)
         + api.build.create_shards()

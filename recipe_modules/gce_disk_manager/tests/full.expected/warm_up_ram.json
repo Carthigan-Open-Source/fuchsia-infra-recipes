@@ -132,7 +132,7 @@
     ],
     "infra_step": true,
     "name": "test mount shared cache.mount cache directory",
-    "timeout": 300,
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -336,7 +336,7 @@
     ],
     "infra_step": true,
     "name": "test mount shared cache with key.mount cache directory",
-    "timeout": 300,
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

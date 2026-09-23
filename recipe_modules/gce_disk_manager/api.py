@@ -16,7 +16,7 @@ DEFAULT_SOURCE_DISKS: int = 2
 
 # Step timeouts in seconds for GCE operations based on ~2x p99 latency rounded
 # up to the nearest 30 seconds.
-DEFAULT_MOUNT_TIMEOUT_SECS: int = 300
+DEFAULT_MOUNT_TIMEOUT_SECS: int = 600
 DEFAULT_CLEANUP_TIMEOUT_SECS: int = 60
 DEFAULT_CREATE_TIMEOUT_SECS: int = 450
 DEFAULT_DELETE_TIMEOUT_SECS: int = 30
@@ -72,7 +72,29 @@ class GCEDiskManager(recipe_api.RecipeApi):
                 args.extend(
                     ["--max-retained-generations", str(max_retained_generations)]
                 )
-            self._run("mount cache directory", args, timeout=timeout)
+            try:
+                self._run("mount cache directory", args, timeout=timeout)
+            except recipe_api.StepFailure as f:
+                if self.m.buildbucket_util.is_tryjob:
+                    raise
+                f.result.presentation.status = self.m.step.WARNING
+                try:
+                    self.cleanup_shared_cache("cleanup failed shared cache mount")
+                except recipe_api.StepFailure as cleanup_err:
+                    cleanup_err.result.presentation.status = self.m.step.WARNING
+                # Pass a non-existent cache key ("clean") so mount-cache matches
+                # zero existing snapshots and provisions a blank shared cache disk.
+                self._run(
+                    "mount clean cache directory",
+                    [
+                        "mount-cache",
+                        "--builder-name",
+                        builder_name,
+                        "--cache-key",
+                        "clean",
+                    ],
+                    timeout=timeout,
+                )
             # This brings down the time needed for the checkout step when using the
             # shared cache infrastructure by loading critical data structures into
             # RAM. This prevents the slower networked disk from being the bottleneck

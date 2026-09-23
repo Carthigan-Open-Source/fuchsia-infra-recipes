@@ -290,7 +290,7 @@
       }
     },
     "name": "mount shared cache.mount cache directory",
-    "timeout": 300,
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

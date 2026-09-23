@@ -136,16 +136,42 @@ def GenTests(api: TEST_DEPS):
     )
 
     yield (
-        api.test("mount_timeout", status="INFRA_FAILURE")
+        api.buildbucket_util.test("mount_timeout", tryjob=True, status="INFRA_FAILURE")
         + api.step_data(
             "test mount shared cache.mount cache directory",
-            times_out_after=301,
+            times_out_after=601,
         )
         + api.post_process(
             post_process.StepException,
             "test mount shared cache.mount cache directory",
         )
         + api.post_process(post_process.StatusException)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("mount_timeout_ci_fallback")
+        + api.step_data(
+            "test mount shared cache.mount cache directory",
+            times_out_after=601,
+        )
+        + api.step_data(
+            "test mount shared cache.cleanup failed shared cache mount",
+            retcode=1,
+        )
+        + api.post_process(
+            post_process.StepWarning,
+            "test mount shared cache.mount cache directory",
+        )
+        + api.post_process(
+            post_process.StepWarning,
+            "test mount shared cache.cleanup failed shared cache mount",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "test mount shared cache.mount clean cache directory",
+        )
+        + api.post_process(post_process.StatusSuccess)
         + api.post_process(post_process.DropExpectation)
     )
 
