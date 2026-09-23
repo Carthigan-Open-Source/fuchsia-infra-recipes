@@ -16,6 +16,7 @@ from PB.recipes.fuchsia.lease_infra_device import InputProperties
 from RECIPE_MODULES.fuchsia import raw_result as raw_result_module
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.recipe_engine import (
+    cipd as cipd_module,
     properties as properties_module,
     step as step_module,
     swarming as swarming_module,
@@ -24,6 +25,7 @@ from RECIPE_MODULES.recipe_engine import (
 
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
+    cipd: cipd_module.API
     raw_result: raw_result_module.API
     step: step_module.API
     swarming: swarming_module.API
@@ -92,11 +94,19 @@ def RunSteps(api: DEPS, props):
         .with_name("lease_infra_device")
         .with_service_account(service_account)
     )
+
+    ensure_file = api.cipd.EnsureFile()
+    ensure_file.add_package(
+        "fuchsia/third_party/3pp/platform_tools/adb/linux-amd64",
+        "latest",
+    )
+    ensure_file.add_package("fuchsia/third_party/fastboot/linux-amd64", "latest")
     request = request.with_slice(
         0,
         request[0]
         .with_dimensions(**dimensions)
         .with_execution_timeout_secs(lease_duration_minutes * 60)
+        .with_cipd_ensure_file(ensure_file)
         .with_command(["echo", "lease successful!"]),
     )
     api.swarming.trigger("lease " + device_type, requests=[request])
