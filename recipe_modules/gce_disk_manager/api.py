@@ -53,7 +53,10 @@ class GCEDiskManager(recipe_api.RecipeApi):
             timeout = DEFAULT_MOUNT_TIMEOUT_SECS
         with self.m.step.nest(step_name), self.m.context(infra_steps=True):
             # Clean up any leftover disks from previous cancelled/crashed builds first!
-            self.cleanup_shared_cache("cleanup leftover shared cache")
+            try:
+                self.cleanup_shared_cache("cleanup leftover shared cache")
+            except recipe_api.StepFailure as f:
+                f.result.presentation.status = self.m.step.WARNING
             self.m.file.ensure_directory(
                 "create shared cache directory",
                 self.PD_SSD_CACHE_DIR,

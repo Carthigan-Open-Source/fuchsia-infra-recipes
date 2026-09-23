@@ -148,3 +148,20 @@ def GenTests(api: TEST_DEPS):
         + api.post_process(post_process.StatusException)
         + api.post_process(post_process.DropExpectation)
     )
+
+    yield (
+        api.test("cleanup_failure")
+        + api.step_data(
+            "test mount shared cache.cleanup leftover shared cache",
+            retcode=1,
+        )
+        + api.post_process(
+            post_process.StepWarning,
+            "test mount shared cache.cleanup leftover shared cache",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "test mount shared cache.create shared cache directory",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
