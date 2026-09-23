@@ -72,13 +72,28 @@ def RunSteps(api: DEPS, props):
     if not props.llvm_version:
         props.llvm_version = "integration"
     if not props.rust_version:
-        # rustc-dev is currently published on the "latest" tag; switch to
-        # "integration" once promoted.
-        props.rust_version = "latest"
+        props.rust_version = "integration"
 
     host_platform = api.platform_util.host
     if not (host_platform.is_linux or host_platform.is_mac):  # pragma: no cover
         raise api.step.StepFailure("Only Linux and macOS are supported")
+
+    rust_pkg = f"fuchsia/third_party/rust/host/{host_platform.platform}"
+    instance = api.cipd.describe(
+        rust_pkg,
+        props.rust_version,
+        test_data_tags=[f"git_revisions:{'a' * 40},{'b' * 40}"],
+    )
+    for tag in instance.tags:
+        if tag.tag.startswith("git_revisions:"):
+            rust_revision, llvm_revision = tag.tag.removeprefix("git_revisions:").split(
+                ",", 2
+            )
+            break
+    else:
+        raise api.step.StepFailure(
+            f"No git_revisions tag found on {rust_pkg}@{props.rust_version}"
+        )  # pragma: no cover
 
     # Rust's host CIPD packages use a different convention than the target
     # packages. Host uses `linux-amd64` but target uses
@@ -90,7 +105,7 @@ def RunSteps(api: DEPS, props):
     cipd_dir = ensure_prebuilts(
         api,
         cipd_host_triple,
-        props.rust_version,
+        f"git_revisions:{rust_revision},{llvm_revision}",
         props.llvm_version,
     )
 
@@ -216,7 +231,7 @@ def RunSteps(api: DEPS, props):
     if props.dry_run:
         api.cas_util.upload(install_dir, output_property="isolated")
     else:
-        revisions = f"{crubit_revision}"
+        revisions = f"{crubit_revision},{rust_revision},{llvm_revision}"
         api.cipd_util.upload_package(
             props.cipd_package,
             install_dir,
