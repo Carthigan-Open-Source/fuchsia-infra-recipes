@@ -96,8 +96,9 @@ def GenTests(api: TEST_DEPS):
         commit_untracked=False,
         no_tryjobs=False,
         force_submit=False,
-        include_tryjobs=None,
+        include_commit_footers=None,
         include_sub_invs=False,
+        include_tryjobs=None,
         labels_to_set=None,
         labels_to_wait_on=None,
         bot_commit=False,
@@ -122,8 +123,9 @@ def GenTests(api: TEST_DEPS):
                 create_unique_change_id=create_unique_change_id,
                 dry_run=dry_run,
                 force_submit=force_submit,
-                include_tryjobs=include_tryjobs,
+                include_commit_footers=include_commit_footers,
                 include_sub_invs=include_sub_invs,
+                include_tryjobs=include_tryjobs,
                 labels_to_set=labels_to_set,
                 labels_to_wait_on=labels_to_wait_on,
                 no_tryjobs=no_tryjobs,
@@ -577,6 +579,18 @@ def GenTests(api: TEST_DEPS):
         # same.
         + api.auto_roller.timeout(labels={"Verified": {}}, iteration=0)
         + api.auto_roller.failure(labels={"Verified": {"approved": {}}}, iteration=1)
+    )
+
+    # Set extra commit footers to include in the dry run roll.
+    yield (
+        test("include_commit_footers")
+        + properties(
+            dry_run=True,
+            include_commit_footers=[
+                "Depends-On: I1234567890abcdef1234567890abcdef12345678"
+            ],
+        )
+        + api.auto_roller.dry_run_success()
     )
 
     # Set extra tryjobs to include in the dry run roll.

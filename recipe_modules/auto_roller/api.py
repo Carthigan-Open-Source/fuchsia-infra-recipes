@@ -787,6 +787,8 @@ class AutoRollerApi(recipe_api.RecipeApi):
                     ]
                 )
             )
+        if opts.include_commit_footers:
+            footers.extend(opts.include_commit_footers)
         footers.append(
             # Convert from a full change ID back to a partial change ID.
             f"Change-Id: {change_id.id}",
