@@ -183,7 +183,7 @@
       }
     },
     "name": "launch builds.get valid snapshot zones for builder-subbuild1",
-    "timeout": 30,
+    "timeout": 60,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@raw_io.output_text[stdout]@us-central1-b@@@",
@@ -243,7 +243,7 @@
       }
     },
     "name": "launch builds.get valid snapshot zones for builder-subbuild2",
-    "timeout": 30,
+    "timeout": 60,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@raw_io.output_text[stdout]@us-central1-b@@@",

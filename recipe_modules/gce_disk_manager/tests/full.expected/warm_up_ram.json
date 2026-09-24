@@ -433,7 +433,7 @@
     ],
     "infra_step": true,
     "name": "test get valid snapshot zones with key",
-    "timeout": 30,
+    "timeout": 60,
     "~followup_annotations": [
       "@@@STEP_TEXT@Valid zones: us-central1-b@@@",
       "@@@STEP_LOG_LINE@raw_io.output_text[stdout]@us-central1-b@@@",
@@ -476,7 +476,7 @@
     ],
     "infra_step": true,
     "name": "test get valid snapshot zones",
-    "timeout": 30,
+    "timeout": 60,
     "~followup_annotations": [
       "@@@STEP_TEXT@Valid zones: us-central1-b@@@",
       "@@@STEP_LOG_LINE@raw_io.output_text[stdout]@us-central1-b@@@",
