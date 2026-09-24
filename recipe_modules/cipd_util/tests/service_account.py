@@ -48,7 +48,7 @@ PROPERTIES = ServiceAccountInputProperties
 _AUTHORIZED_UPLOADER = "service@fuchsia-infra.iam.gserviceaccount.com"
 
 
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: ServiceAccountInputProperties):
     package = props.package or _PACKAGE
     api.cipd_util.check_uploader(
         [package],

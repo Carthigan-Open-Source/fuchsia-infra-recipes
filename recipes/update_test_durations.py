@@ -56,7 +56,7 @@ CIPD_REF = "latest"
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     # Compute a version for the CIPD packages based on the current timestamp.
     # The same version must be used for all the CIPD packages so that they can
     # be rolled in sync.

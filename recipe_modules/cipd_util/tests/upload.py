@@ -47,7 +47,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     assert api.cipd_util.platform_name == "linux-amd64"
     source_dir = api.path.start_dir
     upload_paths = [

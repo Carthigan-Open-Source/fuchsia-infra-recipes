@@ -104,7 +104,7 @@ IMAGE_NAME = "ml-compiler-opt"
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     props.revision = props.revision or api.git.get_remote_branch_head(
         api.sso.sso_to_https(props.remote),
         "refs/heads/releases/canary",

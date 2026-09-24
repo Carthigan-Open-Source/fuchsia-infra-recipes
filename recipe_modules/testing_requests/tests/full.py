@@ -111,7 +111,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     props.build_artifact_hash = props.build_artifact_hash or "abc"
     props.device_type = props.device_type or "QEMU"
     props.pool = props.pool or "fuchsia.tests"

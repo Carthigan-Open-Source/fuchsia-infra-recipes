@@ -58,7 +58,7 @@ COMMIT_MESSAGE = """\
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     gndoc_path = api.cipd.ensure_tool("fuchsia/tools/gndoc/${platform}", "latest")
 
     checkout = api.checkout.fuchsia_with_options(

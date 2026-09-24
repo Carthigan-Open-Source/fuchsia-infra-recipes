@@ -49,7 +49,7 @@ PROPERTIES = InputProperties
 _PACKAGE = "fuchsia/test/package/${platform}"
 
 
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     up_to_date = api.cipd_util.is_package_up_to_date(
         props.package_name,
         props.tags,

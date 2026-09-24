@@ -48,7 +48,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     # Invoking _does_builder_exist directly for coverage.
     this_builder = api.buildbucket.build.builder
     api.builder_status._does_builder_exist(

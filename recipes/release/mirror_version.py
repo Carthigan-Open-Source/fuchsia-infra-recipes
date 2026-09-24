@@ -56,7 +56,7 @@ MIRROR_FOOTER = "GitOrigin-RevId"
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     # Checkout the source repository at HEAD; the build input isn't expected to
     # correspond to the source repository.
     src_checkout, _ = api.git_checkout(props.src_remote)

@@ -53,7 +53,7 @@ URL_TEMPLATE = "https://sdk.lunarg.com/sdk/download/{0}/{1}/vulkansdk-{2}-{0}.ta
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     for platform in PLATFORMS:
         with api.step.nest(platform):
             url = URL_TEMPLATE.format(

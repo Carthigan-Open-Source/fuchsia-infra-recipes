@@ -43,7 +43,7 @@ PROPERTIES = Options
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: Options):
     salt_path, _ = api.git_checkout(props.remote)
     lkg_path = salt_path / "pillar" / "known_good_versions.sls"
 

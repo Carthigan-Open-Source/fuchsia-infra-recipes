@@ -88,7 +88,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     gcs_bucket = props.gcs_bucket or "###fuchsia-build###"
     sdk_id = props.sdk_id or "sdk-id"
     remote = "https://fuchsia.googlesource.com/integration"

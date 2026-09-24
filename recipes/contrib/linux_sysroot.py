@@ -48,7 +48,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     bb_build = api.buildbucket.build
 
     checkout = api.checkout.fuchsia_with_options(

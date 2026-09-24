@@ -120,7 +120,7 @@ class TriggeredTask(swarming_retry_module.API.TriggeredTask):
         super().__init__(request, api, **kwargs)
 
 
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     task_type = props.task_type or "test"
     max_attempts = props.max_attempts or 2
     run_count = props.run_count or 1

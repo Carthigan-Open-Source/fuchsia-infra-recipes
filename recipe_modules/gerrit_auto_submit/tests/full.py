@@ -60,7 +60,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     api.gerrit_auto_submit(
         opts=props.gerrit_auto_submit_options,
         dry_run=props.dry_run,

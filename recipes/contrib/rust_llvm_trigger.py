@@ -64,7 +64,7 @@ SHALLOW_DEPTH = 256
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     if not props.start_time_delta_days:
         props.start_time_delta_days = 1
     parsed = urlparse(props.llvm_repo)

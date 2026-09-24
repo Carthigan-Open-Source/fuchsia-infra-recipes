@@ -64,7 +64,7 @@ GO_OS_ARCH = [
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     assert not any(token in props.remote for token in ("third_party", "3pp")), (
         f"recipes/tools.py is intended strictly for first-party tools, got remote {props.remote!r}"
     )

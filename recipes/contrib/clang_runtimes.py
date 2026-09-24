@@ -104,7 +104,7 @@ FUCHSIA_MULTILIBS_TARGET = {
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     # default values
     if not props.remote:
         props.remote = "https://llvm.googlesource.com/llvm-project"

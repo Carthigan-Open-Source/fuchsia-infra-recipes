@@ -86,7 +86,7 @@ CPYTHON_VERSION = "3.11.4"
 @wrap_run_steps
 def RunSteps(
     api: DEPS,
-    props,
+    props: InputProperties,
 ):
     # default values
     if not props.remote:

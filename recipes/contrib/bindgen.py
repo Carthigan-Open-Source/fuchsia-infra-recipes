@@ -68,7 +68,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     if not props.remote:
         props.remote = "https://fuchsia.googlesource.com/third_party/github.com/rust-lang/rust-bindgen"
     if not props.revision:

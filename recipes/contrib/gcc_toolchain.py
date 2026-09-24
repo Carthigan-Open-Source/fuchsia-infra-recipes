@@ -114,7 +114,7 @@ RECIPE_SALT = ""
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     compile_jobs = api.platform.cpu_count
 
     prod = api.buildbucket.build.builder.bucket == "prod"

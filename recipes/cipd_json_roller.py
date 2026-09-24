@@ -64,7 +64,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     checkout_root, _ = api.git_checkout(repo=props.remote)
     updated_packages = roll_ensure_files(api, checkout_root, props)
 

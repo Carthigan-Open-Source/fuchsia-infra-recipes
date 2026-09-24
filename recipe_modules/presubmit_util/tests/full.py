@@ -55,7 +55,7 @@ PROPERTIES = InputProperties
 TIMEOUT_SECS = 30 * 60
 
 
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     api.presubmit_util.orchestrate(
         options=Options(
             downstream_projects=props.downstream_projects,

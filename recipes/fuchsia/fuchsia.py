@@ -156,7 +156,7 @@ SHARDS_WITH_TEFMOCHECK_FAILURES_PROPERTY = "shards_with_tefmocheck_failures"
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     api.buildbucket_util.log_input_properties()
 
     spec = props.spec

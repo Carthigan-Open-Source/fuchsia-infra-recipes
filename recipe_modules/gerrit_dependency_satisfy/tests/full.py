@@ -59,7 +59,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     api.gerrit_dependency_satisfy(
         opts=props.gerrit_dependency_satisfy_options,
         dry_run=props.dry_run,

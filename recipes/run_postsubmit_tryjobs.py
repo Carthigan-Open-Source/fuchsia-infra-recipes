@@ -44,7 +44,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     gerrit_change = api.buildbucket.build.input.gerrit_changes[0]
     rpt_builder_names = api.cl_util.get_postsubmit_tryjobs(
         change_id=str(gerrit_change.change),

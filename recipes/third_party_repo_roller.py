@@ -113,7 +113,7 @@ FILTER_TAGS = [
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     if props.owners:
         api.step.empty("owners", step_text=", ".join(props.owners))
 

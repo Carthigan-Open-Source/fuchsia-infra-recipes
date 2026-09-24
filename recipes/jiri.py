@@ -62,7 +62,7 @@ GO_OS_ARCH = (
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     checkout_dir, revision = api.git_checkout(props.remote)
 
     staging_dir = api.path.mkdtemp("jiri")

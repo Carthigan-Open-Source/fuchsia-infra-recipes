@@ -57,7 +57,7 @@ DATE_TIME_FORMAT = "%Y-%m-%d %H:%M:%S.%f"
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     dimensions = {
         "device_type": props.device_type,
         "pool": props.pool,

@@ -57,7 +57,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     with api.step.nest("launch builds") as presentation:
         builds = api.subbuild.launch(
             props.builder_names,

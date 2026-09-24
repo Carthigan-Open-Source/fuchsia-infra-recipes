@@ -63,7 +63,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     checkout_dir, _ = api.git_checkout(props.remote)
 
     # Do some changes to the repo.

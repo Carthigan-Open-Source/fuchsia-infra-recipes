@@ -203,7 +203,7 @@ RECIPE_SALT = "1"
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     props.remote = props.remote or LLVM_PROJECT_GIT
     props.version = props.version or "integration"
 

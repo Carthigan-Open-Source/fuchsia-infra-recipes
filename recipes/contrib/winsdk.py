@@ -58,7 +58,7 @@ WINSDK_PATH = "tools/winsdk/winsdk.go"
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     # This recipe only works under windows.
     if not api.platform.is_win:
         raise api.step.InfraFailure("This recipe only works on windows")

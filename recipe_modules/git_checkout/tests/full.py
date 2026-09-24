@@ -49,7 +49,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     use_packfiles = not props.no_packfiles
     api.git_checkout(
         REMOTE,

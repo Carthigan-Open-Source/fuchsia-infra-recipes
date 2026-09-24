@@ -63,7 +63,7 @@ MAX_NUMBER_OF_BUILD = 30
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     if not props.start_time_delta_days:
         props.start_time_delta_days = 1
     # Read commit history.

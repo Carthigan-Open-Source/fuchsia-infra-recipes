@@ -49,7 +49,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     # Trigger the builders.
     builds = api.buildbucket.schedule(
         [

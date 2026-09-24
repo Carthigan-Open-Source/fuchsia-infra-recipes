@@ -80,7 +80,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     with api.step.nest("check inputs"):
         if (props.revision and props.lkg_builders) or (
             not props.revision and not props.lkg_builders

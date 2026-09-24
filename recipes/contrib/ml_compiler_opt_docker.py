@@ -47,7 +47,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     gitiles_commit = api.buildbucket.build.input.gitiles_commit
     if (
         gitiles_commit

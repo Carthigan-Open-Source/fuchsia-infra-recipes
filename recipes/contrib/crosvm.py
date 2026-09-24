@@ -80,7 +80,7 @@ LIBCAP_REF = "refs/tags/cap/v1.2.70"
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     checkout_dir, revision = api.git_checkout(
         CROSVM_REPO,
         fallback_ref=CROSVM_REF,

@@ -58,7 +58,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     props.tag = props.tag or "version"
     props.ref = props.ref or "latest"
 

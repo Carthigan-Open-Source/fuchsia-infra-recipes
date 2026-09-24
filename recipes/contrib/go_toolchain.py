@@ -82,7 +82,7 @@ FUCHSIA_THIRD_PARTY_GO_REPO = "https://fuchsia.googlesource.com/third_party/go"
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     host_platform = api.cipd_util.platform_name
     target_platform = props.platform or host_platform
 

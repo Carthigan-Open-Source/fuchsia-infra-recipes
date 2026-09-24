@@ -74,7 +74,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     with api.step.nest("check inputs"):
         if not props.target_project and not props.packages:
             api.step.empty(

@@ -169,7 +169,7 @@ RUST_EXCLUDED_SUBMODULES = [
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     insteadof_map = dict(RUST_INSTEADOF_MAP)
     if props.build_type == BuildType.Stage0:
         # Workaround for upstream Enzyme repo case sensitivity issue. Will be a No-op for branches

@@ -17,6 +17,7 @@ from PB.go.chromium.org.luci.resultdb.proto.v1 import (
     common as resultdb_common_pb2,
     invocation as invocation_pb2,
 )
+from PB.recipe_modules.fuchsia.checkout.properties import InputProperties
 
 if TYPE_CHECKING:  # pragma: no cover
     from . import DEPS
@@ -436,7 +437,7 @@ class CheckoutApi(recipe_api.RecipeApi):
     RELEASE_BRANCH_PROPERTY = "release_branch"
     RELEASE_VERSION_PROPERTY = "release_version"
 
-    def __init__(self, props, *args, **kwargs):
+    def __init__(self, props: InputProperties, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._presentation = None
         self._gitiles_commit = None

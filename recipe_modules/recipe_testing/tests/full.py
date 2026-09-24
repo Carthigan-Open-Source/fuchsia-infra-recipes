@@ -56,7 +56,7 @@ MAX_BUILD_AGE_SECONDS = int(datetime.timedelta(days=28).total_seconds())
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     recipes_path = api.path.start_dir / "recipe_path"
 
     api.recipe_testing.run_lint(recipes_path, allowlist=r"allowed_module")

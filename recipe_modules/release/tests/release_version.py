@@ -44,7 +44,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     del api
     version_a = ReleaseVersion(
         major=props.major,

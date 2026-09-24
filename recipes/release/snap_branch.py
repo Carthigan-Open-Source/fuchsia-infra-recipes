@@ -118,7 +118,7 @@ PROJECTS_TEST_DATA_TEMPLATE = [
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     with api.step.nest("check inputs"):
         if not (
             bool(props.revision) ^ bool(props.lkg_builders) ^ bool(props.source_branch)

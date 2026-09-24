@@ -40,7 +40,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     api.git_checkout(props.remote, fallback_ref=props.revision)
 
 

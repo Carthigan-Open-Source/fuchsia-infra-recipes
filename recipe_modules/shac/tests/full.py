@@ -50,7 +50,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     checkout_dir = api.path.mkdtemp("checkout")
     shac_path = checkout_dir / "shac"
     api.shac.check(

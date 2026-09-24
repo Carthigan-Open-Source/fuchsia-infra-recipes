@@ -46,7 +46,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     directory = api.path.start_dir / "dir"
 
     # Setup jiri root.

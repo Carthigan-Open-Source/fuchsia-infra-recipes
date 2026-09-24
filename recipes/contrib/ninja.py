@@ -108,7 +108,7 @@ RPMALLOC_MAP = {
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     host_platform = api.platform_util.host
     target_platform = (
         api.platform_util.platform(props.platform) if props.platform else host_platform

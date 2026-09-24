@@ -140,7 +140,7 @@ RUST_TYPE = "rust"
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     # Collect non-fatal errors here to return at the end.
     errors = []
 

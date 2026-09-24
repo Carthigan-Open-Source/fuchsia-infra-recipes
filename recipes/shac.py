@@ -49,7 +49,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     checkout_dir, _ = api.git_checkout(repo=props.remote)
     if props.bootstrap_step:
         with api.context(cwd=checkout_dir):

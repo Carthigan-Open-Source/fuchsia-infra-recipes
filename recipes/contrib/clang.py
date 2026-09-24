@@ -83,7 +83,7 @@ GIT_VERSION = "version:2@2.35.1.chromium.8"
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     # default values
     if not props.remote:
         props.remote = "https://llvm.googlesource.com/llvm-project"

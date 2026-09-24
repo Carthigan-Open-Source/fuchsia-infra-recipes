@@ -56,7 +56,7 @@ SERVICE_ACCOUNT_RE = re.compile(
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     assert props.device_type, "device_type is required."
     assert props.service_account, "service_account is required."
 

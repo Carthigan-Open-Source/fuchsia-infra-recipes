@@ -51,7 +51,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     # 1. Run unit tests to verify statistical engine
     runner_test_py = api.resource("bad_devices_runner_test.py")
     runner_spec = api.resource("bad_devices_runner.vpython3")

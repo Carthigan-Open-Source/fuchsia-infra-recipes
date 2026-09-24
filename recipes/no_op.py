@@ -36,7 +36,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     del api
     if props.build_status == common_pb2.STATUS_UNSPECIFIED:
         props.build_status = common_pb2.SUCCESS

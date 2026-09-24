@@ -74,7 +74,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     checkout_dir, _ = api.git_checkout(props.repo)
 
     recipe_wrapper = api.path.mkdtemp("build") / "recipe_wrapper"

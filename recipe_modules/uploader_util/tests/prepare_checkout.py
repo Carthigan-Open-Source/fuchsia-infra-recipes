@@ -58,7 +58,7 @@ PROPERTIES = InputProperties
 _PACKAGE = "fuchsia/test/package/${platform}"
 
 
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     checkout_dir = api.path.start_dir / "src"
     # Default upload_package to True in tests if not explicitly set,
     # to match the default behavior of the API.

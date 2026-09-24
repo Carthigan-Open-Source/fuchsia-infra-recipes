@@ -12,6 +12,7 @@ from recipe_engine import recipe_api
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builder_common as builder_common_pb2,
 )
+from PB.recipe_modules.fuchsia.autocorrelator.properties import InputProperties
 
 from RECIPE_MODULES.fuchsia.utils import pluralize
 
@@ -30,7 +31,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
 
     AUTOCORRELATOR_HEADER = AUTOCORRELATOR_HEADER
 
-    def __init__(self, props, *args, **kwargs):
+    def __init__(self, props: InputProperties, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.ci_bucket = props.ci_bucket
         self.ci_builder = props.ci_builder

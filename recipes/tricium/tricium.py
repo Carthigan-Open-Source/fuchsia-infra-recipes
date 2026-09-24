@@ -70,7 +70,7 @@ TRICIUM_GIT_ATTR = "tricium"
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     project_name = api.buildbucket.build.input.gerrit_changes[0].project
 
     # TODO(olivernewman): This is basically `if fuchsia.git: ... else: ...`

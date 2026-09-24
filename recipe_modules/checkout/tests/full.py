@@ -84,7 +84,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     project = props.project or "integration"
     remote = props.remote or "https://fuchsia.googlesource.com/integration"
     manifest = props.manifest or "minimal"

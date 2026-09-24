@@ -45,7 +45,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     with api.autocorrelator.context(
         ci_base_commit="foo",
         ignore_failed_build=True,

@@ -54,7 +54,7 @@ URL_TEMPLATE = "https://storage.googleapis.com/tensorflow/libtensorflow/libtenso
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     for platform in PLATFORMS:
         with api.step.nest(platform):
             extension = "zip" if platform.startswith("windows") else "tar.gz"

@@ -33,7 +33,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     api.gce_disk_manager.delete_old_cache_entries(
         "delete old cache entries",
         projects=props.projects,

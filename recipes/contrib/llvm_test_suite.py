@@ -59,7 +59,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     target_platform = props.platform or api.cipd_util.platform_name
 
     with api.step.nest("cipd_packages"), api.context(infra_steps=True):

@@ -79,7 +79,7 @@ disappear altogether.
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     # Check out timezone data.
     tmp_root_dir = api.path.cleanup_dir
     repo_dir, rev = api.git_checkout(repo=props.repo)

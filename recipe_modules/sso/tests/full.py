@@ -42,7 +42,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     with api.step.nest("steps"):
         api.sso.initialize()
         api.sso.configure_insteadof("fuchsia")

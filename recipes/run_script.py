@@ -68,7 +68,7 @@ COMMIT_MESSAGE_FILE_ENV = "COMMIT_MESSAGE_FILE"
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     checkout_dir = api.path.start_dir / "checkout"
     if props.checkout_with_repo:
         assert not props.shallow_checkout, (

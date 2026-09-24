@@ -117,7 +117,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     companion_image_builds = {}
     if props.companion_images:
         with api.step.nest("launch companion image subbuilds") as presentation:

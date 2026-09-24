@@ -109,7 +109,7 @@ NINJATRACE_REVISION = "git_revision:cdfa7852faa83b43bc6f4884c7daf3439246d8c9"
 @wrap_run_steps
 def RunSteps(
     api: DEPS,
-    props,
+    props: InputProperties,
 ):
     # default values
     if not props.remote:

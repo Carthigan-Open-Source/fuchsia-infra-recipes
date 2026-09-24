@@ -55,7 +55,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     checkout = api.checkout.fuchsia_with_options(
         manifest="minimal",
         path=api.path.start_dir / "checkout",

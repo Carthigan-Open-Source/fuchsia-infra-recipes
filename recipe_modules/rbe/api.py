@@ -16,6 +16,7 @@ from recipe_engine import recipe_api
 from PB.go.fuchsia.dev.foundry_x.re_client.api.proxy import log as log_pb2
 from PB.go.fuchsia.dev.foundry_x.re_client.api.stats import stats as stats_pb2
 from PB.recipe_modules.fuchsia.rbe import rbe_metrics
+from PB.recipe_modules.fuchsia.rbe.properties import InputProperties
 
 from RECIPE_MODULES.fuchsia.utils import pluralize
 
@@ -132,7 +133,7 @@ class RbeApi(recipe_api.RecipeApi):
         RELATIVIZE = 2
         ALLOW = 3
 
-    def __init__(self, props, *args, **kwargs):
+    def __init__(self, props: InputProperties, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
         self._reclient_path = None

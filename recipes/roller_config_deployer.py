@@ -52,7 +52,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     integration_checkout_dir, _ = api.git_checkout(
         props.integration_remote, ignore_build_input=True
     )

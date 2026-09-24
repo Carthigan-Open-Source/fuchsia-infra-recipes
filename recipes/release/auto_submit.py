@@ -54,7 +54,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     changes = []
     for gerrit_host in props.gerrit_hosts:
         with api.step.nest("get eligible"):

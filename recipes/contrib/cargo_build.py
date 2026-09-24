@@ -65,7 +65,7 @@ RUST_HOST_PKG = ("fuchsia/third_party/rust/host/${platform}", "latest")
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     cipd_dir = api.path.start_dir / "cipd"
     host_platform = api.cipd_util.platform_name
     host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform].replace(

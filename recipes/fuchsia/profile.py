@@ -86,7 +86,7 @@ TASK_IDS_PROPERTY = "test-swarming-task-ids"
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     build_ids = list(props.child_build_ids)
     if not props.child_build_ids:
         with api.step.nest("get builders to launch") as pres:

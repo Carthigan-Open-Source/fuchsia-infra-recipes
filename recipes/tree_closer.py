@@ -82,7 +82,7 @@ MESSAGE_SUFFIX = " (automatic)"
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     now = los_angeles_now(api)
 
     closing_disabled_reason = None

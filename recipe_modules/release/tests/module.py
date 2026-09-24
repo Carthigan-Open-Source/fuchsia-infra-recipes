@@ -48,7 +48,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     repo_path = api.path.start_dir
     if not api.release.ref_to_release_version(ref=props.ref, repo_path=repo_path):
         raise api.step.StepFailure("not a release version")

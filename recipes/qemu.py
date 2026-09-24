@@ -79,7 +79,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     manifest = Manifest()
 
     ref = props.ref or "refs/heads/master"

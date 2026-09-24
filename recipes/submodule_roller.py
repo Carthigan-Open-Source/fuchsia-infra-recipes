@@ -57,7 +57,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     assert props.submodule_path, "submodule_path is required"
 
     checkout_dir, _ = api.git_checkout(

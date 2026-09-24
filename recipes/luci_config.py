@@ -39,7 +39,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     checkout_root, _ = api.git_checkout(api.sso.sso_to_https(props.remote))
     api.validate_lucicfg(checkout_root, props.validate_lucicfg_options)
 

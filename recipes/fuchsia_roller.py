@@ -79,7 +79,7 @@ PROPERTIES = InputProperties
 # updates behind 'dry_run' as a sort of feature gate. It is passed to
 # api.auto_roller.attempt_roll() which handles committing changes.
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     with api.context(infra_steps=True):
         if props.roll_options.roller_owners:
             api.step.empty(

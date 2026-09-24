@@ -44,7 +44,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     multiplier_unittests(api)
     should_skip_unittests()
     run_all_tests_unittests(api)

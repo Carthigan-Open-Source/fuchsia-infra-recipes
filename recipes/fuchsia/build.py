@@ -117,7 +117,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     api.buildbucket_util.log_input_properties()
 
     if props.parent_id:

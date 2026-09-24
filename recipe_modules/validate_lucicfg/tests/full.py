@@ -53,7 +53,7 @@ PROPERTIES = InputProperties
 _REMOTE = "https://fuchsia.googlesource.com/infra/config"
 
 
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     checkout_root, _ = api.git_checkout(_REMOTE)
     api.validate_lucicfg(checkout_root, props.validate_lucicfg_options)
 

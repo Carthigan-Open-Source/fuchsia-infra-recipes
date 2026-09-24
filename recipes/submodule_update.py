@@ -59,7 +59,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     checkout = api.checkout.fuchsia_with_options(
         project=props.project,
         manifest=props.manifest,

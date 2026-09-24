@@ -42,7 +42,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     # Need to nest because symbolize requires a parent step. (The parent
     # step does not need to be read in but is required nonetheless.)
     with api.step.nest("nest") as presentation:

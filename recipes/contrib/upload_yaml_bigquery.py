@@ -58,7 +58,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     git_path, revision = api.git_checkout(props.repo)
     with api.context(cwd=git_path):
         timestamp = api.git(

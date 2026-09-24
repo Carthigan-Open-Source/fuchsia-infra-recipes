@@ -85,7 +85,7 @@ just revert this change.
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     web_engine_checkout = jiri_checkout(api, props.web_engine_checkout_params)
     fuchsia_checkout = jiri_checkout(api, props.fuchsia_checkout_params)
 

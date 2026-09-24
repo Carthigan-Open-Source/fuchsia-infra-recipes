@@ -9,6 +9,8 @@ from typing import TYPE_CHECKING
 
 from recipe_engine import recipe_api
 
+from PB.recipe_modules.fuchsia.resultstore.properties import InputProperties
+
 if TYPE_CHECKING:  # pragma: no cover
     from . import DEPS
 
@@ -21,7 +23,7 @@ class ResultStoreApi(recipe_api.RecipeApi):
 
     m: DEPS
 
-    def __init__(self, props, *args, **kwargs):
+    def __init__(self, props: InputProperties, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
         self._resultstore_instance = props.resultstore_instance

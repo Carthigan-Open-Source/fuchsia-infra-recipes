@@ -36,7 +36,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     status = api.tree_status.get(tree_name=TREE_NAME)
     status.open  # noqa: B018
 

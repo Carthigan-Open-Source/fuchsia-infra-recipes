@@ -83,7 +83,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     https_remote = api.sso.sso_to_https(props.remote)
     parsed_url = urlparse(https_remote)
     project = parsed_url.path.strip("/")

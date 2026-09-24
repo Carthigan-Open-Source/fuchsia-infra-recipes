@@ -107,7 +107,7 @@ class Project:
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     """Checks latest available build from the target branch containing all
     targets, then build and upload cipd packages if they don't already exist
     for that build id.

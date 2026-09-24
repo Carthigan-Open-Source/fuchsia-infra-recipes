@@ -84,7 +84,7 @@ URL = "https://fuchsia.googlesource.com/fuchsia"
 
 def RunSteps(
     api: DEPS,
-    props,
+    props: InputProperties,
 ):
     if props.test_trace:
         api.git("status", "status", trace=True)

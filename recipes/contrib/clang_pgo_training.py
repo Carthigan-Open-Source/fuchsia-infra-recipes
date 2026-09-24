@@ -70,7 +70,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     checkout = api.checkout.fuchsia_with_options(
         build_input=build_pb2.Build.Input(
             gitiles_commit=common_pb2.GitilesCommit(

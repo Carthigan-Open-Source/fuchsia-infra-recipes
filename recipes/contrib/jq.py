@@ -79,7 +79,7 @@ LINUX_SYSROOT_PKG = (
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     cipd_dir = api.path.start_dir / "cipd"
     with api.context(infra_steps=True):
         to_ensure = list(CIPD_DEPENDENCIES)

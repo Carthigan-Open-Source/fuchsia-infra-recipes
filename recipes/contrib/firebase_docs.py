@@ -61,7 +61,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     if not props.generators:
         props.generators.extend(GENERATORS)
 

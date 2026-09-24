@@ -41,7 +41,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     if not props.recipe_wrapper_enabled:
         return RawResult(
             summary_markdown="checks failed: recipe_wrapper didn't forward "

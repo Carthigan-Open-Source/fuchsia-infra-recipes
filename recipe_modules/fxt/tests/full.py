@@ -37,7 +37,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     api.fxt.orchestrate_fxt_tests(
         "foo-bucket",
         "123456",

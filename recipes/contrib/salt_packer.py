@@ -58,7 +58,7 @@ TEMPLATE_SUFFIX = ".packer.generated.json"
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     salt_path, revision = api.git_checkout(props.repo)
 
     # Get a short revision, image names must be < 64 characters

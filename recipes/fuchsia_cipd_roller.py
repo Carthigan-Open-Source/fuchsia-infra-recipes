@@ -69,7 +69,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     props.debug_symbol_attribute = props.debug_symbol_attribute or "debug-symbols"
     props.tag = props.tag or "version"
     props.ref = props.ref or "latest"

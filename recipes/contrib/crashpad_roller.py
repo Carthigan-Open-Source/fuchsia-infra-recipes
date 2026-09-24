@@ -79,7 +79,7 @@ TEST_DEPS_DATA_TEMPLATE = """\
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     checkout = api.checkout.with_options(
         remote=props.remote,
         manifest=props.manifest,

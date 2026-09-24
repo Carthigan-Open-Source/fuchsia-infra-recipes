@@ -56,7 +56,7 @@ COMMIT_MESSAGE = """[roll] Synchronize supported API levels"""
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props):
+def RunSteps(api: DEPS, props: InputProperties):
     with api.step.nest("resolve target API levels"):
         file_content = api.gitiles.fetch(
             "fuchsia.googlesource.com",
