@@ -105,6 +105,7 @@ def RunSteps(api: DEPS, props):
     ensure_file.add_package(
         "fuchsia/third_party/openssh-portable/linux-amd64", "latest"
     )
+
     request = request.with_slice(
         0,
         request[0]
@@ -119,18 +120,23 @@ def RunSteps(api: DEPS, props):
         # minutes for debugging until we have a binary to run as the recipe command.
         .with_command(["sleep", "5m"]),
     )
-    triggered_task = api.swarming.trigger("lease " + device_type, requests=[request])
 
-    collected_task = api.swarming.collect("leased " + device_type, triggered_task)
-    for task in collected_task:
-        leased_device_id = task.bot_id or device_type
-        step = api.step.empty("Lease result for " + leased_device_id)
-        if not task.success:
-            if task.state == api.swarming.TaskState.COMPLETED:
-                step.presentation.status = api.step.FAILURE
-                raise api.step.StepFailure(f"Lease failed on {leased_device_id}.")
-            step.presentation.status = api.step.INFRA_FAILURE
-            raise api.step.InfraFailure(f"Infra failure on {leased_device_id}.")
+    with api.step.nest("launch/collect"):
+        triggered_task = api.swarming.trigger(
+            "lease " + device_type, requests=[request]
+        )
+        collected_task = api.swarming.collect("leased " + device_type, triggered_task)
+
+    with api.step.nest("leases"):
+        for task in collected_task:
+            leased_device_id = task.bot_id or device_type
+            step = api.step.empty(leased_device_id)
+            if not task.success:
+                if task.state == api.swarming.TaskState.COMPLETED:
+                    step.presentation.status = api.step.FAILURE
+                    raise api.step.StepFailure(f"Lease failed on {leased_device_id}.")
+                step.presentation.status = api.step.INFRA_FAILURE
+                raise api.step.InfraFailure(f"Infra failure on {leased_device_id}.")
 
 
 def GenTests(api: TEST_DEPS):
@@ -148,7 +154,7 @@ def GenTests(api: TEST_DEPS):
             service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
         )
         + api.step_data(
-            "leased Sorrel",
+            "launch/collect.leased Sorrel",
             api.swarming.collect(
                 [
                     api.swarming.task_result(
@@ -168,7 +174,7 @@ def GenTests(api: TEST_DEPS):
             service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
         )
         + api.step_data(
-            "leased Sorrel",
+            "launch/collect.leased Sorrel",
             api.swarming.collect(
                 [
                     api.swarming.task_result(
