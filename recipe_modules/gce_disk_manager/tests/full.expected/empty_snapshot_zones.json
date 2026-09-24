@@ -442,7 +442,9 @@
       "--builder-name",
       "fake-builder",
       "-log-level",
-      "info"
+      "info",
+      "--zones",
+      "us-central1-a,us-central1-b,us-central1-c,us-east1-b,us-east1-c,us-east1-d,us-west1-a,us-west1-b,us-west1-c"
     ],
     "infra_step": true,
     "name": "test get valid snapshot zones",

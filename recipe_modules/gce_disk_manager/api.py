@@ -13,6 +13,22 @@ if TYPE_CHECKING:  # pragma: no cover
 
 DEFAULT_SNAPSHOTS_PER_DISK: int = 6
 DEFAULT_SOURCE_DISKS: int = 2
+DEFAULT_MAX_ATTEMPTS: int = 3
+
+# Candidate GCP zones where Fuchsia shared cache builders and snapshots reside.
+# Scoping get-valid-snapshot-zones to these zones avoids global AggregatedList
+# RPCs across all GCP regions and allows individual zone errors to be tolerated.
+DEFAULT_SNAPSHOT_ZONES: tuple[str, ...] = (
+    "us-central1-a",
+    "us-central1-b",
+    "us-central1-c",
+    "us-east1-b",
+    "us-east1-c",
+    "us-east1-d",
+    "us-west1-a",
+    "us-west1-b",
+    "us-west1-c",
+)
 
 # Step timeouts in seconds for GCE operations based on ~2x p99 latency rounded
 # up to the nearest 30 seconds.
@@ -214,6 +230,7 @@ class GCEDiskManager(recipe_api.RecipeApi):
         step_name: str,
         builder_name: str,
         cache_key: str | None = None,
+        zones: Sequence[str] | None = DEFAULT_SNAPSHOT_ZONES,
         timeout: int | None = None,
     ) -> list[str]:
         if timeout is None:
@@ -227,23 +244,28 @@ class GCEDiskManager(recipe_api.RecipeApi):
         ]
         if cache_key:
             args.extend(["--cache-key", cache_key])
-        step_result = self._run(
-            step_name,
-            args,
-            timeout=timeout,
-            stdout=self.m.raw_io.output_text(add_output_log=True, name="stdout"),
-            stderr=self.m.raw_io.output_text(add_output_log=True, name="stderr"),
-            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
-                "us-central1-b\n", name="stdout"
-            ),
+        if zones:
+            args.extend(["--zones", ",".join(zones)])
+        step_result = self.m.utils.retry(
+            self._run,
+            max_attempts=DEFAULT_MAX_ATTEMPTS,
+            args=(step_name, args),
+            kwargs={
+                "timeout": timeout,
+                "stdout": self.m.raw_io.output_text(add_output_log=True, name="stdout"),
+                "stderr": self.m.raw_io.output_text(add_output_log=True, name="stderr"),
+                "step_test_data": lambda: self.m.raw_io.test_api.stream_output_text(
+                    "us-central1-b\n", name="stdout"
+                ),
+            },
         )
         zones_str = step_result.stdout.strip() if step_result.stdout else ""
         if not zones_str:
             step_result.presentation.step_text = "No valid snapshot zones found"
             return []
-        zones = [z.strip() for z in zones_str.split(",") if z.strip()]
-        step_result.presentation.step_text = f"Valid zones: {', '.join(zones)}"
-        return zones
+        valid_zones = [z.strip() for z in zones_str.split(",") if z.strip()]
+        step_result.presentation.step_text = f"Valid zones: {', '.join(valid_zones)}"
+        return valid_zones
 
     def _run(self, step_name, args, **kwargs):
         kwargs.setdefault("infra_step", True)

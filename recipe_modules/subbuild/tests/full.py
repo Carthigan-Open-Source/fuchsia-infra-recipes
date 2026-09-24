@@ -254,7 +254,23 @@ def GenTests(api: TEST_DEPS):
             retcode=1,
         )
         + api.step_data(
+            "launch builds.get valid snapshot zones for builder-subbuild1 (2)",
+            retcode=1,
+        )
+        + api.step_data(
+            "launch builds.get valid snapshot zones for builder-subbuild1 (3)",
+            retcode=1,
+        )
+        + api.step_data(
             "launch builds.get valid snapshot zones for builder-subbuild2",
+            retcode=1,
+        )
+        + api.step_data(
+            "launch builds.get valid snapshot zones for builder-subbuild2 (2)",
+            retcode=1,
+        )
+        + api.step_data(
+            "launch builds.get valid snapshot zones for builder-subbuild2 (3)",
             retcode=1,
         )
         + api.subbuild.child_build_steps(

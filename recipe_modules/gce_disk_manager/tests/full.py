@@ -78,6 +78,7 @@ def RunSteps(api: DEPS):
         "test get valid snapshot zones with key",
         "fake-builder",
         cache_key="board=x64/product=core/variants=asan",
+        zones=(),
     )
     api.gce_disk_manager.delete_old_cache_entries(
         "test delete old cache entries default",
@@ -111,6 +112,24 @@ def GenTests(api: TEST_DEPS):
             "test get valid snapshot zones",
             stdout=api.raw_io.output_text(""),
         )
+    )
+
+    yield (
+        api.test("get_zones_retry")
+        + api.step_data(
+            "test get valid snapshot zones",
+            retcode=1,
+        )
+        + api.post_process(
+            post_process.StepException,
+            "test get valid snapshot zones",
+        )
+        + api.post_process(
+            post_process.StepSuccess,
+            "test get valid snapshot zones (2)",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
     )
 
     yield (

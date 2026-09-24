@@ -167,7 +167,9 @@
       "--builder-name",
       "builder-subbuild1",
       "-log-level",
-      "info"
+      "info",
+      "--zones",
+      "us-central1-a,us-central1-b,us-central1-c,us-east1-b,us-east1-c,us-east1-d,us-west1-a,us-west1-b,us-west1-c"
     ],
     "infra_step": true,
     "luci_context": {
@@ -183,6 +185,74 @@
       }
     },
     "name": "launch builds.get valid snapshot zones for builder-subbuild1",
+    "timeout": 60,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stdout]@us-central1-b@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stdout]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@",
+      "@@@STEP_EXCEPTION@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "get-valid-snapshot-zones",
+      "--builder-name",
+      "builder-subbuild1",
+      "-log-level",
+      "info",
+      "--zones",
+      "us-central1-a,us-central1-b,us-central1-c,us-east1-b,us-east1-c,us-east1-d,us-west1-a,us-west1-b,us-west1-c"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch builds.get valid snapshot zones for builder-subbuild1 (2)",
+    "timeout": 60,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stdout]@us-central1-b@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stdout]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@",
+      "@@@STEP_EXCEPTION@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "get-valid-snapshot-zones",
+      "--builder-name",
+      "builder-subbuild1",
+      "-log-level",
+      "info",
+      "--zones",
+      "us-central1-a,us-central1-b,us-central1-c,us-east1-b,us-east1-c,us-east1-d,us-west1-a,us-west1-b,us-west1-c"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch builds.get valid snapshot zones for builder-subbuild1 (3)",
     "timeout": 60,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
@@ -227,7 +297,9 @@
       "--builder-name",
       "builder-subbuild2",
       "-log-level",
-      "info"
+      "info",
+      "--zones",
+      "us-central1-a,us-central1-b,us-central1-c,us-east1-b,us-east1-c,us-east1-d,us-west1-a,us-west1-b,us-west1-c"
     ],
     "infra_step": true,
     "luci_context": {
@@ -243,6 +315,74 @@
       }
     },
     "name": "launch builds.get valid snapshot zones for builder-subbuild2",
+    "timeout": 60,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stdout]@us-central1-b@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stdout]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@",
+      "@@@STEP_EXCEPTION@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "get-valid-snapshot-zones",
+      "--builder-name",
+      "builder-subbuild2",
+      "-log-level",
+      "info",
+      "--zones",
+      "us-central1-a,us-central1-b,us-central1-c,us-east1-b,us-east1-c,us-east1-d,us-west1-a,us-west1-b,us-west1-c"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch builds.get valid snapshot zones for builder-subbuild2 (2)",
+    "timeout": 60,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stdout]@us-central1-b@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stdout]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@",
+      "@@@STEP_EXCEPTION@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "get-valid-snapshot-zones",
+      "--builder-name",
+      "builder-subbuild2",
+      "-log-level",
+      "info",
+      "--zones",
+      "us-central1-a,us-central1-b,us-central1-c,us-east1-b,us-east1-c,us-east1-d,us-west1-a,us-west1-b,us-west1-c"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch builds.get valid snapshot zones for builder-subbuild2 (3)",
     "timeout": 60,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

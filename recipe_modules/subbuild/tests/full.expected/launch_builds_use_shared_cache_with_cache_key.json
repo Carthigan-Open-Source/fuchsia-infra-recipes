@@ -169,7 +169,9 @@
       "-log-level",
       "info",
       "--cache-key",
-      "board=x64/product=core/variants=asan"
+      "board=x64/product=core/variants=asan",
+      "--zones",
+      "us-central1-a,us-central1-b,us-central1-c,us-east1-b,us-east1-c,us-east1-d,us-west1-a,us-west1-b,us-west1-c"
     ],
     "infra_step": true,
     "luci_context": {
@@ -386,7 +388,9 @@
       "-log-level",
       "info",
       "--cache-key",
-      "board=x64/product=core/variants=asan"
+      "board=x64/product=core/variants=asan",
+      "--zones",
+      "us-central1-a,us-central1-b,us-central1-c,us-east1-b,us-east1-c,us-east1-d,us-west1-a,us-west1-b,us-west1-c"
     ],
     "infra_step": true,
     "luci_context": {
