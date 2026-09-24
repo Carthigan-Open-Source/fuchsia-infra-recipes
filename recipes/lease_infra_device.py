@@ -101,13 +101,18 @@ def RunSteps(api: DEPS, props):
         "latest",
     )
     ensure_file.add_package("fuchsia/third_party/fastboot/linux-amd64", "latest")
+    ensure_file.add_package(
+        "fuchsia/third_party/openssh-portable/linux-amd64", "latest"
+    )
     request = request.with_slice(
         0,
         request[0]
         .with_dimensions(**dimensions)
         .with_execution_timeout_secs(lease_duration_minutes * 60)
         .with_cipd_ensure_file(ensure_file)
-        .with_command(["echo", "lease successful!"]),
+        # Sleeps until lease expires. We temporarily use sleep command for 5
+        # minutes for debugging until we have a binary to run as the recipe command.
+        .with_command(["sleep", "5m"]),
     )
     api.swarming.trigger("lease " + device_type, requests=[request])
 
