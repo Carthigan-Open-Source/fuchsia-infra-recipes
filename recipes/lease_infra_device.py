@@ -34,6 +34,7 @@ class DEPS(recipe_api.RecipeScriptApi):
 @dataclass
 class TEST_DEPS(recipe_test_api.RecipeTestApi):
     properties: properties_module.TEST_API
+    swarming: swarming_module.TEST_API
 
 
 PROPERTIES = InputProperties
@@ -110,11 +111,26 @@ def RunSteps(api: DEPS, props):
         .with_dimensions(**dimensions)
         .with_execution_timeout_secs(lease_duration_minutes * 60)
         .with_cipd_ensure_file(ensure_file)
+        # Swarming kills tasks that have no output for the duration of Swarming's
+        # io_timeout_secs. We need to increase the io_timeout_secs to be at least
+        # the lease duration to prevent the task from being killed.
+        .with_io_timeout_secs(lease_duration_minutes * 60)
         # Sleeps until lease expires. We temporarily use sleep command for 5
         # minutes for debugging until we have a binary to run as the recipe command.
         .with_command(["sleep", "5m"]),
     )
-    api.swarming.trigger("lease " + device_type, requests=[request])
+    triggered_task = api.swarming.trigger("lease " + device_type, requests=[request])
+
+    collected_task = api.swarming.collect("leased " + device_type, triggered_task)
+    for task in collected_task:
+        leased_device_id = task.bot_id or device_type
+        step = api.step.empty("Lease result for " + leased_device_id)
+        if not task.success:
+            if task.state == api.swarming.TaskState.COMPLETED:
+                step.presentation.status = api.step.FAILURE
+                raise api.step.StepFailure(f"Lease failed on {leased_device_id}.")
+            step.presentation.status = api.step.INFRA_FAILURE
+            raise api.step.InfraFailure(f"Infra failure on {leased_device_id}.")
 
 
 def GenTests(api: TEST_DEPS):
@@ -123,6 +139,46 @@ def GenTests(api: TEST_DEPS):
         + api.properties(
             device_type="Sorrel",
             service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
+        )
+    )
+    yield (
+        api.test("lease_task_failure", status="FAILURE")
+        + api.properties(
+            device_type="Sorrel",
+            service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
+        )
+        + api.step_data(
+            "leased Sorrel",
+            api.swarming.collect(
+                [
+                    api.swarming.task_result(
+                        id="0",
+                        name="lease_infra_device",
+                        state=api.swarming.TaskState.COMPLETED,
+                        failure=True,
+                    )
+                ]
+            ),
+        )
+    )
+    yield (
+        api.test("lease_task_infra_failure", status="INFRA_FAILURE")
+        + api.properties(
+            device_type="Sorrel",
+            service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
+        )
+        + api.step_data(
+            "leased Sorrel",
+            api.swarming.collect(
+                [
+                    api.swarming.task_result(
+                        id="0",
+                        name="lease_infra_device",
+                        state=api.swarming.TaskState.NO_RESOURCE,
+                        failure=True,
+                    )
+                ]
+            ),
         )
     )
     yield (
