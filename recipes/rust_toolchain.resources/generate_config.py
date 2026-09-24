@@ -25,10 +25,10 @@ DEFAULT_TOOLS = [
     "miri",
     "rust-analyzer",
     "rust-analyzer-proc-macro-srv",
+    "rust-src",
     "rustc-dev",
     "rustdoc",
     "rustfmt",
-    "src",
 ]
 
 FUCHSIA_TRIPLE_TO_GN_ARCH = {
