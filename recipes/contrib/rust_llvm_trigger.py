@@ -244,7 +244,11 @@ def RunSteps(api: DEPS, props: InputProperties):
                 tags=[
                     common_pb2.StringPair(
                         key="buildset",
-                        value=f"commit/gitiles/{triggering_host}/{triggering_project}/+/{triggering_revision}",
+                        value=f"commit/gitiles/{git_host_llvm}/{git_project_llvm}/+/{candidate_commit_llvm}",
+                    ),
+                    common_pb2.StringPair(
+                        key="buildset",
+                        value=f"commit/gitiles/{git_host_rust}/{git_project_rust}/+/{candidate_commit_rust}",
                     ),
                 ],
             )
