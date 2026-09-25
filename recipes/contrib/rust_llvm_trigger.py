@@ -212,16 +212,16 @@ def RunSteps(api: DEPS, props: InputProperties):
     )
 
     if props.build_set_mode == BuildSetMode.LLVM:
-        trigering_host = git_host_llvm
+        triggering_host = git_host_llvm
         triggering_project = git_project_llvm
         triggering_revision = candidate_commit_llvm
     else:
-        trigering_host = git_host_rust
+        triggering_host = git_host_rust
         triggering_project = git_project_rust
         triggering_revision = candidate_commit_rust
 
     gitiles_commit = common_pb2.GitilesCommit(
-        host=trigering_host,
+        host=triggering_host,
         project=triggering_project,
         id=triggering_revision,
         ref="refs/heads/main",
@@ -244,7 +244,7 @@ def RunSteps(api: DEPS, props: InputProperties):
                 tags=[
                     common_pb2.StringPair(
                         key="buildset",
-                        value=f"commit/gitiles/{trigering_host}/{triggering_project}/+/{triggering_revision}",
+                        value=f"commit/gitiles/{triggering_host}/{triggering_project}/+/{triggering_revision}",
                     ),
                 ],
             )
