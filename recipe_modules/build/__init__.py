@@ -20,19 +20,19 @@ from RECIPE_MODULES.fuchsia import (
     gsutil as gsutil_module,
     macos_sdk as macos_sdk_module,
     nsjail as nsjail_module,
+    rbe as rbe_module,
     recipe_testing as recipe_testing_module,
     reported_step as reported_step_module,
+    resultstore as resultstore_module,
     testsharder as testsharder_module,
 )
 from RECIPE_MODULES.recipe_engine import (
     buildbucket as buildbucket_module,
-    cas as cas_module,
     context as context_module,
     file as file_module,
     json as json_module,
     path as path_module,
     platform as platform_module,
-    properties as properties_module,
     proto as proto_module,
     step as step_module,
     swarming as swarming_module,
@@ -50,7 +50,6 @@ class DEPS(recipe_api.RecipeScriptApi):
     buildbucket_util: buildbucket_util_module.API
     buildproxywrap: buildproxywrap_module.API
     cache: cache_module.API
-    cas: cas_module.API
     cas_util: cas_util_module.API
     checkout: checkout_module.API
     context: context_module.API
@@ -62,10 +61,11 @@ class DEPS(recipe_api.RecipeScriptApi):
     nsjail: nsjail_module.API
     path: path_module.API
     platform: platform_module.API
-    properties: properties_module.API
     proto: proto_module.API
+    rbe: rbe_module.API
     recipe_testing: recipe_testing_module.API
     reported_step: reported_step_module.API
+    resultstore: resultstore_module.API
     step: step_module.API
     swarming: swarming_module.API
     testsharder: testsharder_module.API

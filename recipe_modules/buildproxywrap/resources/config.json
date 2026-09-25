@@ -6,15 +6,21 @@
     "server_address": "buildeventservice-pa.googleapis.com:443"
   },
   {
+    "name": "resultstore",
+    "socket_file_name": "resultstore.sock",
+    "socket_path_env_var": "BAZEL_resultstore_socket_path",
+    "server_address": "buildeventservice.googleapis.com:443"
+  },
+  {
     "name": "rsclient",
     "socket_file_name": "rsclient.sock",
-    "socket_path_env_var": "RESULTSTORE_PROXY_SOCKET",
+    "socket_path_env_var": "RSCLIENT_resultstore_socket_path",
     "server_address": "resultstore.googleapis.com:443"
   },
   {
     "name": "RBE",
     "socket_file_name": "rbe.sock",
-    "socket_path_env_var": "RBE_PROXY_SOCKET",
+    "socket_path_env_var": "BAZEL_rbe_socket_path",
     "server_address": "remotebuildexecution.googleapis.com:443"
   },
   {
