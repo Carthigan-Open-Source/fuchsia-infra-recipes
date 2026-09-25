@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -35,7 +36,8 @@ def get_relative_file_paths(manifest_path, pkg_dir):
 def generate_manifest_file_paths(args):
     pkg_dir = args.pkg_dir
     if os.name == "nt":
-        pkg_dir = pkg_dir.replace("\\", "/").replace("C:", "/C")
+        pkg_dir = pkg_dir.replace("\\", "/")
+        pkg_dir = re.sub(r"^([a-zA-Z]):", r"/\1", pkg_dir)
 
     total_file_set = set()
     for manifest in args.manifests.split(","):
