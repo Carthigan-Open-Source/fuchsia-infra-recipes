@@ -105,6 +105,9 @@ def RunSteps(api: DEPS, props: InputProperties):
     ensure_file.add_package(
         "fuchsia/third_party/openssh-portable/linux-amd64", "latest"
     )
+    ensure_file.add_package(
+        "fuchsia_internal/infra/foundation/go/lease_infra_device", "latest"
+    )
 
     request = request.with_slice(
         0,
@@ -116,9 +119,13 @@ def RunSteps(api: DEPS, props: InputProperties):
         # io_timeout_secs. We need to increase the io_timeout_secs to be at least
         # the lease duration to prevent the task from being killed.
         .with_io_timeout_secs(lease_duration_minutes * 60)
-        # Sleeps until lease expires. We temporarily use sleep command for 5
-        # minutes for debugging until we have a binary to run as the recipe command.
-        .with_command(["sleep", "5m"]),
+        .with_command(
+            [
+                "lease_infra_device",
+                f"-duration={lease_duration_minutes}",
+                f"-public_key={props.public_key}",
+            ]
+        ),
     )
 
     with api.step.nest("launch/collect"):
