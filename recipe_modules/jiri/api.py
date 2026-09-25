@@ -54,6 +54,7 @@ class JiriApi(recipe_api.RecipeApi):
         attributes=(),
         partial=False,
         use_shared_cache=False,
+        package_cache=False,
         **kwargs,
     ):
         """
@@ -62,6 +63,7 @@ class JiriApi(recipe_api.RecipeApi):
           attributes (seq(str)): A list of attributes used to identify optional
             projects to be added to the checkout.
           partial (bool): Whether to use a partial checkout.
+          package_cache (bool): Whether to enable Jiri's package cache.
 
         Returns:
           A step to provide structured info on existing projects and branches.
@@ -83,6 +85,8 @@ class JiriApi(recipe_api.RecipeApi):
             cmd.append("-dissociate=true")
         if partial:
             cmd.append("-partial=true")
+        if package_cache:
+            cmd.append("-package-cache=true")
         if directory:
             cmd.append(directory)
 

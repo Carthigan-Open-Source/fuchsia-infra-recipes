@@ -150,6 +150,7 @@ def GenTests(api: TEST_DEPS):
                 "$fuchsia/checkout": {
                     "respect_gitiles_commit_with_gerrit_change": True,
                     "cherry_pick_patches": True,
+                    "package_cache": True,
                 }
             }
         )

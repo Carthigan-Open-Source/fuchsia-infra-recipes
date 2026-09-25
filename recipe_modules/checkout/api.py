@@ -459,6 +459,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         self._rust_toolchain_dir = None
         self._pgo_profile = props.pgo_profile
         self._pgo_profile_path = None
+        self._package_cache = props.package_cache
 
         self._change_details_cache = {}
 
@@ -815,6 +816,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             attributes=attributes,
             partial=partial,
             use_shared_cache=use_shared_cache,
+            package_cache=self._package_cache,
         )
 
         self.m.file.read_text("read jiri config", path / ".jiri_root" / "config")
