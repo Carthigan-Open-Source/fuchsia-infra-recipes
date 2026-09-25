@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
     set_artifacts as fint_set_artifacts_pb2,
@@ -813,4 +813,220 @@ def GenTests(api: TEST_DEPS):
             iteration=0,
             tests=["my_test"],
         )
+    )
+
+    # A single shard with both a test failure ("FAIL") and an infra failure
+    # ("INFRA_FAIL") skips retries and marks the shard step as a failure, but
+    # fails the overall build with INFRA_FAILURE.
+    yield (
+        api.buildbucket_util.test(
+            "mixed_test_and_infra_failure_single_shard",
+            status="INFRA_FAILURE",
+        )
+        + api.properties(max_attempts=2)
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000",
+                    dimensions=dict(device_type="QEMU"),
+                    env_name="QEMU-x64",
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="610",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=0,
+            tests={
+                "hello": api.testing.TestSpec(status="FAIL"),
+                "testing_failure_mode/teardown_infra": api.testing.TestSpec(
+                    status="INFRA_FAIL",
+                    is_testing_failure_mode=True,
+                ),
+            },
+        )
+        + api.post_process(post_process.DoesNotRun, "launch/collect.1")
+        + api.post_process(post_process.StepFailure, "failures.fuchsia-0000")
+        + api.post_process(
+            post_process.StepFailure,
+            "failures.fuchsia-0000.attempt 0 (fail).failed: hello",
+        )
+        + api.post_process(
+            post_process.StepException,
+            "failures.fuchsia-0000.attempt 0 (fail).failed: testing_failure_mode/teardown_infra",
+        )
+        + api.post_process(
+            post_process.SummaryMarkdown,
+            "2 tests failed:\n\n- `hello`\n- `testing_failure_mode/teardown_infra`",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # One shard failing with a test failure and another failing with an infra
+    # failure results in an overall INFRA_FAILURE build status.
+    yield (
+        api.buildbucket_util.test(
+            "multi_shard_test_and_infra_failure",
+            status="INFRA_FAILURE",
+        )
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000",
+                    dimensions=dict(device_type="QEMU"),
+                    env_name="QEMU-x64",
+                ),
+                api.testsharder.shard(
+                    name="fuchsia-0001",
+                    dimensions=dict(device_type="QEMU"),
+                    env_name="QEMU-x64",
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="610",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+                api.swarming.task_result(
+                    id="611",
+                    name="fuchsia-0001",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=0,
+            tests={"hello": api.testing.TestSpec(status="FAIL")},
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0001",
+            iteration=0,
+            tests={
+                "testing_failure_mode/teardown_infra": api.testing.TestSpec(
+                    status="INFRA_FAIL",
+                    is_testing_failure_mode=True,
+                ),
+            },
+        )
+        + api.post_process(post_process.StepFailure, "failures.fuchsia-0000")
+        + api.post_process(post_process.StepException, "failures.fuchsia-0001")
+        + api.post_process(
+            post_process.SummaryMarkdown,
+            "2 tests failed:\n\n- `hello`\n- `testing_failure_mode/teardown_infra`",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    def botanist_retry_test(
+        name,
+        attempt_tefmocheck_results,
+        expected_shard_check,
+        expected_build_status,
+    ):
+        test = (
+            api.buildbucket_util.test(name, status=expected_build_status)
+            + api.properties(max_attempts=len(attempt_tefmocheck_results))
+            + api.testsharder.execute(
+                "load test shards",
+                shards=[
+                    api.testsharder.shard(
+                        name="fuchsia-0000",
+                        dimensions=dict(device_type="QEMU"),
+                        env_name="QEMU-x64",
+                    ),
+                ],
+            )
+        )
+        last_mode = ""
+        for i, tefmo_result in enumerate(attempt_tefmocheck_results):
+            last_mode = (
+                "testing_failure_mode/teardown_infra"
+                if tefmo_result == "INFRA_FAIL"
+                else "testing_failure_mode/task_failure"
+            )
+            attempt_check = (
+                post_process.StepException
+                if tefmo_result == "INFRA_FAIL"
+                else post_process.StepFailure
+            )
+            test += (
+                api.testing.task_retry_step_data(
+                    [
+                        api.swarming.task_result(
+                            id=str(610 + i),
+                            name="fuchsia-0000",
+                            failure=True,
+                            outputs=test_task_outputs,
+                        ),
+                    ],
+                    iteration=i,
+                )
+                + api.testing.test_step_data(
+                    shard_name="fuchsia-0000",
+                    iteration=i,
+                    tests={
+                        last_mode: api.testing.TestSpec(
+                            status=tefmo_result,
+                            is_testing_failure_mode=True,
+                        ),
+                    },
+                )
+                + api.post_process(
+                    attempt_check,
+                    f"failures.fuchsia-0000.attempt {i} (fail)",
+                )
+            )
+        return (
+            test
+            + api.post_process(expected_shard_check, "failures.fuchsia-0000")
+            + api.post_process(
+                post_process.SummaryMarkdown,
+                f"1 test failed: `{last_mode}`",
+            )
+            + api.post_process(post_process.DropExpectation)
+        )
+
+    # When botanist exits non-zero (`failure=True`) across retries, each attempt
+    # step reflects its tefmocheck result, the shard step is INFRA_FAILURE
+    # (StepException) only if all attempts were infra failures, and the overall
+    # build status reflects the last failed attempt.
+    yield botanist_retry_test(
+        "botanist_nonzero_exit_both_fail",
+        attempt_tefmocheck_results=["FAIL", "FAIL"],
+        expected_shard_check=post_process.StepFailure,
+        expected_build_status="FAILURE",
+    )
+    yield botanist_retry_test(
+        "botanist_nonzero_exit_both_infra_fail",
+        attempt_tefmocheck_results=["INFRA_FAIL", "INFRA_FAIL"],
+        expected_shard_check=post_process.StepException,
+        expected_build_status="INFRA_FAILURE",
+    )
+    yield botanist_retry_test(
+        "botanist_nonzero_exit_fail_then_infra_fail",
+        attempt_tefmocheck_results=["FAIL", "INFRA_FAIL"],
+        expected_shard_check=post_process.StepFailure,
+        expected_build_status="INFRA_FAILURE",
+    )
+    yield botanist_retry_test(
+        "botanist_nonzero_exit_infra_fail_then_fail",
+        attempt_tefmocheck_results=["INFRA_FAIL", "FAIL"],
+        expected_shard_check=post_process.StepFailure,
+        expected_build_status="FAILURE",
     )

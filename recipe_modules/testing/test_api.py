@@ -4,12 +4,23 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+from dataclasses import dataclass
+
 from recipe_engine import recipe_test_api
 
 from RECIPE_MODULES.fuchsia.testing_requests.api import TestingRequestsApi
 
 
+@dataclass
+class TestSpec:
+    status: str = "PASS"
+    is_testing_failure_mode: bool = False
+
+
 class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
+    TestSpec = TestSpec
+
     def task_request_jsonish(self, name="QEMU"):
         ret = self.m.swarming.example_task_request_jsonish()
         assert "name" in ret
@@ -114,7 +125,8 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
           tefmocheck_failure (bool): Whether a test failed for a testing_failure_mode.
           shard_name (str): name of the shard for step name
           iteration (int): iteration of launch/collect step for step name
-          tests (seq(str)): Names of tests to mock.
+          tests (seq(str) | Mapping[str, TestSpec]): Names of tests to mock, or
+            a mapping of test name to `TestSpec`.
           run_count_per_test (int): How many times to present each test in the
             summary.json. This represents the number of times the test was
             attempted. All attempts except the last is a flake.
@@ -169,19 +181,33 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
             "benchmark.catapult_json": '["mock_catapult_data"]',
         }
         summary_tests = []
-        tests = tests or ["hello", "goodbye"]
-        for name in tests:
+        if tests is None:
+            tests = ["hello", "goodbye"]
+        if isinstance(tests, Mapping):
+            test_specs = list(tests.items())
+        else:
+            test_specs = [
+                (
+                    name,
+                    TestSpec(
+                        status=test_status,
+                        is_testing_failure_mode=tefmocheck_failure,
+                    ),
+                )
+                for name in tests
+            ]
+        for name, spec in test_specs:
             output_file = f"{name}/stdio.txt"
             for attempt_index in range(run_count_per_test):
                 summary_test = {
                     "name": name,
-                    "result": test_status,
+                    "result": spec.status,
                     "output_files": ["syslog.txt", "stdio.txt"],
                     "output_dir": f"{name}",
-                    "is_testing_failure_mode": tefmocheck_failure,
+                    "is_testing_failure_mode": spec.is_testing_failure_mode,
                     "duration_milliseconds": 1000,
+                    "source_label": f"//path/to/{name}:{name}",
                 }
-                summary_test["source_label"] = f"//path/to/{name}:{name}"
                 if attempt_index + 1 < run_count_per_test:
                     summary_test["result"] = "FAIL"
                 summary_tests.append(summary_test)
