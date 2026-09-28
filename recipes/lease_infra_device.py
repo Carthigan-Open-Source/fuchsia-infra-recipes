@@ -121,7 +121,7 @@ def RunSteps(api: DEPS, props: InputProperties):
         .with_io_timeout_secs(lease_duration_minutes * 60)
         .with_command(
             [
-                "lease_infra_device",
+                "./linux-amd64/lease_infra_device",
                 f"-duration={lease_duration_minutes}",
                 f"-public_key={props.public_key}",
             ]

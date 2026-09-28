@@ -65,7 +65,7 @@
       "-server",
       "https://example.swarmingserver.appspot.com",
       "-json-input",
-      "{\"requests\": [{\"name\": \"lease_infra_device\", \"priority\": \"200\", \"service_account\": \"my-service-account@fuchsia-infra.iam.gserviceaccount.com\", \"task_slices\": [{\"expiration_secs\": \"300\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/third_party/3pp/platform_tools/adb/linux-amd64\", \"path\": \".\", \"version\": \"latest\"}, {\"package_name\": \"fuchsia/third_party/fastboot/linux-amd64\", \"path\": \".\", \"version\": \"latest\"}, {\"package_name\": \"fuchsia/third_party/openssh-portable/linux-amd64\", \"path\": \".\", \"version\": \"latest\"}, {\"package_name\": \"fuchsia_internal/infra/foundation/go/lease_infra_device\", \"path\": \".\", \"version\": \"latest\"}]}, \"command\": [\"lease_infra_device\", \"-duration=60\", \"-public_key=\"], \"containment\": {\"containment_type\": \"NONE\"}, \"dimensions\": [{\"key\": \"device_type\", \"value\": \"Iris\"}, {\"key\": \"host_isolation\", \"value\": \"cell\"}, {\"key\": \"pool\", \"value\": \"fuchsia.custom.pool\"}], \"env\": [], \"env_prefixes\": [], \"execution_timeout_secs\": \"3600\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"io_timeout_secs\": \"3600\", \"outputs\": [], \"relative_cwd\": \"\"}, \"wait_for_capacity\": false}]}]}",
+      "{\"requests\": [{\"name\": \"lease_infra_device\", \"priority\": \"200\", \"service_account\": \"my-service-account@fuchsia-infra.iam.gserviceaccount.com\", \"task_slices\": [{\"expiration_secs\": \"300\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/third_party/3pp/platform_tools/adb/linux-amd64\", \"path\": \".\", \"version\": \"latest\"}, {\"package_name\": \"fuchsia/third_party/fastboot/linux-amd64\", \"path\": \".\", \"version\": \"latest\"}, {\"package_name\": \"fuchsia/third_party/openssh-portable/linux-amd64\", \"path\": \".\", \"version\": \"latest\"}, {\"package_name\": \"fuchsia_internal/infra/foundation/go/lease_infra_device\", \"path\": \".\", \"version\": \"latest\"}]}, \"command\": [\"./linux-amd64/lease_infra_device\", \"-duration=60\", \"-public_key=\"], \"containment\": {\"containment_type\": \"NONE\"}, \"dimensions\": [{\"key\": \"device_type\", \"value\": \"Iris\"}, {\"key\": \"host_isolation\", \"value\": \"cell\"}, {\"key\": \"pool\", \"value\": \"fuchsia.custom.pool\"}], \"env\": [], \"env_prefixes\": [], \"execution_timeout_secs\": \"3600\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"io_timeout_secs\": \"3600\", \"outputs\": [], \"relative_cwd\": \"\"}, \"wait_for_capacity\": false}]}]}",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -119,7 +119,7 @@
       "@@@STEP_LOG_LINE@json.input@              ]@@@",
       "@@@STEP_LOG_LINE@json.input@            },@@@",
       "@@@STEP_LOG_LINE@json.input@            \"command\": [@@@",
-      "@@@STEP_LOG_LINE@json.input@              \"lease_infra_device\",@@@",
+      "@@@STEP_LOG_LINE@json.input@              \"./linux-amd64/lease_infra_device\",@@@",
       "@@@STEP_LOG_LINE@json.input@              \"-duration=60\",@@@",
       "@@@STEP_LOG_LINE@json.input@              \"-public_key=\"@@@",
       "@@@STEP_LOG_LINE@json.input@            ],@@@",
