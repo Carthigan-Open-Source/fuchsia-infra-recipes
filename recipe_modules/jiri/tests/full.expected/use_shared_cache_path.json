@@ -100,6 +100,7 @@
       "-fetch-optional=a,b",
       "-dissociate=true",
       "-partial=true",
+      "-package-cache=true",
       "[START_DIR]/dir"
     ],
     "name": "jiri init",
