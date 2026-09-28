@@ -564,7 +564,6 @@
       "-cache",
       "/mnt/shared-cache/cache/.jiri_cache",
       "-fetch-optional=",
-      "-package-cache=true",
       "/mnt/shared-cache/cache"
     ],
     "cwd": "/mnt/shared-cache/cache",
