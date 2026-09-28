@@ -9,7 +9,7 @@ from functools import cached_property
 from .common import ExternalProject
 
 REPOSITORY = "https://fuchsia.googlesource.com/third_party/abseil-cpp"
-REVISION = "ac267be5cf9b722a89c0293ccaa7df1ecdb3a446"
+REVISION = "refs/tags/20260817.0"
 
 
 class Absl(ExternalProject):

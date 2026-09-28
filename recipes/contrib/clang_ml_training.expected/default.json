@@ -3910,7 +3910,8 @@
       "--tags",
       "--jobs",
       "4",
-      "origin"
+      "origin",
+      "refs/tags/20260817.0"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-abseil-cpp",
     "env": {
@@ -3949,7 +3950,7 @@
       "git",
       "checkout",
       "-f",
-      "ac267be5cf9b722a89c0293ccaa7df1ecdb3a446"
+      "FETCH_HEAD"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-abseil-cpp",
     "env": {
