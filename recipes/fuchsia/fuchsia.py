@@ -1155,9 +1155,14 @@ def coalesce_multi_boot_dataset(api: DEPS, dest_dir, all_results):
     api.futures.wait(futures)
 
 
+_TESTING_SHARD_NAME = "QEMU"
+
+
 def GenTests(api: TEST_DEPS):
     def download_step_data(step_name_prefix=""):
-        task_request_jsonish = api.testing.task_request_jsonish()
+        task_request_jsonish = api.testing.task_request_jsonish(
+            name=_TESTING_SHARD_NAME
+        )
         return api.testing.task_requests_step_data(
             [task_request_jsonish],
             step_name_prefix
@@ -1173,14 +1178,18 @@ def GenTests(api: TEST_DEPS):
         failure=False,
         skip_download_step=False,
         step_name_prefix="",
-        shard_name="QEMU",
+        shard_name=_TESTING_SHARD_NAME,
+        **kwargs,
     ):
         outputs = ["out/path/to/output/file"]
         step_data = api.testing.task_retry_step_data(
             [api.swarming.task_result(id=id, name=shard_name, outputs=outputs)],
             step_name_prefix=step_name_prefix,
         ) + api.testing.test_step_data(
-            shard_name=shard_name, failure=failure, step_name_prefix=step_name_prefix
+            shard_name=shard_name,
+            failure=failure,
+            step_name_prefix=step_name_prefix,
+            **kwargs,
         )
         if not skip_download_step:
             step_data += download_step_data(step_name_prefix=step_name_prefix)
@@ -1246,7 +1255,7 @@ def GenTests(api: TEST_DEPS):
             res += api.test_filterer.mock_generate_filtered_files(
                 skipped_shards=[
                     {
-                        "name": "QEMU",
+                        "name": _TESTING_SHARD_NAME,
                         "skippable": True,
                         "env_name": "QEMU-x64",
                         "environment": {
@@ -1274,7 +1283,7 @@ def GenTests(api: TEST_DEPS):
                 ],
                 filtered_task_requests=[
                     {
-                        "name": "QEMU",
+                        "name": _TESTING_SHARD_NAME,
                         "tags": [
                             "test_environment_name:QEMU-x64",
                         ],
@@ -2684,4 +2693,137 @@ def GenTests(api: TEST_DEPS):
                 ]
             ),
         )
+    )
+
+    yield (
+        api.buildbucket_util.test("tefmocheck_flake_on_passing_shard")
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            mock_generate_filtered_files=True,
+        )
+        # run_count_per_test=2 sets the first run of every test to "FAIL" and
+        # the final run to TestSpec.status:
+        # - "hello" (status="PASS") -> ["FAIL", "PASS"] (an in-task test flake)
+        # - "testing_failure_mode/..." (status="PASS") -> ["FAIL", "PASS"]
+        #   (an in-task tefmocheck flake on an otherwise passing shard)
+        + test_step_data(
+            id="610",
+            run_count_per_test=2,
+            tests={
+                "hello": api.testing.TestSpec(status="PASS"),
+                "testing_failure_mode/string_in_log": api.testing.TestSpec(
+                    status="PASS",
+                    is_testing_failure_mode=True,
+                ),
+            },
+        )
+        + api.subbuild.child_build_steps(builds=[child_build])
+        # A flaked tefmocheck check on a passing shard is recorded in
+        # shards_with_tefmocheck_failures.
+        + api.post_process(
+            post_process.PropertyEquals,
+            SHARDS_WITH_TEFMOCHECK_FAILURES_PROPERTY,
+            [_TESTING_SHARD_NAME],
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "tefmocheck_flake_with_normal_test_failure",
+            status="FAILURE",
+        )
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            max_attempts=1,
+            mock_generate_filtered_files=True,
+        )
+        # run_count_per_test=2 sets the first run of every test to "FAIL" and
+        # the final run to TestSpec.status:
+        # - "hello" (status="FAIL") -> ["FAIL", "FAIL"] (a hard test failure)
+        # - "testing_failure_mode/..." (status="PASS") -> ["FAIL", "PASS"]
+        #   (an in-task tefmocheck flake)
+        + test_step_data(
+            id="610",
+            run_count_per_test=2,
+            tests={
+                "hello": api.testing.TestSpec(status="FAIL"),
+                "testing_failure_mode/string_in_log": api.testing.TestSpec(
+                    status="PASS",
+                    is_testing_failure_mode=True,
+                ),
+            },
+        )
+        + api.subbuild.child_build_steps(builds=[child_build])
+        + api.post_process(
+            post_process.PropertyEquals,
+            SHARD_TO_FAILED_TESTS_PROPERTY,
+            {_TESTING_SHARD_NAME: ["hello"]},
+        )
+        # A flaked tefmocheck check alongside a normal test failure marks the
+        # shard as having tefmocheck failures.
+        + api.post_process(
+            post_process.PropertyEquals,
+            SHARDS_WITH_TEFMOCHECK_FAILURES_PROPERTY,
+            [_TESTING_SHARD_NAME],
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test("tefmocheck_failure_recovered_on_retry")
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            max_attempts=2,
+            mock_generate_filtered_files=True,
+        )
+        + download_step_data()
+        # Swarming attempt 0 fails with a hard tefmocheck failure (["FAIL"]),
+        # triggering an in-build Swarming retry.
+        + api.swarming_retry.trigger_data(_TESTING_SHARD_NAME, "610", attempt=0)
+        + api.swarming_retry.collect_data(
+            [
+                api.swarming.task_result(
+                    id="610",
+                    name=_TESTING_SHARD_NAME,
+                    outputs=["out/path/to/output/file"],
+                )
+            ],
+            iteration=0,
+        )
+        + api.testing.test_step_data(
+            shard_name=_TESTING_SHARD_NAME,
+            failure=True,
+            tefmocheck_failure=True,
+            iteration=0,
+        )
+        # Swarming attempt 1 recovers and passes cleanly (["PASS"] with
+        # is_testing_failure_mode=False).
+        + api.swarming_retry.trigger_data(
+            _TESTING_SHARD_NAME, "611", attempt=1, iteration=1
+        )
+        + api.swarming_retry.collect_data(
+            [
+                api.swarming.task_result(
+                    id="611",
+                    name=_TESTING_SHARD_NAME,
+                    outputs=["out/path/to/output/file"],
+                )
+            ],
+            iteration=1,
+        )
+        + api.testing.test_step_data(
+            shard_name=_TESTING_SHARD_NAME,
+            failure=False,
+            iteration=1,
+        )
+        + api.subbuild.child_build_steps(builds=[child_build])
+        # hard tefmocheck failure on attempt 0 that passes on attempt 1 is
+        # recorded in shards_with_tefmocheck_failures.
+        + api.post_process(
+            post_process.PropertyEquals,
+            SHARDS_WITH_TEFMOCHECK_FAILURES_PROPERTY,
+            [_TESTING_SHARD_NAME],
+        )
+        + api.post_process(post_process.DropExpectation)
     )
