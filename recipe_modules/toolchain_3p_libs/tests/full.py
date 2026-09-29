@@ -72,6 +72,11 @@ def RunSteps(api: DEPS):
         "x86_64-linux-gnu",
     )
     absl_install_dir = dep_libs.absl.build("x86_64-linux-gnu")
+    dep_libs.protobuf.build(
+        "x86_64-linux-gnu",
+        absl_install_dir=absl_install_dir,
+        zlib_install_dir=zlib_install_dir,
+    )
     cpuinfo_install_dir = dep_libs.cpuinfo.build("x86_64-linux-gnu")
     eigen_install_dir = dep_libs.eigen.build("x86_64-linux-gnu")
     flatbuffers_install_dir = dep_libs.flatbuffers.build("x86_64-linux-gnu")

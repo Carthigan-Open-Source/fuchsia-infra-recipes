@@ -25,5 +25,6 @@ message InputProperties {
   // CIPD version tag for Clang toolchain prebuilts (used to find LLVM revision).
   string llvm_version = 6;
 
-  reserved "llvm_remote", "llvm_revision", "absl_remote", "absl_revision";
+  // URL of the git remote for LLVM to clone and build.
+  string llvm_remote = 7;
 }

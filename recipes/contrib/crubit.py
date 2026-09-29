@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import datetime
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -15,9 +16,13 @@ from PB.recipes.fuchsia.contrib.crubit import InputProperties
 from RECIPE_MODULES.fuchsia import (
     cas_util as cas_util_module,
     cipd_util as cipd_util_module,
+    cmake as cmake_module,
+    git as git_module,
     git_checkout as git_checkout_module,
     macos_sdk as macos_sdk_module,
+    ninja as ninja_module,
     platform_util as platform_util_module,
+    python3 as python3_module,
     raw_result as raw_result_module,
     toolchain as toolchain_module,
     toolchain_3p_libs as toolchain_3p_libs_module,
@@ -39,13 +44,17 @@ class DEPS(recipe_api.RecipeScriptApi):
     cas_util: cas_util_module.API
     cipd: cipd_module.API
     cipd_util: cipd_util_module.API
+    cmake: cmake_module.API
     context: context_module.API
     file: file_module.API
+    git: git_module.API
     git_checkout: git_checkout_module.API
     macos_sdk: macos_sdk_module.API
+    ninja: ninja_module.API
     path: path_module.API
     platform: platform_module.API
     platform_util: platform_util_module.API
+    python3: python3_module.API
     raw_result: raw_result_module.API
     step: step_module.API
     toolchain: toolchain_module.API
@@ -69,10 +78,14 @@ def RunSteps(api: DEPS, props: InputProperties):
         )
     if not props.revision:
         props.revision = "refs/heads/main"
+    if not props.llvm_remote:
+        props.llvm_remote = "https://llvm.googlesource.com/llvm-project"
     if not props.llvm_version:
         props.llvm_version = "integration"
     if not props.rust_version:
         props.rust_version = "integration"
+
+    ninja_jobs = api.platform.cpu_count
 
     host_platform = api.platform_util.host
     if not (host_platform.is_linux or host_platform.is_mac):  # pragma: no cover
@@ -109,6 +122,15 @@ def RunSteps(api: DEPS, props: InputProperties):
         props.llvm_version,
     )
 
+    llvm_dir, _llvm_rev = api.git_checkout(
+        props.llvm_remote, fallback_ref=llvm_revision, step_name="checkout llvm"
+    )
+    with api.context(cwd=llvm_dir):
+        llvm_timestamp = api.git.get_timestamp(step_name="get llvm commit timestamp")
+    llvm_dev_date = datetime.datetime.fromtimestamp(
+        int(llvm_timestamp), datetime.UTC
+    ).strftime("%Y%m%d")
+
     crubit_dir, crubit_revision = api.git_checkout(
         props.remote, fallback_ref=props.revision, step_name="checkout crubit"
     )
@@ -129,8 +151,89 @@ def RunSteps(api: DEPS, props: InputProperties):
         )
         zlib_install_dir = host_dep_libs.zlib.build(host_platform.triple)
         zstd_install_dir = host_dep_libs.zstd.build(host_platform.triple)
+        absl_install_dir = host_dep_libs.absl.build(host_platform.triple)
+        protobuf_install_dir = host_dep_libs.protobuf.build(
+            host_platform.triple,
+            absl_install_dir=absl_install_dir,
+            zlib_install_dir=zlib_install_dir,
+        )
 
         staging_dir = api.path.start_dir
+        llvm_build_dir = staging_dir / "llvm_build"
+        api.file.ensure_directory("create llvm build dir", llvm_build_dir)
+
+        arguments = {
+            "target_triple": host_platform.triple,
+            "host_triple": host_platform.triple,
+            "ninja": api.ninja.path,
+            "install_prefix": "",
+            "target_sysroot": host_sysroot,
+        }
+        arguments.update(api.toolchain.toolchain_base_args(api.platform.name, cipd_dir))
+
+        options = api.toolchain.toolchain_base_flags(api.platform.name)
+        options.extend(
+            [
+                "-DLLVM_ENABLE_PROJECTS=clang",
+                "-DCMAKE_BUILD_TYPE=Release",
+                "-DLLVM_ENABLE_HTTPLIB=OFF",
+                "-DLLVM_ENABLE_LIBCURL=OFF",
+                "-DLLVM_ENABLE_LIBXML2=OFF",
+                "-DLLVM_ENABLE_TERMINFO=OFF",
+                "-DLLVM_ENABLE_ZLIB=OFF",
+                "-DLLVM_ENABLE_ZSTD=OFF",
+                "-DLLVM_ENABLE_FFI=OFF",
+                "-DLLVM_DISTRIBUTIONS=",
+            ]
+        )
+
+        if host_platform.is_mac:
+            options.extend(
+                [
+                    f"-DCMAKE_{mode}_LINKER_FLAGS=-nostdlib++ {cipd_dir / 'lib' / 'libc++.a'}"
+                    for mode in ["SHARED", "MODULE", "EXE"]
+                ]
+            )
+        else:
+            options.extend(
+                [
+                    f"-DCMAKE_{mode}_LINKER_FLAGS=-static-libstdc++"
+                    for mode in ["SHARED", "MODULE", "EXE"]
+                ]
+            )
+        llvm_env = {
+            "CLANG_MODULE_CACHE_PATH": "",
+        }
+
+        # FIXME(http://b/42159023): Our llvm build does include the clang libraries to cipd,
+        # which is blocked on https://github.com/llvm/llvm-project/pull/198720. We can remove this
+        # once we get that working.
+        with api.step.nest("clang"), api.context(env=llvm_env):
+            api.cmake(
+                step_name="configure",
+                src_dir=llvm_dir / "llvm",
+                build_dir=llvm_build_dir,
+                extra_args=[option.format(**arguments) for option in options],
+            )
+            api.ninja(
+                "build",
+                ["llvm-libraries", "clang-libraries"],
+                ninja_jobs=ninja_jobs,
+                build_dir=llvm_build_dir,
+            )
+
+        proto_gen_dir = staging_dir / "proto_gen"
+        protoc_bin = protobuf_install_dir / "bin" / "protoc"
+        api.python3(
+            "generate proto headers",
+            [
+                crubit_dir / "cargo" / "build" / "generate_proto_headers.py",
+                f"--protoc={protoc_bin}",
+                f"--out_dir={proto_gen_dir}",
+                f"--repo_root={crubit_dir}",
+            ],
+        )
+
         install_dir = staging_dir / "install"
         api.file.ensure_directory("ensure install directory", install_dir)
         api.file.ensure_directory("ensure bin directory", install_dir / "bin")
@@ -138,9 +241,19 @@ def RunSteps(api: DEPS, props: InputProperties):
         rustflags = [
             f"-Clinker={cipd_dir / 'bin' / 'clang++'}",
             f"-Clink-arg=--sysroot={host_sysroot}",
+            "-Cdefault-linker-libraries=yes",
             f"-L{cipd_dir / 'lib'}",
             f"-L{zlib_install_dir / 'lib'}",
             f"-L{zstd_install_dir / 'lib'}",
+        ]
+
+        cflags = [
+            f"--sysroot={host_sysroot}",
+        ]
+
+        cxxflags = [
+            f"--sysroot={host_sysroot}",
+            f"-DCRUBIT_LLVM_DEV_DATE={llvm_dev_date}",
         ]
 
         if host_platform.is_linux:
@@ -160,45 +273,64 @@ def RunSteps(api: DEPS, props: InputProperties):
                 ]
             )
 
+        clang_include_paths = [
+            llvm_dir / "clang" / "include",
+            llvm_dir / "llvm" / "include",
+            llvm_build_dir / "tools" / "clang" / "include",
+            llvm_build_dir / "include",
+        ]
+        protobuf_include_paths = [
+            proto_gen_dir,
+            protobuf_install_dir / "include",
+        ]
+
         cargo_env = {
+            "ABSL_INCLUDE_PATH": str(absl_install_dir / "include"),
+            "ABSL_LIB_STATIC_PATH": str(absl_install_dir / "lib"),
             "AR": cipd_dir / "bin" / "llvm-ar",
+            "CARGO_ENCODED_RUSTFLAGS": "\x1f".join(rustflags),
+            "CC": cipd_dir / "bin" / "clang",
+            "CFLAGS": " ".join(cflags),
+            "CLANG_INCLUDE_PATH": ",".join(str(p) for p in clang_include_paths),
+            "CLANG_LIB_STATIC_PATH": str(llvm_build_dir / "lib"),
+            "CXX": cipd_dir / "bin" / "clang++",
+            "CXXFLAGS": " ".join(cxxflags),
+            "PROTOBUF_INCLUDE_PATH": ",".join(str(p) for p in protobuf_include_paths),
+            "PROTOBUF_LIB_STATIC_PATH": str(protobuf_install_dir / "lib"),
+            "PROTOC": protoc_bin,
             "RANLIB": cipd_dir / "bin" / "llvm-ranlib",
             "RUSTC": cipd_dir / "bin" / "rustc",
-            "CARGO_ENCODED_RUSTFLAGS": "\x1f".join(rustflags),
         }
 
-        bin_name = "cc_bindings_from_rs"
+        binaries = ["cc_bindings_from_rs", "rs_bindings_from_cc"]
         cargo_args = [
             cipd_dir / "bin" / "cargo",
             "build",
             "--release",
             "--verbose",
             "--locked",
-            "--manifest-path",
-            crubit_dir
-            / "cargo"
-            / "cc_bindings_from_rs"
-            / "cc_bindings_from_rs"
-            / "Cargo.toml",
             "--bin",
-            bin_name,
+            "cc_bindings_from_rs",
+            "--bin",
+            "rs_bindings_from_cc",
         ]
 
         with api.context(cwd=crubit_dir, env=cargo_env):
             api.step("cargo build", cargo_args)
 
-        api.file.copy(
-            f"copy {bin_name} to install directory",
-            crubit_dir / "target" / "release" / bin_name,
-            install_dir / "bin" / bin_name,
-        )
-        api.step(
-            "strip cc_bindings_from_rs",
-            [
-                cipd_dir / "bin" / "llvm-strip",
+        for bin_name in binaries:
+            api.file.copy(
+                f"copy {bin_name} to install directory",
+                crubit_dir / "target" / "release" / bin_name,
                 install_dir / "bin" / bin_name,
-            ],
-        )
+            )
+            api.step(
+                f"strip {bin_name}",
+                [
+                    cipd_dir / "bin" / "llvm-strip",
+                    install_dir / "bin" / bin_name,
+                ],
+            )
 
         api.file.ensure_directory("ensure lib directory", install_dir / "lib")
         lib_pattern = "*.dylib" if host_platform.is_mac else "*.so"

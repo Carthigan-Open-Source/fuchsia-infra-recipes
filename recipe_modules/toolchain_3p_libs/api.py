@@ -24,6 +24,7 @@ from .libxml2 import Libxml2
 from .ncurses import Ncurses
 from .neon2sse import Neon2SSE
 from .opencsd import OpenCSD
+from .protobuf import Protobuf
 from .ruy import Ruy
 from .tensorflow import TensorFlow
 from .yasm import Yasm
@@ -136,6 +137,10 @@ class Toolchain3PLibs:
     @cached_property
     def opencsd(self):
         return OpenCSD(instance=self)
+
+    @cached_property
+    def protobuf(self):
+        return Protobuf(instance=self)
 
     @cached_property
     def ruy(self):
