@@ -190,6 +190,7 @@
       "-cache",
       "[CACHE]/git",
       "-fetch-optional=",
+      "-package-cache=false",
       "[START_DIR]/checkout"
     ],
     "cwd": "[START_DIR]/checkout",

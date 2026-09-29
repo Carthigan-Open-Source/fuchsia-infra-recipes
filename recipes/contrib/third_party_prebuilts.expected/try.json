@@ -487,6 +487,7 @@
       "-cache",
       "[CACHE]/git",
       "-fetch-optional=",
+      "-package-cache=false",
       "[START_DIR]/fuchsia-manifest"
     ],
     "cwd": "[START_DIR]/fuchsia-manifest",

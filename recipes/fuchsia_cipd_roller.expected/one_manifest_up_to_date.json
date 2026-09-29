@@ -240,6 +240,7 @@
       "[CACHE]/git",
       "-fetch-optional=",
       "-partial=true",
+      "-package-cache=false",
       "[START_DIR]/fuchsia-integration"
     ],
     "cwd": "[START_DIR]/fuchsia-integration",

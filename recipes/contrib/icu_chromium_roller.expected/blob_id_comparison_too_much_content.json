@@ -178,6 +178,7 @@
       "-cache",
       "[CACHE]/git",
       "-fetch-optional=",
+      "-package-cache=false",
       "[START_DIR]/foo-other-integration"
     ],
     "cwd": "[START_DIR]/foo-other-integration",
@@ -423,6 +424,7 @@
       "-cache",
       "[CACHE]/git",
       "-fetch-optional=",
+      "-package-cache=false",
       "[START_DIR]/foo-integration"
     ],
     "cwd": "[START_DIR]/foo-integration",

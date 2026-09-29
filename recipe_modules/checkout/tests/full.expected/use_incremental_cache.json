@@ -332,6 +332,7 @@
       "[CACHE]/git",
       "-fetch-optional=",
       "-dissociate=true",
+      "-package-cache=false",
       "[CACHE]/incremental"
     ],
     "cwd": "[CACHE]/incremental",

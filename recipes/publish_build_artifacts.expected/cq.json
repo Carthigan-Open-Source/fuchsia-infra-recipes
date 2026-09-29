@@ -487,6 +487,7 @@
       "-cache",
       "[CACHE]/git",
       "-fetch-optional=foo-package",
+      "-package-cache=false",
       "[START_DIR]/fuchsia"
     ],
     "cwd": "[START_DIR]/fuchsia",
