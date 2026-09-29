@@ -1061,26 +1061,28 @@ class TestingApi(recipe_api.RecipeApi):
         task_ids = []
         shards_with_tefmocheck_failures = set()
         for task in tasks:
-            for attempt in task.attempts:
-                if attempt.test_results and attempt.test_results.summary:
-                    has_tefmocheck = any(
-                        t.get("is_testing_failure_mode")
-                        for t in attempt.test_results.summary.get("tests")
-                    )
-                    if has_tefmocheck:
-                        shards_with_tefmocheck_failures.add(task.name)
-                        break  # break from attempts loop
             if task.failed:
                 shard_to_failed_tests[task.name] = []
                 # Report the test failures from the last failed attempt.
-                attempt = [a for a in task.attempts if not a.success][-1]
-                if attempt.test_results:
+                last_failed_attempt = [a for a in task.attempts if not a.success][-1]
+                if last_failed_attempt.test_results:
+                    # Only record tefmocheck failures from the last failed
+                    # attempt of a failed task, and check `failed_tests` rather
+                    # than raw `summary.tests` so that in-task tefmocheck flakes
+                    # (a "FAIL" followed by a "PASS" of the same check) and
+                    # failures from earlier attempts that recovered on retry are
+                    # ignored.
+                    if any(
+                        t.get("is_testing_failure_mode")
+                        for t in last_failed_attempt.test_results.failed_tests
+                    ):
+                        shards_with_tefmocheck_failures.add(task.name)
                     failed_tests.extend(
-                        t["name"] for t in attempt.test_results.failed_tests
+                        t["name"] for t in last_failed_attempt.test_results.failed_tests
                     )
                     shard_failed_tests_no_tefmo = [
                         t["name"]
-                        for t in attempt.test_results.failed_tests
+                        for t in last_failed_attempt.test_results.failed_tests
                         if not t.get("is_testing_failure_mode")
                     ]
                     shard_to_failed_tests[task.name] = sorted(
@@ -1089,7 +1091,7 @@ class TestingApi(recipe_api.RecipeApi):
                     failed_tests_no_tefmo.extend(shard_failed_tests_no_tefmo)
                     failed_infra_tests.extend(
                         t["name"]
-                        for t in attempt.test_results.failed_tests
+                        for t in last_failed_attempt.test_results.failed_tests
                         if t.get("result") == self._TEST_RESULT_INFRA_FAILURE
                     )
             for attempt in task.attempts:

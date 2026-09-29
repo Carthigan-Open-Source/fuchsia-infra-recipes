@@ -2718,12 +2718,12 @@ def GenTests(api: TEST_DEPS):
             },
         )
         + api.subbuild.child_build_steps(builds=[child_build])
-        # A flaked tefmocheck check on a passing shard is recorded in
+        # A flaked tefmocheck check on a passing shard is not recorded in
         # shards_with_tefmocheck_failures.
         + api.post_process(
             post_process.PropertyEquals,
             SHARDS_WITH_TEFMOCHECK_FAILURES_PROPERTY,
-            [_TESTING_SHARD_NAME],
+            [],
         )
         + api.post_process(post_process.DropExpectation)
     )
@@ -2760,12 +2760,12 @@ def GenTests(api: TEST_DEPS):
             SHARD_TO_FAILED_TESTS_PROPERTY,
             {_TESTING_SHARD_NAME: ["hello"]},
         )
-        # A flaked tefmocheck check alongside a normal test failure marks the
-        # shard as having tefmocheck failures.
+        # A flaked tefmocheck check alongside a normal test failure does not
+        # mark the shard as having tefmocheck failures.
         + api.post_process(
             post_process.PropertyEquals,
             SHARDS_WITH_TEFMOCHECK_FAILURES_PROPERTY,
-            [_TESTING_SHARD_NAME],
+            [],
         )
         + api.post_process(post_process.DropExpectation)
     )
@@ -2818,12 +2818,12 @@ def GenTests(api: TEST_DEPS):
             iteration=1,
         )
         + api.subbuild.child_build_steps(builds=[child_build])
-        # hard tefmocheck failure on attempt 0 that passes on attempt 1 is
+        # A hard tefmocheck failure on attempt 0 that passes on attempt 1 is not
         # recorded in shards_with_tefmocheck_failures.
         + api.post_process(
             post_process.PropertyEquals,
             SHARDS_WITH_TEFMOCHECK_FAILURES_PROPERTY,
-            [_TESTING_SHARD_NAME],
+            [],
         )
         + api.post_process(post_process.DropExpectation)
     )
