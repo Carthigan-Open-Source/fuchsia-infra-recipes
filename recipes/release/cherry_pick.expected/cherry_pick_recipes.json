@@ -184,7 +184,7 @@
       "-cache",
       "[CACHE]/git",
       "-fetch-optional=",
-      "-package-cache=false",
+      "-package-cache=true",
       "[START_DIR]/fuchsia"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -943,7 +943,7 @@
       "-cache",
       "[CACHE]/git",
       "-fetch-optional=",
-      "-package-cache=false"
+      "-package-cache=true"
     ],
     "cwd": "[START_DIR]/fuchsia/bar-integration",
     "name": "update integration.jiri init",

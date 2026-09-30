@@ -40,7 +40,6 @@ message InputProperties {
     // Whether to override the imported manifest with commit's given revision.
     bool override = 1;
     bool use_shared_cache = 2;
-    bool package_cache = 3;
 }
 """
 
@@ -57,7 +56,6 @@ def RunSteps(api: DEPS, props: InputProperties):
         dissociate=True,
         partial=True,
         use_shared_cache=props.use_shared_cache,
-        package_cache=props.package_cache,
     )
 
     # Get jiri executable.
@@ -227,9 +225,7 @@ def GenTests(api: TEST_DEPS):
 
     yield api.test("basic_ci_mac") + api.platform.name(name="mac")
 
-    yield api.test("ci_with_override") + api.properties(
-        override=True, package_cache=True
-    )
+    yield api.test("ci_with_override") + api.properties(override=True)
 
     # This should result in an infra failure.
     yield (
