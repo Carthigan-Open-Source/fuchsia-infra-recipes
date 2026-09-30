@@ -109,16 +109,21 @@ def RunSteps(api: DEPS, props: InputProperties):
         "fuchsia_internal/infra/foundation/go/lease_infra_device", "latest"
     )
 
+    # Make the timeout one hour longer than the lease duration.
+    # This will stop the swarming task from getting killed immediately after the lease ends.
+    # This also gives time for the lease to be properly released (shutdown ssh server and clean_reboot).
+    # Also, the buffer can be used to implement lease extensions.
+    ONE_HOUR = 60 * 60
     request = request.with_slice(
         0,
         request[0]
         .with_dimensions(**dimensions)
-        .with_execution_timeout_secs(lease_duration_minutes * 60)
+        .with_execution_timeout_secs(lease_duration_minutes * 60 + ONE_HOUR)
         .with_cipd_ensure_file(ensure_file)
         # Swarming kills tasks that have no output for the duration of Swarming's
         # io_timeout_secs. We need to increase the io_timeout_secs to be at least
         # the lease duration to prevent the task from being killed.
-        .with_io_timeout_secs(lease_duration_minutes * 60)
+        .with_io_timeout_secs(lease_duration_minutes * 60 + ONE_HOUR)
         .with_command(
             [
                 "./linux-amd64/lease_infra_device",
