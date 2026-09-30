@@ -30,8 +30,14 @@ message InputProperties {
     string project = 2;
   }
 
-  // Extra args to pass to the absolute coverage
-  // uploader tool.
+  // DEPRECATED: Unused. Args for the absolute coverage uploader, which was
+  // removed after the absolute coverage service was turned down
+  // (b/564309761).
+  //
+  // Kept because the builder configs in integration still set it, and
+  // integration validates builder properties against this proto.
+  // TODO(b/567313126): Remove after the property is removed from
+  // integration/infra/config/common/builders.star.
   AbsoluteCoverageArgs absolute_coverage_args = 6;
 
   // Whether to only run affected tests.

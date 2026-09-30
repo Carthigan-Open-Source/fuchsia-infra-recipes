@@ -22,7 +22,6 @@ coverage report based on the coverage data.
 
 from __future__ import annotations
 
-import functools
 from dataclasses import dataclass
 from urllib.parse import urlparse
 
@@ -58,7 +57,6 @@ from RECIPE_MODULES.fuchsia import (
     recipe_testing as recipe_testing_module,
     subbuild as subbuild_module,
     testing as testing_module,
-    utils as utils_module,
 )
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.recipe_engine import (
@@ -97,7 +95,6 @@ class DEPS(recipe_api.RecipeScriptApi):
     subbuild: subbuild_module.API
     swarming: swarming_module.API
     testing: testing_module.API
-    utils: utils_module.API
 
 
 @dataclass
@@ -131,7 +128,6 @@ SDK_SOURCE_LIST = "sdk_source_set_list.json"
 FIDL_API_MAPPING_LIST = "ctf_fidl_mangled_to_api_mapping.json"
 PLASA_LIST = "test_coverage_report.plasa.json"
 
-ABSOLUTE_UPLOADER_TOOL_NAME = "raw_coverage_cloud_uploader"
 INCREMENTAL_UPLOADER_TOOL_NAME = "cloud_client"
 
 # Version types to pass with the -summary and -llvm-profdata flags for covargs.
@@ -417,7 +413,6 @@ def RunSteps(api: DEPS, props: InputProperties):
                 llvm_cov=gn_results.tool("llvm-cov"),
                 gcs_bucket=props.artifact_gcs_bucket,
                 build_dir=build_dir,
-                absolute_coverage_args=props.absolute_coverage_args,
                 covargs_inputs_tree=covargs_inputs_tree,
                 instrumentation_files=instrumentation_files,
                 build_ids_to_labels=build_ids_to_labels,
@@ -549,41 +544,6 @@ def upload_incremental(api: DEPS, test_coverage, build_dir):
     api.step("upload to incremental coverage service", cmd)
 
 
-def upload_absolute(
-    api: DEPS,
-    test_coverage,
-    absolute_coverage_args,
-    build_dir,
-    fuchsia_commit,
-    requests_log,
-):
-    tool_path = api.cipd_ensure(
-        api.resource("absolute_uploader/coverage_cipd.ensure"),
-        "fuchsia/coverage/absolute_uploader/${platform}",
-        executable_path=ABSOLUTE_UPLOADER_TOOL_NAME,
-    )
-
-    cmd = [
-        tool_path,
-        "--absolute_coverage_service_env=prod",
-        f"--host={absolute_coverage_args.host}",
-        f"--project={absolute_coverage_args.project}",
-        f"--ref={fuchsia_commit.ref}",
-        f"--uploader_name={api.buildbucket.build.builder.builder}",
-        f"--uploader_id={api.buildbucket.build.id}",
-        "--format=LLVM",
-        f"--coverage_file={test_coverage}",
-        f"--insert_path_prefix={build_dir}",
-        f"--requests_log={requests_log}",
-        "--timeout=5m",
-    ]
-
-    api.step(
-        f"upload to absolute coverage service for {fuchsia_commit.id}",
-        cmd + [f"--commit_id={fuchsia_commit.id}"],
-    )
-
-
 def process_coverage(
     api: DEPS,
     checkout_root,
@@ -595,7 +555,6 @@ def process_coverage(
     llvm_cov,
     gcs_bucket,
     build_dir,
-    absolute_coverage_args,
     covargs_inputs_tree,
     instrumentation_files,
     build_ids_to_labels,
@@ -767,62 +726,18 @@ def process_coverage(
             }
         )
 
-    # Upload the coverage data to the absolute coverage service.
+    # Upload the coverage data to the incremental coverage service.
     # TODO(ihuh): Output the coverage.json to the output directory instead of
     # the temp directory used for debugging purposes.
     test_coverage = temp_dir / COVERAGE_DATA_JSON
-    # TODO(fxbug.dev/70826): Don't upload to incremental/absolute coverage
-    # service for internal builders until permissions are granted.
+    # TODO(fxbug.dev/70826): Don't upload to incremental coverage service for
+    # internal builders until permissions are granted.
+    #
+    # Postsubmit builds used to also upload to the absolute coverage service
+    # (Bifrost vomfassupdateservice), but that service was turned down in
+    # b/564309761. Postsubmit coverage upload will move to FPP (b/567313126).
     if api.buildbucket_util.is_dev_or_try and not use_authenticated_url:
         upload_incremental(api, test_coverage, build_dir)
-    elif absolute_coverage_args and not is_ctf_coverage and not use_authenticated_url:
-        # TODO(fxbug.dev/90510): Remove when issue is fixed.
-        # Split test_coverage to upload in smaller chunks.
-        # Data looks like {"data": [{"files": []}]}. We want to split by files.
-        data = api.file.read_json(
-            "read coverage data",
-            test_coverage,
-            include_log=False,
-            test_data={"version": "1", "data": [{"files": [{"filename": "file1"}]}]},
-        )
-        split_files = []
-        requests_logs_dir = api.path.mkdtemp("requests_logs")
-        # The chunk size is an empirically chosen value to avoid timing out in
-        # the upload step.
-        chunk_size = 7000
-        new_data = {k: v for k, v in data.items() if k != "data"}
-        for i, d in enumerate(data["data"]):
-            files = d["files"]
-            split_data = [
-                files[j : j + chunk_size] for j in range(0, len(files), chunk_size)
-            ]
-            for j, chunk in enumerate(split_data):
-                new_data["data"] = []
-                new_data["data"].append({"files": chunk})
-                tmp = temp_dir / f"{int(i)}_{int(j)}_{COVERAGE_DATA_JSON}"
-                api.file.write_json(
-                    f"write {api.path.basename(tmp)}",
-                    tmp,
-                    new_data,
-                    include_log=False,
-                )
-                split_files.append(tmp)
-
-        for i, coverage_file in enumerate(split_files):
-            requests_log = requests_logs_dir / f"{int(i)}_requests_log"
-            api.utils.retry(
-                functools.partial(
-                    upload_absolute,
-                    api,
-                    coverage_file,
-                    absolute_coverage_args,
-                    build_dir,
-                    fuchsia_commit,
-                    requests_log,
-                ),
-                max_attempts=3,
-            )
-        api.cas_util.upload(requests_logs_dir, step_name="requests_logs")
 
     # Upload the coverage report to our own bucket.
     # TODO(ihuh): move this into gsutil module/deduplicate this with other GCS logic
