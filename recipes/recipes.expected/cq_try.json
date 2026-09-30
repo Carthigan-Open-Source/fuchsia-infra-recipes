@@ -1967,7 +1967,7 @@
     "cmd": [
       "prpc",
       "call",
-      "-format=json",
+      "-format=binary",
       "config.luci.app",
       "config.service.v2.Configs.GetConfig"
     ],
@@ -1985,7 +1985,7 @@
       }
     },
     "name": "fetch fuchsia alternate-commit-queue.cfg.get",
-    "stdin": "{\n  \"config_set\": \"projects/fuchsia\",\n  \"path\": \"alternate-commit-queue.cfg\"\n}",
+    "stdin": "\n\u0010projects/fuchsia\u0012\u001aalternate-commit-queue.cfg",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@proto.output@{@@@",

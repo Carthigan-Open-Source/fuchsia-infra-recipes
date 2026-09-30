@@ -268,13 +268,13 @@
     "cmd": [
       "prpc",
       "call",
-      "-format=json",
+      "-format=binary",
       "config.luci.app",
       "config.service.v2.Configs.GetConfig"
     ],
     "infra_step": true,
     "name": "cq.3965.fetch project commit-queue.cfg.get",
-    "stdin": "{\n  \"config_set\": \"projects/project\",\n  \"path\": \"commit-queue.cfg\"\n}",
+    "stdin": "\n\u0010projects/project\u0012\u0010commit-queue.cfg",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@proto.output@{@@@",

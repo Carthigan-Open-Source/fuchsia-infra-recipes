@@ -1047,7 +1047,7 @@
     "cmd": [
       "prpc",
       "call",
-      "-format=json",
+      "-format=binary",
       "config.luci.app",
       "config.service.v2.Configs.GetConfig"
     ],
@@ -1065,7 +1065,7 @@
       }
     },
     "name": "check for config deployment race conditions.fetch fuchsia cr-buildbucket.cfg.get",
-    "stdin": "{\n  \"config_set\": \"projects/fuchsia\",\n  \"path\": \"cr-buildbucket.cfg\"\n}",
+    "stdin": "\n\u0010projects/fuchsia\u0012\u0012cr-buildbucket.cfg",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@proto.output@{@@@",
@@ -1123,7 +1123,7 @@
     "cmd": [
       "prpc",
       "call",
-      "-format=json",
+      "-format=binary",
       "config.luci.app",
       "config.service.v2.Configs.GetConfig"
     ],
@@ -1141,7 +1141,7 @@
       }
     },
     "name": "check for config deployment race conditions.fetch fuchsia_internal cr-buildbucket.cfg.get",
-    "stdin": "{\n  \"config_set\": \"projects/fuchsia_internal\",\n  \"path\": \"cr-buildbucket.cfg\"\n}",
+    "stdin": "\n\u0019projects/fuchsia_internal\u0012\u0012cr-buildbucket.cfg",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@proto.output@{@@@",
@@ -1221,7 +1221,7 @@
     "cmd": [
       "prpc",
       "call",
-      "-format=json",
+      "-format=binary",
       "config.luci.app",
       "config.service.v2.Configs.GetConfig"
     ],
@@ -1239,7 +1239,7 @@
       }
     },
     "name": "check for config deployment race conditions.fetch fuchsia commit-queue.cfg.get",
-    "stdin": "{\n  \"config_set\": \"projects/fuchsia\",\n  \"path\": \"commit-queue.cfg\"\n}",
+    "stdin": "\n\u0010projects/fuchsia\u0012\u0010commit-queue.cfg",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@proto.output@{@@@",
@@ -1289,7 +1289,7 @@
     "cmd": [
       "prpc",
       "call",
-      "-format=json",
+      "-format=binary",
       "config.luci.app",
       "config.service.v2.Configs.GetConfig"
     ],
@@ -1307,7 +1307,7 @@
       }
     },
     "name": "check for config deployment race conditions.fetch fuchsia_internal commit-queue.cfg.get",
-    "stdin": "{\n  \"config_set\": \"projects/fuchsia_internal\",\n  \"path\": \"commit-queue.cfg\"\n}",
+    "stdin": "\n\u0019projects/fuchsia_internal\u0012\u0010commit-queue.cfg",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@proto.output@{@@@",
