@@ -8,11 +8,16 @@ import datetime
 
 from recipe_engine import recipe_test_api
 
+from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.cv.api.v0 import (
     run as run_pb,
     service_runs as service_runs_pb,
+    tryjob as tryjob_pb,
 )
 from PB.recipe_modules.fuchsia.gerrit_auto_submit import options as gas_options
+
+# An hour before the clock the tests seed, so tryjobs are reusable by default.
+DEFAULT_TRYJOB_CREATE_TIME = datetime.datetime(2025, 1, 1, 11, 0, 0)
 
 
 def _step_name_prefix(host, iteration):
@@ -26,6 +31,7 @@ def _step_name_prefix(host, iteration):
 
 class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
     DEFAULT_UPDATED_DATETIME = datetime.datetime(2024, 1, 1, 13, 14, 15)
+    TRYJOB_BUILD_ID = 8900000000000000001
     FORMAT = "%Y-%m-%d %H:%M:%S.%f000"
 
     def host_config(self, **kwargs):
@@ -57,6 +63,44 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
             retcode=1,
         )
 
+    def tryjob_attempt(
+        self,
+        build_id=TRYJOB_BUILD_ID,
+        reuse=True,
+    ):
+        """Creates a TryjobInvocation.Attempt proto."""
+        return tryjob_pb.TryjobInvocation.Attempt(
+            result=tryjob_pb.TryjobResult(
+                buildbucket=tryjob_pb.TryjobResult.Buildbucket(id=build_id)
+            ),
+            reuse=reuse,
+        )
+
+    def tryjob_invocation(
+        self,
+        build_id=TRYJOB_BUILD_ID,
+        critical=True,
+        attempts=None,
+    ):
+        """Creates a TryjobInvocation proto."""
+        if attempts is None:
+            attempts = [self.tryjob_attempt(build_id=build_id)]
+        return tryjob_pb.TryjobInvocation(
+            critical=critical,
+            attempts=attempts,
+        )
+
+    def buildbucket_build(
+        self,
+        build_id=TRYJOB_BUILD_ID,
+        create_time=DEFAULT_TRYJOB_CREATE_TIME,
+    ):
+        """Creates a Buildbucket Build proto."""
+        build = build_pb2.Build(id=build_id)
+        if create_time is not None:
+            build.create_time.FromDatetime(create_time)
+        return build
+
     def cv_search_runs_test_data(
         self,
         gerrit_host=None,
@@ -64,12 +108,88 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
         change_num=3965,
         status=run_pb.Run.PENDING,
         has_runs=True,
+        verified_run=True,
+        tryjob_critical=True,
+        tryjob_create_time=DEFAULT_TRYJOB_CREATE_TIME,
+        tryjob_lookup_error=False,
+        runs=None,
+        builds=None,
     ):
-        runs = [run_pb.Run(status=status)] if has_runs else []
-        return self.step_data(
-            f"{_step_name_prefix(gerrit_host, iteration)}cq.{change_num}.check CV run for {change_num}.request page 1",
-            stdout=self.m.proto.output(service_runs_pb.SearchRunsResponse(runs=runs)),
+        """Simulates the CV runs for a change, and the tryjobs they reused.
+
+        With `verified_run`, an older SUCCEEDED run backed by one tryjob follows
+        the run of `status`. A None `tryjob_create_time` leaves the build
+        undated.
+        """
+        prefix = _step_name_prefix(gerrit_host, iteration)
+        if runs is None:
+            runs_list = []
+            if has_runs:
+                runs_list.append(run_pb.Run(status=status))
+                if verified_run:
+                    runs_list.append(
+                        run_pb.Run(
+                            status=run_pb.Run.SUCCEEDED,
+                            tryjob_invocations=[
+                                self.tryjob_invocation(
+                                    build_id=self.TRYJOB_BUILD_ID,
+                                    critical=tryjob_critical,
+                                )
+                            ],
+                        )
+                    )
+            should_mock_buildbucket = (
+                has_runs
+                and verified_run
+                and tryjob_critical
+                and status == run_pb.Run.PENDING
+            )
+        else:
+            runs_list = list(runs)
+            is_pending = bool(runs_list) and runs_list[0].status == run_pb.Run.PENDING
+            succeeded_run = (
+                next((r for r in runs_list if r.status == run_pb.Run.SUCCEEDED), None)
+                if is_pending
+                else None
+            )
+            has_critical_tryjobs = bool(
+                succeeded_run
+                and any(
+                    inv.critical and inv.attempts
+                    for inv in succeeded_run.tryjob_invocations
+                )
+            )
+            should_mock_buildbucket = is_pending and has_critical_tryjobs
+
+        data = self.step_data(
+            f"{prefix}cq.{change_num}.check CV run for {change_num}.request page 1",
+            stdout=self.m.proto.output(
+                service_runs_pb.SearchRunsResponse(runs=runs_list)
+            ),
         )
+        if should_mock_buildbucket:
+            step_name = f"{prefix}cq.{change_num}.get tryjobs for {change_num}"
+            if tryjob_lookup_error:
+                data += self.step_data(
+                    step_name,
+                    self.m.json.output_stream(
+                        {"responses": [{"error": {"code": 5, "message": "not found"}}]},
+                        retcode=1,
+                    ),
+                )
+            elif builds is not None:
+                data += self.m.buildbucket.simulated_get_multi(
+                    builds, step_name=step_name
+                )
+            else:
+                build = self.buildbucket_build(
+                    build_id=self.TRYJOB_BUILD_ID,
+                    create_time=tryjob_create_time,
+                )
+                data += self.m.buildbucket.simulated_get_multi(
+                    [build], step_name=step_name
+                )
+        return data
 
     def cv_search_runs_failure(
         self,

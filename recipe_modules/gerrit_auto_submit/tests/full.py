@@ -382,6 +382,586 @@ def GenTests(api: TEST_DEPS):
         + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
     )
 
+    max_verified_tryjob_age = datetime.timedelta(hours=20)
+
+    def verified_tryjob_data(status=run_pb.Run.PENDING, **cv_kwargs):
+        # `time.step(0)` freezes the clock so tryjob ages are exact.
+        return (
+            api.time.step(0)
+            + api.gerrit_auto_submit.options()
+            + api.gerrit_auto_submit.changes_query_test_data(
+                user_cq=True,
+                presubmit_verified=True,
+                presubmit_verified_date=recent_verified_date,
+            )
+            + api.gerrit_auto_submit.changes_submitted_together_test_data()
+            + api.gerrit_auto_submit.mergeable_test_data()
+            + api.gerrit_auto_submit.cv_search_runs_test_data(
+                status=status, **cv_kwargs
+            )
+        )
+
+    # A dry run 20h after the first one reuses its tryjobs and re-stamps
+    # Presubmit-Verified, so the vote is recent but the results behind it are
+    # 30h old. CV would rerun them, so the bot must not pay for that.
+    yield (
+        test("presubmit_verified_reused_stale_tryjobs")
+        + verified_tryjob_data(tryjob_create_time=now - datetime.timedelta(hours=30))
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "Presubmit-Verified tryjobs too old to reuse, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    yield (
+        test("verified_tryjob_age_exactly_at_limit")
+        + verified_tryjob_data(tryjob_create_time=now - max_verified_tryjob_age)
+        + api.gerrit_auto_submit.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "waiting on quota with Presubmit-Verified, taking over as bot",
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+    )
+
+    yield (
+        test("verified_tryjob_age_just_past_limit")
+        + verified_tryjob_data(
+            tryjob_create_time=now
+            - max_verified_tryjob_age
+            - datetime.timedelta(seconds=1),
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "Presubmit-Verified tryjobs too old to reuse, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    yield (
+        test("verified_tryjob_no_succeeded_run")
+        + verified_tryjob_data(verified_run=False)
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "could not date Presubmit-Verified tryjobs, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    yield (
+        test("verified_tryjob_no_critical_tryjobs")
+        + verified_tryjob_data(tryjob_critical=False)
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "could not date Presubmit-Verified tryjobs, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    yield (
+        test("verified_tryjob_undated_build")
+        + verified_tryjob_data(tryjob_create_time=None)
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "could not date Presubmit-Verified tryjobs, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    yield (
+        test("verified_tryjob_lookup_failure")
+        + verified_tryjob_data(tryjob_lookup_error=True)
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "could not look up Presubmit-Verified tryjobs, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    # Attack: multiple critical tryjobs where one is fresh (5h) and one is stale (25h).
+    # Ensures the function selects the oldest tryjob (25h) rather than the newest (5h).
+    yield (
+        test("verified_tryjob_multiple_critical_one_stale")
+        + verified_tryjob_data(
+            runs=[
+                run_pb.Run(status=run_pb.Run.PENDING),
+                run_pb.Run(
+                    status=run_pb.Run.SUCCEEDED,
+                    tryjob_invocations=[
+                        api.gerrit_auto_submit.tryjob_invocation(
+                            build_id=8900000000000000001, critical=True
+                        ),
+                        api.gerrit_auto_submit.tryjob_invocation(
+                            build_id=8900000000000000002, critical=True
+                        ),
+                    ],
+                ),
+            ],
+            builds=[
+                api.gerrit_auto_submit.buildbucket_build(
+                    build_id=8900000000000000001,
+                    create_time=now - datetime.timedelta(hours=5),
+                ),
+                api.gerrit_auto_submit.buildbucket_build(
+                    build_id=8900000000000000002,
+                    create_time=now - datetime.timedelta(hours=25),
+                ),
+            ],
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "Presubmit-Verified tryjobs too old to reuse, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    # Multiple critical tryjobs where all are within the limit (10h and 19h).
+    # Ensures all critical tryjobs pass and takeover succeeds.
+    yield (
+        test("verified_tryjob_multiple_critical_all_fresh")
+        + verified_tryjob_data(
+            runs=[
+                run_pb.Run(status=run_pb.Run.PENDING),
+                run_pb.Run(
+                    status=run_pb.Run.SUCCEEDED,
+                    tryjob_invocations=[
+                        api.gerrit_auto_submit.tryjob_invocation(
+                            build_id=8900000000000000001, critical=True
+                        ),
+                        api.gerrit_auto_submit.tryjob_invocation(
+                            build_id=8900000000000000002, critical=True
+                        ),
+                    ],
+                ),
+            ],
+            builds=[
+                api.gerrit_auto_submit.buildbucket_build(
+                    build_id=8900000000000000001,
+                    create_time=now - datetime.timedelta(hours=10),
+                ),
+                api.gerrit_auto_submit.buildbucket_build(
+                    build_id=8900000000000000002,
+                    create_time=now - datetime.timedelta(hours=19),
+                ),
+            ],
+        )
+        + api.gerrit_auto_submit.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "waiting on quota with Presubmit-Verified, taking over as bot",
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+    )
+
+    # Attack: a non-critical tryjob is ancient (50h), but the only critical
+    # tryjob is fresh (2h). The non-critical tryjob must be ignored.
+    yield (
+        test("verified_tryjob_stale_non_critical_ignored")
+        + verified_tryjob_data(
+            runs=[
+                run_pb.Run(status=run_pb.Run.PENDING),
+                run_pb.Run(
+                    status=run_pb.Run.SUCCEEDED,
+                    tryjob_invocations=[
+                        api.gerrit_auto_submit.tryjob_invocation(
+                            build_id=8900000000000000001, critical=False
+                        ),
+                        api.gerrit_auto_submit.tryjob_invocation(
+                            build_id=8900000000000000002, critical=True
+                        ),
+                    ],
+                ),
+            ],
+            builds=[
+                api.gerrit_auto_submit.buildbucket_build(
+                    build_id=8900000000000000002,
+                    create_time=now - datetime.timedelta(hours=2),
+                ),
+            ],
+        )
+        + api.gerrit_auto_submit.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "waiting on quota with Presubmit-Verified, taking over as bot",
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+    )
+
+    # Attack: multiple critical tryjobs where one is fresh (2h) but the other
+    # is undated (no create_time). An undated critical build must prevent takeover.
+    yield (
+        test("verified_tryjob_multiple_critical_one_undated")
+        + verified_tryjob_data(
+            runs=[
+                run_pb.Run(status=run_pb.Run.PENDING),
+                run_pb.Run(
+                    status=run_pb.Run.SUCCEEDED,
+                    tryjob_invocations=[
+                        api.gerrit_auto_submit.tryjob_invocation(
+                            build_id=8900000000000000001, critical=True
+                        ),
+                        api.gerrit_auto_submit.tryjob_invocation(
+                            build_id=8900000000000000002, critical=True
+                        ),
+                    ],
+                ),
+            ],
+            builds=[
+                api.gerrit_auto_submit.buildbucket_build(
+                    build_id=8900000000000000001,
+                    create_time=now - datetime.timedelta(hours=2),
+                ),
+                api.gerrit_auto_submit.buildbucket_build(
+                    build_id=8900000000000000002,
+                    create_time=None,
+                ),
+            ],
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "could not date Presubmit-Verified tryjobs, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    # Attack: Buildbucket response omits one of the critical builds entirely
+    # (builds.get(build_id) is None). Must safely handle None and skip takeover.
+    yield (
+        test("verified_tryjob_multiple_critical_one_missing_from_buildbucket")
+        + verified_tryjob_data(
+            runs=[
+                run_pb.Run(status=run_pb.Run.PENDING),
+                run_pb.Run(
+                    status=run_pb.Run.SUCCEEDED,
+                    tryjob_invocations=[
+                        api.gerrit_auto_submit.tryjob_invocation(
+                            build_id=8900000000000000001, critical=True
+                        ),
+                        api.gerrit_auto_submit.tryjob_invocation(
+                            build_id=8900000000000000002, critical=True
+                        ),
+                    ],
+                ),
+            ],
+            builds=[
+                api.gerrit_auto_submit.buildbucket_build(
+                    build_id=8900000000000000001,
+                    create_time=now - datetime.timedelta(hours=2),
+                ),
+            ],
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "could not date Presubmit-Verified tryjobs, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    # Attack: critical tryjob with multiple attempts where attempt[0] is reused
+    # from a stale build (30h) while attempt[1] is fresh (1h).
+    # Ensures attempt[0] is checked since attempt[0] decided the run.
+    yield (
+        test("verified_tryjob_multiple_attempts_reused_stale_first_attempt")
+        + verified_tryjob_data(
+            runs=[
+                run_pb.Run(status=run_pb.Run.PENDING),
+                run_pb.Run(
+                    status=run_pb.Run.SUCCEEDED,
+                    tryjob_invocations=[
+                        api.gerrit_auto_submit.tryjob_invocation(
+                            critical=True,
+                            attempts=[
+                                api.gerrit_auto_submit.tryjob_attempt(
+                                    build_id=8900000000000000001, reuse=True
+                                ),
+                                api.gerrit_auto_submit.tryjob_attempt(
+                                    build_id=8900000000000000002, reuse=False
+                                ),
+                            ],
+                        ),
+                    ],
+                ),
+            ],
+            builds=[
+                api.gerrit_auto_submit.buildbucket_build(
+                    build_id=8900000000000000001,
+                    create_time=now - datetime.timedelta(hours=30),
+                ),
+            ],
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "Presubmit-Verified tryjobs too old to reuse, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    # Critical tryjob with multiple attempts where attempt[0] is a fresh retry (2h)
+    # and attempt[1] is an older run (30h). Takeover succeeds.
+    yield (
+        test("verified_tryjob_multiple_attempts_latest_retry_fresh_first_attempt")
+        + verified_tryjob_data(
+            runs=[
+                run_pb.Run(status=run_pb.Run.PENDING),
+                run_pb.Run(
+                    status=run_pb.Run.SUCCEEDED,
+                    tryjob_invocations=[
+                        api.gerrit_auto_submit.tryjob_invocation(
+                            critical=True,
+                            attempts=[
+                                api.gerrit_auto_submit.tryjob_attempt(
+                                    build_id=8900000000000000001, reuse=False
+                                ),
+                                api.gerrit_auto_submit.tryjob_attempt(
+                                    build_id=8900000000000000002, reuse=False
+                                ),
+                            ],
+                        ),
+                    ],
+                ),
+            ],
+            builds=[
+                api.gerrit_auto_submit.buildbucket_build(
+                    build_id=8900000000000000001,
+                    create_time=now - datetime.timedelta(hours=2),
+                ),
+            ],
+        )
+        + api.gerrit_auto_submit.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "waiting on quota with Presubmit-Verified, taking over as bot",
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+    )
+
+    # Attack: critical tryjob invocation has attempts=[] (empty list).
+    # Tests that inv.attempts guard prevents IndexError and returns None.
+    yield (
+        test("verified_tryjob_critical_invocation_empty_attempts")
+        + verified_tryjob_data(
+            runs=[
+                run_pb.Run(status=run_pb.Run.PENDING),
+                run_pb.Run(
+                    status=run_pb.Run.SUCCEEDED,
+                    tryjob_invocations=[
+                        api.gerrit_auto_submit.tryjob_invocation(
+                            critical=True,
+                            attempts=[],
+                        ),
+                    ],
+                ),
+            ],
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "could not date Presubmit-Verified tryjobs, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.get tryjobs for 3965")
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    # Attack: SUCCEEDED run has tryjob_invocations=[] (no tryjobs at all).
+    yield (
+        test("verified_tryjob_succeeded_run_empty_invocations")
+        + verified_tryjob_data(
+            runs=[
+                run_pb.Run(status=run_pb.Run.PENDING),
+                run_pb.Run(
+                    status=run_pb.Run.SUCCEEDED,
+                    tryjob_invocations=[],
+                ),
+            ],
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "could not date Presubmit-Verified tryjobs, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.get tryjobs for 3965")
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    # Attack: CV returns runs interleaved with FAILED and CANCELLED runs before
+    # the latest SUCCEEDED run, followed by an older SUCCEEDED run.
+    # Verifies next() finds the latest SUCCEEDED run (3h) and ignores the older (25h).
+    yield (
+        test("verified_tryjob_multiple_cv_runs_interleaved_picks_latest_succeeded")
+        + verified_tryjob_data(
+            runs=[
+                run_pb.Run(status=run_pb.Run.PENDING),
+                run_pb.Run(status=run_pb.Run.FAILED),
+                run_pb.Run(status=run_pb.Run.CANCELLED),
+                run_pb.Run(
+                    status=run_pb.Run.SUCCEEDED,
+                    tryjob_invocations=[
+                        api.gerrit_auto_submit.tryjob_invocation(
+                            build_id=8900000000000000001, critical=True
+                        ),
+                    ],
+                ),
+                run_pb.Run(
+                    status=run_pb.Run.SUCCEEDED,
+                    tryjob_invocations=[
+                        api.gerrit_auto_submit.tryjob_invocation(
+                            build_id=8900000000000000002, critical=True
+                        ),
+                    ],
+                ),
+            ],
+            builds=[
+                api.gerrit_auto_submit.buildbucket_build(
+                    build_id=8900000000000000001,
+                    create_time=now - datetime.timedelta(hours=3),
+                ),
+            ],
+        )
+        + api.gerrit_auto_submit.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "waiting on quota with Presubmit-Verified, taking over as bot",
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+    )
+
+    # Attack: latest SUCCEEDED run has stale tryjobs (25h), but an older SUCCEEDED
+    # run has fresh tryjobs (5h). Must NOT fall back to older SUCCEEDED run.
+    yield (
+        test("verified_tryjob_multiple_cv_runs_latest_succeeded_stale_older_fresh")
+        + verified_tryjob_data(
+            runs=[
+                run_pb.Run(status=run_pb.Run.PENDING),
+                run_pb.Run(
+                    status=run_pb.Run.SUCCEEDED,
+                    tryjob_invocations=[
+                        api.gerrit_auto_submit.tryjob_invocation(
+                            build_id=8900000000000000001, critical=True
+                        ),
+                    ],
+                ),
+                run_pb.Run(
+                    status=run_pb.Run.SUCCEEDED,
+                    tryjob_invocations=[
+                        api.gerrit_auto_submit.tryjob_invocation(
+                            build_id=8900000000000000002, critical=True
+                        ),
+                    ],
+                ),
+            ],
+            builds=[
+                api.gerrit_auto_submit.buildbucket_build(
+                    build_id=8900000000000000001,
+                    create_time=now - datetime.timedelta(hours=25),
+                ),
+            ],
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "Presubmit-Verified tryjobs too old to reuse, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    # Attack: search returns multiple runs, but none of them are SUCCEEDED.
+    yield (
+        test("verified_tryjob_multiple_cv_runs_none_succeeded")
+        + verified_tryjob_data(
+            runs=[
+                run_pb.Run(status=run_pb.Run.PENDING),
+                run_pb.Run(status=run_pb.Run.FAILED),
+                run_pb.Run(status=run_pb.Run.CANCELLED),
+                run_pb.Run(status=run_pb.Run.FAILED),
+            ],
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "could not date Presubmit-Verified tryjobs, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.get tryjobs for 3965")
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    # Attack: SUCCEEDED run is at the exact boundary of the 10-run search limit
+    # (index 9, after 1 PENDING run and 8 FAILED runs).
+    yield (
+        test("verified_tryjob_cv_run_search_limit_tenth_run_is_succeeded")
+        + verified_tryjob_data(
+            runs=[
+                run_pb.Run(status=run_pb.Run.PENDING),
+                *[run_pb.Run(status=run_pb.Run.FAILED) for _ in range(8)],
+                run_pb.Run(
+                    status=run_pb.Run.SUCCEEDED,
+                    tryjob_invocations=[
+                        api.gerrit_auto_submit.tryjob_invocation(
+                            build_id=8900000000000000001, critical=True
+                        ),
+                    ],
+                ),
+            ],
+            builds=[
+                api.gerrit_auto_submit.buildbucket_build(
+                    build_id=8900000000000000001,
+                    create_time=now - datetime.timedelta(hours=4),
+                ),
+            ],
+        )
+        + api.gerrit_auto_submit.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "waiting on quota with Presubmit-Verified, taking over as bot",
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+    )
+
+    # Attack: clock skew causes tryjob create_time to be in the future (negative age).
+    # Verified tryjob age is negative, which is <= 20h, so takeover succeeds cleanly.
+    yield (
+        test("verified_tryjob_future_create_time_clock_skew")
+        + verified_tryjob_data(tryjob_create_time=now + datetime.timedelta(minutes=10))
+        + api.gerrit_auto_submit.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "waiting on quota with Presubmit-Verified, taking over as bot",
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+    )
+
+    # Attack: CV run is RUNNING (not PENDING).
+    # Even if Presubmit-Verified is valid, tryjob lookup must not occur because
+    # the change is not waiting on quota.
+    yield (
+        test("verified_tryjob_not_called_when_cv_run_is_running")
+        + verified_tryjob_data(status=run_pb.Run.RUNNING)
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "CQ+2 set by user but not waiting on quota, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.get tryjobs for 3965")
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
     # A vote of exactly MAX_PRESUBMIT_VERIFIED_AGE is still inside the window.
     # `time.step(0)` freezes the simulated clock, which otherwise advances on
     # every read and would push the vote past the limit, quietly turning this

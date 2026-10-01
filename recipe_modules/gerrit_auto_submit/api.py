@@ -41,14 +41,15 @@ DEFAULT_MAX_ATTEMPTS = 4
 # several hours. Using 20 hours rather than 24 hours provides a conservative
 # buffer to prevent reusing stale presubmit runs.
 MAX_PRESUBMIT_VERIFIED_AGE = datetime.timedelta(hours=20)
-# TODO(b/556362421): This bounds how long ago CV concluded the CL passed,
-# not how long ago the tryjobs behind that conclusion actually ran. CV
-# reuses tryjobs created within the last 24h (staleTryjobAge in
-# cv/internal/tryjob/execute/reuse_common.go), so a dry run can finish in
-# seconds without launching anything and still re-stamp Presubmit-Verified.
-# The two windows stack, so the results trusted here can be ~44h old --
-# past CV's own staleness bar. Bounding the real age means querying
-# Buildbucket for the change's tryjobs.
+# The vote only bounds how long ago CV concluded the CL passed. A dry run can
+# reuse tryjobs instead of launching them and still re-stamp
+# Presubmit-Verified, so the tryjobs themselves are bounded separately. CV
+# won't reuse a tryjob created 24h or more ago.
+MAX_VERIFIED_TRYJOB_AGE = datetime.timedelta(hours=20)
+
+# How many of a change's most recent CV runs to scan for the one that stamped
+# Presubmit-Verified.
+CV_RUN_SEARCH_LIMIT = 10
 
 TRIVIAL_CHANGE_KINDS = frozenset(
     {
@@ -371,23 +372,67 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             for vote in self._cq_plus_two_votes(change)
         )
 
-    def _is_waiting_on_quota(
+    def _search_cv_runs(
         self, project: str, gerrit_host: str, change: Change
-    ) -> bool:
-        """Checks if a change is currently waiting on quota in CV.
+    ) -> list[run_pb.Run]:
+        """Returns the change's most recent CV runs, newest first.
 
         Raises StepFailure if CV cannot be reached. Callers must not treat that
         as "not waiting": doing so silently disables the takeover.
         """
-        runs = self.m.change_verifier.search_runs(
+        return self.m.change_verifier.search_runs(
             project=project,
             cls=(gerrit_host, change["_number"]),
-            limit=1,
+            limit=CV_RUN_SEARCH_LIMIT,
             step_name=f"check CV run for {change['_number']}",
         )
+
+    def _is_waiting_on_quota(self, runs: Sequence[run_pb.Run]) -> bool:
+        """Checks if a change is currently waiting on quota in CV."""
         # A PENDING run is one CV has accepted but not started, i.e. queued
         # behind the triggering user's quota.
         return bool(runs) and runs[0].status == run_pb.Run.PENDING
+
+    def _verified_tryjob_age(
+        self,
+        now: datetime.datetime,
+        change: Change,
+        runs: Sequence[run_pb.Run],
+    ) -> datetime.timedelta | None:
+        """Returns the age of the oldest tryjob behind the latest passing run.
+
+        The run that stamped Presubmit-Verified may have reused tryjobs rather
+        than launching them, so this is the age CV will judge reuse by. Returns
+        None if it can't be established.
+
+        Raises StepFailure if Buildbucket cannot be reached.
+        """
+        run = next((r for r in runs if r.status == run_pb.Run.SUCCEEDED), None)
+        if run is None:
+            return None
+        # Only critical tryjobs decide whether a run passes. The first attempt
+        # is the latest, and for a reused attempt it names the reused build.
+        build_ids = [
+            inv.attempts[0].result.buildbucket.id
+            for inv in run.tryjob_invocations
+            if inv.critical and inv.attempts
+        ]
+        if not build_ids:
+            return None
+        builds = self.m.buildbucket.get_multi(
+            build_ids,
+            step_name=f"get tryjobs for {change['_number']}",
+            fields=frozenset({"id", "create_time"}),
+        )
+        oldest_create_time = None
+        for build_id in build_ids:
+            build = builds.get(build_id)
+            if build is None or not build.HasField("create_time"):
+                return None
+            create_time = build.create_time.ToDatetime()
+            if oldest_create_time is None or create_time < oldest_create_time:
+                oldest_create_time = create_time
+        return now - oldest_create_time
 
     def _auto_submit_approver(
         self, change: Change, auto_submit_label: str
@@ -749,9 +794,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                         presentation.step_text = "CQ+2 set by user but Presubmit-Verified missing/expired, skipping"
                         continue
                     try:
-                        waiting_on_quota = self._is_waiting_on_quota(
-                            project, gerrit_host, change
-                        )
+                        runs = self._search_cv_runs(project, gerrit_host, change)
                     except self.m.step.StepFailure:
                         # Treating an unreachable CV as "not waiting" would make
                         # a dead feature look like it is working, so say so.
@@ -759,9 +802,26 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                             "could not reach CV to check quota, skipping"
                         )
                         continue
-                    if not waiting_on_quota:
+                    if not self._is_waiting_on_quota(runs):
                         presentation.step_text = (
                             "CQ+2 set by user but not waiting on quota, skipping"
+                        )
+                        continue
+                    try:
+                        tryjob_age = self._verified_tryjob_age(now, change, runs)
+                    except self.m.step.StepFailure:
+                        presentation.step_text = (
+                            "could not look up Presubmit-Verified tryjobs, skipping"
+                        )
+                        continue
+                    if tryjob_age is None:
+                        presentation.step_text = (
+                            "could not date Presubmit-Verified tryjobs, skipping"
+                        )
+                        continue
+                    if tryjob_age > MAX_VERIFIED_TRYJOB_AGE:
+                        presentation.step_text = (
+                            "Presubmit-Verified tryjobs too old to reuse, skipping"
                         )
                         continue
                     presentation.step_text = (
