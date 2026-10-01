@@ -55,9 +55,20 @@ class ResultDBUtilApi(recipe_api.RecipeApi):
         }
         cmd = ["python3", self.resource("resultdb.py")]
         cmd.extend(f"--json={p}" for p in results_paths)
-        self.m.step(
-            "resultdb",
-            self.m.resultdb.wrap(
-                cmd, base_variant=resultdb_base_variant.copy(), include=True
-            ),
-        )
+        try:
+            step_result = self.m.step(
+                "resultdb",
+                self.m.resultdb.wrap(
+                    cmd,
+                    base_variant=resultdb_base_variant.copy(),
+                    coerce_negative_duration=True,
+                ),
+            )
+        except recipe_api.StepFailure as f:
+            step_result = f.result
+            step_result.presentation.status = self.m.step.WARNING
+        if self.m.resultdb.current_invocation:
+            inv_id = self.m.resultdb.current_invocation.removeprefix("invocations/")
+            step_result.presentation.links["invocation"] = (
+                f"https://luci-milo.appspot.com/ui/inv/{inv_id}"
+            )

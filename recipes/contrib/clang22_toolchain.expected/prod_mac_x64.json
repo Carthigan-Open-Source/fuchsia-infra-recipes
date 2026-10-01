@@ -10336,10 +10336,7 @@
       "bucket:prod",
       "-var",
       "builder:builder",
-      "-new",
-      "-realm",
-      "fuchsia:prod",
-      "-include",
+      "-coerce-negative-duration",
       "--",
       "python3",
       "RECIPE_MODULE[fuchsia::resultdb_util]/resources/resultdb.py",
@@ -10372,7 +10369,8 @@
     },
     "name": "clang.resultdb",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@invocation@https://luci-milo.appspot.com/ui/inv/build:8945511751514863184@@@"
     ]
   },
   {

@@ -56,3 +56,6 @@ def GenTests(api: TEST_DEPS):
         ),
     )
     yield api.test("basic") + luci_context
+    yield (
+        api.test("upload_failure") + luci_context + api.step_data("resultdb", retcode=1)
+    )

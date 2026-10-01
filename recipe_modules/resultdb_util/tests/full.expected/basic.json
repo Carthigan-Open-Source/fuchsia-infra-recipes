@@ -185,10 +185,7 @@
       "bucket:",
       "-var",
       "builder:",
-      "-new",
-      "-realm",
-      "proj:realm",
-      "-include",
+      "-coerce-negative-duration",
       "--",
       "python3",
       "RECIPE_MODULE[fuchsia::resultdb_util]/resources/resultdb.py",
@@ -208,7 +205,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "resultdb"
+    "name": "resultdb",
+    "~followup_annotations": [
+      "@@@STEP_LINK@invocation@https://luci-milo.appspot.com/ui/inv/inv@@@"
+    ]
   },
   {
     "name": "$result"
