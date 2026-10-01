@@ -15,7 +15,7 @@ from PB.recipe_modules.fuchsia.cipd_util.upload_manifest import CIPDUploadManife
 from RECIPE_MODULES.recipe_engine.cipd.api import InstallMode, Metadata
 from RECIPE_MODULES.recipe_engine.file.api import SymlinkTree
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from . import DEPS
 
 

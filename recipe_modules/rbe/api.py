@@ -20,7 +20,7 @@ from PB.recipe_modules.fuchsia.rbe.properties import InputProperties
 
 from RECIPE_MODULES.fuchsia.utils import pluralize
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from . import DEPS
 
 RECLIENT_CXX_WRAPPER = "reclient-cxx-wrapper.sh"

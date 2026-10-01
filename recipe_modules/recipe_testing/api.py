@@ -27,7 +27,7 @@ from PB.recipe_modules.fuchsia.recipe_testing import (
     properties as properties_pb2,
 )
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from . import DEPS
 
 

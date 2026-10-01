@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 from recipe_engine import recipe_api
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from . import DEPS
 
 # The format used for the "date" field in HTTP responses from requests to the

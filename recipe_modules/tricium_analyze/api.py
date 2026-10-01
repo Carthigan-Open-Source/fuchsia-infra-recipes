@@ -15,7 +15,7 @@ from recipe_engine import recipe_api
 
 from PB.go.chromium.org.luci.common.proto.findings import findings as findings_pb
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from . import DEPS
 
 Range = collections.namedtuple("Range", "start end")

@@ -21,7 +21,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
 
 import RECIPE_MODULES.fuchsia.buildbucket_util.api as buildbucket_util
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from . import DEPS
 
 

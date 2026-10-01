@@ -17,7 +17,7 @@ from RECIPE_MODULES.fuchsia.git import api as git_api
 from RECIPE_MODULES.fuchsia.roll_commit_message import api as roll_commit_message_api
 from RECIPE_MODULES.fuchsia.utils import pluralize
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from . import DEPS
 
 # A newline is required between the divider and the real footers. Otherwise the

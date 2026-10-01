@@ -19,7 +19,7 @@ from RECIPE_MODULES.fuchsia.validate_lucicfg.test_api import (
     NEW_BUILDERS_IN_CQ_MSG,
 )
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from . import DEPS
 
 # lucicfg version used when the `lucicfg_ensure_file` option is not set.

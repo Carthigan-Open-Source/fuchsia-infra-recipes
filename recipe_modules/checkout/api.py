@@ -19,7 +19,7 @@ from PB.go.chromium.org.luci.resultdb.proto.v1 import (
 )
 from PB.recipe_modules.fuchsia.checkout.properties import InputProperties
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from . import DEPS
 
 # Set as an output property and consumed by other recipes code and the results

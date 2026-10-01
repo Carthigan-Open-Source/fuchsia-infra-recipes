@@ -19,7 +19,7 @@ from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
 from RECIPE_MODULES.fuchsia.testsharder.api import Shard
 from RECIPE_MODULES.fuchsia.utils import nice_duration, pluralize
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from . import DEPS
 
 # Name of the file produced by a testing task that contains results and outputs

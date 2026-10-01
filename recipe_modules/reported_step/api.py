@@ -11,7 +11,7 @@ from recipe_engine import recipe_api
 from PB.go.chromium.org.luci.resultdb.proto.v1.failure_reason import FailureReason
 from PB.go.chromium.org.luci.resultdb.proto.v1.test_result import TestResult
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from . import DEPS
 
 # step_name must include all parents steps separated by | (pipe), this is the

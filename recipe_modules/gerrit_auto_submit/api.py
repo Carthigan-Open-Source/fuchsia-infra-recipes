@@ -28,7 +28,7 @@ from PB.recipe_modules.fuchsia.gerrit_auto_submit import (
 from RECIPE_MODULES.fuchsia.tree_status import api as tree_status_api
 from RECIPE_MODULES.fuchsia.utils import pluralize
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from . import DEPS
 
 # Timeout for Gerrit API operations.

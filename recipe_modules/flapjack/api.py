@@ -16,7 +16,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb
 from PB.go.chromium.org.luci.common.proto.findings import findings as findings_pb
 from PB.recipe_engine import result as result_pb
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from . import DEPS
 
 DEFAULT_FLAPJACK_VERSION = "dogfood"

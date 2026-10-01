@@ -14,7 +14,7 @@ from PB.recipe_modules.fuchsia.presubmit_util.options import Options
 
 from RECIPE_MODULES.fuchsia.utils import nice_duration, pluralize
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from . import DEPS
 
 

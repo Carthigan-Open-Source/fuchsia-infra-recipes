@@ -27,7 +27,7 @@ from PB.recipe_modules.fuchsia.auto_roller.options import Options
 
 from RECIPE_MODULES.fuchsia.git import api as git_api
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from . import DEPS
 
 DEFAULT_UPSTREAM_REF = "main"

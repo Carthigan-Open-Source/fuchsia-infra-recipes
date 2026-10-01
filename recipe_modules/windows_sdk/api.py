@@ -16,7 +16,7 @@ from recipe_engine import recipe_api
 
 from PB.recipe_modules.fuchsia.windows_sdk.windows_sdk import InputProperties
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from . import DEPS
 
 WINDOWS_SDK_CIPD_PACKAGE = "fuchsia_internal/third_party/sdk/windows"

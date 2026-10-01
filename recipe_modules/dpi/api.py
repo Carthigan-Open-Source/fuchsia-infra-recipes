@@ -10,7 +10,7 @@ from recipe_engine import recipe_api
 
 from PB.recipe_modules.fuchsia.dpi.options import DPIUploadOptions
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from . import DEPS
 
 SCOPES = [

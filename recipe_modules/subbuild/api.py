@@ -23,7 +23,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
 
 from RECIPE_MODULES.fuchsia.utils import pluralize
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from . import DEPS
 
 # As of 2021-10-19, the `api.buildbucket.collect()` timeout defaults to

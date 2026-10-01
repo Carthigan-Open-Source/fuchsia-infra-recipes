@@ -15,7 +15,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.common.proto.findings import findings as findings_pb
 from PB.go.fuchsia.dev.shac_project.shac.internal.sarif import sarif as sarif_pb2
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from . import DEPS
 
 # Keep in sync with the Aye-Aye configs; see http://cl/744779279.

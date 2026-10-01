@@ -23,7 +23,7 @@ from PB.recipe_modules.fuchsia.gerrit_dependency_satisfy import options
 
 from RECIPE_MODULES.fuchsia.utils import pluralize
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from . import DEPS
 
 # Timeout for Gerrit API operations.

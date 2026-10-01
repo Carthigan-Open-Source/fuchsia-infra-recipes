@@ -86,7 +86,7 @@ from PB.recipe_modules.fuchsia.bisector import properties as properties_pb2
 from PB.recipe_modules.fuchsia.bisector.options import Options as BisectorOptions
 from PB.recipe_modules.fuchsia.bisector.properties import Commit, InputProperties
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from . import DEPS
 
 USER_AGENT_KEY = "user_agent"

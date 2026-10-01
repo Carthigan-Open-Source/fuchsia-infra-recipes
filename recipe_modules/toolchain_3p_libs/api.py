@@ -31,7 +31,7 @@ from .yasm import Yasm
 from .zlib import Zlib
 from .zstd import Zstd
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from . import DEPS
 
 # TODO(haowei): Implement support for mac and win

@@ -15,7 +15,7 @@ from recipe_engine import recipe_api, step_data
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.common.proto.gerrit import gerrit as gerrit_pb2
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from . import DEPS
 
 # The return type of api.gerrit.change.change_details().

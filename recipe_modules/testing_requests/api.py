@@ -11,7 +11,7 @@ from recipe_engine import recipe_api
 
 from RECIPE_MODULES.fuchsia.gce import api as gce_api
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from . import DEPS
 
 # The path to the botanist config on the host.

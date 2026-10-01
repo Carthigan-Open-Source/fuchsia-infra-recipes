@@ -17,7 +17,7 @@ from recipe_engine import config_types, recipe_api, recipe_test_api, step_data
 
 from PB.recipe_modules.fuchsia.git.properties import InputProperties
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from . import DEPS
 
 

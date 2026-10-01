@@ -16,7 +16,7 @@ from recipe_engine import recipe_api
 from RECIPE_MODULES.fuchsia.utils import pluralize
 from RECIPE_MODULES.recipe_engine.swarming import api as swarming_api
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from . import DEPS
 
 DEFAULT_MAX_ATTEMPTS = 2

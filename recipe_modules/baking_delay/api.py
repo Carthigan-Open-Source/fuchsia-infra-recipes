@@ -12,7 +12,7 @@ from urllib.parse import urlparse
 
 from recipe_engine import recipe_api
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from . import DEPS
 
 

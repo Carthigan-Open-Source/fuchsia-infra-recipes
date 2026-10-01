@@ -14,7 +14,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
 )
 from PB.recipe_modules.fuchsia.builder_state.properties import InputProperties
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from . import DEPS
 
 

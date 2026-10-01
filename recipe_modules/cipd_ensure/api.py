@@ -13,7 +13,7 @@ from recipe_engine import config_types, recipe_api
 
 from PB.infra.roller_metadata import RollerMetadata
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from . import DEPS
 
 

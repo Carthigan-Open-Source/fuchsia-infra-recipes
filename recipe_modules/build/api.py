@@ -32,7 +32,7 @@ from RECIPE_MODULES.fuchsia.checkout.api import FuchsiaCheckoutResults
 
 from .orchestration_inputs import TestOrchestrationInputs
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from . import DEPS
 
 # `fint set` and `fint build`, respectively, will write these files to the

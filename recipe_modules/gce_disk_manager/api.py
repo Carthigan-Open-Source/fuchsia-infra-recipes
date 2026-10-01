@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 
 from recipe_engine import recipe_api
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from . import DEPS
 
 DEFAULT_SNAPSHOTS_PER_DISK: int = 6

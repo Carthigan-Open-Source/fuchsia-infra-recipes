@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Any
 
 from recipe_engine import recipe_api, step_data
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from . import DEPS
 
 

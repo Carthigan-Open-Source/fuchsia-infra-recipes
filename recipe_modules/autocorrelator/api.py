@@ -16,7 +16,7 @@ from PB.recipe_modules.fuchsia.autocorrelator.properties import InputProperties
 
 from RECIPE_MODULES.fuchsia.utils import pluralize
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from . import DEPS
 
 AUTOCORRELATOR_MAX_SUMMARY_SIZE = 750

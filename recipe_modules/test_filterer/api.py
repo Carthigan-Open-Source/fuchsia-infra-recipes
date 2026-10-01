@@ -15,7 +15,7 @@ from PB.go.chromium.org.luci.swarming.proto.api_v2 import swarming as swarming_p
 from RECIPE_MODULES.fuchsia.testsharder.api import Shard
 from RECIPE_MODULES.recipe_engine.swarming.api import TaskRequest
 
-if TYPE_CHECKING:  # pragma: no cover
+if TYPE_CHECKING:
     from . import DEPS
 
 
