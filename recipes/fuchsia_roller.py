@@ -8,6 +8,7 @@ from __future__ import annotations
 import collections
 import datetime
 import functools
+import re
 from dataclasses import dataclass
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
@@ -32,7 +33,9 @@ from RECIPE_MODULES.fuchsia import (
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.recipe_engine import (
     context as context_module,
+    file as file_module,
     json as json_module,
+    path as path_module,
     properties as properties_module,
     step as step_module,
     time as time_module,
@@ -45,10 +48,12 @@ class DEPS(recipe_api.RecipeScriptApi):
     checkout: checkout_module.API
     cipd_ensure: cipd_ensure_module.API
     context: context_module.API
+    file: file_module.API
     git: git_module.API
     git_roll_util: git_roll_util_module.API
     jiri: jiri_module.API
     json: json_module.API
+    path: path_module.API
     raw_result: raw_result_module.API
     roll_commit_message: roll_commit_message_module.API
     sso: sso_module.API
@@ -59,11 +64,13 @@ class DEPS(recipe_api.RecipeScriptApi):
 class TEST_DEPS(recipe_test_api.RecipeTestApi):
     auto_roller: auto_roller_module.TEST_API
     buildbucket_util: buildbucket_util_module.TEST_API
+    file: file_module.TEST_API
     gcloud: gcloud_module.TEST_API
     git: git_module.TEST_API
     gitiles: gitiles_module.TEST_API
     jiri: jiri_module.TEST_API
     json: json_module.TEST_API
+    path: path_module.TEST_API
     properties: properties_module.TEST_API
     time: time_module.TEST_API
 
@@ -124,14 +131,14 @@ def RunSteps(api: DEPS, props: InputProperties):
         if not roll_from_repo:
             raise api.step.StepFailure("manifest element missing 'remote' field")
 
+        roll_from_repo = api.sso.sso_to_https(roll_from_repo)
+
         if repo.element_type == "project":
             paths_by_remote[roll_from_repo] = origin_manifest_element["path"]
         else:  # pragma: nocover
             assert not repo.update_submodule, (
                 "update_submodule is only supported if element_type='project'"
             )
-
-        roll_from_repo = api.sso.sso_to_https(roll_from_repo)
 
         repos_by_remote[roll_from_repo] = repo
 
@@ -247,6 +254,57 @@ def RunSteps(api: DEPS, props: InputProperties):
                 api.jiri.edit_manifest(
                     repo.manifest, projects=projects, imports=imports
                 )
+                if repo.element_type == "project":
+                    project_rel_path = paths_by_remote[roll.repo_url]
+                    repo_dir = project_path.joinpath(project_rel_path)
+                    readme_path = repo_dir.parent.joinpath("README.fuchsia")
+                    if api.path.exists(readme_path):
+                        content = api.file.read_text("read README.fuchsia", readme_path)
+                        url_exists = re.search(
+                            r"^URL:\s*([^\s\n]+)",
+                            content,
+                            re.MULTILINE | re.IGNORECASE,
+                        )
+                        revision_exists = re.search(
+                            r"^Revision:\s*([^\s\n]+)",
+                            content,
+                            re.MULTILINE | re.IGNORECASE,
+                        )
+                        if url_exists and revision_exists:
+                            with api.context(cwd=repo_dir):
+                                fetch_step = api.git.fetch(
+                                    url_exists.group(1), ok_ret="any"
+                                )
+                                is_upstream = (
+                                    fetch_step.retcode == 0
+                                    and api.git.is_ancestor(
+                                        commit_1=roll.new_revision,
+                                        commit_2="FETCH_HEAD",
+                                    )
+                                )
+                            if is_upstream:
+                                # If the new roll's revision is a commit hash on
+                                # the upstream, replace the README.fuchsia's
+                                # Revision with this commit. This protects the
+                                # Revision field from being updated to a commit
+                                # hash that only exists on the forked repo.
+                                new_content = re.sub(
+                                    r"^(Revision:\s*)[^\s\n]+",
+                                    r"\g<1>" + roll.new_revision,
+                                    content,
+                                    flags=re.MULTILINE | re.IGNORECASE,
+                                )
+                                if content != new_content:
+                                    api.file.write_text(
+                                        "update README.fuchsia",
+                                        readme_path,
+                                        new_content,
+                                    )
+                                    api.git.add(
+                                        "stage README.fuchsia",
+                                        pathspec=str(readme_path),
+                                    )
+
                 if repo.update_submodule:
                     update_submodule(
                         api,
@@ -364,6 +422,212 @@ def GenTests(api: TEST_DEPS):
     yield (
         test("resolve_revision_from_bb_input")
         + properties()
+        + api.path.exists(
+            api.path.start_dir.joinpath("fuchsia-integration", "README.fuchsia")
+        )
+        + read_manifest_element(
+            {
+                "remote": "https://fuchsia.googlesource.com/fuchsia",
+                "revision": "123abc",
+                "path": ".",
+            }
+        )
+        + resolve_roll_data(
+            [
+                {
+                    "https://fuchsia.googlesource.com/fuchsia": api.gitiles.log_data(
+                        "A", add_change_id=True
+                    )
+                }
+            ]
+        )
+        + api.step_data(
+            "roll 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c.read README.fuchsia",
+            api.file.read_text(
+                "URL: https://fuchsia.googlesource.com/fuchsia\nRevision: 123abc"
+            ),
+        )
+        + api.post_process(
+            post_process.PropertyEquals,
+            "stem[fuchsia]",
+            {
+                "name": "fuchsia",
+                "old": "123abc",
+                "new": DEFAULT_NEW_REV,
+                "remote": "https://fuchsia.googlesource.com/fuchsia",
+            },
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "roll 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c.update README.fuchsia",
+            [
+                "URL: https://fuchsia.googlesource.com/fuchsia\n"
+                "Revision: 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c"
+            ],
+        )
+        + api.auto_roller.success()
+    )
+
+    yield (
+        test("resolve_revision_from_bb_input_readme_not_upstream")
+        + properties()
+        + api.path.exists(
+            api.path.start_dir.joinpath("fuchsia-integration", "README.fuchsia")
+        )
+        + read_manifest_element(
+            {
+                "remote": "https://fuchsia.googlesource.com/fuchsia",
+                "revision": "123abc",
+                "path": ".",
+            }
+        )
+        + resolve_roll_data(
+            [
+                {
+                    "https://fuchsia.googlesource.com/fuchsia": api.gitiles.log_data(
+                        "A", add_change_id=True
+                    )
+                }
+            ]
+        )
+        + api.step_data(
+            "roll 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c.read README.fuchsia",
+            api.file.read_text(
+                "URL: https://fuchsia.googlesource.com/fuchsia\nRevision: 123abc"
+            ),
+        )
+        + api.step_data(
+            "roll 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c.is ancestor",
+            retcode=1,
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "roll 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c.update README.fuchsia",
+        )
+        + api.auto_roller.success()
+    )
+
+    yield (
+        test("resolve_revision_from_bb_input_readme_non_git_url")
+        + properties()
+        + api.path.exists(
+            api.path.start_dir.joinpath("fuchsia-integration", "README.fuchsia")
+        )
+        + read_manifest_element(
+            {
+                "remote": "https://fuchsia.googlesource.com/fuchsia",
+                "revision": "123abc",
+                "path": ".",
+            }
+        )
+        + resolve_roll_data(
+            [
+                {
+                    "https://fuchsia.googlesource.com/fuchsia": api.gitiles.log_data(
+                        "A", add_change_id=True
+                    )
+                }
+            ]
+        )
+        + api.step_data(
+            "roll 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c.read README.fuchsia",
+            api.file.read_text("URL: https://example.com/archive\nRevision: 123abc"),
+        )
+        + api.step_data(
+            "roll 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c.git fetch",
+            retcode=128,
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "roll 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c.is ancestor",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "roll 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c.update README.fuchsia",
+        )
+        + api.auto_roller.success()
+    )
+
+    yield (
+        test("resolve_revision_from_bb_input_readme_no_revision")
+        + properties()
+        + api.path.exists(
+            api.path.start_dir.joinpath("fuchsia-integration", "README.fuchsia")
+        )
+        + read_manifest_element(
+            {
+                "remote": "https://fuchsia.googlesource.com/fuchsia",
+                "revision": "123abc",
+                "path": ".",
+            }
+        )
+        + resolve_roll_data(
+            [
+                {
+                    "https://fuchsia.googlesource.com/fuchsia": api.gitiles.log_data(
+                        "A", add_change_id=True
+                    )
+                }
+            ]
+        )
+        + api.step_data(
+            "roll 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c.read README.fuchsia",
+            api.file.read_text(
+                "Name: jitterentropy\n"
+                "URL: https://fuchsia.googlesource.com/fuchsia\n"
+                "Version: 3.7.0"
+            ),
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "roll 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c.git fetch",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "roll 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c.update README.fuchsia",
+        )
+        + api.auto_roller.success()
+    )
+
+    yield (
+        test("resolve_revision_from_bb_input_readme_already_up_to_date")
+        + properties()
+        + api.path.exists(
+            api.path.start_dir.joinpath("fuchsia-integration", "README.fuchsia")
+        )
+        + read_manifest_element(
+            {
+                "remote": "https://fuchsia.googlesource.com/fuchsia",
+                "revision": "123abc",
+                "path": ".",
+            }
+        )
+        + resolve_roll_data(
+            [
+                {
+                    "https://fuchsia.googlesource.com/fuchsia": api.gitiles.log_data(
+                        "A", add_change_id=True
+                    )
+                }
+            ]
+        )
+        + api.step_data(
+            "roll 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c.read README.fuchsia",
+            api.file.read_text(
+                "URL: https://fuchsia.googlesource.com/fuchsia\n"
+                "Revision: 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c"
+            ),
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "roll 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c.update README.fuchsia",
+        )
+        + api.auto_roller.success()
+    )
+
+    yield (
+        test("resolve_revision_from_bb_input_no_readme_fuchsia")
+        + properties()
         + read_manifest_element(
             {
                 "remote": "https://fuchsia.googlesource.com/fuchsia",
@@ -381,14 +645,8 @@ def GenTests(api: TEST_DEPS):
             ]
         )
         + api.post_process(
-            post_process.PropertyEquals,
-            "stem[fuchsia]",
-            {
-                "name": "fuchsia",
-                "old": "123abc",
-                "new": DEFAULT_NEW_REV,
-                "remote": "https://fuchsia.googlesource.com/fuchsia",
-            },
+            post_process.DoesNotRun,
+            "roll 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c.read README.fuchsia",
         )
         + api.auto_roller.success()
     )
