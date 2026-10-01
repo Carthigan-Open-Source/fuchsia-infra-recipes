@@ -154,6 +154,23 @@ SHARD_TO_FAILED_TESTS_PROPERTY = "shard_to_failed_tests"
 FAILED_TESTS_PROPERTY = "failed_test_names"
 SHARDS_WITH_TEFMOCHECK_FAILURES_PROPERTY = "shards_with_tefmocheck_failures"
 
+# How much to boost (numerically decrease) the Swarming priority of test tasks
+# on presubmit retries that reuse build artifacts and only rerun previously
+# failed shards. These tasks are few in number and are typically the last thing
+# blocking a CL, so they should jump ahead of full test runs in the queue. This
+# also reduces work overall: the retry that reuses the build races against a
+# retry that redoes the build, and the sooner the former finishes, the less
+# likely the latter is to get as far as launching its own test tasks. Test
+# tasks default to priority 200 and swarming_retry boosts later attempts by one
+# per attempt, so this needs to exceed the maximum number of attempts to keep
+# these tasks ahead of ordinary task retries.
+PRESUBMIT_RETRY_TEST_PRIORITY_BOOST = 50
+
+# Swarming silently clamps priorities below 20 to 20 unless the caller has
+# permission to create high-priority tasks, and rejects priorities below 1, so
+# don't let the boost go past this.
+MIN_BOOSTED_TEST_PRIORITY = 20
+
 
 @wrap_run_steps
 def RunSteps(api: DEPS, props: InputProperties):
@@ -858,6 +875,9 @@ def run_test_steps(
                     set(previous_failed_tests)
                 )
     should_run_all_tests = run_all_tests
+    shard_to_failed_tests_map = (
+        get_shard_to_failed_tests_map(previous_build) if previous_build else {}
+    )
     skipped_shards, filtered_tasks = api.test_filterer.generate_filtered_files(
         orchestration_inputs.test_filterer,
         orchestration_inputs.shards,
@@ -867,9 +887,7 @@ def run_test_steps(
         and props.skip_test_shards_on_cq_retry,
         skip_previously_passed_tests=not should_run_all_tests
         and props.only_run_previously_failed_tests,
-        shards_to_failed_tests_map=get_shard_to_failed_tests_map(previous_build)
-        if previous_build
-        else {},
+        shards_to_failed_tests_map=shard_to_failed_tests_map,
         shards_with_tefmocheck_failures=get_shards_with_tefmocheck_failures(
             previous_build
         )
@@ -877,6 +895,25 @@ def run_test_steps(
         else [],
         target_tests=list(props.target_tests),
     )
+    # Boost the priority of test tasks on retries that only rerun previously
+    # failed shards so they skip ahead in the queue (see
+    # PRESUBMIT_RETRY_TEST_PRIORITY_BOOST). test_filterer returns every task
+    # unfiltered if the previous build didn't record any failed tests, and we
+    # don't want to boost a full test run.
+    if (
+        should_skip_passed_test_shards
+        and shard_to_failed_tests_map
+        and not should_run_all_tests
+    ):
+        filtered_tasks = [
+            task.with_priority(
+                max(
+                    task.priority - PRESUBMIT_RETRY_TEST_PRIORITY_BOOST,
+                    MIN_BOOSTED_TEST_PRIORITY,
+                )
+            )
+            for task in filtered_tasks
+        ]
     orchestration_inputs.task_requests = filtered_tasks
     skipped_results = get_skipped_results_from_skipped_shards(
         api,
@@ -1463,6 +1500,10 @@ def GenTests(api: TEST_DEPS):
     )
     previous_child_build.id = 8945511751514863183
 
+    previous_child_build_without_run_all_tests = build_pb2.Build()
+    previous_child_build_without_run_all_tests.CopyFrom(previous_child_build)
+    del previous_child_build_without_run_all_tests.output.properties["run_all_tests"]
+
     failed_previous_child_build = api.subbuild.try_build_message(
         builder="builder-subbuild",
         input_props={"parent_id": "123123"},
@@ -1610,7 +1651,7 @@ def GenTests(api: TEST_DEPS):
 
     # Simulate a subbuild reusing previous build artifacts, skipping previously passed test shards,
     # and only rerunning tests that failed previously. Test that only previously failed tests are
-    # rerun.
+    # rerun, with boosted priority.
     yield (
         api.buildbucket_util.test(
             "only_rerun_failed_tests_on_cq_retry_on_subbuild", tryjob=True
@@ -1620,11 +1661,11 @@ def GenTests(api: TEST_DEPS):
             skip_building_fuchsia_on_cq_retry=True,
             skip_test_shards_on_cq_retry=True,
             only_run_previously_failed_tests=True,
-            child_build_id=str(previous_child_build.id),
+            child_build_id=str(previous_child_build_without_run_all_tests.id),
             previous_build_id=str(previous_build_with_failed_tests.id),
         )
         + api.buildbucket.simulated_get(
-            previous_child_build,
+            previous_child_build_without_run_all_tests,
             step_name="build.buildbucket.get",
         )
         + api.buildbucket.simulated_get(
@@ -1758,6 +1799,32 @@ def GenTests(api: TEST_DEPS):
         )
         + api.buildbucket.simulated_get(
             previous_build_with_failed_tests,
+            step_name="get previously failed test shards.buildbucket.get",
+        )
+        + test_step_data()
+    )
+
+    # Simulate a subbuild reusing previous build artifacts where the previous
+    # build didn't record any failed tests, so all shards are rerun. Test that
+    # task priorities are not boosted.
+    yield (
+        api.buildbucket_util.test(
+            "no_priority_boost_on_cq_retry_without_failed_tests", tryjob=True
+        )
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            skip_building_fuchsia_on_cq_retry=True,
+            skip_test_shards_on_cq_retry=True,
+            child_build_id=str(previous_child_build_without_run_all_tests.id),
+            previous_build_id=str(previous_build.id),
+            mock_generate_filtered_files=True,
+        )
+        + api.buildbucket.simulated_get(
+            previous_child_build_without_run_all_tests,
+            step_name="build.buildbucket.get",
+        )
+        + api.buildbucket.simulated_get(
+            previous_build,
             step_name="get previously failed test shards.buildbucket.get",
         )
         + test_step_data()
