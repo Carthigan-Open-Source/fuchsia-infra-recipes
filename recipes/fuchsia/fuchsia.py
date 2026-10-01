@@ -393,6 +393,17 @@ def run_tests_on_previous_child_build_in_subbuild(
         all_tests_passed = output_build.status == common_pb2.SUCCESS
         if all_tests_passed:
             presentation.step_text = "All tests passed when reusing subbuild"
+        else:
+            # The overall build's result comes from the build with the latest
+            # source code, so failing this step doesn't fail the build. But it
+            # should be clear from the UI that this is why we're still waiting
+            # on the other build.
+            presentation.status = api.step.FAILURE
+            presentation.step_text = (
+                "Tests failed when reusing subbuild, "
+                "falling back to build with latest source code"
+            )
+            presentation.step_summary_text = output_build.summary_markdown
         return output_build, all_tests_passed
 
 

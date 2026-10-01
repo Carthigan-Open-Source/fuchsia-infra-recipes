@@ -247,7 +247,9 @@
     "cmd": [],
     "name": "run tests reusing previous child build",
     "~followup_annotations": [
-      "@@@STEP_LINK@builder@https://ci.chromium.org/b/8945511751514863184@@@"
+      "@@@STEP_TEXT@Tests failed when reusing subbuild, falling back to build with latest source code@@@",
+      "@@@STEP_LINK@builder@https://ci.chromium.org/b/8945511751514863184@@@",
+      "@@@STEP_FAILURE@@@"
     ]
   },
   {
