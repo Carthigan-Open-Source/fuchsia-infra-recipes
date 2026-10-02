@@ -155,6 +155,11 @@ def RunSteps(
         api.git.submodule_sync(recursive=True)
         api.git.merge("branch", commit=False)
         api.git.cherry(destination="foo", source="bar", limit=100)
+        api.git.cherry(destination="foo", source="bar", verbose=True)
+        try:
+            api.git.cherry(source="bar", step_name="invalid git cherry")
+        except AssertionError:
+            pass
 
         # You can invoke arbitrary command on api.git.
         api.git("git status", "status", config={"foo": "bar"})
@@ -383,6 +388,7 @@ def GenTests(api: TEST_DEPS):
         + api.properties(**{"fuchsia/git": {"trace": True}})
         + api.git.get_changed_files("git diff-tree", ["foo.txt"])
         + api.git.rev_parse("git rev-parse", "foo")
+        + api.post_process(post_process.DoesNotRun, "invalid git cherry")
     )
     yield (
         api.test("basic_ci")

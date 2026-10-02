@@ -30,6 +30,7 @@ class Author(TypedDict):
 class CherryPair:
     has_equivalent: bool
     commit: str
+    subject: str
 
 
 class GitApi(recipe_api.RecipeApi):
@@ -1048,7 +1049,8 @@ class GitApi(recipe_api.RecipeApi):
         *,
         destination: str | None = None,
         source: str | None = None,
-        limit: int | None = None,
+        limit: str | None = None,
+        verbose: bool = False,
         step_name: str = "git cherry",
         test_data: Sequence[CherryPair] | None = None,
     ) -> list[CherryPair]:
@@ -1057,10 +1059,13 @@ class GitApi(recipe_api.RecipeApi):
         Args:
             destination: Branch receiving changes, defaults to HEAD.
             source: Branch with additional changes, defaults to HEAD's upstream.
-            limit: Maximum number of commits to retrieve.
+            limit: Do not report commits up to (and including) limit.
+            verbose: If true, pass -v to git cherry.
             step_name: Name of the step.
         """
         args = ["cherry"]
+        if verbose:
+            args.append("-v")
         if limit:
             assert source, "if limit is provided source must be too"
         if source:
@@ -1070,16 +1075,19 @@ class GitApi(recipe_api.RecipeApi):
         if source:
             args.append(source)
         if limit:
-            args.append(str(limit))
+            args.append(limit)
 
         test_data = test_data or [
-            CherryPair(True, "a" * 40),
-            CherryPair(False, "b" * 40),
+            CherryPair(True, "a" * 40, "subject a"),
+            CherryPair(False, "b" * 40, "subject b"),
         ]
 
-        raw_test_data = [
-            f"{'-' if x.has_equivalent else '+'} {x.commit}" for x in test_data
-        ]
+        raw_test_data = []
+        for x in test_data:
+            line = f"{'-' if x.has_equivalent else '+'} {x.commit}"
+            if verbose:
+                line += f" {x.subject if x.subject else 'mock commit subject'}"
+            raw_test_data.append(line)
 
         step = self(
             step_name,
@@ -1093,13 +1101,16 @@ class GitApi(recipe_api.RecipeApi):
 
         result: list[CherryPair] = []
         for line in step.stdout.strip().splitlines():
-            has_equivalent, commit = line.split()
+            parts = line.split(maxsplit=2)
+            has_equivalent = parts[0]
+            commit = parts[1]
             assert has_equivalent in ("-", "+"), has_equivalent
             assert len(commit) == 40, commit
             result.append(
                 CherryPair(
                     has_equivalent=has_equivalent == "-",
                     commit=commit,
+                    subject=parts[2] if len(parts) > 2 else "",
                 ),
             )
 
@@ -1448,6 +1459,7 @@ class GitApi(recipe_api.RecipeApi):
         step_name: str = "git diff-tree",
         base: str | None = None,
         commit: str = "HEAD",
+        ignore_submodules: bool = True,
         test_data: Sequence[str] = ("foo/bar/baz", "foo/baz"),
         **kwargs,
     ) -> list[str]:
@@ -1457,6 +1469,7 @@ class GitApi(recipe_api.RecipeApi):
             step_name: Name of the step.
             base: Git ref to diff against.
             commit: Git ref to get the files for.
+            ignore_submodules: Whether to ignore changes to submodules.
             test_data: Mock list of changed files.
             **kwargs: Passed through to __call__().
         """
@@ -1476,11 +1489,12 @@ class GitApi(recipe_api.RecipeApi):
             # Separate results with nuls - otherwise git will do really ugly
             # escaping of non-ASCII characters in file names.
             "-z",
+        ]
+        if ignore_submodules:
             # We do not expand submodules yet. There is no useful analysis to be
             # done on the existence of a roll unless we can see what changed in
             # it.
-            "--ignore-submodules=all",
-        ]
+            args.append("--ignore-submodules=all")
         if base:
             args.append("--merge-base")
             args.append(base)
