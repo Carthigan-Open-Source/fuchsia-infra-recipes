@@ -14,6 +14,7 @@ from RECIPE_MODULES.fuchsia import (
 )
 from RECIPE_MODULES.recipe_engine import (
     context as context_module,
+    file as file_module,
     json as json_module,
     path as path_module,
     platform as platform_module,
@@ -30,6 +31,7 @@ class DEPS(recipe_api.RecipeScriptApi):
     cache: cache_module.API
     cipd_ensure: cipd_ensure_module.API
     context: context_module.API
+    file: file_module.API
     json: json_module.API
     path: path_module.API
     platform: platform_module.API

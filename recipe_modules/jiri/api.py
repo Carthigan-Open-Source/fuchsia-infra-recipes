@@ -87,7 +87,31 @@ class JiriApi(recipe_api.RecipeApi):
         if directory:
             cmd.append(directory)
 
-        return self._run(*cmd, **kwargs)
+        step = self._run(*cmd, **kwargs)
+
+        # Populate .jiri_root/bin/jiri inside the checkout so build actions
+        # running inside nsjail (which mounts the checkout directory) can
+        # invoke `//.jiri_root/bin/jiri` just like in local checkouts.
+        jiri_bin_dir = (
+            (directory or self.m.context.cwd or self.m.path.start_dir)
+            / ".jiri_root"
+            / "bin"
+        )
+        self.m.file.ensure_directory("ensure .jiri_root/bin", jiri_bin_dir)
+        # CIPD binaries have 0555 (read-only) permissions, which file.copy
+        # preserves on the destination. Remove any existing binary first so
+        # reused checkouts do not fail with EACCES when overwriting.
+        self.m.file.remove(
+            "remove existing .jiri_root/bin/jiri",
+            jiri_bin_dir / "jiri",
+        )
+        self.m.file.copy(
+            "install .jiri_root/bin/jiri",
+            self.jiri,
+            jiri_bin_dir / "jiri",
+        )
+
+        return step
 
     def project(
         self,
