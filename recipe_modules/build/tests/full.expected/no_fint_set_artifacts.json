@@ -20,6 +20,9 @@
       "[START_DIR]/fuchsia/infra/specs/fint-params.textproto",
       "/path/to/tmp/"
     ],
+    "env": {
+      "GCE_METADATA_HOST": "127.0.0.1:8080"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -47,6 +50,9 @@
       "[CLEANUP]/fint_tmp_1/fint"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GCE_METADATA_HOST": "127.0.0.1:8080"
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -76,6 +82,9 @@
       "[CLEANUP]/tmp_tmp_1"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GCE_METADATA_HOST": "127.0.0.1:8080"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -107,6 +116,9 @@
       "[START_DIR]/fuchsia/out/not-default"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GCE_METADATA_HOST": "127.0.0.1:8080"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -151,6 +163,9 @@
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GCE_METADATA_HOST": "127.0.0.1:8080"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -191,6 +206,9 @@
       "[START_DIR]/cipd_tool/infra/3pp/tools/nsjail/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GCE_METADATA_HOST": "127.0.0.1:8080"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -223,6 +241,9 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GCE_METADATA_HOST": "127.0.0.1:8080"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -278,6 +299,9 @@
       "/path/to/tmp/"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GCE_METADATA_HOST": "127.0.0.1:8080"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -318,6 +342,9 @@
       "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GCE_METADATA_HOST": "127.0.0.1:8080"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -350,6 +377,9 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GCE_METADATA_HOST": "127.0.0.1:8080"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -424,6 +454,9 @@
       "which"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GCE_METADATA_HOST": "127.0.0.1:8080"
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -447,6 +480,9 @@
       "--exec-path"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GCE_METADATA_HOST": "127.0.0.1:8080"
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -471,6 +507,9 @@
       "git"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GCE_METADATA_HOST": "127.0.0.1:8080"
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -518,6 +557,8 @@
       "/lib",
       "--bindmount_ro",
       "/lib64",
+      "--bindmount_ro",
+      "/path/to/luci_context.json",
       "--bindmount_ro",
       "/usr/bin/awk",
       "--bindmount_ro",
@@ -631,7 +672,11 @@
       "--env",
       "BUILDBUCKET_ID=8945511751514863184",
       "--env",
+      "GCE_METADATA_HOST=127.0.0.1:8080",
+      "--env",
       "HOME=/tmp",
+      "--env",
+      "LUCI_CONTEXT=/path/to/luci_context.json",
       "--env",
       "PATH=/usr/bin:/bin:/usr/lib/git-core",
       "--env",
@@ -658,6 +703,9 @@
       "[CLEANUP]/tmp_tmp_1"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GCE_METADATA_HOST": "127.0.0.1:8080"
+    },
     "luci_context": {
       "realm": {
         "name": "fuchsia:ci"
@@ -698,6 +746,9 @@
       "/path/to/tmp/json"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GCE_METADATA_HOST": "127.0.0.1:8080"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -728,6 +779,9 @@
       "{\n  \"failure_reason\": {\n    \"kind\": \"ORDINARY\"\n  },\n  \"status_v2\": \"FAILED\",\n  \"summary_html\": \"<ul><li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/build|gn gen?log=raw_io.output_text[nsjail_log]\\\" target=\\\"_blank\\\">raw_io.output_text[nsjail_log]</a></li>\\n<li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/build|gn gen?log=context.textproto\\\" target=\\\"_blank\\\">context.textproto</a></li>\\n<li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/build|gn gen?log=stdout\\\" target=\\\"_blank\\\">stdout</a></li></ul>\",\n  \"test_id\": \"gn_gen\"\n}"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GCE_METADATA_HOST": "127.0.0.1:8080"
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
