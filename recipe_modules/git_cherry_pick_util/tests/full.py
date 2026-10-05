@@ -80,8 +80,34 @@ def GenTests(api: TEST_DEPS):
     )
 
     yield (
+        api.test("change_id_in_dest_branch")
+        + api.step_data(
+            "check if bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb is in main",
+            retcode=1,
+        )
+        + api.step_data(
+            "check change-id in main for bbbbbbb",
+            api.raw_io.stream_output_text("cccccccccccccccccccccccccccccccccccccccc"),
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "get author for bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cherry-pick plan",
+            "Found 0 commit(s) to cherry-pick. Skipping 1 commit(s).",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
         api.test("included_in_branch_cherry_pick")
         + api.properties(included_in_branch="release_branch")
+        + api.step_data(
+            "check if bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb is in main",
+            retcode=1,
+        )
         + api.step_data(
             "git cherry release_branch",
             api.raw_io.stream_output_text(
@@ -94,6 +120,10 @@ def GenTests(api: TEST_DEPS):
     yield (
         api.test("included_in_branch_change_id")
         + api.properties(included_in_branch="release_branch")
+        + api.step_data(
+            "check if bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb is in main",
+            retcode=1,
+        )
         + api.step_data(
             "check if bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb is in release_branch",
             retcode=1,
@@ -112,6 +142,10 @@ def GenTests(api: TEST_DEPS):
     yield (
         api.test("included_in_branch_not_included")
         + api.properties(included_in_branch="release_branch")
+        + api.step_data(
+            "check if bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb is in main",
+            retcode=1,
+        )
         + api.step_data(
             "check if bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb is in release_branch",
             retcode=1,
@@ -132,6 +166,14 @@ def GenTests(api: TEST_DEPS):
                 "+ 1111111111111111111111111111111111111111\n"
                 "+ 2222222222222222222222222222222222222222"
             ),
+        )
+        + api.step_data(
+            "check if 1111111111111111111111111111111111111111 is in main",
+            retcode=1,
+        )
+        + api.step_data(
+            "check if 2222222222222222222222222222222222222222 is in main",
+            retcode=1,
         )
         + api.step_data(
             "get commit message for 1111111111111111111111111111111111111111",

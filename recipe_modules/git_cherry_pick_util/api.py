@@ -103,6 +103,31 @@ class GitCherryPickApi(recipe_api.RecipeApi):
                         "mock subject\n\nChange-Id: I123"
                     ),
                 )
+                if self.m.git.is_ancestor(
+                    commit_1=commit,
+                    commit_2=f"origin/{dest_branch}",
+                    step_name=f"check if {commit} is in {dest_branch}",
+                ):
+                    skipped_commits.append(
+                        CommitInfo(
+                            commit=commit,
+                            subject=subject,
+                            commit_msg=commit_msg,
+                            skip_reason=f"Is ancestor in {dest_branch}",
+                        )
+                    )
+                    continue
+                change_id = self.m.git.read_commit_footer(commit_msg, "Change-Id")
+                if self._has_change_id_in_branch(commit, change_id, dest_branch):
+                    skipped_commits.append(
+                        CommitInfo(
+                            commit=commit,
+                            subject=subject,
+                            commit_msg=commit_msg,
+                            skip_reason=f"Change-Id in {dest_branch}",
+                        )
+                    )
+                    continue
                 if included_in_branch:
                     is_included = (
                         commit in included_equivalent_commits
@@ -111,30 +136,16 @@ class GitCherryPickApi(recipe_api.RecipeApi):
                             commit_2=f"origin/{included_in_branch}",
                             step_name=f"check if {commit} is in {included_in_branch}",
                         )
-                    )
-                    if not is_included:
-                        change_id = self.m.git.read_commit_footer(
-                            commit_msg, "Change-Id"
+                        or self._has_change_id_in_branch(
+                            commit, change_id, included_in_branch
                         )
-                        if change_id:
-                            step = self.m.git(
-                                f"check change-id in {included_in_branch} for {commit[:7]}",
-                                "log",
-                                "-n",
-                                "1",
-                                "--format=%H",
-                                f"--grep=Change-Id: {change_id}",
-                                f"origin/{included_in_branch}",
-                                stdout=self.m.raw_io.output_text(),
-                            )
-                            if step.stdout.strip():
-                                is_included = True
-
+                    )
                     if not is_included:
                         skipped_commits.append(
                             CommitInfo(
                                 commit=commit,
                                 subject=subject,
+                                commit_msg=commit_msg,
                                 skip_reason=f"Not in {included_in_branch}",
                             )
                         )
@@ -166,3 +177,20 @@ class GitCherryPickApi(recipe_api.RecipeApi):
                 step_text=f"Found {len(valid_commits)} commit(s) to cherry-pick. Skipping {len(skipped_commits)} commit(s).",
             )
             return valid_commits, skipped_commits
+
+    def _has_change_id_in_branch(
+        self, commit: str, change_id: str | None, branch: str
+    ) -> bool:
+        return bool(
+            change_id
+            and self.m.git(
+                f"check change-id in {branch} for {commit[:7]}",
+                "log",
+                "-n",
+                "1",
+                "--format=%H",
+                f"--grep=Change-Id: {change_id}",
+                f"origin/{branch}",
+                stdout=self.m.raw_io.output_text(),
+            ).stdout.strip()
+        )
