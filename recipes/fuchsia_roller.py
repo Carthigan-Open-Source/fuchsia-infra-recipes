@@ -37,6 +37,7 @@ from RECIPE_MODULES.recipe_engine import (
     json as json_module,
     path as path_module,
     properties as properties_module,
+    raw_io as raw_io_module,
     step as step_module,
     time as time_module,
 )
@@ -54,6 +55,7 @@ class DEPS(recipe_api.RecipeScriptApi):
     jiri: jiri_module.API
     json: json_module.API
     path: path_module.API
+    raw_io: raw_io_module.API
     raw_result: raw_result_module.API
     roll_commit_message: roll_commit_message_module.API
     sso: sso_module.API
@@ -72,6 +74,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
     json: json_module.TEST_API
     path: path_module.TEST_API
     properties: properties_module.TEST_API
+    raw_io: raw_io_module.TEST_API
     time: time_module.TEST_API
 
 
@@ -163,7 +166,7 @@ def RunSteps(api: DEPS, props: InputProperties):
     # commits that must be rolled together. Each "roll" is a dictionary, and
     # each key-value pair is a remote URL and a list of commits (in the gitiles
     # log format) from that remote.
-    resolved: list[dict[str, list[dict]]] = api.step(
+    resolve_step = api.step(
         "resolve rolls",
         [
             roll_resolver,
@@ -171,15 +174,24 @@ def RunSteps(api: DEPS, props: InputProperties):
             props.default_ref.removeprefix("refs/heads/"),
             "-json-output",
             api.json.output(),
+            "-error-output",
+            api.raw_io.output_text(),
         ]
         + [
             f"{remote},{old_rev},{new_rev}"
             for remote, (old_rev, new_rev) in repo_hashes.items()
         ],
-    ).json.output
+    )
+    resolved: list[dict[str, list[dict]]] = resolve_step.json.output
+    resolve_error: str = resolve_step.raw_io.output_text
+    if resolve_error:
+        resolve_step.presentation.status = api.step.WARNING
+        resolve_step.presentation.step_summary_text = resolve_error
 
     if not resolved:
         api.step.empty("nothing to roll", step_text="manifests up-to-date")
+        if resolve_error:
+            raise api.step.StepFailure(resolve_error)
         return api.auto_roller.nothing_to_roll()
 
     commits_by_remote = collections.defaultdict(list)
@@ -339,7 +351,10 @@ def RunSteps(api: DEPS, props: InputProperties):
         raise_on_failure=False,
     )
 
-    return api.auto_roller.raw_result(change)
+    res = api.auto_roller.raw_result(change)
+    if resolve_error:
+        raise api.step.StepFailure(f"{res.summary_markdown}\n\n{resolve_error}")
+    return res
 
 
 def update_submodule(api: DEPS, remote, new_revision, path):
@@ -413,7 +428,7 @@ def GenTests(api: TEST_DEPS):
             test_output=output,
         )
 
-    def resolve_roll_data(data):
+    def resolve_roll_data(data, error=""):
         chronological_data = [
             {remote: list(reversed(commits)) for remote, commits in roll.items()}
             for roll in data
@@ -421,6 +436,7 @@ def GenTests(api: TEST_DEPS):
         return api.step_data(
             "resolve rolls",
             api.json.output(chronological_data),
+            api.raw_io.output_text(error),
         )
 
     # If available, we should always roll to the commit that triggered this build.
@@ -720,6 +736,49 @@ def GenTests(api: TEST_DEPS):
             ]
         )
         + api.auto_roller.success()
+    )
+
+    yield (
+        test("resolve_error", status="FAILURE")
+        + properties()
+        + read_manifest_element(
+            {
+                "remote": "https://fuchsia.googlesource.com/fuchsia",
+                "revision": "123abc",
+                "path": ".",
+            }
+        )
+        + resolve_roll_data(
+            [
+                {
+                    "https://fuchsia.googlesource.com/fuchsia": api.gitiles.log_data(
+                        "A", add_change_id=True
+                    )
+                }
+            ],
+            error="some error",
+        )
+        + api.auto_roller.success()
+        + api.post_process(post_process.StepWarning, "resolve rolls")
+        + api.post_process(post_process.SummaryMarkdownRE, "some error")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        test("resolve_error_nothing_to_roll", status="FAILURE")
+        + properties()
+        + read_manifest_element(
+            {
+                "remote": "https://fuchsia.googlesource.com/fuchsia",
+                "revision": "123abc",
+                "path": ".",
+            }
+        )
+        + resolve_roll_data([], error="some error")
+        + api.post_process(post_process.StepWarning, "resolve rolls")
+        + api.post_process(post_process.StepSuccess, "nothing to roll")
+        + api.post_process(post_process.SummaryMarkdownRE, "some error")
+        + api.post_process(post_process.DropExpectation)
     )
 
     yield (

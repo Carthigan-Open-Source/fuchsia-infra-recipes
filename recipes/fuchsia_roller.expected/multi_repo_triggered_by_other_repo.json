@@ -921,6 +921,8 @@
       "main",
       "-json-output",
       "/path/to/tmp/json",
+      "-error-output",
+      "/path/to/tmp/",
       "https://foo.googlesource.com/foo,123abc,h3ll0",
       "https://foo.googlesource.com/bar,a82345,h3ll0"
     ],
