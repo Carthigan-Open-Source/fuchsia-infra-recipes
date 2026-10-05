@@ -1291,7 +1291,12 @@
       "fetch",
       "--jobs",
       "4",
-      "https://fuchsia.googlesource.com/fuchsia"
+      "https://fuchsia.googlesource.com/fuchsia",
+      "3e30158f2a7caccb7a9f6632a60011e7a44e1e5c",
+      "--filter=tree:0",
+      "--no-recurse-submodules",
+      "--depth",
+      "1"
     ],
     "cwd": "[START_DIR]/fuchsia-integration/integration",
     "env": {
@@ -1320,45 +1325,6 @@
     },
     "name": "roll 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c.git fetch",
     "timeout": 1200.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "merge-base",
-      "--is-ancestor",
-      "3e30158f2a7caccb7a9f6632a60011e7a44e1e5c",
-      "FETCH_HEAD"
-    ],
-    "cwd": "[START_DIR]/fuchsia-integration/integration",
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
-      "GIT_CONFIG_KEY_1": "gc.auto",
-      "GIT_CONFIG_KEY_2": "gc.autoDetach",
-      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "1",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "0"
-    },
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "roll 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c.is ancestor",
-    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

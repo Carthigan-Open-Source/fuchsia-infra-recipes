@@ -271,18 +271,23 @@ def RunSteps(api: DEPS, props: InputProperties):
                             re.MULTILINE | re.IGNORECASE,
                         )
                         if url_exists and revision_exists:
+                            roll_revision = roll.new_revision
+                            if roll.commits:
+                                footer = api.git.read_commit_footer(
+                                    roll.commits[0].message, "GitOrigin-RevId"
+                                )
+                                if footer:
+                                    roll_revision = footer
                             with api.context(cwd=repo_dir):
                                 fetch_step = api.git.fetch(
-                                    url_exists.group(1), ok_ret="any"
+                                    url_exists.group(1),
+                                    refspec=roll_revision,
+                                    depth=1,
+                                    filters="tree:0",
+                                    recurse_submodules=False,
+                                    ok_ret="any",
                                 )
-                                is_upstream = (
-                                    fetch_step.retcode == 0
-                                    and api.git.is_ancestor(
-                                        commit_1=roll.new_revision,
-                                        commit_2="FETCH_HEAD",
-                                    )
-                                )
-                            if is_upstream:
+                            if fetch_step.retcode == 0:
                                 # If the new roll's revision is a commit hash on
                                 # the upstream, replace the README.fuchsia's
                                 # Revision with this commit. This protects the
@@ -290,7 +295,7 @@ def RunSteps(api: DEPS, props: InputProperties):
                                 # hash that only exists on the forked repo.
                                 new_content = re.sub(
                                     r"^(Revision:\s*)[^\s\n]+",
-                                    r"\g<1>" + roll.new_revision,
+                                    r"\g<1>" + roll_revision,
                                     content,
                                     flags=re.MULTILINE | re.IGNORECASE,
                                 )
@@ -469,6 +474,50 @@ def GenTests(api: TEST_DEPS):
     )
 
     yield (
+        test("resolve_revision_from_bb_input_copybara")
+        + properties()
+        + api.path.exists(
+            api.path.start_dir.joinpath("fuchsia-integration", "README.fuchsia")
+        )
+        + read_manifest_element(
+            {
+                "remote": "https://fuchsia.googlesource.com/fuchsia",
+                "revision": "123abc",
+                "path": ".",
+            }
+        )
+        + resolve_roll_data(
+            [
+                {
+                    "https://fuchsia.googlesource.com/fuchsia": api.gitiles.log_data(
+                        "A",
+                        add_change_id=True,
+                        extra_footers={"GitOrigin-RevId": "upstream456"},
+                    )
+                }
+            ]
+        )
+        + api.step_data(
+            "roll 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c.read README.fuchsia",
+            api.file.read_text(
+                "URL: https://fuchsia.googlesource.com/fuchsia\nRevision: 123abc"
+            ),
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "roll 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c.git fetch",
+            ["https://fuchsia.googlesource.com/fuchsia", "upstream456"],
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "roll 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c.update README.fuchsia",
+            ["URL: https://fuchsia.googlesource.com/fuchsia\nRevision: upstream456"],
+        )
+        + api.post_process(post_process.DropExpectation)
+        + api.auto_roller.success()
+    )
+
+    yield (
         test("resolve_revision_from_bb_input_readme_not_upstream")
         + properties()
         + api.path.exists(
@@ -497,8 +546,8 @@ def GenTests(api: TEST_DEPS):
             ),
         )
         + api.step_data(
-            "roll 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c.is ancestor",
-            retcode=1,
+            "roll 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c.git fetch",
+            retcode=128,
         )
         + api.post_process(
             post_process.DoesNotRun,
@@ -536,10 +585,6 @@ def GenTests(api: TEST_DEPS):
         + api.step_data(
             "roll 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c.git fetch",
             retcode=128,
-        )
-        + api.post_process(
-            post_process.DoesNotRun,
-            "roll 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c.is ancestor",
         )
         + api.post_process(
             post_process.DoesNotRun,

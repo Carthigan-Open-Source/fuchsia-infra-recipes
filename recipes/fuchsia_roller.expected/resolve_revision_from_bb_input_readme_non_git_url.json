@@ -1291,7 +1291,12 @@
       "fetch",
       "--jobs",
       "4",
-      "https://example.com/archive"
+      "https://example.com/archive",
+      "3e30158f2a7caccb7a9f6632a60011e7a44e1e5c",
+      "--filter=tree:0",
+      "--no-recurse-submodules",
+      "--depth",
+      "1"
     ],
     "cwd": "[START_DIR]/fuchsia-integration/integration",
     "env": {
