@@ -335,7 +335,7 @@ def GenTests(api: TEST_DEPS):
     # inclusive, so a vote of exactly this age is still reusable and one second
     # more is not. Without both sides pinned, swapping `>` for `>=` in the
     # freshness check would go unnoticed.
-    max_presubmit_verified_age = datetime.timedelta(hours=20)
+    max_presubmit_verified_age = datetime.timedelta(hours=23)
     boundary_verified_date = (now - max_presubmit_verified_age).strftime(
         "%Y-%m-%d %H:%M:%S.000000000"
     )
@@ -382,7 +382,7 @@ def GenTests(api: TEST_DEPS):
         + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
     )
 
-    max_verified_tryjob_age = datetime.timedelta(hours=20)
+    max_verified_tryjob_age = datetime.timedelta(hours=23)
 
     def verified_tryjob_data(status=run_pb.Run.PENDING, **cv_kwargs):
         # `time.step(0)` freezes the clock so tryjob ages are exact.
@@ -900,6 +900,25 @@ def GenTests(api: TEST_DEPS):
         + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
     )
 
+    # On-upload runs only cover a subset of builders, so a succeeded one
+    # doesn't count as the run that verified the change.
+    yield (
+        test("verified_tryjob_ignores_new_patchset_run")
+        + verified_tryjob_data(
+            runs=[
+                run_pb.Run(status=run_pb.Run.PENDING),
+                run_pb.Run(status=run_pb.Run.SUCCEEDED, mode="NEW_PATCHSET_RUN"),
+            ],
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "could not date Presubmit-Verified tryjobs, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.get tryjobs for 3965")
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
     # Attack: SUCCEEDED run is at the exact boundary of the 10-run search limit
     # (index 9, after 1 PENDING run and 8 FAILED runs).
     yield (
@@ -934,7 +953,7 @@ def GenTests(api: TEST_DEPS):
     )
 
     # Attack: clock skew causes tryjob create_time to be in the future (negative age).
-    # Verified tryjob age is negative, which is <= 20h, so takeover succeeds cleanly.
+    # Verified tryjob age is negative, which is <= 23h, so takeover succeeds cleanly.
     yield (
         test("verified_tryjob_future_create_time_clock_skew")
         + verified_tryjob_data(tryjob_create_time=now + datetime.timedelta(minutes=10))

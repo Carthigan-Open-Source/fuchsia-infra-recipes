@@ -200,7 +200,7 @@
       "@@@STEP_LOG_LINE@json.output@          \"_account_id\": 999999,@@@",
       "@@@STEP_LOG_LINE@json.output@          \"name\": \"Presubmit-Verified Bot\"@@@",
       "@@@STEP_LOG_LINE@json.output@        },@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"date\": \"2024-12-31 15:59:59.000000000\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"date\": \"2024-12-31 12:59:59.000000000\",@@@",
       "@@@STEP_LOG_LINE@json.output@        \"id\": \"msg_presubmit_verified\",@@@",
       "@@@STEP_LOG_LINE@json.output@        \"message\": \"Patch Set 1: Presubmit-Verified+1\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",

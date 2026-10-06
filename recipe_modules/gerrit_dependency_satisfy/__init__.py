@@ -17,7 +17,6 @@ from RECIPE_MODULES.fuchsia import (
 )
 from RECIPE_MODULES.recipe_engine import (
     change_verifier as change_verifier_module,
-    cv as cv_module,
     json as json_module,
     random as random_module,
     step as step_module,
@@ -31,7 +30,6 @@ from .api import GerritDependencySatisfyApi as API
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
     change_verifier: change_verifier_module.API
-    cv: cv_module.API
     gerrit: gerrit_module.API
     gerrit_auto_submit: gerrit_auto_submit_module.API
     git: git_module.API

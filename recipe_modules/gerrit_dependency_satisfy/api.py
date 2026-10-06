@@ -29,6 +29,9 @@ if TYPE_CHECKING:
 # Timeout for Gerrit API operations.
 GERRIT_TIMEOUT = datetime.timedelta(seconds=120)
 
+# CV won't reuse tryjobs older than this, so a new dry run gets fresh ones.
+CV_TRYJOB_REUSE_LIMIT = datetime.timedelta(hours=24)
+
 # Tag for bad Depends-on footers that are non-transient. E.g. if the footer
 # references an unsupported Gerrit host. The cl-deps-checker will not re-check a
 # CL's Depends-on footers after adding a comment with this tag.
@@ -452,18 +455,13 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                 continue
 
             latest_run = cv_runs[0]
-            run_patchset = latest_run.cls[0].patchset
             run_status = latest_run.status
 
             run_age = self.m.time.utcnow() - latest_run.start_time.ToDatetime()
 
-            if (
-                run_patchset != patchset
-                or run_age > datetime.timedelta(hours=23)
-                # Ignore on-upload runs, since they only run a small subset of
-                # builders.
-                or latest_run.mode == self.m.cv.NEW_PATCHSET_RUN
-            ):
+            if not self.m.gerrit_auto_submit.is_full_cv_run(
+                latest_run, patchset
+            ) or run_age > datetime.timedelta(hours=23):
                 # If there is no CV running, trigger a new CQ
                 if run_status != run_pb.Run.RUNNING:
                     self._set_cq_plus_one(change, dry_run)
@@ -485,6 +483,20 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                     )
                     <= 1
                 ):
+                    self._set_cq_plus_one(change, dry_run)
+                all_dry_runs_succeeded = False
+                continue
+
+            # Make sure CV would actually reuse the passing run's tryjobs, so
+            # auto-submit's CQ+2 doesn't kick off a fresh full run.
+            reason, tryjob_age = self.m.gerrit_auto_submit.unusable_tryjobs_reason(
+                self.m.time.utcnow(), details, cv_runs
+            )
+            if reason:
+                self.m.step.empty(f"{reason} for {gerrit_host}/{change_number}")
+                # Only retrigger once CV can no longer reuse the tryjobs, since
+                # until then a new dry run would just reuse the same ones.
+                if tryjob_age is not None and tryjob_age > CV_TRYJOB_REUSE_LIMIT:
                     self._set_cq_plus_one(change, dry_run)
                 all_dry_runs_succeeded = False
                 continue

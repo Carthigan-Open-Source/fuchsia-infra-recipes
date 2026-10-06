@@ -36,16 +36,18 @@ GERRIT_TIMEOUT = datetime.timedelta(minutes=2)
 
 DEFAULT_MAX_ATTEMPTS = 4
 
-# We check that the Presubmit-Verified+1 vote is less than 20 hours old
-# because the vote is applied when the CQ run finishes and a run can take
-# several hours. Using 20 hours rather than 24 hours provides a conservative
-# buffer to prevent reusing stale presubmit runs.
-MAX_PRESUBMIT_VERIFIED_AGE = datetime.timedelta(hours=20)
+# We check that the Presubmit-Verified+1 vote is less than 23 hours old. The
+# vote is applied when the CQ run finishes, so it is never older than the
+# tryjobs behind it, and those are bounded by MAX_VERIFIED_TRYJOB_AGE below.
+# Matching that limit lets this cheap check filter stale changes early without
+# rejecting any whose tryjobs CV would still reuse.
+MAX_PRESUBMIT_VERIFIED_AGE = datetime.timedelta(hours=23)
 # The vote only bounds how long ago CV concluded the CL passed. A dry run can
 # reuse tryjobs instead of launching them and still re-stamp
 # Presubmit-Verified, so the tryjobs themselves are bounded separately. CV
-# won't reuse a tryjob created 24h or more ago.
-MAX_VERIFIED_TRYJOB_AGE = datetime.timedelta(hours=20)
+# won't reuse a tryjob created 24h or more ago. Since this checks the oldest
+# tryjob directly, an hour of slack is enough.
+MAX_VERIFIED_TRYJOB_AGE = datetime.timedelta(hours=23)
 
 # How many of a change's most recent CV runs to scan for the one that stamped
 # Presubmit-Verified.
@@ -393,6 +395,38 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         # behind the triggering user's quota.
         return bool(runs) and runs[0].status == run_pb.Run.PENDING
 
+    def is_full_cv_run(self, run: run_pb.Run, patchset: int | None = None) -> bool:
+        """Whether `run` is a full CQ run, optionally against `patchset`.
+
+        On-upload (NEW_PATCHSET_RUN) runs are excluded since they only run a
+        small subset of builders.
+        """
+        if run.mode == self.m.cv.NEW_PATCHSET_RUN:
+            return False
+        return patchset is None or run.cls[0].patchset == patchset
+
+    def unusable_tryjobs_reason(
+        self,
+        now: datetime.datetime,
+        change: Change,
+        runs: Sequence[run_pb.Run],
+        max_age: datetime.timedelta = MAX_VERIFIED_TRYJOB_AGE,
+    ) -> tuple[str | None, datetime.timedelta | None]:
+        """Checks whether the latest passing run's tryjobs can be relied on.
+
+        Returns why they can't, or None if they are no older than `max_age`,
+        along with the age of the oldest tryjob if it could be determined.
+        """
+        try:
+            tryjob_age = self._verified_tryjob_age(now, change, runs)
+        except self.m.step.StepFailure:
+            return "could not look up Presubmit-Verified tryjobs", None
+        if tryjob_age is None:
+            return "could not date Presubmit-Verified tryjobs", None
+        if tryjob_age > max_age:
+            return "Presubmit-Verified tryjobs too old to reuse", tryjob_age
+        return None, tryjob_age
+
     def _verified_tryjob_age(
         self,
         now: datetime.datetime,
@@ -407,7 +441,14 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
 
         Raises StepFailure if Buildbucket cannot be reached.
         """
-        run = next((r for r in runs if r.status == run_pb.Run.SUCCEEDED), None)
+        run = next(
+            (
+                r
+                for r in runs
+                if r.status == run_pb.Run.SUCCEEDED and self.is_full_cv_run(r)
+            ),
+            None,
+        )
         if run is None:
             return None
         # Only critical tryjobs decide whether a run passes. The first attempt
@@ -807,22 +848,9 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                             "CQ+2 set by user but not waiting on quota, skipping"
                         )
                         continue
-                    try:
-                        tryjob_age = self._verified_tryjob_age(now, change, runs)
-                    except self.m.step.StepFailure:
-                        presentation.step_text = (
-                            "could not look up Presubmit-Verified tryjobs, skipping"
-                        )
-                        continue
-                    if tryjob_age is None:
-                        presentation.step_text = (
-                            "could not date Presubmit-Verified tryjobs, skipping"
-                        )
-                        continue
-                    if tryjob_age > MAX_VERIFIED_TRYJOB_AGE:
-                        presentation.step_text = (
-                            "Presubmit-Verified tryjobs too old to reuse, skipping"
-                        )
+                    reason, _ = self.unusable_tryjobs_reason(now, change, runs)
+                    if reason:
+                        presentation.step_text = f"{reason}, skipping"
                         continue
                     presentation.step_text = (
                         "waiting on quota with Presubmit-Verified, taking over as bot"

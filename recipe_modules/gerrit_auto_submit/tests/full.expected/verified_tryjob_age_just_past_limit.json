@@ -486,7 +486,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"responses\": [@@@",
       "@@@STEP_LOG_LINE@json.output@    {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"getBuild\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"createTime\": \"2024-12-31T15:59:59Z\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"createTime\": \"2024-12-31T12:59:59Z\",@@@",
       "@@@STEP_LOG_LINE@json.output@        \"id\": \"8900000000000000001\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    }@@@",

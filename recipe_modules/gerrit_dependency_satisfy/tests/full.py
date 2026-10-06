@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import datetime
 from dataclasses import dataclass
 
 from google.protobuf import timestamp_pb2
@@ -21,6 +22,7 @@ from PB.recipe_modules.fuchsia.gerrit_dependency_satisfy.tests.full import (
 )
 
 from RECIPE_MODULES.fuchsia import (
+    gerrit_auto_submit as gerrit_auto_submit_module,
     gerrit_dependency_satisfy as gerrit_dependency_satisfy_module,
 )
 from RECIPE_MODULES.fuchsia.gerrit_dependency_satisfy.api import (
@@ -28,6 +30,7 @@ from RECIPE_MODULES.fuchsia.gerrit_dependency_satisfy.api import (
     BAD_DEPENDS_ON_TAG,
 )
 from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
     json as json_module,
     properties as properties_module,
     proto as proto_module,
@@ -41,6 +44,8 @@ class DEPS(recipe_api.RecipeScriptApi):
 
 @dataclass
 class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket: buildbucket_module.TEST_API
+    gerrit_auto_submit: gerrit_auto_submit_module.TEST_API
     json: json_module.TEST_API
     properties: properties_module.TEST_API
     proto: proto_module.TEST_API
@@ -57,6 +62,10 @@ message InputProperties {
 """
 
 PROPERTIES = InputProperties
+
+# An hour before the clock the tests seed, so tryjobs are reusable by default.
+TEST_NOW = datetime.datetime(2012, 5, 14, 12, 53, 20)
+DEFAULT_TRYJOB_CREATE_TIME = TEST_NOW - datetime.timedelta(hours=1)
 
 
 def RunSteps(api: DEPS, props: InputProperties):
@@ -93,7 +102,10 @@ def GenTests(api: TEST_DEPS):
         cv_runs_succeed=True,
         has_runs=True,
         dep_host="fuchsia",
+        tryjob_create_time=DEFAULT_TRYJOB_CREATE_TIME,
+        tryjob_lookup_error=False,
     ):
+        tryjob_invocations = [api.gerrit_auto_submit.tryjob_invocation()]
         if has_runs:
             runs = [
                 run_pb.Run(
@@ -105,6 +117,7 @@ def GenTests(api: TEST_DEPS):
                     start_time=timestamp_pb2.Timestamp(
                         seconds=4063228217
                     ),  # 2099-05-25 02:30:17+00:00
+                    tryjob_invocations=tryjob_invocations,
                 )
             ]
             if previous_run_patchset:
@@ -120,14 +133,38 @@ def GenTests(api: TEST_DEPS):
                         start_time=timestamp_pb2.Timestamp(
                             seconds=0 if previous_run_outdated else 4063228217
                         ),
+                        tryjob_invocations=tryjob_invocations,
                     )
                 )
         else:
             runs = []
-        return api.step_data(
-            f"{gerrit_host}.change {parent_change_id}.fetch CV status for {dep_host}-review.googlesource.com/{change_id}.request page 1",
+        prefix = f"{gerrit_host}.change {parent_change_id}"
+        data = api.step_data(
+            f"{prefix}.fetch CV status for {dep_host}-review.googlesource.com/{change_id}.request page 1",
             stdout=api.proto.output(service_runs_pb.SearchRunsResponse(runs=runs)),
         )
+        # The tryjobs are only looked up for a passing run on the latest
+        # patchset.
+        if has_runs and cv_runs_succeed and patchset == 2:
+            step_name = f"{prefix}.get tryjobs for {change_id}"
+            if tryjob_lookup_error:
+                data += api.step_data(
+                    step_name,
+                    api.json.output_stream(
+                        {"responses": [{"error": {"code": 5, "message": "not found"}}]},
+                        retcode=1,
+                    ),
+                )
+            else:
+                data += api.buildbucket.simulated_get_multi(
+                    [
+                        api.gerrit_auto_submit.buildbucket_build(
+                            create_time=tryjob_create_time
+                        )
+                    ],
+                    step_name=step_name,
+                )
+        return data
 
     def set_cq_plus_one(
         gerrit_host, parent_change_id, set_cq_plus_one=True, iteration=0
@@ -741,6 +778,70 @@ def GenTests(api: TEST_DEPS):
         + fetch_cv_run_test_data("other", "13532", "myProject~3965")
         + fetch_cv_run_test_data("other", "3965", "myProject~3965", dep_host="other")
         + set_satisfied("other", "myProject~3965")
+    )
+
+    def atomic_tryjob_test(name, retriggers=False, **cv_kwargs):
+        return (
+            api.test(name)
+            + options()
+            + change_query_test_data(
+                "other", depends_on=["fuchsia: I12345"], auto_submit=True
+            )
+            + get_dependency_status_test_data(
+                "other",
+                "I12345",
+                "myProject~3965",
+                dep_host="fuchsia",
+                depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
+                submitted=False,
+            )
+            + fetch_cv_run_test_data("other", "13532", "myProject~3965", **cv_kwargs)
+            + fetch_cv_run_test_data(
+                "other", "3965", "myProject~3965", dep_host="other"
+            )
+            + api.post_process(
+                post_process.DoesNotRun,
+                "other.change myProject~3965.set Dependencies-Satisfied +1",
+            )
+            + set_cq_plus_one("other", "myProject~3965", set_cq_plus_one=retriggers)
+        )
+
+    # Too old to label, but CV would still reuse them, so wait for them to
+    # expire rather than retriggering.
+    yield atomic_tryjob_test(
+        "test_atomic_changes_stale_tryjobs",
+        tryjob_create_time=TEST_NOW - datetime.timedelta(hours=23, minutes=30),
+    ) + api.post_process(
+        post_process.MustRun,
+        "other.change myProject~3965.Presubmit-Verified tryjobs too old to reuse "
+        "for fuchsia-review.googlesource.com/13532",
+    )
+
+    # CV won't reuse these, so a new dry run gets fresh tryjobs.
+    yield atomic_tryjob_test(
+        "test_atomic_changes_expired_tryjobs_retrigger",
+        retriggers=True,
+        tryjob_create_time=TEST_NOW - datetime.timedelta(hours=25),
+    ) + api.post_process(
+        post_process.MustRun,
+        "other.change myProject~3965.Presubmit-Verified tryjobs too old to reuse "
+        "for fuchsia-review.googlesource.com/13532",
+    )
+
+    yield atomic_tryjob_test(
+        "test_atomic_changes_undated_tryjobs", tryjob_create_time=None
+    ) + api.post_process(
+        post_process.MustRun,
+        "other.change myProject~3965.could not date Presubmit-Verified tryjobs "
+        "for fuchsia-review.googlesource.com/13532",
+    )
+
+    yield atomic_tryjob_test(
+        "test_atomic_changes_tryjob_lookup_failure", tryjob_lookup_error=True
+    ) + api.post_process(
+        post_process.MustRun,
+        "other.change myProject~3965.could not look up Presubmit-Verified tryjobs "
+        "for fuchsia-review.googlesource.com/13532",
     )
 
     yield (
