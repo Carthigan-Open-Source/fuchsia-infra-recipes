@@ -150,6 +150,7 @@ DEFAULT_COMPONENTS = [
     "LLVMObjCARCOpts",
     "LLVMObject",
     "LLVMObjectYAML",
+    "LLVMOption",
     "LLVMOrcShared",
     "LLVMOrcTargetProcess",
     "LLVMPasses",
