@@ -100,22 +100,40 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
     def mock_live_ci_zones(
         self,
         pool: str = "luci.fuchsia.ci",
-        cores: str = "32",
+        cores: str | None = "32",
+        compiler_size: str | None = None,
         zones: tuple[str, ...] = ("us-central1-a", "us-central1-b", "us-central1-c"),
         launch_step: str = "build",
         step_name_prefix: str = "",
         count: int = 1,
     ) -> recipe_test_api.TestData:
         """Generates step test data for query live zones step."""
-        core_list = str(cores).split("|")
+        if compiler_size:
+            queries = [
+                (
+                    f"query live zones for {pool} (compiler_size={s})",
+                    "compiler_size",
+                    s,
+                )
+                for s in str(compiler_size).split("|")
+            ]
+        else:
+            queries = [
+                (
+                    f"query live zones for {pool} ({c} cores)",
+                    "cores",
+                    c,
+                )
+                for c in str(cores).split("|")
+            ]
         ret = recipe_test_api.TestData()
-        for c in core_list:
+        for query_desc, dim_key, dim_val in queries:
             bot_list = [
                 {
                     "bot_id": f"bot-{z}",
                     "dimensions": [
                         {"key": "pool", "value": [pool]},
-                        {"key": "cores", "value": [c]},
+                        {"key": dim_key, "value": [dim_val]},
                         {"key": "zone", "value": [z, "us", "us-central"]},
                     ],
                 }
@@ -123,10 +141,7 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
             ]
             for idx in range(1, count + 1):
                 suffix = "" if idx == 1 else f" ({idx})"
-                step = (
-                    step_name_prefix
-                    + f"{launch_step}.query live zones for {pool} ({c} cores){suffix}"
-                )
+                step = step_name_prefix + f"{launch_step}.{query_desc}{suffix}"
                 ret += self.step_data(step, self.m.json.output(bot_list))
         return ret
 

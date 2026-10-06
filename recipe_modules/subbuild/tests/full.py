@@ -1177,3 +1177,163 @@ def GenTests(api: TEST_DEPS):
             collect_step="collect builds",
         )
     )
+
+    yield (
+        api.buildbucket_util.test("launch_builds_use_shared_cache_compiler_size")
+        + ci_properties(
+            extra_properties={
+                "parent_id": "parentid",
+                "integration_base_revision": "abc123",
+                "use_shared_cache": "true",
+            }
+        )
+        + api.step_data(
+            "launch builds.get builder dimensions for builder-subbuild1",
+            stdout=api.json.output(
+                {
+                    "config": {
+                        "dimensions": [
+                            "compiler_size:default",
+                            "pool:luci.fuchsia.dev.ci",
+                        ]
+                    }
+                }
+            ),
+        )
+        + api.step_data(
+            "launch builds.get builder dimensions for builder-subbuild2",
+            stdout=api.json.output(
+                {
+                    "config": {
+                        "dimensions": [
+                            "compiler_size:default",
+                            "pool:luci.fuchsia.dev.ci",
+                        ]
+                    }
+                }
+            ),
+        )
+        + api.subbuild.mock_live_ci_zones(
+            pool="luci.fuchsia.dev.ci",
+            cores=None,
+            compiler_size="default",
+            zones=(
+                "us-central1-a",
+                "us-central1-b",
+                "us-central1-c",
+                "us-east1-b",
+                "us-east1-c",
+                "us-east1-d",
+            ),
+            launch_step="launch builds",
+            count=2,
+        )
+        + api.subbuild.child_build_steps(
+            builds=[ci_subbuild1, ci_subbuild2],
+            launch_step="launch builds",
+            collect_step="collect builds",
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test("launch_builds_ci_compiler_size_no_active_bots")
+        + ci_properties(
+            extra_properties={
+                "parent_id": "parentid",
+                "integration_base_revision": "abc123",
+                "use_shared_cache": "true",
+            }
+        )
+        + api.step_data(
+            "launch builds.get builder dimensions for builder-subbuild1",
+            stdout=api.json.output(
+                {
+                    "config": {
+                        "dimensions": [
+                            "compiler_size:default",
+                            "pool:luci.fuchsia.dev.ci",
+                        ]
+                    }
+                }
+            ),
+        )
+        + api.step_data(
+            "launch builds.get builder dimensions for builder-subbuild2",
+            stdout=api.json.output(
+                {
+                    "config": {
+                        "dimensions": [
+                            "compiler_size:default",
+                            "pool:luci.fuchsia.dev.ci",
+                        ]
+                    }
+                }
+            ),
+        )
+        + api.step_data(
+            "launch builds.query live zones for luci.fuchsia.dev.ci (compiler_size=default)",
+            stdout=api.json.output([]),
+        )
+        + api.subbuild.child_build_steps(
+            builds=[ci_subbuild1, ci_subbuild2],
+            launch_step="launch builds",
+            collect_step="collect builds",
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "launch_builds_use_shared_cache_tryjob_compiler_size_many_zones",
+            tryjob=True,
+        )
+        + try_properties(
+            extra_properties={
+                "parent_id": "parentid",
+                "integration_base_revision": "abc123",
+                "use_shared_cache": "true",
+            }
+        )
+        + api.step_data(
+            "launch builds.get builder dimensions for builder-subbuild1",
+            stdout=api.json.output(
+                {
+                    "config": {
+                        "dimensions": [
+                            "compiler_size:default",
+                            "pool:luci.fuchsia.dev.try",
+                        ]
+                    }
+                }
+            ),
+        )
+        + api.step_data(
+            "launch builds.get builder dimensions for builder-subbuild2",
+            stdout=api.json.output(
+                {
+                    "config": {
+                        "dimensions": [
+                            "compiler_size:default",
+                            "pool:luci.fuchsia.dev.try",
+                        ]
+                    }
+                }
+            ),
+        )
+        + api.step_data(
+            "launch builds.get valid snapshot zones for builder-subbuild1",
+            stdout=api.raw_io.output_text(
+                "us-central1-a,us-central1-b,us-central1-c,us-east1-b,us-east1-c,us-east1-d\n"
+            ),
+        )
+        + api.step_data(
+            "launch builds.get valid snapshot zones for builder-subbuild2",
+            stdout=api.raw_io.output_text(
+                "us-central1-a,us-central1-b,us-central1-c,us-east1-b,us-east1-c,us-east1-d\n"
+            ),
+        )
+        + api.subbuild.child_build_steps(
+            builds=[try_subbuild1, try_subbuild2],
+            launch_step="launch builds",
+            collect_step="collect builds",
+        )
+    )

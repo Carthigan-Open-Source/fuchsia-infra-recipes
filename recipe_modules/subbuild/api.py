@@ -172,10 +172,12 @@ class SubbuildApi(recipe_api.RecipeApi):
             if req_properties.get("use_shared_cache"):
                 candidate_zones = []
                 cores = None
+                compiler_size = None
                 builder_dims = {}
                 try:
                     builder_dims = self.get_builder_dimensions(builder)
                     cores = builder_dims.get("cores")
+                    compiler_size = builder_dims.get("compiler_size")
                 except self.m.step.StepFailure:
                     pass
 
@@ -194,7 +196,9 @@ class SubbuildApi(recipe_api.RecipeApi):
                 elif self.m.buildbucket_util.is_ci:
                     try:
                         pool = builder_dims.get("pool")
-                        candidate_zones = self.get_ci_zones(pool=pool, cores=cores)
+                        candidate_zones = self.get_ci_zones(
+                            pool=pool, cores=cores, compiler_size=compiler_size
+                        )
                     except self.m.step.StepFailure:
                         candidate_zones = []
 
@@ -254,6 +258,7 @@ class SubbuildApi(recipe_api.RecipeApi):
                         primary_zone=primary_zone,
                         valid_zones=quota_healthy_zones,
                         cores=cores,
+                        compiler_size=compiler_size,
                     )
                 else:
                     req_properties["use_shared_cache"] = False
@@ -428,33 +433,54 @@ class SubbuildApi(recipe_api.RecipeApi):
                 f"Failed to retrieve builder dimensions for {builder_id.builder}"
             )
 
-        self.m.step.active_result.presentation.step_text = (
-            f"cores={dimensions.get('cores', 'unset')}, "
-            f"pool={dimensions.get('pool', 'unset')}"
-        )
+        step_text_parts = []
+        if "compiler_size" in dimensions:
+            step_text_parts.append(f"compiler_size={dimensions['compiler_size']}")
+        step_text_parts.append(f"cores={dimensions.get('cores', 'unset')}")
+        step_text_parts.append(f"pool={dimensions.get('pool', 'unset')}")
+        self.m.step.active_result.presentation.step_text = ", ".join(step_text_parts)
         return dimensions
 
     def get_ci_zones(
         self,
         pool: str | None = None,
         cores: str | None = None,
+        compiler_size: str | None = None,
     ) -> list[str]:
-        """Queries Swarming for active zones matching the specified pool and core count."""
+        """Queries Swarming for active zones matching the specified pool and compiler size or core count."""
         if not pool:
             raise self.m.step.InfraFailure(
                 "Pool dimension is required to query active zones"
             )
-        if not cores:
+        if not compiler_size and not cores:
             raise self.m.step.InfraFailure(
-                "Cores dimension is required to query active zones"
+                "Cores or compiler_size dimension is required to query active zones"
             )
 
-        core_list = [c.strip() for c in str(cores).split("|") if c.strip()]
+        if compiler_size:
+            queries = [
+                (
+                    f"query live zones for {pool} (compiler_size={s.strip()})",
+                    {"pool": pool, "compiler_size": s.strip()},
+                )
+                for s in str(compiler_size).split("|")
+                if s.strip()
+            ]
+        else:
+            queries = [
+                (
+                    f"query live zones for {pool} ({c.strip()} cores)",
+                    {"pool": pool, "cores": c.strip()},
+                )
+                for c in str(cores).split("|")
+                if c.strip()
+            ]
+
         zones = set()
-        for c in core_list:
+        for step_name, query_dims in queries:
             bots = self.m.swarming.list_bots(
-                step_name=f"query live zones for {pool} ({c} cores)",
-                dimensions={"pool": pool, "cores": c},
+                step_name=step_name,
+                dimensions=query_dims,
                 fields=["items(dimensions)"],
             )
 
@@ -467,8 +493,13 @@ class SubbuildApi(recipe_api.RecipeApi):
 
         result = sorted(zones)
         if not result:
+            dim_desc = (
+                f"compiler_size '{compiler_size}'"
+                if compiler_size
+                else f"{cores} cores"
+            )
             raise self.m.step.InfraFailure(
-                f"No active Swarming bots found in pool '{pool}' with {cores} cores"
+                f"No active Swarming bots found in pool '{pool}' with {dim_desc}"
             )
 
         self.m.step.active_result.presentation.step_text = (
@@ -482,13 +513,14 @@ class SubbuildApi(recipe_api.RecipeApi):
         primary_zone: str,
         valid_zones: list[str],
         cores: str | None = None,
+        compiler_size: str | None = None,
     ) -> list[common_pb2.RequestedDimension]:
         """Constructs RequestedDimension entries for zone fallback.
 
         Swarming enforces a hard limit of at most 8 dimension combinations per
         task slice. To avoid exceeding this limit when multi-core dimensions (e.g.
         'cores:32|44') or multi-zone fallbacks are used, the secondary fallback
-        tier is capped at floor(8 / num_cores).
+        tier is capped at floor(8 / num_options).
         """
         dimensions = [
             common_pb2.RequestedDimension(
@@ -499,12 +531,17 @@ class SubbuildApi(recipe_api.RecipeApi):
         ]
         if len(valid_zones) > 1:
             # Swarming allows at most 8 dimension combinations per task slice.
-            # If cores is unknown, assume at least 2 core options (e.g. '32|44')
-            # to defensively avoid exceeding the limit.
-            num_cores = (
-                len([c for c in str(cores).split("|") if c.strip()]) if cores else 2
-            )
-            max_zones = max(1, 8 // max(1, num_cores))
+            # If neither compiler_size nor cores is known, assume at least 2 options
+            # (e.g. '32|44') to defensively avoid exceeding the limit.
+            if compiler_size:
+                num_options = len(
+                    [s for s in str(compiler_size).split("|") if s.strip()]
+                )
+            elif cores:
+                num_options = len([c for c in str(cores).split("|") if c.strip()])
+            else:
+                num_options = 2
+            max_zones = max(1, 8 // max(1, num_options))
             sorted_zones = sorted(valid_zones)
             if primary_zone in sorted_zones:
                 idx = sorted_zones.index(primary_zone)
