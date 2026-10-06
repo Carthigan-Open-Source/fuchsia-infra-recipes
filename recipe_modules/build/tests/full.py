@@ -24,7 +24,6 @@ from RECIPE_MODULES.fuchsia import (
 )
 from RECIPE_MODULES.recipe_engine import (
     buildbucket as buildbucket_module,
-    context as context_module,
     file as file_module,
     json as json_module,
     path as path_module,
@@ -41,7 +40,6 @@ class DEPS(recipe_api.RecipeScriptApi):
     build: build_module.API
     buildbucket: buildbucket_module.API
     checkout: checkout_module.API
-    context: context_module.API
     recipe_testing: recipe_testing_module.API
     testing_requests: testing_requests_module.API
     testsharder: testsharder_module.API
@@ -101,23 +99,17 @@ def RunSteps(api: DEPS, props: InputProperties):
         is_release_version=props.is_release_version,
     )
 
-    with api.context(
-        env={
-            "LUCI_CONTEXT": "/path/to/luci_context.json",
-            "GCE_METADATA_HOST": "127.0.0.1:8080",
-        }
-    ):
-        build_results = api.build.with_options(
-            checkout,
-            fint_params_path="infra/specs/fint-params.textproto",
-            incremental=props.incremental,
-            sdk_id=sdk_id,
-            artifact_gcs_bucket=gcs_bucket,
-            upload_namespace="namespace",
-            product_bundle_override=props.product_bundle_override,
-            testsharder_params_path="infra/specs/params.textproto",
-            skip_build_if_no_tests=True,
-        )
+    build_results = api.build.with_options(
+        checkout,
+        fint_params_path="infra/specs/fint-params.textproto",
+        incremental=props.incremental,
+        sdk_id=sdk_id,
+        artifact_gcs_bucket=gcs_bucket,
+        upload_namespace="namespace",
+        product_bundle_override=props.product_bundle_override,
+        testsharder_params_path="infra/specs/params.textproto",
+        skip_build_if_no_tests=True,
+    )
     if not build_results:
         assert not api.recipe_testing.enabled
         return
@@ -220,6 +212,7 @@ def GenTests(api: TEST_DEPS):
         )
         + api.build.create_shards()
     )
+
     yield (
         test("default_cq", tryjob=True)
         + api.build.create_shards(with_multipliers=True)
@@ -501,80 +494,6 @@ def GenTests(api: TEST_DEPS):
         + api.step_data(
             "read tefmocheck_rules_manifest",
             api.file.read_json([]),
-        )
-        + api.build.create_shards()
-    )
-
-    yield (
-        test("empty_rbe_metadata")
-        + api.step_data(
-            "build.read build metadata json",
-            api.file.read_json({}),
-        )
-        + api.build.create_shards()
-    )
-
-    yield (
-        test("no_build_metadata_json")
-        + api.step_data(
-            "build.read build metadata json",
-            api.file.errno("ENOENT"),
-        )
-        + api.build.create_shards()
-    )
-
-    yield (
-        test("resultstore_with_sockets")
-        + api.properties(
-            extract_artifacts=True,
-            **{
-                "$fuchsia/rbe": {
-                    "instance": "projects/fake-instance/instances/default_instance"
-                }
-            },
-        )
-        + api.build.fint_set_artifacts(
-            enable_rbe=True,
-            build_event_service="resultstore",
-        )
-        + api.step_data(
-            "build.render buildproxywrap config",
-            api.json.output(
-                [
-                    {
-                        "name": "rsclient",
-                        "socket_file_name": "rsclient.sock",
-                        "socket_path_env_var": "RESULTSTORE_PROXY_SOCKET",
-                    },
-                    {
-                        "name": "RBE",
-                        "socket_file_name": "rbe.sock",
-                        "socket_path_env_var": "RBE_PROXY_SOCKET",
-                    },
-                ]
-            ),
-        )
-        + api.build.create_shards()
-    )
-
-    yield (
-        test("bazel_metadata")
-        + api.step_data(
-            "build.read build metadata json",
-            api.file.read_json(
-                {
-                    "bazel": {
-                        "log_dir": "/path/to/main_build_logs/bazel_logs",
-                        "invocations": {
-                            "invocation-20261001-143000--uuid": [
-                                "bazel_invocation",
-                                "command.profile.gz",
-                                "invocation.bazelrc",
-                            ],
-                        },
-                    },
-                }
-            ),
         )
         + api.build.create_shards()
     )
