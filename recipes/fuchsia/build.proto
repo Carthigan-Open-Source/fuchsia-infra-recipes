@@ -74,4 +74,10 @@ message InputProperties {
 
   // Number of snapshots per source disk for shared cache.
   int32 shared_cache_snapshots_per_disk = 15;
+
+  // Cache backend to use for incremental builds ("shared_cache" or "swarming").
+  string cache_backend = 16;
+
+  // Directory for networked disk (e.g. /mnt/networked-disk or /tmp/test-networked-disk).
+  string networked_disk_dir = 17;
 }
