@@ -26,6 +26,7 @@ message Options {
     bool private = 2;
   }
 
+  // Required; the audit fails if empty.
   repeated Prefix prefixes = 1;
 
   enum Rule {

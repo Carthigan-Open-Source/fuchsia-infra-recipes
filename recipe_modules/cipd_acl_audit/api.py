@@ -117,6 +117,11 @@ class CipdAclAuditApi(recipe_api.RecipeApi):
 
     def __call__(self, opts: Options) -> Evaluation:
         """Scans the configured prefixes and reports what breaks the rules."""
+        if not opts.prefixes:
+            raise self.m.step.StepFailure(
+                "cipd_acl_audit: no prefixes configured; "
+                "Options.prefixes must list the prefixes to audit"
+            )
         with self.m.step.nest(AUDIT_STEP_NAME) as presentation:
             scan = self.scan_prefixes(opts)
             evaluation = self.evaluate_scan(scan, opts)

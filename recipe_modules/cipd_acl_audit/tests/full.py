@@ -53,6 +53,16 @@ def GenTests(api):
         + api.post_process(post_process.DropExpectation)
     )
 
+    # No prefixes configured.
+    yield (
+        api.test("no_prefixes_fails")
+        + api.properties(options({}, owner_groups=admins, public_principals=public))
+        + api.post_process(post_process.DoesNotRun, "audit cipd acls")
+        + api.expect_status("FAILURE")
+        + api.post_process(post_process.SummaryMarkdownRE, "no prefixes configured")
+        + api.post_process(post_process.DropExpectation)
+    )
+
     # A human with WRITER.
     yield (
         api.test("human_privilege")
