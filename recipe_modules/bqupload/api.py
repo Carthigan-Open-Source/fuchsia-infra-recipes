@@ -4,9 +4,10 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from collections.abc import Iterable, Sequence
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api, step_data
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -18,15 +19,22 @@ class BquploadApi(recipe_api.RecipeApi):
     m: DEPS
 
     @property
-    def _bqupload_tool(self):
+    def _bqupload_tool(self) -> config_types.Path:
         return self.m.cipd_ensure(
             self.resource("cipd.ensure"),
             "infra/tools/bqupload/${platform}",
         )
 
     def insert(
-        self, step_name, project, dataset, table, rows, alert_emails=(), **kwargs
-    ):
+        self,
+        step_name: str,
+        project: str,
+        dataset: str,
+        table: str,
+        rows: Iterable[dict[str, Any]],
+        alert_emails: Sequence[str] = (),
+        **kwargs: Any,
+    ) -> step_data.StepData:
         """Inserts rows into a BigQuery table.
 
         Args:
