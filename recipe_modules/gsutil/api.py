@@ -4,9 +4,10 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api, step_data
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -17,21 +18,21 @@ class GSUtilApi(recipe_api.RecipeApi):
 
     m: DEPS
 
-    def join(self, *parts):
+    def join(self, *parts: str) -> str:
         """Constructs a GS path from composite parts."""
         return "/".join(p.strip("/") for p in parts)
 
     def upload_namespaced_file(
         self,
-        source,
-        bucket,
-        subpath,
-        namespace=None,
-        metadata=None,
-        no_clobber=True,
-        unauthenticated_url=False,
-        **kwargs,
-    ):
+        source: config_types.Path | str,
+        bucket: str,
+        subpath: str,
+        namespace: str | None = None,
+        metadata: dict[str, Any] | None = None,
+        no_clobber: bool = True,
+        unauthenticated_url: bool = False,
+        **kwargs: Any,
+    ) -> step_data.StepData:
         """Uploads a file to GCS under a subpath specific to the given build.
 
         Will upload the file to:
@@ -64,8 +65,14 @@ class GSUtilApi(recipe_api.RecipeApi):
         )
 
     def upload_namespaced_directory(
-        self, source, bucket, subpath, namespace=None, rsync=True, **kwargs
-    ):
+        self,
+        source: config_types.Path | str,
+        bucket: str,
+        subpath: str,
+        namespace: str | None = None,
+        rsync: bool = True,
+        **kwargs: Any,
+    ) -> step_data.StepData:
         """Uploads a directory to GCS under a subpath specific to the given build.
 
         Will upload the directory to:
@@ -96,12 +103,16 @@ class GSUtilApi(recipe_api.RecipeApi):
             **kwargs,
         )
 
-    def namespaced_gcs_path(self, relative_path, namespace=None):
+    def namespaced_gcs_path(
+        self, relative_path: str, namespace: str | None = None
+    ) -> str:
         if not namespace:
             namespace = str(self.m.buildbucket.build.id)
         return f"builds/{namespace}/{relative_path}"
 
-    def http_url(self, bucket, dest, unauthenticated_url=False):
+    def http_url(
+        self, bucket: str, dest: str, unauthenticated_url: bool = False
+    ) -> str:
         base = (
             "https://storage.googleapis.com"
             if unauthenticated_url
@@ -109,21 +120,23 @@ class GSUtilApi(recipe_api.RecipeApi):
         )
         return f"{base}/{bucket}/{self.m.url.quote(dest)}"
 
-    def _directory_listing_url(self, bucket, dest):
+    def _directory_listing_url(self, bucket: str, dest: str) -> str:
         """Returns the URL for a GCS bucket subdirectory listing in the GCP console."""
         return (
             f"https://console.cloud.google.com/storage/browser/{bucket}/"
             f"{self.m.url.quote(dest)}"
         )
 
-    def namespaced_directory_url(self, bucket, subpath="", namespace=None):
+    def namespaced_directory_url(
+        self, bucket: str, subpath: str = "", namespace: str | None = None
+    ) -> str:
         return self._directory_listing_url(
             bucket,
             self.namespaced_gcs_path(subpath, namespace),
         )
 
     @staticmethod
-    def _get_metadata_field(name, provider_prefix=None):
+    def _get_metadata_field(name: str, provider_prefix: str | None = None) -> str:
         """Returns: (str) the metadata field to use with Google Storage
 
         The Google Storage specification for metadata can be found at:
@@ -151,13 +164,13 @@ class GSUtilApi(recipe_api.RecipeApi):
         return f"{provider_prefix}-{name}"
 
     @staticmethod
-    def unauthenticated_url(url):
+    def unauthenticated_url(url: str) -> str:
         """Transform an authenticated URL to an unauthenticated URL."""
         return url.replace(
             "https://storage.cloud.google.com/", "https://storage.googleapis.com/"
         )
 
-    def _add_custom_time(self, metadata):
+    def _add_custom_time(self, metadata: dict[str, Any] | None) -> dict[str, Any]:
         if not metadata:
             metadata = {}
         metadata["Custom-Time"] = self.m.time.utcnow().strftime("%Y-%m-%dT%H:%M:%S.%fZ")
@@ -165,16 +178,16 @@ class GSUtilApi(recipe_api.RecipeApi):
 
     def upload(
         self,
-        bucket,
-        src,
-        dst,
-        link_name="gsutil.upload",
-        unauthenticated_url=False,
-        recursive=False,
-        no_clobber=False,
-        gzip_exts=(),
-        **kwargs,
-    ):
+        bucket: str,
+        src: config_types.Path | str,
+        dst: str,
+        link_name: str | None = "gsutil.upload",
+        unauthenticated_url: bool = False,
+        recursive: bool = False,
+        no_clobber: bool = False,
+        gzip_exts: Sequence[str] = (),
+        **kwargs: Any,
+    ) -> step_data.StepData:
         kwargs["metadata"] = self._add_custom_time(kwargs.pop("metadata", {}))
         args = ["cp"]
         if recursive:
@@ -203,15 +216,15 @@ class GSUtilApi(recipe_api.RecipeApi):
 
     def rsync(
         self,
-        bucket,
-        src,
-        dst,
-        link_name="gsutil.rsync",
-        recursive=True,
-        no_clobber=False,
-        gzip_exts=(),
-        **kwargs,
-    ):
+        bucket: str,
+        src: config_types.Path | str,
+        dst: str,
+        link_name: str | None = "gsutil.rsync",
+        recursive: bool = True,
+        no_clobber: bool = False,
+        gzip_exts: Sequence[str] = (),
+        **kwargs: Any,
+    ) -> step_data.StepData:
         kwargs["metadata"] = self._add_custom_time(kwargs.pop("metadata", {}))
         args = ["rsync"]
         if recursive:
@@ -231,15 +244,15 @@ class GSUtilApi(recipe_api.RecipeApi):
 
     def copy(
         self,
-        src_bucket,
-        src,
-        dst_bucket,
-        dst,
-        link_name="gsutil.copy",
-        unauthenticated_url=False,
-        recursive=False,
-        **kwargs,
-    ):
+        src_bucket: str,
+        src: str,
+        dst_bucket: str,
+        dst: str,
+        link_name: str | None = "gsutil.copy",
+        unauthenticated_url: bool = False,
+        recursive: bool = False,
+        **kwargs: Any,
+    ) -> step_data.StepData:
         args = ["cp"]
         if recursive:
             args.append("-r")
@@ -251,7 +264,14 @@ class GSUtilApi(recipe_api.RecipeApi):
             )
         return step
 
-    def download(self, src_bucket, src, dest, recursive=False, **kwargs):
+    def download(
+        self,
+        src_bucket: str,
+        src: str,
+        dest: config_types.Path | str,
+        recursive: bool = False,
+        **kwargs: Any,
+    ) -> step_data.StepData:
         """Downloads gcs bucket file to local disk.
 
         Args:
@@ -267,13 +287,13 @@ class GSUtilApi(recipe_api.RecipeApi):
         return self._run(*args, **kwargs)
 
     @property
-    def _gsutil_tool(self):
+    def _gsutil_tool(self) -> config_types.Path:
         return self.m.cipd_ensure(
             self.resource("cipd.ensure"),
             "infra/3pp/tools/gsutil",
         )
 
-    def _run(self, *args, **kwargs):
+    def _run(self, *args: Any, **kwargs: Any) -> step_data.StepData:
         """Return a step to run arbitrary gsutil command."""
         assert self._gsutil_tool
         name = kwargs.pop("name", "gsutil " + args[0])

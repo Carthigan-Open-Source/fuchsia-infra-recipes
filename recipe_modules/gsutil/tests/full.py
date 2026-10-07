@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -33,7 +34,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
 BUCKET = "example"
 
 
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     api.gsutil.upload_namespaced_file(
         BUCKET,
         api.path.cleanup_dir / "file",
@@ -72,7 +73,7 @@ def RunSteps(api: DEPS):
     assert dir_url.endswith("builds/8945511751514863184/foo"), dir_url
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield api.buildbucket_util.test("basic")
     yield (
         api.buildbucket_util.test("retry_on_failure")
