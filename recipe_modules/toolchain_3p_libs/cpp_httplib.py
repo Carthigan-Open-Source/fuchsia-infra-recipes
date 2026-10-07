@@ -4,7 +4,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from functools import cached_property
+
+from recipe_engine.config_types import Path
 
 from .common import ExternalProject
 
@@ -14,10 +17,15 @@ REVISION = "refs/tags/v0.22.0"
 
 class Cpp_HttpLib(ExternalProject):
     @cached_property
-    def src_dir(self):
+    def src_dir(self) -> Path:
         return super().checkout(REPOSITORY, REVISION)
 
-    def build(self, target_triple, cmake_extra_args=(), zlib_install_dir=None):
+    def build(
+        self,
+        target_triple: str,
+        cmake_extra_args: Sequence[str] = (),
+        zlib_install_dir: Path | None = None,
+    ) -> Path:
         platform = self._api.platform_util.platform_from_triple(target_triple)
         with self._api.step.nest("cpp-httplib"):
             src_dir = self.src_dir

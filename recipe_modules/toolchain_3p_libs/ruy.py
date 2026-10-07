@@ -4,7 +4,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from functools import cached_property
+
+from recipe_engine.config_types import Path
 
 from .common import ExternalProject
 
@@ -14,10 +17,15 @@ REVISION = "c08ec529fc91722bde519628d9449258082eb847"
 
 class Ruy(ExternalProject):
     @cached_property
-    def src_dir(self):
+    def src_dir(self) -> Path:
         return super().checkout(REPOSITORY, REVISION)
 
-    def build(self, target_triple, cmake_extra_args=(), cpuinfo_install_dir=None):
+    def build(
+        self,
+        target_triple: str,
+        cmake_extra_args: Sequence[str] = (),
+        cpuinfo_install_dir: Path | None = None,
+    ) -> Path:
         with self._api.step.nest("ruy"):
             options = super()._common_cmake_args(target_triple)
             options.extend(cmake_extra_args)

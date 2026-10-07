@@ -4,7 +4,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from functools import cached_property
+
+from recipe_engine.config_types import Path
 
 from .common import ExternalProject
 
@@ -28,21 +31,21 @@ ML_DTYPES_REVISION = "780b6d0ee01ffbfac45f7ec5418bc08f2b166483"
 
 class TensorFlow(ExternalProject):
     @cached_property
-    def src_dir(self):
+    def src_dir(self) -> Path:
         return super().checkout(REPOSITORY, REVISION)
 
     def build(
         self,
-        target_triple,
-        cmake_extra_args=(),
-        cpuinfo_install_dir=None,
-        ruy_install_dir=None,
-        absl_install_dir=None,
-        eigen_install_dir=None,
-        neon2sse_install_dir=None,
-        flatbuffers_install_dir=None,
-        gemmlowp_install_dir=None,
-    ):
+        target_triple: str,
+        cmake_extra_args: Sequence[str] = (),
+        cpuinfo_install_dir: Path | None = None,
+        ruy_install_dir: Path | None = None,
+        absl_install_dir: Path | None = None,
+        eigen_install_dir: Path | None = None,
+        neon2sse_install_dir: Path | None = None,
+        flatbuffers_install_dir: Path | None = None,
+        gemmlowp_install_dir: Path | None = None,
+    ) -> Path:
         with self._api.step.nest("tensorflow"):
             ml_dtypes_src_dir, _ = self._api.git_checkout(
                 "https://github.com/jax-ml/ml_dtypes",

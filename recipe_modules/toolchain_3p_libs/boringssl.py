@@ -4,9 +4,16 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from functools import cached_property
+from typing import TYPE_CHECKING
+
+from recipe_engine.config_types import Path
 
 from .common import ExternalProject
+
+if TYPE_CHECKING:
+    from .api import Toolchain3PLibs
 
 REPOSITORY = "https://boringssl.googlesource.com/boringssl"
 REVISION = "619e6bc3deda4e0d2fe4ad3fc439ae4fc1e00caf"
@@ -14,13 +21,13 @@ GIT_VERSION = "version:2@2.35.1.chromium.8"
 
 
 class BoringSSL(ExternalProject):
-    def __init__(self, instance):
+    def __init__(self, instance: Toolchain3PLibs) -> None:
         self._git_path = None
         self._nasm_bin_path = None
         super().__init__(instance)
 
     @property
-    def _git_bin_dir(self):
+    def _git_bin_dir(self) -> Path:
         if not self._git_path:
             self._git_path = self._api.path.start_dir / "git"
             pkgs = self._api.cipd.EnsureFile()
@@ -29,7 +36,7 @@ class BoringSSL(ExternalProject):
         return self._git_path
 
     @property
-    def _nasm_bin_dir(self):
+    def _nasm_bin_dir(self) -> Path:
         if not self._nasm_bin_path:
             self._nasm_bin_path = self._api.path.start_dir / "nasm"
             pkgs = self._api.cipd.EnsureFile()
@@ -38,15 +45,15 @@ class BoringSSL(ExternalProject):
         return self._nasm_bin_path
 
     @cached_property
-    def src_dir(self):
+    def src_dir(self) -> Path:
         return super().checkout(REPOSITORY, REVISION)
 
     def build(
         self,
-        target_triple,
-        cmake_extra_args=(),
-        extra_c_flags=(),
-    ):
+        target_triple: str,
+        cmake_extra_args: Sequence[str] = (),
+        extra_c_flags: Sequence[str] = (),
+    ) -> Path:
         with self._api.step.nest("boringssl"):
             # TODO(fxbug.dev/427289805): This is required due to a CMake limitation but
             # it is brittle and may break with future BoringSSL updates. We should look

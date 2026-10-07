@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -28,7 +29,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
     platform: platform_module.TEST_API
 
 
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     dep_libs = api.toolchain_3p_libs(
         manifest=Manifest(),
         compiler_wrapper=api.path.start_dir.joinpath("goma", "gomacc"),
@@ -97,6 +98,6 @@ def RunSteps(api: DEPS):
     )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield api.test("basic_win") + api.platform.name("win")
     yield api.test("basic_mac") + api.platform.name("mac")

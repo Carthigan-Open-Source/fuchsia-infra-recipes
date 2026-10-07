@@ -6,6 +6,8 @@ from __future__ import annotations
 
 from functools import cached_property
 
+from recipe_engine.config_types import Path
+
 from .common import ExternalProject
 
 REPOSITORY = "https://llvm.googlesource.com/third_party/libedit"
@@ -14,10 +16,10 @@ REVISION = "refs/tags/v20221030-3.1"
 
 class Libedit(ExternalProject):
     @cached_property
-    def src_dir(self):
+    def src_dir(self) -> Path:
         return super().checkout(REPOSITORY, REVISION)
 
-    def build(self, target_triple, ncurses_install_dir):
+    def build(self, target_triple: str, ncurses_install_dir: Path) -> Path:
         with self._api.step.nest("libedit"):
             build_dir = self._api.path.start_dir.joinpath(
                 f"build-libedit-{target_triple}"

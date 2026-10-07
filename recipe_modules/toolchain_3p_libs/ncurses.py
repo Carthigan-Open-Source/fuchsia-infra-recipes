@@ -6,6 +6,8 @@ from __future__ import annotations
 
 from functools import cached_property
 
+from recipe_engine.config_types import Path
+
 from .common import ExternalProject
 
 REPOSITORY = "https://llvm.googlesource.com/third_party/ncurses"
@@ -14,10 +16,10 @@ REVISION = "refs/tags/v6.4"
 
 class Ncurses(ExternalProject):
     @cached_property
-    def src_dir(self):
+    def src_dir(self) -> Path:
         return super().checkout(REPOSITORY, REVISION)
 
-    def build(self, target_triple):
+    def build(self, target_triple: str) -> Path:
         with self._api.step.nest("ncurses"):
             build_dir = self._api.path.start_dir.joinpath(
                 f"build-ncurses-{target_triple}"

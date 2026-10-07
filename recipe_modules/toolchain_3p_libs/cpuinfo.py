@@ -4,7 +4,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from functools import cached_property
+
+from recipe_engine.config_types import Path
 
 from .common import ExternalProject
 
@@ -14,10 +17,10 @@ REVISION = "ccd85721d67bce0e6a6a421bf6b45b9765ede80b"
 
 class CpuInfo(ExternalProject):
     @cached_property
-    def src_dir(self):
+    def src_dir(self) -> Path:
         return super().checkout(REPOSITORY, REVISION)
 
-    def build(self, target_triple, cmake_extra_args=()):
+    def build(self, target_triple: str, cmake_extra_args: Sequence[str] = ()) -> Path:
         with self._api.step.nest("cpuinfo"):
             options = super()._common_cmake_args(target_triple)
             options.extend(cmake_extra_args)

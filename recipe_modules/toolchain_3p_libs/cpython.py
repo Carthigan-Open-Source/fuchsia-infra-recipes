@@ -6,6 +6,8 @@ from __future__ import annotations
 
 from functools import cached_property
 
+from recipe_engine.config_types import Path
+
 from .common import ExternalProject
 
 REPOSITORY = "https://llvm.googlesource.com/third_party/cpython"
@@ -14,23 +16,23 @@ REVISION = "refs/tags/v3.11.4"
 
 class CPython(ExternalProject):
     @cached_property
-    def src_dir(self):
+    def src_dir(self) -> Path:
         return super().checkout(REPOSITORY, REVISION)
 
     @cached_property
-    def python_major_minor(self):
+    def python_major_minor(self) -> str:
         return (
             f"python{'.'.join(REVISION.rsplit('/', maxsplit=1)[1][1:].split('.')[:2])}"
         )
 
     def build(
         self,
-        target_triple,
-        libedit_install_dir,
-        libffi_install_dir,
-        ncurses_install_dir,
-        zlib_install_dir,
-    ):
+        target_triple: str,
+        libedit_install_dir: Path,
+        libffi_install_dir: Path,
+        ncurses_install_dir: Path,
+        zlib_install_dir: Path,
+    ) -> Path:
         with self._api.step.nest("cpython"):
             build_dir = self._api.path.start_dir.joinpath(
                 f"build-cpython-{target_triple}"

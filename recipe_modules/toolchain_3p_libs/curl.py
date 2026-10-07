@@ -4,7 +4,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from functools import cached_property
+
+from recipe_engine.config_types import Path
 
 from .common import ExternalProject
 
@@ -14,16 +17,16 @@ REVISION = "refs/tags/curl-8_21_0"
 
 class Curl(ExternalProject):
     @cached_property
-    def src_dir(self):
+    def src_dir(self) -> Path:
         return super().checkout(REPOSITORY, REVISION)
 
     def build(
         self,
-        target_triple,
-        cmake_extra_args=(),
-        ssl_install_dir=None,
-        zlib_install_dir=None,
-    ):
+        target_triple: str,
+        cmake_extra_args: Sequence[str] = (),
+        ssl_install_dir: Path | None = None,
+        zlib_install_dir: Path | None = None,
+    ) -> Path:
         platform = self._api.platform_util.platform_from_triple(target_triple)
         with self._api.step.nest("curl"):
             options = super()._common_cmake_args(target_triple)

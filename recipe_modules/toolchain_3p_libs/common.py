@@ -4,11 +4,18 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from functools import cached_property
+from typing import TYPE_CHECKING
+
+from recipe_engine.config_types import Path
+
+if TYPE_CHECKING:
+    from .api import Toolchain3PLibs
 
 
 class ExternalProject:
-    def __init__(self, instance):
+    def __init__(self, instance: Toolchain3PLibs) -> None:
         self._api = instance._api
         self._toolchain_dir = instance.toolchain_dir
         self._sysroot_dir = instance.sysroot_dir
@@ -16,7 +23,7 @@ class ExternalProject:
         self._compiler_wrapper = instance._compiler_wrapper
         self._resource_func = instance._resource_func
 
-    def checkout(self, git, ref):
+    def checkout(self, git: str, ref: str) -> Path:
         checkout_dir, revision = self._api.git_checkout(git, revision=ref)
         if self._manifest:
             git_checkout = self._manifest.directories[str(checkout_dir)].git_checkout
@@ -24,7 +31,7 @@ class ExternalProject:
             git_checkout.revision = revision
         return checkout_dir
 
-    def _common_cmake_args(self, target_triple):
+    def _common_cmake_args(self, target_triple: str) -> list[str]:
         # TODO: replace it with toolchain file.
         arguments = {
             "ninja": self._api.ninja.path,
@@ -61,7 +68,7 @@ class ExternalProject:
         return [option.format(**arguments) for option in options]
 
     @cached_property
-    def _common_make_config_options(self):
+    def _common_make_config_options(self) -> list[str]:
         return [
             "CC={cc}",
             "CXX={cxx}",
@@ -73,7 +80,7 @@ class ExternalProject:
             "OBJCOPY={objcopy}",
         ]
 
-    def _common_cflags_args(self, target_triple):
+    def _common_cflags_args(self, target_triple: str) -> dict[str, str]:
         arguments = {
             "cflags": "",
             "cxxflags": "",
@@ -93,13 +100,13 @@ class ExternalProject:
 
     def _build(
         self,
-        name,
-        src_dir,
-        target_triple,
-        cmake_args,
-        extra_c_flags=(),
-        use_dest_dir=True,
-    ):
+        name: str,
+        src_dir: Path,
+        target_triple: str,
+        cmake_args: list[str],
+        extra_c_flags: Iterable[str] = (),
+        use_dest_dir: bool = True,
+    ) -> Path:
         platform = self._api.platform_util.platform_from_triple(target_triple)
         cmake_args = cmake_args[:]
         c_flags = [f"--target={target_triple}"]

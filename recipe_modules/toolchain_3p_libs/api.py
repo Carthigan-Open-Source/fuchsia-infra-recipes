@@ -4,10 +4,13 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from functools import cached_property
 from typing import TYPE_CHECKING
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api
+
+from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 
 from .absl import Absl
 from .boringssl import BoringSSL
@@ -40,13 +43,13 @@ if TYPE_CHECKING:
 class Toolchain3PLibs:
     def __init__(
         self,
-        instance,
-        toolchain_dir,
-        sysroot_dir,
-        manifest,
-        compiler_wrapper,
-        resource_func,
-    ):
+        instance: DEPS,
+        toolchain_dir: config_types.Path | None,
+        sysroot_dir: config_types.Path | None,
+        manifest: Manifest | None,
+        compiler_wrapper: config_types.Path | None,
+        resource_func: Callable[..., config_types.Path],
+    ) -> None:
         self._api = instance
         self._toolchain_dir = toolchain_dir
         self._sysroot_dir = sysroot_dir
@@ -55,7 +58,7 @@ class Toolchain3PLibs:
         self._resource_func = resource_func
 
     @cached_property
-    def toolchain_dir(self):
+    def toolchain_dir(self) -> config_types.Path:
         if not self._toolchain_dir:
             with self._api.step.nest("ensure clang"):
                 cipd_dir = self._api.path.start_dir.joinpath("cipd")
@@ -66,7 +69,7 @@ class Toolchain3PLibs:
         return self._toolchain_dir
 
     @cached_property
-    def sysroot_dir(self):
+    def sysroot_dir(self) -> config_types.Path:
         if not self._sysroot_dir:
             with self._api.step.nest("ensure sysroot"):
                 cipd_dir = self._api.path.start_dir.joinpath("cipd")
@@ -79,87 +82,87 @@ class Toolchain3PLibs:
         return self._sysroot_dir
 
     @cached_property
-    def absl(self):
+    def absl(self) -> Absl:
         return Absl(instance=self)
 
     @cached_property
-    def boringssl(self):
+    def boringssl(self) -> BoringSSL:
         return BoringSSL(instance=self)
 
     @cached_property
-    def cpp_httplib(self):
+    def cpp_httplib(self) -> Cpp_HttpLib:
         return Cpp_HttpLib(instance=self)
 
     @cached_property
-    def cpuinfo(self):
+    def cpuinfo(self) -> CpuInfo:
         return CpuInfo(instance=self)
 
     @cached_property
-    def cpython(self):
+    def cpython(self) -> CPython:
         return CPython(instance=self)
 
     @cached_property
-    def curl(self):
+    def curl(self) -> Curl:
         return Curl(instance=self)
 
     @cached_property
-    def eigen(self):
+    def eigen(self) -> Eigen:
         return Eigen(instance=self)
 
     @cached_property
-    def flatbuffers(self):
+    def flatbuffers(self) -> Flatbuffers:
         return Flatbuffers(instance=self)
 
     @cached_property
-    def gemmlowp(self):
+    def gemmlowp(self) -> Gemmlowp:
         return Gemmlowp(instance=self)
 
     @cached_property
-    def libedit(self):
+    def libedit(self) -> Libedit:
         return Libedit(instance=self)
 
     @cached_property
-    def libffi(self):
+    def libffi(self) -> Libffi:
         return Libffi(instance=self)
 
     @cached_property
-    def libxml2(self):
+    def libxml2(self) -> Libxml2:
         return Libxml2(instance=self)
 
     @cached_property
-    def ncurses(self):
+    def ncurses(self) -> Ncurses:
         return Ncurses(instance=self)
 
     @cached_property
-    def neon2sse(self):
+    def neon2sse(self) -> Neon2SSE:
         return Neon2SSE(instance=self)
 
     @cached_property
-    def opencsd(self):
+    def opencsd(self) -> OpenCSD:
         return OpenCSD(instance=self)
 
     @cached_property
-    def protobuf(self):
+    def protobuf(self) -> Protobuf:
         return Protobuf(instance=self)
 
     @cached_property
-    def ruy(self):
+    def ruy(self) -> Ruy:
         return Ruy(instance=self)
 
     @cached_property
-    def tensorflow(self):
+    def tensorflow(self) -> TensorFlow:
         return TensorFlow(instance=self)
 
     @cached_property
-    def yasm(self):
+    def yasm(self) -> Yasm:
         return Yasm(instance=self)
 
     @cached_property
-    def zlib(self):
+    def zlib(self) -> Zlib:
         return Zlib(instance=self)
 
     @cached_property
-    def zstd(self):
+    def zstd(self) -> Zstd:
         return Zstd(instance=self)
 
 
@@ -169,8 +172,12 @@ class Toolchain3PLibsApi(recipe_api.RecipeApi):
     m: DEPS
 
     def __call__(
-        self, toolchain_dir=None, sysroot_dir=None, manifest=None, compiler_wrapper=None
-    ):
+        self,
+        toolchain_dir: config_types.Path | None = None,
+        sysroot_dir: config_types.Path | None = None,
+        manifest: Manifest | None = None,
+        compiler_wrapper: config_types.Path | None = None,
+    ) -> Toolchain3PLibs:
         return Toolchain3PLibs(
             instance=self.m,
             toolchain_dir=toolchain_dir,
