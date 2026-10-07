@@ -6,7 +6,9 @@
 from __future__ import annotations
 
 import datetime
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
+from typing import Any
 
 from google.protobuf import timestamp_pb2
 
@@ -68,15 +70,15 @@ TEST_NOW = datetime.datetime(2012, 5, 14, 12, 53, 20)
 DEFAULT_TRYJOB_CREATE_TIME = TEST_NOW - datetime.timedelta(hours=1)
 
 
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     api.gerrit_dependency_satisfy(
         opts=props.gerrit_dependency_satisfy_options,
         dry_run=props.dry_run,
     )
 
 
-def GenTests(api: TEST_DEPS):
-    def options(**kwargs):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def options(**kwargs: Any) -> recipe_test_api.TestData:
         return api.properties(
             gerrit_dependency_satisfy_options=gds_options.Options(
                 gerrit_hosts=[
@@ -87,24 +89,24 @@ def GenTests(api: TEST_DEPS):
             )
         )
 
-    def get_step_prefix(gerrit_host, iteration=None) -> str:
+    def get_step_prefix(gerrit_host: str | None, iteration: int | None = None) -> str:
         if iteration is not None:
             return f"{iteration}.{gerrit_host}"
         return gerrit_host
 
     def fetch_cv_run_test_data(
-        gerrit_host,
-        change_id,
-        parent_change_id,
-        patchset=2,
-        previous_run_patchset=None,
-        previous_run_outdated=False,
-        cv_runs_succeed=True,
-        has_runs=True,
-        dep_host="fuchsia",
-        tryjob_create_time=DEFAULT_TRYJOB_CREATE_TIME,
-        tryjob_lookup_error=False,
-    ):
+        gerrit_host: str,
+        change_id: str,
+        parent_change_id: str,
+        patchset: int = 2,
+        previous_run_patchset: int | None = None,
+        previous_run_outdated: bool = False,
+        cv_runs_succeed: bool = True,
+        has_runs: bool = True,
+        dep_host: str = "fuchsia",
+        tryjob_create_time: datetime.datetime = DEFAULT_TRYJOB_CREATE_TIME,
+        tryjob_lookup_error: bool = False,
+    ) -> recipe_test_api.TestData:
         tryjob_invocations = [api.gerrit_auto_submit.tryjob_invocation()]
         if has_runs:
             runs = [
@@ -167,8 +169,11 @@ def GenTests(api: TEST_DEPS):
         return data
 
     def set_cq_plus_one(
-        gerrit_host, parent_change_id, set_cq_plus_one=True, iteration=0
-    ):
+        gerrit_host: str,
+        parent_change_id: str,
+        set_cq_plus_one: bool = True,
+        iteration: int = 0,
+    ) -> recipe_test_api.TestData:
         suffix = f" ({iteration})" if iteration else ""
         must_run = post_process.MustRun if set_cq_plus_one else post_process.DoesNotRun
         return api.post_process(
@@ -176,14 +181,14 @@ def GenTests(api: TEST_DEPS):
         )
 
     def change_query_test_data(
-        gerrit_host,
-        depends_on=(),
-        iteration=None,
-        auto_submit=False,
-        tag="",
-        missing_revision=False,
-        empty_revisions=False,
-    ):
+        gerrit_host: str,
+        depends_on: Iterable[str] = (),
+        iteration: int | None = None,
+        auto_submit: bool = False,
+        tag: str = "",
+        missing_revision: bool = False,
+        empty_revisions: bool = False,
+    ) -> recipe_test_api.TestData:
         message = "\n".join(
             [
                 "Implementing Feature X",
@@ -257,8 +262,11 @@ def GenTests(api: TEST_DEPS):
         )
 
     def changes_submitted_together_test_data(
-        parent_change_id, other_change_count=0, gerrit_host=None, iteration=None
-    ):
+        parent_change_id: str,
+        other_change_count: int = 0,
+        gerrit_host: str | None = None,
+        iteration: int | None = None,
+    ) -> recipe_test_api.TestData:
         return api.step_data(
             f"{get_step_prefix(gerrit_host, iteration)}.change {parent_change_id}.fetch unsubmitted parent changes",
             api.json.output(
@@ -275,30 +283,35 @@ def GenTests(api: TEST_DEPS):
             ),
         )
 
-    def mergeable_test_data(change_id, mergeable, gerrit_host=None, iteration=None):
+    def mergeable_test_data(
+        change_id: str,
+        mergeable: bool,
+        gerrit_host: str | None = None,
+        iteration: int | None = None,
+    ) -> recipe_test_api.TestData:
         return api.override_step_data(
             f"{get_step_prefix(gerrit_host, iteration)}.change {change_id}.get mergeable",
             api.json.output({"mergeable": mergeable}),
         )
 
     def get_dependency_status_test_data(
-        gerrit_host,
-        change_id,
-        parent_change_id,
-        dep_host=None,
-        submitted=True,
-        iteration=None,
-        auto_submit=True,
-        depends_on=(),
-        work_in_progress=False,
-        submit_requirements_satisfied=True,
-        num_changes=1,
-        returned_change_id=None,
-        missing_revision=False,
-        project="myProject",
-        roll_changes=None,
-        old_roll_tag=False,
-    ):
+        gerrit_host: str,
+        change_id: str,
+        parent_change_id: str,
+        dep_host: str | None = None,
+        submitted: bool = True,
+        iteration: int | None = None,
+        auto_submit: bool = True,
+        depends_on: Iterable[str] = (),
+        work_in_progress: bool = False,
+        submit_requirements_satisfied: bool = True,
+        num_changes: int = 1,
+        returned_change_id: str | None = None,
+        missing_revision: bool = False,
+        project: str = "myProject",
+        roll_changes: Iterable[str] | None = None,
+        old_roll_tag: bool = False,
+    ) -> recipe_test_api.TestData:
         dep_host = dep_host or gerrit_host
         actual_change_id = returned_change_id or change_id
 
@@ -395,14 +408,14 @@ def GenTests(api: TEST_DEPS):
         )
 
     def get_roll_change_details_test_data(
-        gerrit_host,
-        parent_change_id,
-        roll_host,
-        change_num,
-        project,
-        iteration=None,
-        roll_change=None,
-    ):
+        gerrit_host: str,
+        parent_change_id: str,
+        roll_host: str,
+        change_num: int | str,
+        project: str,
+        iteration: int | None = None,
+        roll_change: str | None = None,
+    ) -> recipe_test_api.TestData:
         messages = [{"_revision_number": 1}]
         if roll_change:
             messages.append({"tag": f"autogenerated:roll-complete:{roll_change}"})
@@ -421,7 +434,7 @@ def GenTests(api: TEST_DEPS):
             ),
         )
 
-    def default_rollers():
+    def default_rollers() -> list[gds_options.Options.Roller]:
         return [
             gds_options.Options.Roller(
                 source_repo="https://other.googlesource.com/myProject",
@@ -433,17 +446,23 @@ def GenTests(api: TEST_DEPS):
             ),
         ]
 
-    def set_satisfied(gerrit_host, parent_change_id, iteration=None):
+    def set_satisfied(
+        gerrit_host: str, parent_change_id: str, iteration: int | None = None
+    ) -> recipe_test_api.TestData:
         return api.step_data(
             f"{get_step_prefix(gerrit_host, iteration)}.change {parent_change_id}.set Dependencies-Satisfied +1",
         )
 
-    def send_comments(gerrit_host, parent_change_id, iteration=None):
+    def send_comments(
+        gerrit_host: str, parent_change_id: str, iteration: int | None = None
+    ) -> recipe_test_api.TestData:
         return api.step_data(
             f"{get_step_prefix(gerrit_host, iteration)}.change {parent_change_id}.send comments",
         )
 
-    def send_no_auto_submit_comments(gerrit_host, parent_change_id, iteration=None):
+    def send_no_auto_submit_comments(
+        gerrit_host: str, parent_change_id: str, iteration: int | None = None
+    ) -> recipe_test_api.TestData:
         return api.step_data(
             f"{get_step_prefix(gerrit_host, iteration)}.change {parent_change_id}.send no auto-submit comments",
         )
@@ -874,7 +893,9 @@ def GenTests(api: TEST_DEPS):
         + set_satisfied("other", "myProject~3965")
     )
 
-    def atomic_tryjob_test(name, retriggers=False, **cv_kwargs):
+    def atomic_tryjob_test(
+        name: str, retriggers: bool = False, **cv_kwargs: Any
+    ) -> recipe_test_api.TestData:
         return (
             api.test(name)
             + options()

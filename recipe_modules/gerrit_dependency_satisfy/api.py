@@ -82,11 +82,11 @@ ChangeDetails = dict[str, Any]
 class BadDependOnException(Exception):
     """Custom exception raised for bad depends-on footer relationships."""
 
-    def __init__(self, message: str):
+    def __init__(self, message: str) -> None:
         self.message = message
         super().__init__(self.message)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{type(self).__name__}: Reason: {self.message}"
 
 
@@ -99,10 +99,10 @@ class Change:
     host: str
     details: ChangeDetails
 
-    def _key(self):
+    def _key(self) -> str:
         return self.host + ":" + self.details["change_id"]
 
-    def __hash__(self):
+    def __hash__(self) -> int:
         return hash(self._key())
 
     def __lt__(self, other: Change) -> bool:
