@@ -8,10 +8,11 @@ import collections
 import functools
 import itertools
 import re
+from collections.abc import Callable, Container, Iterable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api
 
 from PB.go.chromium.org.luci.common.proto.findings import findings as findings_pb
 
@@ -127,7 +128,7 @@ INCLUSIVE_WORD_REPLACEMENTS = {
 # inclusive-language: enable
 
 
-def _analyzer_name(analyzer_func):
+def _analyzer_name(analyzer_func: Callable[..., Any]) -> str:
     """Return a normalized name for the analyzer function."""
     return analyzer_func.__name__.lstrip("_").lower()
 
@@ -142,7 +143,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         r"^@@ \-(?P<before_line>\d+)(,(?P<before_count>\d+))? \+(?P<after_line>\d+)(,(?P<after_count>\d+))?",
     )
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
 
         self._ext_to_analyzers = {
@@ -170,10 +171,10 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
 
     def __call__(
         self,
-        filenames,
-        enabled_analyzers,
-        enabled_luci_analyzers=(),
-    ):
+        filenames: Sequence[str],
+        enabled_analyzers: Iterable[str],
+        enabled_luci_analyzers: Sequence[str] = (),
+    ) -> None:
         """Check for errors in the given files.
 
         Runs the relevant language's analyzers over each file and upload code findings
@@ -255,8 +256,11 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             defer(self.m.tricium.write_comments)
 
     def _check_for_inclusivity(
-        self, filename, inclusive_word_replacements, contents=""
-    ):
+        self,
+        filename: str,
+        inclusive_word_replacements: Mapping[str, Sequence[str]],
+        contents: str = "",
+    ) -> None:
         if not contents:
             path = self.m.context.cwd / filename
             if self.m.path.isdir(path):
@@ -359,7 +363,12 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
 
         self.m.findings.upload_findings(findings)
 
-    def _run_luci_analyzers(self, enabled_luci_analyzers, checkout_dir, filenames):
+    def _run_luci_analyzers(
+        self,
+        enabled_luci_analyzers: Iterable[str],
+        checkout_dir: config_types.Path,
+        filenames: Sequence[str],
+    ) -> None:
         all_analyzers = self.m.tricium.analyzers.by_name()
         self.m.tricium.run_legacy(
             [all_analyzers[name] for name in enabled_luci_analyzers],
@@ -371,7 +380,9 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             emit=False,
         )
 
-    def _analyzers_for_file(self, filename, enabled_analyzers):
+    def _analyzers_for_file(
+        self, filename: str, enabled_analyzers: Container[str]
+    ) -> list[Callable[[str], None]]:
         assert isinstance(filename, str), (
             "filenames must be string paths relative to the checkout"
         )
@@ -383,7 +394,12 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         ]
 
     @contextmanager
-    def _diff_format(self, category, filename, cmd_format="fx format-code --files=%s"):
+    def _diff_format(
+        self,
+        category: str,
+        filename: str,
+        cmd_format: str = "fx format-code --files=%s",
+    ) -> Iterator[None]:
         """Checks for diffs after running an auto-formatter.
 
         If there's a diff in the lines that were touched by the CL under
@@ -471,12 +487,12 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             self.m.findings.upload_findings([finding])
         self.m.git("reset", "reset", "--hard", "HEAD")
 
-    def _GoFmt(self, filename):
+    def _GoFmt(self, filename: str) -> None:
         with self._diff_format("GoFmt", filename):
             with self.m.step.nest("gofmt"):
                 self.m.step("run", [self.gofmt, "-w", "-s", filename])
 
-    def _ClangFormat(self, filename):
+    def _ClangFormat(self, filename: str) -> None:
         with (
             self._diff_format(
                 "ClangFormat",
@@ -511,7 +527,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                 stdin=self.m.raw_io.input_text(data=paths.stdout),
             )
 
-    def _GoVet(self, filename):
+    def _GoVet(self, filename: str) -> None:
         with self.m.step.nest("go vet") as presentation:
             cwd = self.m.context.cwd
             package_dir = cwd.joinpath(self.m.path.dirname(filename))
@@ -547,7 +563,9 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
     _GoVetWarning = collections.namedtuple("GoVetWarning", "path message line char")
 
     @functools.cache
-    def _go_vet_package(self, package_dir):
+    def _go_vet_package(
+        self, package_dir: config_types.Path
+    ) -> list[TriciumAnalyzeApi._GoVetWarning] | None:
         with self.m.context(cwd=package_dir):
             step = self.m.step(
                 "run",
@@ -612,7 +630,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
 
         return go_vet_warnings
 
-    def _ClangTidy(self, filename):
+    def _ClangTidy(self, filename: str) -> None:
         assert self.checkout
 
         with self.m.step.nest("clang-tidy"):
@@ -715,7 +733,9 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                         findings.append(finding)
                 self.m.findings.upload_findings(findings)
 
-    def _parse_warnings(self, warnings_file):
+    def _parse_warnings(
+        self, warnings_file: config_types.Path
+    ) -> dict[str, list[dict[str, Any]]]:
         """Parse all warnings output by clang-tidy.
 
         Clang-Tidy issues warnings as follows:
@@ -774,7 +794,9 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
             all_warnings[warning["DiagnosticName"]].append(warning)
         return all_warnings
 
-    def _get_line_from_offset(self, path, offset):
+    def _get_line_from_offset(
+        self, path: config_types.Path, offset: int
+    ) -> tuple[int, int]:
         """Get the file line and char number from a file offset.
 
         Clang-Tidy emits warnings that mark the location of the error by the char
@@ -800,7 +822,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
 
     # Only read a file once even if it has multiple analysis errors.
     @functools.cache
-    def _read_file(self, path):
+    def _read_file(self, path: config_types.Path) -> str:
         return self.m.file.read_text(
             f"read {path}",
             path,
@@ -809,7 +831,9 @@ d
 newlineoutput""",
         )
 
-    def _get_ranges_from_diff(self, diff, include_before=False, include_after=False):
+    def _get_ranges_from_diff(
+        self, diff: str, include_before: bool = False, include_after: bool = False
+    ) -> list[Range]:
         """Compute sequence of ranges of changed lines from diff.
 
         The diff *must* contain only one file.
@@ -846,7 +870,9 @@ newlineoutput""",
                 ranges.append(Range(start_line, start_line + line_count))
         return ranges
 
-    def _intersect_ranges(self, ranges1, ranges2):
+    def _intersect_ranges(
+        self, ranges1: Sequence[Range], ranges2: Sequence[Range]
+    ) -> list[Range]:
         """Given two lists of line ranges, find their intersection.
 
         Each range *includes* its start and end lines.
@@ -888,7 +914,7 @@ newlineoutput""",
 
         return merged_ranges
 
-    def check_commit_message(self):
+    def check_commit_message(self) -> None:
         """Checks if the "Commit-Message-has-tags" Gerrit label is unset."""
         with self.m.step.nest("check commit tags"):
             # If commit message tags are required for the repo, the label value
@@ -910,7 +936,7 @@ newlineoutput""",
                 self.m.findings.upload_findings([finding])
 
     @functools.cache
-    def _gerrit_change(self):
+    def _gerrit_change(self) -> dict[str, Any]:
         change = self.m.buildbucket.build.input.gerrit_changes[0]
         details = self.m.gerrit.change_details(
             name="get change details",
@@ -944,7 +970,7 @@ newlineoutput""",
                 details["current_revision"] = sha
         return details
 
-    def _commit_message(self):
+    def _commit_message(self) -> str:
         change = self._gerrit_change()
         current_revision = change["current_revision"]
         return change["revisions"][current_revision]["commit"]["message"]

@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import textwrap
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -55,7 +56,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     checkout = api.checkout.fuchsia_with_options(
         manifest="minimal",
         path=api.path.start_dir / "checkout",
@@ -96,8 +97,8 @@ def RunSteps(api: DEPS, props: InputProperties):
         )
 
 
-def GenTests(api: TEST_DEPS):
-    def change_diff_data(filename):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def change_diff_data(filename: str) -> recipe_test_api.TestData:
         # This data isn't very realistic, but we only care about the line
         # numbers - the file contents don't matter.
         diff = f"""\
@@ -121,7 +122,7 @@ def GenTests(api: TEST_DEPS):
             api.raw_io.stream_output_text(diff),
         )
 
-    def formatted_diff_data(filename):
+    def formatted_diff_data(filename: str) -> recipe_test_api.TestData:
         # This data isn't very realistic, but we only care about the line
         # numbers - the file contents don't matter.
         diff = f"""\
