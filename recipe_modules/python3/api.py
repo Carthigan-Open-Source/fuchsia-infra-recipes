@@ -4,9 +4,10 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from collections.abc import Iterable
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api, step_data
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -17,7 +18,9 @@ class Python3Api(recipe_api.RecipeApi):
 
     m: DEPS
 
-    def __call__(self, name, args, **kwargs):
+    def __call__(
+        self, name: str, args: Iterable[str | config_types.Path], **kwargs: Any
+    ) -> step_data.StepData:
         """Run a script using python3.
 
         It's generally preferred for each project to pin its own version of
@@ -35,7 +38,7 @@ class Python3Api(recipe_api.RecipeApi):
         return self.m.step(name, cmd, **kwargs)
 
     @property
-    def _python3_path(self):
+    def _python3_path(self) -> config_types.Path:
         exe_name = "bin/python3"
         if self.m.platform.is_win:
             exe_name += ".exe"
