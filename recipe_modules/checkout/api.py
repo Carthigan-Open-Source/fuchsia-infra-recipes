@@ -7,12 +7,16 @@ from __future__ import annotations
 import contextlib
 import datetime
 import functools
-from typing import TYPE_CHECKING
+from collections.abc import Callable, Container, Iterable, Sequence
+from typing import TYPE_CHECKING, Any
 from urllib.parse import urlparse
 
 from recipe_engine import config_types, recipe_api
 
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb2,
+    common as common_pb2,
+)
 from PB.go.chromium.org.luci.resultdb.proto.v1 import (
     common as resultdb_common_pb2,
     invocation as invocation_pb2,
@@ -20,6 +24,10 @@ from PB.go.chromium.org.luci.resultdb.proto.v1 import (
 from PB.recipe_modules.fuchsia.checkout.properties import InputProperties
 
 if TYPE_CHECKING:
+    from PB.recipes.fuchsia.fuchsia.spec import Fuchsia
+
+    from RECIPE_MODULES.fuchsia.release.api import ReleaseVersion
+
     from . import DEPS
 
 # Set as an output property and consumed by other recipes code and the results
@@ -60,7 +68,7 @@ class CheckoutResults:
         base_manifest_revision: str,
         project_base_revisions: dict[str, str] = None,
         cache_enabled: bool = False,
-    ):
+    ) -> None:
         self._api = api
         self._recipe_unit_testing_enabled = recipe_unit_testing_enabled
         self._root_dir = root_dir
@@ -72,24 +80,24 @@ class CheckoutResults:
         self._changed_files_cache = None
 
     @property
-    def root_dir(self):
+    def root_dir(self) -> config_types.Path:
         """The path to the root directory of the jiri checkout."""
         return self._root_dir
 
     @property
-    def remote(self):
+    def remote(self) -> str:
         return self._remote
 
-    def project(self, project_name, **kwargs):
+    def project(self, project_name: str, **kwargs: Any) -> dict[str, Any]:
         return self._api.checkout.project(
             project_name, checkout_root=self.root_dir, **kwargs
         )
 
-    def project_path(self, project_name, **kwargs):
+    def project_path(self, project_name: str, **kwargs: Any) -> config_types.Path:
         metadata = self.project(project_name, **kwargs)
         return self._api.path.cast_to_path(metadata["path"])
 
-    def list_files(self, **kwargs):
+    def list_files(self, **kwargs: Any) -> list[config_types.Path]:
         """Returns a list of paths across the checkout.
 
         Args:
@@ -116,7 +124,11 @@ class CheckoutResults:
                     all_paths += [project_path / f for f in files]
         return all_paths
 
-    def changed_files(self, test_data=("foo.cc", "bar.cc"), base=None):
+    def changed_files(
+        self,
+        test_data: Sequence[str] = ("foo.cc", "bar.cc"),
+        base: str | None = None,
+    ) -> list[config_types.Path]:
         """Returns a list of absolute paths that were changed.
 
         Checks the git repo specified in buildbucket_input.gerrit_changes[0].
@@ -168,7 +180,7 @@ class CheckoutResults:
                 self._changed_files_cache = (cache_key, changed_files)
         return self._changed_files_cache[1]
 
-    def check_clean(self):
+    def check_clean(self) -> None:
         # Skip clean check on Mac because case-insensitive filesystems cause
         # spurious check clean failures for certain edge cases. Context:
         # http://b/442754664.
@@ -192,16 +204,16 @@ class FuchsiaCheckoutResults(CheckoutResults):
 
     def __init__(
         self,
-        snapshot_file,
-        release_branch,
-        release_version,
-        clang_toolchain_dir="",
-        gcc_toolchain_dir="",
-        qemu_dir="",
-        rust_toolchain_dir="",
-        pgo_profile_path="",
-        **kwargs,
-    ):
+        snapshot_file: config_types.Path,
+        release_branch: str | None,
+        release_version: ReleaseVersion | None,
+        clang_toolchain_dir: config_types.Path | str = "",
+        gcc_toolchain_dir: config_types.Path | str = "",
+        qemu_dir: config_types.Path | str = "",
+        rust_toolchain_dir: config_types.Path | str = "",
+        pgo_profile_path: config_types.Path | str = "",
+        **kwargs: Any,
+    ) -> None:
         super().__init__(**kwargs)
         self._snapshot_file = snapshot_file
         self._release_branch = release_branch
@@ -213,17 +225,17 @@ class FuchsiaCheckoutResults(CheckoutResults):
         self._pgo_profile_path = pgo_profile_path
 
     @property
-    def snapshot_file(self):
+    def snapshot_file(self) -> config_types.Path:
         """The path to the jiri snapshot file."""
         return self._snapshot_file
 
     @property
-    def release_branch(self):
+    def release_branch(self) -> str | None:
         """Release branch corresponding to checkout if applicable, otherwise None."""
         return self._release_branch
 
     @property
-    def release_version(self):
+    def release_version(self) -> ReleaseVersion | None:
         """Release version of checkout if applicable, otherwise None.
 
         Returns a release.ReleaseVersion object.
@@ -231,42 +243,42 @@ class FuchsiaCheckoutResults(CheckoutResults):
         return self._release_version
 
     @property
-    def clang_toolchain_dir(self):
+    def clang_toolchain_dir(self) -> config_types.Path | str:
         return self._clang_toolchain_dir
 
     @clang_toolchain_dir.setter
-    def clang_toolchain_dir(self, value):
+    def clang_toolchain_dir(self, value: config_types.Path | str) -> None:
         self._clang_toolchain_dir = value
 
     @property
-    def gcc_toolchain_dir(self):
+    def gcc_toolchain_dir(self) -> config_types.Path | str:
         return self._gcc_toolchain_dir
 
     @property
-    def qemu_dir(self):
+    def qemu_dir(self) -> config_types.Path | str:
         return self._qemu_dir
 
     @property
-    def rust_toolchain_dir(self):
+    def rust_toolchain_dir(self) -> config_types.Path | str:
         return self._rust_toolchain_dir
 
     @property
-    def pgo_profile_path(self):
+    def pgo_profile_path(self) -> config_types.Path | str:
         return self._pgo_profile_path
 
     @pgo_profile_path.setter
-    def pgo_profile_path(self, value):
+    def pgo_profile_path(self, value: config_types.Path | str) -> None:
         self._pgo_profile_path = value
 
     @property
-    def integration_base_revision(self):
+    def integration_base_revision(self) -> str:
         """Returns the base revision of the integration repo on top of which any
         patches were applied.
         """
         return self._base_manifest_revision
 
     @property
-    def contains_integration_patch(self):
+    def contains_integration_patch(self) -> bool:
         """Returns whether we're testing an integration change."""
         changes = self._api.buildbucket.build.input.gerrit_changes
         return (
@@ -276,7 +288,7 @@ class FuchsiaCheckoutResults(CheckoutResults):
         )
 
     @functools.cached_property
-    def resultdb_sources(self):
+    def resultdb_sources(self) -> resultdb_common_pb2.Sources:
         url = urlparse(self._api.sso.sso_to_https(self.remote))
 
         build = self._api.buildbucket.build
@@ -327,7 +339,7 @@ class FuchsiaCheckoutResults(CheckoutResults):
         )
 
     @functools.cached_property
-    def _integration_revision_count(self):
+    def _integration_revision_count(self) -> int:
         with self._api.context(cwd=self._root_dir / "integration"):
             return self._api.git.rev_list_count(
                 self.integration_base_revision,
@@ -336,7 +348,7 @@ class FuchsiaCheckoutResults(CheckoutResults):
             )
 
     @functools.cached_property
-    def corresponding_internal_integration_revision(self):
+    def corresponding_internal_integration_revision(self) -> str | None:
         """
         For a public integration commit, gets the commit id of the internal integration change
         associated with this revision.
@@ -356,7 +368,9 @@ class FuchsiaCheckoutResults(CheckoutResults):
         # mechanism by which we sync between internal and public integration.
         return self._api.git.read_commit_footer(message, footer="GitOrigin-RevId")
 
-    def _upload_source_manifest(self, gcs_bucket, namespace=None):
+    def _upload_source_manifest(
+        self, gcs_bucket: str, namespace: str | None = None
+    ) -> None:
         """Upload the jiri source manifest to GCS."""
         assert gcs_bucket
         with self._api.context(cwd=self._root_dir):
@@ -369,7 +383,7 @@ class FuchsiaCheckoutResults(CheckoutResults):
                 namespace=namespace,
             )
 
-    def upload_results(self, gcs_bucket, namespace=None):
+    def upload_results(self, gcs_bucket: str, namespace: str | None = None) -> None:
         """Upload snapshot to a given GCS bucket."""
         assert gcs_bucket
         with self._api.step.nest("upload checkout results") as presentation:
@@ -386,7 +400,7 @@ class FuchsiaCheckoutResults(CheckoutResults):
                 self._upload_source_manifest(gcs_bucket, namespace=namespace)
 
 
-def _nest(func):
+def _nest(func: Callable[..., Any]) -> Callable[..., Any]:
     """Nest function call within "checkout" step.
 
     Check whether already inside a "checkout" step since some public
@@ -394,7 +408,9 @@ def _nest(func):
     """
 
     @functools.wraps(func)
-    def wrapper(self, *args, step_name="checkout", **kwargs):
+    def wrapper(
+        self: CheckoutApi, *args: Any, step_name: str = "checkout", **kwargs: Any
+    ) -> Any:
         if self._presentation:
             # Nesting was already set up by a parent function call, no need to
             # do anything else.
@@ -437,7 +453,7 @@ class CheckoutApi(recipe_api.RecipeApi):
     RELEASE_BRANCH_PROPERTY = "release_branch"
     RELEASE_VERSION_PROPERTY = "release_version"
 
-    def __init__(self, props: InputProperties, *args, **kwargs):
+    def __init__(self, props: InputProperties, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self._presentation = None
         self._gitiles_commit = None
@@ -462,7 +478,7 @@ class CheckoutApi(recipe_api.RecipeApi):
 
         self._change_details_cache = {}
 
-    def FuchsiaCheckoutResults(self, **kwargs):
+    def FuchsiaCheckoutResults(self, **kwargs: Any) -> FuchsiaCheckoutResults:
         """Return a FuchsiaCheckoutResults object.
 
         Outside this module, should only be used in testing example recipes.
@@ -476,12 +492,12 @@ class CheckoutApi(recipe_api.RecipeApi):
     @_nest
     def from_spec(
         self,
-        checkout_spec,
-        path=None,
-        use_shared_cache=False,
-        do_not_rebase_patch=False,
-        **kwargs,
-    ):
+        checkout_spec: Fuchsia.Checkout,
+        path: config_types.Path | None = None,
+        use_shared_cache: bool = False,
+        do_not_rebase_patch: bool = False,
+        **kwargs: Any,
+    ) -> FuchsiaCheckoutResults:
         """Initialize a Fuchsia checkout according to a checkout spec.
 
         Args:
@@ -506,16 +522,16 @@ class CheckoutApi(recipe_api.RecipeApi):
     @_nest
     def fuchsia_with_options(
         self,
-        manifest,
-        remote,
-        path=None,
-        project="integration",
-        is_release_version=False,
-        use_incremental_cache=False,
-        use_shared_cache=False,
-        timeout=None,
-        **kwargs,
-    ):
+        manifest: str,
+        remote: str,
+        path: config_types.Path | None = None,
+        project: str = "integration",
+        is_release_version: bool = False,
+        use_incremental_cache: bool = False,
+        use_shared_cache: bool = False,
+        timeout: datetime.timedelta | None = None,
+        **kwargs: Any,
+    ) -> FuchsiaCheckoutResults:
         """Uses Jiri to check out a Fuchsia project.
 
         The root of the checkout is returned via FuchsiaCheckoutResults.root_dir.
@@ -603,8 +619,13 @@ class CheckoutApi(recipe_api.RecipeApi):
 
     @_nest
     def with_options(
-        self, remote, path=None, use_shared_cache=False, timeout=None, **kwargs
-    ):
+        self,
+        remote: str,
+        path: config_types.Path | None = None,
+        use_shared_cache: bool = False,
+        timeout: datetime.timedelta | None = None,
+        **kwargs: Any,
+    ) -> CheckoutResults:
         """Wrapper to avoid deeply nesting the function body.
 
         Only context manager-related logic should go in this function. All
@@ -626,21 +647,21 @@ class CheckoutApi(recipe_api.RecipeApi):
 
     def _with_options(
         self,
-        manifest,
-        remote,
-        path=None,
-        project=None,
-        attributes=(),
-        build_input=None,
-        default_ref=None,
-        fetch_packages=True,
-        allow_skip_patch_projects=ALLOW_SKIP_PATCH_PROJECTS,
-        use_incremental_cache=False,
-        use_shared_cache=False,
-        allow_skipping_patch=False,
-        rebase_patch=True,
-        partial=False,
-    ):
+        manifest: str,
+        remote: str,
+        path: config_types.Path | None = None,
+        project: str | None = None,
+        attributes: Sequence[str] = (),
+        build_input: build_pb2.Build.Input | None = None,
+        default_ref: str | None = None,
+        fetch_packages: bool = True,
+        allow_skip_patch_projects: Container[str] = ALLOW_SKIP_PATCH_PROJECTS,
+        use_incremental_cache: bool = False,
+        use_shared_cache: bool = False,
+        allow_skipping_patch: bool = False,
+        rebase_patch: bool = True,
+        partial: bool = False,
+    ) -> CheckoutResults:
         """Initializes and populates a jiri checkout from a remote manifest.
 
         If a gitiles_commit was provided through the "gitiles_commit" property,
@@ -1000,10 +1021,15 @@ class CheckoutApi(recipe_api.RecipeApi):
             cache_enabled=use_incremental_cache,
         )
 
-    def is_integration_project(self, project):
+    def is_integration_project(self, project: str) -> bool:
         return project in ("integration", "smart-integration")
 
-    def project(self, project_name, checkout_root=None, **kwargs):
+    def project(
+        self,
+        project_name: str,
+        checkout_root: config_types.Path | None = None,
+        **kwargs: Any,
+    ) -> dict[str, Any]:
         """Returns metadata for a project in the checkout.
 
         Raises NoSuchProjectError if the project is not among the repos in
@@ -1033,7 +1059,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             )
         return output[0]
 
-    def _resolve_cached_revision(self, project):
+    def _resolve_cached_revision(self, project: str) -> str | None:
         """Return the revision of the project in the cache.
 
         Args:
@@ -1052,7 +1078,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             ok_ret="any",
         )
 
-    def _resolve_branch_head(self, remote, branch):
+    def _resolve_branch_head(self, remote: str, branch: str) -> str:
         """Return the hash of the commit currently at the tip of a branch.
 
         Args:
@@ -1067,12 +1093,12 @@ class CheckoutApi(recipe_api.RecipeApi):
 
     def _apply_patch(
         self,
-        patch_ref,
-        patch_project,
-        patch_host,
-        gerrit_change,
-        rebase,
-    ):
+        patch_ref: str,
+        patch_project: str,
+        patch_host: str,
+        gerrit_change: common_pb2.GerritChange,
+        rebase: bool,
+    ) -> tuple[str, str]:
         change_remote, change_ref = self.m.gerrit.resolve_change(gerrit_change)
         patch_project_info = self.project(patch_project)
         project_dir = self.m.path.cast_to_path(patch_project_info["path"])
@@ -1128,7 +1154,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             self.m.git.log(depth=10)
         return patch_project_info["name"], patch_base_revision
 
-    def _apply_package_overrides(self, path):
+    def _apply_package_overrides(self, path: config_types.Path) -> Iterable[str]:
         """Apply one or more package overrides if package_overrides.json is
         present. package_overrides.json is a map of package to CAS digest pairs.
 
@@ -1163,12 +1189,12 @@ class CheckoutApi(recipe_api.RecipeApi):
 
     def _recursively_collect_dependencies(
         self,
-        change_details,
-        gerrit_host,
-        patchset=None,
-        depends_on_patches=None,
-        fetch_unsubmitted_changes=True,
-    ):
+        change_details: dict[str, Any],
+        gerrit_host: str,
+        patchset: int | None = None,
+        depends_on_patches: dict[tuple[str, str], list[dict[str, Any]]] | None = None,
+        fetch_unsubmitted_changes: bool = True,
+    ) -> list[dict[str, Any]]:
         """
         Walk through the `Depends-on` dependency graph to collect all the
         dependencies.
@@ -1377,7 +1403,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             A dict representing the change details.
         """
 
-        def impl():
+        def impl() -> dict[str, Any]:
             step = self.m.gerrit.change_details(
                 name="get change details",
                 change_id=f"{gerrit_change.project}~{gerrit_change.change}",
@@ -1440,7 +1466,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             )
         return self._change_details_cache[cache_key]
 
-    def _get_release_version(self, path):
+    def _get_release_version(self, path: config_types.Path) -> ReleaseVersion | None:
         """Get release version corresponding to HEAD."""
         with self.m.step.nest("resolve release version") as presentation:
             release_version = self.m.release.ref_to_release_version(
@@ -1453,7 +1479,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             )
         return release_version
 
-    def _get_release_branch(self, path):
+    def _get_release_branch(self, path: config_types.Path) -> str | None:
         with self.m.step.nest("resolve release branch") as presentation:
             ref = self.m.buildbucket.build.input.gitiles_commit.ref
             ref = ref.removeprefix("refs/heads/")
@@ -1491,7 +1517,13 @@ class CheckoutApi(recipe_api.RecipeApi):
             presentation.properties[self.RELEASE_BRANCH_PROPERTY] = branch
             return branch
 
-    def _fetch_toolchain_or_pgo_profile(self, path, name, toolchain, cipd_package):
+    def _fetch_toolchain_or_pgo_profile(
+        self,
+        path: config_types.Path,
+        name: str,
+        toolchain: InputProperties.CustomCheckout,
+        cipd_package: str,
+    ) -> config_types.Path | str:
         """Fetch prebuilt toolchain or PGO profile from CAS or CIPD.
 
         Args:
@@ -1526,7 +1558,9 @@ class CheckoutApi(recipe_api.RecipeApi):
                 self.m.cipd.ensure(toolchain_dir, pkgs)
             return toolchain_dir
 
-    def _incremental_cache_ctx(self, use_incremental_cache):
+    def _incremental_cache_ctx(
+        self, use_incremental_cache: bool
+    ) -> contextlib.AbstractContextManager[Any]:
         """Returns a context manager for guarding the incremental checkout dir.
 
         ... or else a no-op context manager if incremental caches are disabled.

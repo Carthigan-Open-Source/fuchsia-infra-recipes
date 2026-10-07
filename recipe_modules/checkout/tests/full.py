@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from google.protobuf import json_format as jsonpb, struct_pb2
@@ -84,7 +85,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     project = props.project or "integration"
     remote = props.remote or "https://fuchsia.googlesource.com/integration"
     manifest = props.manifest or "minimal"
@@ -135,7 +136,7 @@ def RunSteps(api: DEPS, props: InputProperties):
         api.checkout.with_options(manifest="", remote="")
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (api.buildbucket_util.test("default", tryjob=True))
 
     yield (

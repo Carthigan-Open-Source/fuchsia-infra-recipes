@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from google.protobuf import json_format as jsonpb
@@ -30,7 +31,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
     properties: properties_module.TEST_API
 
 
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     checkout = api.checkout.fuchsia_with_options(
         manifest="flower",
         remote="https://fuchsia.googlesource.com/integration",
@@ -44,7 +45,7 @@ def RunSteps(api: DEPS):
     checkout.pgo_profile_path = ""
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield api.buildbucket_util.test("default") + api.properties(
         **{
             "$fuchsia/checkout": {
