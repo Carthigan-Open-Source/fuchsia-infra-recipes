@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
@@ -42,7 +43,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
     time: time_module.TEST_API
 
 
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     repo_url = api.properties.get(
         "repo_url", "https://fuchsia.googlesource.com/test_repo"
     )
@@ -58,8 +59,8 @@ def RunSteps(api: DEPS):
     api.step.empty("result").presentation.properties["new_rev"] = res
 
 
-def GenTests(api: TEST_DEPS):
-    def build_with_bucket(bucket):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def build_with_bucket(bucket: str) -> recipe_test_api.TestData:
         return api.buildbucket.try_build(
             project="fuchsia",
             bucket=bucket,

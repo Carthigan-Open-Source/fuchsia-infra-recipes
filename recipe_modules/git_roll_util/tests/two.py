@@ -4,7 +4,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
+from typing import Any
 
 from recipe_engine import recipe_api, recipe_test_api
 
@@ -30,7 +32,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
     gitiles: gitiles_module.TEST_API
 
 
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     roll1 = api.git_roll_util.get_roll(
         repo_url="test_repo_1",
         repo_short_name="foobar1",
@@ -61,10 +63,10 @@ def RunSteps(api: DEPS):
     api.git_roll_util.resolve_new_revision("test_repo_2", "abc")
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     DEFAULT_NEW_REV = "fc4dc762688d2263b254208f444f5c0a4b91bc07"
 
-    def test(name, *args, **kwargs):
+    def test(name: str, *args: Any, **kwargs: Any) -> recipe_test_api.TestData:
         kwargs.setdefault("revision", DEFAULT_NEW_REV)
         return api.buildbucket_util.test(name, *args, **kwargs)
 
