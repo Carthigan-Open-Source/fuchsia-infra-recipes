@@ -4,9 +4,9 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api, step_data
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -46,13 +46,13 @@ class GCEDiskManager(recipe_api.RecipeApi):
     m: DEPS
 
     @property
-    def MOUNT_PATH(self):
+    def MOUNT_PATH(self) -> config_types.Path:
         return self.m.path.cast_to_path(
             self.m.path.join("/", "mnt", "shared-cache")
         )  # pragma: no cover
 
     @property
-    def PD_SSD_CACHE_DIR(self):
+    def PD_SSD_CACHE_DIR(self) -> config_types.Path:
         return self.m.path.cast_to_path(
             self.m.path.join(self.MOUNT_PATH, "cache")
         )  # pragma: no cover
@@ -64,7 +64,7 @@ class GCEDiskManager(recipe_api.RecipeApi):
         cache_key: str | None = None,
         max_retained_generations: int | None = 2,
         timeout: int | None = None,
-    ):
+    ) -> None:
         if timeout is None:
             timeout = DEFAULT_MOUNT_TIMEOUT_SECS
         with self.m.step.nest(step_name), self.m.context(infra_steps=True):
@@ -143,7 +143,7 @@ class GCEDiskManager(recipe_api.RecipeApi):
         cache_key: str | None = None,
         snapshots_per_disk: int | None = None,
         source_disks: int | None = None,
-    ):
+    ) -> None:
         if self.m.buildbucket_util.is_tryjob:
             return
         with self.m.step.nest(step_name) as presentation:
@@ -171,7 +171,7 @@ class GCEDiskManager(recipe_api.RecipeApi):
         source_disks: int | None = None,
         cache_key: str | None = None,
         timeout: int | None = None,
-    ):
+    ) -> step_data.StepData:
         if not snapshots_per_disk:
             snapshots_per_disk = DEFAULT_SNAPSHOTS_PER_DISK
         if not source_disks:
@@ -195,7 +195,7 @@ class GCEDiskManager(recipe_api.RecipeApi):
         self,
         step_name: str,
         timeout: int | None = None,
-    ):
+    ) -> step_data.StepData:
         if timeout is None:
             timeout = DEFAULT_CLEANUP_TIMEOUT_SECS
         return self._run(step_name, ["cleanup"], timeout=timeout)
@@ -209,7 +209,7 @@ class GCEDiskManager(recipe_api.RecipeApi):
         cache_key: str | None = None,
         max_retained_generations: int | None = 2,
         timeout: int | None = None,
-    ):
+    ) -> step_data.StepData:
         if timeout is None:
             timeout = DEFAULT_DELETE_TIMEOUT_SECS
         args = ["delete-old-cache-entries"]
@@ -267,7 +267,9 @@ class GCEDiskManager(recipe_api.RecipeApi):
         step_result.presentation.step_text = f"Valid zones: {', '.join(valid_zones)}"
         return valid_zones
 
-    def _run(self, step_name, args, **kwargs):
+    def _run(
+        self, step_name: str, args: list[Any], **kwargs: Any
+    ) -> step_data.StepData:
         kwargs.setdefault("infra_step", True)
         exe = self.m.cipd_ensure(
             self.resource("cipd.ensure"),
