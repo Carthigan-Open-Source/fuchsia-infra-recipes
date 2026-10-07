@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 class EmuApi(recipe_api.RecipeApi):
     m: DEPS
 
-    def is_emulator_type(self, device_type):
+    def is_emulator_type(self, device_type: str) -> bool:
         """Determines if the given device is an emulator.
 
         Args:
