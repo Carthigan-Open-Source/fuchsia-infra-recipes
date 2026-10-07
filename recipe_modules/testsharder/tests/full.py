@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -44,7 +45,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     multiplier_unittests(api)
     should_skip_unittests()
     run_all_tests_unittests(api)
@@ -80,7 +81,7 @@ def RunSteps(api: DEPS, props: InputProperties):
             )
 
 
-def should_skip_unittests():
+def should_skip_unittests() -> None:
     shard1 = Shard(
         name="should not skip",
         skippable=False,
@@ -110,7 +111,7 @@ def should_skip_unittests():
     assert shard2.should_skip
 
 
-def run_all_tests_unittests(api: DEPS):
+def run_all_tests_unittests(api: DEPS) -> None:
     cases = {
         """
         [tag] Arbitrary commit message
@@ -146,7 +147,7 @@ def run_all_tests_unittests(api: DEPS):
         )
 
 
-def multiplier_unittests(api: DEPS):
+def multiplier_unittests(api: DEPS) -> None:
     cases = {
         # Friendly format
         "MULTIPLY: testsharder_tests (linux): 123": [
@@ -223,8 +224,10 @@ def multiplier_unittests(api: DEPS):
             )
 
 
-def GenTests(api: TEST_DEPS):
-    def shards_data(name="shard test specs", multiply=False, no_tests=False):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def shards_data(
+        name: str = "shard test specs", multiply: bool = False, no_tests: bool = False
+    ) -> recipe_test_api.TestData:
         shards = [
             api.testsharder.shard(
                 name="QEMU",

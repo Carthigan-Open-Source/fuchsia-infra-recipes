@@ -4,13 +4,18 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+from typing import Any
+
 from recipe_engine import recipe_test_api
 
 from .api import Shard
 
 
 class TestsharderTestApi(recipe_test_api.RecipeTestApi):
-    def shard(self, tests=("hello", "goodbye"), **kwargs):
+    def shard(
+        self, tests: Iterable[str] = ("hello", "goodbye"), **kwargs: Any
+    ) -> Shard:
         """Creates a Shard object representing a shard."""
         # The actual shard test schema has more fields than just "name", but
         # recipes don't care about any of those fields, so we just use the bare
@@ -24,7 +29,9 @@ class TestsharderTestApi(recipe_test_api.RecipeTestApi):
         kwargs["expects_ssh"] = not netboot
         return Shard(**kwargs)
 
-    def execute(self, step_name, shards):
+    def execute(
+        self, step_name: str, shards: Iterable[Shard]
+    ) -> recipe_test_api.TestData:
         """Mocks the result from a call to execute.
 
         Args:
@@ -37,7 +44,7 @@ class TestsharderTestApi(recipe_test_api.RecipeTestApi):
             self.m.json.output([self.shard_to_dict(shard) for shard in shards]),
         )
 
-    def shard_to_dict(self, shard):
+    def shard_to_dict(self, shard: Shard) -> dict[str, Any]:
         """Returns a JSON-compatible dict representing the Shard.
 
         The format follows the format os testsharder.Shard found here:

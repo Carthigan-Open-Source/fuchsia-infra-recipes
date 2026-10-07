@@ -14,9 +14,10 @@ from __future__ import annotations
 
 import dataclasses
 import re
-from typing import TYPE_CHECKING
+from collections.abc import Iterable, Mapping
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -99,7 +100,7 @@ class Shard:
     build_metadata: dict[str, str] = dataclasses.field(default_factory=dict)
 
     @classmethod
-    def from_jsonish(cls, jsond):
+    def from_jsonish(cls, jsond: Mapping[str, Any]) -> Shard:
         """Creates a new Shard from a JSON-compatible Python dict."""
 
         return cls(
@@ -127,7 +128,7 @@ class Shard:
             build_metadata=jsond.get("build_metadata", {}),
         )
 
-    def to_jsonish(self):
+    def to_jsonish(self) -> dict[str, Any]:
         """Generates a JSON-compatible dictionary from this Shard."""
         result = dataclasses.asdict(self)
         result["environment"] = {
@@ -139,22 +140,22 @@ class Shard:
         return result
 
     @property
-    def os(self):
+    def os(self) -> str | None:
         """Returns the OS that the shard's tests should run on."""
         return self.dimensions.get("os")
 
     @property
-    def device_type(self):
+    def device_type(self) -> str | None:
         """Returns the device type used by the shard."""
         return self.dimensions.get("device_type")
 
     @property
-    def targets_fuchsia(self):
+    def targets_fuchsia(self) -> bool:
         """Returns whether the shard of tests is meant to run on or against fuchsia."""
         return self.os not in ["Linux", "Mac"]
 
     @property
-    def should_skip(self):
+    def should_skip(self) -> bool:
         """Returns true if this shard is determined to be skippable by testsharder."""
         return self.skippable
 
@@ -168,10 +169,10 @@ class TestModifier:
     max_attempts: int = 1
     max_matches: int = 50
 
-    def render_to_jsonish(self):
+    def render_to_jsonish(self) -> dict[str, Any]:
         return dataclasses.asdict(self)
 
-    def merge(self, mod):
+    def merge(self, mod: TestModifier) -> TestModifier:
         """Returns a new TestModifier with merged fields from mod and self.
 
         Except for `total_runs`, the same field cannot be set to different
@@ -209,19 +210,19 @@ class TestsharderApi(recipe_api.RecipeApi):
 
     def execute(
         self,
-        step_name,
-        testsharder_path,
-        build_dir,
-        checkout_dir,
-        params_file,
-        modifiers=None,
-        output_file=None,
-        use_affected_tests=False,
-        affected_tests=None,
-        affected_tests_max_attempts=0,
-        affected_only=False,
-        skip_unaffected_tests=False,
-        test_on_gce=False,
+        step_name: str,
+        testsharder_path: config_types.Path,
+        build_dir: config_types.Path,
+        checkout_dir: config_types.Path,
+        params_file: config_types.Path,
+        modifiers: Iterable[TestModifier] | None = None,
+        output_file: config_types.Path | None = None,
+        use_affected_tests: bool = False,
+        affected_tests: Iterable[str] | None = None,
+        affected_tests_max_attempts: int = 0,
+        affected_only: bool = False,
+        skip_unaffected_tests: bool = False,
+        test_on_gce: bool = False,
     ) -> list[Shard]:
         """Executes the testsharder tool.
 
@@ -324,7 +325,9 @@ class TestsharderApi(recipe_api.RecipeApi):
             shards.append(shard)
         return shards
 
-    def _combine_modifiers(self, modifiers):
+    def _combine_modifiers(
+        self, modifiers: Iterable[TestModifier]
+    ) -> list[TestModifier]:
         """Combine modifiers so there is one per test name."""
         mod_map = {}
         for m in modifiers:
@@ -334,7 +337,9 @@ class TestsharderApi(recipe_api.RecipeApi):
                 mod_map[m.name] = m
         return sorted(mod_map.values(), key=lambda m: m.name)
 
-    def affected_test_modifiers(self, tests, max_attempts):
+    def affected_test_modifiers(
+        self, tests: Iterable[str], max_attempts: int
+    ) -> list[TestModifier]:
         """Returns TestModifiers for the given tests with the affected property set.
 
         The total_runs should be set to a negative number so that the test
@@ -347,7 +352,7 @@ class TestsharderApi(recipe_api.RecipeApi):
             for test in tests
         ]
 
-    def should_run_all_tests(self, commit_message):
+    def should_run_all_tests(self, commit_message: str) -> bool:
         """Extracts the value of the "Run-All-Tests" footer.
 
         Args:
@@ -362,7 +367,7 @@ class TestsharderApi(recipe_api.RecipeApi):
             return True
         return False
 
-    def extract_multipliers(self, commit_message):
+    def extract_multipliers(self, commit_message: str) -> list[TestModifier]:
         """Extracts the value of the "Multiply/MULTIPLY" footer.
 
         Syntax:
