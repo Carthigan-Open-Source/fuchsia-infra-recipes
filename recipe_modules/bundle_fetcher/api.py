@@ -4,9 +4,10 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from collections.abc import Iterable, Sequence
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api, step_data
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -17,14 +18,16 @@ class BundleFetcherApi(recipe_api.RecipeApi):
 
     m: DEPS
 
-    def __call__(self, *args, **kwargs):
+    def __call__(
+        self, *args: str | config_types.Path, **kwargs: Any
+    ) -> step_data.StepData:
         name = kwargs.pop("name", "bundle_fetcher")
         return self.m.step(
             name, [self._bundle_fetcher_path] + list(args or []), **kwargs
         )
 
     @property
-    def _bundle_fetcher_path(self):
+    def _bundle_fetcher_path(self) -> config_types.Path:
         # Built as "tools/bundle_fetcher:host" via the host_prebuilts-x64-foo
         # builders.
         return self.m.cipd_ensure(
@@ -32,7 +35,13 @@ class BundleFetcherApi(recipe_api.RecipeApi):
             "fuchsia/tools/bundle_fetcher/${platform}",
         )
 
-    def product_list(self, build_ids, gcs_bucket, out_dir, product_bundles=None):
+    def product_list(
+        self,
+        build_ids: Iterable[int],
+        gcs_bucket: str,
+        out_dir: config_types.Path,
+        product_bundles: Sequence[str] | None = None,
+    ) -> step_data.StepData:
         """Downloads and updates product manifests to contain the transfer URIs
         and stores them in the out directory.
 
