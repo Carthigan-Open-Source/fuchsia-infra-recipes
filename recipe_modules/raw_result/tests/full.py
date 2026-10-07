@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from dataclasses import dataclass
+from typing import Any
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
 
@@ -81,7 +82,7 @@ def RunSteps(
 
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
-    def test(name, *args, **kwargs) -> recipe_test_api.TestData:
+    def test(name: str, *args: Any, **kwargs: Any) -> recipe_test_api.TestData:
         bisector = False
         result = name
         if "_bisector" in name:
