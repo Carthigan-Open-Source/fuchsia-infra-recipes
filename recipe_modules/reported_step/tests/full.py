@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -27,7 +28,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
     context: context_module.TEST_API
 
 
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     step = api.step("echo", ["echo", "reported_step_test"])
     step.presentation.logs["test"] = "This is a test log"
     api.reported_step.upload("echo_test_id", step)
@@ -74,7 +75,7 @@ def RunSteps(api: DEPS):
     prepared_step.upload()
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     luci_context = api.context.luci_context(
         realm=sections_pb2.Realm(name="proj:realm"),
         resultdb=sections_pb2.ResultDB(

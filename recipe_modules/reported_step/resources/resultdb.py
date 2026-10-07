@@ -9,9 +9,11 @@ import json
 import os
 import sys
 import urllib.request
+from collections.abc import Iterable, Sequence
+from typing import Any
 
 
-def upload_results(test_result, url, auth_token):
+def upload_results(test_result: dict[str, Any], url: str, auth_token: str) -> None:
     req = urllib.request.Request(
         url,
         data=json.dumps({"test_results": [test_result]}).encode("utf-8"),
@@ -24,7 +26,9 @@ def upload_results(test_result, url, auth_token):
     urllib.request.urlopen(req)
 
 
-def add_artifacts_to_test_result(test_result, artifacts):
+def add_artifacts_to_test_result(
+    test_result: dict[str, Any], artifacts: Iterable[Sequence[str]]
+) -> None:
     """
     Args:
         test_result (dict(str, str)): A dictionary containing the json test_results.
@@ -40,7 +44,7 @@ def add_artifacts_to_test_result(test_result, artifacts):
         test_result["artifacts"][name] = {"filePath": path}
 
 
-def main():
+def main() -> int:
     parser = argparse.ArgumentParser(
         description="Uploads the test result to resultdb. The input is expected to be \
         a json conforming to a TestResult proto message"

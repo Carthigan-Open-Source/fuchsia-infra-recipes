@@ -4,9 +4,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import TYPE_CHECKING
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api, step_data, util as recipe_util
 
 from PB.go.chromium.org.luci.resultdb.proto.v1.failure_reason import FailureReason
 from PB.go.chromium.org.luci.resultdb.proto.v1.test_result import TestResult
@@ -21,7 +22,7 @@ LOGDOG_LINK_FORMAT = (
 )
 
 
-def _build_summary_html(logs):
+def _build_summary_html(logs: Mapping[str, str]) -> str:
     """
     input: A dict with the following shape
     {
@@ -37,7 +38,7 @@ def _build_summary_html(logs):
     return "<ul>" + "\n".join(links_html) + "</ul>"
 
 
-def _truncate_bytes(s, max_bytes, suffix=b"... [truncated]"):
+def _truncate_bytes(s: str, max_bytes: int, suffix: bytes = b"... [truncated]") -> str:
     b = s.encode("utf-8")
     if len(b) <= max_bytes:
         return s
@@ -49,12 +50,18 @@ def _truncate_bytes(s, max_bytes, suffix=b"... [truncated]"):
 class PreparedStep:
     """Represents a step that will be uploaded to resultdb."""
 
-    def __init__(self, api, test_id, step, resultdb_resource):
+    def __init__(
+        self,
+        api: DEPS,
+        test_id: str,
+        step: step_data.StepData,
+        resultdb_resource: config_types.Path,
+    ) -> None:
         self._api = api
         self._test_id = test_id
         self._step = step
-        self._test_status = None
-        self._failure_reason = None
+        self._test_status: TestResult.Status | None = None
+        self._failure_reason: FailureReason | None = None
         self._resultdb_resource = resultdb_resource
         logs = list(step.presentation.logs.keys())
 
@@ -62,9 +69,13 @@ class PreparedStep:
         # This line is making sure to always include it.
         logs.append("stdout")
         self._logs = logs
-        self._artifacts = {}
+        self._artifacts: dict[str, str | list[str]] = {}
 
-    def set_test_status(self, new_status, failure_reason=None):
+    def set_test_status(
+        self,
+        new_status: TestResult.Status,
+        failure_reason: FailureReason | None = None,
+    ) -> None:
         """
         Sets the test result status to the provided argument. If test status is
         set it will take priority over the step status.
@@ -87,7 +98,7 @@ class PreparedStep:
         self._test_status = new_status
         self._failure_reason = failure_reason
 
-    def add_log(self, log_name):
+    def add_log(self, log_name: str) -> None:
         """
         Adds a log that will link to logdog.
 
@@ -99,7 +110,9 @@ class PreparedStep:
         """
         self._logs.append(log_name)
 
-    def add_artifact(self, artifact_name, artifact_content):
+    def add_artifact(
+        self, artifact_name: str, artifact_content: str | list[str]
+    ) -> None:
         """
         Adds an artifact and its contents to be uploaded as part of the reported
         step.
@@ -112,7 +125,7 @@ class PreparedStep:
         """
         self._artifacts[artifact_name] = artifact_content
 
-    def upload(self):
+    def upload(self) -> None:
         """
         Uploads the prepared_step to resultdb.
 
@@ -146,7 +159,7 @@ class PreparedStep:
                 infra_step=True,
             )
 
-    def _logs_to_links(self):
+    def _logs_to_links(self) -> dict[str, str]:
         """Get the links to the logs uploaded to logdog.
         returns a new dict with the following shape:
         {
@@ -165,7 +178,7 @@ class PreparedStep:
             for log_name in self._logs
         }
 
-    def _as_test_result(self):
+    def _as_test_result(self) -> TestResult:
         if self._test_status is not None:
             return TestResult(
                 test_id=self._test_id,
@@ -213,7 +226,9 @@ class PreparedStep:
             failure_reason=failure_reason,
         )
 
-    def _artifact_to_raw_input(self, artifact_content):
+    def _artifact_to_raw_input(
+        self, artifact_content: str | list[str]
+    ) -> recipe_util.InputPlaceholder:
         content = artifact_content
         if isinstance(artifact_content, list):
             content = "\n".join(artifact_content)
@@ -228,7 +243,7 @@ class ReportedStepApi(recipe_api.RecipeApi):
 
     m: DEPS
 
-    def prepare_step(self, test_id, step):
+    def prepare_step(self, test_id: str, step: step_data.StepData) -> PreparedStep:
         """
         Use this function when you want to upload a step but need to attach
         logs or artifacts before it gets uploaded. e.g. Attach the failure
@@ -242,7 +257,7 @@ class ReportedStepApi(recipe_api.RecipeApi):
         """
         return PreparedStep(self.m, test_id, step, self.resource("resultdb.py"))
 
-    def upload(self, test_id, step):
+    def upload(self, test_id: str, step: step_data.StepData) -> None:
         """
         Uploads the step to resultdb.
         Logs set in the step are linked as part of the summary.
