@@ -4,9 +4,10 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from collections.abc import Iterable
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api, step_data
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -28,13 +29,13 @@ class NinjaApi(recipe_api.RecipeApi):
 
     def __call__(
         self,
-        step_name,
-        ninja_args=(),
-        build_dir=None,
-        ninja_jobs=None,
-        ninja_status=DEFAULT_NINJA_STATUS,
-        **kwargs,
-    ):
+        step_name: str,
+        ninja_args: Iterable[str] = (),
+        build_dir: config_types.Path | None = None,
+        ninja_jobs: int | None = None,
+        ninja_status: str = DEFAULT_NINJA_STATUS,
+        **kwargs: Any,
+    ) -> step_data.StepData:
         step_test_data = lambda: self.m.raw_io.test_api.output_text(
             "[1/1](1) CXX a.o\nerror info\n"
         )
@@ -57,7 +58,7 @@ class NinjaApi(recipe_api.RecipeApi):
             )
 
     @property
-    def path(self):
+    def path(self) -> config_types.Path:
         return self.m.cipd_ensure(
             self.resource("cipd.ensure"),
             "fuchsia/third_party/ninja/${platform}",
