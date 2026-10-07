@@ -85,7 +85,7 @@ class SubbuildResult:
     url: str | None = None
     build_proto: build_pb2.Build | None = None
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         self.build_id = str(self.build_id)
 
 

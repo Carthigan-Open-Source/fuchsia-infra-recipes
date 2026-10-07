@@ -4,7 +4,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
+from typing import Any
 
 from recipe_engine import recipe_api, recipe_test_api
 
@@ -57,7 +59,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     with api.step.nest("launch builds") as presentation:
         builds = api.subbuild.launch(
             props.builder_names,
@@ -75,7 +77,7 @@ def RunSteps(api: DEPS, props: InputProperties):
             )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     ci_subbuild1 = api.subbuild.ci_build_message(
         build_id=8945511751514863184,
         builder="builder-subbuild1",
@@ -112,7 +114,12 @@ def GenTests(api: TEST_DEPS):
         status="FAILURE",
     )
 
-    def properties(project=None, bucket=None, experiments=None, **kwargs):
+    def properties(
+        project: str | None = None,
+        bucket: str | None = None,
+        experiments: list[str] | None = None,
+        **kwargs: Any,
+    ) -> recipe_test_api.TestData:
         if project:
             assert bucket
         project = f"{project}/" if project else ""
@@ -135,10 +142,10 @@ def GenTests(api: TEST_DEPS):
     # Use different sets of options for different cases so we get coverage of
     # the logic to split the builder name without adding more tests.
 
-    def ci_properties(**kwargs):
+    def ci_properties(**kwargs: Any) -> recipe_test_api.TestData:
         return properties(project="fuchsia", bucket="ci", **kwargs)
 
-    def try_properties(**kwargs):
+    def try_properties(**kwargs: Any) -> recipe_test_api.TestData:
         return properties(bucket="try", **kwargs)
 
     yield (

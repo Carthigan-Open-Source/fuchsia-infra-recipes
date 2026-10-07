@@ -73,7 +73,7 @@ class SubbuildTestApi(recipe_test_api.RecipeTestApi):
         launch_step: str = "build",
         collect_step: str = "build",
         collect_attempt: int = 1,
-        step_name_prefix="",
+        step_name_prefix: str = "",
     ) -> recipe_test_api.TestData:
         """Generates step data to schedule and collect from child builds.
 
