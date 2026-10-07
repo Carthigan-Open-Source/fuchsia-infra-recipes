@@ -4,9 +4,10 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from collections.abc import Iterable
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api, step_data
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -18,7 +19,7 @@ class MakeApi(recipe_api.RecipeApi):
     m: DEPS
 
     @property
-    def path(self):
+    def path(self) -> config_types.Path:
         return self.m.cipd_ensure(
             self.resource("cipd.ensure"),
             "fuchsia/third_party/make/${platform}",
@@ -27,11 +28,11 @@ class MakeApi(recipe_api.RecipeApi):
 
     def __call__(
         self,
-        build_dir,
-        args=(),
-        step_name="make",
-        **kwargs,
-    ):
+        build_dir: config_types.Path,
+        args: Iterable[str | config_types.Path] = (),
+        step_name: str = "make",
+        **kwargs: Any,
+    ) -> step_data.StepData:
         cmd = [
             self.path / "bin" / "make",
         ]
