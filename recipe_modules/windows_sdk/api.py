@@ -9,10 +9,11 @@ Available only to Google-run bots.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from contextlib import contextmanager
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api
 
 from PB.recipe_modules.fuchsia.windows_sdk.windows_sdk import InputProperties
 
@@ -30,7 +31,7 @@ class WindowsSDKApi(recipe_api.RecipeApi):
 
     m: DEPS
 
-    def __init__(self, props: InputProperties, *args, **kwargs):
+    def __init__(self, props: InputProperties, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
 
         self._sdk_dir = props.sdk_dir
@@ -38,12 +39,12 @@ class WindowsSDKApi(recipe_api.RecipeApi):
         self._cipd_version = props.cipd_version or WINDOWS_SDK_CIPD_VERSION
 
     @property
-    def sdk_dir(self):
+    def sdk_dir(self) -> config_types.Path | str:
         assert self._sdk_dir
         return self._sdk_dir
 
     @contextmanager
-    def __call__(self):
+    def __call__(self) -> Iterator[None]:
         """Setups the Windows SDK environment.
 
         This call is a no-op on non-Windows platforms.
@@ -71,7 +72,7 @@ class WindowsSDKApi(recipe_api.RecipeApi):
                     ok_ret=(0, 128),
                 )
 
-    def ensure_sdk(self):
+    def ensure_sdk(self) -> config_types.Path:
         """Ensures the Windows SDK CIPD package is installed.
 
         Returns the directory where the SDK package has been installed.
@@ -82,7 +83,7 @@ class WindowsSDKApi(recipe_api.RecipeApi):
         self.m.cipd.ensure(sdk_dir, pkgs)
         return sdk_dir
 
-    def _sdk_env(self, sdk_dir):
+    def _sdk_env(self, sdk_dir: config_types.Path) -> dict[str, dict[str, Any]]:
         """Constructs the environment for the SDK.
 
         Returns environment and environment prefixes.

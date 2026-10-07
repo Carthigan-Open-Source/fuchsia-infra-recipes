@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -27,7 +28,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
     platform: platform_module.TEST_API
 
 
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     with api.windows_sdk():
         if api.platform.is_win:
             assert api.windows_sdk.sdk_dir
@@ -35,6 +36,6 @@ def RunSteps(api: DEPS):
         api.step("ninja", ["ninja", "-C", "out/Release"])
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     for plat in ("linux", "mac", "win"):
         yield api.test(plat) + api.platform.name(plat)
