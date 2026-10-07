@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -111,7 +112,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     props.build_artifact_hash = props.build_artifact_hash or "abc"
     props.device_type = props.device_type or "QEMU"
     props.pool = props.pool or "fuchsia.tests"
@@ -262,7 +263,7 @@ def RunSteps(api: DEPS, props: InputProperties):
     )
 
 
-def unit_tests(api: DEPS):
+def unit_tests(api: DEPS) -> None:
     assert api.testing_requests._get_catapult_dashboard_env_vars(
         "example.fuchsia.global.ci", "example-core.x64-nuc", "refs/heads/main"
     ) == {
@@ -319,7 +320,7 @@ def unit_tests(api: DEPS):
         )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     # For coverage
     api.testing_requests.task_requests_step_data(
         [api.swarming.example_task_request_jsonish()], ""

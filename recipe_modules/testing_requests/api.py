@@ -5,13 +5,22 @@
 from __future__ import annotations
 
 import hashlib
-from typing import TYPE_CHECKING
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api
+
+from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 
 from RECIPE_MODULES.fuchsia.gce import api as gce_api
+from RECIPE_MODULES.recipe_engine.swarming import api as swarming_api
 
 if TYPE_CHECKING:
+    from PB.recipes.fuchsia.fuchsia.spec import Fuchsia
+
+    from RECIPE_MODULES.fuchsia.build import api as build_api
+    from RECIPE_MODULES.fuchsia.testsharder import api as testsharder_api
+
     from . import DEPS
 
 # The path to the botanist config on the host.
@@ -50,12 +59,12 @@ class TestingRequestsApi(recipe_api.RecipeApi):
 
     def task_requests(
         self,
-        shards,
-        build_results,
-        buildbucket_build,
-        test_spec,
-        use_local_build=False,
-    ):
+        shards: Sequence[testsharder_api.Shard],
+        build_results: build_api.FuchsiaBuildResults,
+        buildbucket_build: build_pb2.Build,
+        test_spec: Fuchsia.Test,
+        use_local_build: bool = False,
+    ) -> list[swarming_api.TaskRequest]:
         """Returns a swarming.TaskRequest for each shard in build_artifact.shards.
 
         Args:
@@ -95,7 +104,9 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 # test_on_gce flag is disabled.
                 continue
 
-            def create_request(shard):
+            def create_request(
+                shard: testsharder_api.Shard,
+            ) -> swarming_api.TaskRequest:
                 with self.m.step.nest(f"shard {shard.name}"):
                     return self._create_request(
                         shard,
@@ -112,12 +123,12 @@ class TestingRequestsApi(recipe_api.RecipeApi):
 
     def _create_request(
         self,
-        shard,
-        build_results,
-        buildbucket_build,
-        test_spec,
-        use_local_build=False,
-    ):
+        shard: testsharder_api.Shard,
+        build_results: build_api.FuchsiaBuildResults,
+        buildbucket_build: build_pb2.Build,
+        test_spec: Fuchsia.Test,
+        use_local_build: bool = False,
+    ) -> swarming_api.TaskRequest:
         """Returns a swarming.TaskRequest for the given shard.
 
         Args:
@@ -142,7 +153,9 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         upload_paths = []
         cleanup_upload_paths = []
 
-        def register_tool(tool_name, relative_to=build_results.build_dir):
+        def register_tool(
+            tool_name: str, relative_to: config_types.Path = build_results.build_dir
+        ) -> str:
             """Register the named tool to be uploaded to CAS.
 
             Returns the path at which the tool can be accessed on the testing
@@ -410,19 +423,19 @@ class TestingRequestsApi(recipe_api.RecipeApi):
 
     def _test_task_env_vars(
         self,
-        build,
-        device_type,
-        catapult_dashboard_master,
-        catapult_dashboard_bot,
-        perf_publish_multi_device_builder,
-        release_branch,
-        release_version,
-        llvm_symbolizer_path,
-        internal_integration_revision,
-        public_integration_revision,
-        smart_integration_revision,
-        is_internal,
-    ):
+        build: build_pb2.Build,
+        device_type: str,
+        catapult_dashboard_master: str,
+        catapult_dashboard_bot: str,
+        perf_publish_multi_device_builder: bool,
+        release_branch: str | None,
+        release_version: Any,
+        llvm_symbolizer_path: str,
+        internal_integration_revision: str | None,
+        public_integration_revision: str | None,
+        smart_integration_revision: str | None,
+        is_internal: bool,
+    ) -> dict[str, Any]:
         # Note that this will sometimes point to the wrong commit for tryjobs,
         # which re-resolve HEAD on the fly rather than respecting the input
         # commit. Therefore its `id` field should not be used.
@@ -509,7 +522,9 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         # behavior).
         return {k: v for k, v in env_vars.items() if v}
 
-    def _task_name(self, shard, buildbucket_build):
+    def _task_name(
+        self, shard: testsharder_api.Shard, buildbucket_build: build_pb2.Build
+    ) -> str:
         bb = buildbucket_build.builder
         # Appends builder bucket and name to the swarming task. This is more informative
         # for the swarming UI, since we generally filter by device type or host.
@@ -520,7 +535,12 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             else shard.name
         )
 
-    def _test_task_tags(self, buildbucket_build, build_results, shard):
+    def _test_task_tags(
+        self,
+        buildbucket_build: build_pb2.Build,
+        build_results: build_api.FuchsiaBuildResults,
+        shard: testsharder_api.Shard,
+    ) -> dict[str, list[str]]:
         tags = {
             "board": (
                 build_results.set_metadata.board
@@ -554,7 +574,9 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             formatted_tags[str(k)] = [str(i) for i in val]
         return formatted_tags
 
-    def _get_catapult_dashboard_env_vars(self, master_name, bot_name, commit_ref):
+    def _get_catapult_dashboard_env_vars(
+        self, master_name: str, bot_name: str, commit_ref: str
+    ) -> dict[str, str]:
         if not master_name and not bot_name:
             # Uploading to Catapult is disabled.
             return {}
