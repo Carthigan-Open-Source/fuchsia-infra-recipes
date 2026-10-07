@@ -676,7 +676,11 @@ def run_build_steps(
         use_swarming_cache = False
     elif enable_swarming_cache_experiment and api.buildbucket_util.is_tryjob:
         build_id = int(api.buildbucket.build.id or 0)
-        use_swarming_cache = build_id % 2 == 1
+        # Buildbucket build IDs encode the schema version in the lowest 4 bits
+        # and collision-avoidance sequence/random bits in bits 4..19. Shift
+        # past the 20 lower bits to sample from the inverted millisecond
+        # timestamp, ensuring an even 50/50 split matching subbuild/api.py.
+        use_swarming_cache = (build_id >> 20) % 2 == 1
 
     if use_swarming_cache:
         builder_name = f"{base_builder}-subbuild-swarming"
@@ -2955,7 +2959,7 @@ def GenTests(api: TEST_DEPS):
         api.buildbucket_util.test(
             "swarming_cache_experiment_arm_swarming",
             tryjob=True,
-            build_id=8945511751514863185,
+            build_id=8945511751513814609,
         )
         + properties(
             enable_swarming_cache_experiment=True,
@@ -2977,7 +2981,7 @@ def GenTests(api: TEST_DEPS):
         api.buildbucket_util.test(
             "swarming_cache_experiment_arm_shared_cache",
             tryjob=True,
-            build_id=8945511751514863184,
+            build_id=8945511751514863185,
         )
         + properties(
             enable_swarming_cache_experiment=True,
