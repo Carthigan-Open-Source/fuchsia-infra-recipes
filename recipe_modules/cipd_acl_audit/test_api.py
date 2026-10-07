@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from typing import Any
 
 from recipe_engine import recipe_test_api, step_data
 
@@ -37,7 +38,7 @@ class CipdAclAuditTestApi(recipe_test_api.RecipeTestApi):
         exceptions: Sequence[Options.Exception] = (),
         owner_groups: Sequence[str] = (),
         public_principals: Sequence[str] = (),
-        **fields,
+        **fields: Any,
     ) -> Options:
         """Builds an Options message; `prefixes` maps prefix name to private."""
         return Options(

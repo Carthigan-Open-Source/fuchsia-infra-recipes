@@ -236,7 +236,7 @@ class CipdAclAuditApi(recipe_api.RecipeApi):
 
     def _present(
         self,
-        presentation,
+        presentation: recipe_api.StepPresentation,
         scan: dict[str, dict],
         evaluation: Evaluation,
     ) -> None:

@@ -4,8 +4,11 @@
 
 from __future__ import annotations
 
-from recipe_engine import post_process
+from collections.abc import Iterator
 
+from recipe_engine import post_process, recipe_api, recipe_test_api
+
+from PB.recipe_engine import result as result_pb
 from PB.recipe_modules.fuchsia.cipd_acl_audit.options import Options
 
 DEPS = [
@@ -18,12 +21,14 @@ PROPERTIES = Options
 Rule = Options.Rule
 
 
-def RunSteps(api, props):
+def RunSteps(api: recipe_api.RecipeScriptApi, props: Options) -> result_pb.RawResult:
     evaluation = api.cipd_acl_audit(props)
     return api.cipd_acl_audit.raw_result(evaluation)
 
 
-def GenTests(api):
+def GenTests(
+    api: recipe_test_api.RecipeTestApi,
+) -> Iterator[recipe_test_api.TestData]:
     grant = api.cipd_acl_audit.grant
     scan = api.cipd_acl_audit.scan
     result = api.cipd_acl_audit.prefix_result

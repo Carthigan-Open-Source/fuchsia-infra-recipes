@@ -28,6 +28,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from typing import Any
 
 ROLES = ("OWNER", "WRITER", "READER")
 
@@ -83,7 +84,9 @@ def run_cipd_json(
     return None, error
 
 
-def list_packages(cipd: str, prefix: str, include_hidden: bool, retries: int):
+def list_packages(
+    cipd: str, prefix: str, include_hidden: bool, retries: int
+) -> tuple[list[str], str]:
     """Lists everything under `prefix` recursively.
 
     `cipd ls -r` returns sub-directories (with a trailing slash) as well as
@@ -106,7 +109,9 @@ def list_packages(cipd: str, prefix: str, include_hidden: bool, retries: int):
     return packages, ""
 
 
-def scan_prefix(cipd: str, prefix: str, include_hidden: bool, retries: int):
+def scan_prefix(
+    cipd: str, prefix: str, include_hidden: bool, retries: int
+) -> dict[str, Any]:
     """Collects every distinct ACL grant visible under a single prefix."""
     errors = []
     packages, error = list_packages(cipd, prefix, include_hidden, retries)
