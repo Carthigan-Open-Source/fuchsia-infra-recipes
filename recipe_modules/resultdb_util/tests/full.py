@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -29,7 +30,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
     context: context_module.TEST_API
 
 
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     build_dir = api.path.start_dir
     api.resultdb_util.resultdb_filename  # noqa: B018
     with api.resultdb_util.upload_to_resultdb(build_dir):
@@ -44,7 +45,7 @@ def RunSteps(api: DEPS):
         )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     luci_context = api.context.luci_context(
         realm=sections_pb2.Realm(name="proj:realm"),
         resultdb=sections_pb2.ResultDB(

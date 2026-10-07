@@ -17,11 +17,13 @@ import json
 import os
 import sys
 import urllib.request
+from collections.abc import Iterable, Sequence
+from typing import Any
 
 BATCH_SIZE = 500
 
 
-def read_jsons(json_files):
+def read_jsons(json_files: Iterable[str]) -> list[dict[str, Any]]:
     test_results = []
     for json_file in json_files:
         with open(json_file, encoding="utf-8") as f:
@@ -41,7 +43,9 @@ def read_jsons(json_files):
     return test_results
 
 
-def upload_results(test_results, url, auth_token):
+def upload_results(
+    test_results: Sequence[dict[str, Any]], url: str, auth_token: str
+) -> None:
     for i in range(0, len(test_results), BATCH_SIZE):
         batch = test_results[i : i + BATCH_SIZE]
         req = urllib.request.Request(
@@ -57,7 +61,7 @@ def upload_results(test_results, url, auth_token):
             pass
 
 
-def main():
+def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--json", action="append", help="json output from llvm-lit")
     args = parser.parse_args()

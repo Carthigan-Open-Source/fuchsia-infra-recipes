@@ -5,9 +5,10 @@
 from __future__ import annotations
 
 import contextlib
+from collections.abc import Iterator
 from typing import TYPE_CHECKING
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -21,12 +22,12 @@ class ResultDBUtilApi(recipe_api.RecipeApi):
     m: DEPS
 
     @property
-    def resultdb_filename(self):
+    def resultdb_filename(self) -> str:
         """Returns the filename of resultdb's JSON output."""
         return RESULTDB_FILENAME
 
     @contextlib.contextmanager
-    def upload_to_resultdb(self, build_dir):
+    def upload_to_resultdb(self, build_dir: config_types.Path) -> Iterator[None]:
         """Context manager to wrap the test step. It will search for
         resultdb JSON files and upload them."""
         try:
@@ -35,7 +36,7 @@ class ResultDBUtilApi(recipe_api.RecipeApi):
             with self.m.context(infra_steps=True):
                 self._upload_to_resultdb(build_dir)
 
-    def _upload_to_resultdb(self, build_dir):
+    def _upload_to_resultdb(self, build_dir: config_types.Path) -> None:
         if not self.m.resultdb.enabled:
             return  # pragma: no cover
         results_paths = self.m.file.glob_paths(
