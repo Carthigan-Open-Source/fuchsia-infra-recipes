@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -18,7 +19,7 @@ class DEPS(recipe_api.RecipeScriptApi):
     step: step_module.API
 
 
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     # These may raise a StepFailure, depending on the test.
     try:
         api.artifact_versioning.register_version(
@@ -75,7 +76,7 @@ def RunSteps(api: DEPS):
     api.step.empty(f"return code: {result.retcode}")
 
 
-def GenTests(api: recipe_test_api.RecipeTestApi):
+def GenTests(api: recipe_test_api.RecipeTestApi) -> Iterator[recipe_test_api.TestData]:
     yield api.test("basic")
 
     yield (

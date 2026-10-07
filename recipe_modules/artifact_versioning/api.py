@@ -6,9 +6,9 @@ from __future__ import annotations
 
 import dataclasses
 import functools
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import config_types, recipe_api
+from recipe_engine import config_types, recipe_api, step_data
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -35,7 +35,7 @@ class ArtifactVersioningAPI(recipe_api.RecipeApi):
 
     ArtifactMetadata = ArtifactMetadata
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
 
         self._preflighted_artifact_name_to_path: dict[str, str] = {}
@@ -47,7 +47,7 @@ class ArtifactVersioningAPI(recipe_api.RecipeApi):
         version: str,
         dryrun: bool,
         suppress_errors: bool = False,
-    ):
+    ) -> step_data.StepData:
         """Registers a new release version with the update server.
 
         Args:
@@ -222,7 +222,7 @@ class ArtifactVersioningAPI(recipe_api.RecipeApi):
         artifact_tag: str,
         dryrun: bool,
         aliases: list[str] | None = None,
-    ):
+    ) -> step_data.StepData:
         """Registers a new versioned artifact with the update server.
 
         Args:
