@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -229,7 +230,7 @@ SHARDS_TO_FAILED_TESTS_MAP = {
 SHARDS_WITH_TEFMOCHECK_FAILURES = ["NUC-(1)|builder", "NUC-(2)|builder"]
 
 
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     api.test_filterer.generate_filtered_files(
         test_filterer_path="test_filterer_path",
         shards=[api.testsharder.Shard.from_jsonish(s) for s in SHARDS],
@@ -245,7 +246,7 @@ def RunSteps(api: DEPS):
     )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("basic")
         + api.properties(target_tests=["test1"])

@@ -3,8 +3,9 @@
 # found in the LICENSE file.
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from google.protobuf import json_format
 
@@ -25,7 +26,7 @@ class TestFiltererMetadata:
     shards_with_tefmocheck_failures: list[str]
     target_tests: list[str] = field(default_factory=list)
 
-    def to_jsonish(self):
+    def to_jsonish(self) -> dict[str, Any]:
         return {
             "shard_to_failed_tests_map": self.shard_to_failed_tests_map,
             "shards_with_tefmocheck_failures": self.shards_with_tefmocheck_failures,
@@ -38,7 +39,9 @@ class TestFiltererApi(recipe_api.RecipeApi):
 
     m: DEPS
 
-    def _convert_task_requests_to_jsonish(self, task_requests):
+    def _convert_task_requests_to_jsonish(
+        self, task_requests: Iterable[TaskRequest]
+    ) -> list[dict[str, Any]]:
         task_requests_json = []
         for tr in task_requests:
             req_dict = tr.to_jsonish()
@@ -50,7 +53,9 @@ class TestFiltererApi(recipe_api.RecipeApi):
             task_requests_json.append(out_dict)
         return task_requests_json
 
-    def _convert_jsonish_to_task_requests(self, task_requests_json):
+    def _convert_jsonish_to_task_requests(
+        self, task_requests_json: Iterable[dict[str, Any]]
+    ) -> list[TaskRequest]:
         task_requests = []
         for tr_json in task_requests_json:
             tr_proto = swarming_pb2.NewTaskRequest()
