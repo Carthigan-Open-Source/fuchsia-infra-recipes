@@ -61,7 +61,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> result_pb.RawResult:
 
 
 def GenTests(api: TEST_DEPS) -> Any:
-    def properties(**kwargs):
+    def properties(**kwargs: Any) -> recipe_test_api.TestData:
         return api.properties(
             manifest="flower",
             remote="https://fuchsia.googlesource.com/integration",
@@ -70,7 +70,7 @@ def GenTests(api: TEST_DEPS) -> Any:
 
     report_content = "Vulnerability report content\nFile: src/main.cc\nLine: 12"
 
-    def default_commit_message():
+    def default_commit_message() -> recipe_test_api.TestData:
         return api.step_data(
             "get commit message",
             api.json.output(
