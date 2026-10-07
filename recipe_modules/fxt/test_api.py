@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 from recipe_engine import recipe_test_api
 
 from PB.recipe_modules.fuchsia.fxt.options import Options
@@ -14,11 +16,14 @@ class FxtTestApi(recipe_test_api.RecipeTestApi):
 
     def orchestrate_fxt_tests(
         self,
-        tap_request_id="tap-id",
-        guitar_project_request_ids=("guitar-project-id1", "guitar-project-id2"),
-        piper_presubmit=False,
-        success=True,
-    ):
+        tap_request_id: str = "tap-id",
+        guitar_project_request_ids: Sequence[str] = (
+            "guitar-project-id1",
+            "guitar-project-id2",
+        ),
+        piper_presubmit: bool = False,
+        success: bool = True,
+    ) -> recipe_test_api.TestData:
         launch_test_data = {
             "tap_request_id": tap_request_id,
             "guitar_project_request_ids": guitar_project_request_ids,

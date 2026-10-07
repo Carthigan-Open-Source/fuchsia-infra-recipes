@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from google.protobuf import json_format, struct_pb2
@@ -37,7 +38,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     api.fxt.orchestrate_fxt_tests(
         "foo-bucket",
         "123456",
@@ -57,7 +58,7 @@ def RunSteps(api: DEPS, props: InputProperties):
     )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield api.test("successful_tests") + api.fxt.orchestrate_fxt_tests()
     yield (
         api.test("failed_tests_sdk_mode", status="FAILURE")

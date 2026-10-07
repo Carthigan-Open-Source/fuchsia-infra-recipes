@@ -4,9 +4,10 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from collections.abc import Iterable, Mapping
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api, step_data
 
 from PB.recipe_modules.fuchsia.fxt.options import Options
 
@@ -22,8 +23,13 @@ class FxtApi(recipe_api.RecipeApi):
     Options = Options
 
     def orchestrate_fxt_tests(
-        self, bucket, namespace, package_overrides, options, guitar_test_filter_exprs=()
-    ):
+        self,
+        bucket: str,
+        namespace: str,
+        package_overrides: Mapping[str, str],
+        options: Options,
+        guitar_test_filter_exprs: Iterable[str] = (),
+    ) -> None:
         with self.m.step.nest("run external tests") as presentation:
             resp = self._launch(
                 "launch",
@@ -53,14 +59,14 @@ class FxtApi(recipe_api.RecipeApi):
 
     def _launch(
         self,
-        step_name,
-        bucket,
-        namespace,
-        package_overrides,
-        options,
-        guitar_test_filter_exprs,
-        presentation,
-    ):
+        step_name: str,
+        bucket: str,
+        namespace: str,
+        package_overrides: Mapping[str, str],
+        options: Options,
+        guitar_test_filter_exprs: Iterable[str],
+        presentation: recipe_api.StepPresentation,
+    ) -> dict[str, Any]:
         """Launch tests in external infrastructure.
 
         Args:
@@ -132,14 +138,14 @@ class FxtApi(recipe_api.RecipeApi):
 
     def _monitor(
         self,
-        step_name,
-        workspace,
-        change_num,
-        tap_request_id=None,
-        guitar_project_request_ids=(),
-        presubmit_token="",
-        options=None,
-    ):
+        step_name: str,
+        workspace: str,
+        change_num: int,
+        tap_request_id: str | None = None,
+        guitar_project_request_ids: Iterable[str] = (),
+        presubmit_token: str = "",
+        options: Options | None = None,
+    ) -> None:
         """Monitor external tests.
 
         Args:
@@ -179,7 +185,7 @@ class FxtApi(recipe_api.RecipeApi):
                 )
             raise self.m.step.StepFailure(error_msg)
 
-    def _cleanup(self, step_name, workspace, options):
+    def _cleanup(self, step_name: str, workspace: str, options: Options) -> None:
         """Cleanup external workspace."""
         args = [
             "cleanup",
@@ -188,14 +194,16 @@ class FxtApi(recipe_api.RecipeApi):
         ]
         self._run(step_name, args, options, infra_step=True)
 
-    def _run(self, step_name, args, options, **kwargs):
+    def _run(
+        self, step_name: str, args: list[Any], options: Options, **kwargs: Any
+    ) -> step_data.StepData:
         cmd = [self._fxt_client] + args
         if options.use_staging_host:
             cmd.append("-use-staging-host")
         return self.m.step(step_name, cmd, **kwargs)
 
     @property
-    def _fxt_client(self):
+    def _fxt_client(self) -> config_types.Path:
         return self.m.cipd_ensure(
             self.resource("cipd.ensure"),
             "fuchsia_internal/infra/fxt/${platform}",
