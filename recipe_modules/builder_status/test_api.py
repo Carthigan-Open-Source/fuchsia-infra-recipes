@@ -5,6 +5,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+from typing import Any
+
 from recipe_engine import recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
@@ -17,7 +20,13 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
 class BuilderStatusTestApi(recipe_test_api.RecipeTestApi):
     """Test API for builder_status."""
 
-    def buildbucket_config(self, *, project="fuchsia", nesting=None, **kwargs):
+    def buildbucket_config(
+        self,
+        *,
+        project: str = "fuchsia",
+        nesting: str | None = None,
+        **kwargs: Sequence[str],
+    ) -> recipe_test_api.TestData:
         if not kwargs:
             kwargs = {
                 "ci": ("excluded", "test"),
@@ -39,20 +48,20 @@ class BuilderStatusTestApi(recipe_test_api.RecipeTestApi):
             data=cfg,
         )
 
-    def scheduled(self, **kwargs):
+    def scheduled(self, **kwargs: Any) -> build_pb2.Build:
         return build_pb2.Build(status=common_pb2.SCHEDULED, **kwargs)
 
-    def running(self, **kwargs):
+    def running(self, **kwargs: Any) -> build_pb2.Build:
         return build_pb2.Build(status=common_pb2.STARTED, **kwargs)
 
-    def failure(self, **kwargs):
+    def failure(self, **kwargs: Any) -> build_pb2.Build:
         return build_pb2.Build(status=common_pb2.FAILURE, **kwargs)
 
-    def infra_failure(self, **kwargs):
+    def infra_failure(self, **kwargs: Any) -> build_pb2.Build:
         return build_pb2.Build(status=common_pb2.INFRA_FAILURE, **kwargs)
 
-    def passed(self, **kwargs):
+    def passed(self, **kwargs: Any) -> build_pb2.Build:
         return build_pb2.Build(status=common_pb2.SUCCESS, **kwargs)
 
-    def canceled(self, **kwargs):
+    def canceled(self, **kwargs: Any) -> build_pb2.Build:
         return build_pb2.Build(status=common_pb2.CANCELED, **kwargs)

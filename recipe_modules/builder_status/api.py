@@ -17,6 +17,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
     build as build_pb2,
     builder_common as builder_common_pb2,
     common as common_pb2,
+    project_config as bb_pb2,
 )
 
 import RECIPE_MODULES.fuchsia.buildbucket_util.api as buildbucket_util
@@ -56,10 +57,10 @@ class BuilderStatusApi(recipe_api.RecipeApi):
     BuilderStatus = BuilderStatus
 
     @functools.cache
-    def _buildbucket_config(self, project: str):
+    def _buildbucket_config(self, project: str) -> bb_pb2.BuildbucketCfg:
         return self.m.luci_config.buildbucket(project=project)
 
-    def buildbucket_config(self, project: str | None = None):
+    def buildbucket_config(self, project: str | None = None) -> bb_pb2.BuildbucketCfg:
         return self._buildbucket_config(
             project or self.m.buildbucket.build.builder.project
         )

@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import datetime
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
@@ -48,7 +49,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     # Invoking _does_builder_exist directly for coverage.
     this_builder = api.buildbucket.build.builder
     api.builder_status._does_builder_exist(
@@ -98,64 +99,66 @@ def RunSteps(api: DEPS, props: InputProperties):
         pres.links["link"] = builder.link
 
 
-def GenTests(api: TEST_DEPS):
-    def props(include_incomplete=True, include_canceled=False):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def props(
+        include_incomplete: bool = True, include_canceled: bool = False
+    ) -> recipe_test_api.TestData:
         _ = api.builder_status.canceled()
         return api.properties(
             include_incomplete=include_incomplete,
             include_canceled=include_canceled,
         )
 
-    def assert_exists():
+    def assert_exists() -> recipe_test_api.TestData:
         return api.post_process(post_process.MustRun, "exists") + api.post_process(
             post_process.DoesNotRun, "does not exist"
         )
 
-    def assert_does_not_exist():
+    def assert_does_not_exist() -> recipe_test_api.TestData:
         return api.post_process(post_process.DoesNotRun, "exists") + api.post_process(
             post_process.MustRun, "does not exist"
         )
 
-    def assert_skipped_incomplete():
+    def assert_skipped_incomplete() -> recipe_test_api.TestData:
         return api.post_process(post_process.MustRun, "skipping incomplete")
 
-    def assert_incomplete():
+    def assert_incomplete() -> recipe_test_api.TestData:
         return api.post_process(post_process.MustRun, "is incomplete")
 
-    def assert_not_incomplete():
+    def assert_not_incomplete() -> recipe_test_api.TestData:
         return api.post_process(post_process.DoesNotRun, "is incomplete")
 
-    def assert_passing():
+    def assert_passing() -> recipe_test_api.TestData:
         return api.post_process(post_process.MustRun, "is passing")
 
-    def assert_not_passing():
+    def assert_not_passing() -> recipe_test_api.TestData:
         return api.post_process(post_process.DoesNotRun, "is passing")
 
-    def assert_recently_passed():
+    def assert_recently_passed() -> recipe_test_api.TestData:
         return api.post_process(post_process.MustRun, "has recently passed")
 
-    def assert_recently_passed_2():
+    def assert_recently_passed_2() -> recipe_test_api.TestData:
         return api.post_process(post_process.MustRun, "has recently passed 2")
 
-    def assert_not_recently_passed():
+    def assert_not_recently_passed() -> recipe_test_api.TestData:
         return api.post_process(post_process.DoesNotRun, "has recently passed")
 
-    def assert_not_recently_passed_2():
+    def assert_not_recently_passed_2() -> recipe_test_api.TestData:
         return api.post_process(post_process.DoesNotRun, "has recently passed 2")
 
-    def assert_recently_failed():
+    def assert_recently_failed() -> recipe_test_api.TestData:
         return api.post_process(post_process.MustRun, "has recently failed")
 
-    def assert_recently_failed_2():
+    def assert_recently_failed_2() -> recipe_test_api.TestData:
         return api.post_process(post_process.MustRun, "has recently failed 2")
 
-    def assert_not_recently_failed():
+    def assert_not_recently_failed() -> recipe_test_api.TestData:
         return api.post_process(post_process.DoesNotRun, "has recently failed")
 
-    def assert_not_recently_failed_2():
+    def assert_not_recently_failed_2() -> recipe_test_api.TestData:
         return api.post_process(post_process.DoesNotRun, "has recently failed 2")
 
-    def drop_expectations_must_be_last():
+    def drop_expectations_must_be_last() -> recipe_test_api.TestData:
         # No need for expectation files, everything of note here is tested by
         # assertions. This must be the last thing added to the test.
         return api.post_process(post_process.DropExpectation)
