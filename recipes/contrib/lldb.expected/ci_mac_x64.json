@@ -12048,6 +12048,7 @@
       "-DLLDB_ENABLE_LIBEDIT=ON",
       "-DLibEdit_INCLUDE_DIRS=[START_DIR]/install-libedit-x86_64-apple-darwin/include",
       "-DLibEdit_LIBRARIES=(Path([START_DIR], 'install-libedit-x86_64-apple-darwin', 'lib'), 'libedit.a');[START_DIR]/install-ncurses-x86_64-apple-darwin/lib/libncurses.a",
+      "-DLLDB_ENABLE_DYNAMIC_SCRIPTINTERPRETERS=OFF",
       "-DLLDB_USE_SYSTEM_DEBUGSERVER=ON",
       "-DFUCHSIA_ENABLE_LLDB=ON",
       "-DLLDB_ENABLE_PYTHON=ON",

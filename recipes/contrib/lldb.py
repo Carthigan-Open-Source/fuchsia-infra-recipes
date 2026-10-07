@@ -319,6 +319,14 @@ def RunSteps(
                 python3_libraries = (
                     f"{cpython_install_dir}/lib/lib{python_major_minor}.dylib"
                 )
+                # On Darwin, LLDB defaults to building the script interpreter
+                # plugins as separate dylibs that locate libpython at runtime
+                # by searching for a Python(3).framework. We bundle a plain
+                # libpython3.X.dylib under python3/lib instead, which that
+                # search can't find, so link Python directly into liblldb and
+                # let the rpath above resolve it (like we do on Linux).
+                # See https://fxbug.dev/570700523.
+                options.append("-DLLDB_ENABLE_DYNAMIC_SCRIPTINTERPRETERS=OFF")
             options.append(
                 "-DLLDB_USE_SYSTEM_DEBUGSERVER=ON",
             )
