@@ -4,11 +4,14 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+from typing import Any
+
 from recipe_engine import recipe_test_api
 
 
 class FuchsiaSwarmingRetryTestApi(recipe_test_api.RecipeTestApi):
-    def _attempt(self, attempt, iteration):
+    def _attempt(self, attempt: int | None, iteration: int) -> int:
         """If not given guess the attempt number from context."""
 
         # First, if the attempt number is given use it. The next couple
@@ -27,8 +30,13 @@ class FuchsiaSwarmingRetryTestApi(recipe_test_api.RecipeTestApi):
         return 1
 
     def trigger_data(
-        self, name, task_id, iteration=0, attempt=None, step_name_prefix=""
-    ):
+        self,
+        name: str,
+        task_id: int | str,
+        iteration: int = 0,
+        attempt: int | None = None,
+        step_name_prefix: str = "",
+    ) -> recipe_test_api.TestData:
         """Like led_data() above, but for mocking api.swarming.trigger."""
 
         attempt = self._attempt(attempt=attempt, iteration=iteration)
@@ -43,8 +51,14 @@ class FuchsiaSwarmingRetryTestApi(recipe_test_api.RecipeTestApi):
         return self.step_data(step_name, launch_data)
 
     def task_result(
-        self, name, task_id, failed=False, incomplete=False, timed_out=False, **kwargs
-    ):
+        self,
+        name: str | None,
+        task_id: int | str,
+        failed: bool = False,
+        incomplete: bool = False,
+        timed_out: bool = False,
+        **kwargs: Any,
+    ) -> dict[str, Any]:
         """Mock data for call to api.swarming.collect().
 
         Args:
@@ -72,19 +86,32 @@ class FuchsiaSwarmingRetryTestApi(recipe_test_api.RecipeTestApi):
         )
 
     # These methods are just for convenience to make tests more readable.
-    def incomplete_task(self, name, task_id, **kwargs):
+    def incomplete_task(
+        self, name: str, task_id: int | str, **kwargs: Any
+    ) -> dict[str, Any]:
         return self.task_result(name, task_id, incomplete=True, **kwargs)
 
-    def failed_task(self, name, task_id, **kwargs):
+    def failed_task(
+        self, name: str, task_id: int | str, **kwargs: Any
+    ) -> dict[str, Any]:
         return self.task_result(name, task_id, failed=True, **kwargs)
 
-    def timed_out_task(self, name, task_id, **kwargs):
+    def timed_out_task(
+        self, name: str, task_id: int | str, **kwargs: Any
+    ) -> dict[str, Any]:
         return self.task_result(name, task_id, timed_out=True, **kwargs)
 
-    def passed_task(self, name, task_id, **kwargs):
+    def passed_task(
+        self, name: str, task_id: int | str, **kwargs: Any
+    ) -> dict[str, Any]:
         return self.task_result(name, task_id, **kwargs)
 
-    def collect_data(self, results, iteration=0, step_name_prefix=""):
+    def collect_data(
+        self,
+        results: Sequence[dict[str, Any]],
+        iteration: int = 0,
+        step_name_prefix: str = "",
+    ) -> recipe_test_api.TestData:
         return self.override_step_data(
             step_name_prefix + f"launch/collect.{int(iteration)}.collect",
             self.m.swarming.collect(results),

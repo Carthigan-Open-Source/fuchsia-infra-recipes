@@ -8,10 +8,11 @@ from __future__ import annotations
 import abc
 import dataclasses
 import itertools
-from typing import TYPE_CHECKING
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Any
 from urllib.parse import urlparse
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api
 
 from RECIPE_MODULES.fuchsia.utils import pluralize
 from RECIPE_MODULES.recipe_engine.swarming import api as swarming_api
@@ -22,7 +23,7 @@ if TYPE_CHECKING:
 DEFAULT_MAX_ATTEMPTS = 2
 
 
-def _shard_name_from_task(shard_name):
+def _shard_name_from_task(shard_name: str) -> str:
     return shard_name.split("|")[0]
 
 
@@ -47,7 +48,7 @@ class Attempt:
     controller_logs_link: str | None = None
     logs: dict[str, str] = dataclasses.field(default_factory=dict)
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         # The led module gives the host and the id, but the swarming module
         # gives the link and the id. Require the id (since it has no default
         # above) and require either the host or task_ui_link attributes.
@@ -58,21 +59,21 @@ class Attempt:
             self.host = urlparse(self.task_ui_link).netloc
 
     @property
-    def bot_id(self):
+    def bot_id(self) -> str | None:
         return self.result.bot_id if self.result else None
 
     @property
-    def bot_ui_link(self):
+    def bot_ui_link(self) -> str | None:
         return f"https://{self.host}/bot?id={self.bot_id}" if self.bot_id else None
 
     @property
-    def name(self):
+    def name(self) -> str:
         return f"attempt {int(self.index)}"
 
     # TODO(mohrr) add hook for pass/fail beyond swarming task level.
     # In some cases may need to examine task outputs to determine pass/fail.
     @property
-    def success(self):
+    def success(self) -> bool:
         if self.failure_reason:
             return False
 
@@ -100,7 +101,7 @@ class TaskTracker:
     _OVERALL_SUCCESS = "overall_success"
     _OVERALL_FAILURE = "overall_failure"
 
-    def __init__(self, api, task, run_count):
+    def __init__(self, api: Any, task: Task, run_count: int) -> None:
         """
         Args:
           api: recipe_api.RecipeApiPlain object.
@@ -117,16 +118,16 @@ class TaskTracker:
         self._flakes_got = 0
 
     @property
-    def name(self):
+    def name(self) -> str:
         return _shard_name_from_task(self._task.name)
 
     @property
-    def abort_early_if_failed(self):
+    def abort_early_if_failed(self) -> bool:
         return self._task.abort_early_if_failed
 
     # Returns a pair (state, number_to_launch), where number_to_launch
     # is the number of new task attempts to be launched.
-    def _get_state(self):
+    def _get_state(self) -> tuple[str, int]:
         if len(self._in_progress_attempts) != 0:
             return self._IN_PROGRESS, 0
 
@@ -154,13 +155,13 @@ class TaskTracker:
             return self._OVERALL_FAILURE, 0
         return self._LAUNCH_MORE, remaining_needed
 
-    def should_launch(self):
+    def should_launch(self) -> bool:
         _, number_to_launch = self._get_state()
         return number_to_launch > 0
 
     # Launch one or more task attempts.  This assumes that should_launch()
     # was previously called and returned True.
-    def launch(self):
+    def launch(self) -> list[str]:
         state, number_to_launch = self._get_state()
         assert state == self._LAUNCH_MORE, state
         assert number_to_launch > 0
@@ -193,33 +194,33 @@ class TaskTracker:
         return task_ids
 
     @property
-    def attempts(self):  # pragma: no cover
+    def attempts(self) -> list[Attempt]:  # pragma: no cover
         return self._attempts[:]
 
     @property
-    def in_progress(self):
+    def in_progress(self) -> bool:
         state, _ = self._get_state()
         return state == self._IN_PROGRESS
 
     @property
-    def success(self):
+    def success(self) -> bool:
         state, _ = self._get_state()
         return state == self._OVERALL_SUCCESS
 
     @property
-    def failed(self):
+    def failed(self) -> bool:
         return not self.success and not self.in_progress
 
-    def failed_after_max_attempts(self):
+    def failed_after_max_attempts(self) -> bool:
         state, _ = self._get_state()
         return state == self._OVERALL_FAILURE
 
-    def has_flakes(self):
+    def has_flakes(self) -> bool:
         return self._flakes_got > 0 or (
             self._successes_got > 0 and self._failures_got > 0
         )
 
-    def process_result(self, attempt, result):
+    def process_result(self, attempt: Attempt, result: swarming_api.TaskResult) -> None:
         with self._api.step.nest(_shard_name_from_task(result.name)):
             self._in_progress_attempts.remove(attempt)
             attempt.result = result
@@ -248,7 +249,7 @@ class TaskTracker:
             else:
                 self._failures_got += 1
 
-    def present(self, **kwargs):
+    def present(self, **kwargs: Any) -> None:
         """Present this task when summarizing results at the end of the run.
 
         Args:
@@ -290,7 +291,7 @@ class Task:
     default for other tasks, set max_attempts to that number.
     """
 
-    def __init__(self, api, name):
+    def __init__(self, api: Any, name: str) -> None:
         """Initializer.
 
         Args:
@@ -302,7 +303,7 @@ class Task:
         self.max_attempts = None
         self.abort_early_if_failed = False
 
-    def process_result(self, attempt):
+    def process_result(self, attempt: Attempt) -> None:
         """Examine the result in the given attempt for failures.
 
         Subclasses can set attempt.failure_reason if they find a failure inside
@@ -319,7 +320,12 @@ class Task:
           None
         """
 
-    def present_attempt(self, task_step_presentation, attempt, **kwargs):
+    def present_attempt(
+        self,
+        task_step_presentation: recipe_api.StepPresentation,
+        attempt: Attempt,
+        **kwargs: Any,
+    ) -> None:
         """Present an Attempt when summarizing results at the end of the run.
 
         Args:
@@ -343,7 +349,7 @@ class Task:
         task_step_presentation.links[attempt.bot_id] = attempt.bot_ui_link
 
     @abc.abstractmethod
-    def launch(self, priority_boost_amount):
+    def launch(self, priority_boost_amount: int) -> Attempt:
         """Launch the task (using Swarming, led, or something else).
 
         Args:
@@ -358,11 +364,13 @@ class Task:
 
 
 class TriggeredTask(Task):
-    def __init__(self, request, api, **kwargs):
+    def __init__(
+        self, request: swarming_api.TaskRequest, api: Any, **kwargs: Any
+    ) -> None:
         super().__init__(api, request.name, **kwargs)
         self._request = request
 
-    def launch(self, priority_boost_amount):
+    def launch(self, priority_boost_amount: int) -> Attempt:
         assert self._request
 
         request = self._request
@@ -398,16 +406,16 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
 
     DEFAULT_MAX_ATTEMPTS = DEFAULT_MAX_ATTEMPTS
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self._task_ids_seen = set()
 
-    def run_and_present_tasks(self, tasks, **kwargs):
+    def run_and_present_tasks(self, tasks: Sequence[Task], **kwargs: Any) -> None:
         tasks = self.run_tasks(tasks, **kwargs)
         self.present_tasks(tasks)
         self.raise_failures(tasks)
 
-    def _is_complete(self, result):
+    def _is_complete(self, result: swarming_api.TaskResult) -> bool:
         # At the moment results have a bunch of fields set to None if incomplete.
         # On the assumption this will be changed at some point I'm also checking
         # the state explicitly.
@@ -419,14 +427,14 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
             self.m.swarming.TaskState.PENDING,
         }
 
-    def _get_tasks_to_launch(self, tasks):
+    def _get_tasks_to_launch(self, tasks: Sequence[TaskTracker]) -> list[TaskTracker]:
         if any(task.failed_after_max_attempts() for task in tasks):
             # The build has failed overall, so disable launching any
             # further task attempts.
             return []
         return [task for task in tasks if task.should_launch()]
 
-    def _launch(self, tasks):
+    def _launch(self, tasks: Sequence[TaskTracker]) -> None:
         for task in tasks:
             task_ids = task.launch()
             # Check whether we got any duplicate task IDs.  This is just a
@@ -440,7 +448,12 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
                 )
                 self._task_ids_seen.add(task_id)
 
-    def _launch_and_collect(self, tasks, collect_output_dir, summary_presentation):
+    def _launch_and_collect(
+        self,
+        tasks: Sequence[TaskTracker],
+        collect_output_dir: config_types.Path | None,
+        summary_presentation: recipe_api.StepPresentation,
+    ) -> int:
         """Launch necessary tasks and process those that complete.
 
         Launch any tasks that are not currently running, have not passed,
@@ -468,7 +481,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         """
         summary = []
 
-        def summary_entry(list_name, task_list):
+        def summary_entry(list_name: str, task_list: Sequence[TaskTracker]) -> str:
             if len(task_list) == 1:
                 count_or_name = task_list[0].name
             else:
@@ -581,11 +594,11 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
 
     def run_tasks(
         self,
-        tasks,
-        max_attempts=0,
-        collect_output_dir=None,
-        run_count=1,
-    ):
+        tasks: Sequence[Task],
+        max_attempts: int = 0,
+        collect_output_dir: config_types.Path | None = None,
+        run_count: int = 1,
+    ) -> list[TaskTracker]:
         """Launch all tasks, retry until max_attempts reached.
 
         Args:
@@ -616,7 +629,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
 
         return tasks
 
-    def present_tasks(self, tasks):
+    def present_tasks(self, tasks: Sequence[TaskTracker]) -> None:
         """Present results as steps.
 
         Examine tasks for pass/fail status and create step data for displaying
@@ -661,7 +674,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         if not failed_tasks and not incomplete_tasks:
             self.m.step.empty("all tasks passed")  # pragma: no cover
 
-    def raise_failures(self, tasks):
+    def raise_failures(self, tasks: Sequence[TaskTracker]) -> None:
         """Raise an exception if any tasks failed.
 
         Examine tasks for pass/fail status. If any failed, raise a StepFailure.

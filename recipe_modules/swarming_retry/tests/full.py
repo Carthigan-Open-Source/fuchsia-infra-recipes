@@ -4,13 +4,16 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
+from typing import Any
 
 from recipe_engine import recipe_api, recipe_test_api
 
 from PB.recipe_modules.fuchsia.swarming_retry.tests.full import InputProperties
 
 from RECIPE_MODULES.fuchsia import swarming_retry as swarming_retry_module
+from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
 from RECIPE_MODULES.recipe_engine import (
     properties as properties_module,
     step as step_module,
@@ -51,7 +54,7 @@ class Task(swarming_retry_module.API.Task):
     Defined inside a function because base class is inside api object.
     """
 
-    def __init__(self, initial_task_id, *args, **kwargs):
+    def __init__(self, initial_task_id: int | str, *args: Any, **kwargs: Any) -> None:
         """Construct a Task object.
 
         Args:
@@ -66,7 +69,7 @@ class Task(swarming_retry_module.API.Task):
         self._next_task_id = int(initial_task_id)
         self.abort_early_if_failed = abort_early
 
-    def launch(self, _):
+    def launch(self, _: int) -> swarming_retry_api.Attempt:
         kwargs = {
             "task_id": str(self._next_task_id),
         }
@@ -86,27 +89,29 @@ class Task(swarming_retry_module.API.Task):
 
 
 class FlakeTask(Task):
-    def process_result(self, attempt):
+    def process_result(self, attempt: swarming_retry_api.Attempt) -> None:
         attempt.has_flakes = True
 
 
 class InternalFailureTask(Task):
-    def process_result(self, attempt):
+    def process_result(self, attempt: swarming_retry_api.Attempt) -> None:
         attempt.failure_reason = "internal failure"
 
 
 class RaisingTask(Task):
-    def process_result(self, _):
+    def process_result(self, _: swarming_retry_api.Attempt) -> None:
         self._api.step.empty("failing step", status=self._api.step.FAILURE)
 
 
 class InfraFailureTask(Task):
-    def process_result(self, attempt):
+    def process_result(self, attempt: swarming_retry_api.Attempt) -> None:
         attempt.has_infra_failures = True
 
 
 class TriggeredTask(swarming_retry_module.API.TriggeredTask):
-    def __init__(self, api, name, initial_task_id, **kwargs):
+    def __init__(
+        self, api: Any, name: str, initial_task_id: int | str, **kwargs: Any
+    ) -> None:
         del initial_task_id  # Unused.
 
         dimensions = {
@@ -120,7 +125,7 @@ class TriggeredTask(swarming_retry_module.API.TriggeredTask):
         super().__init__(request, api, **kwargs)
 
 
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     task_type = props.task_type or "test"
     max_attempts = props.max_attempts or 2
     run_count = props.run_count or 1
@@ -167,7 +172,7 @@ def RunSteps(api: DEPS, props: InputProperties):
     )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     test_api = api.swarming_retry
 
     yield (
