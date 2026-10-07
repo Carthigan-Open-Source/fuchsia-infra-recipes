@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -19,11 +19,11 @@ class ChangeListUtilApi(recipe_api.RecipeApi):
 
     def get_postsubmit_tryjobs(
         self,
-        change_id,
-        host,
-        project,
-        trigger_all_presubmit,
-    ):
+        change_id: str,
+        host: str,
+        project: str,
+        trigger_all_presubmit: bool,
+    ) -> list[str]:
         """Given details of a ChangeList patchset, fetch luci config files and
         return presubmit builds not triggered by CQ but monitored in postsubmit.
 
@@ -69,7 +69,7 @@ class ChangeListUtilApi(recipe_api.RecipeApi):
         ).json.output["builders"]
 
     @property
-    def _cl_util_tool(self):
+    def _cl_util_tool(self) -> config_types.Path:
         return self.m.cipd_ensure(
             self.resource("cipd.ensure"),
             "fuchsia/infra/cl-util/${platform}",
