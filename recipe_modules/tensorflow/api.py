@@ -7,7 +7,7 @@ from __future__ import annotations
 from functools import cached_property, lru_cache
 from typing import TYPE_CHECKING
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -19,27 +19,27 @@ class TensorFlowApi(recipe_api.RecipeApi):
     m: DEPS
 
     @property
-    def aot_compiler(self):
+    def aot_compiler(self) -> config_types.Path:
         self._install()
         return self._venv_dir.joinpath("bin", "saved_model_cli")
 
     @property
-    def path(self):
+    def path(self) -> config_types.Path:
         """Path to the TensorFlow installation directory."""
         return self._install()
 
     @property
-    def vpython_spec(self):
+    def vpython_spec(self) -> config_types.Path:
         """Path to a vpython spec file for scripts that depend on TF."""
         return self.resource("tensorflow.vpython")
 
     @cached_property
-    def _venv_dir(self):
+    def _venv_dir(self) -> config_types.Path:
         """Path to the root of the virtualenv containing TensorFlow."""
         return self.m.path.cleanup_dir / "tensorflow-venv"
 
     @lru_cache
-    def _install(self):
+    def _install(self) -> config_types.Path:
         """Installs TensorFlow and returns the path to the installation."""
         tensorflow_dir = self.m.step(
             "get tensorflow",
