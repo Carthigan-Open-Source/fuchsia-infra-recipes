@@ -4,10 +4,13 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from functools import cached_property
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api
+
+from RECIPE_MODULES.fuchsia import platform_util as platform_util_module
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -20,7 +23,12 @@ class ZlibApi(recipe_api.RecipeApi):
 
     m: DEPS
 
-    def build(self, platform, cmake_extra_args=(), **kwargs):
+    def build(
+        self,
+        platform: platform_util_module.Platform,
+        cmake_extra_args: Sequence[str] = (),
+        **kwargs: Any,
+    ) -> config_types.Path | None:
         """
         Build zlib.
 
@@ -48,7 +56,7 @@ class ZlibApi(recipe_api.RecipeApi):
         )
 
     @cached_property
-    def checkout(self):
+    def checkout(self) -> config_types.Path:
         """Checkout zlib."""
         checkout_dir, _ = self.m.git_checkout(
             "https://fuchsia.googlesource.com/third_party/zlib",
