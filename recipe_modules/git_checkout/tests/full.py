@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -49,7 +50,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     use_packfiles = not props.no_packfiles
     api.git_checkout(
         REMOTE,
@@ -83,7 +84,7 @@ def RunSteps(api: DEPS, props: InputProperties):
         api.git_checkout(REMOTE, path=api.path.start_dir)
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     gitmodule_test_data = api.git.list_submodules(
         step_name="checkout (2).submodule.list submodules",
         submodules="""submodule.src/doc/nomicon.path=src/doc/nomicon
