@@ -5,9 +5,10 @@
 from __future__ import annotations
 
 import contextlib
-from typing import TYPE_CHECKING
+from collections.abc import Iterator
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api, step_data
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builder_common as builder_common_pb2,
@@ -31,20 +32,20 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
 
     AUTOCORRELATOR_HEADER = AUTOCORRELATOR_HEADER
 
-    def __init__(self, props: InputProperties, *args, **kwargs):
+    def __init__(self, props: InputProperties, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self.ci_bucket = props.ci_bucket
         self.ci_builder = props.ci_builder
-        self.findings = []
+        self.findings: list[str] = []
 
     @contextlib.contextmanager
     def context(
         self,
-        ci_base_commit,
-        ignore_failed_build=False,
-        ignore_skipped_build=False,
-        ignore_skipped_tests=False,
-    ):
+        ci_base_commit: str,
+        ignore_failed_build: bool = False,
+        ignore_skipped_build: bool = False,
+        ignore_skipped_tests: bool = False,
+    ) -> Iterator[None]:
         """Context manager that analyzes failures using autocorrelator.
 
         If the wrapped code raises a StepFailure that matches the summary
@@ -91,12 +92,12 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
 
     def _check_ci(
         self,
-        step_name,
-        base_commit,
-        exception,
-        summary_markdown,
-        score_threshold=0.95,
-    ):
+        step_name: str,
+        base_commit: str,
+        exception: Exception,
+        summary_markdown: str,
+        score_threshold: float = 0.95,
+    ) -> None:
         """Compare summary markdown similarity to a CI-like builder. Record a
         finding if it meets the score threshold.
 
@@ -149,17 +150,17 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
 
     def _check_try(
         self,
-        step_name,
-        exception,
-        summary_markdown,
-        builder=None,
-        change_num=None,
-        ignore_failed_build=False,
-        ignore_skipped_build=False,
-        ignore_skipped_tests=False,
-        score_threshold=0.95,
-        build_frequency_threshold=0.6,
-    ):
+        step_name: str,
+        exception: Exception,
+        summary_markdown: str,
+        builder: str | None = None,
+        change_num: int | None = None,
+        ignore_failed_build: bool = False,
+        ignore_skipped_build: bool = False,
+        ignore_skipped_tests: bool = False,
+        score_threshold: float = 0.95,
+        build_frequency_threshold: float = 0.6,
+    ) -> None:
         """Compare summary markdown similarity to a try-like builder. Record an
         aggregate finding if there are one or more findings that meet the score
         threshold, and the frequency of findings meets the build frequency
@@ -243,7 +244,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
                     ),
                 )
 
-    def _compose_exception(self, original_exc):
+    def _compose_exception(self, original_exc: Exception) -> Exception:
         """Compose a modified StepFailure with the current autocorrelator
         findings.
 
@@ -291,13 +292,13 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
             return self.m.step.StepWarning(summary_markdown)
         return self.m.step.StepFailure(summary_markdown)
 
-    def _run(self, step_name, args):
+    def _run(self, step_name: str, args: list[Any]) -> step_data.StepData:
         return self.m.step(
             step_name, [self._autocorrelator_tool] + args, infra_step=True
         )
 
     @property
-    def _autocorrelator_tool(self):
+    def _autocorrelator_tool(self) -> config_types.Path:
         return self.m.cipd_ensure(
             self.resource("cipd.ensure"),
             "fuchsia/infra/autocorrelator/${platform}",

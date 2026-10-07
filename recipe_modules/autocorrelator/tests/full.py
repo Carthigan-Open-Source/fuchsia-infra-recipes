@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -45,7 +46,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     with api.autocorrelator.context(
         ci_base_commit="foo",
         ignore_failed_build=True,
@@ -55,7 +56,7 @@ def RunSteps(api: DEPS, props: InputProperties):
         api.step.empty("wrapped step", status=props.step_status or api.step.FAILURE)
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     check_ci_test_data = {
         "build_id": "123",
         "score": 0.97,
