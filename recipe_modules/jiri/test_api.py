@@ -4,6 +4,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+from typing import Any
+
 from recipe_engine import recipe_test_api
 
 from RECIPE_MODULES.fuchsia.jiri.api import JiriApi
@@ -17,11 +20,11 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
 
     def read_manifest_element(
         self,
-        element_name,
-        test_output,
-        nesting=None,
-        step_name=None,
-    ):
+        element_name: str,
+        test_output: dict[str, Any],
+        nesting: str | None = None,
+        step_name: str | None = None,
+    ) -> recipe_test_api.TestData:
         """Mocks a call to JiriApi.read_manifest_element.
 
         Args:
@@ -44,7 +47,7 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
         return self.step_data(step_name, stdout=step_output)
 
     @property
-    def example_snapshot(self):
+    def example_snapshot(self) -> str:
         return """<manifest>
   <projects>
     <project name="manifest" path="manifest" remote="https://fuchsia.googlesource.com/manifest" revision="4c2b0da3c06341db5cebe4d02c78c93c3b2bd78b"/>
@@ -52,7 +55,7 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
 </manifest>"""
 
     @property
-    def example_snapshot_diff(self):
+    def example_snapshot_diff(self) -> dict[str, Any]:
         return {
             "new_projects": [
                 {
@@ -93,7 +96,7 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
         }
 
     @property
-    def example_source_manifest(self):
+    def example_source_manifest(self) -> dict[str, Any]:
         return {
             "directories": {
                 "manifest": {
@@ -105,7 +108,7 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
             }
         }
 
-    def example_resolve_data(self, package):
+    def example_resolve_data(self, package: str) -> recipe_test_api.StepTestData:
         """Creates example data for jiri resolve subcommand.
 
         Args:
@@ -128,7 +131,12 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
         data = "\n".join(test_data)
         return self.m.raw_io.output_text(data)
 
-    def example_edit(self, projects, packages, imports):
+    def example_edit(
+        self,
+        projects: Mapping[str, str],
+        packages: Mapping[str, str],
+        imports: Mapping[str, str],
+    ) -> dict[str, list[dict[str, str]]]:
         """Creates example JSON output for the Jiri edit subcommand.
 
         The data returned by this command is similar to the data generated when
@@ -213,27 +221,27 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
             "imports": import_edits,
         }
 
-    def project(self, projects):
+    def project(self, projects: Any) -> recipe_test_api.StepTestData:
         """Provides test mock for the `project` method."""
         assert projects is not None
         return self.m.json.output(projects)
 
-    def package(self, packages):
+    def package(self, packages: Any) -> recipe_test_api.StepTestData:
         """Provides test mock for the `package` method."""
         assert packages is not None
         return self.m.json.output(packages)
 
-    def snapshot(self, data):
+    def snapshot(self, data: str) -> recipe_test_api.StepTestData:
         """Provides test mock for the `snapshot` method."""
         assert data is not None
         return self.m.raw_io.output_text(data, name="snapshot")
 
-    def snapshot_diff(self, data):
+    def snapshot_diff(self, data: Any) -> recipe_test_api.StepTestData:
         """Provides test mock for the `snapshot_diff` method."""
         assert data is not None
         return self.m.json.output_stream(data, name="snapshot diff")
 
-    def source_manifest(self, data):
+    def source_manifest(self, data: Any) -> recipe_test_api.StepTestData:
         """Provides test mock for the `source_manifest` method."""
         assert data is not None
         return self.m.json.output(data, name="source manifest")

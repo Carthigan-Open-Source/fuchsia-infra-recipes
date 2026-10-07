@@ -4,9 +4,10 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from collections.abc import Iterable, Sequence
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api, step_data
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -41,7 +42,7 @@ class JiriApi(recipe_api.RecipeApi):
         EXIT_CODE = 25
 
     @property
-    def jiri(self):
+    def jiri(self) -> config_types.Path:
         return self.m.cipd_ensure(
             self.resource("cipd.ensure"),
             "fuchsia/tools/jiri/${platform}",
@@ -49,13 +50,13 @@ class JiriApi(recipe_api.RecipeApi):
 
     def init(
         self,
-        directory=None,
-        dissociate=False,
-        attributes=(),
-        partial=False,
-        use_shared_cache=False,
-        **kwargs,
-    ):
+        directory: config_types.Path | None = None,
+        dissociate: bool = False,
+        attributes: Iterable[str] = (),
+        partial: bool = False,
+        use_shared_cache: bool = False,
+        **kwargs: Any,
+    ) -> step_data.StepData:
         """
         Args:
           directory (str): The directory to init a .jiri_root/ in.
@@ -115,14 +116,14 @@ class JiriApi(recipe_api.RecipeApi):
 
     def project(
         self,
-        projects=(),
-        local_manifest=False,
-        local_manifest_projects=(),
-        list_remote=False,
-        out=None,
-        test_data=None,
-        **kwargs,
-    ):
+        projects: Sequence[str] = (),
+        local_manifest: bool = False,
+        local_manifest_projects: Iterable[str] = (),
+        list_remote: bool = False,
+        out: config_types.Path | None = None,
+        test_data: list[dict[str, Any]] | None = None,
+        **kwargs: Any,
+    ) -> step_data.StepData:
         """
         Args:
           projects (List): A heterogeneous list of strings representing the name of
@@ -186,7 +187,12 @@ class JiriApi(recipe_api.RecipeApi):
             *cmd, step_test_data=lambda: self.test_api.project(test_data), **kwargs
         )
 
-    def package(self, packages, out=None, test_data=None):
+    def package(
+        self,
+        packages: Sequence[str],
+        out: config_types.Path | None = None,
+        test_data: list[dict[str, Any]] | None = None,
+    ) -> list[dict[str, Any]]:
         """
         Args:
           packages (List): A heterogeneous list of strings representing the name of
@@ -231,7 +237,7 @@ class JiriApi(recipe_api.RecipeApi):
 
         return step.json.output
 
-    def reset(self):
+    def reset(self) -> step_data.StepData:
         """Checkout JIRI_HEAD in all repos."""
         cmd = [
             "runp",
@@ -244,12 +250,12 @@ class JiriApi(recipe_api.RecipeApi):
 
         return self._run(*cmd)
 
-    def check_clean(self):
+    def check_clean(self) -> step_data.StepData:
         """Check whether all repos in the checkout are in a clean state."""
         cmd = ["check-clean"]
         return self._run(*cmd)
 
-    def clean(self):
+    def clean(self) -> step_data.StepData:
         """Run `git clean` in all repos."""
         return self._run(
             "runp",
@@ -263,17 +269,17 @@ class JiriApi(recipe_api.RecipeApi):
 
     def update(
         self,
-        gc=False,
-        rebase_tracked=False,
-        local_manifest=False,
-        local_manifest_projects=(),
-        run_hooks=True,
-        fetch_packages=True,
-        snapshot=None,
-        override_optional=False,
-        packages_to_skip=(),
-        **kwargs,
-    ):
+        gc: bool = False,
+        rebase_tracked: bool = False,
+        local_manifest: bool = False,
+        local_manifest_projects: Iterable[str] = (),
+        run_hooks: bool = True,
+        fetch_packages: bool = True,
+        snapshot: config_types.Path | str | None = None,
+        override_optional: bool = False,
+        packages_to_skip: Iterable[str] = (),
+        **kwargs: Any,
+    ) -> step_data.StepData:
         cmd = [
             "update",
             # Recipes should always use the pinned version of Jiri for
@@ -315,13 +321,13 @@ class JiriApi(recipe_api.RecipeApi):
 
     def run_hooks(
         self,
-        local_manifest=False,
-        local_manifest_projects=(),
-        fetch_packages=True,
-        hook_timeout_secs=None,
-        packages_to_skip=(),
-        attempts=3,
-    ):
+        local_manifest: bool = False,
+        local_manifest_projects: Iterable[str] = (),
+        fetch_packages: bool = True,
+        hook_timeout_secs: int | None = None,
+        packages_to_skip: Iterable[str] = (),
+        attempts: int = 3,
+    ) -> step_data.StepData:
         cmd = [
             "run-hooks",
             f"-attempts={int(attempts)}",
@@ -350,14 +356,14 @@ class JiriApi(recipe_api.RecipeApi):
 
     def import_manifest(
         self,
-        manifest,
-        remote,
-        name=None,
-        revision=None,
-        overwrite=False,
-        remote_branch=None,
-        **kwargs,
-    ):
+        manifest: str,
+        remote: str,
+        name: str | None = None,
+        revision: str | None = None,
+        overwrite: bool = False,
+        remote_branch: str | None = None,
+        **kwargs: Any,
+    ) -> step_data.StepData:
         """Imports manifest into Jiri project.
 
         Args:
@@ -388,8 +394,12 @@ class JiriApi(recipe_api.RecipeApi):
         return self._run(*cmd, **kwargs)
 
     def get_import_revision(
-        self, import_name, manifest=".jiri_manifest", test_data=None, **kwargs
-    ):
+        self,
+        import_name: str,
+        manifest: str | config_types.Path = ".jiri_manifest",
+        test_data: str | None = None,
+        **kwargs: Any,
+    ) -> str | None:
         """Return the git revision of the given import.
 
         Args:
@@ -420,14 +430,14 @@ class JiriApi(recipe_api.RecipeApi):
 
     def edit_manifest(
         self,
-        manifest,
+        manifest: str | config_types.Path,
         *,
         projects: dict[str, str] | None = None,
         packages: dict[str, str] | None = None,
         imports: dict[str, str] | None = None,
-        test_data=None,
-        **kwargs,
-    ):
+        test_data: dict[str, Any] | None = None,
+        **kwargs: Any,
+    ) -> dict[str, Any]:
         """Creates a step to edit a Jiri manifest.
 
         Args:
@@ -471,15 +481,15 @@ class JiriApi(recipe_api.RecipeApi):
 
     def patch(
         self,
-        ref,
-        host=None,
-        project=None,
-        delete=True,
-        force=True,
-        rebase=False,
-        rebase_branch="",
-        rebase_revision="",
-    ):
+        ref: str,
+        host: str | None = None,
+        project: str | None = None,
+        delete: bool = True,
+        force: bool = True,
+        rebase: bool = False,
+        rebase_branch: str = "",
+        rebase_revision: str = "",
+    ) -> step_data.StepData:
         """Patches in a CL to the current workspace.
 
         Args:
@@ -527,7 +537,9 @@ class JiriApi(recipe_api.RecipeApi):
                 raise self.RebaseError("Failed to rebase")
             raise
 
-    def override(self, project, remote, new_revision="HEAD"):
+    def override(
+        self, project: str, remote: str, new_revision: str = "HEAD"
+    ) -> step_data.StepData:
         """Overrides a given project entry with a new revision.
 
         Args:
@@ -540,13 +552,13 @@ class JiriApi(recipe_api.RecipeApi):
 
     def resolve(
         self,
-        manifests,
-        local_manifest=False,
-        enable_project_lock=False,
-        enable_package_lock=True,
-        output=None,
-        step_test_data=None,
-    ):
+        manifests: Sequence[str | config_types.Path] | None,
+        local_manifest: bool = False,
+        enable_project_lock: bool = False,
+        enable_package_lock: bool = True,
+        output: config_types.Path | None = None,
+        step_test_data: str | None = None,
+    ) -> step_data.StepData:
         """Generate jiri lockfile in json format for <manifest ...>.
 
             If no manifest provided, jiri will use .jiri_manifest by default.
@@ -579,7 +591,13 @@ class JiriApi(recipe_api.RecipeApi):
         step_result.presentation.logs["output"] = step_result.stdout.split("\n")
         return step_result
 
-    def snapshot(self, snapshot_file, test_data=None, cipd=False, **kwargs):
+    def snapshot(
+        self,
+        snapshot_file: config_types.Path,
+        test_data: str | None = None,
+        cipd: bool = False,
+        **kwargs: Any,
+    ) -> dict[str, config_types.Path]:
         """Generates snapshot that captures the current project state in a manifest.
 
         Args:
@@ -619,8 +637,13 @@ class JiriApi(recipe_api.RecipeApi):
         return snapshot_files
 
     def snapshot_diff(
-        self, snapshot_1, snapshot_2, test_data=None, output_file=None, **kwargs
-    ):
+        self,
+        snapshot_1: config_types.Path | str,
+        snapshot_2: config_types.Path | str,
+        test_data: dict[str, Any] | None = None,
+        output_file: config_types.Path | None = None,
+        **kwargs: Any,
+    ) -> dict[str, Any]:
         """Generates snapshot diff file between two snapshots.
 
         Args:
@@ -648,7 +671,12 @@ class JiriApi(recipe_api.RecipeApi):
         )
         return step.stdout
 
-    def source_manifest(self, output_file=None, test_data=None, **kwargs):
+    def source_manifest(
+        self,
+        output_file: config_types.Path | None = None,
+        test_data: dict[str, Any] | None = None,
+        **kwargs: Any,
+    ) -> dict[str, Any]:
         """Generates a source manifest JSON file.
 
         Args:
@@ -671,8 +699,13 @@ class JiriApi(recipe_api.RecipeApi):
         return step.json.output
 
     def read_manifest_element(
-        self, manifest, element_type, element_name, name=None, **kwargs
-    ):
+        self,
+        manifest: str | config_types.Path,
+        element_type: str,
+        element_name: str,
+        name: str | None = None,
+        **kwargs: Any,
+    ) -> dict[str, str]:
         """Reads information about a <project> or <package> from a manifest file.
 
         Args:
@@ -750,7 +783,7 @@ class JiriApi(recipe_api.RecipeApi):
         return {k: v.strip() for k, v in element_json.items() if v.strip()}
 
     @property
-    def runhooks_env(self):
+    def runhooks_env(self) -> dict[str, str | config_types.Path]:
         """Returns env so Jiri hooks can behave differently in infrastructure.
 
         See http://fxb/59015 for why $HOME is overridden.
@@ -761,7 +794,7 @@ class JiriApi(recipe_api.RecipeApi):
             "INFRA_RECIPES": "1",
         }
 
-    def _run(self, *args, **kwargs):
+    def _run(self, *args: Any, **kwargs: Any) -> step_data.StepData:
         """Return a jiri command step."""
         subcommand = args[0]  # E.g., 'init' or 'update'
         full_cmd = [
