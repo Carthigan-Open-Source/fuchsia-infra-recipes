@@ -18,12 +18,12 @@ class GCloudApi(recipe_api.RecipeApi):
 
     m: DEPS
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self.gcloud_patched = False
 
     @property
-    def _gcloud_executable(self):
+    def _gcloud_executable(self) -> config_types.Path:
         gcloud_path = self.m.cipd_ensure(
             self.resource("cipd.ensure"),
             "infra/3pp/tools/gcloud/${platform}",
@@ -31,13 +31,15 @@ class GCloudApi(recipe_api.RecipeApi):
         )
         return gcloud_path
 
-    def __call__(self, *args, **kwargs):
+    def __call__(
+        self, *args: str | config_types.Path, **kwargs: Any
+    ) -> step_data.StepData:
         """Executes specified gcloud command."""
         step_name = kwargs.pop("step_name", f"gcloud {args[0]}")
         cmd = [self._gcloud_executable] + list(args)
         return self.m.step(step_name, cmd, **kwargs)
 
-    def container_image_exists(self, image):
+    def container_image_exists(self, image: str) -> bool:
         step_result = self(
             "container",
             "images",
@@ -48,7 +50,7 @@ class GCloudApi(recipe_api.RecipeApi):
         )
         return step_result.retcode == 0
 
-    def patch_gcloud_invoker(self):
+    def patch_gcloud_invoker(self) -> None:
         """GCloud invoker has issues when running on bots, this API
         patches the invoker to make it compatible with bots' python binary.
         """
