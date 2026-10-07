@@ -5,13 +5,14 @@
 from __future__ import annotations
 
 import os
+from collections.abc import Iterable, Iterator, Mapping
 from contextlib import contextmanager
 from enum import Enum
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from google.protobuf import json_format
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api
 
 from PB.go.fuchsia.dev.foundry_x.re_client.api.proxy import log as log_pb2
 from PB.go.fuchsia.dev.foundry_x.re_client.api.stats import stats as stats_pb2
@@ -36,17 +37,19 @@ _DEPS_CACHE_MAX_MB = "512"
 # json_format.MessageToDict converts proto maps to dicts, which are
 # incompatible with the corresponding BQ schema, so they are manually
 # converted to lists.
-def record_to_bq_dict(record):
-    def map_to_list(m):
+def record_to_bq_dict(record: log_pb2.LogRecord) -> dict[str, Any]:
+    def map_to_list(m: Mapping[str, Any]) -> list[dict[str, Any]]:
         return [{"key": k, "value": v} for k, v in sorted(m.items())]
 
-    def map_to_list_proto_val(m):
+    def map_to_list_proto_val(m: Mapping[str, Any]) -> list[dict[str, Any]]:
         return [
             {"key": k, "value": json_format.MessageToDict(v)}
             for k, v in sorted(m.items())
         ]
 
-    def rerun_metadata_map_to_list(dct, metadata):
+    def rerun_metadata_map_to_list(
+        dct: Iterable[dict[str, Any]], metadata: Iterable[Any]
+    ) -> None:
         for elm, data in zip(dct, metadata, strict=False):
             elm["output_file_digests"] = map_to_list(data.output_file_digests)
             elm["output_directory_digests"] = map_to_list(data.output_directory_digests)
@@ -133,10 +136,10 @@ class RbeApi(recipe_api.RecipeApi):
         RELATIVIZE = 2
         ALLOW = 3
 
-    def __init__(self, props: InputProperties, *args, **kwargs):
+    def __init__(self, props: InputProperties, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
 
-        self._reclient_path = None
+        self._reclient_path: config_types.Path | None = None
         self._platform = props.platform
         self._instance = props.instance
 
@@ -158,12 +161,12 @@ class RbeApi(recipe_api.RecipeApi):
     @contextmanager
     def __call__(
         self,
-        log_dir=None,
-        reclient_path=None,
-        config_path=None,
-        metrics_script_path=None,
-        absolute_path_policy=AbsolutePathPolicy.REJECT,
-    ):
+        log_dir: config_types.Path | None = None,
+        reclient_path: config_types.Path | None = None,
+        config_path: config_types.Path | None = None,
+        metrics_script_path: str | None = None,
+        absolute_path_policy: RbeApi.AbsolutePathPolicy = AbsolutePathPolicy.REJECT,
+    ) -> Iterator[None]:
         """Make context wrapping reproxy start/stop.
 
         Args:
@@ -219,7 +222,7 @@ class RbeApi(recipe_api.RecipeApi):
                 self._absolute_path_policy = saved_absolute_path_policy
 
     @property
-    def _ensure_reclient_path(self):
+    def _ensure_reclient_path(self) -> config_types.Path:
         return self.m.cipd_ensure(
             self.resource("cipd.ensure"),
             "infra/rbe/client/${platform}",
@@ -227,7 +230,7 @@ class RbeApi(recipe_api.RecipeApi):
         )
 
     @property
-    def _exec_root(self):
+    def _exec_root(self) -> str:
         """Path that contains all files needed for remote execution."""
         return os.path.commonpath(
             [
@@ -237,16 +240,16 @@ class RbeApi(recipe_api.RecipeApi):
         )
 
     @property
-    def _bootstrap_path(self):
+    def _bootstrap_path(self) -> config_types.Path:
         assert self._reclient_path
         return self._reclient_path / "bootstrap"
 
     @property
-    def _rewrapper_path(self):
+    def _rewrapper_path(self) -> config_types.Path:
         assert self._reclient_path
         return self._reclient_path / "rewrapper"
 
-    def cxx_compiler_wrapper_command(self):
+    def cxx_compiler_wrapper_command(self) -> list[str]:
         command = []
 
         # Path-relativization is done with a wrapper script.
@@ -279,7 +282,7 @@ class RbeApi(recipe_api.RecipeApi):
 
         return command + ["--"]
 
-    def cxx_compiler_wrapper(self):
+    def cxx_compiler_wrapper(self) -> config_types.Path:
         # TODO(http://fxbug.dev/107610): cmake has an issue with handling
         # a multi-token command prefix with semicolons.  To workaround this,
         # we stuff a multi-token command prefix into a single shell script.
@@ -301,12 +304,12 @@ exec {wrapped_command} "$@\"
         return cxx_wrapper_script_path
 
     @property
-    def _policy_platform(self):
+    def _policy_platform(self) -> str:
         if self._absolute_path_policy == self.AbsolutePathPolicy.ALLOW:
             return f"{self._platform},InputRootAbsolutePath={self._exec_root}"
         return self._platform
 
-    def _environment(self, working_dir):
+    def _environment(self, working_dir: config_types.Path) -> dict[str, Any]:
         if self.m.properties.get("use_shared_cache"):
             cache_dir = self.m.gce_disk_manager.PD_SSD_CACHE_DIR / "rbe"
         else:
@@ -349,11 +352,11 @@ exec {wrapped_command} "$@\"
         return env
 
     @property
-    def _reproxy_path(self):
+    def _reproxy_path(self) -> config_types.Path:
         assert self._reclient_path
         return self._reclient_path / "reproxy"
 
-    def _start(self, config_path):
+    def _start(self, config_path: config_types.Path | None) -> None:
         """Start reproxy."""
         assert not self._started
 
@@ -364,7 +367,9 @@ exec {wrapped_command} "$@\"
             self.m.step("start reproxy", cmd)
             self._started = True
 
-    def _stop(self, working_dir, config_path):
+    def _stop(
+        self, working_dir: config_types.Path, config_path: config_types.Path | None
+    ) -> None:
         """Stop reproxy."""
         with self.m.step.nest("teardown remote execution") as pres:
             cmd = [
@@ -481,7 +486,7 @@ exec {wrapped_command} "$@\"
                         "exception"
                     ] = lines
 
-    def _upload_metrics(self, working_dir):
+    def _upload_metrics(self, working_dir: config_types.Path) -> None:
         # Skip the upload if it does not have build input information.
         if not self.m.buildbucket.builder_name:
             return
@@ -533,7 +538,7 @@ exec {wrapped_command} "$@\"
 
         step_result.presentation.logs["json.output"] = stats_readable.splitlines()
 
-    def _upload_logs(self, working_dir):
+    def _upload_logs(self, working_dir: config_types.Path) -> None:
         # Skip the upload if it does not have build input information.
         if not self.m.buildbucket.builder_name:
             return
@@ -572,7 +577,7 @@ exec {wrapped_command} "$@\"
         ).presentation.step_text = pluralize("row", rows)
 
     @property
-    def jobs(self):
+    def jobs(self) -> int:
         """Returns number of jobs for parallel build using remote building."""
         if self._jobs:
             return self._jobs
@@ -581,7 +586,7 @@ exec {wrapped_command} "$@\"
         return min(10 * self.m.platform.cpu_count, 1000)
 
     @property
-    def is_supported(self):
+    def is_supported(self) -> bool:
         return (
             self.m.platform.arch == "intel"
             and self.m.platform.bits == 64

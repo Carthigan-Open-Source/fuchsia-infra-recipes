@@ -4,7 +4,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
+from typing import Any
 
 from recipe_engine import recipe_api, recipe_test_api
 
@@ -36,7 +38,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
     properties: properties_module.TEST_API
 
 
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     api.rbe.jobs  # noqa: B018
     api.rbe.is_supported  # noqa: B018
     with api.rbe(
@@ -90,8 +92,8 @@ def RunSteps(api: DEPS):
         api.step("build", ["echo", "Mission Complete!"])
 
 
-def GenTests(api: TEST_DEPS):
-    def rbe_properties(**kwargs):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def rbe_properties(**kwargs: Any) -> recipe_test_api.TestData:
         kwargs.setdefault("instance", "projects/fuchsia-infra/instance/default")
         kwargs.setdefault(
             "platform",

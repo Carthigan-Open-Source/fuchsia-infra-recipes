@@ -28,7 +28,7 @@ from pathlib import Path
 _SCRIPT_BASENAME = os.path.basename(__file__)
 
 
-def msg(text: str):
+def msg(text: str) -> None:
     print(f"[{_SCRIPT_BASENAME}] {text}")
 
 
