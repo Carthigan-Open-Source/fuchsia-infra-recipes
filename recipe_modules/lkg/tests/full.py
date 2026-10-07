@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -16,7 +17,7 @@ class DEPS(recipe_api.RecipeScriptApi):
     lkg: lkg_module.API
 
 
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     gitiles_ref = "refs/heads/foo"
     api.lkg.revision(
         "get lkgr",
@@ -35,5 +36,5 @@ def RunSteps(api: DEPS):
     )
 
 
-def GenTests(api: recipe_test_api.RecipeTestApi):
+def GenTests(api: recipe_test_api.RecipeTestApi) -> Iterator[recipe_test_api.TestData]:
     yield api.test("basic")

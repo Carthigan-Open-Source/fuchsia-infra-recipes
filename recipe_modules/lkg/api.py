@@ -4,9 +4,10 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from collections.abc import Callable, Iterable
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api, recipe_test_api, step_data
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -18,8 +19,13 @@ class LKGApi(recipe_api.RecipeApi):
     m: DEPS
 
     def revision(
-        self, step_name, builders, gitiles_ref=None, search_range=100, test_data=None
-    ):
+        self,
+        step_name: str,
+        builders: Iterable[str],
+        gitiles_ref: str | None = None,
+        search_range: int = 100,
+        test_data: str | None = None,
+    ) -> str:
         """Get the last-known-good revision for a set of builders.
 
         Args:
@@ -43,7 +49,13 @@ class LKGApi(recipe_api.RecipeApi):
             step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(test_data),
         ).stdout.strip()
 
-    def build(self, step_name, builder, gitiles_ref=None, test_data=None):
+    def build(
+        self,
+        step_name: str,
+        builder: str,
+        gitiles_ref: str | None = None,
+        test_data: str | None = None,
+    ) -> str:
         """Get the last-known-good buildbucket ID for a builder.
 
         Args:
@@ -63,7 +75,13 @@ class LKGApi(recipe_api.RecipeApi):
             step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(test_data),
         ).stdout.strip()
 
-    def _run(self, step_name, args, gitiles_ref, step_test_data=None):
+    def _run(
+        self,
+        step_name: str,
+        args: list[Any],
+        gitiles_ref: str | None,
+        step_test_data: Callable[[], recipe_test_api.StepTestData] | None = None,
+    ) -> step_data.StepData:
         cmd = [self._lkg_tool]
         cmd += args
         if gitiles_ref:
@@ -76,7 +94,7 @@ class LKGApi(recipe_api.RecipeApi):
         )
 
     @property
-    def _lkg_tool(self):
+    def _lkg_tool(self) -> config_types.Path:
         return self.m.cipd_ensure(
             self.resource("cipd.ensure"),
             "fuchsia/infra/lkg/${platform}",
