@@ -604,13 +604,21 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         change: Change,
         gerrit_host: str,
         dry_run: bool,
+        use_cache: bool = True,
     ) -> bool:
         """Try to resolve trivial merge conflicts, if any.
 
         Returns True if the change was already mergeable or becomes mergeable
         after conflict resolution, false if it's not mergeable.
+
+        Args:
+            use_cache: Reuse an earlier result for the same revision from
+                within this build. Another change landing on the target branch
+                can change mergeability without changing the revision, so
+                callers that act on the result long after it was first
+                computed should disable this.
         """
-        if revision not in self._mergeability_cache:
+        if not use_cache or revision not in self._mergeability_cache:
             self._mergeability_cache[revision] = self._attempt_conflict_resolution_impl(
                 change, gerrit_host, dry_run
             )

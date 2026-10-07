@@ -413,6 +413,10 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                 change=change.details,
                 gerrit_host=change.host,
                 dry_run=dry_run,
+                # This build loops for about an hour. If one CL gains a
+                # conflict after an earlier check, setting DS+1 would let
+                # auto-submit land only the non-conflicting CL.
+                use_cache=False,
             )
             if not mergeable:
                 all_mergeable = False

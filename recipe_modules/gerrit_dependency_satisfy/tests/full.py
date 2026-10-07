@@ -751,6 +751,100 @@ def GenTests(api: TEST_DEPS):
         )
     )
 
+    # Mergeability can change without the change's revision changing, e.g.
+    # when a conflicting change lands or is reverted. Make sure an earlier
+    # result isn't reused.
+    yield (
+        api.test("test_atomic_changes_merge_conflict_after_mergeable")
+        + api.properties(dry_run=True)
+        + options(repeat_duration_seconds=3)
+        + change_query_test_data(
+            "other", depends_on=["fuchsia: I12345"], auto_submit=True, iteration=0
+        )
+        + get_dependency_status_test_data(
+            "other",
+            "I12345",
+            "myProject~3965",
+            dep_host="fuchsia",
+            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
+            submitted=False,
+            iteration=0,
+        )
+        # No CV runs yet, so the group isn't approved in the first iteration.
+        + fetch_cv_run_test_data("0.other", "13532", "myProject~3965", has_runs=False)
+        + fetch_cv_run_test_data(
+            "0.other", "3965", "myProject~3965", dep_host="other", has_runs=False
+        )
+        + change_query_test_data(
+            "other", depends_on=["fuchsia: I12345"], auto_submit=True, iteration=1
+        )
+        + get_dependency_status_test_data(
+            "other",
+            "I12345",
+            "myProject~3965",
+            dep_host="fuchsia",
+            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
+            submitted=False,
+            iteration=1,
+        )
+        + mergeable_test_data(
+            "myProject~3965", mergeable=False, gerrit_host="other", iteration=1
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "0.other.change myProject~3965.send merge conflict comment",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "1.other.change myProject~3965.send merge conflict comment",
+        )
+    )
+
+    yield (
+        api.test("test_atomic_changes_mergeable_after_merge_conflict")
+        + api.properties(dry_run=True)
+        + options(repeat_duration_seconds=3)
+        + change_query_test_data(
+            "other", depends_on=["fuchsia: I12345"], auto_submit=True, iteration=0
+        )
+        + get_dependency_status_test_data(
+            "other",
+            "I12345",
+            "myProject~3965",
+            dep_host="fuchsia",
+            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
+            submitted=False,
+            iteration=0,
+        )
+        + mergeable_test_data(
+            "myProject~3965", mergeable=False, gerrit_host="other", iteration=0
+        )
+        + change_query_test_data(
+            "other", depends_on=["fuchsia: I12345"], auto_submit=True, iteration=1
+        )
+        + get_dependency_status_test_data(
+            "other",
+            "I12345",
+            "myProject~3965",
+            dep_host="fuchsia",
+            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
+            submitted=False,
+            iteration=1,
+        )
+        + fetch_cv_run_test_data("1.other", "13532", "myProject~3965", has_runs=False)
+        + fetch_cv_run_test_data(
+            "1.other", "3965", "myProject~3965", dep_host="other", has_runs=False
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "0.other.change myProject~3965.send merge conflict comment",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "1.other.change myProject~3965.send merge conflict comment",
+        )
+    )
+
     yield (
         api.test("test_atomic_changes_processing")
         + options()
