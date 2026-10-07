@@ -99,7 +99,7 @@ class _ChangeId:
     branch: str
     id: str
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.project}~{self.branch}~{self.id}"
 
 
@@ -195,7 +195,7 @@ class GerritChange:
     _revision: str = dataclasses.field(default="", init=False)
     tryjob_status: TryjobStatus | None = None
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         self.host = self._api.gerrit.host_from_remote_url(self.remote)
         self.project = self._api.gerrit.project_from_remote_url(self.remote)
 
@@ -267,7 +267,7 @@ class GerritChange:
 
         raise recipe_api.StepFailure("\n".join(summary))
 
-    def get_details(self, step_name: str, **kwargs) -> ChangeDetails:
+    def get_details(self, step_name: str, **kwargs: Any) -> ChangeDetails:
         """Queries the change-details endpoint for this change.
 
         Returns:
@@ -856,7 +856,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             if not identical_changes:
                 return change_id, None
 
-            def _change_url(details):
+            def _change_url(details: ChangeDetails) -> str:
                 return f"https://{gerrit_host}/{details['_number']}"
 
             for c in identical_changes:
@@ -1020,7 +1020,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         if opts.push_timeout_secs:
             timeout = datetime.timedelta(seconds=opts.push_timeout_secs)
 
-        def do_push():
+        def do_push() -> tuple[step_data.StepData, str]:
             upload_kwargs = {}
             if opts.remote:
                 upload_kwargs["remote"] = self.m.sso.sso_to_https(opts.remote)
@@ -1328,7 +1328,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         elapsed_time = current_time - self.m.buildbucket.build.start_time.seconds
         return self.m.buildbucket.build.execution_timeout.seconds - elapsed_time
 
-    def _wait_for_cq(self, change_id, opts) -> PresubmitResult:
+    def _wait_for_cq(self, change_id: GerritChange, opts: Options) -> PresubmitResult:
         """Polls gerrit to see if CQ was successful.
 
         Returns a PresubmitResult representing the status of CQ.
@@ -1423,7 +1423,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         step.presentation.links[GERRIT_LINK_NAME] = change.url
 
     def _force_submit(self, change: GerritChange) -> None:
-        def submit_func():
+        def submit_func() -> None:
             self.m.gerrit.submit("force-submit change", change.id, host=change.host)
 
         # Retry submission in case Gerrit backend replication delays cause 404s.

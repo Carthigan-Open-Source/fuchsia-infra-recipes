@@ -5,11 +5,14 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
+from typing import Any
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import common
+from PB.recipe_engine import result as result_pb2
 from PB.recipe_modules.fuchsia.auto_roller.tests.full import InputProperties
 
 from RECIPE_MODULES.fuchsia import (
@@ -63,7 +66,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult:
     checkout_dir, _ = api.git_checkout(props.remote)
 
     # Do some changes to the repo.
@@ -81,8 +84,8 @@ def RunSteps(api: DEPS, props: InputProperties):
     return api.auto_roller.raw_result(change)
 
 
-def GenTests(api: TEST_DEPS):
-    def test(*args, **kwargs):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def test(*args: Any, **kwargs: Any) -> recipe_test_api.TestData:
         kwargs.setdefault("execution_timeout", 100)
         return (
             api.buildbucket_util.test(*args, **kwargs)
@@ -91,25 +94,25 @@ def GenTests(api: TEST_DEPS):
         )
 
     def properties(
-        create_unique_change_id=False,
-        dry_run=False,
-        commit_untracked=False,
-        no_tryjobs=False,
-        force_submit=False,
-        include_commit_footers=None,
-        include_sub_invs=False,
-        include_tryjobs=None,
-        labels_to_set=None,
-        labels_to_wait_on=None,
-        bot_commit=False,
-        add_gitwatcher_ignore=False,
-        reviewer_emails=None,
-        permit_recommended=False,
-        wait_for_merge=False,
-        push_timeout_secs=0,
-        wait_for_submittable=False,
-        **kwargs,
-    ):
+        create_unique_change_id: bool = False,
+        dry_run: bool = False,
+        commit_untracked: bool = False,
+        no_tryjobs: bool = False,
+        force_submit: bool = False,
+        include_commit_footers: Sequence[str] | None = None,
+        include_sub_invs: bool = False,
+        include_tryjobs: Mapping[str, Sequence[str]] | None = None,
+        labels_to_set: Mapping[str, int] | None = None,
+        labels_to_wait_on: Sequence[str] | None = None,
+        bot_commit: bool = False,
+        add_gitwatcher_ignore: bool = False,
+        reviewer_emails: Sequence[str] | None = None,
+        permit_recommended: bool = False,
+        wait_for_merge: bool = False,
+        push_timeout_secs: int = 0,
+        wait_for_submittable: bool = False,
+        **kwargs: Any,
+    ) -> recipe_test_api.TestData:
         remote = "https://fuchsia.googlesource.com/integration"
         props = {
             "remote": remote,
@@ -343,7 +346,7 @@ def GenTests(api: TEST_DEPS):
 
     yield (test("no_tryjobs") + properties(no_tryjobs=True) + api.auto_roller.success())
 
-    def previous_dry_run_attempt_data(success):
+    def previous_dry_run_attempt_data(success: bool) -> recipe_test_api.TestData:
         message = (
             PASSED_DRY_RUN_MESSAGES[-1] if success else FAILED_DRY_RUN_MESSAGES[-1]
         )

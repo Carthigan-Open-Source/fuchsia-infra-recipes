@@ -6,10 +6,12 @@
 from __future__ import annotations
 
 import functools
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
 
+from PB.recipe_engine import result as result_pb2
 from PB.recipe_modules.fuchsia.auto_roller.tests.multi_commit import InputProperties
 
 from RECIPE_MODULES.fuchsia import (
@@ -52,10 +54,10 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult:
     checkout_dir, _ = api.git_checkout(props.remote)
 
-    def edit(num):
+    def edit(num: int) -> tuple[str, None]:
         api.file.write_text(f"write {num}.txt", checkout_dir / f"{num}.txt", "data")
         return f"Create {num}.txt", None
 
@@ -67,7 +69,7 @@ def RunSteps(api: DEPS, props: InputProperties):
     return api.auto_roller.raw_result(change)
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     remote = "https://fuchsia.googlesource.com/foo"
     yield (
         api.buildbucket.test("basic")
