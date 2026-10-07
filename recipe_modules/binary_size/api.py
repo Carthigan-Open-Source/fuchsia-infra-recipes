@@ -4,9 +4,13 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api, step_data
+
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    builder_common as builder_common_pb2,
+)
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -25,7 +29,9 @@ class BinarySizeApi(recipe_api.RecipeApi):
     # https://fuchsia.googlesource.com/infra/infra/+/main/cmd/size_diff/ci.go.
     CI_BUILD_NOT_SUCCESSFUL_EXIT_CODE = 20
 
-    def check_budgets(self, step_name, binary_sizes_json_input):
+    def check_budgets(
+        self, step_name: str, binary_sizes_json_input: config_types.Path
+    ) -> None:
         """Check if the input binary sizes object exceeds one or more budgets.
 
         Args:
@@ -66,12 +72,12 @@ class BinarySizeApi(recipe_api.RecipeApi):
 
     def diff_ci(
         self,
-        step_name,
-        gitiles_remote,
-        base_commit,
-        ci_builder,
-        binary_sizes_json_input,
-    ):
+        step_name: str,
+        gitiles_remote: str,
+        base_commit: str,
+        ci_builder: builder_common_pb2.BuilderID,
+        binary_sizes_json_input: config_types.Path,
+    ) -> tuple[step_data.StepData, dict[str, Any] | None]:
         """Compute diff of the input binary sizes object against a binary sizes
         object from CI.
 
@@ -136,12 +142,12 @@ class BinarySizeApi(recipe_api.RecipeApi):
 
     def diff_product_size(
         self,
-        assembly_manifest_path,
-        gitiles_remote,
-        base_commit,
-        ci_builder,
-        tool,
-    ):
+        assembly_manifest_path: config_types.Path | str,
+        gitiles_remote: str,
+        base_commit: str,
+        ci_builder: builder_common_pb2.BuilderID,
+        tool: config_types.Path | str,
+    ) -> None:
         """Compute product size diff based on current build's assembly manifest
         against base commit build's assembly manifest.
 
@@ -212,21 +218,25 @@ class BinarySizeApi(recipe_api.RecipeApi):
         )
 
     @property
-    def _size_check_tool(self):
+    def _size_check_tool(self) -> config_types.Path:
         return self.m.cipd_ensure(
             self.resource("size_check/cipd.ensure"),
             "fuchsia/infra/size_check/${platform}",
         )
 
-    def _run_size_check(self, step_name, args, **kwargs):
+    def _run_size_check(
+        self, step_name: str, args: list[Any], **kwargs: Any
+    ) -> step_data.StepData:
         return self.m.step(step_name, [self._size_check_tool] + args, **kwargs)
 
     @property
-    def _size_diff_tool(self):
+    def _size_diff_tool(self) -> config_types.Path:
         return self.m.cipd_ensure(
             self.resource("size_diff/cipd.ensure"),
             "fuchsia/infra/size_diff/${platform}",
         )
 
-    def _run_size_diff(self, step_name, args, **kwargs):
+    def _run_size_diff(
+        self, step_name: str, args: list[Any], **kwargs: Any
+    ) -> step_data.StepData:
         return self.m.step(step_name, [self._size_diff_tool] + args, **kwargs)
