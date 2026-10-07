@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -27,7 +28,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
     repo: repo_module.TEST_API
 
 
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     api.repo.checkout_from_build_input(
         remote="https://fuchsia.googlesource.com/manifest",
         path=api.path.start_dir,
@@ -38,7 +39,7 @@ def RunSteps(api: DEPS):
     )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     snapshot_data = api.repo.snapshot(
         step_name="get snapshot",
         projects=["foo/bar", "bar/baz"],

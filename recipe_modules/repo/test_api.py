@@ -4,11 +4,15 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+
 from recipe_engine import recipe_test_api
 
 
 class RepoTestApi(recipe_test_api.RecipeTestApi):
-    def snapshot(self, step_name, projects):
+    def snapshot(
+        self, step_name: str, projects: Iterable[str]
+    ) -> recipe_test_api.TestData:
         ret = self.step_data(
             f"{step_name}.repo list",
             stdout=self.m.raw_io.output_text(

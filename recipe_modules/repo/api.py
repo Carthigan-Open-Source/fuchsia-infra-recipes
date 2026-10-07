@@ -5,9 +5,9 @@
 from __future__ import annotations
 
 import datetime
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api, step_data
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -19,8 +19,12 @@ class RepoApi(recipe_api.RecipeApi):
     m: DEPS
 
     def checkout_from_build_input(
-        self, remote, path, fallback_ref=None, timeout=datetime.timedelta(minutes=15)
-    ):
+        self,
+        remote: str,
+        path: config_types.Path,
+        fallback_ref: str | None = None,
+        timeout: datetime.timedelta = datetime.timedelta(minutes=15),
+    ) -> None:
         """Checkout a meta-repository from the build input.
 
         If the build input has a GitilesCommit which matches the specified
@@ -63,7 +67,7 @@ class RepoApi(recipe_api.RecipeApi):
                 self._run(f"repo init {remote}", args)
                 self._run("repo sync", ["sync"], timeout=timeout)
 
-    def snapshot(self, step_name, path):
+    def snapshot(self, step_name: str, path: config_types.Path) -> dict[str, str]:
         """Get a snapshot of project revisions in a repo meta-repository.
 
         This is comparable to a Jiri snapshot, albeit much more lightweight. It
@@ -90,13 +94,15 @@ class RepoApi(recipe_api.RecipeApi):
             return snapshot
 
     @property
-    def _repo_tool(self):
+    def _repo_tool(self) -> config_types.Path:
         return self.m.cipd_ensure(
             self.resource("cipd.ensure"),
             "fuchsia/infra/repo",
         )
 
-    def _run(self, step_name, args, **kwargs):
+    def _run(
+        self, step_name: str, args: list[Any], **kwargs: Any
+    ) -> step_data.StepData:
         return self.m.step(
             step_name, [self._repo_tool] + args, infra_step=True, **kwargs
         )
