@@ -10,7 +10,7 @@ import datetime
 import hashlib
 import re
 from collections.abc import Callable, Mapping, Sequence
-from typing import TYPE_CHECKING, Literal, TypedDict
+from typing import TYPE_CHECKING, Any, Literal, TypedDict
 from urllib.parse import urlparse
 
 from recipe_engine import config_types, recipe_api, recipe_test_api, step_data
@@ -46,7 +46,7 @@ class GitApi(recipe_api.RecipeApi):
 
     _GIT_HASH_RE = re.compile("[0-9a-fA-F]{40}")
 
-    def __init__(self, props: InputProperties, *args, **kwargs):
+    def __init__(self, props: InputProperties, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self._trace = props.trace
         self._initialized: bool = False
@@ -93,7 +93,7 @@ class GitApi(recipe_api.RecipeApi):
         step_name: str,
         *args: str,
         config: dict[str, str] | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> step_data.StepData:
         """Return a git command step.
 
@@ -187,7 +187,7 @@ class GitApi(recipe_api.RecipeApi):
                         if self.m.path.isfile(log):
                             self.m.file.read_text(self.m.path.basename(log), log)
 
-    def apply_patchfile(self, patch: str, **kwargs) -> step_data.StepData:
+    def apply_patchfile(self, patch: str, **kwargs: Any) -> step_data.StepData:
         """Apply the specified git patch file.
 
         Args:
@@ -237,7 +237,7 @@ class GitApi(recipe_api.RecipeApi):
     def init(
         self,
         bare: bool = False,
-        **kwargs,
+        **kwargs: Any,
     ) -> step_data.StepData:
         """Create an empty git repository or re-initialize an existing one.
 
@@ -254,7 +254,7 @@ class GitApi(recipe_api.RecipeApi):
         self,
         *args: str,
         step_name: str = "config",
-        **kwargs,
+        **kwargs: Any,
     ) -> step_data.StepData:
         """Set a config.
 
@@ -268,7 +268,7 @@ class GitApi(recipe_api.RecipeApi):
         self,
         section: str,
         step_name: str = "remove section",
-        **kwargs,
+        **kwargs: Any,
     ) -> step_data.StepData:
         """Remove section from config.
 
@@ -285,7 +285,7 @@ class GitApi(recipe_api.RecipeApi):
         value: str,
         value_regex: str | None = None,
         step_name: str = "git config replace all",
-        **kwargs,
+        **kwargs: Any,
     ) -> step_data.StepData:
         """Replace all matching config lines.
 
@@ -315,7 +315,7 @@ class GitApi(recipe_api.RecipeApi):
         unshallow: bool = False,
         force: bool = False,
         max_jobs: int = 16,
-        **kwargs,
+        **kwargs: Any,
     ) -> step_data.StepData:
         """Fetch a ref.
 
@@ -388,7 +388,7 @@ class GitApi(recipe_api.RecipeApi):
         self,
         remote: str,
         url: str,
-        **kwargs,
+        **kwargs: Any,
     ) -> step_data.StepData:
         """Add a remote.
 
@@ -403,7 +403,7 @@ class GitApi(recipe_api.RecipeApi):
         pathspec: str,
         recursive: bool = False,
         step_name: str = "git rm",
-        **kwargs,
+        **kwargs: Any,
     ) -> step_data.StepData:
         """
         Remove files matching pathspec from the index.
@@ -424,7 +424,7 @@ class GitApi(recipe_api.RecipeApi):
         self,
         ref: str,
         step_name: str = "git rev-parse",
-        **kwargs,
+        **kwargs: Any,
     ) -> str:
         """Parse a ref into a revision.
 
@@ -516,7 +516,7 @@ class GitApi(recipe_api.RecipeApi):
         force: bool | Literal[2] = False,
         recursive: bool = False,
         ignore_rules: bool = False,
-        **kwargs,
+        **kwargs: Any,
     ) -> step_data.StepData:
         """Remove untracked files from working tree.
 
@@ -545,7 +545,7 @@ class GitApi(recipe_api.RecipeApi):
         ref: str | None = None,
         force: bool = False,
         branch: str | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> step_data.StepData:
         """Run a git checkout.
 
@@ -569,7 +569,7 @@ class GitApi(recipe_api.RecipeApi):
         self,
         step_name: str = "git submodule sync",
         recursive: bool = False,
-        **kwargs,
+        **kwargs: Any,
     ) -> step_data.StepData:
         """Run `git submodule sync`.
 
@@ -597,7 +597,7 @@ class GitApi(recipe_api.RecipeApi):
         fetch: bool = True,
         checkout: bool = False,
         depth: int | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> step_data.StepData:
         """Run `git submodule update`.
 
@@ -656,7 +656,7 @@ class GitApi(recipe_api.RecipeApi):
         all_files: bool = False,
         no_verify: bool = False,
         author_override: Author | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> step_data.StepData:
         """Run git commit in the current working directory.
 
@@ -723,7 +723,7 @@ class GitApi(recipe_api.RecipeApi):
         only_tracked: bool = False,
         force: bool = False,
         update: bool = False,
-        **kwargs,
+        **kwargs: Any,
     ) -> step_data.StepData:
         """Add file contents to index.
 
@@ -773,7 +773,9 @@ class GitApi(recipe_api.RecipeApi):
         lines = step.stdout.strip().split("\n")
         return lines
 
-    def status(self, step_name: str = "git status", **kwargs) -> step_data.StepData:
+    def status(
+        self, step_name: str = "git status", **kwargs: Any
+    ) -> step_data.StepData:
         """Displays the state of the working directory and staging area.
 
         Args:
@@ -792,7 +794,7 @@ class GitApi(recipe_api.RecipeApi):
         line_termination: bool = False,
         file: str | None = None,
         test_data: str = "hello",
-        **kwargs,
+        **kwargs: Any,
     ) -> step_data.StepData:
         """List files in index.
 
@@ -840,7 +842,7 @@ class GitApi(recipe_api.RecipeApi):
         exit_code: bool = False,
         name_only: bool = False,
         step_test_data: Callable[[], recipe_test_api.StepTestData] | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> step_data.StepData:
         """Run git diff in the current working directory.
 
@@ -904,8 +906,8 @@ class GitApi(recipe_api.RecipeApi):
         step_name: str = "git log",
         depth: int = 10,
         fmt: str | None = None,
-        test_data="aabbccdd",
-        **kwargs,
+        test_data: str = "aabbccdd",
+        **kwargs: Any,
     ) -> step_data.StepData:
         """Get git log.
 
@@ -951,7 +953,7 @@ class GitApi(recipe_api.RecipeApi):
         cc_emails: Sequence[str] | None = None,
         reviewer_emails: Sequence[str] | None = None,
         hashtags: Sequence[str] | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> step_data.StepData:
         """Upload a CL to Gerrit via `git push`.
 
@@ -996,7 +998,7 @@ class GitApi(recipe_api.RecipeApi):
         atomic: bool = False,
         options: Sequence[str] = (),
         dryrun: bool = False,
-        **kwargs,
+        **kwargs: Any,
     ) -> step_data.StepData:
         """Run a git push for a ref or sequence of refs.
 
@@ -1027,7 +1029,7 @@ class GitApi(recipe_api.RecipeApi):
         self,
         commit: str,
         strategy_option: str | None = None,
-        step_name="git cherry-pick",
+        step_name: str = "git cherry-pick",
     ) -> step_data.StepData:
         """Cherry-pick a commit.
 
@@ -1139,7 +1141,7 @@ class GitApi(recipe_api.RecipeApi):
         self,
         ref: str,
         rebase_merges: bool = False,
-        **kwargs,
+        **kwargs: Any,
     ) -> step_data.StepData:
         """Run rebase with the given arguments.
 
@@ -1159,7 +1161,7 @@ class GitApi(recipe_api.RecipeApi):
             self("git rebase abort", "rebase", "--abort", ok_ret="any")
             raise self.RebaseError("Failed to rebase")
 
-    def get_hash(self, commit: str = "HEAD", **kwargs) -> step_data.StepData:
+    def get_hash(self, commit: str = "HEAD", **kwargs: Any) -> step_data.StepData:
         """Find and return the hash of the given commit."""
         step_test_data = kwargs.pop(
             "step_test_data",
@@ -1176,7 +1178,7 @@ class GitApi(recipe_api.RecipeApi):
         exact_match: bool = True,
         expected_num: int | None = None,
         test_data: Callable[[], recipe_test_api.StepTestData] | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> list[str]:
         """Describe a commit by its tag(s).
 
@@ -1229,7 +1231,7 @@ class GitApi(recipe_api.RecipeApi):
         self,
         name: str,
         step_test_data: Callable[[], recipe_test_api.StepTestData] | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> str:
         """Find and return the URL of given remote."""
         if not step_test_data:
@@ -1247,7 +1249,7 @@ class GitApi(recipe_api.RecipeApi):
         self,
         commit: str = "HEAD",
         step_name: str = "get commit ts",
-        **kwargs,
+        **kwargs: Any,
     ) -> str:
         """Find and return the timestamp of the given commit.
 
@@ -1274,7 +1276,7 @@ class GitApi(recipe_api.RecipeApi):
         ref: str = "HEAD",
         min_baking_delay_days: int = 0,
         step_name: str = "get baked commit",
-        **kwargs,
+        **kwargs: Any,
     ) -> str | None:
         """Find and return the newest commit on ref that is older than min_baking_delay_days.
 
@@ -1351,7 +1353,7 @@ class GitApi(recipe_api.RecipeApi):
         self,
         step_name: str = "get commit author name",
         commit: str = "HEAD",
-        **kwargs,
+        **kwargs: Any,
     ) -> str:
         """Find and return the author name of the given commit.
 
@@ -1385,7 +1387,7 @@ class GitApi(recipe_api.RecipeApi):
         self,
         step_name: str = "get commit author email",
         commit: str = "HEAD",
-        **kwargs,
+        **kwargs: Any,
     ) -> str:
         """Find and return the author email of the given commit.
 
@@ -1420,7 +1422,7 @@ class GitApi(recipe_api.RecipeApi):
         step_name: str = "get commit msg",
         commit: str = "HEAD",
         oneline: bool = False,
-        **kwargs,
+        **kwargs: Any,
     ) -> str:
         """Get message of the given commit.
 
@@ -1461,7 +1463,7 @@ class GitApi(recipe_api.RecipeApi):
         commit: str = "HEAD",
         ignore_submodules: bool = True,
         test_data: Sequence[str] = ("foo/bar/baz", "foo/baz"),
-        **kwargs,
+        **kwargs: Any,
     ) -> list[str]:
         """Return a list of files changed/added/removed in a CL.
 
@@ -1633,7 +1635,7 @@ class GitApi(recipe_api.RecipeApi):
         self,
         pathspec: str,
         staged: bool = True,
-        step_name="git restore",
+        step_name: str = "git restore",
     ) -> step_data.StepData:
         """Restore working tree files.
 

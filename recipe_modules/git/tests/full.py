@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
@@ -85,7 +86,7 @@ URL = "https://fuchsia.googlesource.com/fuchsia"
 def RunSteps(
     api: DEPS,
     props: InputProperties,
-):
+) -> None:
     if props.test_trace:
         api.git("status", "status", trace=True)
         return
@@ -382,7 +383,7 @@ def RunSteps(
     )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("basic")
         + api.properties(**{"fuchsia/git": {"trace": True}})
