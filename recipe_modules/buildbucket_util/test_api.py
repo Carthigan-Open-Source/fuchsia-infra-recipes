@@ -4,6 +4,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from recipe_engine import recipe_test_api
 
 from RECIPE_MODULES.fuchsia.buildbucket_util.api import BuildbucketUtilApi
@@ -16,13 +18,13 @@ class BuildbucketUtilTestApi(recipe_test_api.RecipeTestApi):
     def test(
         self,
         name: str,
-        *args,
+        *args: Any,
         tryjob: bool = False,
         generic: bool = False,
         status: str = "SUCCESS",
         repo: str = "fuchsia",
-        **kwargs,
-    ):
+        **kwargs: Any,
+    ) -> recipe_test_api.TestData:
         """Returns a test case appropriate for yielding from GenTests().
 
         Overrides the default mock build input provided by the recipe engine
@@ -58,7 +60,7 @@ class BuildbucketUtilTestApi(recipe_test_api.RecipeTestApi):
 
         return super().test(name, *args, status=status, **kwargs) + build
 
-    def tryjob_branch(self, branch):
+    def tryjob_branch(self, branch: str) -> recipe_test_api.TestData:
         """Mocks the branch name returned by `triggering_branch`.
 
         Only valid for tests that mimic tryjobs, since the mocked step does not

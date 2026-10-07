@@ -8,7 +8,7 @@ import collections
 import datetime
 import functools
 from collections import OrderedDict
-from collections.abc import Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from typing import TYPE_CHECKING
 
 from recipe_engine import recipe_api
@@ -40,42 +40,42 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
     DEFAULT_SEARCH_TIMEOUT = DEFAULT_SEARCH_TIMEOUT
 
     @property
-    def bucket(self):
+    def bucket(self) -> str:
         if self.m.led.shadowed_bucket:
             return self.m.led.shadowed_bucket
         return self.m.buildbucket.build.builder.bucket
 
     @property
-    def is_dev_environment(self):
+    def is_dev_environment(self) -> bool:
         """Whether the current build is running in dev environment."""
         bucket_name = self.m.buildbucket.build.builder.bucket
         return "dev" in bucket_name.split(".")
 
     @property
-    def is_shadowed(self):
+    def is_shadowed(self) -> bool:
         """Whether the current builder is in a shadow bucket."""
         bucket_name = self.m.buildbucket.build.builder.bucket
         return "shadow" in bucket_name.split(".")
 
     @property
-    def is_tryjob(self):
+    def is_tryjob(self) -> bool:
         """Whether the current build is running as a tryjob."""
         bucket_name = self.m.buildbucket.build.builder.bucket
         return "try" in bucket_name.split(".")
 
     @property
-    def is_ci(self):
+    def is_ci(self) -> bool:
         """Whether the current build is running as a CI build."""
         bucket_name = self.m.buildbucket.build.builder.bucket
         return "ci" in bucket_name.split(".")
 
     @property
-    def is_dev_or_try(self):
+    def is_dev_or_try(self) -> bool:
         """Whether the current build is running as a tryjob or in dev environments."""
         return self.is_dev_environment or self.is_tryjob
 
     @functools.cached_property
-    def triggering_ref(self):
+    def triggering_ref(self) -> str | None:
         """Determine the git ref that triggered this build.
 
         - If this is a tryjob, returns the target branch for the triggering CL,
@@ -107,7 +107,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
             return ref
 
     @property
-    def triggering_branch(self):
+    def triggering_branch(self) -> str | None:
         """Return the name of the git branch that triggered this build.
 
         Returns None if the build has no build input, or if it is a CI build
@@ -119,7 +119,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
             return ref.removeprefix(branch_prefix)
         return None
 
-    def log_input_properties(self, step_name="input properties"):
+    def log_input_properties(self, step_name: str = "input properties") -> None:
         """Create a step with the build's input properties attached as a log.
 
         This is helpful to run as a first step for recipes that are always run
@@ -151,7 +151,11 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
                 properties, indent=2, sort_keys=False
             )
 
-    def full_builder_name(self, builder=None, remove_shadow=False):
+    def full_builder_name(
+        self,
+        builder: builder_common_pb2.BuilderID | None = None,
+        remove_shadow: bool = False,
+    ) -> str:
         """Retrieve the full name of the current builder.
 
         Args:
@@ -166,7 +170,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
             bucket = ".".join(part for part in bucket.split(".") if part != "shadow")
         return f"{builder.project}/{bucket}/{builder.builder}"
 
-    def build_status(self, exc):
+    def build_status(self, exc: BaseException) -> common_pb2.Status:
         """Get corresponding build status for an exception."""
         if isinstance(exc, self.m.step.InfraFailure):
             return common_pb2.INFRA_FAILURE
@@ -272,7 +276,12 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
         assert len(builds) == 1
         return builds[0]
 
-    def display_builds(self, step_name, builds, raise_on_failure=False):
+    def display_builds(
+        self,
+        step_name: str,
+        builds: Iterable[build_pb2.Build],
+        raise_on_failure: bool = False,
+    ) -> None:
         """Display build links and status for each input build.
 
         Optionally raise on build failure(s).
@@ -368,7 +377,9 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
             f"{pluralize('build', num_failed)} failed:\n\n{failure_message}",
         )
 
-    def _parse_build_commit_ids(self, builds):
+    def _parse_build_commit_ids(
+        self, builds: Iterable[build_pb2.Build]
+    ) -> OrderedDict[str, OrderedDict[str, bool]]:
         retmap = OrderedDict()
         # builds are sorted from newest to oldest.
         for build in builds:
@@ -390,7 +401,11 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
             step_result.presentation.logs["stdout"] = log
         return retmap
 
-    def _find_green_commits(self, commit_history, commit_status_map):
+    def _find_green_commits(
+        self,
+        commit_history: Iterable[str],
+        commit_status_map: Mapping[str, Mapping[str, bool]],
+    ) -> OrderedDict[str, OrderedDict[str, None]]:
         # Use OrderedDict instead of set so we can have sorted commit hashes in the log.
         retmap = OrderedDict()
         for builder in commit_status_map:
@@ -415,8 +430,8 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
         builders: Sequence[str] | None = None,
         max_age: datetime.timedelta | None = datetime.timedelta(days=1),
         n: int = 10,
-        timeout=DEFAULT_SEARCH_TIMEOUT,
-        step_name=None,
+        timeout: datetime.timedelta | int | float = DEFAULT_SEARCH_TIMEOUT,
+        step_name: str | None = None,
     ) -> list[str]:
         """Read the build results from the input builders, and find and return
         the list of common gitiles_commit ids which are BUILT and green on
@@ -483,8 +498,8 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
         commits_history: Sequence[str] | None = None,
         max_age: datetime.timedelta | None = datetime.timedelta(days=1),
         n: int = 10,
-        timeout=DEFAULT_SEARCH_TIMEOUT,
-        step_name=None,
+        timeout: datetime.timedelta | int | float = DEFAULT_SEARCH_TIMEOUT,
+        step_name: str | None = None,
     ) -> list[str]:
         """Read the build results from the input builders, and find and return
         the list of common gitiles_commit's commits which are green on
@@ -553,7 +568,9 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
                     break
         return candidate_commits
 
-    def _summary_section(self, build, truncate_length):
+    def _summary_section(
+        self, build: build_pb2.Build, truncate_length: int | float
+    ) -> str:
         url = self.m.buildbucket.build_url(build_id=build.id)
         failure_header = f"[{build.builder.builder}]({url})"
         if build.status == common_pb2.INFRA_FAILURE:
@@ -574,12 +591,12 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
 
     def summary_message(
         self,
-        raw_text,
-        truncation_message="(truncated)",
-        max_line_length=400,
-        truncate_length=None,
-        escape_markdown=True,
-    ):
+        raw_text: str,
+        truncation_message: str = "(truncated)",
+        max_line_length: int = 400,
+        truncate_length: int | float | None = None,
+        escape_markdown: bool = True,
+    ) -> str:
         """Return a `summary_markdown`-friendly message from raw text.
 
         Args:
@@ -744,7 +761,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
             return builds
 
 
-def unicode_truncate(string, max_bytes):
+def unicode_truncate(string: str, max_bytes: int | float) -> str:
     """Truncates a string while avoiding splitting unicode characters.
 
     The resulting string will have have len() <= max_bytes and will contain

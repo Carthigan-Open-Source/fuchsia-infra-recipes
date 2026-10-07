@@ -4,9 +4,13 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
+from typing import Any
 
 from recipe_engine import recipe_api, recipe_test_api
+
+from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 
 from RECIPE_MODULES.fuchsia import buildbucket_util as buildbucket_util_module
 from RECIPE_MODULES.recipe_engine import buildbucket as buildbucket_module
@@ -23,7 +27,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
     buildbucket: buildbucket_module.TEST_API
 
 
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     builds = api.buildbucket.collect_builds(
         build_ids=[
             123456789012345678,
@@ -35,8 +39,8 @@ def RunSteps(api: DEPS):
     api.buildbucket_util.display_builds("display builds", builds, raise_on_failure=True)
 
 
-def GenTests(api: TEST_DEPS):
-    def build(summary_markdown=None, **kwargs):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def build(summary_markdown: str | None = None, **kwargs: Any) -> build_pb2.Build:
         b = api.buildbucket.ci_build_message(**kwargs)
         if summary_markdown:
             b.summary_markdown = summary_markdown

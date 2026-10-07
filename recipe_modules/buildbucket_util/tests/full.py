@@ -5,11 +5,13 @@
 from __future__ import annotations
 
 import datetime
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb2,
     builder_common as builder_common_pb2,
     builds_service as builds_service_pb2,
     common as common_pb2,
@@ -38,7 +40,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
     properties: properties_module.TEST_API
 
 
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     api.buildbucket_util.log_input_properties()
 
     builds = api.buildbucket.collect_builds(
@@ -205,12 +207,12 @@ def RunSteps(api: DEPS):
 
 def gen_build_message(
     api: TEST_DEPS,
-    id_offset,
-    builder,
-    revision,
-    bucket="toolchain.ci",
-    status="SUCCESS",
-):
+    id_offset: int,
+    builder: str,
+    revision: str,
+    bucket: str = "toolchain.ci",
+    status: str = "SUCCESS",
+) -> build_pb2.Build:
     return api.buildbucket.ci_build_message(
         build_id=8945511751514863184 + id_offset,
         project="fuchsia",
@@ -221,7 +223,7 @@ def gen_build_message(
     )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     mock_search_data = api.buildbucket.simulated_multi_predicates_search_results(
         step_name="lookup build history (2).lookup existing builds",
         builds=[
