@@ -4,9 +4,10 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from collections.abc import Collection, Iterable
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api, step_data
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -19,12 +20,12 @@ class CipdResolverApi(recipe_api.RecipeApi):
 
     def resolve_common_tags(
         self,
-        ref,
-        tag_name,
-        packages,
-        packages_requiring_ref=(),
-        step_name="resolve common tags",
-    ):
+        ref: str,
+        tag_name: str,
+        packages: Iterable[str],
+        packages_requiring_ref: Collection[str] = (),
+        step_name: str = "resolve common tags",
+    ) -> list[str]:
         """Resolve tags shared by a list of CIPD packages.
 
         This is useful when attempting to resolve a version to which a group of
@@ -53,11 +54,13 @@ class CipdResolverApi(recipe_api.RecipeApi):
         return self._run(step_name, args).json.output or []
 
     @property
-    def _cipd_resolver_tool(self):
+    def _cipd_resolver_tool(self) -> config_types.Path:
         return self.m.cipd_ensure(
             self.resource("cipd.ensure"),
             "fuchsia/infra/cipd-resolver/${platform}",
         )
 
-    def _run(self, step_name, args, **kwargs):
+    def _run(
+        self, step_name: str, args: list[Any], **kwargs: Any
+    ) -> step_data.StepData:
         return self.m.step(step_name, [self._cipd_resolver_tool] + args, **kwargs)
