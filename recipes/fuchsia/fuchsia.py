@@ -481,6 +481,8 @@ def build_and_run_tests_impl(
                 json_format.MessageToDict(
                     child_input_properties, preserving_proto_field_name=True
                 ),
+                enable_swarming_cache_experiment=props.enable_swarming_cache_experiment,
+                cache_backend=props.cache_backend,
             )
 
         if (
@@ -663,8 +665,30 @@ def run_build_steps(
     presentation,
     child_build_id,
     child_input_properties,
+    enable_swarming_cache_experiment: bool = False,
+    cache_backend: str = "",
 ):
-    builder_name = f"{api.buildbucket.build.builder.builder}-subbuild"
+    base_builder = api.buildbucket.build.builder.builder
+    use_swarming_cache = False
+    if cache_backend == "swarming":
+        use_swarming_cache = True
+    elif cache_backend == "shared_cache":
+        use_swarming_cache = False
+    elif enable_swarming_cache_experiment and api.buildbucket_util.is_tryjob:
+        build_id = int(api.buildbucket.build.id or 0)
+        use_swarming_cache = build_id % 2 == 1
+
+    if use_swarming_cache:
+        builder_name = f"{base_builder}-subbuild-swarming"
+        child_input_properties["cache_backend"] = "swarming"
+        child_input_properties["use_shared_cache"] = False
+    else:
+        builder_name = f"{base_builder}-subbuild"
+
+    if enable_swarming_cache_experiment or cache_backend:
+        presentation.properties["experiment_cache_backend"] = (
+            "swarming" if use_swarming_cache else "shared_cache"
+        )
     extra_fields = {
         # We only care about these fields for the subbuild's top-level
         # "build" step, but unfortunately there's no way to create a
@@ -1431,6 +1455,27 @@ def GenTests(api: TEST_DEPS):
             "got_revision": "abcdef",
         },
         status="FAILURE",
+    )
+
+    swarming_child_build = api.subbuild.try_build_message(
+        builder="builder-subbuild-swarming",
+        input_props={"parent_id": "123123"},
+        output_props={
+            "integration-revision-count": 1,
+            "test_orchestration_inputs_digest": "abc",
+            "got_revision": "abcdef",
+            "checkout_info": {"manifest": "foo"},
+            "resultdb_sources": {
+                "gitiles_commit": {
+                    "host": "foo.googlesource.com",
+                    "project": "bar",
+                    "commit_hash": "abc123",
+                    "ref": "refs/heads/main",
+                    "position": 2134,
+                }
+            },
+        },
+        status="SUCCESS",
     )
 
     infra_failure_child_build = api.subbuild.ci_build_message(
@@ -2902,6 +2947,116 @@ def GenTests(api: TEST_DEPS):
             post_process.PropertyEquals,
             SHARDS_WITH_TEFMOCHECK_FAILURES_PROPERTY,
             [],
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "swarming_cache_experiment_arm_swarming",
+            tryjob=True,
+            build_id=8945511751514863185,
+        )
+        + properties(
+            enable_swarming_cache_experiment=True,
+            artifact_gcs_bucket="gcs-bucket",
+            mock_generate_filtered_files=True,
+        )
+        + api.subbuild.child_build_steps(builds=[swarming_child_build])
+        + api.build.load_shards(nesting="build")
+        + test_step_data()
+        + api.post_process(
+            post_process.PropertyEquals,
+            "experiment_cache_backend",
+            "swarming",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "swarming_cache_experiment_arm_shared_cache",
+            tryjob=True,
+            build_id=8945511751514863184,
+        )
+        + properties(
+            enable_swarming_cache_experiment=True,
+            artifact_gcs_bucket="gcs-bucket",
+            mock_generate_filtered_files=True,
+        )
+        + api.subbuild.child_build_steps(builds=[child_build])
+        + api.build.load_shards(nesting="build")
+        + test_step_data()
+        + api.post_process(
+            post_process.PropertyEquals,
+            "experiment_cache_backend",
+            "shared_cache",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "swarming_cache_experiment_force_swarming",
+            tryjob=True,
+            build_id=8945511751514863184,
+        )
+        + properties(
+            cache_backend="swarming",
+            artifact_gcs_bucket="gcs-bucket",
+            mock_generate_filtered_files=True,
+        )
+        + api.subbuild.child_build_steps(builds=[swarming_child_build])
+        + api.build.load_shards(nesting="build")
+        + test_step_data()
+        + api.post_process(
+            post_process.PropertyEquals,
+            "experiment_cache_backend",
+            "swarming",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "swarming_cache_experiment_force_shared_cache",
+            tryjob=True,
+            build_id=8945511751514863185,
+        )
+        + properties(
+            cache_backend="shared_cache",
+            artifact_gcs_bucket="gcs-bucket",
+            mock_generate_filtered_files=True,
+        )
+        + api.subbuild.child_build_steps(builds=[child_build])
+        + api.build.load_shards(nesting="build")
+        + test_step_data()
+        + api.post_process(
+            post_process.PropertyEquals,
+            "experiment_cache_backend",
+            "shared_cache",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "swarming_cache_experiment_ci_stays_shared_cache",
+            tryjob=False,
+            build_id=8945511751514863185,
+        )
+        + properties(
+            enable_swarming_cache_experiment=True,
+            artifact_gcs_bucket="gcs-bucket",
+            mock_generate_filtered_files=True,
+        )
+        + api.subbuild.child_build_steps(builds=[child_build])
+        + api.build.load_shards(nesting="build")
+        + test_step_data()
+        + api.post_process(
+            post_process.PropertyEquals,
+            "experiment_cache_backend",
+            "shared_cache",
         )
         + api.post_process(post_process.DropExpectation)
     )

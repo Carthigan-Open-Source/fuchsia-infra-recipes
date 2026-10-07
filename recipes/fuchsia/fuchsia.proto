@@ -108,4 +108,12 @@ message InputProperties {
 
   // Number of snapshots per source disk for shared cache.
   int32 shared_cache_snapshots_per_disk = 21;
+
+  // Enable A/B experiment comparing shared cache against Swarming named cache
+  // on persistent secondary networked disks.
+  bool enable_swarming_cache_experiment = 22;
+
+  // Cache backend to force ("shared_cache" or "swarming"). If unset and
+  // enable_swarming_cache_experiment is true, a 50/50 split is used for tryjobs.
+  string cache_backend = 23;
 }
