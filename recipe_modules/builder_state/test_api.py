@@ -4,11 +4,15 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from recipe_engine import recipe_test_api
 
 
 class BuilderStateTestApi(recipe_test_api.RecipeTestApi):
-    def __call__(self, state, prefix: str | None = None):
+    def __call__(
+        self, state: Any, prefix: str | None = None
+    ) -> recipe_test_api.TestData:
         previous_run = self.m.buildbucket.ci_build_message()
         previous_run.output.properties["state"] = self.m.json.dumps(state)
 

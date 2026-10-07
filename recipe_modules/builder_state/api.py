@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from recipe_engine import recipe_api
 
@@ -27,7 +27,7 @@ class BuilderStateApi(recipe_api.RecipeApi):
 
     m: DEPS
 
-    def __init__(self, props: InputProperties, *args, **kwargs):
+    def __init__(self, props: InputProperties, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self._purge = props.purge
 
@@ -63,7 +63,7 @@ class BuilderStateApi(recipe_api.RecipeApi):
 
         return state
 
-    def save(self, state, step_name="record state"):
+    def save(self, state: Any, step_name: str = "record state") -> None:
         """Save the current build's state to an output property.
 
         So that it can be fetched by the next build.
