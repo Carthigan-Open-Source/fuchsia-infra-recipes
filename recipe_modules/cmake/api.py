@@ -4,9 +4,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from typing import TYPE_CHECKING
 
-from recipe_engine import config_types, recipe_api
+from recipe_engine import config_types, recipe_api, step_data
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -19,17 +20,17 @@ class CMakeApi(recipe_api.RecipeApi):
 
     def build_with_ninja(
         self,
-        src_dir,
-        build_type=None,
-        cache=None,
-        cache_entries=(),
-        extra_args=(),
-        build_args=(),
-        install_cmd="install",
-        ninja_jobs=None,
-        build_dir=None,
-        install_dir=None,
-    ):
+        src_dir: config_types.Path,
+        build_type: str | None = None,
+        cache: config_types.Path | str | None = None,
+        cache_entries: Iterable[str] = (),
+        extra_args: Iterable[str | config_types.Path] = (),
+        build_args: Iterable[str] = (),
+        install_cmd: str = "install",
+        ninja_jobs: int | None = None,
+        build_dir: config_types.Path | None = None,
+        install_dir: config_types.Path | None = None,
+    ) -> config_types.Path | None:
         """
         Build with CMake and Ninja.
 
@@ -73,15 +74,15 @@ class CMakeApi(recipe_api.RecipeApi):
     # with self.build_with_ninja(), then remove this function.
     def __call__(
         self,
-        src_dir,
-        build_dir,
-        build_type=None,
-        generator="Ninja",
-        cache=None,
-        cache_entries=(),
-        extra_args=(),
-        step_name="cmake",
-    ):
+        src_dir: config_types.Path,
+        build_dir: config_types.Path,
+        build_type: str | None = None,
+        generator: str | None = "Ninja",
+        cache: config_types.Path | str | None = None,
+        cache_entries: Iterable[str] = (),
+        extra_args: Iterable[str | config_types.Path] = (),
+        step_name: str = "cmake",
+    ) -> step_data.StepData:
         base_cmd = [
             self.path / "bin" / "cmake",
             "-S",
@@ -117,14 +118,14 @@ class CMakeApi(recipe_api.RecipeApi):
         return res
 
     @property
-    def path(self):
+    def path(self) -> config_types.Path:
         return self.m.cipd_ensure(
             self.resource("cipd.ensure"),
             "fuchsia/third_party/cmake/${platform}",
             executable_path="",
         )
 
-    def _normalize(self, path):
+    def _normalize(self, path: str | config_types.Path) -> str | config_types.Path:
         # CMake only accept '/' as path delimiter, even on Windows.
         # This helper function replaces '\' with '/' on Windows platform.
         # Do not normalize recipe engine Path objects as they are already
