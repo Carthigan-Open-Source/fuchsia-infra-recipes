@@ -11,9 +11,10 @@ from __future__ import annotations
 
 import contextlib
 import datetime
-from typing import TYPE_CHECKING
+from collections.abc import Iterable, Iterator
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api
 
 from PB.recipe_modules.fuchsia.macos_sdk.properties import InputProperties
 
@@ -41,7 +42,7 @@ class MacOSSDKApi(recipe_api.RecipeApi):
 
     m: DEPS
 
-    def __init__(self, props: InputProperties, *args, **kwargs):
+    def __init__(self, props: InputProperties, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
 
         self._sdk_dir = props.sdk_dir
@@ -49,25 +50,29 @@ class MacOSSDKApi(recipe_api.RecipeApi):
         self._cipd_package = props.cipd_package or MAC_TOOLCHAIN_CIPD_PACKAGE
         self._cipd_version = props.cipd_version or MAC_TOOLCHAIN_CIPD_VERSION
 
-        self._sysroot = None
-        self._mac_toolchain = None
+        self._sysroot: config_types.Path | None = None
+        self._mac_toolchain: config_types.Path | None = None
 
         # Whether the XCode SDK environment is currently set up. Read and
         # modified only by __call__.
         self._enabled = False
 
     @property
-    def sdk_dir(self):
+    def sdk_dir(self) -> str | config_types.Path:
         assert self._sdk_dir
         return self._sdk_dir
 
     @property
-    def sysroot(self):
+    def sysroot(self) -> config_types.Path:
         assert self._sysroot
         return self._sysroot
 
     @contextlib.contextmanager
-    def __call__(self, kind="mac", additional_sdks=None):
+    def __call__(
+        self,
+        kind: str = "mac",
+        additional_sdks: Iterable[tuple[str, str]] | None = None,
+    ) -> Iterator[None]:
         """Sets up the XCode SDK environment.
 
         This call is a no-op on non-Mac platforms.
@@ -166,7 +171,9 @@ class MacOSSDKApi(recipe_api.RecipeApi):
                 )
                 self._sysroot = None
 
-    def _ensure_xcode(self, kind, version, directory):
+    def _ensure_xcode(
+        self, kind: str, version: str, directory: config_types.Path
+    ) -> config_types.Path:
         """Ensures the MacOS SDK packages are installed.
 
         Args:
@@ -194,7 +201,13 @@ class MacOSSDKApi(recipe_api.RecipeApi):
         )
         return sdk_dir
 
-    def _ensure_sdk(self, kind, sdk_version, xcode_version, cache_dir):
+    def _ensure_sdk(
+        self,
+        kind: str,
+        sdk_version: str,
+        xcode_version: str,
+        cache_dir: config_types.Path,
+    ) -> None:
         """Ensures SDK package is installed.
 
         Args:
@@ -221,7 +234,7 @@ class MacOSSDKApi(recipe_api.RecipeApi):
                 sdk_path,
             )
 
-    def _get_sysroot(self):
+    def _get_sysroot(self) -> config_types.Path:
         step = self.m.step(
             "xcrun",
             [
