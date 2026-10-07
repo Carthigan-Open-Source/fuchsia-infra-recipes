@@ -48,13 +48,11 @@ def RunSteps(api: DEPS, props: InputProperties):
     recipes_path, _ = api.git_checkout(props.remote)
 
     deferred = []
-    # TODO(olivernewman): Stop allowlisting pipes after it's no longer used by
-    # gcc_toolchain.
     deferred.append(
         api.defer(
             api.recipe_testing.run_lint,
             recipes_path,
-            allowlist=r"^(pipes|shlex)$",
+            allowlist=r"^shlex$",
         )
     )
     deferred.append(api.defer(api.recipe_testing.run_unit_tests, recipes_path))
