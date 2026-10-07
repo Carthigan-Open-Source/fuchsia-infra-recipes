@@ -6,7 +6,7 @@
 from __future__ import annotations
 
 import re
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 from urllib.parse import urlparse
 
 from recipe_engine import recipe_api
@@ -22,7 +22,7 @@ class SSOApi(recipe_api.RecipeApi):
 
     m: DEPS
 
-    def __init__(self, props: InputProperties, *args, **kwargs):
+    def __init__(self, props: InputProperties, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self._hosts_to_configure_insteadof: list[str] = (
             props.hosts_to_configure_insteadof

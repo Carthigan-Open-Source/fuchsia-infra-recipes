@@ -4,7 +4,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
+from typing import Any
 
 from recipe_engine import recipe_api, recipe_test_api
 
@@ -42,7 +44,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     with api.step.nest("steps"):
         api.sso.initialize()
         api.sso.configure_insteadof("fuchsia")
@@ -62,14 +64,14 @@ def RunSteps(api: DEPS, props: InputProperties):
                 defer(api.sso.configure_insteadof, host)
 
 
-def sso_to_https(api: DEPS, sso):
+def sso_to_https(api: DEPS, sso: str) -> None:
     with api.step.nest("sso to https") as pres:
         pres.logs["sso"] = sso
         pres.logs["https"] = api.sso.sso_to_https(sso)
 
 
-def GenTests(api: TEST_DEPS):
-    def props(*args, **kwargs):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def props(*args: Any, **kwargs: Any) -> recipe_test_api.TestData:
         extra_hosts = kwargs.pop("extra_hosts", [])
         return api.properties(
             extra_hosts=extra_hosts, **api.sso.properties(*args, **kwargs)
