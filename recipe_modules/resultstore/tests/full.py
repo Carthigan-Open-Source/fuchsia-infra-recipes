@@ -4,7 +4,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
+from typing import Any
 
 from recipe_engine import recipe_api, recipe_test_api
 
@@ -36,15 +38,15 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
     properties: properties_module.TEST_API
 
 
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     bpw = api.buildproxywrap.new_instance()
     log_dir = api.path.mkdtemp(prefix="build_logs")
     with api.resultstore(log_dir, bpw.env()):
         api.step("build", ["echo", "Mission accomplished."])
 
 
-def GenTests(api: TEST_DEPS):
-    def resultstore_properties(**kwargs):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def resultstore_properties(**kwargs: Any) -> recipe_test_api.TestData:
         kwargs.setdefault(
             "resultstore_instance", "projects/fuchsia-infra/instance/default"
         )

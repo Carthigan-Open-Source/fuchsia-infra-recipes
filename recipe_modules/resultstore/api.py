@@ -4,10 +4,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api
 
 from PB.recipe_modules.fuchsia.resultstore.properties import InputProperties
 
@@ -23,7 +24,7 @@ class ResultStoreApi(recipe_api.RecipeApi):
 
     m: DEPS
 
-    def __init__(self, props: InputProperties, *args, **kwargs):
+    def __init__(self, props: InputProperties, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
 
         self._resultstore_instance = props.resultstore_instance
@@ -32,7 +33,9 @@ class ResultStoreApi(recipe_api.RecipeApi):
         self._results_url = props.results_url
 
     @contextmanager
-    def __call__(self, log_dir, proxy_env):
+    def __call__(
+        self, log_dir: config_types.Path, proxy_env: Mapping[str, Any]
+    ) -> Iterator[None]:
         """Modifies context environment before executing wrapped steps.
 
         Args:
@@ -51,7 +54,9 @@ class ResultStoreApi(recipe_api.RecipeApi):
                 # no steps
                 pass
 
-    def _env(self, working_dir, proxy_env):
+    def _env(
+        self, working_dir: config_types.Path, proxy_env: Mapping[str, Any]
+    ) -> dict[str, str]:
         # These environment variable influence the operation of the 'rsproxy'
         # tool (from the 'rsclient' package).
         # The RS_* environment variables override the corresponding
