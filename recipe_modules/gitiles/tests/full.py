@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
@@ -23,7 +24,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
     gitiles: gitiles_module.TEST_API
 
 
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     url = "https://fuchsia.googlesource.com/fuchsia?format=TEXT"
     for ref in ("refs/heads/A", "refs/heads/B"):
         api.gitiles.log(url, ref, limit=10)
@@ -47,7 +48,7 @@ def RunSteps(api: DEPS):
     assert data.decode() == "foobar"
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("basic")
         + api.gitiles.log("gitiles log: refs/heads/A", "A")
