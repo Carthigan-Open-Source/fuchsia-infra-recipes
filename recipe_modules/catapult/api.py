@@ -4,9 +4,9 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api, step_data
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -20,13 +20,13 @@ class CatapultApi(recipe_api.RecipeApi):
     m: DEPS
 
     @property
-    def _catapult(self):
+    def _catapult(self) -> config_types.Path:
         return self.m.cipd_ensure(
             self.resource("cipd.ensure"),
             "fuchsia/infra/catapult/${platform}",
         )
 
-    def upload_test_outputs(self, output_dir):
+    def upload_test_outputs(self, output_dir: config_types.Path) -> None:
         """Uploads test outputs to Catapult from a specified directory.
 
         Uploads only Catapult HistogramSet JSON files with the expected catapult
@@ -46,7 +46,9 @@ class CatapultApi(recipe_api.RecipeApi):
             with self.m.step.nest(f"upload {basename}"):
                 self._run("upload", "-url", CATAPULT_URL, "-timeout", "60s", filepath)
 
-    def _run(self, subcommand, *flags, **kwargs):
+    def _run(
+        self, subcommand: str, *flags: str | config_types.Path, **kwargs: Any
+    ) -> step_data.StepData:
         """Return a catapult command step.
 
         Args:
