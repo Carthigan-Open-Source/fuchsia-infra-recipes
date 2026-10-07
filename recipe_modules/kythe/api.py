@@ -4,9 +4,10 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from collections.abc import Container, Iterable
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -17,11 +18,11 @@ class KytheApi(recipe_api.RecipeApi):
 
     m: DEPS
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
-        self.kythe_dir = None
+        self.kythe_dir: config_types.Path | None = None
 
-    def _ensure(self):
+    def _ensure(self) -> None:
         if self.kythe_dir:
             return
 
@@ -36,7 +37,12 @@ class KytheApi(recipe_api.RecipeApi):
                 self.m.cipd.ensure(start_dir, pkgs)
                 self.kythe_dir = kythe_dir
 
-    def _merge_kzips(self, name, kzips, output_path):
+    def _merge_kzips(
+        self,
+        name: str,
+        kzips: Iterable[config_types.Path],
+        output_path: config_types.Path,
+    ) -> None:
         self.m.step(
             "make kzip executable",
             ["chmod", "+x", self.kythe_dir.joinpath("tools", "kzip")],
@@ -54,8 +60,14 @@ class KytheApi(recipe_api.RecipeApi):
         self.m.step(name, cmd)
 
     def _extract_cxx_kzips(
-        self, compdb_path, checkout_dir, build_dir, kzip_dir, corpus, vnames_path
-    ):
+        self,
+        compdb_path: config_types.Path,
+        checkout_dir: config_types.Path,
+        build_dir: config_types.Path,
+        kzip_dir: config_types.Path,
+        corpus: str,
+        vnames_path: config_types.Path | None,
+    ) -> None:
         # The version of Kythe we're using was built with glibc versions newer than the one we
         # use at runtime in infra (2.31). The binaries in the kythe version require glibc versions
         # between 2.32 and 2.39. Kythe doesn't currently distribute statically-linked binaries.
@@ -144,7 +156,13 @@ class KytheApi(recipe_api.RecipeApi):
                 cwd=build_dir,
             )
 
-    def _extract_rust_kzips(self, kzip_dir, checkout_dir, vnames_path, corpus):
+    def _extract_rust_kzips(
+        self,
+        kzip_dir: config_types.Path,
+        checkout_dir: config_types.Path,
+        vnames_path: config_types.Path | None,
+        corpus: str,
+    ) -> None:
         self.m.step(
             "make rustproject_extractor executable",
             [
@@ -165,7 +183,7 @@ class KytheApi(recipe_api.RecipeApi):
             ],
         )
 
-    def _validate(self, kzip_path):
+    def _validate(self, kzip_path: config_types.Path) -> None:
         info = self.m.step(
             "validate kzip",
             [self.kythe_dir.joinpath("tools", "kzip"), "info", "--input", kzip_path],
@@ -181,15 +199,15 @@ class KytheApi(recipe_api.RecipeApi):
 
     def extract_and_upload(
         self,
-        checkout_dir,
-        build_dir,
-        corpus,
-        gcs_bucket,
-        gcs_filename,
-        langs=("cxx", "rust"),
-        compdb_path=None,
-        vnames_path=None,
-    ):
+        checkout_dir: config_types.Path,
+        build_dir: config_types.Path,
+        corpus: str,
+        gcs_bucket: str,
+        gcs_filename: str,
+        langs: Container[str] = ("cxx", "rust"),
+        compdb_path: config_types.Path | None = None,
+        vnames_path: config_types.Path | None = None,
+    ) -> None:
         if compdb_path is None:
             compdb_path = build_dir / "compile_commands.json"
 
