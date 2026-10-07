@@ -41,7 +41,7 @@ class Build:
         api: recipe_api.RecipeApi,
         name: str,
         led_data: recipe_api.LedData,
-    ):
+    ) -> None:
         self._api = api
         self._name = name
         self._led_data = led_data
@@ -132,7 +132,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
                 changed_files = self.m.git.get_changed_files(commit="HEAD")
             parent_step.logs["changed files (raw)"] = changed_files
 
-            def is_expected_json(path):
+            def is_expected_json(path: str) -> bool:
                 # We want to ignore expected JSON files--they won't affect how recipes
                 # run. It's possible there are JSON files used as data for recipes
                 # instead of as expected test outputs, so determine which files to
@@ -141,7 +141,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
                     path
                 ).endswith(".expected")
 
-            def is_python_test_file(path):
+            def is_python_test_file(path: str) -> bool:
                 """Return True if this is a test file that we should ignore."""
                 # We want to ignore test_api.py files--they won't affect how recipes
                 # run in led, they only affect how recipes run in
@@ -167,7 +167,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
 
                 return False
 
-            def is_ignored_file(path):
+            def is_ignored_file(path: str) -> bool:
                 return is_expected_json(path) or is_python_test_file(path)
 
             filtered_changed_files = [
@@ -191,7 +191,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
 
             affected_recipes = res.json.output["recipes"]
 
-            def should_test_all_recipes(path):
+            def should_test_all_recipes(path: str) -> bool:
                 globs = (
                     "infra/config/recipes.cfg",
                     # We particularly care about running CQ for fuchsia.proto changes.

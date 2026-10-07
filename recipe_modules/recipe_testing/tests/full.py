@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import datetime
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
@@ -56,7 +57,7 @@ MAX_BUILD_AGE_SECONDS = int(datetime.timedelta(days=28).total_seconds())
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     recipes_path = api.path.start_dir / "recipe_path"
 
     api.recipe_testing.run_lint(recipes_path, allowlist=r"allowed_module")
@@ -65,7 +66,7 @@ def RunSteps(api: DEPS, props: InputProperties):
     api.recipe_testing.run_tests(recipes_path, opts=props.recipe_testing_options)
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     test = api.recipe_testing
 
     project = "fuchsia"
