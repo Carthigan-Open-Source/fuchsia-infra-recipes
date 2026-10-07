@@ -49,38 +49,38 @@ OS_TO_NAME = {
 
 
 class Platform:
-    def __init__(self, api, os, arch):
+    def __init__(self, api: DEPS, os: str, arch: str) -> None:
         self._api = api
         self._os = os
         self._arch = arch
 
     @property
-    def is_win(self):
+    def is_win(self) -> bool:
         """Returns True iff the target platform is Windows."""
         return self.os == "windows"
 
     @property
-    def is_mac(self):
+    def is_mac(self) -> bool:
         """Returns True iff the target platform is macOS."""
         return self.os == "mac"
 
     @property
-    def is_linux(self):
+    def is_linux(self) -> bool:
         """Returns True iff the target platform is Linux."""
         return self.os == "linux"
 
     @property
-    def is_fuchsia(self):
+    def is_fuchsia(self) -> bool:
         """Returns True iff the target platform is Fuchsia."""
         return self.os == "fuchsia"
 
     @property
-    def is_host(self):
+    def is_host(self) -> bool:
         """Returns True iff the target platform is host."""
         return self == self._api.platform_util.host
 
     @property
-    def os(self):
+    def os(self) -> str:
         """Returns the target os name which will be in:
         * windows
         * mac
@@ -89,50 +89,50 @@ class Platform:
         return self._os
 
     @property
-    def arch(self):
+    def arch(self) -> str:
         """Returns the target CPU architecture."""
         return self._arch
 
     @property
-    def platform(self):
+    def platform(self) -> str:
         """Returns the target platform in the <os>-<arch> format."""
         return f"{self.os}-{self.arch}"
 
     @property
-    def triple(self):
+    def triple(self) -> str:
         """Returns the target triple."""
         return PLATFORM_TO_TRIPLE[self.platform]
 
     @property
-    def normalized_platform_name(self):
+    def normalized_platform_name(self) -> str:
         """Returns the platform name, which matches the sys.platform values."""
         return OS_TO_NAME[self.os]
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.platform
 
-    def __eq__(self, other):
+    def __eq__(self, other: object) -> bool:
         if isinstance(other, Platform):
             return self._os == other._os and self._arch == other._arch
         elif isinstance(other, str):
             return self.platform == other
         return False
 
-    def __ne__(self, other):
+    def __ne__(self, other: object) -> bool:
         return not self.__eq__(other)
 
 
 class PlatformUtilApi(recipe_api.RecipeApi):
     m: DEPS
 
-    def platform(self, name):
+    def platform(self, name: str) -> Platform:
         return Platform(self.m, *name.split("-", 2))
 
-    def platform_from_triple(self, triple):
+    def platform_from_triple(self, triple: str) -> Platform:
         return Platform(self.m, *TRIPLE_TO_PLATFORM[triple].split("-", 2))
 
     @property
-    def host(self):
+    def host(self) -> Platform:
         return Platform(
             self.m,
             self.m.platform.name.replace("win", "windows"),

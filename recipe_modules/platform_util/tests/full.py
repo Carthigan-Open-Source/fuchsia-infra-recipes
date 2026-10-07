@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -26,7 +27,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
     platform: platform_module.TEST_API
 
 
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     platform = api.platform_util.platform("fuchsia-arm64")
     assert platform.is_fuchsia
     assert platform.normalized_platform_name == "fuchsia"
@@ -57,6 +58,6 @@ def RunSteps(api: DEPS):
     step_result.presentation.logs["string"] = [str(platform)]
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     for plat in ("linux", "mac", "win"):
         yield api.test(plat) + api.platform.name(plat)
