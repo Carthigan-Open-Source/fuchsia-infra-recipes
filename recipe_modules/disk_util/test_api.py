@@ -79,7 +79,7 @@ class DiskUtilTestApi(recipe_test_api.RecipeTestApi):
         self,
         path: str = "/some/path",
         architecture: str = "unknown",
-    ):
+    ) -> recipe_test_api.StepTestData:
         """Step test data stream for default usage."""
         return self.m.raw_io.stream_output_text(
             self.m.json.dumps(self.default_usage(path=path, architecture=architecture))
