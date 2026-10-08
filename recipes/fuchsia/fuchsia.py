@@ -29,12 +29,14 @@ from __future__ import annotations
 
 import datetime
 import re
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from contextlib import nullcontext
 from dataclasses import dataclass
+from typing import Any
 
 from google.protobuf import json_format, struct_pb2, timestamp_pb2
 
-from recipe_engine import post_process, recipe_api, recipe_test_api
+from recipe_engine import config_types, post_process, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
     build as build_pb2,
@@ -78,7 +80,9 @@ from RECIPE_MODULES.fuchsia import (
     testing_requests as testing_requests_module,
     testsharder as testsharder_module,
 )
+from RECIPE_MODULES.fuchsia.build.orchestration_inputs import TestOrchestrationInputs
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.fuchsia.swarming_retry.api import TaskTracker
 from RECIPE_MODULES.fuchsia.testing.api import FuchsiaTestResults
 from RECIPE_MODULES.recipe_engine import (
     buildbucket as buildbucket_module,
@@ -121,6 +125,7 @@ class DEPS(recipe_api.RecipeScriptApi):
     resultdb: resultdb_module.API
     step: step_module.API
     subbuild: subbuild_module.API
+    swarming_retry: swarming_retry_module.API
     test_filterer: test_filterer_module.API
     testing: testing_module.API
     testing_requests: testing_requests_module.API
@@ -173,7 +178,7 @@ MIN_BOOSTED_TEST_PRIORITY = 20
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
     api.buildbucket_util.log_input_properties()
 
     spec = props.spec
@@ -341,7 +346,7 @@ def previous_runs_on_patchset(api: DEPS) -> list[build_pb2.Build]:
     return [build for build in builds if build.id != api.buildbucket.build.id]
 
 
-def has_unmodified_request_properties(build: build_pb2.Build):
+def has_unmodified_request_properties(build: build_pb2.Build) -> bool:
     """
     Return True if the given build only has request_properties where the keys
     are prefixed by `$recipe_engine/`.
@@ -368,7 +373,7 @@ def run_tests_on_previous_child_build_in_subbuild(
     skip_test_shards_on_cq_retry: bool,
     only_run_previously_failed_tests: bool,
     previous_build_id: int,
-):
+) -> tuple[build_pb2.Build, bool]:
     with api.step.nest("run tests reusing previous child build") as presentation:
         builder_name = api.buildbucket.build.builder.builder
         builds = api.subbuild.launch(
@@ -409,11 +414,11 @@ def run_tests_on_previous_child_build_in_subbuild(
 
 def build_and_run_tests(
     api: DEPS,
-    spec,
-    props,
-    child_build_id,
-    nested_message=None,
-):
+    spec: Fuchsia,
+    props: InputProperties,
+    child_build_id: int | None,
+    nested_message: str | None = None,
+) -> RawResult | None:
     ctx = api.step.nest(nested_message) if nested_message else nullcontext()
     with ctx:
         return build_and_run_tests_impl(
@@ -426,10 +431,10 @@ def build_and_run_tests(
 
 def build_and_run_tests_impl(
     api: DEPS,
-    spec,
-    props,
-    child_build_id,
-):
+    spec: Fuchsia,
+    props: InputProperties,
+    child_build_id: int | None,
+) -> RawResult | None:
     orchestrator_id = str(api.buildbucket.build.id)
 
     run_fxt_tests = any(
@@ -662,12 +667,12 @@ def build_and_run_tests_impl(
 
 def run_build_steps(
     api: DEPS,
-    presentation,
-    child_build_id,
-    child_input_properties,
+    presentation: recipe_api.StepPresentation,
+    child_build_id: int | None,
+    child_input_properties: dict[str, Any],
     enable_swarming_cache_experiment: bool = False,
     cache_backend: str = "",
-):
+) -> tuple[build_pb2.Build, dict[str, Any]]:
     base_builder = api.buildbucket.build.builder.builder
     use_swarming_cache = False
     if cache_backend == "swarming":
@@ -809,7 +814,9 @@ def run_build_steps(
     return output_build, output_props
 
 
-def run_with_prebuilt_artifacts(api: DEPS, spec, props):
+def run_with_prebuilt_artifacts(
+    api: DEPS, spec: Fuchsia, props: InputProperties
+) -> TestOrchestrationInputs:
     checkout_root = api.path.mkdtemp("local_checkout")
     if props.build_dir_contents_cas_digest and props.local_build_artifacts_cas_digest:
         raise api.step.StepFailure(
@@ -876,8 +883,13 @@ def run_with_prebuilt_artifacts(api: DEPS, spec, props):
 
 
 def run_test_steps(
-    api: DEPS, props, orchestration_inputs, spec, runs_per_shard, run_all_tests=False
-):
+    api: DEPS,
+    props: InputProperties,
+    orchestration_inputs: TestOrchestrationInputs,
+    spec: Fuchsia,
+    runs_per_shard: int,
+    run_all_tests: bool = False,
+) -> tuple[list[FuchsiaTestResults], list[TaskTracker]]:
     tryjob = api.buildbucket_util.is_tryjob
 
     should_skip_passed_test_shards = (
@@ -1080,7 +1092,9 @@ def get_skipped_results_from_skipped_shards(
     return api.testing.test_results_from_skipped_shards(skipped_shards)
 
 
-def collect_test_orchestration_inputs(api: DEPS, build_proto, without_cl):
+def collect_test_orchestration_inputs(
+    api: DEPS, build_proto: build_pb2.Build, without_cl: bool
+) -> tuple[TestOrchestrationInputs, str]:
     """Downloads archived orchestration inputs from a build.
 
     Args:
@@ -1104,8 +1118,11 @@ def collect_test_orchestration_inputs(api: DEPS, build_proto, without_cl):
 
 
 def compute_ctf_fidl_coverage(
-    api: DEPS, fidl_coverage_tool_dir, fidl_coverage_api_file, results
-):
+    api: DEPS,
+    fidl_coverage_tool_dir: config_types.Path,
+    fidl_coverage_api_file: config_types.Path,
+    results: Iterable[FuchsiaTestResults],
+) -> None:
     json_output_key = "ctf_coverage_json"
     json_file_name = "ctf_fidl_coverage.json"
     json_condensed_output_key = "ctf_condensed_json"
@@ -1145,8 +1162,12 @@ def compute_ctf_fidl_coverage(
 
 
 def display_performance_results(
-    api: DEPS, perfcompare_tool_dir, results_without_cl, results_with_cl, runs_per_shard
-):
+    api: DEPS,
+    perfcompare_tool_dir: config_types.Path,
+    results_without_cl: Sequence[FuchsiaTestResults] | None,
+    results_with_cl: Sequence[FuchsiaTestResults],
+    runs_per_shard: int,
+) -> None:
     dest_dir = api.path.cleanup_dir / "perf_dataset"
     with_cl_dir = dest_dir / "with_cl"
     without_cl_dir = dest_dir / "without_cl"
@@ -1211,13 +1232,19 @@ def display_performance_results(
 
 # Convert test results into the directory layout accepted by the
 # perfcompare.py tool for a multi-boot dataset.
-def coalesce_multi_boot_dataset(api: DEPS, dest_dir, all_results):
+def coalesce_multi_boot_dataset(
+    api: DEPS,
+    dest_dir: config_types.Path,
+    all_results: Iterable[FuchsiaTestResults],
+) -> None:
     by_boot_dir = dest_dir / "by_boot"
     api.file.ensure_directory("make results directory", by_boot_dir)
     futures = []
     for boot_idx, test_results in enumerate(all_results):
 
-        def copy_perf_test_results(boot_idx, test_results):
+        def copy_perf_test_results(
+            boot_idx: int, test_results: FuchsiaTestResults
+        ) -> None:
             if not test_results.skipped:
                 api.file.copytree(
                     "copy perf test results",
@@ -1234,8 +1261,8 @@ def coalesce_multi_boot_dataset(api: DEPS, dest_dir, all_results):
 _TESTING_SHARD_NAME = "QEMU"
 
 
-def GenTests(api: TEST_DEPS):
-    def download_step_data(step_name_prefix=""):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def download_step_data(step_name_prefix: str = "") -> recipe_test_api.TestData:
         task_request_jsonish = api.testing.task_request_jsonish(
             name=_TESTING_SHARD_NAME
         )
@@ -1250,13 +1277,13 @@ def GenTests(api: TEST_DEPS):
         )
 
     def test_step_data(
-        id="610",
-        failure=False,
-        skip_download_step=False,
-        step_name_prefix="",
-        shard_name=_TESTING_SHARD_NAME,
-        **kwargs,
-    ):
+        id: str = "610",
+        failure: bool = False,
+        skip_download_step: bool = False,
+        step_name_prefix: str = "",
+        shard_name: str = _TESTING_SHARD_NAME,
+        **kwargs: Any,
+    ) -> recipe_test_api.TestData:
         outputs = ["out/path/to/output/file"]
         step_data = api.testing.task_retry_step_data(
             [api.swarming.task_result(id=id, name=shard_name, outputs=outputs)],
@@ -1272,20 +1299,20 @@ def GenTests(api: TEST_DEPS):
         return step_data
 
     def properties(
-        run_tests=True,
-        run_fxt_tests=False,
-        artifact_gcs_bucket=None,
-        max_attempts=None,
-        retry_task_on_test_failure=False,
-        tap_projects=(),
-        guitar_config=None,
-        piper_presubmit=False,
-        do_not_rebase_patch=False,
-        allow_no_tests=False,
-        upload_to_catapult=False,
-        mock_generate_filtered_files=False,
-        **kwargs,
-    ):
+        run_tests: bool = True,
+        run_fxt_tests: bool = False,
+        artifact_gcs_bucket: str | None = None,
+        max_attempts: int | None = None,
+        retry_task_on_test_failure: bool = False,
+        tap_projects: Sequence[str] = (),
+        guitar_config: Mapping[str, Any] | None = None,
+        piper_presubmit: bool = False,
+        do_not_rebase_patch: bool = False,
+        allow_no_tests: bool = False,
+        upload_to_catapult: bool = False,
+        mock_generate_filtered_files: bool = False,
+        **kwargs: Any,
+    ) -> recipe_test_api.TestData:
         test_spec = None
         if run_tests:
             test_spec = Fuchsia.Test(
@@ -2136,7 +2163,7 @@ def GenTests(api: TEST_DEPS):
 
     # Test that if one shard fails after max_attempts, there are no further
     # retries of another shard that fails.
-    def test_stopping_after_max_attempts():
+    def test_stopping_after_max_attempts() -> recipe_test_api.TestData:
         outputs = ["out/path/to/output/file"]
         return (
             api.buildbucket_util.test("stop_after_max_attempts", status="FAILURE")
@@ -2267,7 +2294,7 @@ def GenTests(api: TEST_DEPS):
 
     yield test_stopping_after_max_attempts()
 
-    def test_stopping_after_failed_affected():
+    def test_stopping_after_failed_affected() -> recipe_test_api.TestData:
         outputs = ["out/path/to/output/file"]
         return (
             api.buildbucket_util.test("stop_after_failed_affected", status="FAILURE")
@@ -2397,7 +2424,7 @@ def GenTests(api: TEST_DEPS):
 
     # This is similar to test_step_data(), except it generates expectations
     # for multiple runs of the same shard.
-    def test_step_data_perfcompare(task_id_base):
+    def test_step_data_perfcompare(task_id_base: int) -> recipe_test_api.TestData:
         shard_name = "QEMU"
         outputs = ["out/path/to/output/file"]
         task_id1 = str(task_id_base)
@@ -2432,10 +2459,12 @@ def GenTests(api: TEST_DEPS):
         return test
 
     # Test expectations for the "without CL" recipe steps of perfcompare mode.
-    def test_step_data_perfcompare_without_cl(task_id_base):
+    def test_step_data_perfcompare_without_cl(
+        task_id_base: int,
+    ) -> recipe_test_api.TestData:
         test = test_step_data_perfcompare(task_id_base)
 
-        def rename_step(old_name, new_name):
+        def rename_step(old_name: str, new_name: str) -> None:
             test.step_data[new_name] = test.step_data.pop(old_name)
 
         rename_step(
