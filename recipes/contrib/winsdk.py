@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -58,7 +59,7 @@ WINSDK_PATH = "tools/winsdk/winsdk.go"
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     # This recipe only works under windows.
     if not api.platform.is_win:
         raise api.step.InfraFailure("This recipe only works on windows")
@@ -145,7 +146,7 @@ def RunSteps(api: DEPS, props: InputProperties):
         )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     default_properties = api.properties(
         dry_run=False,
         cipd_path="fuchsia/test/winsdk",
