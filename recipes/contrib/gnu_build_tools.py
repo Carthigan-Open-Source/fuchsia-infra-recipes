@@ -7,9 +7,10 @@
 from __future__ import annotations
 
 from collections import namedtuple
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from RECIPE_MODULES.fuchsia import (
     buildbucket_util as buildbucket_util_module,
@@ -52,7 +53,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     with api.step.nest("ensure packages"):
         with api.context(infra_steps=True):
             cipd_dir = api.path.start_dir / "cipd"
@@ -215,7 +216,7 @@ def RunSteps(api: DEPS):
                 pkg_dirs.append(install_dir)
 
 
-def sysroot(api: DEPS, cipd_dir):
+def sysroot(api: DEPS, cipd_dir: config_types.Path) -> config_types.Path:
     if api.platform.is_linux:
         return cipd_dir / "sysroot"
     elif api.platform.is_mac:  # pragma: no cover
@@ -226,15 +227,15 @@ def sysroot(api: DEPS, cipd_dir):
 
 def build(
     api: DEPS,
-    name,
-    version,
-    cipd_dir,
-    patches=(),
-    options=(),
-    cflags=(),
-    cxxflags=(),
-    ldflags=(),
-):
+    name: str,
+    version: str,
+    cipd_dir: config_types.Path,
+    patches: Iterable[config_types.Path] = (),
+    options: Iterable[str] = (),
+    cflags: Iterable[str] = (),
+    cxxflags: Iterable[str] = (),
+    ldflags: Iterable[str] = (),
+) -> config_types.Path:
     work_dir = api.path.start_dir / name
 
     with api.context(infra_steps=True):
@@ -302,6 +303,6 @@ def build(
     return install_dir
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield api.buildbucket_util.test("ci")
     yield api.buildbucket_util.test("prod", bucket="prod") + api.platform.name("mac")
