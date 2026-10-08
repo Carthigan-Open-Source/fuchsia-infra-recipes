@@ -7,11 +7,16 @@ from __future__ import annotations
 
 import datetime
 import enum
+from collections.abc import Iterator
 from dataclasses import dataclass
+from typing import Any
 
 from recipe_engine import recipe_api, recipe_test_api
 
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb2,
+    common as common_pb2,
+)
 from PB.recipe_engine import result as result_pb2
 from PB.recipes.fuchsia.contrib.toolchain_cipd_ref_tagger import InputProperties
 
@@ -54,7 +59,7 @@ LLVM_OUTPUT_PROPERTY = "candidate_llvm_version"
 def RunSteps(
     api: DEPS,
     props: InputProperties,
-):
+) -> result_pb2.RawResult | None:
     refs = props.refs or ["nightly"]
 
     recent_builds = api.buildbucket_util.last_n_builds(
@@ -137,7 +142,7 @@ def set_ref(
         return SetStatus.NEWLY_SET
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     version = "git_revision:521080386e13f6708dff74e80008aa276ee3cde9"
     # roller_name="clang-rust-toolchain-latest-roller-dryrun"
     roller_name = "dryrunroller"
@@ -153,8 +158,13 @@ def GenTests(api: TEST_DEPS):
     ]
 
     def gen_build_message(
-        api, id_offset, builder, revision, bucket=roller_bucket, status="SUCCESS"
-    ):
+        api: TEST_DEPS,
+        id_offset: int,
+        builder: str,
+        revision: str,
+        bucket: str = roller_bucket,
+        status: str = "SUCCESS",
+    ) -> build_pb2.Build:
         build_res = api.buildbucket.ci_build_message(
             build_id=8945511751514863184 + id_offset,
             project="fuchsia",
@@ -174,7 +184,7 @@ def GenTests(api: TEST_DEPS):
         ],
     )
 
-    def properties(**kwargs):
+    def properties(**kwargs: Any) -> recipe_test_api.TestData:
         props = {
             "roller_name": roller_name,
             "roller_bucket": roller_bucket,
@@ -186,7 +196,7 @@ def GenTests(api: TEST_DEPS):
         props.update(kwargs)
         return api.properties(**props)
 
-    def cipd_describe(package: str, ref: str):
+    def cipd_describe(package: str, ref: str) -> recipe_test_api.TestData:
         return api.step_data(
             f"{package}.cipd describe {package}",
             api.cipd.example_describe(
