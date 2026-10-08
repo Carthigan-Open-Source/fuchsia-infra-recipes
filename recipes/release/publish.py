@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from operator import xor
 
@@ -65,7 +66,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
     with api.step.nest("check inputs"):
         if not (
             xor(bool(props.lkg_builders), bool(props.release_version))
@@ -190,7 +191,9 @@ def RunSteps(api: DEPS, props: InputProperties):
         )
 
 
-def resolve_checkout_ref(api: DEPS, lkg_builders, target_branch, release_version):
+def resolve_checkout_ref(
+    api: DEPS, lkg_builders: Iterable[str], target_branch: str, release_version: str
+) -> str:
     if lkg_builders:
         return api.lkg.revision(
             step_name="get last-known-good revision",
@@ -200,7 +203,7 @@ def resolve_checkout_ref(api: DEPS, lkg_builders, target_branch, release_version
     return target_branch or f"refs/tags/releases/{release_version}"
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("invalid_version_input", status="FAILURE")
         + api.properties(
