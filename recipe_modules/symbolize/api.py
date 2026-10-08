@@ -26,14 +26,14 @@ class SymbolizeApi(recipe_api.RecipeApi):
 
     def __call__(
         self,
-        symbolizer_tool,
-        data,
-        name="symbolize logs",
-        build_id_dirs=(),
-        debug_symbol_url=None,
-        output_path=None,
-        json_output=None,
-    ):
+        symbolizer_tool: config_types.Path,
+        data: str,
+        name: str = "symbolize logs",
+        build_id_dirs: Sequence[config_types.Path] = (),
+        debug_symbol_url: str | None = None,
+        output_path: config_types.Path | None = None,
+        json_output: config_types.Path | None = None,
+    ) -> str:
         """Invokes zircon's symbolization script to symbolize the given data.
 
         Args:

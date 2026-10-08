@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -42,7 +43,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     # Need to nest because symbolize requires a parent step. (The parent
     # step does not need to be read in but is required nonetheless.)
     with api.step.nest("nest") as presentation:
@@ -68,7 +69,7 @@ def RunSteps(api: DEPS, props: InputProperties):
             )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield api.test("debug_symbol_url") + api.properties(
         debug_symbol_url="gs://artifacts/debug"
     )

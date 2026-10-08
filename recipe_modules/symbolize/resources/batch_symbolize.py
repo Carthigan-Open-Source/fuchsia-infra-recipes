@@ -11,6 +11,8 @@ import os
 import signal
 import subprocess
 import sys
+from types import FrameType
+from typing import NoReturn
 
 
 def main() -> int:
@@ -21,7 +23,7 @@ def main() -> int:
     with open(args.input, encoding="utf-8") as f:
         data = json.load(f)
 
-    def sigterm_handler(_sig, _frame):
+    def sigterm_handler(_sig: int, _frame: FrameType | None) -> NoReturn:
         # Raise SystemExit to trigger finally blocks for cleanup.
         raise SystemExit("Interrupted by SIGTERM")
 
