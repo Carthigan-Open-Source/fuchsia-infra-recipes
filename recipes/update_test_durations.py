@@ -11,7 +11,9 @@ produce shards of approximately equal duration.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
+from typing import Any
 
 from recipe_engine import recipe_api, recipe_test_api
 
@@ -56,7 +58,7 @@ CIPD_REF = "latest"
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     # Compute a version for the CIPD packages based on the current timestamp.
     # The same version must be used for all the CIPD packages so that they can
     # be rolled in sync.
@@ -69,7 +71,12 @@ def RunSteps(api: DEPS, props: InputProperties):
             update_project_durations(api, project, cipd_version, props.dry_run)
 
 
-def update_project_durations(api: DEPS, project, cipd_version, dry_run):
+def update_project_durations(
+    api: DEPS,
+    project: InputProperties.Project,
+    cipd_version: str,
+    dry_run: bool,
+) -> None:
     previous_version_dir = api.path.mkdtemp(project.name)
     api.cipd.ensure(
         previous_version_dir,
@@ -106,8 +113,8 @@ def update_project_durations(api: DEPS, project, cipd_version, dry_run):
         )
 
 
-def GenTests(api: TEST_DEPS):
-    def properties(**kwargs):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def properties(**kwargs: Any) -> recipe_test_api.TestData:
         props = {
             "projects": [
                 {
