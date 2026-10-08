@@ -6,9 +6,10 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import recipe_api, recipe_test_api, step_data
 
 from RECIPE_MODULES.fuchsia import (
     buildbucket_util as buildbucket_util_module,
@@ -68,7 +69,7 @@ RECIPE_SALT = ""
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     compile_jobs = api.platform.cpu_count
 
     run_tests = api.platform.name == "linux"  # Mac doesn't have dejagnu.
@@ -256,7 +257,9 @@ exec %s --embed "$@"
             lib_install_dir = api.path.start_dir / "libs"
             api.file.ensure_directory("create libs dir", lib_install_dir)
 
-            def build_lib(name, configure_args=(), libtool=True):
+            def build_lib(
+                name: str, configure_args: Iterable[str] = (), libtool: bool = True
+            ) -> None:
                 with api.step.nest(name):
                     src_dir = cipd_dir.joinpath("source", name)
                     build_dir = api.path.start_dir / name
@@ -383,7 +386,9 @@ exec %s --embed "$@"
                     ] = log
                     raise error
 
-                def binutils_make_step(name, jobs, *make_args):
+                def binutils_make_step(
+                    name: str, jobs: int, *make_args: str
+                ) -> step_data.StepData:
                     cmd = ["make", f"-j{jobs}", "V=1"] + list(make_args)
                     # As of 2.32, gold/testsuite/Makefile.am unconditionally edits
                     # in a -B.../ switch to make the compiler use the just-built
@@ -491,18 +496,18 @@ exec %s --embed "$@"
         )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     binutils_revision = "3d861fdb826c2f5cf270dd5f585d0e6057e1bf4f"
 
     def test(
-        name,
-        platform="linux",
-        arch="intel",
-        bucket="ci",
-        git_repo=BINUTILS_GIT,
-        revision=binutils_revision,
-        fail=False,
-    ):
+        name: str,
+        platform: str = "linux",
+        arch: str = "intel",
+        bucket: str = "ci",
+        git_repo: str = BINUTILS_GIT,
+        revision: str = binutils_revision,
+        fail: bool = False,
+    ) -> recipe_test_api.TestData:
         return (
             api.buildbucket_util.test(
                 name,
