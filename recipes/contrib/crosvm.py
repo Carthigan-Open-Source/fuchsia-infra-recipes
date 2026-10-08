@@ -5,9 +5,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
+from typing import Any
 
-from recipe_engine import post_process, recipe_api, recipe_test_api
+from recipe_engine import config_types, post_process, recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.contrib.crosvm import InputProperties
 
@@ -80,7 +82,7 @@ LIBCAP_REF = "refs/tags/cap/v1.2.70"
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     checkout_dir, revision = api.git_checkout(
         CROSVM_REPO,
         fallback_ref=CROSVM_REF,
@@ -243,7 +245,12 @@ def RunSteps(api: DEPS, props: InputProperties):
 
 
 # Builds libcap.a and installs it in the pkgconfig.
-def build_libcap(api: DEPS, sysroot, pkg_dir, env):
+def build_libcap(
+    api: DEPS,
+    sysroot: config_types.Path,
+    pkg_dir: config_types.Path,
+    env: Mapping[str, config_types.Path | str],
+) -> None:
     checkout_dir, _ = api.git_checkout(LIBCAP_REPO, fallback_ref=LIBCAP_REF)
     api.make(
         checkout_dir / "libcap",
@@ -261,7 +268,13 @@ def build_libcap(api: DEPS, sysroot, pkg_dir, env):
 
 
 # Builds libminijail.a and installs it in the pkgconfig.
-def build_libminijail(api: DEPS, root, sysroot, pkg_dir, env):
+def build_libminijail(
+    api: DEPS,
+    root: config_types.Path,
+    sysroot: config_types.Path,
+    pkg_dir: config_types.Path,
+    env: dict[str, Any],
+) -> None:
     out_dir = root / "out"
     env = env.copy()
     env.update(
@@ -295,7 +308,7 @@ def build_libminijail(api: DEPS, root, sysroot, pkg_dir, env):
         )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (api.test("no-upload") + api.properties(upload_package=False))
     yield (api.test("upload") + api.properties(upload_package=True))
 
