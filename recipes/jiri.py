@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -62,7 +63,7 @@ GO_OS_ARCH = (
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     checkout_dir, revision = api.git_checkout(props.remote)
 
     staging_dir = api.path.mkdtemp("jiri")
@@ -116,7 +117,7 @@ def RunSteps(api: DEPS, props: InputProperties):
                         )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("ci")
         + api.buildbucket.ci_build(
