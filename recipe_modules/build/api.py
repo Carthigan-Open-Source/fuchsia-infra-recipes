@@ -10,15 +10,17 @@ import dataclasses
 import difflib
 import functools
 import json
-from typing import TYPE_CHECKING
+from collections.abc import Mapping, Sequence
+from typing import TYPE_CHECKING, Any
 
 from google.protobuf import json_format as jsonpb
 
-from recipe_engine import recipe_api
+from recipe_engine import recipe_api, step_data
 from recipe_engine.config_types import Path
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builder_common as builder_common_pb2,
+    common as common_pb2,
 )
 from PB.go.chromium.org.luci.resultdb.proto.v1.failure_reason import FailureReason
 from PB.go.chromium.org.luci.resultdb.proto.v1.test_result import TestResult
@@ -28,6 +30,7 @@ from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
     set_artifacts as fint_set_artifacts_pb2,
 )
 
+from RECIPE_MODULES.fuchsia.buildproxywrap.api import BuildProxyWrapInstance
 from RECIPE_MODULES.fuchsia.checkout.api import FuchsiaCheckoutResults
 
 from .orchestration_inputs import TestOrchestrationInputs
@@ -91,7 +94,7 @@ FAILURE_SUMMARY_LOG = "failure summary"
 BUILD_FAILED_PROPERTY = "build_failed"
 
 
-def _get_upload_filename(upload_name, source_path):
+def _get_upload_filename(upload_name: str, source_path: str) -> str:
     """Compute the filename of an uploaded file.
 
     Used to handle compressed source paths that can be optionally
@@ -113,7 +116,7 @@ def _get_upload_filename(upload_name, source_path):
     return upload_name
 
 
-def _get_assembly_manifest_path(api, build_dir):
+def _get_assembly_manifest_path(api: Any, build_dir: Path) -> Path | None:
     """Absolute path to the main assembly manifest produced by the build."""
     assembly_manifests = api.file.read_json(
         f"read {ASSEMBLY_MANIFESTS_JSON}",
@@ -134,7 +137,7 @@ def _get_assembly_manifest_path(api, build_dir):
 
 
 class NoSuchTool(Exception):
-    def __init__(self, name, cpu, os):
+    def __init__(self, name: str, cpu: str | None, os: str | None) -> None:
         super().__init__(
             f"no such tool in {TOOL_PATHS_JSON}: (name={name!r}, cpu={cpu!r}, os={os!r})"
         )
@@ -154,11 +157,11 @@ class FuchsiaBuildResults:
     bazel_sdk_name: str | None = None
 
     @property
-    def set_metadata(self):
+    def set_metadata(self) -> fint_set_artifacts_pb2.SetArtifacts.Metadata:
         return self.gn_results.fint_set_artifacts.metadata
 
     @property
-    def product_bundle_name(self):
+    def product_bundle_name(self) -> str | None:
         if self.product_bundle_override:
             return self.product_bundle_override
         product = self.set_metadata.product.split("/")[-1].split(".")[0]
@@ -168,21 +171,21 @@ class FuchsiaBuildResults:
         return None
 
     @property
-    def affected_tests(self):
+    def affected_tests(self) -> Sequence[str]:
         """Returns a list of names of tests affected by the current gerrit change."""
         if self._api.build.can_exit_early_if_unaffected(self.checkout):
             return self.fint_build_artifacts.affected_tests
         return []
 
     @property
-    def no_work(self):
+    def no_work(self) -> bool:
         """Returns whether all testing can be skipped."""
         if self._api.build.can_exit_early_if_unaffected(self.checkout):
             return self.fint_build_artifacts.build_not_affected
         return False
 
     @functools.cached_property
-    def bazel_sdk_path(self):
+    def bazel_sdk_path(self) -> Path:
         """The Bazel SDK path relative to the build output directory."""
         bazel_sdk_info = self._api.file.read_json(
             f"read {BAZEL_SDK_INFO_JSON}",
@@ -206,7 +209,7 @@ class FuchsiaBuildResults:
         )
 
     @functools.cached_property
-    def rules_fuchsia_path(self):
+    def rules_fuchsia_path(self) -> Path:
         """The rules_fuchsia path relative to the build output directory."""
         rules_fuchsia_info = self._api.file.read_json(
             f"read {RULES_FUCHSIA_INFO_JSON}",
@@ -222,7 +225,7 @@ class FuchsiaBuildResults:
         )
 
     @functools.cached_property
-    def assembly_manifest(self):
+    def assembly_manifest(self) -> Path:
         """The main assembly manifest produced by the build.
 
         Returns:
@@ -234,7 +237,7 @@ class FuchsiaBuildResults:
         return fuchsia_manifest
 
     @functools.cached_property
-    def binary_sizes(self):
+    def binary_sizes(self) -> dict[str, Any]:
         """The binary size report produced by the build.
 
         Returns:
@@ -269,7 +272,7 @@ class FuchsiaBuildResults:
         )
 
     @functools.cached_property
-    def zbi_size(self):
+    def zbi_size(self) -> int:
         if not self.product_bundle_name:  # pragma: nocover
             return 0
         product_bundles = self._api.file.read_json(
@@ -318,7 +321,7 @@ class FuchsiaBuildResults:
         )[0]
 
     @functools.cached_property
-    def ctf_artifacts_file_path(self):
+    def ctf_artifacts_file_path(self) -> Path:
         """Return the path to the ctf_artifacts.json file relative to the build directory."""
         relpath = self._api.file.read_json(
             "read ctf artifacts manifest path",
@@ -333,7 +336,7 @@ class FuchsiaBuildResults:
         )
 
     @functools.cached_property
-    def ctf_artifacts(self):
+    def ctf_artifacts(self) -> list[Path]:
         """Return the list of CTF artifacts"""
         relpaths = self._api.file.read_json(
             "read ctf artifacts manifest",
@@ -350,7 +353,7 @@ class FuchsiaBuildResults:
             for relpath in relpaths
         ]
 
-    def cipd_assembly_artifacts(self, missing_ok=True):
+    def cipd_assembly_artifacts(self, missing_ok: bool = True) -> dict[str, Path]:
         """Paths to files to include in an assembly artifacts CIPD package.
 
         cipd_assembly_artifacts.json contains a list of paths to manifests
@@ -363,7 +366,7 @@ class FuchsiaBuildResults:
         referenced by cipd_assembly_inputs.json.
         """
 
-        def abspath(relpath_in_build_dir):
+        def abspath(relpath_in_build_dir: str) -> Path:
             return self._api.path.cast_to_path(
                 self._api.path.realpath(self.build_dir / relpath_in_build_dir)
             )
@@ -405,7 +408,7 @@ class FuchsiaBuildResults:
         return copy_mapping
 
     @functools.cached_property
-    def platform_artifacts(self):
+    def platform_artifacts(self) -> Path:
         """Parses the `platform_artifacts` build api module to return the path
         containing the platform artifacts (such as AIBs).
 
@@ -424,7 +427,7 @@ class FuchsiaBuildResults:
         return self.build_dir / platform_artifacts[0]["path"]
 
     @functools.cached_property
-    def boards(self):
+    def boards(self) -> dict[str, dict[str, Any]]:
         """Parses the `boards` build api module to create a mapping of board
         names to their paths.
 
@@ -457,7 +460,7 @@ class FuchsiaBuildResults:
         }
 
     @functools.cached_property
-    def products(self):
+    def products(self) -> dict[str, dict[str, Any]]:
         """Parses the `products` build api module to create a mapping of product
         names to their paths.
 
@@ -490,7 +493,7 @@ class FuchsiaBuildResults:
         }
 
     @functools.cached_property
-    def board_input_bundle_sets(self):
+    def board_input_bundle_sets(self) -> dict[str, dict[str, Any]]:
         """Parses the `board_input_bundle_sets` build api module to create a
         mapping of board input bundle set names to their paths.
 
@@ -523,7 +526,7 @@ class FuchsiaBuildResults:
         }
 
     @functools.cached_property
-    def product_input_bundles(self):
+    def product_input_bundles(self) -> dict[str, dict[str, Any]]:
         """Parses the `product_input_bundles` build api module to create a
         mapping of product input bundle names to their paths.
 
@@ -556,7 +559,7 @@ class FuchsiaBuildResults:
         }
 
     @functools.cached_property
-    def partitions(self):
+    def partitions(self) -> dict[str, dict[str, Any]]:
         """Parses the `partitions` build api module to create a mapping of
         partitions configuration names to their paths.
 
@@ -589,7 +592,7 @@ class FuchsiaBuildResults:
         }
 
     @functools.cached_property
-    def generated_sources(self):
+    def generated_sources(self) -> list[str]:
         """The paths to the generated source files relative to the checkout root."""
         generated_sources = []
         for path in self.gn_results.generated_sources:
@@ -609,7 +612,7 @@ class FuchsiaBuildResults:
         return generated_sources
 
     @functools.cached_property
-    def triage_sources(self):
+    def triage_sources(self) -> list[str]:
         """The paths to the triage sources relative to the checkout root."""
         return [
             self._api.path.relpath(f, self.checkout.root_dir)
@@ -617,7 +620,7 @@ class FuchsiaBuildResults:
         ]
 
     @functools.cached_property
-    def ctf_fidl_method_summary(self):
+    def ctf_fidl_method_summary(self) -> list[str]:
         """The path to the FIDL API description relative to the checkout root.
         Returned as a list for consistency since it's from a manifest file,
         but there should be only one file in the list."""
@@ -627,29 +630,35 @@ class FuchsiaBuildResults:
         ]
 
     @functools.cached_property
-    def vnames_json_path(self):
+    def vnames_json_path(self) -> Path:
         """The path to the vnames.json relative to the checkout root."""
         return self.gn_results.vnames_json_path
 
     @property
-    def compdb_path(self):
+    def compdb_path(self) -> Path:
         return self.gn_results.compdb_path
 
-    def tool(self, name, cpu=None, os=None, **kwargs):
+    def tool(
+        self,
+        name: str,
+        cpu: str | None = None,
+        os: str | None = None,
+        **kwargs: Any,
+    ) -> Path:
         """The path to a tool of the given name and cpu."""
         return self.gn_results.tool(name, cpu, os, **kwargs)
 
     @property
-    def package_archives(self):
+    def package_archives(self) -> list[tuple[Path, dict[str, Any]]]:
         """The the list of package archive instances exposed by the package_archives build API."""
         return self.gn_results.package_archives
 
     @property
-    def exported_files(self):
+    def exported_files(self) -> list[dict[str, Any]]:
         """The the list of files exposed by the exported_files build API."""
         return self.gn_results.exported_files
 
-    def upload_artifacts(self, sign_artifacts=False):
+    def upload_artifacts(self, sign_artifacts: bool = False) -> None:
         """Upload artifacts to GCS based on the manifest emitted by the
         artifactory tool.
 
@@ -681,12 +690,12 @@ class FuchsiaBuildResults:
                 sign_artifacts=sign_artifacts,
             )
 
-    def report_binary_sizes(self):
+    def report_binary_sizes(self) -> None:
         """Reports binary_sizes output property for consumption by Gerrit."""
         with self._api.step.nest("report binary sizes") as presentation:
             presentation.properties["binary_sizes"] = self.binary_sizes
 
-    def report_zbi_size(self):
+    def report_zbi_size(self) -> None:
         if self.product_bundle_name:
             with self._api.step.nest("report zbi size") as presentation:
                 if self.zbi_size > 0:
@@ -694,7 +703,7 @@ class FuchsiaBuildResults:
                         f"{self.zbi_size} bytes"
                     )
 
-    def check_size_budgets(self):
+    def check_size_budgets(self) -> None:
         """Checks whether binary size report has 1+ budgets exceeded."""
         return self._api.binary_size.check_budgets(
             "check budgets",
@@ -703,13 +712,13 @@ class FuchsiaBuildResults:
 
     def check_size_creep(
         self,
-        gitiles_remote,
-        base_commit,
-        ci_bucket,
-        ci_builder=None,
-        gerrit_changes=None,
-        size_creep_label=None,
-    ):
+        gitiles_remote: str,
+        base_commit: str,
+        ci_bucket: str,
+        ci_builder: str | None = None,
+        gerrit_changes: Sequence[common_pb2.GerritChange] | None = None,
+        size_creep_label: str | None = None,
+    ) -> None:
         """Attempts to compute the size diff against the matching CI builder
         and checks for size creep failures.
 
@@ -729,7 +738,7 @@ class FuchsiaBuildResults:
             StepFailure: One or more size creep budgets were exceeded.
         """
 
-        def get_exceeded_components(diff):
+        def get_exceeded_components(diff: Mapping[str, Any]) -> list[dict[str, Any]]:
             return [
                 component_diff
                 for component_diff in diff["component_diffs"]
@@ -797,11 +806,11 @@ class FuchsiaBuildResults:
 
     def diff_product_size(
         self,
-        gitiles_remote,
-        base_commit,
-        ci_bucket,
-        ci_builder=None,
-    ):
+        gitiles_remote: str,
+        base_commit: str,
+        ci_bucket: str,
+        ci_builder: str | None = None,
+    ) -> None:
         """Attempts to compute the product size diff against the matching CI
         builder and writes the results to stdout log.
 
@@ -855,23 +864,23 @@ class GNResults:
     fint_params_path: Path | None = None
     fint_context: context_pb2.Context | None = None
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         # Eagerly read in the tools manifest so that it always has the same
         # step name regardless of when the caller first accesses the manifest.
         self._tools  # noqa: B018
 
     @property
-    def skip_build(self):
+    def skip_build(self) -> bool:
         """Whether it's safe to skip doing a full build."""
         return self.fint_set_artifacts.skip_build
 
     @property
-    def gn_trace_path(self):
+    def gn_trace_path(self) -> str:
         """The path to a GN trace file produced by `fint set`."""
         return self.fint_set_artifacts.gn_trace_path
 
     @functools.cached_property
-    def generated_sources(self):
+    def generated_sources(self) -> list[str]:
         """Returns the generated source files (list(str)) from the fuchsia build.
 
         The returned paths are relative to the fuchsia build directory.
@@ -883,7 +892,7 @@ class GNResults:
         )
 
     @functools.cached_property
-    def sdk_archives(self):
+    def sdk_archives(self) -> list[Path]:
         """Returns a list of absolute paths to the SDK archives."""
         archives = self._api.file.read_json(
             "read sdk_archives.json",
@@ -899,7 +908,13 @@ class GNResults:
             for archive in archives
         ]
 
-    def tool(self, name, cpu=None, os=None, mock_for_tests=True):
+    def tool(
+        self,
+        name: str,
+        cpu: str | None = None,
+        os: str | None = None,
+        mock_for_tests: bool = True,
+    ) -> Path:
         """Returns the path to the specified tool provided from the tool_paths
         manifest.
 
@@ -941,7 +956,7 @@ class GNResults:
             )
 
     @functools.cached_property
-    def _tools(self):
+    def _tools(self) -> dict[tuple[str, str, str], str]:
         tools = {}
         tool_paths_manifest = self._api.file.read_json(
             "read tool_paths manifest",
@@ -960,7 +975,7 @@ class GNResults:
         return tools
 
     @functools.cached_property
-    def package_archives(self):
+    def package_archives(self) -> list[tuple[Path, dict[str, Any]]]:
         """The the package archive instances exposed by the package_archives
         build API in the form [*(archive_path, package_props)]."""
         # Get a list of individual package archive metadata JSON files.
@@ -991,7 +1006,7 @@ class GNResults:
         return package_archives
 
     @functools.cached_property
-    def exported_files(self):
+    def exported_files(self) -> list[dict[str, Any]]:
         """The the release instances exposed by the exported_files
         build API in the form [*(name, path)]."""
         exported_files = self._api.file.read_json(
@@ -1010,7 +1025,7 @@ class GNResults:
         return exported_files
 
     @functools.cached_property
-    def triage_sources(self):
+    def triage_sources(self) -> list[Path]:
         """Returns the absolute paths of the files defined in the triage_sources
         manifest."""
         triage_sources_manifest = self._api.file.read_json(
@@ -1026,7 +1041,7 @@ class GNResults:
         ]
 
     @functools.cached_property
-    def tefmocheck_config_sources(self):
+    def tefmocheck_config_sources(self) -> list[Path]:
         """Returns the absolute paths of the files defined in the tefmocheck_rules_manifest."""
         tefmocheck_rules_manifest = self._api.file.read_json(
             "read tefmocheck_rules_manifest",
@@ -1041,7 +1056,7 @@ class GNResults:
         ]
 
     @functools.cached_property
-    def ctf_fidl_method_summary(self):
+    def ctf_fidl_method_summary(self) -> list[Path]:
         """Returns the absolute paths of the files defined in the ctf_fidl_method_summary
         manifest. (There should be only one file there.)"""
         ctf_fidl_method_summary_manifest = self._api.file.read_json(
@@ -1057,7 +1072,7 @@ class GNResults:
         ]
 
     @functools.cached_property
-    def vnames_json_path(self):
+    def vnames_json_path(self) -> Path:
         """Returns the checkout relative path to the VNames config specified in
         the Fuchsia source tree."""
         vnames_config_manifest = self._api.file.read_json(
@@ -1072,7 +1087,7 @@ class GNResults:
         return vnames_json_path
 
     @property
-    def compdb_path(self):
+    def compdb_path(self) -> Path:
         return self.build_dir / GN_COMPDB_FILENAME
 
 
@@ -1094,25 +1109,25 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     # to run, so orchestrators know to skip testing.
     NO_TESTS_TO_RUN_PROPERTY = "no_tests_to_run"
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self._emitted_output_properties = False
 
     def with_options(
         self,
-        checkout,
-        fint_params_path,
-        build_dir=None,
-        collect_coverage=False,
-        incremental=False,
-        sdk_id=None,
-        clean_check=True,
-        run_all_tests=False,
-        use_sandboxing=True,
-        testsharder_params_path=None,
-        skip_build_if_no_tests=False,
-        **kwargs,
-    ):
+        checkout: FuchsiaCheckoutResults,
+        fint_params_path: str,
+        build_dir: Path | None = None,
+        collect_coverage: bool = False,
+        incremental: bool = False,
+        sdk_id: str | None = None,
+        clean_check: bool = True,
+        run_all_tests: bool = False,
+        use_sandboxing: bool = True,
+        testsharder_params_path: str | None = None,
+        skip_build_if_no_tests: bool = False,
+        **kwargs: Any,
+    ) -> FuchsiaBuildResults | None:
         """Builds Fuchsia from a Jiri checkout.
 
         Depending on the fint parameters, may or may not build
@@ -1218,7 +1233,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             # change.
             if cached_tests is not None:
 
-                def formatted(tests_json):
+                def formatted(tests_json: Sequence[Mapping[str, Any]]) -> list[str]:
                     return self.m.json.dumps(
                         sorted(tests_json, key=lambda t: t.get("test", {}).get("name")),
                         indent=2,
@@ -1280,15 +1295,15 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     def gen(
         self,
-        checkout,
-        fint_params_path,
-        build_dir=None,
-        sdk_id=None,
-        collect_coverage=False,
-        presentation=None,
-        use_sandboxing=False,
-        set_default_release_version=True,
-    ):
+        checkout: FuchsiaCheckoutResults,
+        fint_params_path: str,
+        build_dir: Path | None = None,
+        sdk_id: str | None = None,
+        collect_coverage: bool = False,
+        presentation: recipe_api.StepPresentation | None = None,
+        use_sandboxing: bool = False,
+        set_default_release_version: bool = True,
+    ) -> GNResults:
         """Sets up and calls `gn gen`.
 
         Args:
@@ -1408,17 +1423,17 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     def _build(
         self,
-        checkout,
-        gn_results,
-        presentation,
-        allow_dirty=False,
-        artifact_gcs_bucket=None,
-        upload_namespace=None,
-        timeout_secs=90 * 60,
-        use_sandboxing=False,
-        product_bundle_override=None,
-        bazel_sdk_name=None,
-    ):
+        checkout: FuchsiaCheckoutResults,
+        gn_results: GNResults,
+        presentation: recipe_api.StepPresentation,
+        allow_dirty: bool = False,
+        artifact_gcs_bucket: str | None = None,
+        upload_namespace: str | None = None,
+        timeout_secs: int = 90 * 60,
+        use_sandboxing: bool = False,
+        product_bundle_override: str | None = None,
+        bazel_sdk_name: str | None = None,
+    ) -> FuchsiaBuildResults:
         """Runs `fint build`.
 
         Fint build consumes the GN build APIs from the build directory as
@@ -1669,7 +1684,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             bazel_sdk_name=bazel_sdk_name,
         )
 
-    def can_exit_early_if_unaffected(self, checkout):
+    def can_exit_early_if_unaffected(self, checkout: FuchsiaCheckoutResults) -> bool:
         """Returns whether or not we can safely skip building (and testing)."""
         return (
             # No changed_files -> CI, which we always want to test. fint should
@@ -1689,26 +1704,30 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             and not self._contains_manifest_change(checkout)
         )
 
-    def _contains_manifest_change(self, checkout):
+    def _contains_manifest_change(self, checkout: FuchsiaCheckoutResults) -> bool:
         for path in checkout.changed_files():
             relpath = self.m.path.relpath(path, checkout.root_dir)
             if relpath.startswith("manifests/"):  # pragma nocover
                 return True
         return False
 
-    def gn_results(self, *args, **kwargs):
+    def gn_results(self, *args: Any, **kwargs: Any) -> GNResults:
         return GNResults(self.m, *args, **kwargs)
 
-    def build_results(self, *args, **kwargs):
+    def build_results(self, *args: Any, **kwargs: Any) -> FuchsiaBuildResults:
         return FuchsiaBuildResults(self.m, *args, **kwargs)
 
-    def download_test_orchestration_inputs(self, digest):
+    def download_test_orchestration_inputs(
+        self, digest: str
+    ) -> TestOrchestrationInputs:
         return TestOrchestrationInputs.download(self.m, digest)
 
-    def test_orchestration_inputs_from_build_results(self, *args, **kwargs):
+    def test_orchestration_inputs_from_build_results(
+        self, *args: Any, **kwargs: Any
+    ) -> TestOrchestrationInputs:
         return TestOrchestrationInputs.from_build_results(self.m, *args, **kwargs)
 
-    def test_orchestration_inputs_property_name(self, without_cl):
+    def test_orchestration_inputs_property_name(self, without_cl: bool) -> str:
         if without_cl:
             return TestOrchestrationInputs.DIGEST_PROPERTY_WITHOUT_CL
         else:
@@ -1717,12 +1736,12 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     @functools.cache
     def _fint_context(
         self,
-        checkout,
-        build_dir,
-        sdk_id,
-        collect_coverage,
-        set_default_release_version=True,
-    ):
+        checkout: FuchsiaCheckoutResults,
+        build_dir: Path,
+        sdk_id: str | None,
+        collect_coverage: bool,
+        set_default_release_version: bool = True,
+    ) -> context_pb2.Context:
         """Assembles a fint Context spec."""
         release_version = None
         if checkout.release_version:
@@ -1750,12 +1769,12 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         )
 
     @property
-    def _ninja_job_count(self):
+    def _ninja_job_count(self) -> int:
         # Based on measurements, anything beyond 10*cpu_count won't improve
         # build speed. For safety, set an upper limit of 1000.
         return min(10 * self.m.platform.cpu_count, 1000)
 
-    def _fint_path(self, checkout):
+    def _fint_path(self, checkout: FuchsiaCheckoutResults) -> Path:
         """Builds and returns the path to a fint executable."""
         fint_path = self.m.path.mkdtemp("fint") / "fint"
         bootstrap_path = checkout.root_dir.joinpath(
@@ -1766,14 +1785,14 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     def _nsjail_sandbox_cmd(
         self,
-        cmd,
-        env,
-        context,
-        context_path,
-        log_dir,
-        additional_ro_mounts=None,
-        additional_rw_mounts=None,
-    ):
+        cmd: Sequence[str | Path],
+        env: dict[str, str],
+        context: context_pb2.Context,
+        context_path: Path,
+        log_dir: Path | None,
+        additional_ro_mounts: Sequence[str] | None = None,
+        additional_rw_mounts: Sequence[str] | None = None,
+    ) -> list[str | Path]:
         self.m.file.ensure_directory("ensure build directory exists", context.build_dir)
         for env_var in XDG_ENV_VARS:
             env[env_var] = "$tmpdir"
@@ -1825,16 +1844,16 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
     def _run_fint(
         self,
-        step_name,
-        command,
-        fint_path,
-        static_path,
-        context,
-        log_dir=None,
-        timeout=None,
-        use_sandboxing=False,
-        **kwargs,
-    ):
+        step_name: str,
+        command: str,
+        fint_path: Path,
+        static_path: Path,
+        context: context_pb2.Context,
+        log_dir: Path | None = None,
+        timeout: int | None = None,
+        use_sandboxing: bool = False,
+        **kwargs: Any,
+    ) -> step_data.StepData:
         log_dir = log_dir or self.m.path.mkdtemp("fint")
         context_textproto = self.m.proto.encode(context, self.m.proto.TEXTPB)
         context_path = self.m.path.mkstemp()
@@ -1890,7 +1909,12 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         step.presentation.logs["context.textproto"] = context_textproto
         return step
 
-    def _upload_buildstats_output(self, gcs_bucket, build_id, fint_build_artifacts):
+    def _upload_buildstats_output(
+        self,
+        gcs_bucket: str,
+        build_id: str,
+        fint_build_artifacts: fint_build_artifacts_pb2.BuildArtifacts,
+    ) -> None:
         """Runs the buildstats command for Fuchsia and uploads the output files to GCS."""
         if fint_build_artifacts.buildstats_json_files:
             # TODO(b/349155983): support multiple buildstats files or merge them
@@ -1904,8 +1928,12 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             )
 
     def _upload_tracing_data(
-        self, gn_results, artifact_gcs_bucket, upload_namespace, fint_build_artifacts
-    ):
+        self,
+        gn_results: GNResults,
+        artifact_gcs_bucket: str,
+        upload_namespace: str,
+        fint_build_artifacts: fint_build_artifacts_pb2.BuildArtifacts,
+    ) -> None:
         """Uploads GN and ninja tracing results for this build to GCS."""
         paths_to_upload = []
         if gn_results.gn_trace_path:
@@ -1939,7 +1967,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                     "https://fuchsia.dev/fuchsia-src/development/tracing/tutorial/converting-visualizing-a-trace#html-trace"
                 )
 
-    def _show_build_event_service_search_links(self, presentation, build_event_service):
+    def _show_build_event_service_search_links(
+        self, presentation: recipe_api.StepPresentation, build_event_service: str
+    ) -> None:
         bes_link_map = {
             "sponge": "http://sponge/invocations/",
             "resultstore": "http://go/fxbtx/",
@@ -1958,25 +1988,25 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         with self.m.step.nest(f"{build_event_service} links") as step_pres:
             step_pres.links[link_name] = link_url
 
-    def _repro_line(self):
+    def _repro_line(self) -> str:
         # Adding the extra breakline characters to express a line break in markdown
         return f"\n\nYou can reproduce this build by running `fx repro {self.m.buildbucket.build.id}`"
 
     def _run_main_build(
         self,
-        step_name,
-        main_build_path,
-        python_path,
-        static_path,
-        context,
-        output_metadata_path,
-        enable_rbe=False,
-        enable_resultstore=False,
-        timeout=None,
-        use_sandboxing=False,
-        bpw=None,
-        **kwargs,
-    ):
+        step_name: str,
+        main_build_path: Path,
+        python_path: Path,
+        static_path: Path,
+        context: context_pb2.Context,
+        output_metadata_path: Path,
+        enable_rbe: bool = False,
+        enable_resultstore: bool = False,
+        timeout: int | None = None,
+        use_sandboxing: bool = False,
+        bpw: BuildProxyWrapInstance | None = None,
+        **kwargs: Any,
+    ) -> step_data.StepData:
         context_textproto = self.m.proto.encode(context, self.m.proto.TEXTPB)
         context_path = self.m.path.mkstemp()
         self.m.file.write_proto("write fint context", context_path, context, "TEXTPB")
@@ -2129,7 +2159,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             )
         return step
 
-    def _process_rbe_metadata(self, metadata, presentation):
+    def _process_rbe_metadata(
+        self, metadata: Mapping[str, Any], presentation: recipe_api.StepPresentation
+    ) -> None:
         """Processes and uploads RBE, ResultStore, and Bazel diagnostic logs from build metadata."""
         rbe_meta = metadata.get("rbe", {})
         rs_meta = metadata.get("resultstore", {})
@@ -2212,7 +2244,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 "file": self.m.path.basename(upload_paths[0]),
             }
 
-    def _read_output_metadata(self, output_metadata_path, default_artifacts_path):
+    def _read_output_metadata(
+        self, output_metadata_path: Path, default_artifacts_path: Path
+    ) -> dict[str, Any]:
         """Reads and returns the parsed metadata JSON written by main_build.py."""
         try:
             return self.m.file.read_json(

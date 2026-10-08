@@ -5,7 +5,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
+from typing import Any
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
 
@@ -90,7 +92,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     gcs_bucket = props.gcs_bucket or "###fuchsia-build###"
     sdk_id = props.sdk_id or "sdk-id"
     remote = "https://fuchsia.googlesource.com/integration"
@@ -204,8 +206,8 @@ def RunSteps(api: DEPS, props: InputProperties):
         api.build.test_orchestration_inputs_property_name(True)
 
 
-def GenTests(api: TEST_DEPS):
-    def test(name, **kwargs):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def test(name: str, **kwargs: Any) -> recipe_test_api.TestData:
         return (
             api.buildbucket_util.test(name, **kwargs)
             # Checkout steps aren't particularly relevant to tests for the build

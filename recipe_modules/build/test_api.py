@@ -4,6 +4,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+from typing import Any
+
 from google.protobuf import json_format as jsonpb
 
 from recipe_engine import recipe_test_api
@@ -15,22 +18,27 @@ from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
 
 
 class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
-    def mock_triage_sources_manifest(self):
+    def mock_triage_sources_manifest(self) -> list[str]:
         """Returns a mock triage_sources.json file."""
         return ["../../config.triage", "../../other/config.triage"]
 
-    def mock_tefmocheck_rules_manifest(self):
+    def mock_tefmocheck_rules_manifest(self) -> list[str]:
         """Returns a mock tefmocheck_rules_manifest.json file."""
         return [
             "../../tools/testing/tefmocheck/check-configs.yaml",
             "../../vendor/google/tools/testing/tefmocheck/private-check-configs.yaml",
         ]
 
-    def mock_ctf_fidl_methods_manifest(self):
+    def mock_ctf_fidl_methods_manifest(self) -> list[str]:
         """returns a mock ctf_fidl_method_summary.json file."""
         return ["ctf_fidl_method_summary.json"]
 
-    def create_shards(self, with_multipliers=False, nesting=None, with_skipped=False):
+    def create_shards(
+        self,
+        with_multipliers: bool = False,
+        nesting: str | None = None,
+        with_skipped: bool = False,
+    ) -> recipe_test_api.TestData:
         """Returns mock step data for test shards.
 
         This should be used by any test which expects to shard tests.
@@ -82,7 +90,9 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
             step_name = f"{nesting}.{step_name}"
         return self.m.testsharder.execute(step_name=step_name, shards=shards)
 
-    def fint_build_artifacts_proto(self, **kwargs):
+    def fint_build_artifacts_proto(
+        self, **kwargs: Any
+    ) -> fint_build_artifacts_pb2.BuildArtifacts:
         final_kwargs = {
             "built_images": [
                 {"name": "zircon-a", "type": "zbi", "path": "fuchsia.zbi"}
@@ -94,13 +104,13 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
         final_kwargs.update(kwargs)
         return jsonpb.ParseDict(final_kwargs, fint_build_artifacts_pb2.BuildArtifacts())
 
-    def fint_build_artifacts(self, **kwargs):
+    def fint_build_artifacts(self, **kwargs: Any) -> recipe_test_api.TestData:
         proto = self.fint_build_artifacts_proto(**kwargs)
         return self.step_data(
             "build.read fint build artifacts", self.m.file.read_proto(proto)
         )
 
-    def fint_set_artifacts(self, **kwargs):
+    def fint_set_artifacts(self, **kwargs: Any) -> recipe_test_api.TestData:
         final_kwargs = {
             "metadata": {
                 "product": "//products/core.gni",
@@ -113,7 +123,11 @@ class FuchsiaBuildTestApi(recipe_test_api.RecipeTestApi):
             self.m.file.read_proto(fint_set_artifacts_pb2.SetArtifacts(**final_kwargs)),
         )
 
-    def load_shards(self, nesting=None, shards=None):
+    def load_shards(
+        self,
+        nesting: str | None = None,
+        shards: Sequence[dict[str, Any]] | None = None,
+    ) -> recipe_test_api.TestData:
         prefix = f"{nesting}." if nesting else ""
         default_shards = [
             {

@@ -5,6 +5,8 @@
 from __future__ import annotations
 
 import dataclasses
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Any
 
 from recipe_engine import recipe_api
 from recipe_engine.config_types import Path
@@ -15,6 +17,9 @@ from PB.go.fuchsia.dev.fuchsia.tools.integration.fint.proto import (
 
 from RECIPE_MODULES.fuchsia.testsharder.api import Shard
 from RECIPE_MODULES.recipe_engine.swarming.api import TaskRequest
+
+if TYPE_CHECKING:
+    from .api import FuchsiaBuildResults
 
 # The path to the generated sources dir within a CAS archive.
 GENERATED_SOURCES_DIR = "generated_sources"
@@ -29,7 +34,7 @@ CTF_FIDL_METHOD_SUMMARY_JSON = "ctf_fidl_method_summary.json"
 TEFMOCHECK_CAS_MANIFEST_JSON = "tefmocheck_cas_manifest.json"
 
 
-def tool_field(tool, linux_x64=False, **kwargs):
+def tool_field(tool: str, linux_x64: bool = False, **kwargs: Any) -> Any:
     """Declare a tool to include in the test orchestration inputs.
 
     Args:
@@ -98,12 +103,12 @@ class TestOrchestrationInputs:
     @classmethod
     def from_build_results(
         cls,
-        api,
-        build_results,
-        task_requests,
-        shards,
-        include_generated_sources=False,
-    ):
+        api: Any,
+        build_results: FuchsiaBuildResults,
+        task_requests: Sequence[TaskRequest],
+        shards: Sequence[Shard],
+        include_generated_sources: bool = False,
+    ) -> TestOrchestrationInputs:
         kwargs = dict(
             _api=api,
             generated_sources=(
@@ -128,7 +133,7 @@ class TestOrchestrationInputs:
         return cls(**kwargs)
 
     @classmethod
-    def download(cls, api, digest):
+    def download(cls, api: Any, digest: str) -> TestOrchestrationInputs:
         """Downloads an archive containing TestOrchestrationInputs.
 
         Args:
@@ -243,7 +248,7 @@ class TestOrchestrationInputs:
 
         return cls(**kwargs)
 
-    def upload(self):
+    def upload(self) -> str:
         """Uploads to CAS.
 
         Returns:
@@ -258,7 +263,7 @@ class TestOrchestrationInputs:
             self._api.file.rmtree("remove archive tree", root)
             return digest
 
-    def _construct_file_tree(self):
+    def _construct_file_tree(self) -> Path:
         """Writes orchestration inputs to disk.
 
         Returns the path to the directory to which all the orchestration inputs
