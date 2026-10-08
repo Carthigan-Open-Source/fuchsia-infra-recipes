@@ -4,9 +4,9 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api, step_data
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -15,7 +15,9 @@ if TYPE_CHECKING:
 class RollerConfiguratorApi(recipe_api.RecipeApi):
     m: DEPS
 
-    def validate(self, path_to_text_proto=None):
+    def validate(
+        self, path_to_text_proto: config_types.Path | str | None = None
+    ) -> step_data.StepData:
         """Validate a rollers.textproto file."""
         subcommand = "validate"
         args = [subcommand]
@@ -31,7 +33,11 @@ class RollerConfiguratorApi(recipe_api.RecipeApi):
         except self.m.step.StepFailure:
             raise self.m.step.StepFailure("the rollers.textproto is incorrect")
 
-    def resolve(self, output_path, path_to_text_proto=None):
+    def resolve(
+        self,
+        output_path: config_types.Path,
+        path_to_text_proto: config_types.Path | str | None = None,
+    ) -> step_data.StepData:
         """Process a rollers.textproto file.
 
         Produces a corresponding JSON file at `output_path` with implicit values
@@ -48,11 +54,11 @@ class RollerConfiguratorApi(recipe_api.RecipeApi):
             stdout=self.m.raw_io.output_text(add_output_log=True, leak_to=output_path),
         )
 
-    def _run(self, name, args, **kwargs):
+    def _run(self, name: str, args: list[Any], **kwargs: Any) -> step_data.StepData:
         return self.m.step(name, [self._roller_configuration_tool] + args, **kwargs)
 
     @property
-    def _roller_configuration_tool(self):
+    def _roller_configuration_tool(self) -> config_types.Path:
         return self.m.cipd_ensure(
             self.resource("cipd.ensure"),
             "fuchsia/infra/roller-configurator/${platform}",

@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -24,7 +25,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
     buildbucket_util: buildbucket_util_module.TEST_API
 
 
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     api.roller_configurator.validate()
     api.roller_configurator.resolve(".")
 
@@ -32,7 +33,7 @@ def RunSteps(api: DEPS):
     api.roller_configurator.resolve(".", "/fuchsia")
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield api.buildbucket_util.test(
         "basic", project="fuchsia", git_repo="https://fuchsia.googlesource.com/fuchsia"
     )
