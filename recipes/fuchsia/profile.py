@@ -25,10 +25,13 @@ A separate pgo recipe will optimize using the profiles to better optimize compil
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
+from typing import Any
 
 from recipe_engine import recipe_api, recipe_test_api
 
+from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.recipe_modules.recipe_engine.led.properties import (
     InputProperties as LedInputProperties,
 )
@@ -86,7 +89,7 @@ TASK_IDS_PROPERTY = "test-swarming-task-ids"
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     build_ids = list(props.child_build_ids)
     if not props.child_build_ids:
         with api.step.nest("get builders to launch") as pres:
@@ -219,14 +222,19 @@ def RunSteps(api: DEPS, props: InputProperties):
         api.cas_util.upload(profile_dir, [profile_path])
 
 
-def get_output_property(build, property_name):
+def get_output_property(build: build_pb2.Build, property_name: str) -> Any:
     property_value = None
     if property_name in build.output.properties:
         property_value = build.output.properties[property_name]
     return property_value
 
 
-def get_builds(api: DEPS, builder_names, properties=None, step_name="launch builders"):
+def get_builds(
+    api: DEPS,
+    builder_names: Iterable[str],
+    properties: dict[str, Any] | None = None,
+    step_name: str = "launch builders",
+) -> list[str]:
     builders_to_launch = list(builder_names)
     with api.step.nest(step_name) as presentation:
         builds = api.subbuild.launch(
@@ -238,7 +246,7 @@ def get_builds(api: DEPS, builder_names, properties=None, step_name="launch buil
     return [build.build_id for build in builds.values()]
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     collect_steps = api.step_data(
         "collect",
         api.swarming.collect(
@@ -268,7 +276,7 @@ def GenTests(api: TEST_DEPS):
         ),
     )
 
-    def properties(**kwargs):
+    def properties(**kwargs: Any) -> recipe_test_api.TestData:
         props = {
             "manifest": "minimal",
             "remote": "https://fuchsia.googlesource.com/manifest",
