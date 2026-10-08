@@ -6,7 +6,9 @@
 from __future__ import annotations
 
 import enum
+from collections.abc import Iterator
 from dataclasses import dataclass
+from typing import Any
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
 
@@ -52,7 +54,7 @@ PROPERTIES = InputProperties
 def RunSteps(
     api: DEPS,
     props: InputProperties,
-):
+) -> result_pb2.RawResult | None:
     props.ref = props.ref or "integration"
 
     # TODO(nmulcahey): Get the manifest structure without checkout out all of
@@ -162,12 +164,12 @@ def set_ref(
         return SetStatus.NEWLY_SET
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     version = "0123456789ABCDEF"
     version_1 = "0123456789ABCDEF,1"
     unset_version = "DEADBEAF"
 
-    def package_test_data():
+    def package_test_data() -> recipe_test_api.StepTestData:
         data = [
             {
                 "name": "ref-set/${platform}",
@@ -186,7 +188,7 @@ def GenTests(api: TEST_DEPS):
         ]
         return api.jiri.package(data)
 
-    def properties(**kwargs):
+    def properties(**kwargs: Any) -> recipe_test_api.TestData:
         props = {
             "packages": ["ref-set/${platform}", "ref-unset/${platform}"],
             "remote": "https://fuchsia.googlesource.com/integration",
@@ -195,7 +197,7 @@ def GenTests(api: TEST_DEPS):
         props.update(kwargs)
         return api.properties(**props)
 
-    def properties_with_map(**kwargs):
+    def properties_with_map(**kwargs: Any) -> recipe_test_api.TestData:
         props = {
             "packages": [],
             "package_map": {
@@ -210,7 +212,7 @@ def GenTests(api: TEST_DEPS):
         props.update(kwargs)
         return api.properties(**props)
 
-    def cipd_describe(package: str, ref: str):
+    def cipd_describe(package: str, ref: str) -> recipe_test_api.TestData:
         return api.step_data(
             f"{package}.cipd describe {package}",
             api.cipd.example_describe(
@@ -225,7 +227,7 @@ def GenTests(api: TEST_DEPS):
         version: str,
         ref: str = "integration",
         dry_run: bool = False,
-    ):
+    ) -> recipe_test_api.TestData:
         step_name = f"{package}.cipd set-ref {package}"
         res = api.post_process(post_process.MustRun, step_name)
         if dry_run:
@@ -245,7 +247,7 @@ def GenTests(api: TEST_DEPS):
             )
         return res
 
-    def already_set(package: str):
+    def already_set(package: str) -> recipe_test_api.TestData:
         res = api.post_process(post_process.MustRun, package)
         res += api.post_process(
             post_process.DoesNotRun,
@@ -257,7 +259,7 @@ def GenTests(api: TEST_DEPS):
         )
         return res
 
-    def summary(*, newly_set: int, already_set: int):
+    def summary(*, newly_set: int, already_set: int) -> recipe_test_api.TestData:
         res = api.post_process(
             post_process.MustRun,
             f"newly set refs on {newly_set} package{'' if newly_set == 1 else 's'}",
