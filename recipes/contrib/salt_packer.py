@@ -8,9 +8,10 @@ Recipe to build GCE images with Packer.
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.contrib.salt_packer import InputProperties
 
@@ -58,7 +59,7 @@ TEMPLATE_SUFFIX = ".packer.generated.json"
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     salt_path, revision = api.git_checkout(props.repo)
 
     # Get a short revision, image names must be < 64 characters
@@ -114,7 +115,12 @@ def RunSteps(api: DEPS, props: InputProperties):
             raise api.step.StepFailure("BUILDS FAILED")
 
 
-def do_packer_builder(api: DEPS, revision, dry_run, template_path):
+def do_packer_builder(
+    api: DEPS,
+    revision: str,
+    dry_run: bool,
+    template_path: config_types.Path,
+) -> bool:
     build = api.path.basename(template_path).replace(TEMPLATE_SUFFIX, "")
     with api.step.nest(build):
         result = api.step(
@@ -160,7 +166,7 @@ def do_packer_builder(api: DEPS, revision, dry_run, template_path):
         return False
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     state_failures = """
      fail: ----------
      fail:           ID: /etc/systemd/system/gce-provider-start-agent.service
