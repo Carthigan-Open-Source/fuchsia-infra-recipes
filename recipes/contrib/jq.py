@@ -6,9 +6,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
-from recipe_engine import post_process, recipe_api, recipe_test_api
+from recipe_engine import config_types, post_process, recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.contrib.jq import InputProperties
 
@@ -79,7 +80,7 @@ LINUX_SYSROOT_PKG = (
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     cipd_dir = api.path.start_dir / "cipd"
     with api.context(infra_steps=True):
         to_ensure = list(CIPD_DEPENDENCIES)
@@ -190,7 +191,7 @@ def RunSteps(api: DEPS, props: InputProperties):
         )
 
 
-def sysroot(api: DEPS, cipd_dir):
+def sysroot(api: DEPS, cipd_dir: config_types.Path) -> config_types.Path:
     if api.platform.is_linux:
         return cipd_dir / LINUX_SYSROOT_PKG[-1]
     elif api.platform.is_mac:
@@ -199,7 +200,7 @@ def sysroot(api: DEPS, cipd_dir):
     raise api.step.StepFailure("unsupported platform")  # pragma: no cover
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield api.test("mac") + api.platform.name("mac")
     yield (
         api.test("linux_dry_run")
