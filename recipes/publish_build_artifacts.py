@@ -6,9 +6,10 @@
 from __future__ import annotations
 
 import string
+from collections.abc import Iterator
 from dataclasses import dataclass
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.publish_build_artifacts import InputProperties
 
@@ -56,7 +57,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest,
         remote=props.remote,
@@ -149,16 +150,16 @@ def RunSteps(api: DEPS, props: InputProperties):
 
 def publish_artifact(
     api: DEPS,
-    publish,
-    name,
-    path,
-    checkout_root,
-    remote,
-    cas_digests,
-    cipd_pkg=None,
-    gcs_bucket=None,
-    gcs_path=None,
-):
+    publish: bool,
+    name: str,
+    path: config_types.Path,
+    checkout_root: config_types.Path,
+    remote: str,
+    cas_digests: dict[str, str],
+    cipd_pkg: str | None = None,
+    gcs_bucket: str | None = None,
+    gcs_path: str | None = None,
+) -> None:
     with api.step.nest(f"publish artifact: {name}"):
         maybe_upload_cipd(
             api,
@@ -182,7 +183,13 @@ def publish_artifact(
         )
 
 
-def with_package_metadata(api: DEPS, name, path, checkout_root, remote):
+def with_package_metadata(
+    api: DEPS,
+    name: str,
+    path: config_types.Path,
+    checkout_root: config_types.Path,
+    remote: str,
+) -> config_types.Path:
     pkg_root = api.path.mkdtemp(name)
     api.file.copy(
         name=f"copy {name} to build artifact directory",
@@ -212,8 +219,15 @@ License File: LICENSE
 
 
 def maybe_upload_cipd(
-    api: DEPS, publish, name, path, checkout_root, remote, cas_digests, cipd_pkg
-):
+    api: DEPS,
+    publish: bool,
+    name: str,
+    path: config_types.Path,
+    checkout_root: config_types.Path,
+    remote: str,
+    cas_digests: dict[str, str],
+    cipd_pkg: str | None,
+) -> None:
     if not cipd_pkg:
         return
 
@@ -234,7 +248,15 @@ def maybe_upload_cipd(
     )
 
 
-def maybe_upload_gcs(api: DEPS, publish, name, path, cas_digests, gcs_bucket, gcs_path):
+def maybe_upload_gcs(
+    api: DEPS,
+    publish: bool,
+    name: str,
+    path: config_types.Path,
+    cas_digests: dict[str, str],
+    gcs_bucket: str | None,
+    gcs_path: str | None,
+) -> None:
     assert bool(gcs_bucket) == bool(gcs_path), (
         f"{name}: both gcs_bucket and gcs_path need to be specified, or neither."
     )
@@ -256,8 +278,8 @@ def maybe_upload_gcs(api: DEPS, publish, name, path, cas_digests, gcs_bucket, gc
     )
 
 
-def GenTests(api: TEST_DEPS):
-    def test(name, tryjob=False):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def test(name: str, tryjob: bool = False) -> recipe_test_api.TestData:
         repo = "https://fuchsia.googlesource.com/integration"
         properties = InputProperties(
             publish=not tryjob,
