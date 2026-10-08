@@ -6,9 +6,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.contrib.bindgen import InputProperties
 
@@ -68,7 +69,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     if not props.remote:
         props.remote = "https://fuchsia.googlesource.com/third_party/github.com/rust-lang/rust-bindgen"
     if not props.revision:
@@ -283,7 +284,9 @@ def RunSteps(api: DEPS, props: InputProperties):
         )
 
 
-def ensure_prebuilts(api: DEPS, host_triple, rust_version, llvm_version):
+def ensure_prebuilts(
+    api: DEPS, host_triple: str, rust_version: str, llvm_version: str
+) -> config_types.Path:
     with api.context(infra_steps=True):
         cipd_dir = api.path.start_dir / "cipd"
         pkgs = api.cipd.EnsureFile()
@@ -301,7 +304,7 @@ def ensure_prebuilts(api: DEPS, host_triple, rust_version, llvm_version):
         return cipd_dir
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     test_cipd = "fuchsia/third_party/rust_bindgen/${platform}"
     yield (
         api.test("ci_linux_x64")
