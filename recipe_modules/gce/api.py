@@ -4,9 +4,10 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from collections.abc import Iterable, Mapping
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -20,7 +21,7 @@ class GCEApi(recipe_api.RecipeApi):
 
     m: DEPS
 
-    def _swarming_host(self):
+    def _swarming_host(self) -> str:
         """Returns the swarming host this task is running on"""
         swarming_url_elems = self.m.buildbucket.backend_hostname.split(".")
         swarming_host = ""
@@ -30,12 +31,12 @@ class GCEApi(recipe_api.RecipeApi):
 
     def create_botanist_config(
         self,
-        gcem_host,
-        gcem_cloud_project,
-        gcem_machine_shape,
-        swarming_task_id,
-        output_path,
-    ):
+        gcem_host: str,
+        gcem_cloud_project: str,
+        gcem_machine_shape: str,
+        swarming_task_id: str,
+        output_path: config_types.Path,
+    ) -> None:
         """Creates the config used by GCE targets in botanist.
 
         See https://cs.opensource.google/fuchsia/fuchsia/+/main:tools/botanist/target/gce.go;l=146
@@ -67,14 +68,14 @@ class GCEApi(recipe_api.RecipeApi):
 
     def create_image(
         self,
-        gcem_host,
-        gcem_cloud_project,
-        image_manifest,
-        swarming_task_id,
-        gcs_bucket,
-        namespace,
-        timeout_secs=5 * 60,
-    ):
+        gcem_host: str,
+        gcem_cloud_project: str,
+        image_manifest: Iterable[Mapping[str, Any]],
+        swarming_task_id: str,
+        gcs_bucket: str,
+        namespace: str,
+        timeout_secs: int = 5 * 60,
+    ) -> None:
         """Uses a build's UEFI disk artifact to create a fuchsia image on google compute.
 
         Args:
