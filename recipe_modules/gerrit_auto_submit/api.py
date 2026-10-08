@@ -80,7 +80,10 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
     Gerrit project.config permissions required by service accounts that use this
     module's `__call__` method:
       - label-Commit-Queue
-      - labelAs-Commit-Queue
+      - labelAs-Commit-Queue, with a range that includes 0: the quota takeover
+        clears the triggering user's vote by setting 0 on their behalf, and
+        Gerrit range-checks 0 for on-behalf-of votes even though it always
+        permits 0 for a caller's own vote.
       - labelAs-Fuchsia-Auto-Submit (or whatever auto-submit label you use)
       - rebase
     """
@@ -490,6 +493,66 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             .get("_account_id")
         )
 
+    def _vote_commit_queue(
+        self,
+        gerrit_host: str,
+        change: Change,
+        name: str,
+        value: int,
+        on_behalf_of: int | None,
+    ) -> None:
+        self.m.gerrit.set_review(
+            name=name,
+            change_id=self.m.url.unquote(change["id"]),
+            labels={"Commit-Queue": value},
+            on_behalf_of=on_behalf_of,
+            host=gerrit_host,
+            notify="NONE",
+            timeout=GERRIT_TIMEOUT,
+        )
+
+    def _restore_cq_votes(
+        self, gerrit_host: str, change: Change, votes: Sequence[dict]
+    ) -> None:
+        for vote in votes:
+            self._vote_commit_queue(
+                gerrit_host,
+                change,
+                name=f"restore CQ+2 for {vote['email']}",
+                value=2,
+                on_behalf_of=vote["_account_id"],
+            )
+
+    def _take_over_commit_queue(self, gerrit_host: str, change: Change) -> bool:
+        """Re-casts the existing CQ+2 as the bot so CV bills the bot's quota.
+
+        CV picks the earliest max-value CQ vote as the trigger, so simply adding
+        the bot's vote leaves the run billed to the original voter. Every
+        existing +2 has to be cleared first, and the bot's vote must be the
+        newest, or CV keeps the vote it already acted on.
+        """
+        cleared = []
+        try:
+            for vote in self._cq_plus_two_votes(change):
+                self._vote_commit_queue(
+                    gerrit_host,
+                    change,
+                    name=f"unset CQ+2 for {vote['email']}",
+                    value=0,
+                    on_behalf_of=vote["_account_id"],
+                )
+                cleared.append(vote)
+
+            self._vote_commit_queue(
+                gerrit_host, change, name="set CQ+2", value=2, on_behalf_of=None
+            )
+            return True
+        except self.m.step.StepFailure:
+            # Leaving the change with no CQ+2 would drop it out of the query that
+            # finds it, so it would never be retried.
+            self._restore_cq_votes(gerrit_host, change, cleared)
+            return False
+
     def _set_commit_queue(
         self,
         gerrit_host: str,
@@ -497,25 +560,22 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         auto_submit_label: str,
         bypass_quota: bool = False,
     ) -> bool:
-        account_id = None
-        if not bypass_quota:
-            # Callers must ensure an approver exists; see `submit`.
-            account_id = self._auto_submit_approver(change, auto_submit_label)
-        step = self.m.gerrit.set_review(
-            name="set CQ+2",
-            change_id=self.m.url.unquote(change["id"]),
-            labels={"Commit-Queue": 2},
-            # If bypass_quota is True (Presubmit-Verified is set and valid),
-            # omit on_behalf_of so CQ executes under the auto-submit bot's
-            # dedicated quota pool. Otherwise, set CQ+2 on behalf of the
-            # auto-submit labeler so that CQ quota gets counted against a human.
-            on_behalf_of=account_id,
-            host=gerrit_host,
-            notify="NONE",
-            ok_ret="any",
-            timeout=GERRIT_TIMEOUT,
-        )
-        return step.retcode == 0
+        if bypass_quota:
+            return self._take_over_commit_queue(gerrit_host, change)
+        # Set CQ+2 on behalf of the auto-submit labeler so that CQ quota gets
+        # counted against a human. Callers must ensure an approver exists; see
+        # `submit`.
+        try:
+            self._vote_commit_queue(
+                gerrit_host,
+                change,
+                name="set CQ+2",
+                value=2,
+                on_behalf_of=self._auto_submit_approver(change, auto_submit_label),
+            )
+            return True
+        except self.m.step.StepFailure:
+            return False
 
     def _unset_auto_submit(
         self, gerrit_host: str, change: Change, auto_submit_label: str, attempts: int
@@ -805,9 +865,10 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                     disable_reuse_footers=disable_reuse_footers,
                 )
 
-                # quota_bypass_attempted limits a revision to one exemption: if
-                # the takeover vote fails, the change returns to the ordinary
-                # retry schedule instead of re-voting every 30 seconds.
+                # quota_bypass_attempted limits a revision to one backoff
+                # exemption. Once spent, a change that still needs a takeover is
+                # throttled by the ordinary retry schedule rather than jumping
+                # the queue on every iteration.
                 may_take_over_quota = (
                     has_cq
                     and has_presubmit_verified
@@ -896,6 +957,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                 if bypass_quota:
                     change_state.quota_bypass_attempted = True
 
+                voted = True
                 if dry_run:
                     self.m.step.empty("dry run, skipping submit")
                 elif not self._set_commit_queue(
@@ -905,10 +967,18 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                     bypass_quota=bypass_quota,
                 ):
                     # Failed to set CQ+2 for some reason, likely transient.
-                    continue
+                    voted = False
 
+                # Recorded even when the vote failed. Leaving submit_attempts at
+                # 0 would keep the backoff switched off, so the vote would be
+                # retried every 30 seconds; for a takeover that means clearing
+                # and restoring the user's CQ+2, which cancels and recreates
+                # their CV run each time and sends it to the back of the quota
+                # queue.
                 change_state.submit_attempts += 1
                 change_state.last_action_time.FromDatetime(now)
+                if not voted:
+                    continue
                 submitted_changes.append(change)
 
         return submitted_changes

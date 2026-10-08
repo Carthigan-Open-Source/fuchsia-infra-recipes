@@ -83,6 +83,12 @@ def OnBehalfOfEquals(check, steps, step_name: str, account_id: str | None):
     check(gerrit_input["input"].get("on_behalf_of") == account_id)
 
 
+def CommitQueueValueEquals(check, steps, step_name: str, value: int):
+    """Checks the Commit-Queue value a `set-review` step sends."""
+    gerrit_input = gerrit_input_json(steps, step_name)
+    check(gerrit_input["input"]["labels"]["Commit-Queue"] == value)
+
+
 def QueryOptionsContain(check, steps, step_name: str, option: str):
     """Checks that a `change-query` step requests a given Gerrit option."""
     gerrit_input = gerrit_input_json(steps, step_name)
@@ -104,6 +110,19 @@ def QuotaBypassAttempted(check, steps, revision: str, expected: bool):
         "change_states"
     ][revision]
     check(change_state.get("quota_bypass_attempted", False) == expected)
+
+
+def SubmitAttemptsEquals(check, steps, revision: str, expected: int):
+    """Checks the attempt counter persisted for a revision.
+
+    A vote that failed still has to count, otherwise the backoff stays switched
+    off and the vote is retried on every iteration.
+    """
+    state = json.loads(steps["record state"].output_properties["state"])
+    change_state = state["host_states"]["fuchsia-review.googlesource.com"][
+        "change_states"
+    ][revision]
+    check(change_state.get("submit_attempts", 0) == expected)
 
 
 MOCK_COMMIT_QUEUE_CFG = """
@@ -2595,4 +2614,123 @@ def GenTests(api: TEST_DEPS):
         )
         + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
         + api.post_process(OnBehalfOfEquals, "cq.3965.set CQ+2", None)
+    )
+
+    def takeover_test(name, status="SUCCESS", **kwargs):
+        """A change CV has confirmed is queued on the triggering user's quota."""
+        return (
+            test(name, status=status)
+            + api.gerrit_auto_submit.options()
+            + api.gerrit_auto_submit.changes_query_test_data(
+                user_cq=True,
+                presubmit_verified=True,
+                presubmit_verified_date=recent_verified_date,
+                **kwargs,
+            )
+            + api.gerrit_auto_submit.changes_submitted_together_test_data()
+            + api.gerrit_auto_submit.mergeable_test_data()
+            + api.gerrit_auto_submit.cv_search_runs_test_data(status=run_pb.Run.PENDING)
+        )
+
+    # Adding the bot's vote alongside the user's leaves CV billing the user,
+    # because CV keeps the earliest max-value vote. The user's vote has to be
+    # cleared so the bot's is the only one left.
+    yield (
+        takeover_test("quota_takeover_unsets_user_cq")
+        + api.gerrit_auto_submit.cq_vote("unset CQ+2 for user@google.com")
+        + api.gerrit_auto_submit.cq_success()
+        + api.post_process(
+            post_process.MustRun, "cq.3965.unset CQ+2 for user@google.com"
+        )
+        + api.post_process(
+            CommitQueueValueEquals, "cq.3965.unset CQ+2 for user@google.com", 0
+        )
+        + api.post_process(
+            OnBehalfOfEquals, "cq.3965.unset CQ+2 for user@google.com", "63704"
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+        + api.post_process(CommitQueueValueEquals, "cq.3965.set CQ+2", 2)
+        + api.post_process(OnBehalfOfEquals, "cq.3965.set CQ+2", None)
+    )
+
+    # A change left with no CQ+2 at all drops out of the query that finds it,
+    # so a failed takeover has to put the user's vote back rather than leave
+    # the change stranded.
+    yield (
+        takeover_test("quota_takeover_restores_vote_when_bot_vote_fails")
+        + api.gerrit_auto_submit.cq_vote("unset CQ+2 for user@google.com")
+        + api.gerrit_auto_submit.cq_failure()
+        + api.gerrit_auto_submit.cq_vote("restore CQ+2 for user@google.com")
+        + api.post_process(
+            post_process.MustRun, "cq.3965.restore CQ+2 for user@google.com"
+        )
+        + api.post_process(
+            CommitQueueValueEquals, "cq.3965.restore CQ+2 for user@google.com", 2
+        )
+        + api.post_process(
+            OnBehalfOfEquals, "cq.3965.restore CQ+2 for user@google.com", "63704"
+        )
+    )
+
+    # Nothing else will pick the change up, so a restore that fails has to
+    # fail the recipe rather than being swallowed.
+    yield (
+        takeover_test("quota_takeover_reports_failed_restore", status="INFRA_FAILURE")
+        + api.gerrit_auto_submit.cq_vote("unset CQ+2 for user@google.com")
+        + api.gerrit_auto_submit.cq_failure()
+        + api.gerrit_auto_submit.cq_vote("restore CQ+2 for user@google.com", retcode=1)
+        + api.post_process(
+            post_process.MustRun, "cq.3965.restore CQ+2 for user@google.com"
+        )
+        + api.post_process(
+            post_process.StepException,
+            "cq.3965.restore CQ+2 for user@google.com",
+        )
+    )
+
+    # Nothing was cleared, so there is nothing to put back and the bot must not
+    # vote on top of a vote it failed to remove.
+    yield (
+        takeover_test("quota_takeover_aborts_when_unset_fails")
+        + api.gerrit_auto_submit.cq_vote("unset CQ+2 for user@google.com", retcode=1)
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+        + api.post_process(
+            post_process.DoesNotRun, "cq.3965.restore CQ+2 for user@google.com"
+        )
+    )
+
+    # Any remaining +2 would still be earlier than the bot's, so every voter
+    # has to be cleared, not just the one Gerrit reports under `approved`.
+    yield (
+        takeover_test(
+            "quota_takeover_unsets_every_cq_vote",
+            extra_cq_voters=[{"_account_id": 77777, "email": "other@google.com"}],
+        )
+        + api.gerrit_auto_submit.cq_vote("unset CQ+2 for user@google.com")
+        + api.gerrit_auto_submit.cq_vote("unset CQ+2 for other@google.com")
+        + api.gerrit_auto_submit.cq_success()
+        + api.post_process(
+            post_process.MustRun, "cq.3965.unset CQ+2 for user@google.com"
+        )
+        + api.post_process(
+            post_process.MustRun, "cq.3965.unset CQ+2 for other@google.com"
+        )
+        + api.post_process(
+            OnBehalfOfEquals, "cq.3965.unset CQ+2 for other@google.com", "77777"
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+    )
+
+    # Without this the failed vote leaves submit_attempts at 0, _in_backoff
+    # returns False, and the next iteration 30 seconds later clears and
+    # restores the user's CQ+2 all over again. Each cycle cancels the user's
+    # pending CV run and recreates it with a newer timestamp, sending it to the
+    # back of the quota queue it was already waiting in.
+    yield (
+        takeover_test("quota_takeover_failure_counts_as_an_attempt")
+        + api.gerrit_auto_submit.cq_vote("unset CQ+2 for user@google.com")
+        + api.gerrit_auto_submit.cq_failure()
+        + api.gerrit_auto_submit.cq_vote("restore CQ+2 for user@google.com")
+        + api.post_process(SubmitAttemptsEquals, DEFAULT_REVISION, 1)
+        + api.post_process(QuotaBypassAttempted, DEFAULT_REVISION, True)
     )

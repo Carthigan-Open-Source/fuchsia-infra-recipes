@@ -247,13 +247,17 @@
   },
   {
     "cmd": [],
-    "name": "cq"
+    "name": "cq",
+    "~followup_annotations": [
+      "@@@STEP_EXCEPTION@@@"
+    ]
   },
   {
     "cmd": [],
     "name": "cq.3965",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
@@ -417,14 +421,15 @@
       "@@@STEP_LOG_LINE@json.input@  \"revision_id\": \"current\"@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/myProject~main~I8473b95934b5732ac55d26311a706c9c2bde9939@@@"
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/myProject~main~I8473b95934b5732ac55d26311a706c9c2bde9939@@@",
+      "@@@STEP_EXCEPTION@@@"
     ]
   },
   {
     "cmd": [],
     "name": "record state",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@state@\"{\\\"host_states\\\": {\\\"fuchsia-review.googlesource.com\\\": {\\\"change_states\\\": {\\\"27cc4558b5a3d3387dd11ee2df7a117e7e581822\\\": {\\\"last_seen_time\\\": \\\"2025-01-01T12:00:03Z\\\"}}}}}\"@@@"
+      "@@@SET_BUILD_PROPERTY@state@\"{\\\"host_states\\\": {\\\"fuchsia-review.googlesource.com\\\": {\\\"change_states\\\": {\\\"27cc4558b5a3d3387dd11ee2df7a117e7e581822\\\": {\\\"last_action_time\\\": \\\"2025-01-01T12:00:03Z\\\", \\\"last_seen_time\\\": \\\"2025-01-01T12:00:03Z\\\", \\\"submit_attempts\\\": 1}}}}}\"@@@"
     ]
   },
   {

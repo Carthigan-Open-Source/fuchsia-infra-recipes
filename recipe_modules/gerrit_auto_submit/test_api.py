@@ -63,6 +63,16 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
             retcode=1,
         )
 
+    def cq_vote(
+        self, step, gerrit_host=None, iteration=None, change_num=3965, retcode=0
+    ):
+        """Mocks any Commit-Queue `set-review` step by its step name."""
+        return self.step_data(
+            f"{_step_name_prefix(gerrit_host, iteration)}cq.{change_num}.{step}",
+            self.m.json.output({}),
+            retcode=retcode,
+        )
+
     def tryjob_attempt(
         self,
         build_id=TRYJOB_BUILD_ID,
