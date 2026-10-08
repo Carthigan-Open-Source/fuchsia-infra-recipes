@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -54,7 +55,7 @@ URL_TEMPLATE = "https://storage.googleapis.com/tensorflow/libtensorflow/libtenso
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     for platform in PLATFORMS:
         with api.step.nest(platform):
             extension = "zip" if platform.startswith("windows") else "tar.gz"
@@ -73,5 +74,5 @@ def RunSteps(api: DEPS, props: InputProperties):
             )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield api.test("basic") + api.properties(version="2.5.0")
