@@ -10,7 +10,9 @@ import datetime
 import hashlib
 import re
 import textwrap
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
+from typing import Any
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
 
@@ -31,6 +33,7 @@ from RECIPE_MODULES.fuchsia import (
     raw_result as raw_result_module,
     tree_status as tree_status_module,
 )
+from RECIPE_MODULES.fuchsia.issuetracker import api as issuetracker_api
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.recipe_engine import (
     buildbucket as buildbucket_module,
@@ -82,7 +85,7 @@ MESSAGE_SUFFIX = " (automatic)"
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
     now = los_angeles_now(api)
 
     closing_disabled_reason = None
@@ -279,25 +282,32 @@ class ReasonConcurrentFailures(TreeClosureReason):
         return list(self.failed_builds_by_builder.values())
 
 
-def build_link(build):
+def build_link(build: build_pb2.Build) -> str:
     return f"{builder_link(build.builder)}/b{int(build.id)}"
 
 
-def builder_link(builder, limit=None):
+def builder_link(
+    builder: builder_common_pb2.BuilderID, limit: int | None = None
+) -> str:
     url = f"https://ci.chromium.org/p/{builder.project}/builders/{builder.bucket}/{builder.builder}"
     if limit:
         url += f"?limit={int(limit)}"
     return url
 
 
-def formatted_summary_lines(build):
+def formatted_summary_lines(build: build_pb2.Build) -> list[str]:
     lines = [""]
     lines.extend("  > " + line for line in build.summary_markdown.split("\n"))
     lines.append("")
     return lines
 
 
-def get_tree_closure_reason(api: DEPS, consoles, rules, summary_regexp_ignore):
+def get_tree_closure_reason(
+    api: DEPS,
+    consoles: Sequence[milo_pb2.Console],
+    rules: Sequence[InputProperties.Rule],
+    summary_regexp_ignore: Sequence[re.Pattern[str]],
+) -> TreeClosureReason | None:
     """Determines if and why the tree should be closed.
 
     Args:
@@ -434,7 +444,7 @@ def get_tree_closure_reason(api: DEPS, consoles, rules, summary_regexp_ignore):
     return None
 
 
-def has_matching_failure(build, rule):
+def has_matching_failure(build: build_pb2.Build, rule: InputProperties.Rule) -> bool:
     if build.status == common_pb2.SUCCESS:
         return False
     if not rule.failed_step_regexp:
@@ -447,7 +457,12 @@ def has_matching_failure(build, rule):
     return False
 
 
-def last_n_builds(api: DEPS, console_builder, n, create_time=None):
+def last_n_builds(
+    api: DEPS,
+    console_builder: milo_pb2.Builder,
+    n: int,
+    create_time: common_pb2.TimeRange | None = None,
+) -> list[build_pb2.Build]:
     # builder.name is of the form
     # "buildbucket/luci.{project}.{bucket}/{builder}".
     _, full_bucket, builder_name = console_builder.name.split("/")
@@ -489,7 +504,7 @@ def last_n_builds(api: DEPS, console_builder, n, create_time=None):
     return valid_builds
 
 
-def run_autogardener(api: DEPS, build_ids):
+def run_autogardener(api: DEPS, build_ids: Iterable[int]) -> str:
     """Given IDs of failed buildbucket builds, run culprit analysis.
 
     Args:
@@ -519,7 +534,12 @@ def run_autogardener(api: DEPS, build_ids):
     ).json.output["markdown_output"]
 
 
-def file_bug(api: DEPS, closure_reason, bug_component_id, culprit_ranking):
+def file_bug(
+    api: DEPS,
+    closure_reason: TreeClosureReason,
+    bug_component_id: int,
+    culprit_ranking: str,
+) -> issuetracker_api.Bug:
     """Every tree closure needs a tracking bug linked from the tree status.
 
     Returns:
@@ -536,7 +556,7 @@ def file_bug(api: DEPS, closure_reason, bug_component_id, culprit_ranking):
     )
 
 
-def los_angeles_now(api: DEPS):
+def los_angeles_now(api: DEPS) -> datetime.datetime:
     # The `time` recipe module and Python's stdlib don't have good timezone
     # support, so shell out to unix `date` to get the timezone-aware time.
     with api.context(env={"TZ": "America/Los_Angeles"}):
@@ -551,7 +571,7 @@ def los_angeles_now(api: DEPS):
     return datetime.datetime.fromisoformat(step.stdout.strip())
 
 
-def during_working_hours(now):
+def during_working_hours(now: datetime.datetime) -> bool:
     """Checks if the current time is within West Coast working hours.
 
     Working hours are 9 AM to 5 PM, Monday-Friday.
@@ -559,7 +579,7 @@ def during_working_hours(now):
     return 0 <= now.weekday() <= 4 and 9 <= now.hour < 17
 
 
-def parse_bug_id(api: DEPS, tree_status_message):
+def parse_bug_id(api: DEPS, tree_status_message: str) -> str | None:
     match = re.search(
         f"{re.escape(api.issuetracker.BUG_LINK_PREFIX)}([0-9]+)", tree_status_message
     )
@@ -568,29 +588,31 @@ def parse_bug_id(api: DEPS, tree_status_message):
     return match.group(1)
 
 
-def GenTests(api: TEST_DEPS):
-    def pseudo_random_build_id(builder_string):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def pseudo_random_build_id(builder_string: str) -> int:
         return int(int(hashlib.sha256(builder_string.encode()).hexdigest(), 16) % 1e8)
 
     builder_name = "auto-closer"
 
     def test(
-        name,
-        builder_history=None,
-        should_check_tree=True,
-        should_check_console=True,
-        should_close_tree=False,
-        should_open_tree=False,
-        rules=None,
-        summary_regexp_ignore=(),
-        tree_status="OPEN",
-        tree_status_user="human@example.com",
-        tree_status_age=DEFAULT_GRACE_PERIOD + datetime.timedelta(minutes=1),
-        disable_on_dates=(),
-        bug_component_id=None,
-        tree_name="fuchsia",
-        is_bug_present_in_tree_status_message=False,
-    ):
+        name: str,
+        builder_history: Mapping[str, Sequence[build_pb2.Build]] | None = None,
+        should_check_tree: bool = True,
+        should_check_console: bool = True,
+        should_close_tree: bool = False,
+        should_open_tree: bool = False,
+        rules: Sequence[Mapping[str, Any]] | None = None,
+        summary_regexp_ignore: Iterable[str] = (),
+        tree_status: str = "OPEN",
+        tree_status_user: str = "human@example.com",
+        tree_status_age: datetime.timedelta = (
+            DEFAULT_GRACE_PERIOD + datetime.timedelta(minutes=1)
+        ),
+        disable_on_dates: Iterable[str] = (),
+        bug_component_id: int | None = None,
+        tree_name: str = "fuchsia",
+        is_bug_present_in_tree_status_message: bool = False,
+    ) -> recipe_test_api.TestData:
         """Create a test case for running this recipe.
 
         Args:
@@ -739,7 +761,12 @@ def GenTests(api: TEST_DEPS):
 
         return res
 
-    def _build(build_status, steps=None, summary_markdown="", input_properties=None):
+    def _build(
+        build_status: str,
+        steps: Mapping[str, str] | None = None,
+        summary_markdown: str = "",
+        input_properties: Mapping[str, Any] | None = None,
+    ) -> build_pb2.Build:
         """Returns a Build proto for mocking buildbucket.search requests.
 
         Args:
@@ -762,11 +789,13 @@ def GenTests(api: TEST_DEPS):
             step.status = common_pb2.Status.Value(status)
         return b
 
-    def success(**kwargs):
+    def success(**kwargs: Any) -> build_pb2.Build:
         """Returns a Build proto with a successful status."""
         return _build("SUCCESS", **kwargs)
 
-    def failure(summary_markdown="5 tests failed", **kwargs):
+    def failure(
+        summary_markdown: str = "5 tests failed", **kwargs: Any
+    ) -> build_pb2.Build:
         """Returns a Build proto with a failure status."""
         return _build("FAILURE", summary_markdown=summary_markdown, **kwargs)
 
