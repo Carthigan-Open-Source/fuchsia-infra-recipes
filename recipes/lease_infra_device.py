@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -56,7 +57,7 @@ SERVICE_ACCOUNT_RE = re.compile(
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     assert props.device_type, "device_type is required."
     assert props.service_account, "service_account is required."
 
@@ -151,7 +152,7 @@ def RunSteps(api: DEPS, props: InputProperties):
                 raise api.step.InfraFailure(f"Infra failure on {leased_device_id}.")
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("basic_test")
         + api.properties(
