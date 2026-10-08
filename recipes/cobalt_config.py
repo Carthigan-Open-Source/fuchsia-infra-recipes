@@ -9,6 +9,7 @@ runs it on Cobalt's `config` repo.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 from urllib.parse import urlparse
 
@@ -59,7 +60,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     # Check out the project from the specified manifest.
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest, remote=props.remote
@@ -153,8 +154,8 @@ def RunSteps(api: DEPS, props: InputProperties):
         )
 
 
-def GenTests(api: TEST_DEPS):
-    def properties():
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def properties() -> recipe_test_api.TestData:
         return api.properties(
             remote="https://fuchsia.googlesource.com/manifest",
             manifest="config.manifest",
