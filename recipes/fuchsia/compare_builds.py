@@ -8,9 +8,10 @@ output to validate the build produces consistent outputs.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.fuchsia.compare_builds import InputProperties
 
@@ -20,6 +21,8 @@ from RECIPE_MODULES.fuchsia import (
     checkout as checkout_module,
     raw_result as raw_result_module,
 )
+from RECIPE_MODULES.fuchsia.build.api import FuchsiaBuildResults
+from RECIPE_MODULES.fuchsia.checkout.api import FuchsiaCheckoutResults
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.recipe_engine import (
     file as file_module,
@@ -55,7 +58,7 @@ _COMPARE_SUBDIRS = [
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest,
         remote=props.remote,
@@ -83,7 +86,12 @@ def RunSteps(api: DEPS, props: InputProperties):
         )
 
 
-def run_build(api: DEPS, checkout, fint_params_path, build_dir):
+def run_build(
+    api: DEPS,
+    checkout: FuchsiaCheckoutResults,
+    fint_params_path: str,
+    build_dir: config_types.Path,
+) -> FuchsiaBuildResults | None:
     """Performs a single build of fuchsia.
 
     Returns:
@@ -96,7 +104,7 @@ def run_build(api: DEPS, checkout, fint_params_path, build_dir):
     )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     properties = {
         "manifest": "minimal",
         "project": "integration",
