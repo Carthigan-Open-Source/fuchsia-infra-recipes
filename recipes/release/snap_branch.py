@@ -18,7 +18,7 @@ Options
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from urllib.parse import urlparse
 
@@ -118,7 +118,7 @@ PROJECTS_TEST_DATA_TEMPLATE = [
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
     with api.step.nest("check inputs"):
         if not (
             bool(props.revision) ^ bool(props.lkg_builders) ^ bool(props.source_branch)
@@ -535,7 +535,7 @@ def snap_projects(
     return project_paths
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     default_revision = "foo"
     default_project = "integration"
     default_manifest = "integration"
