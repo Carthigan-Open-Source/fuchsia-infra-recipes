@@ -5,11 +5,13 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
-from PB.recipes.fuchsia.run_script import InputProperties
+from PB.recipe_engine import result as result_pb2
+from PB.recipes.fuchsia.run_script import InputProperties, ScriptConfig
 
 from RECIPE_MODULES.fuchsia import (
     auto_roller as auto_roller_module,
@@ -68,7 +70,7 @@ COMMIT_MESSAGE_FILE_ENV = "COMMIT_MESSAGE_FILE"
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
     checkout_dir = api.path.start_dir / "checkout"
     if props.checkout_with_repo:
         assert not props.shallow_checkout, (
@@ -147,7 +149,12 @@ def RunSteps(api: DEPS, props: InputProperties):
             return api.auto_roller.raw_result(change)
 
 
-def process_script(api: DEPS, script_config, props, checkout_dir):
+def process_script(
+    api: DEPS,
+    script_config: ScriptConfig,
+    props: InputProperties,
+    checkout_dir: config_types.Path,
+) -> None:
     cmd = [checkout_dir / script_config.script]
 
     cmd.extend(script_config.script_args)
@@ -184,11 +191,11 @@ def process_script(api: DEPS, script_config, props, checkout_dir):
 
 def upload_to_cipd(
     api: DEPS,
-    checkout_dir,
-    cipd_yaml_manifest,
-    set_repo_tags=False,
-    use_json_cipd_yaml_manifest=False,
-):
+    checkout_dir: config_types.Path,
+    cipd_yaml_manifest: config_types.Path,
+    set_repo_tags: bool = False,
+    use_json_cipd_yaml_manifest: bool = False,
+) -> None:
     """Upload package(s) to CIPD from the script-generated CIPD .yaml manifest.
 
     Args:
@@ -252,7 +259,7 @@ def upload_to_cipd(
         )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     remote = "https://fuchsia.googlesource.com/foo"
     sso_remote = "sso://fuchsia/foo"
 
