@@ -6,9 +6,10 @@
 from __future__ import annotations
 
 import contextlib
+from collections.abc import Iterator
 from dataclasses import dataclass
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 from PB.recipes.fuchsia.contrib.clang import InputProperties
@@ -83,7 +84,7 @@ GIT_VERSION = "version:2@2.35.1.chromium.8"
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     # default values
     if not props.remote:
         props.remote = "https://llvm.googlesource.com/llvm-project"
@@ -325,11 +326,11 @@ def RunSteps(api: DEPS, props: InputProperties):
 
 def ensure_llvm_deps_prebuilts(
     api: DEPS,
-    target_platform_cipd,
-    use_breakpad=False,
-    enable_ml_inliner=False,
-    manifest=None,
-):
+    target_platform_cipd: str,
+    use_breakpad: bool = False,
+    enable_ml_inliner: bool = False,
+    manifest: Manifest | None = None,
+) -> config_types.Path:
     with api.step.nest("ensure packages"):
         cipd_dir = api.path.start_dir.joinpath("cipd")
         pkgs = api.cipd.EnsureFile()
@@ -370,7 +371,7 @@ def ensure_llvm_deps_prebuilts(
         return cipd_dir
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("ci_linux_x64")
         + api.buildbucket.ci_build(
