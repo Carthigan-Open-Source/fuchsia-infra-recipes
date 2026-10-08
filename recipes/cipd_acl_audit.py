@@ -10,8 +10,11 @@ builder definition; see the cipd_acl_audit recipe module's options.proto.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+
 from recipe_engine import post_process, recipe_api, recipe_test_api
 
+from PB.recipe_engine import result as result_pb2
 from PB.recipes.fuchsia.cipd_acl_audit import InputProperties
 
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
@@ -26,12 +29,14 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: recipe_api.RecipeScriptApi, props: InputProperties):
+def RunSteps(
+    api: recipe_api.RecipeScriptApi, props: InputProperties
+) -> result_pb2.RawResult | None:
     evaluation = api.cipd_acl_audit(props.cipd_acl_audit_options)
     return api.cipd_acl_audit.raw_result(evaluation)
 
 
-def GenTests(api: recipe_test_api.RecipeTestApi):
+def GenTests(api: recipe_test_api.RecipeTestApi) -> Iterator[recipe_test_api.TestData]:
     opts = api.cipd_acl_audit.options(
         prefixes={"fuchsia": False},
         owner_groups=["group:administrators"],
