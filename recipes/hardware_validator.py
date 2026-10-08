@@ -5,10 +5,12 @@
 from __future__ import annotations
 
 from collections import deque
+from collections.abc import Container, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Any
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.hardware_validator import InputProperties
 
@@ -27,6 +29,7 @@ from RECIPE_MODULES.recipe_engine import (
     swarming as swarming_module,
     time as time_module,
 )
+from RECIPE_MODULES.recipe_engine.swarming import api as swarming_api
 
 
 @dataclass
@@ -57,7 +60,7 @@ DATE_TIME_FORMAT = "%Y-%m-%d %H:%M:%S.%f"
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     dimensions = {
         "device_type": props.device_type,
         "pool": props.pool,
@@ -220,7 +223,9 @@ def RunSteps(api: DEPS, props: InputProperties):
         raise api.step.InfraFailure(error_string)
 
 
-def sort_data(data, props):
+def sort_data(
+    data: Mapping[str, dict[str, Any]], props: InputProperties
+) -> dict[str, dict[str, Any]]:
     """sort data to give priority to bots that do not have not had a memtest run on them."""
 
     no_memtest_date = deque()
@@ -237,7 +242,9 @@ def sort_data(data, props):
     return sorted_dict
 
 
-def update_last_seen(current_time, data, bots):
+def update_last_seen(
+    current_time: str, data: dict[str, dict[str, Any]], bots: Sequence[str]
+) -> None:
     """Update the last seen fields of the bots in the file and add files from swarming that were not in the file previously."""
 
     for bot in data:
@@ -248,7 +255,9 @@ def update_last_seen(current_time, data, bots):
             data[bot] = {"last_seen": current_time}
 
 
-def remove_bot(api: DEPS, data, props):
+def remove_bot(
+    api: DEPS, data: dict[str, dict[str, Any]], props: InputProperties
+) -> None:
     """function to remove bots that have been in the file in cas beyond the threshold time"""
 
     for bot in data.copy():
@@ -262,7 +271,13 @@ def remove_bot(api: DEPS, data, props):
             del data[bot]
 
 
-def get_requests(request, ensure_file, props, env_vars, dimension):
+def get_requests(
+    request: swarming_api.TaskRequest,
+    ensure_file: cipd_module.API.EnsureFile,
+    props: InputProperties,
+    env_vars: Mapping[str, str],
+    dimension: Mapping[str, str],
+) -> swarming_api.TaskRequest:
     """function to get the request for a new task"""
 
     get_request = request.with_slice(
@@ -288,7 +303,14 @@ def get_requests(request, ensure_file, props, env_vars, dimension):
     return get_request
 
 
-def trigger_task(api: DEPS, request, ensure_file, props, env_vars, dimension):
+def trigger_task(
+    api: DEPS,
+    request: swarming_api.TaskRequest,
+    ensure_file: cipd_module.API.EnsureFile,
+    props: InputProperties,
+    env_vars: Mapping[str, str],
+    dimension: Mapping[str, str],
+) -> str:
     """function to trigger a new task"""
 
     requests = get_requests(
@@ -306,14 +328,14 @@ def trigger_task(api: DEPS, request, ensure_file, props, env_vars, dimension):
 
 def trigger_tasks_with_previous_state(
     api: DEPS,
-    prev_cas_digest,
-    temp_download_dir,
-    json_file_path,
-    props,
-    bot_ids,
-    idle_bot_ids,
-    current_time,
-):
+    prev_cas_digest: str,
+    temp_download_dir: config_types.Path,
+    json_file_path: config_types.Path,
+    props: InputProperties,
+    bot_ids: Sequence[str],
+    idle_bot_ids: Container[str],
+    current_time: str,
+) -> tuple[list[str], dict[str, dict[str, Any]]]:
     """function to launch task on specific bots that match criteria for selection, using the previous build state"""
 
     bots_to_test_on = []
@@ -349,7 +371,7 @@ def trigger_tasks_with_previous_state(
     return bots_to_test_on, sorted_data
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     task_fail = api.swarming.task_result(
         id="0",
         name="memory_validation",
