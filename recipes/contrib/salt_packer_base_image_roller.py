@@ -7,6 +7,7 @@ Recipe to roll base/source_images for Packer.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -59,7 +60,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     salt_path, revision = api.git_checkout(props.repo)
 
     # Get a short revision, image names must be < 64 characters
@@ -118,7 +119,7 @@ def RunSteps(api: DEPS, props: InputProperties):
     )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     repo = "https://fuchsia.googlesource.com/infra/salt"
     yield (
         api.buildbucket_util.test("update", git_repo=repo)
