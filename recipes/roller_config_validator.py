@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -34,7 +35,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     # Checkout triggering repository
     remote, _ = api.gerrit.resolve_change(api.buildbucket.build.input.gerrit_changes[0])
     triggering_repo_dir, _ = api.git_checkout(remote)
@@ -44,7 +45,7 @@ def RunSteps(api: DEPS):
     api.roller_configurator.validate(path_to_roller_config)
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield api.buildbucket_util.test(
         "successful_validation",
         tryjob=True,
