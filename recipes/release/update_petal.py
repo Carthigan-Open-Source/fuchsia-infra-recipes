@@ -19,7 +19,9 @@ Options
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass
+from typing import Any
 from urllib.parse import urlparse
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -28,6 +30,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
     build as build_pb2,
     common as common_pb2,
 )
+from PB.recipe_engine import result as result_pb2
 from PB.recipes.fuchsia.release.update_petal import InputProperties
 
 from RECIPE_MODULES.fuchsia import (
@@ -74,7 +77,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
     with api.step.nest("check inputs"):
         if not props.target_project and not props.packages:
             api.step.empty(
@@ -228,7 +231,7 @@ def RunSteps(api: DEPS, props: InputProperties):
     return api.auto_roller.raw_result(change)
 
 
-def common_package_prefix(packages):
+def common_package_prefix(packages: Sequence[str]) -> str:
     """Given a list of package names, find the longest common prefix.
 
     Returns an empty string if there is no common prefix.
@@ -249,10 +252,14 @@ def common_package_prefix(packages):
     return packages[0]  # pragma: no cover
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     default_packages = ["fuchsia/foo/linux-amd64", "fuchsia/foo/linux-arm64"]
 
-    def properties(packages=None, target_project="", **kwargs):
+    def properties(
+        packages: Sequence[str] | None = None,
+        target_project: str = "",
+        **kwargs: Any,
+    ) -> recipe_test_api.TestData:
         props = {
             "packages": packages,
             "version": "version:abc" if packages else "",
@@ -269,7 +276,7 @@ def GenTests(api: TEST_DEPS):
         props.update(kwargs)
         return api.properties(**props)
 
-    def package_info(package_names):
+    def package_info(package_names: Iterable[str]) -> recipe_test_api.TestData:
         return api.step_data(
             "update packages.jiri package",
             api.jiri.package(
