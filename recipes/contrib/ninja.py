@@ -5,9 +5,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
-from recipe_engine import post_process, recipe_api, recipe_test_api
+from recipe_engine import config_types, post_process, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 from PB.recipes.fuchsia.contrib.ninja import InputProperties
@@ -27,6 +28,7 @@ from RECIPE_MODULES.fuchsia import (
     uploader_util as uploader_util_module,
     windows_sdk as windows_sdk_module,
 )
+from RECIPE_MODULES.fuchsia.platform_util.api import Platform
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.recipe_engine import (
     buildbucket as buildbucket_module,
@@ -108,7 +110,7 @@ RPMALLOC_MAP = {
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     host_platform = api.platform_util.host
     target_platform = (
         api.platform_util.platform(props.platform) if props.platform else host_platform
@@ -390,7 +392,7 @@ target_link_libraries(ninja PRIVATE "{cmake_rpmalloc_lib}" -lpthread -ldl)
         )
 
 
-def read_revision(api: DEPS, source):
+def read_revision(api: DEPS, source: str) -> str:
     for curline in source.splitlines():
         if "kNinjaVersion" in curline:
             revision = curline[curline.find("=") + 1 : curline.find(";")].strip(' "')
@@ -398,7 +400,9 @@ def read_revision(api: DEPS, source):
     raise api.step.StepFailure("revision string not found")  # pragma no cover
 
 
-def get_sysroot(api: DEPS, cipd_dir, platform):
+def get_sysroot(
+    api: DEPS, cipd_dir: config_types.Path, platform: Platform
+) -> config_types.Path:
     if platform.is_linux:
         return cipd_dir / "sysroot"
     if platform.is_mac:
@@ -406,8 +410,10 @@ def get_sysroot(api: DEPS, cipd_dir, platform):
     raise api.step.StepFailure("unsupported platform")  # pragma: no cover
 
 
-def get_build_config(api: DEPS, cipd_dir, platform):
-    config = {
+def get_build_config(
+    api: DEPS, cipd_dir: config_types.Path, platform: Platform
+) -> dict[str, config_types.Path | str]:
+    config: dict[str, config_types.Path | str] = {
         "ninja": api.ninja.path,
     }
     if platform.is_win:
@@ -432,7 +438,7 @@ def get_build_config(api: DEPS, cipd_dir, platform):
     return config
 
 
-def get_cmake_options(target_platform, host_platform):
+def get_cmake_options(target_platform: Platform, host_platform: Platform) -> list[str]:
     options = [
         "-DCMAKE_C_COMPILER={cc}",
         "-DCMAKE_CXX_COMPILER={cxx}",
@@ -455,7 +461,7 @@ def get_cmake_options(target_platform, host_platform):
     return options
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     for plat in ("linux", "mac", "win"):
         yield (
             api.buildbucket_util.test(
