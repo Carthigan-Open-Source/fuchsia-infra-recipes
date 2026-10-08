@@ -34,4 +34,9 @@ message Options {
 
   // The CV service config file name to use. Defaults to 'commit-queue.cfg'.
   string cq_config_name = 5;
+
+  // Maximum number of CQ+2 quota takeovers per polling iteration, across all
+  // hosts. Once reached, remaining takeover candidates wait for the next
+  // iteration. Defaults to 10.
+  int32 max_takeovers_per_iteration = 6;
 }

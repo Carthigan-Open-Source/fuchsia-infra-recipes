@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import datetime
+import itertools
 import json
 from dataclasses import dataclass
 
@@ -2733,4 +2734,111 @@ def GenTests(api: TEST_DEPS):
         + api.gerrit_auto_submit.cq_vote("restore CQ+2 for user@google.com")
         + api.post_process(SubmitAttemptsEquals, DEFAULT_REVISION, 1)
         + api.post_process(QuotaBypassAttempted, DEFAULT_REVISION, True)
+    )
+
+    def second_change(change_num, cq=False, auto_submit=False):
+        """A raw change dict for the eligibility query, besides change 3965."""
+        labels = {}
+        messages = []
+        if cq:
+            labels["Commit-Queue"] = {
+                "approved": {"_account_id": 63704, "email": "user@google.com"},
+                "all": [{"_account_id": 63704, "email": "user@google.com", "value": 2}],
+            }
+            labels["Presubmit-Verified"] = {
+                "approved": {"_account_id": 999999},
+                "all": [
+                    {
+                        "_account_id": 999999,
+                        "email": "presubmit-bot@example.com",
+                        "value": 1,
+                    }
+                ],
+            }
+            messages.append(
+                {
+                    "id": "msg_presubmit_verified",
+                    "author": {"_account_id": 999999},
+                    "message": "Patch Set 1: Presubmit-Verified+1",
+                    "_revision_number": 1,
+                    "date": recent_verified_date,
+                }
+            )
+        if auto_submit:
+            labels["Fuchsia-Auto-Submit"] = {
+                "approved": {"_account_id": 125215, "email": "labeler@google.com"}
+            }
+        revision = f"{change_num:040d}"
+        return {
+            "id": f"myProject~main~I{change_num:040d}",
+            "project": "myProject",
+            "branch": "main",
+            "_number": change_num,
+            "current_revision": revision,
+            "labels": labels,
+            "messages": messages,
+            "revisions": {revision: {"_number": 1, "kind": "REWORK"}},
+        }
+
+    def StepsInOrder(check, steps, *names):
+        """Checks that `names` ran in the given order."""
+        order = list(steps)
+        check(
+            all(order.index(a) < order.index(b) for a, b in itertools.pairwise(names))
+        )
+
+    # Once the iteration's takeover budget is spent, further CQ+2 changes are
+    # skipped before the expensive config lookup, and wait for the next
+    # iteration.
+    yield (
+        test("takeover_limit_per_iteration")
+        + api.time.step(0)
+        + api.gerrit_auto_submit.options(max_takeovers_per_iteration=1)
+        + api.gerrit_auto_submit.changes_query_test_data(
+            user_cq=True,
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+            extra_changes=[second_change(3966, cq=True)],
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.changes_submitted_together_test_data(change_num=3966)
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.cv_search_runs_test_data(status=run_pb.Run.PENDING)
+        + api.gerrit_auto_submit.cq_vote("unset CQ+2 for user@google.com")
+        + api.gerrit_auto_submit.cq_success()
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3966",
+            "takeover limit for this iteration reached, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3966.match-config")
+        + api.post_process(post_process.DoesNotRun, "cq.3966.set CQ+2")
+        + api.post_process(QuotaBypassAttempted, f"{3966:040d}", False)
+    )
+
+    # Ordinary auto-submit votes are cast before any takeover, whatever order
+    # Gerrit returns the changes in.
+    yield (
+        test("auto_submit_votes_before_takeovers")
+        + api.time.step(0)
+        + api.gerrit_auto_submit.options()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            user_cq=True,
+            auto_submit=False,
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+            extra_changes=[second_change(3966, auto_submit=True)],
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.changes_submitted_together_test_data(change_num=3966)
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data(change_num=3966)
+        + api.gerrit_auto_submit.cv_search_runs_test_data(status=run_pb.Run.PENDING)
+        + api.gerrit_auto_submit.cq_vote("unset CQ+2 for user@google.com")
+        + api.gerrit_auto_submit.cq_success()
+        + api.gerrit_auto_submit.cq_success(change_num=3966)
+        + api.post_process(StepsInOrder, "cq.3966.set CQ+2", "cq.3965.set CQ+2")
+        + api.post_process(OnBehalfOfEquals, "cq.3966.set CQ+2", "125215")
+        + api.post_process(post_process.DropExpectation)
     )

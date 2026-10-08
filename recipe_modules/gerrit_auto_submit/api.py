@@ -74,6 +74,11 @@ class Change(TypedDict):
 TreeStatusCache = dict[str, tree_status_api.TreeStatus]
 
 
+# How many quota takeovers one iteration may make, across all hosts, unless
+# overridden by `Options.max_takeovers_per_iteration`.
+DEFAULT_MAX_TAKEOVERS_PER_ITERATION = 10
+
+
 class GerritAutoSubmitApi(recipe_api.RecipeApi):
     """Implements a builder that auto-submits CLs.
 
@@ -97,6 +102,10 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         # case a previous failure was spurious, e.g. failed due to a Gerrit
         # outage or some other reason besides a merge conflict.
         self._mergeability_cache = {}
+        # Quota takeovers still allowed in the current iteration. Reset by
+        # `_one_iteration` and shared by all hosts, since the bot has a
+        # single CQ quota.
+        self._takeovers_remaining = 0
 
     def _get_change_url(self, gerrit_host: str, change: Change) -> str:
         return f"https://{gerrit_host}/c/{change['project']}/+/{change['_number']}"
@@ -345,7 +354,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             if vote.get("value") == 2
         ]
 
-    def _cq_votes_identifiable(self, change: Change) -> bool:
+    def _cq_votes_identifiable(self, cq_votes: Sequence[dict]) -> bool:
         """Whether Commit-Queue+2 voters can be told apart by account.
 
         Gerrit only returns `email` when DETAILED_ACCOUNTS is requested and the
@@ -354,9 +363,9 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         change on every sweep, so callers must skip instead. The query option
         is pinned by the `query_requests_detailed_accounts` test.
         """
-        return all("email" in vote for vote in self._cq_plus_two_votes(change))
+        return all("email" in vote for vote in cq_votes)
 
-    def _is_cq_set_by_auto_submit(self, change: Change) -> bool:
+    def _is_cq_set_by_auto_submit(self, cq_votes: Sequence[dict]) -> bool:
         """Checks whether this bot already holds a Commit-Queue+2 vote itself.
 
         Only meaningful when `_cq_votes_identifiable` is true.
@@ -372,10 +381,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
 
         # `approved` names only one approver and may be the human when both the
         # user and the bot voted +2, so every +2 vote has to be checked.
-        return any(
-            vote.get("email") == bot_service_account
-            for vote in self._cq_plus_two_votes(change)
-        )
+        return any(vote.get("email") == bot_service_account for vote in cq_votes)
 
     def _search_cv_runs(
         self, project: str, gerrit_host: str, change: Change
@@ -815,8 +821,26 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         presubmit_verified_label: str,
     ) -> list[Change]:
         submitted_changes = []
+        # Ordinary auto-submit votes go first so takeovers can't delay them.
+        # Every CQ+2 change here is a takeover candidate, since the
+        # auto-submit query excludes changes that already have a CQ vote.
+        changes = sorted(changes, key=lambda c: bool(self._cq_plus_two_votes(c)))
         for change in changes:
             with self.m.step.nest(str(change["_number"])) as presentation:
+                current_rev = change["current_revision"]
+                change_state = host_state.change_states[current_rev]
+                change_state.last_seen_time.FromDatetime(now)
+                cq_votes = self._cq_plus_two_votes(change)
+                has_cq = bool(cq_votes)
+
+                # Checked before anything that costs an RPC, so a large batch
+                # of CQ+2 changes doesn't hold up the rest of the iteration.
+                if has_cq and self._takeovers_remaining <= 0:
+                    presentation.step_text = (
+                        "takeover limit for this iteration reached, skipping"
+                    )
+                    continue
+
                 tree_status = self._tree_status(
                     gerrit_host=gerrit_host,
                     change_id=change["_number"],
@@ -824,9 +848,6 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                     project=project,
                     cq_config_name=cq_config_name,
                 )
-                current_rev = change["current_revision"]
-                change_state = host_state.change_states[current_rev]
-                change_state.last_seen_time.FromDatetime(now)
 
                 if change_state.submit_attempts >= max_attempts:
                     if self._auto_submit_approver(change, auto_submit_label) is None:
@@ -851,7 +872,6 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                         del host_state.change_states[current_rev]
                     continue
 
-                has_cq = bool(self._cq_plus_two_votes(change))
                 disable_reuse_footers = self._disable_reuse_footers_for_change(
                     gerrit_host=gerrit_host,
                     change_id=change["_number"],
@@ -890,12 +910,12 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                     continue
 
                 if has_cq:
-                    if not self._cq_votes_identifiable(change):
+                    if not self._cq_votes_identifiable(cq_votes):
                         presentation.step_text = (
                             "CQ+2 voter identity unavailable, skipping"
                         )
                         continue
-                    if self._is_cq_set_by_auto_submit(change):
+                    if self._is_cq_set_by_auto_submit(cq_votes):
                         presentation.step_text = (
                             "CQ+2 already set by auto-submit, skipping"
                         )
@@ -956,6 +976,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                 # revision gets.
                 if bypass_quota:
                     change_state.quota_bypass_attempted = True
+                    self._takeovers_remaining -= 1
 
                 voted = True
                 if dry_run:
@@ -1108,6 +1129,10 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         # them we won't starve the other hosts.
         host_configs = list(opts.host_configs)
         self.m.random.shuffle(host_configs)
+
+        self._takeovers_remaining = (
+            opts.max_takeovers_per_iteration or DEFAULT_MAX_TAKEOVERS_PER_ITERATION
+        )
 
         submitted_changes = []
         for host_config in host_configs:

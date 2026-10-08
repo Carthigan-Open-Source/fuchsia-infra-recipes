@@ -233,7 +233,12 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
         messages=None,
         extra_messages=None,
         revisions=None,
+        extra_changes=None,
     ):
+        """Mocks the eligibility query.
+
+        `extra_changes` are raw change dicts returned after the default one.
+        """
         labels = {}
         if auto_submit:
             labels["Fuchsia-Auto-Submit"] = {
@@ -348,7 +353,8 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
                         "labels": labels,
                         "messages": messages,
                         "revisions": revisions,
-                    }
+                    },
+                    *(extra_changes or []),
                 ]
             ),
         )
