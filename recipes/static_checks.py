@@ -6,7 +6,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
+from typing import Any
 
 from recipe_engine import recipe_api, recipe_test_api
 
@@ -24,6 +26,7 @@ from RECIPE_MODULES.fuchsia import (
     shac as shac_module,
     utils as utils_module,
 )
+from RECIPE_MODULES.fuchsia.checkout.api import FuchsiaCheckoutResults
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.fuchsia.utils import pluralize
 from RECIPE_MODULES.recipe_engine import (
@@ -67,7 +70,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest,
         remote=props.remote,
@@ -125,7 +128,7 @@ def RunSteps(api: DEPS, props: InputProperties):
                 )
 
 
-def check_metadata(api: DEPS, checkout):
+def check_metadata(api: DEPS, checkout: FuchsiaCheckoutResults) -> None:
     """Check the validity of METADATA.textproto files.
 
     Raises:
@@ -174,8 +177,8 @@ def check_metadata(api: DEPS, checkout):
             )
 
 
-def GenTests(api: TEST_DEPS):
-    def props(**kwargs):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def props(**kwargs: Any) -> recipe_test_api.TestData:
         return api.properties(
             manifest="fuchsia",
             remote="https://fuchsia.googlesource.com/integration",
