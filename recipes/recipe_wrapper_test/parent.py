@@ -23,7 +23,9 @@ notably, the recipe engine sets the --output flag).
 
 from __future__ import annotations
 
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
+from typing import Any
 
 from recipe_engine import recipe_api, recipe_test_api
 
@@ -74,7 +76,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
     checkout_dir, _ = api.git_checkout(props.repo)
 
     recipe_wrapper = api.path.mkdtemp("build") / "recipe_wrapper"
@@ -133,14 +135,18 @@ def RunSteps(api: DEPS, props: InputProperties):
         )
 
 
-def mock_output_build(status=common_pb2.SUCCESS, output_properties=None, **kwargs):
+def mock_output_build(
+    status: common_pb2.Status = common_pb2.SUCCESS,
+    output_properties: Mapping[str, Any] | None = None,
+    **kwargs: Any,
+) -> build_pb2.Build:
     build = build_pb2.Build(status=status, **kwargs)
     build.output.properties.update(output_properties or {})
     return build
 
 
-def GenTests(api: TEST_DEPS):
-    def properties():
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def properties() -> recipe_test_api.TestData:
         return api.properties(
             repo="https://host.googlesource.com/infra",
             child_builder="child-builder",
