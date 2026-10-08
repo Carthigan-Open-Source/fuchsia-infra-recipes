@@ -10,6 +10,7 @@ recipe. See parent.py for details.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -41,7 +42,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
     if not props.recipe_wrapper_enabled:
         return RawResult(
             summary_markdown="checks failed: recipe_wrapper didn't forward "
@@ -54,7 +55,7 @@ def RunSteps(api: DEPS, props: InputProperties):
     step.presentation.properties["output_property"] = "arbitrary-value"
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield api.test("basic") + api.properties(recipe_wrapper_enabled=True)
 
     yield api.test("properties_missing", status="FAILURE")
