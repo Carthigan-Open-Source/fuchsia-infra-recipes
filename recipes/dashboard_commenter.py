@@ -5,6 +5,8 @@
 
 from __future__ import annotations
 
+import datetime
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -41,7 +43,7 @@ GO_LINK = "go/fuchsia-cl-tests"
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     # Create dashboard link
     gerrit_change = api.buildbucket.build.input.gerrit_changes[0]
     current_time_in_utc = api.time.utcnow()
@@ -68,7 +70,14 @@ def RunSteps(api: DEPS):
     )
 
 
-def add_parameters_to_url(api: DEPS, base_url, host, change, patchset, timestamp):
+def add_parameters_to_url(
+    api: DEPS,
+    base_url: str,
+    host: str,
+    change: int,
+    patchset: int,
+    timestamp: datetime.datetime,
+) -> str:
     script_params = {
         "host": host,
         "change": str(change),
@@ -82,7 +91,7 @@ def add_parameters_to_url(api: DEPS, base_url, host, change, patchset, timestamp
     return completed_url
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield api.buildbucket_util.test(
         "basic",
         tryjob=True,
