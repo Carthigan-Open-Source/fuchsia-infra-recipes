@@ -5,11 +5,14 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
+from typing import Any
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
+from PB.recipe_engine import result as result_pb2
 from PB.recipes.fuchsia.toolchain_cipd_roller import InputProperties, ResolveMode
 
 from RECIPE_MODULES.fuchsia import (
@@ -68,7 +71,7 @@ CLANG_TAG = "git_revision"
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
     if props.roll_options.roller_owners:
         api.step.empty("owners", step_text=", ".join(props.roll_options.roller_owners))
 
@@ -206,7 +209,9 @@ def RunSteps(api: DEPS, props: InputProperties):
         pres.properties["candidate_llvm_version"] = candidate_llvm_version
         pres.properties["candidate_rust_version"] = candidate_rust_version
 
-    def check_and_update_ref(api, p, version, refs):
+    def check_and_update_ref(
+        api: DEPS, p: str, version: str, refs: Sequence[str]
+    ) -> None:
         instance = api.cipd.describe(p, version)
         already_set_refs = []
         for entry in instance.refs:
@@ -243,7 +248,7 @@ def RunSteps(api: DEPS, props: InputProperties):
     )
 
 
-def manifest_up_to_date(api: DEPS, manifest, packages):
+def manifest_up_to_date(api: DEPS, manifest: str, packages: Mapping[str, str]) -> bool:
     """Determines whether every package in the manifest is pinned to one of
     the candidate versions.
 
@@ -269,7 +274,7 @@ def manifest_up_to_date(api: DEPS, manifest, packages):
     return True
 
 
-def get_platform_specific_packages(api: DEPS, manifest, package):
+def get_platform_specific_packages(api: DEPS, manifest: str, package: str) -> list[str]:
     """Resolve the platform-specific versions of a package name.
 
     Uses jiri to determine the platform-specific versions that are included
@@ -311,13 +316,13 @@ def get_platform_specific_packages(api: DEPS, manifest, package):
     )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     default_packages = [
         "fuchsia/third_party/clang/linux-amd64",
         "fuchsia/third_party/rust/host/linux-amd64",
     ]
 
-    def properties(dry_run=False, **kwargs):
+    def properties(dry_run: bool = False, **kwargs: Any) -> recipe_test_api.TestData:
         remote = "https://fuchsia.googlesource.com/integration"
         props = {
             "project": "fuchsia",
@@ -336,14 +341,18 @@ def GenTests(api: TEST_DEPS):
         props.update(kwargs)
         return api.properties(**props)
 
-    def get_platforms_read(pkg, platforms):
+    def get_platforms_read(
+        pkg: str, platforms: Iterable[str]
+    ) -> recipe_test_api.TestData:
         return api.jiri.read_manifest_element(
             element_name=pkg,
             test_output={"name": pkg, "platforms": ",".join(platforms)},
             step_name=f"resolve package platforms.read manifest for {pkg}",
         )
 
-    def get_platforms_edit(pkg, platforms):
+    def get_platforms_edit(
+        pkg: str, platforms: Iterable[str]
+    ) -> recipe_test_api.TestData:
         return api.jiri.read_manifest_element(
             element_name=pkg,
             test_output={"name": pkg, "platforms": ",".join(platforms)},
@@ -352,13 +361,13 @@ def GenTests(api: TEST_DEPS):
 
     # Use this to assert that no commit is made, and thus that no roll CL is
     # created.
-    def assert_no_roll():
+    def assert_no_roll() -> recipe_test_api.TestData:
         return api.post_process(post_process.DoesNotRunRE, r".*commit.*")
 
-    def resolved_tags(tags):
+    def resolved_tags(tags: Sequence[str]) -> recipe_test_api.TestData:
         return api.step_data("resolve common tags", api.json.output(tags))
 
-    def cipd_describe(package: str, version, ref: str):
+    def cipd_describe(package: str, version: str, ref: str) -> recipe_test_api.TestData:
         return api.step_data(
             f"Set nightly refs.cipd describe {package}",
             api.cipd.example_describe(
