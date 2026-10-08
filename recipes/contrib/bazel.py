@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
@@ -89,7 +90,7 @@ BAZEL_GIT_BRANCH = f"refs/heads/upstream/release-{BAZEL_VERSION}"
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     host_platform = api.platform_util.host
     if not host_platform.is_linux:
         raise api.step.StepFailure("Only Linux is supported")
@@ -203,7 +204,7 @@ def RunSteps(api: DEPS, props: InputProperties):
         )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.buildbucket_util.test(
             "linux-amd64",
