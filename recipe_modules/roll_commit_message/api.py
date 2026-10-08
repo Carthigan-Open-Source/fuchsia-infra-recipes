@@ -152,7 +152,7 @@ class RollCommitMessageApi(recipe_api.RecipeApi):
         package_line = f"{{package}} {'old:{old}'} new:{{new}}"
         packages_with_urls = []
 
-        def pkg_cmp(item):
+        def pkg_cmp(item: dict[str, Any]) -> str:
             return item["name"]
 
         for package in sorted(changed_packages, key=pkg_cmp):

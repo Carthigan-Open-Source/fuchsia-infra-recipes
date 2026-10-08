@@ -21,7 +21,7 @@ class Roll(roll_commit_message_api.BaseRoll):
         footer: str,
         *args: Any,
         **kwargs: Any,
-    ):
+    ) -> None:
         super().__init__(*args, **kwargs)
         self._short_name = short_name
         self._header = header
