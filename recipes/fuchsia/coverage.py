@@ -22,12 +22,14 @@ coverage report based on the coverage data.
 
 from __future__ import annotations
 
+from collections.abc import Collection, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
+from typing import Any
 from urllib.parse import urlparse
 
 from google.protobuf import json_format, struct_pb2
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
     build as build_pb2,
@@ -69,6 +71,7 @@ from RECIPE_MODULES.recipe_engine import (
     step as step_module,
     swarming as swarming_module,
 )
+from RECIPE_MODULES.recipe_engine.file import api as file_api
 
 
 @dataclass
@@ -132,7 +135,7 @@ RUST_TYPE = "rust"
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
     # Collect non-fatal errors here to return at the end.
     errors = []
 
@@ -429,14 +432,14 @@ def RunSteps(api: DEPS, props: InputProperties):
         raise api.step.StepFailure("\n".join(errors))
 
 
-def get_output_property(build, property_name):
+def get_output_property(build: build_pb2.Build, property_name: str) -> Any:
     property_value = None
     if property_name in build.output.properties:
         property_value = build.output.properties[property_name]
     return property_value
 
 
-def commit_already_processed(api: DEPS, fuchsia_revision: str):
+def commit_already_processed(api: DEPS, fuchsia_revision: str) -> bool:
     builds = api.buildbucket.search(
         predicate=builds_service_pb2.BuildPredicate(
             builder=api.buildbucket.build.builder,
@@ -457,7 +460,9 @@ def commit_already_processed(api: DEPS, fuchsia_revision: str):
     )
 
 
-def download_artifact(api: DEPS, artifact_name, bid, errors):
+def download_artifact(
+    api: DEPS, artifact_name: str, bid: int, errors: list[str]
+) -> config_types.Path | None:
     local_path = None
     try:
         local_path = api.path.mkstemp()
@@ -473,8 +478,11 @@ def download_artifact(api: DEPS, artifact_name, bid, errors):
 
 
 def get_builds(
-    api: DEPS, builder_names, affected_tests_only=False, collect_absolute=False
-):
+    api: DEPS,
+    builder_names: Iterable[str],
+    affected_tests_only: bool = False,
+    collect_absolute: bool = False,
+) -> list[str]:
     # TODO(fxb/9847): Instead of launching all builds, get existing builds
     # corresponding to same gerrit_change or gitiles_commit.
     builders_to_launch = list(builder_names)
@@ -510,7 +518,9 @@ def get_builds(
     return [build.build_id for build in builds.values()]
 
 
-def collect_builds(api: DEPS, build_ids, eager=False):
+def collect_builds(
+    api: DEPS, build_ids: list[str], eager: bool = False
+) -> list[build_pb2.Build | None]:
     with api.step.nest("collect builds"):
         builds = api.subbuild.collect(build_ids, eager=eager)
         return [build.build_proto for build in builds.values()]
@@ -518,24 +528,24 @@ def collect_builds(api: DEPS, build_ids, eager=False):
 
 def process_coverage(
     api: DEPS,
-    checkout_root,
-    fuchsia_commit,
-    covargs_path,
-    summary_files,
-    debug_symbol_url,
-    llvm_profdata,
-    llvm_cov,
-    gcs_bucket,
-    build_dir,
-    covargs_inputs_tree,
-    instrumentation_files,
-    build_ids_to_labels,
-    malformed_tests_allowlist,
-    is_ctf_coverage,
-    fidl_api_mapping_list=None,
-    plasa_list=None,
-    use_authenticated_url=False,
-):
+    checkout_root: config_types.Path,
+    fuchsia_commit: common_pb2.GitilesCommit,
+    covargs_path: config_types.Path,
+    summary_files: Mapping[str, Sequence[config_types.Path]],
+    debug_symbol_url: str,
+    llvm_profdata: Mapping[str, config_types.Path],
+    llvm_cov: config_types.Path,
+    gcs_bucket: str,
+    build_dir: str,
+    covargs_inputs_tree: file_api.SymlinkTree,
+    instrumentation_files: Sequence[str | config_types.Path],
+    build_ids_to_labels: Mapping[str, str],
+    malformed_tests_allowlist: Sequence[str],
+    is_ctf_coverage: bool,
+    fidl_api_mapping_list: config_types.Path | None = None,
+    plasa_list: config_types.Path | None = None,
+    use_authenticated_url: bool = False,
+) -> None:
     output_dir = api.path.cleanup_dir / "coverage"
     report_dir = api.path.cleanup_dir / "metadata"
     temp_dir = api.path.mkdtemp("covargs")
@@ -785,7 +795,11 @@ def process_coverage(
             )
 
 
-def builders_by_filetype(api: DEPS, builders_to_filetypes, launch_all):
+def builders_by_filetype(
+    api: DEPS,
+    builders_to_filetypes: Mapping[str, struct_pb2.ListValue],
+    launch_all: bool,
+) -> Collection[str]:
     if not api.buildbucket_util.is_tryjob or launch_all:
         return builders_to_filetypes.keys()
 
@@ -834,7 +848,7 @@ def builders_by_filetype(api: DEPS, builders_to_filetypes, launch_all):
     ]
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     collect_steps = (
         api.step_data(
             "process builds.collect",
@@ -874,7 +888,7 @@ def GenTests(api: TEST_DEPS):
         )
     )
 
-    def properties(**kwargs):
+    def properties(**kwargs: Any) -> recipe_test_api.TestData:
         props = {
             "manifest": "minimal",
             "remote": "https://fuchsia.googlesource.com/manifest",
