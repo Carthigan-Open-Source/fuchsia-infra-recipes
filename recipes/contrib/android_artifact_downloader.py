@@ -8,14 +8,19 @@ from __future__ import annotations
 
 import textwrap
 from collections import defaultdict
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
+from typing import Any
 from urllib.parse import urlparse
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import common
 from PB.recipe_engine.result import RawResult
-from PB.recipes.fuchsia.contrib.android_artifact_downloader import InputProperties
+from PB.recipes.fuchsia.contrib.android_artifact_downloader import (
+    AndroidBuildArtifactSpec,
+    InputProperties,
+)
 
 from RECIPE_MODULES.fuchsia import (
     artifact_versioning as artifact_versioning_module,
@@ -107,7 +112,7 @@ class Project:
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
     """Checks latest available build from the target branch containing all
     targets, then build and upload cipd packages if they don't already exist
     for that build id.
@@ -241,7 +246,9 @@ def RunSteps(api: DEPS, props: InputProperties):
     )
 
 
-def ab_downloader_base_args(api: DEPS, luci_auth, ab_downloader):
+def ab_downloader_base_args(
+    api: DEPS, luci_auth: config_types.Path, ab_downloader: config_types.Path
+) -> list[str | config_types.Path]:
     if api.buildbucket.build.builder.project == "fuchsia":
         return [
             luci_auth,
@@ -265,7 +272,13 @@ def ab_downloader_base_args(api: DEPS, luci_auth, ab_downloader):
     ]
 
 
-def find_bid(api: DEPS, artifacts, branch, luci_auth, ab_downloader):
+def find_bid(
+    api: DEPS,
+    artifacts: Mapping[str, Sequence[str]],
+    branch: str,
+    luci_auth: config_types.Path,
+    ab_downloader: config_types.Path,
+) -> str:
     with api.step.nest("find latest build containing all artifacts"):
         args = ab_downloader_base_args(api, luci_auth, ab_downloader) + [
             "-find_bid",
@@ -298,7 +311,9 @@ def find_bid(api: DEPS, artifacts, branch, luci_auth, ab_downloader):
         return bid
 
 
-def check_if_build_exists(api: DEPS, cipd_tag, cipd_pkg_paths):
+def check_if_build_exists(
+    api: DEPS, cipd_tag: str, cipd_pkg_paths: Iterable[str]
+) -> bool:
     with api.step.nest("check if CIPD packages already exist for this bid"):
         for path in cipd_pkg_paths:
             found_pkgs = api.cipd.search(
@@ -311,7 +326,13 @@ def check_if_build_exists(api: DEPS, cipd_tag, cipd_pkg_paths):
         return True
 
 
-def apply_transformations(api: DEPS, artifacts, bid, download_root, pkg_to_path):
+def apply_transformations(
+    api: DEPS,
+    artifacts: Iterable[AndroidBuildArtifactSpec],
+    bid: str,
+    download_root: config_types.Path,
+    pkg_to_path: Mapping[str, config_types.Path],
+) -> None:
     # TODO(fxb/125660): move transformations to android_downloader.
     """Apply transformations to files to make them suitable for the package.
     This currently supports a minimum set of exclusive transformations:
@@ -420,7 +441,7 @@ def apply_transformations(api: DEPS, artifacts, bid, download_root, pkg_to_path)
 
 # Parses a given Android manifest, returning the dictionary mapping project name to its
 # associated Project object (with a None `checkout` field).
-def parse_manifest(api: DEPS, manifest) -> dict[str, Project]:
+def parse_manifest(api: DEPS, manifest: config_types.Path) -> dict[str, Project]:
     name_to_properties = api.python3(
         f"parse manifest: {api.path.basename(manifest)}",
         [api.resource("parse_manifest.py"), "--manifest", manifest],
@@ -445,7 +466,7 @@ def parse_manifest(api: DEPS, manifest) -> dict[str, Project]:
     return projects
 
 
-def warn(api: DEPS, text: str):
+def warn(api: DEPS, text: str) -> None:
     # It doesn't look like there's a better way to issue a warning: https://crbug.com/40581344.
     api.step.empty(
         text,
@@ -454,7 +475,9 @@ def warn(api: DEPS, text: str):
     )
 
 
-def report_version_history(api: DEPS, pkg_to_path):
+def report_version_history(
+    api: DEPS, pkg_to_path: Mapping[str, config_types.Path]
+) -> None:
     with api.step.nest("report version history"):
         previous_timestamp_versions: list[tuple[int, str]] = []
         current_repository_versions: dict[tuple[str, str], bool] = dict()
@@ -534,8 +557,8 @@ def report_version_history(api: DEPS, pkg_to_path):
             )
 
 
-def GenTests(api: TEST_DEPS):
-    def properties(**kwargs):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def properties(**kwargs: Any) -> recipe_test_api.TestData:
         defaults = {
             "git_branch": "android-branch",
             "artifact_specs": [
