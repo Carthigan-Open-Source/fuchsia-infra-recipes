@@ -13,6 +13,7 @@ Table should have this schema:
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -58,7 +59,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     git_path, revision = api.git_checkout(props.repo)
     with api.context(cwd=git_path):
         timestamp = api.git(
@@ -83,7 +84,7 @@ def RunSteps(api: DEPS, props: InputProperties):
     )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     repo = "https://fuchsia.googlesource.com/infra/salt"
     yaml_path = "pillar/generated/crimson.sls"
     bq_project = "fuchsia-infra-monitoring-dev"
