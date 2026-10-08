@@ -6,9 +6,10 @@
 from __future__ import annotations
 
 import contextlib
+from collections.abc import Iterator
 from dataclasses import dataclass
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 from PB.recipes.fuchsia.contrib.lldb import InputProperties, LTOMode
@@ -87,7 +88,7 @@ CPYTHON_VERSION = "3.11.4"
 def RunSteps(
     api: DEPS,
     props: InputProperties,
-):
+) -> None:
     # default values
     if not props.remote:
         props.remote = "https://llvm.googlesource.com/llvm-project"
@@ -633,7 +634,9 @@ def RunSteps(
             )
 
 
-def fetch_and_extract_windows_python(api: DEPS, py_version, install_dir):
+def fetch_and_extract_windows_python(
+    api: DEPS, py_version: str, install_dir: config_types.Path
+) -> None:
     list_of_installers = [
         f"https://www.python.org/ftp/python/{py_version}/amd64/core.msi",
         f"https://www.python.org/ftp/python/{py_version}/amd64/dev.msi",
@@ -667,10 +670,10 @@ def fetch_and_extract_windows_python(api: DEPS, py_version, install_dir):
 
 def ensure_llvm_deps_prebuilts(
     api: DEPS,
-    fetch_make=False,
-    fetch_toolchain=True,
-    manifest=None,
-):
+    fetch_make: bool = False,
+    fetch_toolchain: bool = True,
+    manifest: Manifest | None = None,
+) -> config_types.Path:
     with api.step.nest("ensure packages"):
         cipd_dir = api.path.start_dir.joinpath("cipd")
         pkgs = api.cipd.EnsureFile()
@@ -703,7 +706,7 @@ def ensure_llvm_deps_prebuilts(
         return cipd_dir
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("ci_linux_x64")
         + api.buildbucket.ci_build(
