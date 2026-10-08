@@ -9,11 +9,14 @@ import collections
 import datetime
 import functools
 import re
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
+from typing import Any
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
+from PB.recipe_engine import result as result_pb2
 from PB.recipes.fuchsia.fuchsia_roller import InputProperties
 
 from RECIPE_MODULES.fuchsia import (
@@ -30,6 +33,8 @@ from RECIPE_MODULES.fuchsia import (
     roll_commit_message as roll_commit_message_module,
     sso as sso_module,
 )
+from RECIPE_MODULES.fuchsia.git import api as git_api
+from RECIPE_MODULES.fuchsia.git_roll_util import api as git_roll_util_api
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.recipe_engine import (
     context as context_module,
@@ -89,7 +94,7 @@ PROPERTIES = InputProperties
 # updates behind 'dry_run' as a sort of feature gate. It is passed to
 # api.auto_roller.attempt_roll() which handles committing changes.
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
     with api.context(infra_steps=True):
         if props.roll_options.roller_owners:
             api.step.empty(
@@ -248,7 +253,9 @@ def RunSteps(api: DEPS, props: InputProperties):
     # failure modes that might result from trying to operate on too many CLs at
     # a time.
 
-    def commit_edit(group):
+    def commit_edit(
+        group: Sequence[git_roll_util_api.Roll],
+    ) -> tuple[str, git_api.Author | None]:
         for roll in group:
             projects, imports = {}, {}
             repo = repos_by_remote[roll.repo_url]
@@ -357,7 +364,7 @@ def RunSteps(api: DEPS, props: InputProperties):
     return res
 
 
-def update_submodule(api: DEPS, remote, new_revision, path):
+def update_submodule(api: DEPS, remote: str, new_revision: str, path: str) -> None:
     """Update the submodule corresponding to a Jiri project.
 
     This is a best effort at keeping submodules in fuchsia.git (which are used
@@ -382,16 +389,16 @@ def update_submodule(api: DEPS, remote, new_revision, path):
     )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     DEFAULT_NEW_REV = "fc4dc762688d2263b254208f444f5c0a4b91bc07"
 
     def properties(
-        dry_run=False,
-        force_submit=False,
-        element_type="project",
-        commit_divider="",
-        **kwargs,
-    ):
+        dry_run: bool = False,
+        force_submit: bool = False,
+        element_type: str = "project",
+        commit_divider: str = "",
+        **kwargs: Any,
+    ) -> recipe_test_api.TestData:
         props = dict(
             project="integration",
             manifest="minimal",
@@ -418,17 +425,22 @@ def GenTests(api: TEST_DEPS):
         props.update(**kwargs)
         return api.properties(**props)
 
-    def test(name, **kwargs):
+    def test(name: str, **kwargs: Any) -> recipe_test_api.TestData:
         kwargs.setdefault("revision", DEFAULT_NEW_REV)
         return api.buildbucket_util.test(name, **kwargs)
 
-    def read_manifest_element(output, element_name="fuchsia"):
+    def read_manifest_element(
+        output: Mapping[str, str], element_name: str = "fuchsia"
+    ) -> recipe_test_api.TestData:
         return api.jiri.read_manifest_element(
             element_name=element_name,
             test_output=output,
         )
 
-    def resolve_roll_data(data, error=""):
+    def resolve_roll_data(
+        data: Sequence[Mapping[str, Sequence[Mapping[str, Any]]]],
+        error: str = "",
+    ) -> recipe_test_api.TestData:
         chronological_data = [
             {remote: list(reversed(commits)) for remote, commits in roll.items()}
             for roll in data
