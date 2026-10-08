@@ -6,10 +6,12 @@
 from __future__ import annotations
 
 import datetime
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
 
+from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.recipes.fuchsia.run_postsubmit_tryjobs import InputProperties
 
 from RECIPE_MODULES.fuchsia import (
@@ -44,7 +46,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     gerrit_change = api.buildbucket.build.input.gerrit_changes[0]
     rpt_builder_names = api.cl_util.get_postsubmit_tryjobs(
         change_id=str(gerrit_change.change),
@@ -67,7 +69,9 @@ def RunSteps(api: DEPS, props: InputProperties):
     schedule_collect_display(api, other_builders, "others")
 
 
-def schedule_collect_display(api: DEPS, builder_names, step_suffix):
+def schedule_collect_display(
+    api: DEPS, builder_names: Iterable[str], step_suffix: str
+) -> dict[int, build_pb2.Build]:
     reqs = []
     for full_name in builder_names:
         project, bucket, builder = full_name.split("/")
@@ -98,8 +102,8 @@ def schedule_collect_display(api: DEPS, builder_names, step_suffix):
     return collected_builds
 
 
-def GenTests(api: TEST_DEPS):
-    def properties():
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def properties() -> recipe_test_api.TestData:
         return api.properties(
             trigger_all_presubmit=False,
         )
