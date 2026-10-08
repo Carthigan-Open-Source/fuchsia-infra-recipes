@@ -7,6 +7,7 @@ Recipe to roll the last known good fuchsia images for hardware in infrastructure
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -43,7 +44,7 @@ PROPERTIES = Options
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: Options):
+def RunSteps(api: DEPS, props: Options) -> None:
     salt_path, _ = api.git_checkout(props.remote)
     lkg_path = salt_path / "pillar" / "known_good_versions.sls"
 
@@ -87,7 +88,7 @@ def RunSteps(api: DEPS, props: Options):
     )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     repo = "https://fuchsia.googlesource.com/infra/salt"
     yield (
         api.test("roll")
