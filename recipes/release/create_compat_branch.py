@@ -21,6 +21,7 @@ makes the recipe idempotent and self-healing.
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass
 from urllib.parse import urlparse
 
@@ -83,7 +84,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
     https_remote = api.sso.sso_to_https(props.remote)
     parsed_url = urlparse(https_remote)
     project = parsed_url.path.strip("/")
@@ -226,7 +227,7 @@ def get_existing_compat_levels(ls_remote_output: str) -> set[int]:
     return {int(m.group(1)) for m in matches if m}
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     VERSION_HISTORY = {
         "data": {
             "api_levels": {
@@ -238,7 +239,9 @@ def GenTests(api: TEST_DEPS):
         }
     }
 
-    def properties(dry_run=False, projects_to_initialize=None):
+    def properties(
+        dry_run: bool = False, projects_to_initialize: Sequence[str] | None = None
+    ) -> recipe_test_api.TestData:
         return api.properties(
             remote="sso://fuchsia/integration",
             manifest="integration",
@@ -246,7 +249,9 @@ def GenTests(api: TEST_DEPS):
             projects_to_initialize=projects_to_initialize,
         )
 
-    def mock_ls_remote(api, existing_levels):
+    def mock_ls_remote(
+        api: TEST_DEPS, existing_levels: Iterable[int]
+    ) -> recipe_test_api.TestData:
         """Helper to generate mock output for `git ls-remote`."""
         output = "\n".join(
             f"sha1-for-{lvl}\trefs/heads/compat/{lvl}" for lvl in existing_levels
