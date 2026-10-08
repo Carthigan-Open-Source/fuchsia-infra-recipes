@@ -5,10 +5,12 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
 
+from PB.recipe_engine import result as result_pb2
 from PB.recipes.fuchsia.submodule_update import InputProperties
 
 from RECIPE_MODULES.fuchsia import (
@@ -59,7 +61,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
     checkout = api.checkout.fuchsia_with_options(
         project=props.project,
         manifest=props.manifest,
@@ -163,8 +165,8 @@ def RunSteps(api: DEPS, props: InputProperties):
         return api.auto_roller.raw_result(change)
 
 
-def GenTests(api: TEST_DEPS):
-    def properties(dry_run=False):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def properties(dry_run: bool = False) -> recipe_test_api.TestData:
         props = {
             "manifest": "flower",
             "remote": "https://fuchsia.googlesource.com/integration",
