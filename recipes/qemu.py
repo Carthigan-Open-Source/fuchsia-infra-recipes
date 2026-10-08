@@ -5,9 +5,16 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 
-from recipe_engine import post_process, recipe_api, recipe_test_api
+from recipe_engine import (
+    config_types,
+    post_process,
+    recipe_api,
+    recipe_test_api,
+    step_data,
+)
 
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 from PB.recipes.fuchsia.qemu import InputProperties
@@ -28,6 +35,7 @@ from RECIPE_MODULES.fuchsia import (
     uploader_util as uploader_util_module,
     zlib as zlib_module,
 )
+from RECIPE_MODULES.fuchsia.platform_util.api import Platform
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.recipe_engine import (
     cipd as cipd_module,
@@ -79,7 +87,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     manifest = Manifest()
 
     ref = props.ref or "refs/heads/master"
@@ -312,7 +320,7 @@ def RunSteps(api: DEPS, props: InputProperties):
         )
 
 
-def cmake_args(api: DEPS, cipd_dir, platform):
+def cmake_args(api: DEPS, cipd_dir: config_types.Path, platform: Platform) -> list[str]:
     # TODO(b/270963251): Enable optimizations for cmake.
     args = [
         f"-DCMAKE_MAKE_PROGRAM={api.ninja.path}",
@@ -332,7 +340,7 @@ def cmake_args(api: DEPS, cipd_dir, platform):
     return args
 
 
-def platform_sysroot(api: DEPS, platform):
+def platform_sysroot(api: DEPS, platform: Platform) -> config_types.Path:
     if platform.is_linux:
         return api.linux_sdk.sysroot
     if platform.is_mac:
@@ -341,8 +349,15 @@ def platform_sysroot(api: DEPS, platform):
 
 
 def environment(
-    api: DEPS, cipd_dir, platform, host, optimize, cflags=(), cxxflags=(), ldflags=()
-):
+    api: DEPS,
+    cipd_dir: config_types.Path,
+    platform: Platform,
+    host: Platform,
+    optimize: bool,
+    cflags: Sequence[str] = (),
+    cxxflags: Sequence[str] = (),
+    ldflags: Sequence[str] = (),
+) -> dict[str, config_types.Path | str]:
     sysroot = [f"--sysroot={str(platform_sysroot(api, platform)).replace('%', '%%')}"]
     target = (
         [f"--target={platform.triple}"] if platform.platform != host.platform else []
@@ -380,17 +395,17 @@ def environment(
 
 def configure(
     api: DEPS,
-    cipd_dir,
-    src_dir,
-    platform,
-    host,
-    optimize,
-    flags=(),
-    cflags=(),
-    cxxflags=(),
-    ldflags=(),
-    step_name="configure",
-):
+    cipd_dir: config_types.Path,
+    src_dir: config_types.Path,
+    platform: Platform,
+    host: Platform,
+    optimize: bool,
+    flags: list[str] = (),
+    cflags: Sequence[str] = (),
+    cxxflags: Sequence[str] = (),
+    ldflags: Sequence[str] = (),
+    step_name: str = "configure",
+) -> step_data.StepData:
     variables = environment(
         api, cipd_dir, platform, host, optimize, cflags, cxxflags, ldflags
     )
@@ -413,8 +428,15 @@ def configure(
 
 
 def meson(
-    api: DEPS, cipd_dir, platform, _host, _optimize, cflags=(), cxxflags=(), ldflags=()
-):
+    api: DEPS,
+    cipd_dir: config_types.Path,
+    platform: Platform,
+    _host: Platform,
+    _optimize: bool,
+    cflags: Sequence[str] = (),
+    cxxflags: Sequence[str] = (),
+    ldflags: Sequence[str] = (),
+) -> config_types.Path:
     cross_file = api.path.start_dir.joinpath("%s.txt" % platform.triple)
     api.file.write_text(
         "write cross-file",
@@ -459,7 +481,7 @@ endian = 'little'
     return cross_file
 
 
-def build_meson(api: DEPS, pkg_dir):
+def build_meson(api: DEPS, pkg_dir: config_types.Path) -> config_types.Path:
     MESON_GIT = "https://qemu.googlesource.com/meson"
     src_dir, _ = api.git_checkout(MESON_GIT, revision="refs/tags/1.6.0")
 
@@ -483,7 +505,15 @@ def build_meson(api: DEPS, pkg_dir):
     return outfile
 
 
-def build_sdl(api: DEPS, cipd_dir, pkg_dir, platform, _host, _optimize, manifest):
+def build_sdl(
+    api: DEPS,
+    cipd_dir: config_types.Path,
+    pkg_dir: config_types.Path,
+    platform: Platform,
+    _host: Platform,
+    _optimize: bool,
+    manifest: Manifest,
+) -> None:
     SDL_GIT = "https://fuchsia.googlesource.com/third_party/sdl"
     src_dir, revision = api.git_checkout(SDL_GIT, revision="refs/tags/release-2.26.5")
     git_checkout = manifest.directories[str(src_dir)].git_checkout
@@ -504,7 +534,15 @@ def build_sdl(api: DEPS, cipd_dir, pkg_dir, platform, _host, _optimize, manifest
     )
 
 
-def build_bzip2(api: DEPS, cipd_dir, pkg_dir, platform, host, optimize, manifest):
+def build_bzip2(
+    api: DEPS,
+    cipd_dir: config_types.Path,
+    pkg_dir: config_types.Path,
+    platform: Platform,
+    host: Platform,
+    optimize: bool,
+    manifest: Manifest,
+) -> None:
     BZIP2_GIT = "https://fuchsia.googlesource.com/third_party/bzip2"
     src_dir, revision = api.git_checkout(BZIP2_GIT, revision="refs/heads/main")
     git_checkout = manifest.directories[str(src_dir)].git_checkout
@@ -549,7 +587,15 @@ def build_bzip2(api: DEPS, cipd_dir, pkg_dir, platform, host, optimize, manifest
         )
 
 
-def build_pixman(api: DEPS, cipd_dir, pkg_dir, platform, host, optimize, manifest):
+def build_pixman(
+    api: DEPS,
+    cipd_dir: config_types.Path,
+    pkg_dir: config_types.Path,
+    platform: Platform,
+    host: Platform,
+    optimize: bool,
+    manifest: Manifest,
+) -> None:
     PIXMAN_GIT = "https://fuchsia.googlesource.com/third_party/pixman"
     src_dir, revision = api.git_checkout(
         PIXMAN_GIT, revision="593a970266042d702c1577fdec8c33449f60b628"
@@ -596,7 +642,15 @@ def build_pixman(api: DEPS, cipd_dir, pkg_dir, platform, host, optimize, manifes
         api.ninja("install", ["install", "-v"], build_dir=build_dir)
 
 
-def build_libpng(api: DEPS, cipd_dir, pkg_dir, platform, host, optimize, manifest):
+def build_libpng(
+    api: DEPS,
+    cipd_dir: config_types.Path,
+    pkg_dir: config_types.Path,
+    platform: Platform,
+    host: Platform,
+    optimize: bool,
+    manifest: Manifest,
+) -> None:
     # TODO(phosek): Newer versions require autoconf >=2.71.
     LIBPNG_GIT = "https://fuchsia.googlesource.com/third_party/libpng"
     src_dir, revision = api.git_checkout(LIBPNG_GIT, revision="refs/tags/v1.6.37")
@@ -657,7 +711,15 @@ def build_libpng(api: DEPS, cipd_dir, pkg_dir, platform, host, optimize, manifes
         api.step("install", ["make", "install"])
 
 
-def build_libffi(api: DEPS, cipd_dir, pkg_dir, platform, host, optimize, manifest):
+def build_libffi(
+    api: DEPS,
+    cipd_dir: config_types.Path,
+    pkg_dir: config_types.Path,
+    platform: Platform,
+    host: Platform,
+    optimize: bool,
+    manifest: Manifest,
+) -> None:
     # TODO(phosek): Newer versions require autoconf >=2.71.
     LIBFFI_GIT = "https://fuchsia.googlesource.com/third_party/libffi"
     src_dir, revision = api.git_checkout(LIBFFI_GIT, revision="refs/tags/v3.4.2")
@@ -718,7 +780,15 @@ def build_libffi(api: DEPS, cipd_dir, pkg_dir, platform, host, optimize, manifes
         api.step("install", ["make", "install"])  # , f"DESTDIR={pkg_dir}"])
 
 
-def build_gettext(api: DEPS, cipd_dir, pkg_dir, platform, host, optimize, _manifest):
+def build_gettext(
+    api: DEPS,
+    cipd_dir: config_types.Path,
+    pkg_dir: config_types.Path,
+    platform: Platform,
+    host: Platform,
+    optimize: bool,
+    _manifest: Manifest,
+) -> None:
     # Build gettext-{runtime,tools} separately, when cross-compiling we need to
     # always build `tools` for the host and the `runtime` for the target. This
     # is how the PACKAGING file recommends we split them.
@@ -767,7 +837,15 @@ def build_gettext(api: DEPS, cipd_dir, pkg_dir, platform, host, optimize, _manif
                 api.step("install", ["make", "install"])
 
 
-def build_pcre2(api: DEPS, cipd_dir, pkg_dir, platform, _host, _optimize, manifest):
+def build_pcre2(
+    api: DEPS,
+    cipd_dir: config_types.Path,
+    pkg_dir: config_types.Path,
+    platform: Platform,
+    _host: Platform,
+    _optimize: bool,
+    manifest: Manifest,
+) -> None:
     PCRE2_GIT = (
         "https://fuchsia.googlesource.com/third_party/github.com/PCRE2Project/pcre2"
     )
@@ -786,7 +864,15 @@ def build_pcre2(api: DEPS, cipd_dir, pkg_dir, platform, _host, _optimize, manife
     )
 
 
-def build_glib(api: DEPS, cipd_dir, pkg_dir, platform, host, optimize, manifest):
+def build_glib(
+    api: DEPS,
+    cipd_dir: config_types.Path,
+    pkg_dir: config_types.Path,
+    platform: Platform,
+    host: Platform,
+    optimize: bool,
+    manifest: Manifest,
+) -> None:
     GLIB_GIT = "https://fuchsia.googlesource.com/third_party/github.com/GNOME/glib"
     src_dir, revision = api.git_checkout(
         GLIB_GIT,
@@ -841,7 +927,15 @@ def build_glib(api: DEPS, cipd_dir, pkg_dir, platform, host, optimize, manifest)
         api.ninja("install", ["install"], build_dir=build_dir)
 
 
-def build_libslirp(api: DEPS, cipd_dir, pkg_dir, platform, host, optimize, manifest):
+def build_libslirp(
+    api: DEPS,
+    cipd_dir: config_types.Path,
+    pkg_dir: config_types.Path,
+    platform: Platform,
+    host: Platform,
+    optimize: bool,
+    manifest: Manifest,
+) -> None:
     LIBSLIRP_GIT = "https://qemu.googlesource.com/libslirp"
     src_dir, revision = api.git_checkout(LIBSLIRP_GIT, revision="refs/tags/v4.7.0")
     git_checkout = manifest.directories[str(src_dir)].git_checkout
@@ -885,13 +979,13 @@ def build_libslirp(api: DEPS, cipd_dir, pkg_dir, platform, host, optimize, manif
 
 def build_qemu(
     api: DEPS,
-    checkout_dir,
-    pkg_dir,
-    cipd_dir,
-    target_platform,
-    host_platform,
-    optimize,
-):
+    checkout_dir: config_types.Path,
+    pkg_dir: config_types.Path,
+    cipd_dir: config_types.Path,
+    target_platform: Platform,
+    host_platform: Platform,
+    optimize: bool,
+) -> config_types.Path:
     """
     Build QEMU.
 
@@ -1183,7 +1277,7 @@ def build_qemu(
 # TODO(https://github.com/mesonbuild/meson/issues/8592): Meson links against
 # libstdc++ by default when using clang. We use libc++ and so need to filter
 # that out.
-def wrap_clang(api: DEPS, clang):
+def wrap_clang(api: DEPS, clang: config_types.Path) -> config_types.Path:
     contents = (
         """#!/bin/sh
 args=("$@")
@@ -1201,10 +1295,14 @@ exec %s "${args[@]}"
     return wrapper
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     version = "8.0.50"
 
-    def properties(platform, prod=True, builders=None):
+    def properties(
+        platform: str,
+        prod: bool = True,
+        builders: Mapping[str, Sequence[str]] | None = None,
+    ) -> recipe_test_api.TestData:
         return api.properties(
             remote="https://fuchsia.googlesource.com/third_party/qemu",
             platform=platform,
