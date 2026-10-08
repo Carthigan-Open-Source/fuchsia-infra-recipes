@@ -5,9 +5,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.contrib.breakpad_tools import InputProperties
 
@@ -81,7 +82,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     cipd_dir = api.path.start_dir / "cipd"
     with api.context(infra_steps=True):
         pkgs = api.cipd.EnsureFile()
@@ -230,7 +231,7 @@ def RunSteps(api: DEPS, props: InputProperties):
             )
 
 
-def build_rustc_demangle(api: DEPS, src, target):
+def build_rustc_demangle(api: DEPS, src: config_types.Path, target: str) -> None:
     with api.step.nest("build rustc_demangle"), api.context(cwd=src):
         cargo_args = [
             "--verbose",
@@ -241,7 +242,7 @@ def build_rustc_demangle(api: DEPS, src, target):
         api.step("cargo build", ["cargo", "build"] + cargo_args)
 
 
-def checkout_breakpad(api: DEPS, url, ref):
+def checkout_breakpad(api: DEPS, url: str, ref: str) -> tuple[config_types.Path, str]:
     revision = api.git.get_remote_branch_head(url, ref)
 
     depot_tools_path, _ = api.git_checkout(
@@ -281,7 +282,7 @@ def checkout_breakpad(api: DEPS, url, ref):
         return src_dir, revision
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("default")
         + api.platform.name("linux")
