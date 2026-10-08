@@ -7,9 +7,10 @@ from __future__ import annotations
 
 import contextlib
 import re
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.contrib.llvm import InputProperties
 
@@ -29,6 +30,7 @@ from RECIPE_MODULES.fuchsia import (
     toolchain as toolchain_module,
     toolchain_3p_libs as toolchain_3p_libs_module,
 )
+from RECIPE_MODULES.fuchsia.platform_util.api import Platform
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.recipe_engine import (
     buildbucket as buildbucket_module,
@@ -204,7 +206,7 @@ RECIPE_SALT = "1"
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     props.remote = props.remote or LLVM_PROJECT_GIT
     props.version = props.version or "integration"
 
@@ -280,7 +282,7 @@ def RunSteps(api: DEPS, props: InputProperties):
         api.file.ensure_directory("create llvm build dir", build_dir)
         target_arch = ARCH_TO_TARGET[target_triple.split("-")[0]]
 
-        def add_platform_options(platform):
+        def add_platform_options(platform: Platform) -> list[str]:
             if platform.is_mac:
                 platform_sysroot = api.macos_sdk.sysroot
             elif platform.is_fuchsia:
@@ -522,7 +524,7 @@ def RunSteps(api: DEPS, props: InputProperties):
             )
 
 
-def get_fuchsia_sdk_version_from_cipd(api: DEPS, sdk_pkg, sdk_ref):
+def get_fuchsia_sdk_version_from_cipd(api: DEPS, sdk_pkg: str, sdk_ref: str) -> str:
     instance = api.cipd.describe(sdk_pkg, sdk_ref)
     for entry in instance.tags:
         if entry.tag.startswith("version:"):
@@ -533,13 +535,13 @@ def get_fuchsia_sdk_version_from_cipd(api: DEPS, sdk_pkg, sdk_ref):
 @contextlib.contextmanager
 def fuchsia_test_context(
     api: DEPS,
-    fuchsia_test_dir,
-    runner_script,
-    llvm_build_dir,
-    fuchsia_sdk_dir,
-    toolchain_dir,
-    fuchsia_target_triple,
-):
+    fuchsia_test_dir: config_types.Path,
+    runner_script: config_types.Path,
+    llvm_build_dir: config_types.Path,
+    fuchsia_sdk_dir: config_types.Path,
+    toolchain_dir: config_types.Path,
+    fuchsia_target_triple: str,
+) -> Iterator[None]:
     with api.context(cwd=fuchsia_test_dir):
         api.python3(
             "start Fuchsia emulator",
@@ -584,7 +586,9 @@ def fuchsia_test_context(
             )
 
 
-def fetch_fuchsia_sdk_helper_scripts(api: DEPS):
+def fetch_fuchsia_sdk_helper_scripts(
+    api: DEPS,
+) -> tuple[config_types.Path, config_types.Path, config_types.Path]:
     fuchsia_test_dir = api.path.start_dir / "fuchsia_test"
     sdk_cmake_generator = fuchsia_test_dir / "generate_cmake_sdk.py"
     fuchsia_test_runner = fuchsia_test_dir / "fuchsia_test_runner.py"
@@ -614,7 +618,13 @@ def fetch_fuchsia_sdk_helper_scripts(api: DEPS):
     return (fuchsia_test_dir, sdk_cmake_generator, fuchsia_test_runner)
 
 
-def build_sdk_pkgs(api: DEPS, pkgs, fuchsia_sdk_dir, gen_script_path, cmake_options=()):
+def build_sdk_pkgs(
+    api: DEPS,
+    pkgs: Sequence[str],
+    fuchsia_sdk_dir: config_types.Path,
+    gen_script_path: config_types.Path,
+    cmake_options: Sequence[str] = (),
+) -> config_types.Path:
     sdk_build_dir = api.path.start_dir / "sdk_build"
     cmake_options = cmake_options[:]
     api.file.ensure_directory("create build dir for Fuchsia SDK", sdk_build_dir)
@@ -643,10 +653,10 @@ def build_sdk_pkgs(api: DEPS, pkgs, fuchsia_sdk_dir, gen_script_path, cmake_opti
     return sdk_build_dir
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     revision = "75b05681239cb309a23fcb4f8864f177e5aa62da"
 
-    def cipd_describe(package: str, version, tag: str):
+    def cipd_describe(package: str, version: str, tag: str) -> recipe_test_api.TestData:
         return api.step_data(
             f"cipd describe {package}",
             api.cipd.example_describe(
