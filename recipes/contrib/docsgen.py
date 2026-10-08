@@ -5,9 +5,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
+from typing import Any
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.contrib.docsgen import InputProperties
 
@@ -60,7 +62,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest,
         remote=props.remote,
@@ -96,7 +98,13 @@ def RunSteps(api: DEPS, props: InputProperties):
             api.git.push(refs=["HEAD:main"])
 
 
-def gen_doc(api: DEPS, build_dir, doc_params, reference_docs_dir, branch_name):
+def gen_doc(
+    api: DEPS,
+    build_dir: config_types.Path,
+    doc_params: Mapping[str, Any],
+    reference_docs_dir: config_types.Path,
+    branch_name: str,
+) -> None:
     """Copy output reference documentation to reference docs repo.
 
     This is the generic function to copy output reference documentation to
@@ -163,8 +171,8 @@ def gen_doc(api: DEPS, build_dir, doc_params, reference_docs_dir, branch_name):
             api.git.commit(commit_message)
 
 
-def GenTests(api: TEST_DEPS):
-    def properties(**kwargs):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def properties(**kwargs: Any) -> recipe_test_api.TestData:
         props = {
             "remote": "https://fuchsia.googlesource.com/integration",
             "fint_params_path": "docsgen.textproto",
