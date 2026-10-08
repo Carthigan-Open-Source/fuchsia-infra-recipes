@@ -1090,6 +1090,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     NoSuchTool = NoSuchTool
     ZBI_SIZE_PROPERTY = "zbi_size"
     NO_TESTS_RUN_MESSAGE = "No tests to run. Did the build produce any tests?"
+    # Set by build recipes when a builder with `allow_no_tests` had no tests
+    # to run, so orchestrators know to skip testing.
+    NO_TESTS_TO_RUN_PROPERTY = "no_tests_to_run"
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

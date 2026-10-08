@@ -119,6 +119,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
     properties: properties_module.TEST_API
     raw_io: raw_io_module.TEST_API
     release: release_module.TEST_API
+    testsharder: testsharder_module.TEST_API
 
 
 PROPERTIES = InputProperties
@@ -472,15 +473,6 @@ def build(
                     name="upload jiri.snapshot",
                 )
     except api.step.StepFailure as exc:
-        if spec.test.allow_no_tests and api.build.NO_TESTS_RUN_MESSAGE in exc.reason:
-            # A builder that's used for running flaky tests until they are promoted to
-            # stable builders may set `allow_no_tests` to true to NOT fail the build
-            # even if there are no tests to run because they've all been moved to the
-            # stable builders.
-            return RawResult(
-                summary_markdown=exc.reason,
-                status=common_pb2.SUCCESS,
-            )
         if (
             (
                 spec.checkout.do_not_rebase_patch
@@ -567,11 +559,13 @@ def run_build_steps(
         # running tests, so we want a noisy failure.
         #
         # Any builder that has a legitimate reason for not running tests
-        # should set `run_tests=False`.
-        skip_build_if_no_tests=spec.build.run_tests,
+        # should set `run_tests=False`. Builders that set `allow_no_tests`
+        # still build so they at least catch build failures.
+        skip_build_if_no_tests=spec.build.run_tests and not spec.test.allow_no_tests,
     )
 
     had_input_multipliers = bool(modifiers)
+    no_tests_to_run = False
 
     with api.step.nest("check if build skipped") as presentation:
         presentation.properties["skipped_because_unaffected"] = not build_results
@@ -974,25 +968,44 @@ def run_build_steps(
             report_multipliers(api, shards, gerrit_change, build_url)
 
         shards_to_run = [s for s in shards if not s.should_skip]
-        with api.step.nest("construct task requests"):
-            task_requests = api.testing_requests.task_requests(
-                shards_to_run, build_results, buildbucket_build, spec.test
-            )
+        # Only check this on the main pass. In perfcompare mode, a CL that adds
+        # the first test would have no tests on the without-CL pass, and
+        # setting the property then would skip testing the CL entirely.
+        if not shards_to_run and spec.test.allow_no_tests and not without_cl:
+            no_tests_to_run = True
+            # The orchestrator recipe checks this property to determine whether
+            # to skip testing.
+            with api.step.nest("no tests to run") as presentation:
+                presentation.properties[api.build.NO_TESTS_TO_RUN_PROPERTY] = True
+        else:
+            with api.step.nest("construct task requests"):
+                task_requests = api.testing_requests.task_requests(
+                    shards_to_run, build_results, buildbucket_build, spec.test
+                )
 
-        orchestration_inputs = api.build.test_orchestration_inputs_from_build_results(
-            build_results,
-            task_requests,
-            shards,
-            include_generated_sources=any(
-                v in build_results.set_metadata.variants
-                for v in ["coverage", "coverage-rust", "coverage-cts", "profile"]
-            ),
-        )
-        orchestration_inputs_digest = orchestration_inputs.upload()
-        dest_property = api.build.test_orchestration_inputs_property_name(without_cl)
-        api.step.empty("emit orchestration_inputs_hash").presentation.properties[
-            dest_property
-        ] = orchestration_inputs_digest
+            orchestration_inputs = (
+                api.build.test_orchestration_inputs_from_build_results(
+                    build_results,
+                    task_requests,
+                    shards,
+                    include_generated_sources=any(
+                        v in build_results.set_metadata.variants
+                        for v in [
+                            "coverage",
+                            "coverage-rust",
+                            "coverage-cts",
+                            "profile",
+                        ]
+                    ),
+                )
+            )
+            orchestration_inputs_digest = orchestration_inputs.upload()
+            dest_property = api.build.test_orchestration_inputs_property_name(
+                without_cl
+            )
+            api.step.empty("emit orchestration_inputs_hash").presentation.properties[
+                dest_property
+            ] = orchestration_inputs_digest
 
     # The coverage data pipeline depends on this test_category_cas_digest output
     # property to locate and download the test category metadata. Note: this is
@@ -1080,6 +1093,15 @@ def run_build_steps(
     # Run this last so that we still run a size diff even if the budgets have gone over.
     if spec.build.check_size_budgets:
         build_results.check_size_budgets()
+
+    if no_tests_to_run:
+        return RawResult(
+            summary_markdown=(
+                "Build succeeded but there are no tests to run. This is allowed "
+                "because the builder sets `allow_no_tests`."
+            ),
+            status=common_pb2.SUCCESS,
+        )
 
 
 def publish_tree(
@@ -1912,6 +1934,21 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     )
 
     yield (
+        test(
+            "cq_perfcompare_allow_no_tests_without_cl",
+            tryjob=True,
+            repo="third_party/example_repo",
+        )
+        + properties(
+            run_tests=True,
+            perfcompare=True,
+            allow_no_tests=True,
+        )
+        + api.build.create_shards()
+        + api.testsharder.execute("build without CL.create test shards", shards=[])
+    )
+
+    yield (
         test("test_on_gce", tryjob=False)
         + properties(
             run_tests=True,
@@ -1964,14 +2001,13 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     )
 
     yield (
-        test("skip_if_no_tests_and_pass", tryjob=True)
-        + properties(
-            allow_no_tests=True,
-        )
+        test("allow_no_tests", tryjob=True)
+        + properties(allow_no_tests=True)
         + api.step_data(
             "build.read testsharder params",
             api.raw_io.output_text('environment_tags: "value"'),
         )
+        + api.testsharder.execute("create test shards", shards=[])
     )
 
     yield (

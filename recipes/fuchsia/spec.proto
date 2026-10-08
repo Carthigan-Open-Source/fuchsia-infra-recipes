@@ -231,7 +231,8 @@ message Fuchsia {
     string product_bundle_override = 16;
 
     // Whether to allow a build to have no tests to run. If true and there are
-    // no tests to run, the build will pass instead of fail.
+    // no tests to run, the build still runs but testing is skipped and the
+    // build passes instead of failing.
     bool allow_no_tests = 17;
 
     // Whether to enable multi-device builder support for performance

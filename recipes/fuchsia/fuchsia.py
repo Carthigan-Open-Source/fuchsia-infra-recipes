@@ -503,17 +503,12 @@ def build_and_run_tests_impl(
                 is_source_spec_final=True,
             )
 
-        if (
-            child_build
-            and api.build.NO_TESTS_RUN_MESSAGE in child_build.summary_markdown
-            and spec.test.allow_no_tests
-        ):
-            # A builder that's used for running flaky tests until they are promoted to
-            # stable builders may set `allow_no_tests` to true to NOT fail the build
-            # even if there are no tests to run because they've all been moved to the
-            # stable builders.
+        if child_props.get(api.build.NO_TESTS_TO_RUN_PROPERTY):
+            # The subbuild only sets this property if the builder sets
+            # `allow_no_tests`, so there's nothing to test and it's not a failure.
             return RawResult(
-                summary_markdown=child_build.summary_markdown, status=common_pb2.SUCCESS
+                summary_markdown=child_build.summary_markdown,
+                status=common_pb2.SUCCESS,
             )
 
         skipped_because_unaffected = bool(child_props.get("skipped_because_unaffected"))
@@ -2777,12 +2772,20 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.subbuild.child_build_steps(builds=[no_tests_child_build])
     )
 
-    no_tests_child_build.status = common_pb2.SUCCESS
+    no_tests_allowed_child_build = api.subbuild.try_build_message(
+        builder="builder-subbuild",
+        output_props={"got_revision": "abcdef", "no_tests_to_run": True},
+        status="SUCCESS",
+        summary_markdown=(
+            "Build succeeded but there are no tests to run. This is allowed "
+            "because the builder sets `allow_no_tests`."
+        ),
+    )
 
     yield (
         api.buildbucket_util.test("allow_no_tests_run")
         + properties(artifact_gcs_bucket="gcs-bucket", allow_no_tests=True)
-        + api.subbuild.child_build_steps(builds=[no_tests_child_build])
+        + api.subbuild.child_build_steps(builds=[no_tests_allowed_child_build])
     )
 
     yield (

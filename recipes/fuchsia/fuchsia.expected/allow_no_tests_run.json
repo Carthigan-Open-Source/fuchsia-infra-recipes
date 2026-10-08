@@ -264,11 +264,12 @@
       "@@@STEP_LOG_LINE@json.output@        },@@@",
       "@@@STEP_LOG_LINE@json.output@        \"output\": {@@@",
       "@@@STEP_LOG_LINE@json.output@          \"properties\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@            \"got_revision\": \"abcdef\"@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"got_revision\": \"abcdef\",@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"no_tests_to_run\": true@@@",
       "@@@STEP_LOG_LINE@json.output@          }@@@",
       "@@@STEP_LOG_LINE@json.output@        },@@@",
       "@@@STEP_LOG_LINE@json.output@        \"status\": \"SUCCESS\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"summaryMarkdown\": \"No tests to run. Did the build produce any tests?\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"summaryMarkdown\": \"Build succeeded but there are no tests to run. This is allowed because the builder sets `allow_no_tests`.\",@@@",
       "@@@STEP_LOG_LINE@json.output@        \"tags\": [@@@",
       "@@@STEP_LOG_LINE@json.output@          {@@@",
       "@@@STEP_LOG_LINE@json.output@            \"key\": \"cq_experimental\",@@@",
@@ -296,6 +297,6 @@
   },
   {
     "name": "$result",
-    "summaryMarkdown": "No tests to run. Did the build produce any tests?"
+    "summaryMarkdown": "Build succeeded but there are no tests to run. This is allowed because the builder sets `allow_no_tests`."
   }
 ]
