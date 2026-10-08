@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import difflib
 import re
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from urllib.parse import urlparse
 
@@ -69,8 +70,8 @@ CHECKOUT_KWARGS = {
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS):
-    def run_test(test_func):
+def RunSteps(api: DEPS) -> result_pb2.RawResult | None:
+    def run_test(test_func: Callable[[DEPS], None]) -> None:
         test_case_name = test_func.__name__
         with api.step.nest(f"run {test_case_name}") as pres:
             try:
@@ -105,7 +106,7 @@ def RunSteps(api: DEPS):
 ############################    BEGIN TEST CASES    ############################
 
 
-def test_specific_commit(api: DEPS):
+def test_specific_commit(api: DEPS) -> None:
     """Test triggering the checkout on a specific commit."""
     checkout = api.checkout.with_options(
         build_input=build_pb2.Build.Input(
@@ -125,7 +126,7 @@ def test_specific_commit(api: DEPS):
     )
 
 
-def test_unsubmitted_change(api: DEPS):
+def test_unsubmitted_change(api: DEPS) -> None:
     """Test checkouts in a build triggered by an unsubmitted Gerrit CL."""
     checkout = api.checkout.with_options(
         build_input=build_pb2.Build.Input(
@@ -156,7 +157,7 @@ def test_unsubmitted_change(api: DEPS):
     )
 
 
-def test_unsubmitted_change_in_unrolled_repo(api: DEPS):
+def test_unsubmitted_change_in_unrolled_repo(api: DEPS) -> None:
     """Test checkouts in a build triggered by an unsubmitted Gerrit CL.
 
     The CL is in a repository whose pinned version in the integration repo is
@@ -186,7 +187,7 @@ def test_unsubmitted_change_in_unrolled_repo(api: DEPS):
     )
 
 
-def test_stacked_change(api: DEPS):
+def test_stacked_change(api: DEPS) -> None:
     """Test checkouts in a build triggered by an unsubmitted Gerrit CL with an
     unsubmitted parent CL.
     """
@@ -213,7 +214,7 @@ def test_stacked_change(api: DEPS):
     )
 
 
-def test_depends_on_change_in_other_repo(api: DEPS):
+def test_depends_on_change_in_other_repo(api: DEPS) -> None:
     """Test checkouts in a build triggered by an unsubmitted Gerrit CL with a
     "Depends-on" footer.
     """
@@ -246,7 +247,7 @@ def test_depends_on_change_in_other_repo(api: DEPS):
     )
 
 
-def test_reuse_checkout(api: DEPS):
+def test_reuse_checkout(api: DEPS) -> None:
     """Test doing a second checkout operation in the same directory.
 
     Setting `use_incremental_cache=True` should ensure that any patches from the
@@ -336,7 +337,7 @@ def check_log_change_ids(
     api: DEPS,
     directory: config_types.Path,
     want_change_ids: list[str],
-):
+) -> None:
     """Assert that a git log contains the correct change IDs.
 
     We use change IDs instead of git revisions because git revisions depend on
@@ -364,7 +365,7 @@ def check_log_change_ids(
         raise api.step.StepFailure("test case failed")
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("pass")
         # Expectation files aren't necessary because this is not a production
