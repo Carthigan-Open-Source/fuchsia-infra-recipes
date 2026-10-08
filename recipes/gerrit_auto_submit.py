@@ -5,10 +5,12 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
 
+from PB.recipe_engine import result as result_pb2
 from PB.recipes.fuchsia.gerrit_auto_submit import InputProperties
 
 from RECIPE_MODULES.fuchsia import (
@@ -33,14 +35,14 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
     return api.gerrit_auto_submit(
         opts=props.gerrit_auto_submit_options,
         dry_run=props.dry_run,
     )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("default")
         + api.gerrit_auto_submit.options()
