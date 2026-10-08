@@ -5,10 +5,12 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
+from typing import Any
 from urllib.parse import urlparse
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
     build as build_pb2,
@@ -104,7 +106,7 @@ IMAGE_NAME = "ml-compiler-opt"
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     props.revision = props.revision or api.git.get_remote_branch_head(
         api.sso.sso_to_https(props.remote),
         "refs/heads/releases/canary",
@@ -212,7 +214,10 @@ def RunSteps(api: DEPS, props: InputProperties):
         # TODO(haowei): Address the libxml2 config failure and reenable this.
         # libxml2_install_dir = host_dep_libs.libxml2.build(host_triple)
 
-    def build_llvm(use_existing_llvm_checkout=None, with_aot_inliner=False):
+    def build_llvm(
+        use_existing_llvm_checkout: config_types.Path | None = None,
+        with_aot_inliner: bool = False,
+    ) -> tuple[config_types.Path, config_types.Path]:
         with api.step.nest("llvm"):
             if not use_existing_llvm_checkout:
                 llvm_src_dir, _ = api.git_checkout(
@@ -669,7 +674,13 @@ def RunSteps(api: DEPS, props: InputProperties):
                             )
 
 
-def docker_run(api: DEPS, pyscript, args=None, env=None, **kwargs):
+def docker_run(
+    api: DEPS,
+    pyscript: str,
+    args: Sequence[str] | None = None,
+    env: Mapping[str, Any] | None = None,
+    **kwargs: Any,
+) -> None:
     cmd = [
         "python3",
         "/ml-compiler-opt/" + pyscript,
@@ -695,7 +706,7 @@ def docker_run(api: DEPS, pyscript, args=None, env=None, **kwargs):
     )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.buildbucket_util.test("default", bucket="prod")
         + api.properties(
