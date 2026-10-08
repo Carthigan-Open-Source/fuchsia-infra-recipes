@@ -6,11 +6,13 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
+from PB.recipe_engine import result as result_pb2
 from PB.recipes.fuchsia.release.api_level_roller import InputProperties
 
 from RECIPE_MODULES.fuchsia import (
@@ -56,7 +58,7 @@ COMMIT_MESSAGE = """[roll] Synchronize supported API levels"""
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
     with api.step.nest("resolve target API levels"):
         file_content = api.gitiles.fetch(
             "fuchsia.googlesource.com",
@@ -104,7 +106,7 @@ def RunSteps(api: DEPS, props: InputProperties):
     return api.auto_roller.raw_result(change)
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     default_props = api.properties(
         project="integration",
         manifest="minimal",
