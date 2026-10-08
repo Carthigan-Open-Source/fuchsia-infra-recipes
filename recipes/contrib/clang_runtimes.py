@@ -5,9 +5,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
+from typing import Any
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 from PB.recipes.fuchsia.contrib.clang_runtimes import InputProperties
@@ -104,7 +106,7 @@ FUCHSIA_MULTILIBS_TARGET = {
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     # default values
     if not props.remote:
         props.remote = "https://llvm.googlesource.com/llvm-project"
@@ -354,15 +356,15 @@ endif()""",
 
 def build_builtins(
     api: DEPS,
-    runtime_triple,
-    toolchain_dir,
-    llvm_dir,
-    options,
-    arguments,
-    ninja_jobs,
-    env,
-    install_dir,
-):
+    runtime_triple: str,
+    toolchain_dir: config_types.Path,
+    llvm_dir: config_types.Path,
+    options: list[str],
+    arguments: Mapping[str, Any],
+    ninja_jobs: int,
+    env: Mapping[str, Any],
+    install_dir: config_types.Path,
+) -> None:
     with api.step.nest(f"builtins-{runtime_triple}"), api.context(env=env):
         builtins_options = options[:]
         builtins_options.extend(
@@ -402,17 +404,17 @@ def build_builtins(
 
 def build_runtimes(
     api: DEPS,
-    runtime_triple,
-    toolchain_dir,
-    llvm_dir,
-    options,
-    arguments,
-    ninja_jobs,
-    env,
-    runtime_platform,
-    install_dir,
-    multilib=None,
-):
+    runtime_triple: str,
+    toolchain_dir: config_types.Path,
+    llvm_dir: config_types.Path,
+    options: list[str],
+    arguments: dict[str, Any],
+    ninja_jobs: int,
+    env: Mapping[str, Any],
+    runtime_platform: str,
+    install_dir: config_types.Path,
+    multilib: str | None = None,
+) -> None:
     runtime_triple_with_sufix = runtime_triple
     if multilib:
         runtime_triple_with_sufix += f"+{multilib}"
@@ -555,8 +557,10 @@ def build_runtimes(
 
 
 def ensure_llvm_deps_prebuilts(
-    api: DEPS, manifest=None, fetch_integration_toolchain=True
-):
+    api: DEPS,
+    manifest: Manifest | None = None,
+    fetch_integration_toolchain: bool = True,
+) -> config_types.Path:
     with api.step.nest("ensure packages"):
         cipd_dir = api.path.start_dir.joinpath("cipd")
         pkgs = api.cipd.EnsureFile()
@@ -585,7 +589,7 @@ def ensure_llvm_deps_prebuilts(
         return cipd_dir
 
 
-def parse_llvm_version(version_data):
+def parse_llvm_version(version_data: str) -> str:
     lines = version_data.splitlines()
     major = "0"
     minor = "0"
@@ -598,7 +602,7 @@ def parse_llvm_version(version_data):
         "suffix": "set(LLVM_VERSION_SUFFIX",
     }
 
-    def parse_value(data, keyword):
+    def parse_value(data: str, keyword: str) -> str:
         return data[data.index(keyword) + len(keyword) : data.index(")")].strip()
 
     for line in lines:
@@ -613,7 +617,7 @@ def parse_llvm_version(version_data):
     return f"{major}.{minor}.{patch}{suffix}"
 
 
-def parse_triple(triple):
+def parse_triple(triple: str) -> tuple[str, str]:
     items = triple.split("-")
     arch = items[0]
     if items[1] == "unknown" or items[1] == "apple" or items[1] == "pc":
@@ -623,7 +627,7 @@ def parse_triple(triple):
     return (arch, platform)
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("ci_linux_x64")
         + api.buildbucket.ci_build(
