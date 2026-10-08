@@ -6,9 +6,11 @@
 from __future__ import annotations
 
 import contextlib
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
+from typing import Any
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 from PB.recipes.fuchsia.contrib.clang22_toolchain import InputProperties, LTOMode
@@ -110,7 +112,7 @@ NINJATRACE_REVISION = "git_revision:cdfa7852faa83b43bc6f4884c7daf3439246d8c9"
 def RunSteps(
     api: DEPS,
     props: InputProperties,
-):
+) -> None:
     # default values
     if not props.remote:
         props.remote = "https://llvm.googlesource.com/llvm-project"
@@ -573,7 +575,9 @@ def RunSteps(
         else:
             env_prefixes = {}
 
-        def maybe_run_tests(step_name, projects, ninja_jobs=None):
+        def maybe_run_tests(
+            step_name: str, projects: Sequence[str], ninja_jobs: int | None = None
+        ) -> None:
             # TODO(fxbug.dev/353770094): Re-enable the mac-arm64 host tests once
             # the issue is solved.
             if host_platform == target_platform:
@@ -825,7 +829,7 @@ def RunSteps(
                     step_name="Schedule Rust toolchain build",
                 )
 
-        def maybe_upload(name, pkg_dir):
+        def maybe_upload(name: str, pkg_dir: config_types.Path) -> None:
             if props.upload_package and clang_version:
                 # The published package has the same name for every platform.
                 api.cipd_util.upload_package(
@@ -878,7 +882,7 @@ def RunSteps(
 #
 # This function makes the prototype spec; debug and breakpad info is added by
 # runtimes.py.
-def make_runtimes_spec(clang_version):
+def make_runtimes_spec(clang_version: str) -> list[dict[str, Any]]:
     # TODO(fxbug.dev/27110): Ideally this would be done by the cmake build itself.
     runtimes = []
     for arch, has_hwasan in [("aarch64", True), ("riscv64", True), ("x86_64", False)]:
@@ -939,7 +943,7 @@ def make_runtimes_spec(clang_version):
     return runtimes
 
 
-def extract_trace_filename(api: DEPS, build_dir, trace):
+def extract_trace_filename(api: DEPS, build_dir: config_types.Path, trace: str) -> str:
     if str(build_dir) not in trace:
         # trace file should be always in build_dir.
         # But if it happens, just upload it anyway
@@ -950,7 +954,9 @@ def extract_trace_filename(api: DEPS, build_dir, trace):
     return relative_path
 
 
-def upload_crash_reproducer(api: DEPS, crashreports_dir, gcs_bucket, build_id):
+def upload_crash_reproducer(
+    api: DEPS, crashreports_dir: config_types.Path, gcs_bucket: str, build_id: str
+) -> None:
     with api.step.nest("upload crash reproducer"), api.context(infra_steps=True):
         temp = api.path.mkdtemp("reproducers")
         reproducers = api.file.glob_paths(
@@ -986,8 +992,13 @@ def upload_crash_reproducer(api: DEPS, crashreports_dir, gcs_bucket, build_id):
 
 
 def upload_build_traces(
-    api: DEPS, ninjatrace_available, cipd_dir, build_dir, artifact_gcs_bucket, build_id
-):
+    api: DEPS,
+    ninjatrace_available: bool,
+    cipd_dir: config_types.Path,
+    build_dir: config_types.Path,
+    artifact_gcs_bucket: str,
+    build_id: str,
+) -> None:
     with api.step.nest("ninja log and traces"):
         test_data = f"{build_dir.joinpath(NINJA_LOG)}\n{build_dir.joinpath('test', NINJA_LOG)}\n"
         # api.path.glob does not handle long path on
@@ -1060,11 +1071,11 @@ def upload_build_traces(
 
 def generate_clang_runtime_json(
     api: DEPS,
-    pkg_dir,
-    cipd_dir,
-    use_breakpad,
-    clang_version,
-):
+    pkg_dir: config_types.Path,
+    cipd_dir: config_types.Path,
+    use_breakpad: bool,
+    clang_version: str,
+) -> None:
     api.toolchain.strip_runtimes(
         "generate runtime.json",
         spec=make_runtimes_spec(clang_version),
@@ -1080,7 +1091,7 @@ def generate_clang_runtime_json(
     )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     builders = {
         "linux-amd64": ["fuchsia/linux-x64-builder"],
         "mac-amd64": ["fuchsia/mac-x64-builder"],
