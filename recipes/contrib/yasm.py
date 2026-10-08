@@ -5,9 +5,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
-from recipe_engine import post_process, recipe_api, recipe_test_api
+from recipe_engine import config_types, post_process, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 from PB.recipes.fuchsia.contrib.yasm import InputProperties
@@ -79,7 +80,7 @@ CIPD_SERVER_HOST = "chrome-infra-packages.appspot.com"
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     host_platform = api.platform_util.host
     target_platform = (
         api.platform_util.platform(props.platform) if props.platform else host_platform
@@ -196,17 +197,17 @@ def RunSteps(api: DEPS, props: InputProperties):
         )
 
 
-def relpath(api: DEPS, path):
+def relpath(api: DEPS, path: config_types.Path) -> str:
     return str(api.path.relpath(path, api.path.start_dir))
 
 
-def slashes(api: DEPS, path):
+def slashes(api: DEPS, path: str) -> str:
     # CMake only accept '/' as path delimiter. This helper function replaces '\'
     # with '/' on Windows platform.
     return path.replace("\\", "/") if api.platform.is_win else path
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     for plat in ("linux", "mac", "win"):
         yield (
             api.buildbucket_util.test(
