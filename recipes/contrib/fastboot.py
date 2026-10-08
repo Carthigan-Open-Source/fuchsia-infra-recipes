@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import datetime
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -63,7 +64,7 @@ CASE_SENSITIVITY_CHECK_PATTERN = "checkCaseSensitivity(ctx, config)"
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     src_dir = api.path.start_dir.joinpath("android", "src")
     api.file.ensure_directory("ensure source directory", src_dir)
     with api.context(cwd=src_dir):
@@ -127,7 +128,7 @@ def RunSteps(api: DEPS):
         )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("mac")
         + api.platform.name("mac")
