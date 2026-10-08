@@ -6,9 +6,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.contrib.cargo_build import InputProperties
 
@@ -21,6 +22,7 @@ from RECIPE_MODULES.fuchsia import (
     raw_result as raw_result_module,
     toolchain as toolchain_module,
 )
+from RECIPE_MODULES.fuchsia.platform_util.api import Platform
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.recipe_engine import (
     cipd as cipd_module,
@@ -65,7 +67,7 @@ RUST_HOST_PKG = ("fuchsia/third_party/rust/host/${platform}", "latest")
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     cipd_dir = api.path.start_dir / "cipd"
     host_platform = api.cipd_util.platform_name
     host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform].replace(
@@ -198,7 +200,9 @@ def RunSteps(api: DEPS, props: InputProperties):
         )
 
 
-def get_sysroot(api: DEPS, cipd_dir, platform):
+def get_sysroot(
+    api: DEPS, cipd_dir: config_types.Path, platform: Platform
+) -> config_types.Path:
     if platform.is_linux:
         return cipd_dir / "sysroot"
     if platform.is_mac:
@@ -206,7 +210,7 @@ def get_sysroot(api: DEPS, cipd_dir, platform):
     raise api.step.StepFailure("unsupported platform")  # pragma: no cover
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     test_remote = (
         "https://fuchsia.googlesource.com/third_party/github.com/rust-lang/rust-bindgen"
     )
