@@ -5,11 +5,13 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb2,
     builds_service as builds_service_pb2,
 )
 from PB.recipes.fuchsia.contrib.toolchain_trigger import InputProperties
@@ -49,7 +51,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     # Trigger the builders.
     builds = api.buildbucket.schedule(
         [
@@ -96,7 +98,7 @@ def RunSteps(api: DEPS, props: InputProperties):
     )
 
 
-def retrieve_revision(api: DEPS, results):
+def retrieve_revision(api: DEPS, results: Iterable[build_pb2.Build]) -> str | None:
     revision = None
     for result in results:
         output = result.output.properties
@@ -112,7 +114,7 @@ def retrieve_revision(api: DEPS, results):
     return revision
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     default_properties = api.properties(
         builders=["clang-linux-x64", "clang-mac-x64"],
         nonblocking_builders=["clang-windows-x64"],
