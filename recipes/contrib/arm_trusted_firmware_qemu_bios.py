@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -64,7 +65,7 @@ BORINGSSL_REF = "refs/tags/0.20250514.0"
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     # * u-boot needs bison, clang for host, flex, gcc for target (u-boot is
     #   harder to build with clang), m4, and make.
     # * boringssl needs clang and make
@@ -224,6 +225,6 @@ def RunSteps(api: DEPS):
         )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield api.buildbucket_util.test("try", tryjob=True)
     yield api.buildbucket_util.test("prod")
