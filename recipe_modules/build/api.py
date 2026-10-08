@@ -40,6 +40,19 @@ if TYPE_CHECKING:
 FINT_SET_ARTIFACTS = "set_artifacts.json"
 FINT_BUILD_ARTIFACTS = "build_artifacts.json"
 
+# X Desktop Group (XDG): these environment variables tell certain
+# applications where to find config, cache, state files.
+# Infra build environments are USER-less and HOME-less, so these
+# can point to some temp dir.
+XDG_ENV_VARS = [
+    "HOME",
+    "XDG_CACHE_HOME",
+    "XDG_CONFIG_HOME",
+    "XDG_DATA_HOME",
+    "XDG_HOME",
+    "XDG_STATE_HOME",
+]
+
 # Manifests produced by the build.
 BAZEL_SDK_INFO_JSON = "bazel_sdk_info.json"
 BOARDS_JSON = "boards.json"
@@ -54,8 +67,6 @@ DETAILED_SIZE_CHECKER_DATA_JSON = "detailed_size_checker_data.json"
 ASSEMBLY_MANIFESTS_JSON = "assembly_manifests.json"
 ASSEMBLY_MANIFEST_JSON = "assembly_manifest.json"
 NINJA_SUBBUILDS_JSON = "ninja_subbuilds.json"
-RBE_CONFIG_JSON = "rbe_config.json"
-RBE_SCRIPTS_JSON = "rbe_scripts.json"
 RBE_SETTINGS_JSON = "rbe_settings.json"
 RULES_FUCHSIA_INFO_JSON = "rules_fuchsia_info.json"
 TOOL_PATHS_JSON = "tool_paths.json"
@@ -1046,41 +1057,6 @@ class GNResults:
         ]
 
     @functools.cached_property
-    def rbe_config_path(self):
-        """Returns the checkout relative path to the RBE config specified in
-        the Fuchsia source tree."""
-        rbe_config_manifest = self._api.file.read_json(
-            "read rbe_config manifest",
-            self.build_dir / RBE_CONFIG_JSON,
-            test_data=[
-                {
-                    "path": "../../path/to/rbe/config.cfg",
-                },
-                {
-                    "path": "../../path/to/rbe/experimental.cfg",
-                },
-            ],
-        )
-        reproxy_config_paths = [
-            self._api.path.cast_to_path(
-                self._api.path.realpath(self.build_dir / m["path"])
-            )
-            for m in rbe_config_manifest
-        ]
-
-        # If the manifest lists additional reproxy configurations,
-        # concatenate them together.
-        all_config_text = [
-            self._api.file.read_text(f"read proxy cfg {cfg}", cfg)
-            for cfg in reproxy_config_paths
-        ]
-        joint_config = self.build_dir / "joint_reproxy.cfg"
-        self._api.file.write_text(
-            "join reproxy configs", joint_config, "".join(all_config_text)
-        )
-        return joint_config
-
-    @functools.cached_property
     def vnames_json_path(self):
         """Returns the checkout relative path to the VNames config specified in
         the Fuchsia source tree."""
@@ -1461,9 +1437,17 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         Returns:
             A FuchsiaBuildResults, representing the build.
         """
-        bpw = self.m.buildproxywrap.new_instance()
+        enable_rbe = gn_results.fint_set_artifacts.enable_rbe
+        enable_resultstore = bool(gn_results.fint_set_artifacts.build_event_service)
 
-        build_logs_dir = self.m.path.mkdtemp("build_logs_")
+        # We only instantiate buildproxywrap if RBE or ResultStore uploads are enabled.
+        # This automatically bypasses buildproxywrap for builders that opt-out of RBE/ResultStore,
+        # preventing unnecessary CIPD package fetching.
+        bpw = (
+            self.m.buildproxywrap.new_instance()
+            if (enable_rbe or enable_resultstore)
+            else None
+        )
 
         # The search links to bazel build results are valid even before
         # the build begins.  Results stream and appear in search results
@@ -1473,52 +1457,53 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             self._show_build_event_service_search_links(
                 presentation, build_event_service
             )
-            bes_context = self.m.resultstore(build_logs_dir, bpw.env())
-        else:
-            bes_context = contextlib.nullcontext()
-
-        if gn_results.fint_set_artifacts.enable_rbe:
-            rbe_context = self.m.rbe(
-                log_dir=build_logs_dir,
-                config_path=gn_results.rbe_config_path,
-                metrics_script_path=gn_results.tool("rbe_metrics_summary_json"),
-                reclient_path=gn_results.tool("rewrapper").parent,
-                # ninja builds should not expose absolute paths in remote actions
-                absolute_path_policy=self.m.rbe.AbsolutePathPolicy.REJECT,
-            )
-        else:
-            rbe_context = contextlib.nullcontext()
 
         context = copy.deepcopy(gn_results.fint_context)
+        # Note: Do not scale down concurrency for non-RBE builds (no_rbe) to cpu_count.
+        # High concurrency (-j 10*cpu_count) is essential to overlap I/O latency across
+        # large action graphs, and memory-heavy operations (such as LTO links) are already
+        # bounded by dedicated GN/Ninja resource pools ('highmem' and 'local').
 
         # The `skip_ninja_noop_check` is only relevant for `fint build` and
         # should not be set for `fint set`.
         context.skip_ninja_noop_check = allow_dirty
 
-        with bes_context, rbe_context:
-            fint_build_step = self._run_fint(
-                step_name="ninja",
-                command="build",
-                fint_path=gn_results.fint_path,
-                static_path=gn_results.fint_params_path,
-                context=context,
-                log_dir=build_logs_dir,
-                timeout=timeout_secs,
-                use_sandboxing=(use_sandboxing),
-                # This is the only fint invocation that might use build
-                # services.
-                bpw=bpw,
+        output_metadata_path = self.m.path.mkstemp("metadata_json_")
+
+        main_build_step = self._run_main_build(
+            step_name="ninja",
+            main_build_path=gn_results.tool("main_build"),
+            python_path=gn_results.tool("python3"),
+            static_path=gn_results.fint_params_path,
+            context=context,
+            output_metadata_path=output_metadata_path,
+            enable_rbe=gn_results.fint_set_artifacts.enable_rbe,
+            enable_resultstore=bool(gn_results.fint_set_artifacts.build_event_service),
+            timeout=timeout_secs,
+            use_sandboxing=use_sandboxing,
+            bpw=bpw,
+        )
+
+        prepared_step = self.m.reported_step.prepare_step("ninja", main_build_step)
+
+        # Artifacts should be produced even if some steps failed, as they contain useful logs.
+        # Check output metadata for custom artifacts path first, falling back to standard.
+        fint_build_artifacts_path = self.m.path.join(
+            context.artifact_dir, FINT_BUILD_ARTIFACTS
+        )
+        metadata = self._read_output_metadata(
+            output_metadata_path, fint_build_artifacts_path
+        )
+
+        if "fint_build_artifacts" in metadata:
+            fint_build_artifacts_path = self.m.path.cast_to_path(
+                metadata["fint_build_artifacts"]
             )
 
-            prepared_step = self.m.reported_step.prepare_step("ninja", fint_build_step)
-
-        # Artifacts should be produced even if some `fint build` steps failed,
-        # as the artifacts may contain useful logs that will help understand
-        # the cause of failure.
         try:
             fint_build_artifacts = self.m.file.read_proto(
                 "read fint build artifacts",
-                self.m.path.join(context.artifact_dir, FINT_BUILD_ARTIFACTS),
+                fint_build_artifacts_path,
                 fint_build_artifacts_pb2.BuildArtifacts,
                 self.m.proto.JSONPB,
                 test_proto=self.test_api.fint_build_artifacts_proto(
@@ -1535,10 +1520,13 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 ),
             )
         except self.m.file.Error:
-            if fint_build_step.retcode == 0:  # pragma: no cover
-                # If fint passed then we must be able to read the artifacts.
+            if main_build_step.retcode == 0:  # pragma: no cover
+                # If build passed then we must be able to read the artifacts.
                 raise
             fint_build_artifacts = fint_build_artifacts_pb2.BuildArtifacts()
+
+        # Process RBE diagnostic logs and CAS upload candidates
+        self._process_rbe_metadata(metadata, presentation)
 
         # Log the full failure summary so the entire text is visible even if
         # it's truncated in the summary markdown.
@@ -1642,7 +1630,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 gn_results, artifact_gcs_bucket, upload_namespace, fint_build_artifacts
             )
 
-        if fint_build_step.retcode:
+        if main_build_step.retcode:
             if fint_build_artifacts.failure_summary:
                 msg = self.m.buildbucket_util.summary_message(
                     fint_build_artifacts.failure_summary,
@@ -1773,6 +1761,65 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         self.m.step("bootstrap fint", [bootstrap_path, "-o", fint_path])
         return fint_path
 
+    def _nsjail_sandbox_cmd(
+        self,
+        cmd,
+        env,
+        context,
+        context_path,
+        log_dir,
+        additional_ro_mounts=None,
+        additional_rw_mounts=None,
+    ):
+        self.m.file.ensure_directory("ensure build directory exists", context.build_dir)
+        for env_var in XDG_ENV_VARS:
+            env[env_var] = "$tmpdir"
+
+        ro_mounts = [
+            str(context_path),
+            "/dev/zero",
+            "/usr/bin/openssl",
+            str(context.clang_toolchain_dir),
+        ]
+        if additional_ro_mounts:
+            ro_mounts.extend(additional_ro_mounts)
+
+        # Mount LUCI_CONTEXT to allow RBE and ResultStore proxies to authenticate inside the sandbox.
+        luci_context_file = self.m.context.env.get("LUCI_CONTEXT")
+        if luci_context_file:
+            ro_mounts.append(luci_context_file)
+
+        # Forward GCE_METADATA_HOST to support machine credentials inside the sandbox.
+        gce_metadata_host = self.m.context.env.get("GCE_METADATA_HOST")
+        if gce_metadata_host:
+            env["GCE_METADATA_HOST"] = gce_metadata_host
+
+        rw_mounts = [
+            context.checkout_dir,
+            str(self.m.path.cache_dir),
+            context.artifact_dir,
+            context.build_dir,
+            str(log_dir) if log_dir else None,
+            "/dev/null",
+            "/dev/urandom",
+        ]
+        if additional_rw_mounts:
+            rw_mounts.extend(additional_rw_mounts)
+
+        return self.m.nsjail.sandboxed_cmd(
+            cmd,
+            env=env,
+            symlinks={
+                "/bin/bash": "/bin/sh",
+                "/proc/self/fd": "/dev/fd",
+                "/proc/self/fd/1": "/dev/stdout",
+            },
+            ro_mounts=filter(None, ro_mounts),
+            rw_mounts=filter(None, rw_mounts),
+            use_linux_tools=True,
+            use_luci_git=True,
+        )
+
     def _run_fint(
         self,
         step_name,
@@ -1783,7 +1830,6 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         log_dir=None,
         timeout=None,
         use_sandboxing=False,
-        bpw=None,  # buildproxywrap instance
         **kwargs,
     ):
         log_dir = log_dir or self.m.path.mkdtemp("fint")
@@ -1793,18 +1839,13 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         # TODO(fxbug.dev/101594): These should be configured higher in the
         # stack in one of {swarming_bot, bbagent, recipe_wrapper}. Set them here
         # for now to unblock isolation work (b/234060366).
-        xdg_env_vars = [
-            "HOME",
-            "XDG_CACHE_HOME",
-            "XDG_CONFIG_HOME",
-            "XDG_DATA_HOME",
-            "XDG_HOME",
-            "XDG_STATE_HOME",
-        ]
         env = self.m.context.env
+
         # Build tools may use BUILDBUCKET_ID in invocation metadata.
+        # ResultStore pages (go/fxbtx) can link back to buildbucket pages.
         env["BUILDBUCKET_ID"] = str(self.m.buildbucket.build.id)
         env["BUILDBUCKET_BUILDER"] = self.m.buildbucket_util.full_builder_name()
+
         fint_cmd = [
             fint_path,
             command,
@@ -1813,102 +1854,37 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             "-context",
             context_path,
         ]
-        if bpw:
-            env.update(bpw.env())
-            fint_cmd = bpw.auth_proxied_cmd(fint_cmd)
 
         # Never sandbox on macOS, because nsjail is Linux-specific.
         if use_sandboxing and not self.m.platform.is_mac:
-            self.m.file.ensure_directory(
-                "ensure build directory exists", context.build_dir
-            )
-            for env_var in xdg_env_vars:
-                env[env_var] = "$tmpdir"
-            fint_cmd = self.m.nsjail.sandboxed_cmd(
+            fint_cmd = self._nsjail_sandbox_cmd(
                 fint_cmd,
-                env=env,
-                symlinks={
-                    # Ninja requires that it be able to run /bin/sh.
-                    "/bin/bash": "/bin/sh",
-                    # Symlinking /dev/fd to /proc/self/fd allows for shell redirection.
-                    "/proc/self/fd": "/dev/fd",
-                    # Makes writing to /dev/stdout work.
-                    "/proc/self/fd/1": "/dev/stdout",
-                },
-                ro_mounts=filter(
-                    # Filter out empty strings.
-                    lambda s: s,
-                    [
-                        str(context_path),
-                        str(fint_path),
-                        "/dev/zero",
-                        # TODO(rudymathu): The Android avbtool invokes openssl. It
-                        # would be nice if we could have it invoke a vendored
-                        # version instead, at which point we can remove this mount.
-                        "/usr/bin/openssl",
-                        *(bpw.ro_mounts() if bpw else []),
-                        str(context.clang_toolchain_dir),
-                    ],
-                ),
-                rw_mounts=filter(
-                    # Filter out empty strings.
-                    lambda s: s,
-                    [
-                        # TODO(rudymathu): Move the checkout dir to readonly
-                        # mounts once we account for affected test analysis.
-                        context.checkout_dir,
-                        str(self.m.path.cache_dir),
-                        context.artifact_dir,
-                        context.build_dir,
-                        str(log_dir),
-                        "/dev/null",
-                        "/dev/urandom",
-                        env.get("RBE_socket_path"),
-                        *(bpw.rw_mounts() if bpw else []),
-                    ],
-                ),
-                use_linux_tools=True,
-                use_luci_git=True,
+                env,
+                context,
+                context_path,
+                log_dir,
+                additional_ro_mounts=[str(fint_path)],
             )
             ctx = contextlib.nullcontext()
         else:
-            for env_var in xdg_env_vars:
+            for env_var in XDG_ENV_VARS:
                 env[env_var] = env.get("TMPDIR", str(self.m.path.cleanup_dir))
             ctx = self.m.context(env=env)
 
         with ctx:
-            if bpw:
-                step = bpw.proxied_step(
-                    step_name,
-                    inner_cmd=fint_cmd,
-                    ok_ret="any",
-                    timeout=timeout,
-                    **kwargs,
-                )
-            else:
-                step = self.m.step(
-                    step_name,
-                    fint_cmd,
-                    ok_ret="any",
-                    timeout=timeout,
-                    **kwargs,
-                )
+            step = self.m.step(
+                step_name,
+                fint_cmd,
+                ok_ret="any",
+                timeout=timeout,
+                **kwargs,
+            )
 
-        if step.retcode or step.exc_result.had_timeout:
+        if step.retcode:
             step.presentation.status = self.m.step.FAILURE
             step.presentation.properties[BUILD_FAILED_PROPERTY] = True
         step.presentation.step_text = f"run by `fint {command}`"
         step.presentation.logs["context.textproto"] = context_textproto
-        if step.exc_result.had_timeout:
-            timeout_string = f"{int(timeout)} seconds"
-            if timeout > 60:
-                timeout_string = f"{int(timeout / 60)} minutes"
-
-            self.m.reported_step.upload(step_name, step)
-
-            raise self.m.step.StepFailure(
-                f"`{step_name}` timed out after {timeout_string}."
-            )
         return step
 
     def _upload_buildstats_output(self, gcs_bucket, build_id, fint_build_artifacts):
@@ -1965,12 +1941,292 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             "sponge": "http://sponge/invocations/",
             "resultstore": "http://go/fxbtx/",
         }
-        # Link to find all of the bazel subinvocations' pages
-        presentation.links[f"{build_event_service} invocations"] = (
+        link_url = (
             bes_link_map[build_event_service]
             + f"?q=BUILDBUCKET_ID:{self.m.buildbucket.build.id}"
         )
+        link_name = f"{build_event_service} invocations"
+        # Link to find all of the bazel subinvocations' pages.
+        # Attach to the top-level build presentation for quick access once the build completes.
+        presentation.links[link_name] = link_url
+
+        # Also emit a dedicated, self-contained child step that completes immediately before
+        # compilation starts, ensuring real-time visibility on Milo while the build is running.
+        with self.m.step.nest(f"{build_event_service} links") as step_pres:
+            step_pres.links[link_name] = link_url
 
     def _repro_line(self):
         # Adding the extra breakline characters to express a line break in markdown
         return f"\n\nYou can reproduce this build by running `fx repro {self.m.buildbucket.build.id}`"
+
+    def _run_main_build(
+        self,
+        step_name,
+        main_build_path,
+        python_path,
+        static_path,
+        context,
+        output_metadata_path,
+        enable_rbe=False,
+        enable_resultstore=False,
+        timeout=None,
+        use_sandboxing=False,
+        bpw=None,
+        **kwargs,
+    ):
+        context_textproto = self.m.proto.encode(context, self.m.proto.TEXTPB)
+        context_path = self.m.path.mkstemp()
+        self.m.file.write_proto("write fint context", context_path, context, "TEXTPB")
+
+        # Build tools (including in-tree scripts and RBE telemetry) consume
+        # these environment variables to tag build metrics and traces with the
+        # specific LUCI build identity.
+        env = self.m.context.env
+        env["BUILDBUCKET_ID"] = str(self.m.buildbucket.build.id)
+        env["BUILDBUCKET_BUILDER"] = self.m.buildbucket_util.full_builder_name()
+
+        log_dir = self.m.path.mkdtemp("main_build_logs")
+
+        main_build_cmd = [
+            python_path,
+            "-S",
+            "-u",
+            main_build_path,
+            "--build-dir",
+            context.build_dir,
+            "--out-dir",
+            context.build_dir,
+            "--log-dir",
+            str(log_dir),
+            # Authenticate with GCE machine credentials, because builder
+            # environments are $USER-less.
+            "--auth-mode",
+            "machine",
+            "--verbose",  # display setup/teardown timings in build wrappers
+        ]
+
+        if enable_resultstore:
+            main_build_cmd += ["--resultstore"]
+
+        if enable_rbe:
+            main_build_cmd += ["--rbe"]
+
+        if (enable_resultstore or enable_rbe) and bpw:
+            proxy_env = bpw.env()
+            # Note: We do not set socket environment variables (RESULTSTORE_PROXY_SOCKET or RBE_PROXY_SOCKET)
+            # in the parent environment for main_build.py, as we are passing them explicitly as flags.
+            # main_build.py is solely responsible for translating and injecting these into the
+            # sandboxed subprocess environments.
+            #
+            # However, the auth_wrapper.sh script (which executes before main_build.py)
+            # still requires BAZEL_auth_socket_path to proxy GCE metadata authentication inside the sandbox.
+            if "BAZEL_auth_socket_path" in proxy_env or self._test_data.enabled:
+                env["BAZEL_auth_socket_path"] = proxy_env.get(
+                    "BAZEL_auth_socket_path", "mock-auth-socket"
+                )
+
+            rs_socket = proxy_env.get("RESULTSTORE_PROXY_SOCKET")
+            rbe_socket = proxy_env.get("RBE_PROXY_SOCKET")
+
+            if enable_resultstore and rs_socket:
+                main_build_cmd += ["--resultstore-proxy-socket", str(rs_socket)]
+            # When ResultStore is enabled, rsproxy uses the CAS socket to upload
+            # action logs/artifacts. Even if RBE is disabled for compilation, rsproxy
+            # requires a valid CAS connection to prevent deadlocks in its file-upload pipeline.
+            if (enable_rbe or enable_resultstore) and rbe_socket:
+                main_build_cmd += ["--remote-proxy-socket", str(rbe_socket)]
+
+            # Pass GCS, ResultStore, and RBE instance names as explicit CLI flags.
+            # Note: Our RBE (CAS) instance happens to also be servicing
+            # ResultStore, but they could potentially be separate instances
+            # in the future if we set up our infrastructure that way.
+            rbe_props = self.m.properties.get("$fuchsia/rbe", {})
+            rbe_instance = rbe_props.get("instance")
+            if rbe_instance:
+                main_build_cmd += [
+                    "--resultstore-instance",
+                    rbe_instance,
+                    "--cas-instance",
+                    rbe_instance,
+                    "--rbe-instance",
+                    rbe_instance,
+                ]
+
+        main_build_cmd += [
+            "--fint-params-path",
+            static_path,
+            "--fint-context-path",
+            context_path,
+            "--output-metadata-json",
+            output_metadata_path,
+            "ninja",
+        ]
+
+        if bpw:
+            main_build_cmd = bpw.auth_proxied_cmd(main_build_cmd)
+
+        if use_sandboxing and not self.m.platform.is_mac:
+            main_build_cmd = self._nsjail_sandbox_cmd(
+                main_build_cmd,
+                env,
+                context,
+                context_path,
+                log_dir=log_dir,
+                additional_ro_mounts=[
+                    str(main_build_path),
+                    str(python_path),
+                    *(bpw.ro_mounts() if bpw else []),
+                ],
+                additional_rw_mounts=[
+                    env.get("RBE_socket_path"),
+                    *(bpw.rw_mounts() if bpw else []),
+                    str(self.m.path.dirname(output_metadata_path)),
+                ],
+            )
+            ctx = contextlib.nullcontext()
+        else:
+            for env_var in XDG_ENV_VARS:
+                env[env_var] = env.get("TMPDIR", str(self.m.path.cleanup_dir))
+            ctx = self.m.context(env=env)
+
+        with ctx, self.m.context(cwd=self.m.path.cast_to_path(context.checkout_dir)):
+            if bpw:
+                # We must use proxied_step to launch the background buildproxywrap daemon on the host!
+                step = bpw.proxied_step(
+                    step_name,
+                    inner_cmd=main_build_cmd,
+                    ok_ret="any",
+                    timeout=timeout,
+                    **kwargs,
+                )
+            else:
+                step = self.m.step(
+                    step_name,
+                    main_build_cmd,
+                    ok_ret="any",
+                    timeout=timeout,
+                    **kwargs,
+                )
+
+        if step.retcode or step.exc_result.had_timeout:
+            step.presentation.status = self.m.step.FAILURE
+            step.presentation.properties[BUILD_FAILED_PROPERTY] = True
+        step.presentation.step_text = "run by `main_build.py`"
+        step.presentation.logs["context.textproto"] = context_textproto
+
+        if step.exc_result.had_timeout:
+            timeout_string = f"{int(timeout)} seconds"
+            if timeout > 60:
+                timeout_string = f"{int(timeout / 60)} minutes"
+
+            self.m.reported_step.upload(step_name, step)
+
+            raise self.m.step.StepFailure(
+                f"`{step_name}` timed out after {timeout_string}."
+            )
+        return step
+
+    def _process_rbe_metadata(self, metadata, presentation):
+        """Processes and uploads RBE, ResultStore, and Bazel diagnostic logs from build metadata."""
+        rbe_meta = metadata.get("rbe", {})
+        rs_meta = metadata.get("resultstore", {})
+        bazel_meta = metadata.get("bazel", {})
+
+        log_dir_str = (
+            rbe_meta.get("log_dir")
+            or rs_meta.get("log_dir")
+            or bazel_meta.get("log_dir")
+        )
+        if not log_dir_str and not rbe_meta and not rs_meta and not bazel_meta:
+            return
+
+        log_dir = (
+            self.m.path.cast_to_path(log_dir_str)
+            if log_dir_str and log_dir_str.startswith("/")
+            else (
+                self.m.path.cleanup_dir / log_dir_str
+                if log_dir_str
+                else self.m.path.cleanup_dir
+            )
+        )
+
+        diagnostic_logs = {}
+        diagnostic_logs.update(rbe_meta.get("diagnostic_logs", {}))
+
+        # Parse and merge ResultStore diagnostic logs from the metadata JSON:
+        diagnostic_logs.update(rs_meta.get("diagnostic_logs", {}))
+
+        # Parse and merge Bazel diagnostic logs from the metadata JSON:
+        bazel_log_dir_str = bazel_meta.get("log_dir")
+        if bazel_log_dir_str:
+            bazel_log_dir = (
+                self.m.path.cast_to_path(bazel_log_dir_str)
+                if bazel_log_dir_str.startswith("/")
+                else log_dir / bazel_log_dir_str
+            )
+        else:
+            bazel_log_dir = log_dir / "bazel_logs"
+
+        binary_exts = (".gz", ".zstd", ".pb", ".bin")
+        for inv_name, files in sorted(bazel_meta.get("invocations", {}).items()):
+            inv_dir = bazel_log_dir / inv_name
+            for filename in sorted(files):
+                file_path = inv_dir / filename
+                if not any(filename.endswith(ext) for ext in binary_exts):
+                    diagnostic_logs[f"bazel/{inv_name}/{filename}"] = str(file_path)
+
+        if diagnostic_logs:
+            with self.m.step.nest("read RBE diagnostic logs"):
+                for name, log_path_str in sorted(diagnostic_logs.items()):
+                    log_path = (
+                        self.m.path.cast_to_path(log_path_str)
+                        if log_path_str.startswith("/")
+                        else log_dir / log_path_str
+                    )
+                    self.m.path.mock_add_paths(log_path)
+                    if self.m.path.exists(log_path):
+                        # Sanitized name to prevent Logdog stream creation errors (dots '.' and slashes '/' are forbidden in stream names):
+                        log_name = name.replace("/", "_").replace(".", "_")
+                        self.m.file.read_text(
+                            f"read {log_name}", log_path, include_log=True
+                        )
+
+        cas_candidates = rbe_meta.get("cas_upload_candidates", [])
+        if cas_candidates:
+            upload_paths = [
+                (self.m.path.cast_to_path(p) if p.startswith("/") else log_dir / p)
+                for p in cas_candidates
+            ]
+            digest = self.m.cas_util.upload(
+                log_dir,
+                upload_paths=upload_paths,
+                step_name="upload detailed reproxy logs to cas",
+                output_property="reproxy_logs_cas_digest",
+            )
+            presentation.properties["cas_reproxy_log"] = {
+                "instance": self.m.cas.instance,
+                "digest": digest,
+                "file": self.m.path.basename(upload_paths[0]),
+            }
+
+    def _read_output_metadata(self, output_metadata_path, default_artifacts_path):
+        """Reads and returns the parsed metadata JSON written by main_build.py."""
+        try:
+            return self.m.file.read_json(
+                "read build metadata json",
+                output_metadata_path,
+                test_data={
+                    "fint_build_artifacts": str(default_artifacts_path),
+                    "rbe": {
+                        "log_dir": "reproxy_logs",
+                        "diagnostic_logs": {
+                            "bootstrap.INFO": "bootstrap.INFO",
+                            "reproxy.INFO": "reproxy.INFO",
+                            "rbe_metrics.txt": "rbe_metrics.txt",
+                        },
+                        "cas_upload_candidates": ["reproxy.rrpl"],
+                    },
+                },
+            )
+        except (self.m.file.Error, json.JSONDecodeError):
+            return {}
