@@ -32,12 +32,13 @@ Interacting with each project only via such a target has severalbenefits:
 
 from __future__ import annotations
 
-from collections.abc import Generator
+from collections.abc import Generator, Iterable, Mapping
 from dataclasses import dataclass
+from typing import Any
 
 from google.protobuf import json_format as jsonpb
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import engine_types, recipe_api, recipe_test_api
 
 from PB.infra.build_test_upload.test_manifest import TestManifest
 from PB.recipe_modules.fuchsia.cipd_util.upload_manifest import CIPDUploadManifest
@@ -72,6 +73,7 @@ from RECIPE_MODULES.recipe_engine import (
     step as step_module,
     swarming as swarming_module,
 )
+from RECIPE_MODULES.recipe_engine.swarming import api as swarming_api
 
 
 @dataclass
@@ -116,7 +118,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     # Projects should not assume they'll always be checked out at the same
     # absolute path, so do the checkout in a random temporary directory.
     checkout_dir = api.path.mkdtemp("checkout")
@@ -296,10 +298,10 @@ def RunSteps(api: DEPS, props: InputProperties):
 
 def create_task_requests(
     api: DEPS,
-    testing_manifest,
-    testing_pool,
-    default_service_account,
-):
+    testing_manifest: TestManifest,
+    testing_pool: str,
+    default_service_account: str,
+) -> list[swarming_api.TaskRequest]:
     root_dir = api.path.cast_to_path(testing_manifest.root_dir)
 
     task_requests = []
@@ -354,7 +356,7 @@ def create_task_requests(
     return task_requests
 
 
-def run_tests(api: DEPS, task_requests):
+def run_tests(api: DEPS, task_requests: Iterable[swarming_api.TaskRequest]) -> None:
     tasks = [Task(request, api) for request in task_requests]
     api.swarming_retry.run_and_present_tasks(
         tasks, max_attempts=1, collect_output_dir=api.path.mkdtemp("testing_outputs")
@@ -362,7 +364,12 @@ def run_tests(api: DEPS, task_requests):
 
 
 class Task(swarming_retry_api.TriggeredTask):
-    def present_attempt(self, task_step_presentation, attempt, **kwargs):
+    def present_attempt(
+        self,
+        task_step_presentation: engine_types.StepPresentation,
+        attempt: swarming_retry_api.Attempt,
+        **kwargs: Any,
+    ) -> None:
         if attempt.result.cas_outputs:
             task_step_presentation.links["test artifacts"] = (
                 attempt.result.cas_outputs.url
@@ -373,7 +380,7 @@ class Task(swarming_retry_api.TriggeredTask):
 def GenTests(api: TEST_DEPS) -> Generator[recipe_test_api.TestData, None, None]:
     default_remote = "https://fuchsia.googlesource.com/foo"
 
-    def properties(**kwargs):
+    def properties(**kwargs: Any) -> recipe_test_api.TestData:
         props = {
             "remote": default_remote,
             "build_target": "//src:infra",
@@ -383,7 +390,9 @@ def GenTests(api: TEST_DEPS) -> Generator[recipe_test_api.TestData, None, None]:
         props.update(kwargs)
         return api.properties(jsonpb.ParseDict(props, InputProperties()))
 
-    def cipd_manifest_data(files=None):
+    def cipd_manifest_data(
+        files: Mapping[str, str] | None = None,
+    ) -> recipe_test_api.TestData:
         if not files:
             files = {"local/foo/bar": "package/foobar"}
         return api.proto.output(
