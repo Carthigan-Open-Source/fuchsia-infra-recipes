@@ -15,11 +15,14 @@ in Chromium.
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass
+from typing import Any
 
 from recipe_engine import recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
+from PB.recipe_engine import result as result_pb2
 
 # See here for the input parameters to this roller. They will become properties
 # in the 'prop' parameter of RunSteps(api, props) below.
@@ -32,6 +35,7 @@ from RECIPE_MODULES.fuchsia import (
     jiri as jiri_module,
     raw_result as raw_result_module,
 )
+from RECIPE_MODULES.fuchsia.checkout.api import CheckoutResults
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.recipe_engine import (
     cipd as cipd_module,
@@ -85,7 +89,7 @@ just revert this change.
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
     web_engine_checkout = jiri_checkout(api, props.web_engine_checkout_params)
     fuchsia_checkout = jiri_checkout(api, props.fuchsia_checkout_params)
 
@@ -201,7 +205,7 @@ def RunSteps(api: DEPS, props: InputProperties):
     return api.auto_roller.raw_result(change)
 
 
-def jiri_checkout(api: DEPS, params: InputProperties.CheckoutParams):
+def jiri_checkout(api: DEPS, params: InputProperties.CheckoutParams) -> CheckoutResults:
     return api.checkout.with_options(
         manifest=params.manifest,
         remote=params.remote,
@@ -219,7 +223,7 @@ def jiri_checkout(api: DEPS, params: InputProperties.CheckoutParams):
 ICUDTL_STR = "icudtl.dat="
 
 
-def icudtl_blob_id_from_meta_contents(api: DEPS, meta_contents):
+def icudtl_blob_id_from_meta_contents(api: DEPS, meta_contents: str) -> str:
     """Extracts the blob ID associated with icudtl.dat from meta_contents
 
     Args:
@@ -243,7 +247,7 @@ def icudtl_blob_id_from_meta_contents(api: DEPS, meta_contents):
     return blob_id
 
 
-def extract_revision_from_deps(api: DEPS, contents):
+def extract_revision_from_deps(api: DEPS, contents: str) -> str:
     """Extracts the dependency version from a DEPS file for the ICU library.
 
     Assumes that the DEPS file has a particular format, see below.
@@ -268,8 +272,8 @@ def extract_revision_from_deps(api: DEPS, contents):
     raise api.step.InfraFailure("failed to find ICU revision in DEPS")
 
 
-def GenTests(api: TEST_DEPS):
-    def deps_contents(commit_id):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def deps_contents(commit_id: str) -> str:
         """Returns a snippet of chromium/DEPS
 
         The snippet is not a complete file, but contains just the pattern that
@@ -300,7 +304,7 @@ def GenTests(api: TEST_DEPS):
     """
         return TEMPLATE.format(commit_id=commit_id)
 
-    def properties(**kwargs):
+    def properties(**kwargs: Any) -> recipe_test_api.TestData:
         """Sample values of the roller's properties."""
         props = {
             "icu_project_name": "chromium/deps/icu@test",
@@ -321,31 +325,31 @@ def GenTests(api: TEST_DEPS):
         props.update(**kwargs)
         return api.properties(**props)
 
-    def fuchsia_icu_commit_id(commit_id):
+    def fuchsia_icu_commit_id(commit_id: str) -> dict[str, str]:
         """Returns a part of the JIRI response relevant for our decision-making."""
         return {
             "revision": commit_id,
         }
 
-    def test_setup(**kwargs):
+    def test_setup(**kwargs: Any) -> recipe_test_api.TestData:
         return api.jiri.read_manifest_element(
             element_name="chrome_internal/fuchsia_nest_sd/web_engine/amd64/web_engine",
             test_output={"version": "version:100.0.0.42"},
         ) + properties(**kwargs)
 
-    def fetch_chromium_with_commit_id(commit_id):
+    def fetch_chromium_with_commit_id(commit_id: str) -> recipe_test_api.TestData:
         return api.gitiles.fetch(
             "find ICU commit ID in chromium.get chromium DEPS",
             deps_contents(commit_id).encode(),
         )
 
-    def fetch_fuchsia_with_commit_id(commit_id):
+    def fetch_fuchsia_with_commit_id(commit_id: str) -> recipe_test_api.TestData:
         return api.jiri.read_manifest_element(
             element_name="chromium/deps/icu@test",
             test_output=fuchsia_icu_commit_id(commit_id),
         )
 
-    def meta_far_contents(name, contents):
+    def meta_far_contents(name: str, contents: str) -> recipe_test_api.TestData:
         return api.step_data(name, stdout=api.raw_io.output_text(contents))
 
     one_commit_id = "a" * 40
