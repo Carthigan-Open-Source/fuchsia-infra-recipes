@@ -105,7 +105,7 @@ class GerritApi(recipe_api.RecipeApi):
         patchset: int | None = None,
         *,
         host: str | None = None,
-    ):
+    ) -> str:
         if not host:
             assert self.host
             host = self.host
@@ -140,7 +140,7 @@ class GerritApi(recipe_api.RecipeApi):
         change_id: str | int,
         message: str | None = None,
         notify: str | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> step_data.StepData:
         """Abandons a change.
 
@@ -174,7 +174,7 @@ class GerritApi(recipe_api.RecipeApi):
         subject: str,
         branch: str,
         topic: str | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> step_data.StepData:
         """Creates a new change for a given project on the gerrit host.
 
@@ -214,7 +214,7 @@ class GerritApi(recipe_api.RecipeApi):
         patchset_level_comment: Mapping | None = None,
         robot_comments: Mapping | None = None,
         ignore_automatic_attention_set_rules: bool | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> step_data.StepData:
         """Sets a change at a revision for review. Can optionally set labels, reviewers,
         CCs, and tag.
@@ -309,7 +309,7 @@ class GerritApi(recipe_api.RecipeApi):
         name: str,
         change_id: str | int,
         message: str | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> step_data.StepData:
         """Marks a change as work-in-progress.
 
@@ -333,7 +333,7 @@ class GerritApi(recipe_api.RecipeApi):
         name: str,
         change_id: str | int,
         message: str | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> step_data.StepData:
         """Marks a change as ready-for-review (or no longer work-in-progress).
 
@@ -352,7 +352,9 @@ class GerritApi(recipe_api.RecipeApi):
 
         return self._run(name=name, subcmd="ready", input_json=input_json, **kwargs)
 
-    def submit(self, name: str, change_id: str | int, **kwargs) -> step_data.StepData:
+    def submit(
+        self, name: str, change_id: str | int, **kwargs: Any
+    ) -> step_data.StepData:
         """Submit a change a repository.
 
         Returns a JSON dict of details regarding the change.
@@ -375,7 +377,7 @@ class GerritApi(recipe_api.RecipeApi):
         name: str,
         change_id: str | int,
         on_behalf_of_uploader: bool = False,
-        **kwargs,
+        **kwargs: Any,
     ) -> step_data.StepData:
         """Rebase a change.
 
@@ -405,7 +407,7 @@ class GerritApi(recipe_api.RecipeApi):
         name: str,
         change_id: str | int,
         query_params: Sequence[str] | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> ChangeDetails:
         """Returns a JSON dict of details regarding a specific change.
 
@@ -463,7 +465,7 @@ class GerritApi(recipe_api.RecipeApi):
         name: str,
         change_id: str | int,
         message: str | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> step_data.StepData:
         """Restores a change.
 
@@ -487,7 +489,7 @@ class GerritApi(recipe_api.RecipeApi):
         name: str,
         query_string: str,
         query_params: Sequence[str] | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> step_data.StepData:
         """Searches for changes.
 
@@ -518,7 +520,11 @@ class GerritApi(recipe_api.RecipeApi):
         )
 
     def get_mergeable(
-        self, name: str, change_id: str | int, revision_id: str = "current", **kwargs
+        self,
+        name: str,
+        change_id: str | int,
+        revision_id: str = "current",
+        **kwargs: Any,
     ) -> step_data.StepData:
         """Query whether a change is submittable.
 
@@ -544,7 +550,7 @@ class GerritApi(recipe_api.RecipeApi):
         name: str,
         change_id: str | int,
         query_params: Sequence[str] | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> step_data.StepData:
         """Returns a JSON dict of unsubmitted parent changes.
 
@@ -574,7 +580,7 @@ class GerritApi(recipe_api.RecipeApi):
         )
 
     def list_robot_comments(
-        self, name: str, change_id: str | int, revision_id: str = "", **kwargs
+        self, name: str, change_id: str | int, revision_id: str = "", **kwargs: Any
     ) -> step_data.StepData:
         """List comments on a change.
 
@@ -601,7 +607,7 @@ class GerritApi(recipe_api.RecipeApi):
         )
 
     def list_change_comments(
-        self, name: str, change_id: str | int, **kwargs
+        self, name: str, change_id: str | int, **kwargs: Any
     ) -> step_data.StepData:
         """List comments on a change.
 
@@ -623,7 +629,7 @@ class GerritApi(recipe_api.RecipeApi):
         )
 
     def create_branch(
-        self, name: str, project: str, ref: str, revision: str, **kwargs
+        self, name: str, project: str, ref: str, revision: str, **kwargs: Any
     ) -> step_data.StepData:
         """Create a branch.
 
@@ -646,7 +652,7 @@ class GerritApi(recipe_api.RecipeApi):
         name: str,
         query_string: str,
         query_params: Sequence[str] | None = None,
-        **kwargs,
+        **kwargs: Any,
     ) -> step_data.StepData:
         """Search for accounts.
 
@@ -723,7 +729,7 @@ class GerritApi(recipe_api.RecipeApi):
         test_data: step_data.StepData | None = None,
         max_attempts: int = 1,
         infra_step: bool = True,
-        **kwargs,
+        **kwargs: Any,
     ) -> step_data.StepData:
         """Invoke the gerrit command-line interface.
 

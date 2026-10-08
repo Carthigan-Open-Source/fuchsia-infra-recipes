@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
@@ -26,7 +27,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
     buildbucket: buildbucket_module.TEST_API
 
 
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     remote = "sso://fuchsia/fuchsia/config"
     project = api.gerrit.project_from_remote_url(remote)
     host = api.gerrit.host_from_remote_url(remote)
@@ -138,7 +139,7 @@ def RunSteps(api: DEPS):
     )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("basic")
         + api.buildbucket.try_build(
