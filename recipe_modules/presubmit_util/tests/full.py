@@ -4,7 +4,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
+from typing import Any
 
 from google.protobuf import json_format
 
@@ -55,7 +57,7 @@ PROPERTIES = InputProperties
 TIMEOUT_SECS = 30 * 60
 
 
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     api.presubmit_util.orchestrate(
         options=Options(
             downstream_projects=props.downstream_projects,
@@ -77,22 +79,22 @@ def RunSteps(api: DEPS, props: InputProperties):
     )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     def downstream_project(
-        name="foo_external_presubmit",
-        gerrit_host="fuchsia-review.googlesource.com",
-        gerrit_project="infra/test",
-        ref="refs/heads/main",
-        tryjobs=None,
-        tryjobs_gerrit_host="alternate-review.googlesource.com",
-        presubmit_status_gerrit_label="Verified",
-        presubmit_trigger_label=None,
-        update_script=None,
-        change_number=None,
-        patchset_number=None,
-        include_sub_invs=None,
-        labels_to_set=None,
-    ):
+        name: str = "foo_external_presubmit",
+        gerrit_host: str = "fuchsia-review.googlesource.com",
+        gerrit_project: str = "infra/test",
+        ref: str = "refs/heads/main",
+        tryjobs: Sequence[str] | None = None,
+        tryjobs_gerrit_host: str = "alternate-review.googlesource.com",
+        presubmit_status_gerrit_label: str = "Verified",
+        presubmit_trigger_label: str | None = None,
+        update_script: str | None = None,
+        change_number: int | None = None,
+        patchset_number: int | None = None,
+        include_sub_invs: bool | None = None,
+        labels_to_set: Mapping[str, int] | None = None,
+    ) -> dict[str, Any]:
         kwargs = {}
         if labels_to_set is not None:
             kwargs["labels_to_set"] = labels_to_set

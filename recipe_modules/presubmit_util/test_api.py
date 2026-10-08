@@ -4,9 +4,13 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Mapping, Sequence
+from typing import Any
+
 from recipe_engine import recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb2,
     builds_service as builds_service_pb2,
 )
 from PB.recipe_modules.fuchsia.presubmit_util.options import DownstreamProject, Options
@@ -16,7 +20,12 @@ class PresubmitUtilTestApi(recipe_test_api.RecipeTestApi):
     Options = Options
     DownstreamProject = DownstreamProject
 
-    def create_cl(self, name, nesting=None, test_data=None):
+    def create_cl(
+        self,
+        name: str,
+        nesting: str | None = None,
+        test_data: Mapping[str, Any] | None = None,
+    ) -> recipe_test_api.TestData:
         step_prefix = nesting + "." if nesting else ""
         if not test_data:
             test_data = {
@@ -30,8 +39,12 @@ class PresubmitUtilTestApi(recipe_test_api.RecipeTestApi):
         )
 
     def wait_for_presubmit(
-        self, name, success=True, times_out_after=None, nesting=None
-    ):
+        self,
+        name: str,
+        success: bool = True,
+        times_out_after: int | None = None,
+        nesting: str | None = None,
+    ) -> recipe_test_api.TestData:
         step_prefix = nesting + "." if nesting else ""
         return self.step_data(
             f"{step_prefix}collect presubmits.{name}: wait for presubmit",
@@ -39,7 +52,12 @@ class PresubmitUtilTestApi(recipe_test_api.RecipeTestApi):
             times_out_after=times_out_after,
         )
 
-    def trigger_tryjobs(self, name, tryjob_msgs, nesting=None):
+    def trigger_tryjobs(
+        self,
+        name: str,
+        tryjob_msgs: Iterable[build_pb2.Build],
+        nesting: str | None = None,
+    ) -> recipe_test_api.TestData:
         step_prefix = nesting + "." if nesting else ""
         responses = [{"schedule_build": m} for m in tryjob_msgs]
         return self.m.buildbucket.simulated_schedule_output(
@@ -47,7 +65,12 @@ class PresubmitUtilTestApi(recipe_test_api.RecipeTestApi):
             step_name=f"{step_prefix}trigger presubmits.{name}: trigger tryjobs.schedule",
         )
 
-    def collect_tryjobs(self, name, tryjob_msgs, nesting=None):
+    def collect_tryjobs(
+        self,
+        name: str,
+        tryjob_msgs: Sequence[build_pb2.Build],
+        nesting: str | None = None,
+    ) -> recipe_test_api.TestData:
         step_prefix = nesting + "." if nesting else ""
         return self.m.buildbucket.simulated_collect_output(
             tryjob_msgs,

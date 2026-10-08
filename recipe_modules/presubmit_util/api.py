@@ -5,12 +5,16 @@
 from __future__ import annotations
 
 import json
-from typing import TYPE_CHECKING
+from collections.abc import Iterable, Mapping, Sequence
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api, step_data
 
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
-from PB.recipe_modules.fuchsia.presubmit_util.options import Options
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb2,
+    common as common_pb2,
+)
+from PB.recipe_modules.fuchsia.presubmit_util.options import DownstreamProject, Options
 
 from RECIPE_MODULES.fuchsia.utils import nice_duration, pluralize
 
@@ -27,13 +31,13 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
 
     def orchestrate(
         self,
-        options,
-        cl_subject=None,
-        file_edits=None,
-        package_overrides=None,
-        gclient_variables=None,
+        options: Options,
+        cl_subject: str | None = None,
+        file_edits: list[tuple[str, str]] | None = None,
+        package_overrides: Mapping[str, str] | None = None,
+        gclient_variables: Mapping[str, Any] | None = None,
         extra_downstream_tests: list[str] | None = None,
-    ):
+    ) -> None:
         """Orchestrate a presubmit run in an external project.
 
         The external project must support at least one of:
@@ -125,13 +129,13 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
 
     def _start_downstream_presubmit(
         self,
-        downstream_project,
-        gclient_variables,
-        file_edits,
-        cl_subject,
-        extra_downstream_tests,
-        include_sub_invs=False,
-    ):
+        downstream_project: DownstreamProject,
+        gclient_variables: Mapping[str, Any] | None,
+        file_edits: Sequence[tuple[str, str]],
+        cl_subject: str | None,
+        extra_downstream_tests: Sequence[str] | None,
+        include_sub_invs: bool = False,
+    ) -> tuple[int | None, list[str] | None]:
         """Start a presubmit against a downstream project.
 
         A gerrit change will be created if necessary. See below for explanation.
@@ -280,11 +284,11 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
 
     def _collect_downstream_presubmit(
         self,
-        downstream_project,
-        change_num,
-        buildbucket_ids,
-        timeout,
-    ):
+        downstream_project: DownstreamProject,
+        change_num: int | None,
+        buildbucket_ids: Sequence[str] | None,
+        timeout: int,
+    ) -> None:
         """Waits for presubmit or some tryjobs to complete on a downstream project."""
         if buildbucket_ids:
             self._collect_tryjobs(
@@ -306,7 +310,13 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                 downstream_project, change_num=change_num, timeout=timeout
             )
 
-    def _create_cl(self, downstream_project, subject, file_edits, presentation=None):
+    def _create_cl(
+        self,
+        downstream_project: DownstreamProject,
+        subject: str | None,
+        file_edits: Iterable[tuple[str, str]],
+        presentation: recipe_api.StepPresentation | None = None,
+    ) -> dict[str, Any]:
         """Create a CL.
 
         Args:
@@ -345,7 +355,12 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         )
         return change_info
 
-    def _trigger_presubmit(self, downstream_project, change_num, labels):
+    def _trigger_presubmit(
+        self,
+        downstream_project: DownstreamProject,
+        change_num: int | None,
+        labels: Mapping[str, int],
+    ) -> None:
         """Trigger dryrun on a CL.
 
         Args:
@@ -367,7 +382,12 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
             args,
         )
 
-    def _wait_for_presubmit(self, downstream_project, change_num, timeout):
+    def _wait_for_presubmit(
+        self,
+        downstream_project: DownstreamProject,
+        change_num: int | None,
+        timeout: int,
+    ) -> None:
         """Wait on a presubmit attempt for completion and get its status.
 
         Args:
@@ -412,7 +432,9 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                 f"Presubmit attempt failed. See [gerrit UI]({gerrit_link})"
             )
 
-    def _abandon_cl(self, downstream_project, change_num):
+    def _abandon_cl(
+        self, downstream_project: DownstreamProject, change_num: int
+    ) -> None:
         """Abandon a CL.
 
         Args:
@@ -434,12 +456,12 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
 
     def _trigger_tryjobs(
         self,
-        downstream_project,
-        change_num=None,
-        patchset_num=None,
-        properties=None,
-        include_sub_invs=False,
-    ):
+        downstream_project: DownstreamProject,
+        change_num: int | None = None,
+        patchset_num: int | None = None,
+        properties: Mapping[str, Any] | None = None,
+        include_sub_invs: bool = False,
+    ) -> list[str]:
         """Trigger tryjobs on a Buildbucket-based presubmit.
 
         Args:
@@ -469,12 +491,12 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
 
     def _collect_tryjobs(
         self,
-        downstream_project,
-        change_num=None,
-        build_ids=None,
-        timeout=None,
-        raise_on_failure=True,
-    ):
+        downstream_project: DownstreamProject,
+        change_num: int | None = None,
+        build_ids: Sequence[str] | None = None,
+        timeout: int | None = None,
+        raise_on_failure: bool = True,
+    ) -> dict[int, build_pb2.Build]:
         """Collect tryjobs on a Buildbucket-based presubmit.
 
         Args:
@@ -509,7 +531,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
             raise_on_failure=raise_on_failure,
         )
 
-    def _get_name(self, downstream_project):
+    def _get_name(self, downstream_project: DownstreamProject) -> str:
         """Gets a best-effort name identifier for the given presubmit option."""
         return (
             downstream_project.name
@@ -517,10 +539,19 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
             or pluralize("tryjob", len(downstream_project.tryjobs))
         )
 
-    def _change_url(self, downstream_project, change_num):
+    def _change_url(
+        self, downstream_project: DownstreamProject, change_num: int | None
+    ) -> str:
         return f"https://{downstream_project.gerrit_host}/c/{downstream_project.gerrit_project}/+/{change_num}"
 
-    def _run(self, step_name, downstream_project, subcmd_name, args, **kwargs):
+    def _run(
+        self,
+        step_name: str,
+        downstream_project: DownstreamProject,
+        subcmd_name: str,
+        args: list[Any],
+        **kwargs: Any,
+    ) -> step_data.StepData:
         assert downstream_project.gerrit_host
         assert downstream_project.gerrit_project
         cmd = [
@@ -534,7 +565,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         return self.m.step(step_name, cmd, **kwargs)
 
     @property
-    def _presubmit_util_tool(self):
+    def _presubmit_util_tool(self) -> config_types.Path:
         return self.m.cipd_ensure(
             self.resource("cipd.ensure"),
             "fuchsia/infra/cl-util/${platform}",
