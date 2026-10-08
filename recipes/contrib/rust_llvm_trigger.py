@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import datetime
+from collections.abc import Iterator
 from dataclasses import dataclass
 from urllib.parse import urlparse
 
@@ -15,6 +16,7 @@ from google.protobuf import timestamp_pb2
 from recipe_engine import recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb2,
     builder_common as builder_common_pb2,
     builds_service as builds_service_pb2,
     common as common_pb2,
@@ -64,7 +66,7 @@ SHALLOW_DEPTH = 256
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     if not props.start_time_delta_days:
         props.start_time_delta_days = 1
     parsed = urlparse(props.llvm_repo)
@@ -266,14 +268,14 @@ def RunSteps(api: DEPS, props: InputProperties):
 
 def gen_rust_llvm_build_message(
     api: TEST_DEPS,
-    id_offset,
-    builder,
-    llvm_revision,
-    rust_revision,
+    id_offset: int,
+    builder: str,
+    llvm_revision: str,
+    rust_revision: str,
     *,
-    bucket="toolchain.ci",
-    status="SUCCESS",
-):
+    bucket: str = "toolchain.ci",
+    status: str = "SUCCESS",
+) -> build_pb2.Build:
     ret = api.buildbucket.ci_build_message(
         build_id=8945511751514863184 + id_offset,
         project="fuchsia",
@@ -293,13 +295,13 @@ def gen_rust_llvm_build_message(
 
 def gen_build_message(
     api: TEST_DEPS,
-    id_offset,
-    builder,
-    revision,
+    id_offset: int,
+    builder: str,
+    revision: str,
     *,
-    bucket="toolchain.ci",
-    status="SUCCESS",
-):
+    bucket: str = "toolchain.ci",
+    status: str = "SUCCESS",
+) -> build_pb2.Build:
     return api.buildbucket.ci_build_message(
         build_id=8945511751514863184 + id_offset,
         project="fuchsia",
@@ -310,7 +312,7 @@ def gen_build_message(
     )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     default_properties = api.properties(
         input_rust_builders=[
             "rust-linux-arm64",
