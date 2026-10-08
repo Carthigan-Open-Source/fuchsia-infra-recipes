@@ -4,11 +4,12 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from functools import cached_property
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api, step_data
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -19,7 +20,7 @@ class DockerApi(recipe_api.RecipeApi):
 
     m: DEPS
 
-    def __call__(self, *args, **kwargs):
+    def __call__(self, *args: Any, **kwargs: Any) -> step_data.StepData:
         """Executes specified docker command.
 
         Please make sure to use api.docker.login method before if specified command
@@ -35,8 +36,13 @@ class DockerApi(recipe_api.RecipeApi):
         return self.m.step(step_name, cmd + list(args), **kwargs)
 
     def build(
-        self, dockerfile, tags=(), build_args=(), docker_args=(), cache_from=None
-    ):
+        self,
+        dockerfile: str | config_types.Path,
+        tags: Sequence[str] = (),
+        build_args: Iterable[str] = (),
+        docker_args: Iterable[str] = (),
+        cache_from: str | None = None,
+    ) -> None:
         """Build docker image based on dockerfile.
 
         E.g.with api.context(cwd=working_dir):
@@ -74,10 +80,10 @@ class DockerApi(recipe_api.RecipeApi):
     @contextmanager
     def create(
         self,
-        tag,
-        cmd_args=(),
-        name="",
-    ):
+        tag: str,
+        cmd_args: Iterable[Any] = (),
+        name: str = "",
+    ) -> Iterator[str]:
         """Make context wrapping of creating docker container and returns the name of
         the created container.
 
@@ -110,13 +116,22 @@ class DockerApi(recipe_api.RecipeApi):
                 step_name=f"remove {container_id} container",
             )
 
-    def start(self, name, attach=False, **kwargs):
+    def start(
+        self, name: str, attach: bool = False, **kwargs: Any
+    ) -> step_data.StepData:
         args = ["start", name]
         if attach:
             args.append("--attach")
         return self(*args, **kwargs)
 
-    def exec(self, name, cmd_args=(), env=None, cwd=None, **kwargs):
+    def exec(
+        self,
+        name: str,
+        cmd_args: Iterable[Any] = (),
+        env: Mapping[str, Any] | None = None,
+        cwd: str | config_types.Path | None = None,
+        **kwargs: Any,
+    ) -> step_data.StepData:
         """Execute a command in a running container.
 
         Args:
@@ -141,7 +156,12 @@ class DockerApi(recipe_api.RecipeApi):
         args.extend(cmd_args)
         return self(*args, **kwargs)
 
-    def copy(self, name, file_list, target_dir):
+    def copy(
+        self,
+        name: str,
+        file_list: Iterable[str],
+        target_dir: str | config_types.Path,
+    ) -> None:
         """Copy files from a docker container.
 
         E.g. copy(
@@ -165,12 +185,12 @@ class DockerApi(recipe_api.RecipeApi):
             for item in file_list:
                 self("cp", f"{name}:{item}", target_dir, step_name=f"copy {item}")
 
-    def cleanup(self):
+    def cleanup(self) -> None:
         """Clean up storage resources used by docker."""
         self("system", "prune", "-f", "-a", step_name="docker cleanup")
 
     @cached_property
-    def host_uid(self):
+    def host_uid(self) -> str:
         uid_step = self.m.step(
             "get the current UID", ["id", "-u"], stdout=self.m.raw_io.output_text()
         )
@@ -179,7 +199,7 @@ class DockerApi(recipe_api.RecipeApi):
         return uid
 
     @cached_property
-    def host_gid(self):
+    def host_gid(self) -> str:
         gid_step = self.m.step(
             "get the current GID", ["id", "-g"], stdout=self.m.raw_io.output_text()
         )
@@ -189,13 +209,13 @@ class DockerApi(recipe_api.RecipeApi):
 
     def run(
         self,
-        image,
-        cmd_args=(),
-        dir_mapping=None,
-        env=None,
-        cwd=None,
-        **kwargs,
-    ):
+        image: str,
+        cmd_args: Iterable[Any] = (),
+        dir_mapping: Iterable[tuple[config_types.Path, Any]] | None = None,
+        env: Mapping[str, Any] | None = None,
+        cwd: str | config_types.Path | None = None,
+        **kwargs: Any,
+    ) -> step_data.StepData:
         """Run a command in a Docker image as the current user:group.
 
         Args:
