@@ -5,9 +5,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
+from typing import Any
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.contrib.firebase_docs import InputProperties
 
@@ -20,6 +22,7 @@ from RECIPE_MODULES.fuchsia import (
     python3 as python3_module,
     raw_result as raw_result_module,
 )
+from RECIPE_MODULES.fuchsia.build.api import FuchsiaBuildResults
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.recipe_engine import (
     cipd as cipd_module,
@@ -61,7 +64,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     if not props.generators:
         props.generators.extend(GENERATORS)
 
@@ -123,7 +126,12 @@ def RunSteps(api: DEPS, props: InputProperties):
         api.cas_util.upload(docs_dir, step_name=step_name)
 
 
-def gen_rustdoc(api: DEPS, checkout_root, docs_dir, build_results):
+def gen_rustdoc(
+    api: DEPS,
+    checkout_root: config_types.Path,
+    docs_dir: config_types.Path,
+    build_results: FuchsiaBuildResults,
+) -> None:
     """Generate rust output.
 
     The rustdoc script runs on GN targets.
@@ -246,7 +254,9 @@ def gen_rustdoc(api: DEPS, checkout_root, docs_dir, build_results):
     )
 
 
-def execute_target_action(api: DEPS, target_action, build_results) -> None:
+def execute_target_action(
+    api: DEPS, target_action: Mapping[str, Any], build_results: FuchsiaBuildResults
+) -> None:
     """Merges docs for a particular target (host or fuchsia) into build_dir/docs/rust/doc."""
 
     rustdoc_executable = build_results.tool("rustdoc")
@@ -269,7 +279,9 @@ def execute_target_action(api: DEPS, target_action, build_results) -> None:
                 pass
 
 
-def copytree_dirs_exist_ok(api: DEPS, name, src, dst) -> None:
+def copytree_dirs_exist_ok(
+    api: DEPS, name: str, src: str, dst: config_types.Path
+) -> None:
     """Behaves like shutil.copytree(src, dst, dirs_exist_ok=True).
 
     api.file.copytree doesn't yet support this option
@@ -286,7 +298,9 @@ def copytree_dirs_exist_ok(api: DEPS, name, src, dst) -> None:
     )
 
 
-def gen_clang_doc(api: DEPS, docs_dir, build_results):
+def gen_clang_doc(
+    api: DEPS, docs_dir: config_types.Path, build_results: FuchsiaBuildResults
+) -> None:
     """Generate clang-doc output.
 
     clang-doc runs on the translation units specified in the compilation database
@@ -324,8 +338,8 @@ def gen_clang_doc(api: DEPS, docs_dir, build_results):
     )
 
 
-def GenTests(api: TEST_DEPS):
-    def properties(dry_run: bool):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def properties(dry_run: bool) -> recipe_test_api.TestData:
         return api.properties(
             dry_run=dry_run,
             remote="https://fuchsia.googlesource.com/integration",
