@@ -37,6 +37,7 @@ class GitCherryPickApi(recipe_api.RecipeApi):
         included_in_branch: str | None = None,
         earliest_revision: str | None = None,
         check_everything: bool = False,
+        exclude_copybara: bool = False,
         should_skip: Callable[[CommitInfo], tuple[bool, str]] | None = None,
     ) -> tuple[list[CommitInfo], list[CommitInfo]]:
         """Find commits on a source branch to cherry-pick to a destination branch.
@@ -53,6 +54,7 @@ class GitCherryPickApi(recipe_api.RecipeApi):
                 picking this revision directly.
             check_everything: Whether to also include commits that `git cherry`
                 marks as already having an equivalent in `dest_branch`.
+            exclude_copybara: Whether to exclude Copybara commits.
             should_skip: Optional callback `CommitInfo -> (bool, str)`
                 that returns a boolean indicating whether a commit should be
                 skipped and a string with the skip reason.
@@ -96,6 +98,18 @@ class GitCherryPickApi(recipe_api.RecipeApi):
                     continue
                 commit = pair.commit
                 subject = pair.subject
+                commit_info = CommitInfo(
+                    commit=commit,
+                    subject=subject,
+                )
+
+                if should_skip:
+                    skip, skip_message = should_skip(commit_info)
+                    if skip:
+                        commit_info.skip_reason = skip_message
+                        skipped_commits.append(commit_info)
+                        continue
+
                 commit_msg = self.m.git.get_commit_message(
                     step_name=f"get commit message for {commit}",
                     commit=commit,
@@ -103,30 +117,27 @@ class GitCherryPickApi(recipe_api.RecipeApi):
                         "mock subject\n\nChange-Id: I123"
                     ),
                 )
+                commit_info.commit_msg = commit_msg
+                if (
+                    exclude_copybara
+                    and self.m.git.read_commit_footer(commit_msg, "GitOrigin-RevId")
+                    is not None
+                ):
+                    commit_info.skip_reason = "Copybara commit"
+                    skipped_commits.append(commit_info)
+                    continue
                 if self.m.git.is_ancestor(
                     commit_1=commit,
                     commit_2=f"origin/{dest_branch}",
                     step_name=f"check if {commit} is in {dest_branch}",
                 ):
-                    skipped_commits.append(
-                        CommitInfo(
-                            commit=commit,
-                            subject=subject,
-                            commit_msg=commit_msg,
-                            skip_reason=f"Is ancestor in {dest_branch}",
-                        )
-                    )
+                    commit_info.skip_reason = f"Is ancestor in {dest_branch}"
+                    skipped_commits.append(commit_info)
                     continue
                 change_id = self.m.git.read_commit_footer(commit_msg, "Change-Id")
                 if self._has_change_id_in_branch(commit, change_id, dest_branch):
-                    skipped_commits.append(
-                        CommitInfo(
-                            commit=commit,
-                            subject=subject,
-                            commit_msg=commit_msg,
-                            skip_reason=f"Change-Id in {dest_branch}",
-                        )
-                    )
+                    commit_info.skip_reason = f"Change-Id in {dest_branch}"
+                    skipped_commits.append(commit_info)
                     continue
                 if included_in_branch:
                     is_included = (
@@ -141,35 +152,14 @@ class GitCherryPickApi(recipe_api.RecipeApi):
                         )
                     )
                     if not is_included:
-                        skipped_commits.append(
-                            CommitInfo(
-                                commit=commit,
-                                subject=subject,
-                                commit_msg=commit_msg,
-                                skip_reason=f"Not in {included_in_branch}",
-                            )
-                        )
-                        continue
-
-                author = self.m.git.get_author_email(
-                    step_name=f"get author for {commit}",
-                    commit=commit,
-                )
-
-                commit_info = CommitInfo(
-                    commit=commit,
-                    subject=subject,
-                    commit_msg=commit_msg,
-                    author=author,
-                )
-
-                if should_skip:
-                    skip, skip_message = should_skip(commit_info)
-                    if skip:
-                        commit_info.skip_reason = skip_message
+                        commit_info.skip_reason = f"Not in {included_in_branch}"
                         skipped_commits.append(commit_info)
                         continue
 
+                commit_info.author = self.m.git.get_author_email(
+                    step_name=f"get author for {commit}",
+                    commit=commit,
+                )
                 valid_commits.append(commit_info)
 
             self.m.step.empty(

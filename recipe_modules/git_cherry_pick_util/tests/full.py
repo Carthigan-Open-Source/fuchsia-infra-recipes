@@ -48,6 +48,7 @@ def RunSteps(api: DEPS) -> None:
         "main",
         included_in_branch=api.properties.get("included_in_branch"),
         earliest_revision=api.properties.get("earliest_revision"),
+        exclude_copybara=api.properties.get("exclude_copybara", False),
         should_skip=should_skip if api.properties.get("use_should_skip") else None,
     )
 
@@ -93,8 +94,19 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             api.raw_io.stream_output_text("cccccccccccccccccccccccccccccccccccccccc"),
         )
         + api.post_process(
-            post_process.DoesNotRun,
-            "get author for bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            post_process.StepTextEquals,
+            "cherry-pick plan",
+            "Found 0 commit(s) to cherry-pick. Skipping 1 commit(s).",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("exclude_copybara")
+        + api.properties(exclude_copybara=True)
+        + api.step_data(
+            "get commit message for bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            api.raw_io.stream_output_text("subject\n\nGitOrigin-RevId: 12345"),
         )
         + api.post_process(
             post_process.StepTextEquals,
@@ -166,21 +178,21 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.step_data(
             "git cherry",
             api.raw_io.stream_output_text(
-                "+ 1111111111111111111111111111111111111111\n"
+                "+ 1111111111111111111111111111111111111111 skip subject\n"
                 "+ 2222222222222222222222222222222222222222"
             ),
         )
-        + api.step_data(
+        + api.post_process(
+            post_process.DoesNotRun,
             "check if 1111111111111111111111111111111111111111 is in main",
-            retcode=1,
         )
         + api.step_data(
             "check if 2222222222222222222222222222222222222222 is in main",
             retcode=1,
         )
-        + api.step_data(
+        + api.post_process(
+            post_process.DoesNotRun,
             "get commit message for 1111111111111111111111111111111111111111",
-            api.raw_io.stream_output_text("skip subject\n\nChange-Id: I123"),
         )
         + api.post_process(post_process.DropExpectation)
     )
