@@ -6,6 +6,7 @@ go/change-control-in-gerrit."""
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from google.protobuf import json_format
@@ -54,7 +55,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
     changes = []
     for gerrit_host in props.gerrit_hosts:
         with api.step.nest("get eligible"):
@@ -103,7 +104,7 @@ def RunSteps(api: DEPS, props: InputProperties):
     )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("basic")
         + api.gerrit_auto_submit.changes_query_test_data()
