@@ -8,7 +8,9 @@ Runs static analysis checks defined in shac.star in an arbitrary repository.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
+from typing import Any
 
 from recipe_engine import recipe_api, recipe_test_api
 
@@ -49,7 +51,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     checkout_dir, _ = api.git_checkout(repo=props.remote)
     if props.bootstrap_step:
         with api.context(cwd=checkout_dir):
@@ -73,8 +75,8 @@ def RunSteps(api: DEPS, props: InputProperties):
     )
 
 
-def GenTests(api: TEST_DEPS):
-    def properties(**kwargs):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def properties(**kwargs: Any) -> recipe_test_api.TestData:
         return api.properties(remote="https://foo.googlesource.com/bar", **kwargs)
 
     yield api.buildbucket_util.test("basic") + properties()
