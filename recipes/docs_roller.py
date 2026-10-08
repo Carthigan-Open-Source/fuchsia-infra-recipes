@@ -5,10 +5,12 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
+from PB.recipe_engine import result as result_pb2
 from PB.recipes.fuchsia.docs_roller import InputProperties
 
 from RECIPE_MODULES.fuchsia import (
@@ -18,6 +20,7 @@ from RECIPE_MODULES.fuchsia import (
     checkout as checkout_module,
     raw_result as raw_result_module,
 )
+from RECIPE_MODULES.fuchsia.build.api import GNResults
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.recipe_engine import (
     cipd as cipd_module,
@@ -58,7 +61,7 @@ COMMIT_MESSAGE = """\
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
     gndoc_path = api.cipd.ensure_tool("fuchsia/tools/gndoc/${platform}", "latest")
 
     checkout = api.checkout.fuchsia_with_options(
@@ -102,7 +105,12 @@ def RunSteps(api: DEPS, props: InputProperties):
     return api.auto_roller.raw_result(change)
 
 
-def gn_args_json(step_name, api: DEPS, gn_results, build_dir):
+def gn_args_json(
+    step_name: str,
+    api: DEPS,
+    gn_results: GNResults,
+    build_dir: config_types.Path,
+) -> config_types.Path:
     """Return a path to a JSON file containing the GN args."""
     cmd = [gn_results.tool("gn"), "args", build_dir, "--list", "--json"]
 
@@ -119,7 +127,12 @@ def gn_args_json(step_name, api: DEPS, gn_results, build_dir):
     return path
 
 
-def gndoc(api: DEPS, gndoc_path, args_files, out_file):
+def gndoc(
+    api: DEPS,
+    gndoc_path: config_types.Path,
+    args_files: Sequence[config_types.Path],
+    out_file: config_types.Path,
+) -> None:
     gndoc_cmd = [
         gndoc_path,
         "-key",
@@ -133,7 +146,7 @@ def gndoc(api: DEPS, gndoc_path, args_files, out_file):
     api.step("gndoc", gndoc_cmd)
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.buildbucket_util.test("basic")
         + api.properties(
