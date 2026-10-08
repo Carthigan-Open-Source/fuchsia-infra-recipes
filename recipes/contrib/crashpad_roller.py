@@ -6,11 +6,14 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass
+from typing import Any
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
+from PB.recipe_engine import result as result_pb2
 from PB.recipes.fuchsia.contrib.crashpad_roller import InputProperties
 
 from RECIPE_MODULES.fuchsia import (
@@ -79,7 +82,7 @@ TEST_DEPS_DATA_TEMPLATE = """\
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
     checkout = api.checkout.with_options(
         remote=props.remote,
         manifest=props.manifest,
@@ -111,7 +114,9 @@ def RunSteps(api: DEPS, props: InputProperties):
     return api.auto_roller.raw_result(change)
 
 
-def extract_revision_from_deps(api: DEPS, deps_path, dep_name):
+def extract_revision_from_deps(
+    api: DEPS, deps_path: config_types.Path, dep_name: str
+) -> str:
     """Extracts the dependency version from Crashpad's DEPS file.
 
     Args:
@@ -134,7 +139,9 @@ def extract_revision_from_deps(api: DEPS, deps_path, dep_name):
     raise api.step.InfraFailure(f"failed to find {dep_id} in DEPS")
 
 
-def update_crashpad_deps(api: DEPS, crashpad_revision, manifest):
+def update_crashpad_deps(
+    api: DEPS, crashpad_revision: str, manifest: config_types.Path
+) -> None:
     """Update manifest for all Crashpad dependencies.
 
     Args:
@@ -172,7 +179,9 @@ def update_crashpad_deps(api: DEPS, crashpad_revision, manifest):
         )
 
 
-def update_manifest_project(api: DEPS, manifest, project_name, revision):
+def update_manifest_project(
+    api: DEPS, manifest: config_types.Path, project_name: str, revision: str
+) -> None:
     """Updates the revision for a project in a manifest.
 
     Args:
@@ -193,8 +202,8 @@ def update_manifest_project(api: DEPS, manifest, project_name, revision):
         )
 
 
-def GenTests(api: TEST_DEPS):
-    def properties(**kwargs):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def properties(**kwargs: Any) -> recipe_test_api.TestData:
         props = {
             "revision": "abc123",
             "project": "integration",
@@ -210,7 +219,7 @@ def GenTests(api: TEST_DEPS):
         "mini_chromium": MINI_CHROMIUM_PROJECT_NAME,
     }
 
-    def noop_edit(name):
+    def noop_edit(name: str) -> recipe_test_api.TestData:
         return api.step_data(
             f"{name}.jiri edit {project_names[name]}",
             api.json.output({"projects": []}),
