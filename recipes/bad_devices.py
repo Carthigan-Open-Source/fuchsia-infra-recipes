@@ -6,9 +6,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
+from typing import Any
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import recipe_api, recipe_test_api, step_data
 
 from PB.recipes.fuchsia.bad_devices import InputProperties
 
@@ -51,7 +53,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     # 1. Run unit tests to verify statistical engine
     runner_test_py = api.resource("bad_devices_runner_test.py")
     runner_spec = api.resource("bad_devices_runner.vpython3")
@@ -129,7 +131,11 @@ def RunSteps(api: DEPS, props: InputProperties):
         )
 
 
-def present_summary_step(api: DEPS, summary_step, results):
+def present_summary_step(
+    api: DEPS,
+    summary_step: step_data.StepData,
+    results: Mapping[str, Any],
+) -> None:
     """Attach presentation summary HTML and raw JSON logs to summary_step."""
     anomalies = results["anomalies"]
     unique_bots = results["unique_bots"]
@@ -145,15 +151,15 @@ def present_summary_step(api: DEPS, summary_step, results):
     summary_step.presentation.step_text = summary_html
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     def properties(
-        dest_bigquery_project="fuchsia-infra-monitoring-prod",
-        lookback_days=30,
-        alpha=0.05,
-        dry_run=False,
-        dest_bigquery_dataset="",
-        dest_bigquery_table="",
-    ):
+        dest_bigquery_project: str = "fuchsia-infra-monitoring-prod",
+        lookback_days: int = 30,
+        alpha: float = 0.05,
+        dry_run: bool = False,
+        dest_bigquery_dataset: str = "",
+        dest_bigquery_table: str = "",
+    ) -> recipe_test_api.TestData:
         return api.properties(
             dest_bigquery_project=dest_bigquery_project,
             lookback_days=lookback_days,
