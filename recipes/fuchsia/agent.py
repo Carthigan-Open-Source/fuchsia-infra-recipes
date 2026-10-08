@@ -6,7 +6,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
+from typing import Any
 
 from recipe_engine import recipe_api, recipe_test_api
 
@@ -47,7 +49,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest,
         remote=props.remote,
@@ -88,15 +90,15 @@ def RunSteps(api: DEPS, props: InputProperties):
         )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     def properties(
-        manifest="minimal",
-        remote="https://fuchsia.googlesource.com/manifest",
-        checkout_attributes=None,
-        model=None,
-        tags=None,
-        **kwargs,
-    ):
+        manifest: str = "minimal",
+        remote: str = "https://fuchsia.googlesource.com/manifest",
+        checkout_attributes: Sequence[str] | None = None,
+        model: str | None = None,
+        tags: str | None = None,
+        **kwargs: Any,
+    ) -> recipe_test_api.TestData:
         return api.properties(
             manifest=manifest,
             remote=remote,
