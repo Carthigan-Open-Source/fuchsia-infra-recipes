@@ -6,7 +6,9 @@
 from __future__ import annotations
 
 import functools
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
+from typing import Any
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
 
@@ -70,7 +72,7 @@ TRICIUM_GIT_ATTR = "tricium"
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     project_name = api.buildbucket.build.input.gerrit_changes[0].project
 
     # TODO(olivernewman): This is basically `if fuchsia.git: ... else: ...`
@@ -142,7 +144,7 @@ def RunSteps(api: DEPS, props: InputProperties):
         )
 
 
-def filter_by_git_attrs(api: DEPS, paths):
+def filter_by_git_attrs(api: DEPS, paths: Sequence[str]) -> list[str]:
     """Remove files that have Tricium disabled by a git attribute."""
     filtered_files = []
     # Process long lists of files in chunks to avoid exceeding command length
@@ -182,7 +184,7 @@ def filter_by_git_attrs(api: DEPS, paths):
     return filtered_files
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     DIFF = """diff --git a/{0} b/{0}
 index e684c1e..a76a10e 100644
 --- a/{0}
@@ -192,22 +194,25 @@ index e684c1e..a76a10e 100644
 +  bar
 """
 
-    def changed_files_data(files):
+    def changed_files_data(files: Sequence[str]) -> recipe_test_api.TestData:
         return api.git.get_changed_files("get changed files", files)
 
-    def change_diff_data(filename):
+    def change_diff_data(filename: str) -> recipe_test_api.TestData:
         return api.step_data(
             f"analyze {filename}.get change diff",
             api.raw_io.stream_output_text(DIFF.format(filename)),
         )
 
-    def formatted_diff_data(filename):
+    def formatted_diff_data(filename: str) -> recipe_test_api.TestData:
         return api.step_data(
             f"analyze {filename}.get formatted diff",
             api.raw_io.stream_output_text(DIFF.format(filename)),
         )
 
-    def properties(cipd_packages=(), **kwargs):
+    def properties(
+        cipd_packages: Sequence[Mapping[str, str]] = (),
+        **kwargs: Any,
+    ) -> recipe_test_api.TestData:
         defaults = dict(
             manifest="flower",
             remote="https://fuchsia.googlesource.com/integration",
