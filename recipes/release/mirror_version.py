@@ -10,6 +10,7 @@ our release infrastructure.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -56,7 +57,7 @@ MIRROR_FOOTER = "GitOrigin-RevId"
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
     # Checkout the source repository at HEAD; the build input isn't expected to
     # correspond to the source repository.
     src_checkout, _ = api.git_checkout(props.src_remote)
@@ -105,7 +106,7 @@ def RunSteps(api: DEPS, props: InputProperties):
         )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("basic")
         + api.properties(
