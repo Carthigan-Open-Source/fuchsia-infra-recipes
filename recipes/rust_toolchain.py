@@ -1050,6 +1050,7 @@ def upload_targets(
                 "install.log",
                 "manifest-rustc",
                 "manifest-rust-std-aarch64-unknown-fuchsia",
+                "manifest-rust-std-aarch64-unknown-linux-gnu",
                 "manifest-rust-std-riscv32imc-unknown-none-elf",
                 "manifest-rust-std-riscv64gc-unknown-fuchsia",
                 "manifest-rust-std-thumbv7m-none-eabi",
@@ -1060,7 +1061,15 @@ def upload_targets(
         )
         entries = [api.path.basename(ent) for ent in entries]
         prefix = "manifest-rust-std-"
-        triples = [ent[len(prefix) :] for ent in entries if ent.startswith(prefix)]
+
+        # Skip aarch64-unknown-linux-gnu since it is uploaded by the linux-arm64 builder.
+        triples = [
+            ent[len(prefix) :]
+            for ent in entries
+            if ent.startswith(prefix)
+            and ent[len(prefix) :] != "aarch64-unknown-linux-gnu"
+        ]
+
         # Bundle Fuchsia triples into one package; separate everything else.
         target_triple_groups.append(",".join(t for t in triples if "fuchsia" in t))
         target_triple_groups.extend(t for t in triples if "fuchsia" not in t)

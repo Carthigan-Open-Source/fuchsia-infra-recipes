@@ -5742,6 +5742,7 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@listdir@[START_DIR]/staging/rust/lib/rustlib/install.log@@@",
       "@@@STEP_LOG_LINE@listdir@[START_DIR]/staging/rust/lib/rustlib/manifest-rust-std-aarch64-unknown-fuchsia@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/staging/rust/lib/rustlib/manifest-rust-std-aarch64-unknown-linux-gnu@@@",
       "@@@STEP_LOG_LINE@listdir@[START_DIR]/staging/rust/lib/rustlib/manifest-rust-std-riscv32imc-unknown-none-elf@@@",
       "@@@STEP_LOG_LINE@listdir@[START_DIR]/staging/rust/lib/rustlib/manifest-rust-std-riscv64gc-unknown-fuchsia@@@",
       "@@@STEP_LOG_LINE@listdir@[START_DIR]/staging/rust/lib/rustlib/manifest-rust-std-thumbv7m-none-eabi@@@",
