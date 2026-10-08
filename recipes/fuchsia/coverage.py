@@ -48,7 +48,6 @@ from RECIPE_MODULES.fuchsia import (
     buildbucket_util as buildbucket_util_module,
     cas_util as cas_util_module,
     checkout as checkout_module,
-    cipd_ensure as cipd_ensure_module,
     gerrit as gerrit_module,
     gsutil as gsutil_module,
     jiri as jiri_module,
@@ -80,7 +79,6 @@ class DEPS(recipe_api.RecipeScriptApi):
     buildbucket_util: buildbucket_util_module.API
     cas_util: cas_util_module.API
     checkout: checkout_module.API
-    cipd_ensure: cipd_ensure_module.API
     context: context_module.API
     file: file_module.API
     gerrit: gerrit_module.API
@@ -127,8 +125,6 @@ API_COVERAGE_JSON = "api_coverage.json"
 SDK_SOURCE_LIST = "sdk_source_set_list.json"
 FIDL_API_MAPPING_LIST = "ctf_fidl_mangled_to_api_mapping.json"
 PLASA_LIST = "test_coverage_report.plasa.json"
-
-INCREMENTAL_UPLOADER_TOOL_NAME = "cloud_client"
 
 # Version types to pass with the -summary and -llvm-profdata flags for covargs.
 CLANG_TYPE = "clang"
@@ -520,30 +516,6 @@ def collect_builds(api: DEPS, build_ids, eager=False):
         return [build.build_proto for build in builds.values()]
 
 
-def upload_incremental(api: DEPS, test_coverage, build_dir):
-    change = api.buildbucket.build.input.gerrit_changes[0]
-    tool_path = api.cipd_ensure(
-        api.resource("incremental_uploader/coverage_cipd.ensure"),
-        "fuchsia/coverage/incremental_uploader/${platform}",
-        executable_path=INCREMENTAL_UPLOADER_TOOL_NAME,
-    )
-    cmd = [
-        tool_path,
-        "--env=prod",
-        "--timeout=60s",
-        f"--host={change.host}",
-        f"--project={change.project}",
-        f"--change_id={change.change}",
-        f"--patchset={int(change.patchset)}",
-        f"--uploader_name={api.buildbucket.build.builder.builder}",
-        f"--uploader_id={api.buildbucket.build.id}",
-        "--format=LLVM",
-        f"--coverage_file={test_coverage}",
-        f"--insert_dir_prefix={build_dir}",
-    ]
-    api.step("upload to incremental coverage service", cmd)
-
-
 def process_coverage(
     api: DEPS,
     checkout_root,
@@ -682,7 +654,9 @@ def process_coverage(
     finally:
         # Keep this output property even after debugging phase. The test coverage data
         # pipeline reads the output property `coverage_cas_digest` to fetch the
-        # coverage.json file.
+        # coverage.json file. In particular, the Fuchsia coverage post processor
+        # (FPP) uses it to upload absolute and incremental coverage to Zoss, which
+        # this recipe no longer does (b/567313126).
         api.cas_util.upload(
             temp_dir,
             step_name="upload temporary files",
@@ -726,19 +700,6 @@ def process_coverage(
             }
         )
 
-    # Upload the coverage data to the incremental coverage service.
-    # TODO(ihuh): Output the coverage.json to the output directory instead of
-    # the temp directory used for debugging purposes.
-    test_coverage = temp_dir / COVERAGE_DATA_JSON
-    # TODO(fxbug.dev/70826): Don't upload to incremental coverage service for
-    # internal builders until permissions are granted.
-    #
-    # Postsubmit builds used to also upload to the absolute coverage service
-    # (Bifrost vomfassupdateservice), but that service was turned down in
-    # b/564309761. Postsubmit coverage upload will move to FPP (b/567313126).
-    if api.buildbucket_util.is_dev_or_try and not use_authenticated_url:
-        upload_incremental(api, test_coverage, build_dir)
-
     # Upload the coverage report to our own bucket.
     # TODO(ihuh): move this into gsutil module/deduplicate this with other GCS logic
     dst = f"builds/{api.buildbucket.build.id}/coverage"
@@ -748,6 +709,9 @@ def process_coverage(
         # which files are missing tests completely and are thus not included in
         # the coverage report.
         if is_ctf_coverage:
+            # TODO(ihuh): Output the coverage.json to the output directory instead
+            # of the temp directory used for debugging purposes.
+            test_coverage = temp_dir / COVERAGE_DATA_JSON
             api.file.move("move test coverage to output dir", test_coverage, output_dir)
             api.file.move(
                 "move source list to output dir",
