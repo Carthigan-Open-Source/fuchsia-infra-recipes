@@ -13,7 +13,9 @@ integration.git.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
+from typing import Any
 from urllib.parse import urlparse
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -64,7 +66,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
     with api.step.nest("check inputs"):
         if not api.release.validate_branch(props.target_branch):
             return RawResult(
@@ -125,8 +127,8 @@ def RunSteps(api: DEPS, props: InputProperties):
                 )
 
 
-def GenTests(api: TEST_DEPS):
-    def properties(**kwargs):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def properties(**kwargs: Any) -> recipe_test_api.TestData:
         props = dict(
             target_branch="releases/f2",
             remote="https://fuchsia.googlesource.com/integration",
