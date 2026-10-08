@@ -4,9 +4,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from typing import TYPE_CHECKING
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -17,7 +18,9 @@ class DebugSymbolsApi(recipe_api.RecipeApi):
 
     m: DEPS
 
-    def fetch_and_upload(self, packages, version, buckets):
+    def fetch_and_upload(
+        self, packages: Iterable[str], version: str, buckets: Iterable[str]
+    ) -> list[config_types.Path]:
         """Fetch CIPD debug symbol packages at a common version, and upload
         debug symbols to GCS.
 
@@ -45,7 +48,12 @@ class DebugSymbolsApi(recipe_api.RecipeApi):
         )
         return build_id_dirs
 
-    def upload(self, step_name, build_id_dirs, buckets):
+    def upload(
+        self,
+        step_name: str,
+        build_id_dirs: Iterable[config_types.Path],
+        buckets: Iterable[str],
+    ) -> None:
         """Walk a list of .build-id dirs and upload found debug symbols to GCS.
 
         Args:
@@ -60,7 +68,7 @@ class DebugSymbolsApi(recipe_api.RecipeApi):
                 self.m.step(bucket, args)
 
     @property
-    def _debugsyms_tool(self):
+    def _debugsyms_tool(self) -> config_types.Path:
         return self.m.cipd_ensure(
             self.resource("cipd.ensure"),
             "fuchsia/tools/debugsyms/${platform}",
