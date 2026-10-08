@@ -20,7 +20,7 @@ import sys
 import toml
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("file")
     args = parser.parse_args()

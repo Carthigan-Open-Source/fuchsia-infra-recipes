@@ -4,9 +4,9 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -17,7 +17,12 @@ class TomlApi(recipe_api.RecipeApi):
 
     m: DEPS
 
-    def read_file(self, name, file_path, test_data=None):
+    def read_file(
+        self,
+        name: str,
+        file_path: config_types.Path,
+        test_data: dict[str, Any] | list[Any] | None = None,
+    ) -> Any:
         """Parse a TOML file and return its content as a dictionary.
 
         Args:
