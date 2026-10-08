@@ -7,17 +7,18 @@ from __future__ import annotations
 import collections
 import dataclasses
 import hashlib
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import recipe_api
+from recipe_engine import recipe_api, step_data
 from recipe_engine.config_types import Path
 
 from RECIPE_MODULES.fuchsia.build.orchestration_inputs import TestOrchestrationInputs
 from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
 from RECIPE_MODULES.fuchsia.testsharder.api import Shard
 from RECIPE_MODULES.fuchsia.utils import nice_duration, pluralize
+from RECIPE_MODULES.recipe_engine.swarming import api as swarming_api
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -121,7 +122,7 @@ class FuchsiaTestResults:
     _TEST_RESULT_EXONERATED = "EXONERATED"
 
     @classmethod
-    def from_skipped_shard(cls, api, shard: Shard):
+    def from_skipped_shard(cls, api: Any, shard: Shard) -> FuchsiaTestResults:
         """Generate a FuchsiaTestResults from a skipped test shard.
 
         Args:
@@ -151,7 +152,7 @@ class FuchsiaTestResults:
         )
 
     @property
-    def logs_to_present(self):
+    def logs_to_present(self) -> list[str]:
         """The logs to present in the step logs."""
         return [
             self._api.testing_requests.TEST_TASK_OUTPUT_FILE,
@@ -161,7 +162,7 @@ class FuchsiaTestResults:
         ]
 
     @property
-    def passed_tests(self):
+    def passed_tests(self) -> list[dict[str, Any]]:
         """All entries in |self._outputs| for tests that passed."""
         self._separate_tests_by_result()
         passed_tests = []
@@ -170,7 +171,7 @@ class FuchsiaTestResults:
         return passed_tests
 
     @property
-    def distinct_passed_tests(self):
+    def distinct_passed_tests(self) -> list[str]:
         """All entries in |self._outputs| for  distinct tests that passed."""
         self._separate_tests_by_result()
         passed_tests = []
@@ -179,7 +180,7 @@ class FuchsiaTestResults:
         return passed_tests
 
     @property
-    def failed_tests(self):
+    def failed_tests(self) -> list[dict[str, Any]]:
         """All entries in |self._outputs| for tests that failed."""
         self._separate_tests_by_result()
         failed_tests = []
@@ -195,7 +196,7 @@ class FuchsiaTestResults:
         return failed_tests
 
     @property
-    def exonerated_tests(self):
+    def exonerated_tests(self) -> list[dict[str, Any]]:
         """All entries in |self._outputs| for tests that were exonerated."""
         self._separate_tests_by_result()
         exonerated_tests = []
@@ -204,7 +205,7 @@ class FuchsiaTestResults:
         return exonerated_tests
 
     @property
-    def flaked_tests(self):
+    def flaked_tests(self) -> list[dict[str, Any]]:
         """All entries in |self._outputs| for tests that flaked."""
         self._separate_tests_by_result()
         flaked_tests = []
@@ -215,7 +216,7 @@ class FuchsiaTestResults:
         return flaked_tests
 
     @property
-    def skipped_tests(self):
+    def skipped_tests(self) -> list[dict[str, Any]]:
         """All entries in |self._outputs| for tests that skipped."""
         self._separate_tests_by_result()
         skipped_tests = []
@@ -225,7 +226,7 @@ class FuchsiaTestResults:
         return skipped_tests
 
     @property
-    def has_only_infra_failures(self):
+    def has_only_infra_failures(self) -> bool:
         """Returns true if all failed tests are infra failures."""
         infra_failures = 0
         failed_tests = self.failed_tests
@@ -234,7 +235,7 @@ class FuchsiaTestResults:
                 infra_failures += 1
         return infra_failures == len(failed_tests) and infra_failures > 0
 
-    def _separate_tests_by_result(self):
+    def _separate_tests_by_result(self) -> None:
         """Separates entries in |self._outputs| into maps based on test result.
 
         Passed tests will be stored in self._pass_name_to_tests and failed
@@ -258,7 +259,7 @@ class FuchsiaTestResults:
                 else:
                     self._fail_name_to_tests[test["name"]].append(test)
 
-    def present_tests(self, show_failures_in_red):
+    def present_tests(self, show_failures_in_red: bool) -> None:
         task_failed_test_count = 0
         omitted_count = 0
         limit_reason = ""
@@ -333,7 +334,7 @@ class FuchsiaTestResults:
             pres.step_summary_text = pluralize("passed test", self.passed_tests)
             pres.step_text = self._passed_tests_text(self.passed_tests)
 
-    def _passed_tests_text(self, tests):
+    def _passed_tests_text(self, tests: Sequence[Mapping[str, Any]]) -> str:
         """Format test names for presentation in Milo.
 
         If a single test ran many times in a row, we'll compress those runs
@@ -360,7 +361,7 @@ class FuchsiaTestResults:
         # the same line as the step name.
         return "".join("\n" + l for l in lines)
 
-    def get_output(self, output_path):
+    def get_output(self, output_path: str) -> str:
         """Returns the contents of the file at output_path.
 
         The output_path should be a relative path to the results_dir.
@@ -376,8 +377,8 @@ class FuchsiaTestResults:
         return self.outputs[output_path]
 
     def upload_to_resultdb(
-        self, oi: TestOrchestrationInputs, step_name="upload to resultdb"
-    ):
+        self, oi: TestOrchestrationInputs, step_name: str = "upload to resultdb"
+    ) -> None:
         if not self.summary or not self._api.resultdb.enabled or not oi.resultdb:
             return
 
@@ -434,7 +435,7 @@ class FuchsiaTestResults:
             infra_step=True,
         )
 
-    def upload_snapshot(self, gcs_bucket):
+    def upload_snapshot(self, gcs_bucket: str) -> None:
         snapshot_path = self.results_dir / self._api.testing_requests.SNAPSHOT_NAME
         self._api.path.mock_add_paths(snapshot_path)
         if not self._api.path.exists(snapshot_path):  # pragma: no cover
@@ -461,7 +462,12 @@ class FuchsiaTestResults:
             dest=self._api.gsutil.namespaced_gcs_path(snapshot_gcs_path),
         )
 
-    def run_triage(self, triage_tool, triage_sources, triage_sources_root):
+    def run_triage(
+        self,
+        triage_tool: Path,
+        triage_sources: Sequence[Path],
+        triage_sources_root: Path,
+    ) -> step_data.StepData | None:
         snapshot_zip = self.results_dir / self._api.testing_requests.SNAPSHOT_NAME
         self._api.path.mock_add_paths(snapshot_zip)
         if not self._api.path.exists(snapshot_zip):  # pragma: no cover
@@ -503,16 +509,16 @@ class Task(swarming_retry_api.TriggeredTask):
 
     def __init__(
         self,
-        request,
-        api,
-        orchestration_inputs,
-        debug_symbol_url,
-        gcs_bucket,
-        upload_to_catapult,
-        retry_task_on_test_failure=False,
-        abort_early_if_failed=False,
-        **kwargs,
-    ):
+        request: swarming_api.TaskRequest,
+        api: Any,
+        orchestration_inputs: TestOrchestrationInputs,
+        debug_symbol_url: str,
+        gcs_bucket: str,
+        upload_to_catapult: bool,
+        retry_task_on_test_failure: bool = False,
+        abort_early_if_failed: bool = False,
+        **kwargs: Any,
+    ) -> None:
         super().__init__(request, api, **kwargs)
         self._orchestration_inputs = orchestration_inputs
         self._debug_symbol_url = debug_symbol_url
@@ -531,7 +537,7 @@ class Task(swarming_retry_api.TriggeredTask):
             self.max_attempts = 1
             self.abort_early_if_failed = True
 
-    def launch(self, priority_boost_amount):
+    def launch(self, priority_boost_amount: int) -> swarming_retry_api.Attempt:
         """Launches a swarming task attempt.
 
         It also initializes the test_results field on the returned
@@ -542,7 +548,7 @@ class Task(swarming_retry_api.TriggeredTask):
         attempt.test_results = None
         return attempt
 
-    def controller_logs_url(self, result):
+    def controller_logs_url(self, result: swarming_api.TaskResult) -> str:
         controller_id = ""
         pools = ""
         for kvpair in result.raw["results"].get("bot_dimensions", []):
@@ -556,7 +562,7 @@ class Task(swarming_retry_api.TriggeredTask):
         end_time = result.completed_ts.strftime("%Y-%m-%dT%H:%M:%S.%fZ")
         return f"http://go/fxif-klog/{'dev' if 'dev' in pools else 'prod'}/{controller_id}/{start_time}/{end_time}"
 
-    def process_result(self, attempt):
+    def process_result(self, attempt: swarming_retry_api.Attempt) -> None:
         """Processes the results produced by a test shard."""
         assert attempt.result
         result = attempt.result
@@ -608,7 +614,7 @@ class Task(swarming_retry_api.TriggeredTask):
             self._api.testing_requests.TEST_TASK_OUTPUT_FILE: "-swarming-output",
         }
 
-        def get_log_to_process(log_path):
+        def get_log_to_process(log_path: Path) -> _LogToProcess:
             self._api.path.mock_add_paths(log_path)
             log_basename = self._api.path.basename(log_path)
             return _LogToProcess(
@@ -640,7 +646,7 @@ class Task(swarming_retry_api.TriggeredTask):
 
         targets_linux = "linux" in result.name.lower()
 
-        def process_log(log):
+        def process_log(log: _LogToProcess) -> None:
             # Some non-Fuchsia should already be symbolized, and attempting to use
             # the symbolizer may fail, if e.g. it was built on Mac and this is
             # running on Linux. For linux and Fuchsia symbolizing should not fail.
@@ -811,7 +817,12 @@ class Task(swarming_retry_api.TriggeredTask):
         if self._upload_to_catapult and test_results.results_dir:
             self._api.catapult.upload_test_outputs(test_results.results_dir)
 
-    def present_attempt(self, _, attempt, category=None):
+    def present_attempt(
+        self,
+        _: recipe_api.StepPresentation,
+        attempt: swarming_retry_api.Attempt,
+        category: str | None = None,
+    ) -> None:
         """Present an Attempt when summarizing results at the end of the run.
 
         Args:
@@ -910,13 +921,13 @@ class TestingApi(recipe_api.RecipeApi):
     TEST_CATEGORY_CAS_DIGEST_PROPERTY = TEST_CATEGORY_CAS_DIGEST_PROPERTY
     _TEST_RESULT_INFRA_FAILURE = "INFRA_FAIL"
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         # Keep track of how many tests have failed in the current build, so we
         # can avoid presenting more than MAX_FAILING_TESTS_PER_BUILD tests.
         self._build_failed_test_count = 0
 
-    def shard_name_from_task(self, shard_name):
+    def shard_name_from_task(self, shard_name: str) -> str:
         """Removes builder/bucket suffix from task name to get the shard name.
 
         This suffix is not meant to be shown on Buildbucket UI, only
@@ -927,7 +938,9 @@ class TestingApi(recipe_api.RecipeApi):
     def shard_is_multiplied(self, shard_name: str) -> bool:
         return shard_name.startswith("multiplied:")
 
-    def extract_test_results(self, step_name, task_result):
+    def extract_test_results(
+        self, step_name: str, task_result: swarming_api.TaskResult
+    ) -> Path:
         """Extracts test results from task_result.
 
         Moves test results from the task_result's outputs into a new
@@ -992,7 +1005,7 @@ class TestingApi(recipe_api.RecipeApi):
         runs_per_shard: int = 1,
         retry_task_on_test_failure: bool = False,
         abort_early_if_failed: bool = True,
-    ):
+    ) -> list[swarming_retry_api.TaskTracker]:
         """Tests a Fuchsia build by sharding.
 
         Expects the build and artifacts to be at the same place they were at
@@ -1051,7 +1064,9 @@ class TestingApi(recipe_api.RecipeApi):
         self.m.swarming_retry.present_tasks(tasks=tasks)
         return tasks
 
-    def testing_metrics(self, tasks):
+    def testing_metrics(
+        self, tasks: Sequence[swarming_retry_api.TaskTracker]
+    ) -> TestingMetrics:
         failed_tests = []
         failed_tests_no_tefmo = []
         failed_infra_tests = []
@@ -1117,7 +1132,7 @@ class TestingApi(recipe_api.RecipeApi):
             shards_with_tefmocheck_failures=sorted(shards_with_tefmocheck_failures),
         )
 
-    def raise_failures(self, testing_metrics: TestingMetrics):
+    def raise_failures(self, testing_metrics: TestingMetrics) -> None:
         if not testing_metrics.failed_tests:
             if testing_metrics.shard_to_failed_tests:
                 raise self.m.step.StepFailure(
@@ -1125,7 +1140,7 @@ class TestingApi(recipe_api.RecipeApi):
                 )
             return
 
-        def _test_description(test, failure_count):
+        def _test_description(test: str, failure_count: int) -> str:
             count_info = ""
             if failure_count > 1:
                 count_info = f" ({int(failure_count)} failures)"
@@ -1229,7 +1244,9 @@ class TestingApi(recipe_api.RecipeApi):
             exonerated_msg += f" ({', '.join(sorted(set(exonerated_names)))})"
         return f"{pluralize('test', passed_count)} passed{flakes_msg}{skipped_msg}{exonerated_msg}."
 
-    def test_results_from_skipped_shards(self, shards):
+    def test_results_from_skipped_shards(
+        self, shards: Sequence[Shard]
+    ) -> list[FuchsiaTestResults]:
         """Converts the given set of skipped shards to a set of test results.
 
         Args:

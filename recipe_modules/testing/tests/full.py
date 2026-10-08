@@ -4,7 +4,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
+from typing import Any
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
 
@@ -83,7 +85,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     props.gcs_bucket = props.gcs_bucket or "fuchsia_infra"
     props.max_attempts = props.max_attempts or 1
     remote = "https://fuchsia.googlesource.com/integration"
@@ -170,7 +172,7 @@ def RunSteps(api: DEPS, props: InputProperties):
     api.testing.raise_failures(api.testing.testing_metrics(testing_tasks))
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     # For coverage
     api.testing.task_requests_step_data([api.testing.task_request_jsonish(False)], "")
 
@@ -187,7 +189,7 @@ def GenTests(api: TEST_DEPS):
         "stdout-and-stderr.txt",
     ]
 
-    def test_task_data(*shard_names, **kwargs):
+    def test_task_data(*shard_names: str, **kwargs: Any) -> recipe_test_api.TestData:
         iteration = kwargs.pop("iteration", 0)
         assert not kwargs
         results = []
@@ -934,11 +936,11 @@ def GenTests(api: TEST_DEPS):
     )
 
     def botanist_retry_test(
-        name,
-        attempt_tefmocheck_results,
-        expected_shard_check,
-        expected_build_status,
-    ):
+        name: str,
+        attempt_tefmocheck_results: Sequence[str],
+        expected_shard_check: Callable[..., Any],
+        expected_build_status: str,
+    ) -> recipe_test_api.TestData:
         test = (
             api.buildbucket_util.test(name, status=expected_build_status)
             + api.properties(max_attempts=len(attempt_tefmocheck_results))

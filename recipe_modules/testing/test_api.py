@@ -4,8 +4,9 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from typing import Any
 
 from recipe_engine import recipe_test_api
 
@@ -21,7 +22,7 @@ class TestSpec:
 class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
     TestSpec = TestSpec
 
-    def task_request_jsonish(self, name="QEMU"):
+    def task_request_jsonish(self, name: str = "QEMU") -> dict[str, Any]:
         ret = self.m.swarming.example_task_request_jsonish()
         assert "name" in ret
         ret["name"] = name
@@ -31,7 +32,9 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
         ret["tags"] = ["%s:%s" % item for item in tags.items()]
         return ret
 
-    def task_requests_step_data(self, task_requests, step_name):
+    def task_requests_step_data(
+        self, task_requests: Sequence[Mapping[str, Any]], step_name: str
+    ) -> recipe_test_api.TestData:
         """Returns mock step data for swarming task requests.
 
         Args:
@@ -46,12 +49,12 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
 
     def task_retry_step_data(
         self,
-        task_results,
-        iteration=0,
-        collect_iteration=0,
-        attempt=None,
-        step_name_prefix="",
-    ):
+        task_results: Sequence[dict[str, Any]],
+        iteration: int = 0,
+        collect_iteration: int = 0,
+        attempt: int | None = None,
+        step_name_prefix: str = "",
+    ) -> recipe_test_api.TestData | None:
         """Returns mock step data for collecting Swarming test tasks.
 
         Args:
@@ -105,17 +108,17 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
 
     def test_step_data(
         self,
-        base_name=None,
-        failure=False,
-        test_status=None,
-        tefmocheck_failure=False,
-        shard_name=None,
-        iteration=0,
-        tests=None,
-        output_dir_contents=None,
-        run_count_per_test=1,
-        step_name_prefix="",
-    ):
+        base_name: str | None = None,
+        failure: bool = False,
+        test_status: str | None = None,
+        tefmocheck_failure: bool = False,
+        shard_name: str | None = None,
+        iteration: int = 0,
+        tests: Sequence[str] | Mapping[str, TestSpec] | None = None,
+        output_dir_contents: Mapping[str, str] | None = None,
+        run_count_per_test: int = 1,
+        step_name_prefix: str = "",
+    ) -> recipe_test_api.TestData:
         """Returns mock step data for test results.
 
         Args:
@@ -166,11 +169,11 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
 
     def _output_dir_contents(
         self,
-        test_status,
-        tefmocheck_failure,
-        tests,
-        run_count_per_test,
-    ):
+        test_status: str,
+        tefmocheck_failure: bool,
+        tests: Sequence[str] | Mapping[str, TestSpec] | None,
+        run_count_per_test: int,
+    ) -> dict[str, str]:
         """Returns mock data for the test results directory.
 
         Returns:
