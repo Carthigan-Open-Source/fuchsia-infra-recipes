@@ -68,6 +68,7 @@ from __future__ import annotations
 import argparse
 import os
 import time
+from typing import Any
 
 import requests
 
@@ -78,7 +79,7 @@ TREE_STATUS_SERVICE = (
 )
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description="Get and set tree status.")
     parser.add_argument(
         "--tree-name",
@@ -103,7 +104,7 @@ def main():
     return args.func(args)
 
 
-def get_status(args):
+def get_status(args: argparse.Namespace) -> None:
     max_attempts = 5
     sleep_seconds = 1
     for _ in range(max_attempts):
@@ -125,7 +126,7 @@ def get_status(args):
             break
 
 
-def set_status(args):
+def set_status(args: argparse.Namespace) -> None:
     result = make_googleplex_request(
         f"{TREE_STATUS_SERVICE}/CreateStatus",
         {
@@ -140,7 +141,7 @@ def set_status(args):
 
 
 class BadHTTPResponse(Exception):
-    def __init__(self, status, *args, **kwargs):
+    def __init__(self, status: int, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self.status = status
 

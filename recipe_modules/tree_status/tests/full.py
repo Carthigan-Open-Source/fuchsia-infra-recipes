@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -36,7 +37,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     status = api.tree_status.get(tree_name=TREE_NAME)
     status.open  # noqa: B018
 
@@ -52,7 +53,7 @@ def RunSteps(api: DEPS, props: InputProperties):
     )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield api.test("closed") + api.tree_status.get(state="CLOSED", tree_name=TREE_NAME)
     yield (
         api.test("collision", status="FAILURE")

@@ -8,9 +8,9 @@ import dataclasses
 import datetime
 import enum
 import re
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api, step_data
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -37,7 +37,7 @@ class TreeStatus:
     username: str | None = None
 
     @classmethod
-    def from_dict(cls, **kwargs):
+    def from_dict(cls, **kwargs: Any) -> TreeStatus:
         """Create a TreeStatus from a dict, ignoring any unneeded values."""
         # Trim the fractional part of the seconds. The %f modifier at the end of the
         # format string used by the strptime call only accepts six digits, but
@@ -54,7 +54,7 @@ class TreeStatus:
         )
 
     @property
-    def open(self):
+    def open(self) -> bool:
         return self.state in (State.OPEN, State.THROTTLED)
 
 
@@ -64,10 +64,12 @@ class TreeStatusApi(recipe_api.RecipeApi):
     TreeStatus = TreeStatus
 
     @property
-    def _tree_status_script(self):
+    def _tree_status_script(self) -> config_types.Path:
         return self.resource("tree_status.py")
 
-    def get(self, tree_name, step_name="get current tree status"):
+    def get(
+        self, tree_name: str, step_name: str = "get current tree status"
+    ) -> TreeStatus:
         """Get the current tree status.
 
         Args:
@@ -99,12 +101,12 @@ class TreeStatusApi(recipe_api.RecipeApi):
 
     def update(
         self,
-        tree_name,
-        message,
-        state=None,
-        last_status=None,
-        step_name="update tree status",
-    ):
+        tree_name: str,
+        message: str,
+        state: str | None = None,
+        last_status: TreeStatus | None = None,
+        step_name: str = "update tree status",
+    ) -> step_data.StepData:
         """Change the tree status text.
 
         Args:
