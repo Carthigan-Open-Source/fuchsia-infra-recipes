@@ -4,11 +4,13 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 from urllib.parse import urlparse
 
 from recipe_engine import recipe_api, recipe_test_api
 
+from PB.recipe_engine import result as result_pb2
 from PB.recipes.fuchsia.roller_config_deployer import InputProperties
 
 from RECIPE_MODULES.fuchsia import (
@@ -52,7 +54,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
     integration_checkout_dir, _ = api.git_checkout(
         props.integration_remote, ignore_build_input=True
     )
@@ -113,7 +115,7 @@ def RunSteps(api: DEPS, props: InputProperties):
     return api.auto_roller.raw_result(gerrit_change)
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     input_properties = InputProperties(
         integration_remote="https://fuchsia.googlesource.com/integration",
         roll_options=api.auto_roller.Options(
