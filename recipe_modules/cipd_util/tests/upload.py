@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
@@ -47,7 +48,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     assert api.cipd_util.platform_name == "linux-amd64"
     source_dir = api.path.start_dir
     upload_paths = [
@@ -72,7 +73,7 @@ def RunSteps(api: DEPS, props: InputProperties):
     api.cipd_util.hardlink_tree(source_dir)
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     pkg = "fuchsia/foo/${platform}"
     revision_git = "abc1234"
     revision_rust = "1" * 40

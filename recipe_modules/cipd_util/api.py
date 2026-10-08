@@ -333,7 +333,7 @@ class CIPDUtilApi(recipe_api.RecipeApi):
         pkg_names: list[str],
         pkg_version: str,
         allowed_uploaders: list[str] | None = None,
-    ):
+    ) -> None:
         """Verifies that the specified CIPD package versions were uploaded by an
             allowlisted service account.
 

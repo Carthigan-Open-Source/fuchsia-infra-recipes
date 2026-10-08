@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
@@ -49,7 +50,7 @@ PROPERTIES = InputProperties
 _PACKAGE = "fuchsia/test/package/${platform}"
 
 
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     up_to_date = api.cipd_util.is_package_up_to_date(
         props.package_name,
         props.tags,
@@ -57,7 +58,7 @@ def RunSteps(api: DEPS, props: InputProperties):
     api.assertions.assertEqual(up_to_date, props.expect_up_to_date)
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     tag_key = "git_revision"
     tag_value = "abc1234"
     search_tags = {tag_key: tag_value}

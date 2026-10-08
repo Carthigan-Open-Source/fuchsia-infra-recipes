@@ -15,9 +15,10 @@ import json
 import os
 import shutil
 import sys
+from collections.abc import Sequence
 
 
-def main(args):
+def main(args: Sequence[str]) -> None:
     parser = argparse.ArgumentParser(description="Create hardlinks")
     parser.add_argument(
         "--link-json",
@@ -30,7 +31,7 @@ def main(args):
 
     made_dirs = set()
 
-    def make_parent_dirs(path):
+    def make_parent_dirs(path: str) -> None:
         path = os.path.dirname(path)
         if path in made_dirs:
             return

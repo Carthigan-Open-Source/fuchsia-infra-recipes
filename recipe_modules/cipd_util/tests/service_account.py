@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
@@ -48,7 +49,7 @@ PROPERTIES = ServiceAccountInputProperties
 _AUTHORIZED_UPLOADER = "service@fuchsia-infra.iam.gserviceaccount.com"
 
 
-def RunSteps(api: DEPS, props: ServiceAccountInputProperties):
+def RunSteps(api: DEPS, props: ServiceAccountInputProperties) -> None:
     package = props.package or _PACKAGE
     api.cipd_util.check_uploader(
         [package],
@@ -57,25 +58,27 @@ def RunSteps(api: DEPS, props: ServiceAccountInputProperties):
     )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     def props(
         *,
         allowed_uploader: str = _AUTHORIZED_UPLOADER,
-        package=_PACKAGE,
-    ):
+        package: str = _PACKAGE,
+    ) -> recipe_test_api.TestData:
         return api.properties(allowed_uploader=allowed_uploader, package=package)
 
-    def describe_step_name(package=_PACKAGE):
+    def describe_step_name(package: str = _PACKAGE) -> str:
         return f"check package uploader.{package}.cipd describe {package}"
 
-    def cipd_describe(user, package=_PACKAGE, retcode=0):
+    def cipd_describe(
+        user: str, package: str = _PACKAGE, retcode: int = 0
+    ) -> recipe_test_api.TestData:
         return api.override_step_data(
             describe_step_name(package),
             api.cipd.example_describe(package, user=f"user:{user}"),
             retcode=retcode,
         )
 
-    def must_run(package, step_name):
+    def must_run(package: str, step_name: str) -> recipe_test_api.TestData:
         return api.post_process(
             post_process.MustRun,
             f"check package uploader.{package}.{step_name}",

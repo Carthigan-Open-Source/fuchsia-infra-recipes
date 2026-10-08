@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from collections.abc import Generator
 from dataclasses import dataclass
+from typing import Any
 
 from google.protobuf import json_format as jsonpb
 
@@ -51,7 +52,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     # Projects should not assume they'll always be checked out at the same
     # absolute path, so do the checkout in a random temporary directory.
     checkout_dir = api.path.mkdtemp("checkout")
@@ -96,7 +97,7 @@ def RunSteps(api: DEPS, props: InputProperties):
 def GenTests(api: TEST_DEPS) -> Generator[recipe_test_api.TestData, None, None]:
     default_remote = "https://fuchsia.googlesource.com/foo"
 
-    def properties(**kwargs):
+    def properties(**kwargs: Any) -> recipe_test_api.TestData:
         props = {
             "remote": default_remote,
             "build_target": "//src:infra",
@@ -106,7 +107,9 @@ def GenTests(api: TEST_DEPS) -> Generator[recipe_test_api.TestData, None, None]:
         props.update(kwargs)
         return api.properties(jsonpb.ParseDict(props, InputProperties()))
 
-    def cipd_manifest_data(files=None):
+    def cipd_manifest_data(
+        files: dict[str, str] | None = None,
+    ) -> recipe_test_api.StepTestData:
         if not files:
             files = {"local/foo/bar": "package/foobar"}
         return api.proto.output(
