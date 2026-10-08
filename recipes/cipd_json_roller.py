@@ -9,11 +9,13 @@ TODO(atyfto): Merge into cipd_ensure_file_roller.py.
 
 from __future__ import annotations
 
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from PB.infra.roller_metadata import RollerMetadata
+from PB.recipe_engine import result as result_pb2
 from PB.recipes.fuchsia.cipd_json_roller import InputProperties
 
 from RECIPE_MODULES.fuchsia import (
@@ -64,7 +66,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
     checkout_root, _ = api.git_checkout(repo=props.remote)
     updated_packages = roll_ensure_files(api, checkout_root, props)
 
@@ -88,7 +90,9 @@ def RunSteps(api: DEPS, props: InputProperties):
     return api.auto_roller.raw_result(change)
 
 
-def roll_ensure_files(api: DEPS, checkout_root, props):
+def roll_ensure_files(
+    api: DEPS, checkout_root: config_types.Path, props: InputProperties
+) -> list[str]:
     ensure_files = []
     with api.step.nest("search for ensure files"):
         for glob in props.ensure_file_globs:
@@ -160,8 +164,8 @@ def roll_ensure_files(api: DEPS, checkout_root, props):
     return updated_packages
 
 
-def GenTests(api: TEST_DEPS):
-    def resolved_tags(step_name, tags):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def resolved_tags(step_name: str, tags: Sequence[str]) -> recipe_test_api.TestData:
         return api.step_data(
             f"{step_name}.resolve common tags",
             api.json.output(tags),
