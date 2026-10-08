@@ -16,6 +16,7 @@ Options
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -60,7 +61,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     with api.step.nest("check inputs"):
         if not props.remote:
             api.step.empty(
@@ -158,7 +159,7 @@ def RunSteps(api: DEPS, props: InputProperties):
         )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     default_branch = "releases/targetbranch"
     default_remote = "sso://fuchsia/integration"
     default_bug = "123456"
