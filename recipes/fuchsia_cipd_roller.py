@@ -6,11 +6,15 @@
 from __future__ import annotations
 
 import datetime
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass
+from typing import Any
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
+from PB.infra.test_multiplier import TestMultiplier
+from PB.recipe_engine import result as result_pb2
 from PB.recipes.fuchsia.fuchsia_cipd_roller import InputProperties
 
 from RECIPE_MODULES.fuchsia import (
@@ -69,7 +73,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
     props.debug_symbol_attribute = props.debug_symbol_attribute or "debug-symbols"
     props.tag = props.tag or "version"
     props.ref = props.ref or "latest"
@@ -247,7 +251,7 @@ def RunSteps(api: DEPS, props: InputProperties):
     )
 
 
-def format_multiplier(multiplier):
+def format_multiplier(multiplier: TestMultiplier) -> str:
     """Formats a test multiplier into the correct syntax.
 
     Args:
@@ -264,7 +268,12 @@ def format_multiplier(multiplier):
     return result
 
 
-def manifest_up_to_date(api: DEPS, manifest, packages, candidate_versions):
+def manifest_up_to_date(
+    api: DEPS,
+    manifest: str,
+    packages: Iterable[str],
+    candidate_versions: Sequence[str],
+) -> bool:
     """Determines whether every package in the manifest is pinned to one of
     the candidate versions.
 
@@ -294,7 +303,9 @@ def manifest_up_to_date(api: DEPS, manifest, packages, candidate_versions):
     return True
 
 
-def check_packages_not_stale(api: DEPS, manifest, packages, max_stale_days):
+def check_packages_not_stale(
+    api: DEPS, manifest: str, packages: Iterable[str], max_stale_days: int
+) -> bool:
     if max_stale_days <= 0:
         return True
     for package in packages:
@@ -313,7 +324,7 @@ def check_packages_not_stale(api: DEPS, manifest, packages, max_stale_days):
     return True
 
 
-def get_platform_specific_packages(api: DEPS, manifest, package):
+def get_platform_specific_packages(api: DEPS, manifest: str, package: str) -> list[str]:
     """Resolve the platform-specific versions of a package name.
 
     Uses jiri to determine the platform-specific versions that are included
@@ -355,10 +366,10 @@ def get_platform_specific_packages(api: DEPS, manifest, package):
     )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     default_packages = ["pkgA", "pkgB", "pkgC"]
 
-    def properties(dry_run=False, **kwargs):
+    def properties(dry_run: bool = False, **kwargs: Any) -> recipe_test_api.TestData:
         remote = "https://fuchsia.googlesource.com/integration"
         props = {
             "project": "integration",
@@ -379,14 +390,14 @@ def GenTests(api: TEST_DEPS):
         props.update(kwargs)
         return api.properties(**props)
 
-    def check_current_version(pkg, version):
+    def check_current_version(pkg: str, version: str) -> recipe_test_api.TestData:
         return api.jiri.read_manifest_element(
             element_name=pkg,
             test_output={"version": version},
             step_name=f"edit manifests.current version of {pkg}",
         )
 
-    def get_platforms(pkg, platforms):
+    def get_platforms(pkg: str, platforms: Sequence[str]) -> recipe_test_api.TestData:
         return api.jiri.read_manifest_element(
             element_name=pkg,
             test_output={"name": pkg, "platforms": ",".join(platforms)},
@@ -395,10 +406,10 @@ def GenTests(api: TEST_DEPS):
 
     # Use this to assert that no commit is made, and thus that no roll CL is
     # created.
-    def assert_no_roll():
+    def assert_no_roll() -> recipe_test_api.TestData:
         return api.post_process(post_process.DoesNotRunRE, r".*commit.*")
 
-    def resolved_tags(tags):
+    def resolved_tags(tags: Sequence[str]) -> recipe_test_api.TestData:
         return api.step_data("resolve common tags", api.json.output(tags))
 
     yield (
@@ -495,7 +506,9 @@ def GenTests(api: TEST_DEPS):
         + api.auto_roller.success()
     )
 
-    def fetch_debug_symbols(pkg, attributes=None):
+    def fetch_debug_symbols(
+        pkg: str, attributes: str | None = None
+    ) -> recipe_test_api.TestData:
         test_output = {"path": pkg}
         if attributes:
             test_output["attributes"] = attributes
