@@ -6,9 +6,10 @@
 from __future__ import annotations
 
 from collections import namedtuple
+from collections.abc import Iterator
 from dataclasses import dataclass
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from RECIPE_MODULES.fuchsia import (
     buildbucket_util as buildbucket_util_module,
@@ -121,7 +122,7 @@ SizeConstraint = namedtuple(
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     checkout_dir, revision = api.git_checkout(
         EDK2_REPO, fallback_ref=EDK2_REF, submodules=True, recursive=True
     )
@@ -330,7 +331,7 @@ def RunSteps(api: DEPS):
         )
 
 
-def Packages(checkout_dir):
+def Packages(checkout_dir: config_types.Path) -> list[Package]:
     return [
         Package(
             name="OvmfPkg",
@@ -362,7 +363,12 @@ def Packages(checkout_dir):
     ]
 
 
-def BuildGettext(api: DEPS, src_dir, pkg_dir, sysroot):
+def BuildGettext(
+    api: DEPS,
+    src_dir: config_types.Path,
+    pkg_dir: config_types.Path,
+    sysroot: config_types.Path,
+) -> None:
     with api.step.nest("build gettext"):
         ConfigureAndMake(
             api,
@@ -394,7 +400,9 @@ def BuildGettext(api: DEPS, src_dir, pkg_dir, sysroot):
         )
 
 
-def BuildUuid(api: DEPS, pkg_dir, sysroot):
+def BuildUuid(
+    api: DEPS, pkg_dir: config_types.Path, sysroot: config_types.Path
+) -> None:
     with api.step.nest("build uuid"):
         src_dir, _ = api.git_checkout(
             LIBUUID_REPO,
@@ -429,8 +437,13 @@ def BuildUuid(api: DEPS, pkg_dir, sysroot):
 # The configure flag `--prefix` is set by this function (to the package
 # directory) and should not be supplied.
 def ConfigureAndMake(
-    api: DEPS, src_dir, pkg_dir, sysroot, configure_flags, ldflags=None
-):
+    api: DEPS,
+    src_dir: config_types.Path,
+    pkg_dir: config_types.Path,
+    sysroot: config_types.Path,
+    configure_flags: list[str],
+    ldflags: list[str] | None = None,
+) -> None:
     with api.context(cwd=pkg_dir):
         try:
             api.step(
@@ -454,7 +467,11 @@ def ConfigureAndMake(
         api.step("make install", ["make", "install"])
 
 
-def Environment(sysroot, cflags=None, ldflags=None):
+def Environment(
+    sysroot: config_types.Path,
+    cflags: list[str] | None = None,
+    ldflags: list[str] | None = None,
+) -> dict[str, str]:
     cflags = cflags or []
     ldflags = ldflags or []
     extra_flags = [f"--sysroot={sysroot}"]
@@ -474,6 +491,6 @@ def Environment(sysroot, cflags=None, ldflags=None):
     }
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield api.buildbucket_util.test("ci")
     yield api.buildbucket_util.test("cq", tryjob=True)
