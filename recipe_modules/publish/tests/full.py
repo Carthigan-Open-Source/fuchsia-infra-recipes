@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -22,7 +23,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
     json: json_module.TEST_API
 
 
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     api.publish.release(
         "propose release",
         "product",
@@ -43,7 +44,7 @@ def RunSteps(api: DEPS):
     )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("basic")
         + api.step_data(

@@ -4,9 +4,9 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api, step_data
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -19,18 +19,18 @@ class PublishApi(recipe_api.RecipeApi):
 
     def release(
         self,
-        step_name,
-        product_shortname,
-        release_version,
-        channel,
-        publish_host=None,
-        rollout_pct=None,
-        no_gi_build=False,
-        urgent_update=False,
-        stop_rollout=False,
-        switch_channel=None,
-        **kwargs,
-    ):
+        step_name: str,
+        product_shortname: str,
+        release_version: object,
+        channel: str,
+        publish_host: str | None = None,
+        rollout_pct: int | None = None,
+        no_gi_build: bool = False,
+        urgent_update: bool = False,
+        stop_rollout: bool = False,
+        switch_channel: str | None = None,
+        **kwargs: Any,
+    ) -> step_data.StepData:
         """Publish a release to a channel.
 
         Args:
@@ -74,11 +74,13 @@ class PublishApi(recipe_api.RecipeApi):
         return step
 
     @property
-    def _publish_tool(self):
+    def _publish_tool(self) -> config_types.Path:
         return self.m.cipd_ensure(
             self.resource("cipd.ensure"),
             "turquoise_internal/infra/publish/${platform}",
         )
 
-    def _run(self, step_name, args, **kwargs):
+    def _run(
+        self, step_name: str, args: list[Any], **kwargs: Any
+    ) -> step_data.StepData:
         return self.m.step(step_name, [self._publish_tool] + args, **kwargs)
