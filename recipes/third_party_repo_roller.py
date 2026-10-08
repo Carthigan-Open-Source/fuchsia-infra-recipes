@@ -20,11 +20,14 @@ api.auto_roller.attempt_roll() which handles committing changes.
 
 from __future__ import annotations
 
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
+from typing import Any
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
+from PB.recipe_engine import result as result_pb2
 from PB.recipes.fuchsia.third_party_repo_roller import InputProperties
 
 from RECIPE_MODULES.fuchsia import (
@@ -113,7 +116,7 @@ FILTER_TAGS = [
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
     if props.owners:
         api.step.empty("owners", step_text=", ".join(props.owners))
 
@@ -196,11 +199,11 @@ def RunSteps(api: DEPS, props: InputProperties):
 
 
 def write_commit_message(
-    log,
-    import_from,
-    old_rev,
-    new_rev,
-):
+    log: Sequence[Mapping[str, Any]],
+    import_from: str,
+    old_rev: str,
+    new_rev: str,
+) -> str:
     commit_lines = []
     for commit in log:
         commit_label = commit["id"][:7]
@@ -218,8 +221,12 @@ def write_commit_message(
 
 
 def resolve_new_revision(
-    api: DEPS, repo, min_baking_delay_days, old_rev, readonly=None
-):
+    api: DEPS,
+    repo: str,
+    min_baking_delay_days: int,
+    old_rev: str,
+    readonly: bool | None = None,
+) -> str | None:
     """Returns the latest baked revision, if all code needs to bake, returns None."""
     with api.step.nest("resolve new revision") as presentation:
         res = api.baking_delay.get_newest_baked_tag(
@@ -238,8 +245,8 @@ def resolve_new_revision(
         return res.baked_tag.commit_sha
 
 
-def GenTests(api: TEST_DEPS):
-    def properties(**kwargs):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def properties(**kwargs: Any) -> recipe_test_api.TestData:
         props = dict(
             project="integration",
             manifest="minimal",
@@ -251,7 +258,9 @@ def GenTests(api: TEST_DEPS):
         props.update(**kwargs)
         return api.properties(**props)
 
-    def ls_remote(greatest_release_revision="123abd"):
+    def ls_remote(
+        greatest_release_revision: str = "123abd",
+    ) -> recipe_test_api.TestData:
         return api.step_data(
             "edit manifest.resolve new revision.ls-remote tags for fuchsia-fuchsia",
             api.raw_io.stream_output_text(
