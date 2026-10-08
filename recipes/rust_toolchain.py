@@ -8,9 +8,11 @@ from __future__ import annotations
 
 import datetime
 from collections import namedtuple
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
+from typing import Any
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.rust_toolchain import BuildType, InputProperties
 
@@ -169,7 +171,7 @@ RUST_EXCLUDED_SUBMODULES = [
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     insteadof_map = dict(RUST_INSTEADOF_MAP)
     if props.build_type == BuildType.Stage0:
         # Workaround for upstream Enzyme repo case sensitivity issue. Will be a No-op for branches
@@ -638,7 +640,7 @@ FUCHSIA_TRIPLE_TO_GN_ARCH = {
 }
 
 
-def GetTargetInfo(api: DEPS, pgo_dirs: PGODirs):
+def GetTargetInfo(api: DEPS, pgo_dirs: PGODirs) -> dict[str, TargetInfo | None]:
     with api.macos_sdk(), api.windows_sdk():
         lld = f"{pgo_dirs.cipd_dir}/bin/lld"
         linux = f"{pgo_dirs.cipd_dir}/linux"
@@ -679,10 +681,10 @@ def GetTargetInfo(api: DEPS, pgo_dirs: PGODirs):
 
 def pgo_optimize_rustc(
     api: DEPS,
-    pgo_dirs,
-    pgo_build,
-    use_upstream_stage0,
-):
+    pgo_dirs: PGODirs,
+    pgo_build: PGOBuild,
+    use_upstream_stage0: bool,
+) -> None:
     # Change this to 1 when debugging for faster results. Should be 2.
     stage = "2"
     # If the host arch doesn't support profile setup, just fallback to the original
@@ -814,7 +816,7 @@ def pgo_optimize_rustc(
     )
 
 
-def profile_rustc(api: DEPS, profile_args):
+def profile_rustc(api: DEPS, profile_args: ProfileArgs) -> None:
     cargo_bin = profile_args.pkg_dir.joinpath("bin", "cargo")
     env_prefixes = {"PATH": [profile_args.pkg_dir.joinpath("bin")]}
 
@@ -846,13 +848,13 @@ def profile_rustc(api: DEPS, profile_args):
 
 def fetch_cipd_packages(
     api: DEPS,
-    stage0_rust_commit_hash,
-    host_platform,
-    use_breakpad,
-    use_upstream_stage0,
-    allow_stage0_fallback=False,
-    stage1_clang_revision=None,
-):
+    stage0_rust_commit_hash: str,
+    host_platform: str,
+    use_breakpad: bool,
+    use_upstream_stage0: bool,
+    allow_stage0_fallback: bool = False,
+    stage1_clang_revision: str | None = None,
+) -> tuple[config_types.Path, dict[str, list[cipd_module.API.Pin]]]:
     with api.step.nest("ensure_packages"):
         with api.context(infra_steps=True):
             pkgs = api.cipd.EnsureFile()
@@ -868,7 +870,7 @@ def fetch_cipd_packages(
             if not api.platform.is_win:
                 pkgs.add_package("fuchsia/third_party/make/${platform}", "version:4.3")
 
-            def add_legacy_sysroot(pkgs):
+            def add_legacy_sysroot(pkgs: cipd_module.API.EnsureFile) -> None:
                 # with upstream's stage0, you need to use this old sysroot version
                 # because it contains libgcc_s (https://fxbug.dev/108193)
                 legacy_sysroot_tag = (
@@ -938,9 +940,14 @@ def fetch_cipd_packages(
 
 
 def search_and_wait_for_stage0(
-    api: DEPS, pkgs, host_platform, host_triple, stage0_rust_commit_hash, wait_iteration
-):
-    def search_and_add_stage0(pkgs, tag_name):
+    api: DEPS,
+    pkgs: cipd_module.API.EnsureFile,
+    host_platform: str,
+    host_triple: str,
+    stage0_rust_commit_hash: str,
+    wait_iteration: int,
+) -> bool:
+    def search_and_add_stage0(pkgs: cipd_module.API.EnsureFile, tag_name: str) -> bool:
         results = api.cipd.search(
             package_name=f"fuchsia/third_party/rust/host/{host_platform}",
             tag=f"{tag_name}:{stage0_rust_commit_hash}",
@@ -970,8 +977,13 @@ def search_and_wait_for_stage0(
 
 
 def upload_host(
-    api: DEPS, pkg_dir, product, pkg_info: PackageInfo, fail_if_exists, pretend
-):
+    api: DEPS,
+    pkg_dir: config_types.Path,
+    product: str,
+    pkg_info: PackageInfo,
+    fail_if_exists: bool,
+    pretend: bool,
+) -> None:
     """
     Depending on host triple, uploads host toolchain
     """
@@ -1005,8 +1017,12 @@ def upload_host(
 
 
 def upload_rustc_dev(
-    api: DEPS, pkg_dir, pkg_info: PackageInfo, fail_if_exists, pretend
-):
+    api: DEPS,
+    pkg_dir: config_types.Path,
+    pkg_info: PackageInfo,
+    fail_if_exists: bool,
+    pretend: bool,
+) -> None:
     """
     Depending on host triple, uploads the compiler libraries.
     """
@@ -1033,8 +1049,13 @@ def upload_rustc_dev(
 
 
 def upload_targets(
-    api: DEPS, pkg_dir, product, pkg_info: PackageInfo, fail_if_exists, pretend
-):
+    api: DEPS,
+    pkg_dir: config_types.Path,
+    product: str,
+    pkg_info: PackageInfo,
+    fail_if_exists: bool,
+    pretend: bool,
+) -> None:
     """
     Depending on host platform, uploads necessary std library files
     to build against target
@@ -1125,16 +1146,16 @@ def upload_targets(
 
 def upload_package_from_toolchain_manifests(
     api: DEPS,
-    manifests,
-    pkg_dir,
-    extra_files,
+    manifests: Sequence[str],
+    pkg_dir: config_types.Path,
+    extra_files: Sequence[config_types.Path],
     pkg_info: PackageInfo,
-    step_name,
-    pkg_name,
-    version_name,
-    fail_if_exists,
-    pretend,
-):
+    step_name: str,
+    pkg_name: str,
+    version_name: str,
+    fail_if_exists: bool,
+    pretend: bool,
+) -> None:
     manifest_file_step = api.python3(
         step_name,
         [
@@ -1168,14 +1189,14 @@ def upload_package_from_toolchain_manifests(
 
 def upload_package(
     api: DEPS,
-    pkg_name,
-    pkg_root,
+    pkg_name: str,
+    pkg_root: config_types.Path,
     pkg_info: PackageInfo,
-    fail_if_exists,
-    pretend,
-    version_name=None,
-    **kwargs,
-):
+    fail_if_exists: bool,
+    pretend: bool,
+    version_name: str | None = None,
+    **kwargs: Any,
+) -> None:
     cipd_refs = ()
     upstream_prefix = "refs/heads/upstream/"
     if pkg_info.rust_ref == "refs/heads/main":
@@ -1223,7 +1244,7 @@ def upload_package(
 
 
 # TODO(haowei): Implement this in a module.
-def get_stage0_rust_commit_hash(api: DEPS, rust_dir):
+def get_stage0_rust_commit_hash(api: DEPS, rust_dir: config_types.Path) -> str:
     stage0_file = rust_dir.joinpath("src", "stage0")
     stage0_date = None
     stage0_version = None
@@ -1274,7 +1295,7 @@ def get_stage0_rust_commit_hash(api: DEPS, rust_dir):
 
 
 # TODO(haowei): Implement this in a module.
-def parse_llvm_version(version_data):
+def parse_llvm_version(version_data: str) -> str:
     lines = version_data.splitlines()
     major = "0"
     minor = "0"
@@ -1287,7 +1308,7 @@ def parse_llvm_version(version_data):
         "suffix": "set(LLVM_VERSION_SUFFIX",
     }
 
-    def parse_value(data, keyword):
+    def parse_value(data: str, keyword: str) -> str:
         return data[data.index(keyword) + len(keyword) : data.index(")")].strip()
 
     for line in lines:
@@ -1304,17 +1325,17 @@ def parse_llvm_version(version_data):
 
 def run_tests(
     api: DEPS,
-    env,
-    cipd_dir,
-    rust_dir,
-    build_dir,
-    sdk_dir,
-    config_file,
-    test_suites,
-    run_on_target,
-    host_sysroot,
-    use_upstream_stage0,
-):
+    env: Mapping[str, Any],
+    cipd_dir: config_types.Path,
+    rust_dir: config_types.Path,
+    build_dir: config_types.Path,
+    sdk_dir: config_types.Path,
+    config_file: str,
+    test_suites: Sequence[str],
+    run_on_target: bool,
+    host_sysroot: config_types.Path,
+    use_upstream_stage0: bool,
+) -> None:
     # Run host tests. These are just the compile-only "ui" tests for
     # fuchsia targets.
 
@@ -1432,13 +1453,18 @@ def run_tests(
                 )
 
 
-def exe(name, api: DEPS):
+def exe(name: str, api: DEPS) -> str:
     if api.platform.is_win:
         return name + ".exe"
     return name
 
 
-def checkout_llvm(api: DEPS, llvm_dir, llvm_repo=None, llvm_revision=None):
+def checkout_llvm(
+    api: DEPS,
+    llvm_dir: config_types.Path,
+    llvm_repo: str | None = None,
+    llvm_revision: str | None = None,
+) -> tuple[str | None, str | None]:
     if llvm_repo and llvm_revision:
         return checkout_llvm_impl(api, llvm_dir, llvm_repo, llvm_revision)
     # Check the gitilescommit property.
@@ -1453,7 +1479,9 @@ def checkout_llvm(api: DEPS, llvm_dir, llvm_repo=None, llvm_revision=None):
     return None, None
 
 
-def checkout_llvm_impl(api: DEPS, llvm_dir, llvm_repo, llvm_revision):
+def checkout_llvm_impl(
+    api: DEPS, llvm_dir: config_types.Path, llvm_repo: str, llvm_revision: str
+) -> tuple[str, str]:
     with api.context(cwd=llvm_dir):
         git_remote_step = api.git(
             "remote",
@@ -1470,7 +1498,7 @@ def checkout_llvm_impl(api: DEPS, llvm_dir, llvm_repo, llvm_revision):
         return llvm_repo, revision
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     recipe_arch_to_cipd_arch = {
         "intel": "amd64",
         "arm": "arm64",
@@ -1496,7 +1524,9 @@ endif()"""
         ),
     )
 
-    def stage0_test_data(os, arch, tag_name, instances, iteration=0):
+    def stage0_test_data(
+        os: str, arch: str, tag_name: str, instances: int, iteration: int = 0
+    ) -> recipe_test_api.TestData:
         if iteration:
             return api.step_data(
                 f"ensure_packages.cipd search fuchsia/third_party/rust/host/{os}-{arch} {tag_name}:abad1dea ({iteration})",
@@ -1511,7 +1541,7 @@ endif()"""
             ),
         )
 
-    def properties(**kwargs):
+    def properties(**kwargs: Any) -> recipe_test_api.TestData:
         default_props = {
             "remote": "https://fuchsia.googlesource.com/third_party/rust",
             "default_ref": "refs/heads/main",
