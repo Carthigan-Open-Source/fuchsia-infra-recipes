@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable, Iterator, MutableSequence
 from dataclasses import dataclass
 
 from google.protobuf import timestamp_pb2
@@ -14,6 +15,7 @@ from google.protobuf import timestamp_pb2
 from recipe_engine import recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb2,
     builder_common as builder_common_pb2,
     builds_service as builds_service_pb2,
     common as common_pb2,
@@ -85,7 +87,7 @@ STAGE0_LOOKUP_DEPTH = 20
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     if not props.remote:
         props.remote = DEFAULT_RUST_REPO
     if not props.revision:
@@ -201,8 +203,12 @@ def RunSteps(api: DEPS, props: InputProperties):
 
 
 def lookup_stage0_chain_recursively(
-    api: DEPS, host, project, bootstrap_chain, max_depth
-):
+    api: DEPS,
+    host: str,
+    project: str,
+    bootstrap_chain: MutableSequence[str],
+    max_depth: int,
+) -> bool:
     with api.step.nest("lookup stage0 recursively"):
         while max_depth > 0:
             max_depth -= 1
@@ -218,8 +224,14 @@ def lookup_stage0_chain_recursively(
 
 
 def trigger_stage0_builders(
-    api: DEPS, host, project, bucket, builders, revision, timeout_secs
-):
+    api: DEPS,
+    host: str,
+    project: str,
+    bucket: str,
+    builders: Iterable[str],
+    revision: str,
+    timeout_secs: int,
+) -> None:
     with api.step.nest(f"trigger stage0 builders with revision {revision}"):
         gitiles_commit = common_pb2.GitilesCommit(
             host=host,
@@ -272,7 +284,7 @@ def trigger_stage0_builders(
             )
 
 
-def read_stage0_git_revision(api: DEPS, host, project, revision):
+def read_stage0_git_revision(api: DEPS, host: str, project: str, revision: str) -> str:
     with api.step.nest(f"read stage0 revision from {revision}"):
         stage0_file = api.gitiles.fetch(
             host=host,
@@ -298,10 +310,10 @@ def read_stage0_git_revision(api: DEPS, host, project, revision):
         )["pkg"]["rust"]["git_commit_hash"]
 
 
-def find_already_built_cipd(api: DEPS, revision):
+def find_already_built_cipd(api: DEPS, revision: str) -> bool:
     with api.step.nest(f"looking for stage0 in CIPD for {revision}"):
 
-        def search_stage0(platform, tag_name):
+        def search_stage0(platform: str, tag_name: str) -> bool:
             results = api.cipd.search(
                 package_name=f"fuchsia/third_party/rust/host/{platform}",
                 tag=f"{tag_name}:{revision}",
@@ -320,7 +332,9 @@ def find_already_built_cipd(api: DEPS, revision):
 
 
 # TODO(haowei): make it part of a module.
-def find_already_built(api: DEPS, revision, bucket, builders):
+def find_already_built(
+    api: DEPS, revision: str, bucket: str, builders: Iterable[str]
+) -> bool:
     with api.step.nest(f"check stage0 is already built for {revision}"):
         now = int(api.time.time())
         # stage0 in primary branch are usually updated once per month
@@ -352,8 +366,10 @@ def find_already_built(api: DEPS, revision, bucket, builders):
         return matched
 
 
-def GenTests(api: TEST_DEPS):
-    def stage0_file_data(stage0_rev="main", revision="1dea1", prefix=""):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def stage0_file_data(
+        stage0_rev: str = "main", revision: str = "1dea1", prefix: str = ""
+    ) -> recipe_test_api.TestData:
         return api.step_data(
             f"{prefix}read stage0 revision from {stage0_rev}.parse commit_hash from manifest",
             stdout=api.json.output(
@@ -367,7 +383,14 @@ def GenTests(api: TEST_DEPS):
             ),
         )
 
-    def cipd_search_data(os, arch, tag_name, revision, instances, prefix=""):
+    def cipd_search_data(
+        os: str,
+        arch: str,
+        tag_name: str,
+        revision: str,
+        instances: int,
+        prefix: str = "",
+    ) -> recipe_test_api.TestData:
         return api.step_data(
             f"{prefix}looking for stage0 in CIPD for {revision}.cipd search fuchsia/third_party/rust/host/{os}-{arch} {tag_name}:{revision}",
             api.cipd.example_search(
@@ -443,8 +466,14 @@ def GenTests(api: TEST_DEPS):
     )
 
     def gen_build_message(
-        api, id_offset, builder, revision, *, bucket="toolchain.ci", status="SUCCESS"
-    ):
+        api: TEST_DEPS,
+        id_offset: int,
+        builder: str,
+        revision: str,
+        *,
+        bucket: str = "toolchain.ci",
+        status: str = "SUCCESS",
+    ) -> build_pb2.Build:
         return api.buildbucket.ci_build_message(
             build_id=8945511751514863184 + id_offset,
             project="fuchsia",
