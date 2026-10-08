@@ -33,12 +33,16 @@ SDK (and possibly companion images) are compatible.
 
 from __future__ import annotations
 
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
+from typing import Any
 
 from google.protobuf import json_format, struct_pb2
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
+from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
+from PB.recipe_modules.fuchsia.presubmit_util.options import Options as PresubmitOptions
 from PB.recipes.fuchsia.fuchsia.build import InputProperties as SubbuildProperties
 from PB.recipes.fuchsia.sdk import InputProperties
 
@@ -55,6 +59,7 @@ from RECIPE_MODULES.fuchsia import (
     subbuild as subbuild_module,
 )
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.fuchsia.subbuild.api import SubbuildResult
 from RECIPE_MODULES.recipe_engine import (
     archive as archive_module,
     buildbucket as buildbucket_module,
@@ -117,7 +122,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     companion_image_builds = {}
     if props.companion_images:
         with api.step.nest("launch companion image subbuilds") as presentation:
@@ -282,7 +287,12 @@ def RunSteps(api: DEPS, props: InputProperties):
         )
 
 
-def fetch_sdk_from_subbuild(api: DEPS, build_proto, output_key, artifact_type):
+def fetch_sdk_from_subbuild(
+    api: DEPS,
+    build_proto: build_pb2.Build,
+    output_key: str,
+    artifact_type: str,
+) -> config_types.Path | None:
     with api.step.nest(f"fetch {artifact_type} artifacts"):
         try:
             digest = api.subbuild.get_property(build_proto, output_key)
@@ -293,7 +303,9 @@ def fetch_sdk_from_subbuild(api: DEPS, build_proto, output_key, artifact_type):
         return output_path
 
 
-def run_core_sdk_steps(api: DEPS, sdk_build):
+def run_core_sdk_steps(
+    api: DEPS, sdk_build: build_pb2.Build
+) -> config_types.Path | None:
     core_sdk_path = fetch_sdk_from_subbuild(
         api,
         sdk_build,
@@ -313,7 +325,9 @@ def run_core_sdk_steps(api: DEPS, sdk_build):
     return core_sdk_archive_paths[0]
 
 
-def run_bazel_sdk_steps(api: DEPS, sdk_build):
+def run_bazel_sdk_steps(
+    api: DEPS, sdk_build: build_pb2.Build
+) -> config_types.Path | None:
     return fetch_sdk_from_subbuild(
         api,
         sdk_build,
@@ -322,7 +336,9 @@ def run_bazel_sdk_steps(api: DEPS, sdk_build):
     )
 
 
-def run_rules_fuchsia_steps(api: DEPS, sdk_build):
+def run_rules_fuchsia_steps(
+    api: DEPS, sdk_build: build_pb2.Build
+) -> config_types.Path | None:
     return fetch_sdk_from_subbuild(
         api,
         sdk_build,
@@ -333,10 +349,10 @@ def run_rules_fuchsia_steps(api: DEPS, sdk_build):
 
 def run_companion_image_steps(
     api: DEPS,
-    companion_image_builds,
-    package_overrides,
-    product_bundles,
-):
+    companion_image_builds: Mapping[str, SubbuildResult],
+    package_overrides: dict[str, str],
+    product_bundles: Sequence[str],
+) -> config_types.Path:
     for b in companion_image_builds.values():
         try:
             cas_digests = api.subbuild.get_property(
@@ -373,20 +389,20 @@ def run_companion_image_steps(
 
 def run_upload_steps(
     api: DEPS,
-    props,
-    core_sdk_archive_path,
-    bazel_sdk_path,
-    rules_fuchsia_path,
-    tools_digests,
-    pbv2_path,
-    sdk_id,
-    revision,
-    sdk_gcs_path,
-    sdk_id_gcs_prefix,
-    cipd_metadata,
-    update_ref,
-    package_overrides,
-):
+    props: InputProperties,
+    core_sdk_archive_path: config_types.Path | None,
+    bazel_sdk_path: config_types.Path | None,
+    rules_fuchsia_path: config_types.Path | None,
+    tools_digests: Mapping[str, str] | None,
+    pbv2_path: config_types.Path | None,
+    sdk_id: str,
+    revision: str,
+    sdk_gcs_path: str,
+    sdk_id_gcs_prefix: str,
+    cipd_metadata: Sequence[tuple[str, str]],
+    update_ref: str | None,
+    package_overrides: dict[str, str],
+) -> None:
     cipd_refs = [update_ref] if update_ref else []
 
     if core_sdk_archive_path:
@@ -518,15 +534,15 @@ def run_upload_steps(
 
 def run_external_tests(
     api: DEPS,
-    sdk_id,
-    bucket,
-    sdk_gcs_prefix,
-    sdk_gcs_path,
-    package_overrides,
-    sdk_override_configs,
-    external_testing,
-    extra_downstream_tests,
-):
+    sdk_id: str,
+    bucket: str,
+    sdk_gcs_prefix: str,
+    sdk_gcs_path: str,
+    package_overrides: Mapping[str, str],
+    sdk_override_configs: InputProperties.SDKOverrideConfigs,
+    external_testing: PresubmitOptions,
+    extra_downstream_tests: Sequence[str],
+) -> None:
     """Dry-run SDK in an external Buildbucket-based presubmit."""
     file_edits = None
     final_package_overrides = None
@@ -564,8 +580,8 @@ def run_external_tests(
     )
 
 
-def GenTests(api: TEST_DEPS):
-    def properties(**kwargs):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def properties(**kwargs: Any) -> recipe_test_api.TestData:
         props = {
             "gcs_bucket": "fuchsia",
             "sdk_name": "core",
@@ -574,7 +590,11 @@ def GenTests(api: TEST_DEPS):
         props.update(kwargs)
         return api.properties(**props)
 
-    def sdk_subbuild(output_key, cas_tools=(), output_props=None):
+    def sdk_subbuild(
+        output_key: str,
+        cas_tools: Sequence[str] = (),
+        output_props: dict[str, Any] | None = None,
+    ) -> recipe_test_api.TestData:
         output_props = output_props or {}
 
         output_props.setdefault(output_key, "cas-digest")
