@@ -5,10 +5,13 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
+from typing import Any
 
 from recipe_engine import recipe_api, recipe_test_api
 
+from PB.recipe_modules.fuchsia.recipe_testing import options as options_pb2
 from PB.recipes.fuchsia.recipes import InputProperties
 
 from RECIPE_MODULES.fuchsia import (
@@ -43,7 +46,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     """Run tests for recipes."""
     recipes_path, _ = api.git_checkout(props.remote)
 
@@ -62,8 +65,14 @@ def RunSteps(api: DEPS, props: InputProperties):
         api.recipe_testing.run_tests(recipes_path, opts=props.recipe_testing_options)
 
 
-def GenTests(api: TEST_DEPS):
-    def test(name, status="SUCCESS", run_tests=True, projects=(), **props):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def test(
+        name: str,
+        status: str = "SUCCESS",
+        run_tests: bool = True,
+        projects: Sequence[options_pb2.Project] = (),
+        **props: Any,
+    ) -> recipe_test_api.TestData:
         ret = (
             api.test(name, status=status)
             + api.buildbucket.try_build(
