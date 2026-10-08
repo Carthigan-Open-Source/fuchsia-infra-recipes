@@ -16,7 +16,9 @@ Options
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
+from typing import Any
 from urllib.parse import urlparse
 
 from recipe_engine import config_types, recipe_api, recipe_test_api
@@ -80,7 +82,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
     with api.step.nest("check inputs"):
         if (props.revision and props.lkg_builders) or (
             not props.revision and not props.lkg_builders
@@ -258,7 +260,7 @@ def disable_builder_settings(
     settings_name: str,
     settings_path: config_types.Path,
     settings_dict: dict[str, str | bool | int],
-):
+) -> None:
     """Disable builder settings for a single settings file."""
     api.path.mock_add_paths(settings_path)
     # The settings file may not exist depending on the branch point.
@@ -276,7 +278,9 @@ def disable_builder_settings(
         )
 
 
-def initialize_project_branches(api: DEPS, target_branch, projects, dryrun):
+def initialize_project_branches(
+    api: DEPS, target_branch: str, projects: Iterable[str], dryrun: bool
+) -> None:
     """Initialize a branch for each project.
 
     The base revision for each branch is the revision pinned by its integration
@@ -301,8 +305,8 @@ def initialize_project_branches(api: DEPS, target_branch, projects, dryrun):
                     )
 
 
-def GenTests(api: TEST_DEPS):
-    def properties(**kwargs):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def properties(**kwargs: Any) -> recipe_test_api.TestData:
         props = {
             "revision": "foo",
             "project": "integration",
