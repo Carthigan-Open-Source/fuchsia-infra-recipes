@@ -5,13 +5,18 @@
 
 from __future__ import annotations
 
+from collections.abc import ItemsView, Iterable, Iterator, Mapping
 from dataclasses import dataclass
+from typing import Any
 
 from google.protobuf import json_format
 
-from recipe_engine import post_process, recipe_api, recipe_test_api
+from recipe_engine import config_types, post_process, recipe_api, recipe_test_api
 
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb2,
+    common as common_pb2,
+)
 from PB.infra.coverage import CoverageCollectionType
 from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.fuchsia.build import InputProperties
@@ -42,7 +47,10 @@ from RECIPE_MODULES.fuchsia import (
     testing_requests as testing_requests_module,
     testsharder as testsharder_module,
 )
+from RECIPE_MODULES.fuchsia.checkout.api import FuchsiaCheckoutResults
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
+from RECIPE_MODULES.fuchsia.release.api import ReleaseVersion
+from RECIPE_MODULES.fuchsia.testsharder.api import Shard, TestModifier
 from RECIPE_MODULES.recipe_engine import (
     buildbucket as buildbucket_module,
     context as context_module,
@@ -117,7 +125,7 @@ PROPERTIES = InputProperties
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
     api.buildbucket_util.log_input_properties()
 
     if props.parent_id:
@@ -332,7 +340,14 @@ def RunSteps(api: DEPS, props: InputProperties):
                     pass
 
 
-def build(api: DEPS, props, spec, path, bb_input, use_shared_cache=False):
+def build(
+    api: DEPS,
+    props: InputProperties,
+    spec: Fuchsia,
+    path: config_types.Path | None,
+    bb_input: build_pb2.Build.Input,
+    use_shared_cache: bool = False,
+) -> RawResult | None:
     checkout = api.checkout.from_spec(
         spec.checkout,
         use_incremental_cache=spec.build.incremental,
@@ -518,15 +533,15 @@ def build(api: DEPS, props, spec, path, bb_input, use_shared_cache=False):
 
 def run_build_steps(
     api: DEPS,
-    props,
-    spec,
-    upload_namespace,
-    checkout,
-    modifiers,
-    sdk_id,
-    cipd_ref,
-    without_cl,
-):
+    props: InputProperties,
+    spec: Fuchsia,
+    upload_namespace: str,
+    checkout: FuchsiaCheckoutResults,
+    modifiers: list[TestModifier],
+    sdk_id: str,
+    cipd_ref: str | None,
+    without_cl: bool,
+) -> RawResult | None:
     build_results = api.build.with_options(
         checkout,
         spec.build.fint_params_path,
@@ -683,7 +698,9 @@ def run_build_steps(
                     report_assembly_artifact_versions,
                 )
 
-        def filter_artifacts(artifacts, cipd_prefix):
+        def filter_artifacts(
+            artifacts: Mapping[str, Mapping[str, Any]], cipd_prefix: str
+        ) -> ItemsView[str, Any]:
             """Filters the `artifacts` according to where it is being uploaded
             to using `cipd_prefix`. Public artifacts should only be uploaded to
             'fuchsia/' cipd packages. Internal artifacts should only be
@@ -1067,14 +1084,14 @@ def run_build_steps(
 
 def publish_tree(
     api: DEPS,
-    checkout,
-    spec,
-    pkg_name,
-    root_dir,
-    cas_digests,
-    cipd_ref,
-    report_artifact_version=False,
-):
+    checkout: FuchsiaCheckoutResults,
+    spec: Fuchsia,
+    pkg_name: str,
+    root_dir: config_types.Path,
+    cas_digests: dict[str, str],
+    cipd_ref: str | None,
+    report_artifact_version: bool = False,
+) -> None:
     # Upload to CIPD for releases, otherwise upload to CAS such that it
     # may be used by downstream presubmits.
     if spec.checkout.is_release_version:
@@ -1114,13 +1131,13 @@ def publish_tree(
             )
 
 
-def parent_build_url(api: DEPS, parent_id):
+def parent_build_url(api: DEPS, parent_id: str) -> str:
     if parent_id.isdigit():
         return f"https://ci.chromium.org/b/{parent_id}"
     return f"https://ci.chromium.org/swarming/task/{api.swarming.task_id}?server={api.buildbucket.backend_hostname}"
 
 
-def get_commit_msg(api: DEPS, bb_input) -> str:
+def get_commit_msg(api: DEPS, bb_input: build_pb2.Build.Input) -> str:
     """Gets the commit message for a gerrit change from Gerrit."""
     gerrit_change = bb_input.gerrit_changes[0]
     # We query Gerrit for change details instead of reading from the checkout
@@ -1164,7 +1181,12 @@ def get_commit_msg(api: DEPS, bb_input) -> str:
     return ""
 
 
-def report_multipliers(api: DEPS, shards, gerrit_change, build_url):
+def report_multipliers(
+    api: DEPS,
+    shards: Iterable[Shard],
+    gerrit_change: common_pb2.GerritChange,
+    build_url: str,
+) -> None:
     has_multiplier_shards = False
     for shard in shards:
         # A multiplier shard will start with "multiplied:".
@@ -1203,11 +1225,17 @@ def report_multipliers(api: DEPS, shards, gerrit_change, build_url):
         )
 
 
-def multiplier_comment(patchset):
+def multiplier_comment(patchset: int) -> str:
     return f"At least one builder created multiplier shards on patchset {patchset}."
 
 
-def set_gerrit_comment(api: DEPS, step_name, gerrit_change, message, tag=None):
+def set_gerrit_comment(
+    api: DEPS,
+    step_name: str,
+    gerrit_change: common_pb2.GerritChange,
+    message: str,
+    tag: str | None = None,
+) -> None:
     try:
         api.gerrit.set_review(
             step_name,
@@ -1222,8 +1250,12 @@ def set_gerrit_comment(api: DEPS, step_name, gerrit_change, message, tag=None):
 
 
 def resolve_cipd_ref_to_update(
-    api: DEPS, remote, integration_repo, release_version, ref_settings
-):
+    api: DEPS,
+    remote: str,
+    integration_repo: config_types.Path,
+    release_version: ReleaseVersion,
+    ref_settings: Iterable[InputProperties.RefSetting],
+) -> str | None:
     for settings in ref_settings:
         rev = api.git.get_remote_branch_head(
             api.sso.sso_to_https(remote), settings.branch
@@ -1240,33 +1272,33 @@ def resolve_cipd_ref_to_update(
     return None  # pragma: no cover
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     # We rely on the buildbucket test API using this same
     # ID for ci_build_message and the builds returned by get().
     default_parent_id = str(api.buildbucket.ci_build_message().id)
 
     def properties(
-        sdk_subbuild=False,
-        run_tests=True,
-        catapult_dashboard_master=None,
-        catapult_dashboard_bot=None,
-        perf_publish_multi_device_builder=False,
-        max_attempts_per_test=0,
-        retry_task_on_test_failure=False,
-        gce_mediator=None,
-        skip_unaffected_tests=False,
-        size_diff_ci_bucket=None,
-        size_creep_label=None,
-        test_on_gce=False,
-        build_timeout_secs=0,
-        parent_id=default_parent_id,
-        is_release_version=False,
-        do_not_rebase_patch=False,
-        product_bundle_override=None,
-        allow_no_tests=False,
-        incremental=False,
-        **kwargs,
-    ):
+        sdk_subbuild: bool = False,
+        run_tests: bool = True,
+        catapult_dashboard_master: str | None = None,
+        catapult_dashboard_bot: str | None = None,
+        perf_publish_multi_device_builder: bool = False,
+        max_attempts_per_test: int = 0,
+        retry_task_on_test_failure: bool = False,
+        gce_mediator: Fuchsia.Test.GCEMediator | None = None,
+        skip_unaffected_tests: bool = False,
+        size_diff_ci_bucket: str | None = None,
+        size_creep_label: str | None = None,
+        test_on_gce: bool = False,
+        build_timeout_secs: int = 0,
+        parent_id: str = default_parent_id,
+        is_release_version: bool = False,
+        do_not_rebase_patch: bool = False,
+        product_bundle_override: str | None = None,
+        allow_no_tests: bool = False,
+        incremental: bool = False,
+        **kwargs: Any,
+    ) -> recipe_test_api.TestData:
         test_spec = None
         if run_tests:
             test_spec = Fuchsia.Test(
@@ -1323,7 +1355,7 @@ def GenTests(api: TEST_DEPS):
             **kwargs,
         )
 
-    def fint_set_metadata(**kwargs):
+    def fint_set_metadata(**kwargs: Any) -> dict[str, Any]:
         kwargs.setdefault("product", "products/core.gni")
         kwargs.setdefault("board", "boards/x64.gni")
         return dict(**kwargs)
@@ -1331,13 +1363,13 @@ def GenTests(api: TEST_DEPS):
     integration_remote = "https://fuchsia.googlesource.com/integration"
 
     def test(
-        name,
-        status="SUCCESS",
-        tryjob=True,
-        commit_msg="commit message",
-        mock_commit_msg=True,
-        **kwargs,
-    ):
+        name: str,
+        status: str = "SUCCESS",
+        tryjob: bool = True,
+        commit_msg: str = "commit message",
+        mock_commit_msg: bool = True,
+        **kwargs: Any,
+    ) -> recipe_test_api.TestData:
         ret = api.buildbucket_util.test(name, tryjob=tryjob, status=status, **kwargs)
         if tryjob and mock_commit_msg:
             ret += api.step_data(
