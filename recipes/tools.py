@@ -11,7 +11,9 @@ from __future__ import annotations
 
 import functools
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass
+from typing import Any
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
 
@@ -64,7 +66,7 @@ GO_OS_ARCH = [
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     assert not any(token in props.remote for token in ("third_party", "3pp")), (
         f"recipes/tools.py is intended strictly for first-party tools, got remote {props.remote!r}"
     )
@@ -147,7 +149,7 @@ def RunSteps(api: DEPS, props: InputProperties):
                         )
 
 
-def list_main_packages(api: DEPS, path):
+def list_main_packages(api: DEPS, path: str) -> tuple[str, ...]:
     """Returns the 'main' go packages seq(str) on a given path (str)."""
     # Template to pass to `go list` under -f; the listed output will be in that
     # format. See https://golang.org/pkg/cmd/go/internal/list/ for more details.
@@ -174,7 +176,7 @@ def list_main_packages(api: DEPS, path):
     return tuple(main_packages)
 
 
-def tool_name(pkg_path):
+def tool_name(pkg_path: str) -> str:
     """Parses a package's URL to determine the associated tool's name."""
     tokens = pkg_path.split("/")
     if "cmd" in tokens:
@@ -183,7 +185,7 @@ def tool_name(pkg_path):
     return tokens[-1]
 
 
-def coverage_percentage(coverage_line):
+def coverage_percentage(coverage_line: str) -> str:
     # Regex to match on strings like:
     # 'ok  	go.fuchsia.dev/tools/gndoc	0.002s	coverage: 61.3% of statements'
     coverage_regex = re.compile(
@@ -202,8 +204,8 @@ def coverage_percentage(coverage_line):
     return match[1] if match else "[no test files]"
 
 
-def GenTests(api: TEST_DEPS):
-    def properties(**kwargs):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def properties(**kwargs: Any) -> recipe_test_api.TestData:
         props = {
             "remote": "https://fuchsia.googlesource.com/tools",
             "output_name_map": {"gndoc": "renamed_gndoc"},
