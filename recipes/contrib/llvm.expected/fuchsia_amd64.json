@@ -10,7 +10,7 @@
       "-root",
       "[START_DIR]/cipd",
       "-ensure-file",
-      "fuchsia/third_party/clang/${platform} integration\n@Subdir sdk\nfuchsia/sdk/core/${platform} latest",
+      "fuchsia/third_party/clang/${platform} 32e6b5082d000a0da4a5af148d63f30d29e95a18\n@Subdir sdk\nfuchsia/sdk/core/${platform} latest",
       "-max-threads",
       "0",
       "-json-output",
@@ -36,7 +36,7 @@
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-integration-----\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"32e6b5082d000a0da4a5af148d63f30d29e95a18\",@@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/clang/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      }@@@",
       "@@@STEP_LOG_LINE@json.output@    ],@@@",
@@ -1155,7 +1155,7 @@
       "[START_DIR]/cipd_tool/infra/tools/luci/gitiles/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gitiles",
       "download-file",
       "https://fuchsia.googlesource.com/fuchsia",
-      "4168b74d0335907395ad94bb37fb2bb5acc61ada",
+      "integration",
       "scripts/clang/generate_cmake_sdk.py"
     ],
     "infra_step": true,
@@ -1205,7 +1205,7 @@
       "[START_DIR]/cipd_tool/infra/tools/luci/gitiles/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gitiles",
       "download-file",
       "https://fuchsia.googlesource.com/fuchsia",
-      "4168b74d0335907395ad94bb37fb2bb5acc61ada",
+      "integration",
       "scripts/clang/fuchsia_test_runner.py"
     ],
     "infra_step": true,
@@ -7164,9 +7164,9 @@
     "cmd": [],
     "name": "cipd",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@git_revision@\"75b05681239cb309a23fcb4f8864f177e5aa62da,30.0,1\"@@@",
+      "@@@SET_BUILD_PROPERTY@git_revision@\"75b05681239cb309a23fcb4f8864f177e5aa62da,30.0\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
-      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/llvm/fuchsia-amd64,<salt>\"@@@"
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/llvm/fuchsia-amd64\"@@@"
     ]
   },
   {
@@ -7174,7 +7174,7 @@
       "cipd",
       "pkg-build",
       "-pkg-def",
-      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/llvm.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/llvm/fuchsia-amd64,<salt>\", \"root\": \"[START_DIR]/staging/root\"}",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/llvm.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/llvm/fuchsia-amd64\", \"root\": \"[START_DIR]/staging/root\"}",
       "-out",
       "[CLEANUP]/cipd-util-build_tmp_1/llvm.pkg",
       "-hash-algo",
@@ -7195,13 +7195,13 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd.build fuchsia/third_party/llvm/fuchsia-amd64,<salt>",
+    "name": "cipd.build fuchsia/third_party/llvm/fuchsia-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/llvm/fuchsia-amd64,<salt>\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/llvm/fuchsia-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@"
@@ -7211,9 +7211,9 @@
     "cmd": [
       "cipd",
       "search",
-      "fuchsia/third_party/llvm/fuchsia-amd64,<salt>",
+      "fuchsia/third_party/llvm/fuchsia-amd64",
       "-tag",
-      "git_revision:75b05681239cb309a23fcb4f8864f177e5aa62da,30.0,1",
+      "git_revision:75b05681239cb309a23fcb4f8864f177e5aa62da,30.0",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -7230,7 +7230,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd.cipd search fuchsia/third_party/llvm/fuchsia-amd64,<salt> git_revision:75b05681239cb309a23fcb4f8864f177e5aa62da,30.0,1",
+    "name": "cipd.cipd search fuchsia/third_party/llvm/fuchsia-amd64 git_revision:75b05681239cb309a23fcb4f8864f177e5aa62da,30.0",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -7247,7 +7247,7 @@
       "-ref",
       "latest",
       "-tag",
-      "git_revision:75b05681239cb309a23fcb4f8864f177e5aa62da,30.0,1",
+      "git_revision:75b05681239cb309a23fcb4f8864f177e5aa62da,30.0",
       "-metadata",
       "build_id:8945511751514863184",
       "-metadata",
@@ -7272,17 +7272,17 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd.register fuchsia/third_party/llvm/fuchsia-amd64,<salt>",
+    "name": "cipd.register fuchsia/third_party/llvm/fuchsia-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/llvm/fuchsia-amd64,<salt>\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/llvm/fuchsia-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LINK@fuchsia/third_party/llvm/fuchsia-amd64,<salt>@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/llvm/fuchsia-amd64,<salt>/+/40-chars-fake-of-the-package-instance_id@@@"
+      "@@@STEP_LINK@fuchsia/third_party/llvm/fuchsia-amd64@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/llvm/fuchsia-amd64/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
