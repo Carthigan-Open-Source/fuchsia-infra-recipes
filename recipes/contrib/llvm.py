@@ -209,7 +209,7 @@ RECIPE_SALT = ""
 def RunSteps(api: DEPS, props: InputProperties) -> None:
     props.remote = props.remote or LLVM_PROJECT_GIT
     props.version = (
-        props.version or "32e6b5082d000a0da4a5af148d63f30d29e95a18"
+        props.version or "git_revision:32e6b5082d000a0da4a5af148d63f30d29e95a18"
     )  # "integration"
 
     host_platform = api.platform_util.host
