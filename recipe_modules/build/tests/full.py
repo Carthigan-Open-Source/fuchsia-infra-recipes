@@ -614,3 +614,22 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + api.build.create_shards()
     )
+
+    yield (
+        test("rbe_metrics_from_metadata")
+        + api.step_data(
+            "build.read build metadata json",
+            api.file.read_json(
+                {
+                    "rbe": {
+                        "log_dir": "/path/to/reproxy_logs",
+                        "metrics_summary": {
+                            "execution_statuses": {"all": {"STATUS_CACHE_HIT": 5}},
+                            "data_sizes_bytes": {},
+                        },
+                    }
+                }
+            ),
+        )
+        + api.build.create_shards()
+    )

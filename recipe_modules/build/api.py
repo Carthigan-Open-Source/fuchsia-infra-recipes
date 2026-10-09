@@ -1543,7 +1543,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 raise
             fint_build_artifacts = fint_build_artifacts_pb2.BuildArtifacts()
 
-        # Process RBE diagnostic logs and CAS upload candidates
+        # Process RBE diagnostic logs, summary metrics, and CAS upload candidates
         self._process_rbe_metadata(metadata, presentation)
 
         # Log the full failure summary so the entire text is visible even if
@@ -2160,7 +2160,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         return step
 
     def _process_rbe_metadata(
-        self, metadata: Mapping[str, Any], presentation: recipe_api.StepPresentation
+        self,
+        metadata: Mapping[str, Any],
+        presentation: recipe_api.StepPresentation,
     ) -> None:
         """Processes and uploads RBE, ResultStore, and Bazel diagnostic logs from build metadata."""
         rbe_meta = metadata.get("rbe", {})
@@ -2243,6 +2245,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 "digest": digest,
                 "file": self.m.path.basename(upload_paths[0]),
             }
+
+        if "metrics_summary" in rbe_meta:
+            presentation.properties["rbe_metrics"] = rbe_meta["metrics_summary"]
 
     def _read_output_metadata(
         self, output_metadata_path: Path, default_artifacts_path: Path
