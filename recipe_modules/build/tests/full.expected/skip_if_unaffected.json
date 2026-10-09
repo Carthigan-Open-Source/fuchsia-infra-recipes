@@ -5,6 +5,8 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@fint_params@field: \"value\"@@@",
       "@@@STEP_LOG_END@fint_params@@@",
+      "@@@SET_BUILD_PROPERTY@enabled_experiments@[\"build_exp\"]@@@",
+      "@@@SET_BUILD_PROPERTY@experiment_specs@[\"build_exp:50\"]@@@",
       "@@@SET_BUILD_PROPERTY@fint_params_path@\"infra/specs/fint-params.textproto\"@@@"
     ]
   },
@@ -872,6 +874,12 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@{@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  \"enabled_experiments\": [@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@    \"build_exp\"@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  ],@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  \"experiment_specs\": [@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@    \"build_exp:50\"@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  ],@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@  \"metadata\": {@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@    \"board\": \"//boards/x64.gni\",@@@",
       "@@@STEP_LOG_LINE@set_artifacts.json@    \"product\": \"//products/core.gni\"@@@",

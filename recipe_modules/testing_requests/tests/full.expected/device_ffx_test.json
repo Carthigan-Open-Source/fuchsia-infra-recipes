@@ -40,14 +40,14 @@
     "cmd": [],
     "name": "set enabled_experiments property",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@enabled_experiments@[\"use_ffx_test:50\", \"use_ffx_strict:75\"]@@@"
+      "@@@SET_BUILD_PROPERTY@enabled_experiments@[\"use_ffx_strict:75\", \"use_ffx_test:50\"]@@@"
     ]
   },
   {
     "cmd": [],
     "name": "set experiment_specs property",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@experiment_specs@[\"use_ffx_test:50\", \"use_ffx_strict:75\"]@@@"
+      "@@@SET_BUILD_PROPERTY@experiment_specs@[\"use_ffx_strict:75\", \"use_ffx_test:50\"]@@@"
     ]
   },
   {

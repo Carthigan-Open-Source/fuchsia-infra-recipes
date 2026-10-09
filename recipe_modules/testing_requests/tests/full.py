@@ -144,7 +144,9 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
                 target_arch=props.target_arch,
                 board="boards/bar.gni",
                 compilation_mode="release",
-            )
+            ),
+            experiment_specs=list(props.experiments),
+            enabled_experiments=list(props.experiments),
         ),
     )
     build_results = api.build.build_results(

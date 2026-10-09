@@ -297,7 +297,11 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         test("skip_if_unaffected", tryjob=True)
-        + api.build.fint_set_artifacts(skip_build=True)
+        + api.build.fint_set_artifacts(
+            skip_build=True,
+            enabled_experiments=["build_exp"],
+            experiment_specs=["build_exp:50"],
+        )
     )
 
     yield (

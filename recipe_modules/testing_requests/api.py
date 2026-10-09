@@ -75,26 +75,34 @@ class TestingRequestsApi(recipe_api.RecipeApi):
                 going to orchestrate testing.
             test_spec (fuchsia_pb2.Fuchsia.Test): Testing configuration.
         """
+        enabled_experiments = set(
+            build_results.gn_results.fint_set_artifacts.enabled_experiments
+        )
+        experiment_specs = set(
+            build_results.gn_results.fint_set_artifacts.experiment_specs
+        )
         for shard in shards:
-            if shard.enabled_experiments:
-                # Dashboards can query for this property to see which builds were
-                # run with which experiments.
-                with self.m.step.nest(
-                    f"set {self.ENABLED_EXPERIMENTS_PROPERTY} property"
-                ) as pres:
-                    pres.properties[self.ENABLED_EXPERIMENTS_PROPERTY] = (
-                        shard.enabled_experiments
-                    )
-            if shard.experiment_specs:
-                with self.m.step.nest(
-                    f"set {self.EXPERIMENT_SPECS_PROPERTY} property"
-                ) as pres:
-                    pres.properties[self.EXPERIMENT_SPECS_PROPERTY] = (
-                        shard.experiment_specs
-                    )
+            enabled_experiments.update(shard.enabled_experiments)
+            experiment_specs.update(shard.experiment_specs)
             # All shards should have the same enabled experiments so only look
             # at the first one.
             break
+        if enabled_experiments:
+            # Dashboards can query for this property to see which builds were
+            # run with which experiments.
+            with self.m.step.nest(
+                f"set {self.ENABLED_EXPERIMENTS_PROPERTY} property"
+            ) as pres:
+                pres.properties[self.ENABLED_EXPERIMENTS_PROPERTY] = sorted(
+                    enabled_experiments
+                )
+        if experiment_specs:
+            with self.m.step.nest(
+                f"set {self.EXPERIMENT_SPECS_PROPERTY} property"
+            ) as pres:
+                pres.properties[self.EXPERIMENT_SPECS_PROPERTY] = sorted(
+                    experiment_specs
+                )
 
         futures = []
         # TODO(b/422604948): Consider moving this logic to the golang testsharder source code.

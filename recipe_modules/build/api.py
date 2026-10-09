@@ -1108,6 +1108,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     # Set by build recipes when a builder with `allow_no_tests` had no tests
     # to run, so orchestrators know to skip testing.
     NO_TESTS_TO_RUN_PROPERTY = "no_tests_to_run"
+    EXPERIMENT_SPECS_PROPERTY = "experiment_specs"
+    ENABLED_EXPERIMENTS_PROPERTY = "enabled_experiments"
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
@@ -1394,6 +1396,17 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 summary = artifacts.failure_summary.splitlines()
                 presentation.logs[FAILURE_SUMMARY_LOG] = summary
                 prepared_step.add_artifact(FAILURE_SUMMARY_LOG, summary)
+
+            if artifacts.enabled_experiments:
+                pres = presentation or self.m.step.active_result.presentation
+                pres.properties[self.ENABLED_EXPERIMENTS_PROPERTY] = list(
+                    artifacts.enabled_experiments
+                )
+            if artifacts.experiment_specs:
+                pres = presentation or self.m.step.active_result.presentation
+                pres.properties[self.EXPERIMENT_SPECS_PROPERTY] = list(
+                    artifacts.experiment_specs
+                )
 
             prepared_step.upload()
 
