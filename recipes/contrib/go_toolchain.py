@@ -168,13 +168,15 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
     if host_platform != target_platform:
         cross_bin_dir = go_dir.joinpath("bin", f"{goos}_{goarch}")
         with api.step.nest(f"post-build {target_platform} modifications"):
+            ext = ".exe" if goos == "windows" else ""
+            expected = {f"go{ext}", f"gofmt{ext}"}
             entries = api.file.listdir(
                 "list cross-compiled binaries",
                 cross_bin_dir,
-                test_data=["go", "gofmt"],
+                test_data=sorted(expected),
             )
             names = [api.path.basename(entry) for entry in entries]
-            assert {"go", "gofmt"}.issubset(names), (
+            assert expected.issubset(names), (
                 f"unexpected contents of bin/{goos}_{goarch}: {names}"
             )
             for name in names:
@@ -219,6 +221,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     arm64 = {
         "platform": "linux-arm64",
     }
+    win_amd64 = {
+        "platform": "windows-amd64",
+    }
 
     yield (
         api.buildbucket_util.test("cq-amd64", tryjob=True)
@@ -248,4 +253,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         api.buildbucket_util.test("prod-arm64")
         + api.properties(**properties, dry_run=False)
         + api.properties(**arm64)
+    )
+
+    yield (
+        api.buildbucket_util.test("prod-win-amd64")
+        + api.properties(**properties, dry_run=False)
+        + api.properties(**win_amd64)
     )
