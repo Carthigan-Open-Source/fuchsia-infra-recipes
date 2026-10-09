@@ -43,19 +43,6 @@ if TYPE_CHECKING:
 FINT_SET_ARTIFACTS = "set_artifacts.json"
 FINT_BUILD_ARTIFACTS = "build_artifacts.json"
 
-# X Desktop Group (XDG): these environment variables tell certain
-# applications where to find config, cache, state files.
-# Infra build environments are USER-less and HOME-less, so these
-# can point to some temp dir.
-XDG_ENV_VARS = [
-    "HOME",
-    "XDG_CACHE_HOME",
-    "XDG_CONFIG_HOME",
-    "XDG_DATA_HOME",
-    "XDG_HOME",
-    "XDG_STATE_HOME",
-]
-
 # Manifests produced by the build.
 BAZEL_SDK_INFO_JSON = "bazel_sdk_info.json"
 BOARDS_JSON = "boards.json"
@@ -1796,64 +1783,24 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         self.m.step("bootstrap fint", [bootstrap_path, "-o", fint_path])
         return fint_path
 
-    def _nsjail_sandbox_cmd(
-        self,
-        cmd: Sequence[str | Path],
-        env: dict[str, str],
-        context: context_pb2.Context,
-        context_path: Path,
-        log_dir: Path | None,
-        additional_ro_mounts: Sequence[str] | None = None,
-        additional_rw_mounts: Sequence[str] | None = None,
-    ) -> list[str | Path]:
-        self.m.file.ensure_directory("ensure build directory exists", context.build_dir)
-        for env_var in XDG_ENV_VARS:
-            env[env_var] = "$tmpdir"
-
+    def _base_sandbox_mounts(
+        self, context: context_pb2.Context
+    ) -> tuple[list[str], list[str]]:
+        """Returns the default (ro_mounts, rw_mounts) lists for Fuchsia sandboxes."""
         ro_mounts = [
-            str(context_path),
             "/dev/zero",
             "/usr/bin/openssl",
             str(context.clang_toolchain_dir),
         ]
-        if additional_ro_mounts:
-            ro_mounts.extend(additional_ro_mounts)
-
-        # Mount LUCI_CONTEXT to allow RBE and ResultStore proxies to authenticate inside the sandbox.
-        luci_context_file = self.m.context.env.get("LUCI_CONTEXT")
-        if luci_context_file:
-            ro_mounts.append(luci_context_file)
-
-        # Forward GCE_METADATA_HOST to support machine credentials inside the sandbox.
-        gce_metadata_host = self.m.context.env.get("GCE_METADATA_HOST")
-        if gce_metadata_host:
-            env["GCE_METADATA_HOST"] = gce_metadata_host
-
         rw_mounts = [
             context.checkout_dir,
             str(self.m.path.cache_dir),
             context.artifact_dir,
             context.build_dir,
-            str(log_dir) if log_dir else None,
             "/dev/null",
             "/dev/urandom",
         ]
-        if additional_rw_mounts:
-            rw_mounts.extend(additional_rw_mounts)
-
-        return self.m.nsjail.sandboxed_cmd(
-            cmd,
-            env=env,
-            symlinks={
-                "/bin/bash": "/bin/sh",
-                "/proc/self/fd": "/dev/fd",
-                "/proc/self/fd/1": "/dev/stdout",
-            },
-            ro_mounts=filter(None, ro_mounts),
-            rw_mounts=filter(None, rw_mounts),
-            use_linux_tools=True,
-            use_luci_git=True,
-        )
+        return ro_mounts, rw_mounts
 
     def _run_fint(
         self,
@@ -1890,30 +1837,25 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             context_path,
         ]
 
-        # Never sandbox on macOS, because nsjail is Linux-specific.
-        if use_sandboxing and not self.m.platform.is_mac:
-            fint_cmd = self._nsjail_sandbox_cmd(
-                fint_cmd,
-                env,
-                context,
-                context_path,
-                log_dir,
-                additional_ro_mounts=[str(fint_path)],
-            )
-            ctx = contextlib.nullcontext()
-        else:
-            for env_var in XDG_ENV_VARS:
-                env[env_var] = env.get("TMPDIR", str(self.m.path.cleanup_dir))
-            ctx = self.m.context(env=env)
+        base_ro, base_rw = self._base_sandbox_mounts(context)
+        ro_mounts = base_ro + [str(context_path), str(fint_path)]
+        rw_mounts = base_rw + ([str(log_dir)] if log_dir else [])
 
-        with ctx:
-            step = self.m.step(
-                step_name,
-                fint_cmd,
-                ok_ret="any",
-                timeout=timeout,
-                **kwargs,
+        if use_sandboxing and not self.m.platform.is_mac:
+            self.m.file.ensure_directory(
+                "ensure build directory exists", context.build_dir
             )
+        step = self.m.build_sandbox.run(
+            step_name,
+            cmd=fint_cmd,
+            ro_mounts=ro_mounts,
+            rw_mounts=rw_mounts,
+            env=env,
+            ok_ret="any",
+            timeout=timeout,
+            use_sandboxing=use_sandboxing,
+            **kwargs,
+        )
 
         if step.retcode:
             step.presentation.status = self.m.step.FAILURE
@@ -2108,51 +2050,32 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             "ninja",
         ]
 
-        if bpw:
-            main_build_cmd = bpw.auth_proxied_cmd(main_build_cmd)
+        base_ro, base_rw = self._base_sandbox_mounts(context)
+        ro_mounts = base_ro + [
+            str(main_build_path),
+            str(python_path),
+            str(context_path),
+        ]
+        rw_mounts = base_rw + [
+            env.get("RBE_socket_path"),
+            str(self.m.path.dirname(output_metadata_path)),
+            str(log_dir),
+        ]
 
-        if use_sandboxing and not self.m.platform.is_mac:
-            main_build_cmd = self._nsjail_sandbox_cmd(
-                main_build_cmd,
-                env,
-                context,
-                context_path,
-                log_dir=log_dir,
-                additional_ro_mounts=[
-                    str(main_build_path),
-                    str(python_path),
-                    *(bpw.ro_mounts() if bpw else []),
-                ],
-                additional_rw_mounts=[
-                    env.get("RBE_socket_path"),
-                    *(bpw.rw_mounts() if bpw else []),
-                    str(self.m.path.dirname(output_metadata_path)),
-                ],
-            )
-            ctx = contextlib.nullcontext()
-        else:
-            for env_var in XDG_ENV_VARS:
-                env[env_var] = env.get("TMPDIR", str(self.m.path.cleanup_dir))
-            ctx = self.m.context(env=env)
-
-        with ctx, self.m.context(cwd=self.m.path.cast_to_path(context.checkout_dir)):
-            if bpw:
-                # We must use proxied_step to launch the background buildproxywrap daemon on the host!
-                step = bpw.proxied_step(
-                    step_name,
-                    inner_cmd=main_build_cmd,
-                    ok_ret="any",
-                    timeout=timeout,
-                    **kwargs,
-                )
-            else:
-                step = self.m.step(
-                    step_name,
-                    main_build_cmd,
-                    ok_ret="any",
-                    timeout=timeout,
-                    **kwargs,
-                )
+        self.m.file.ensure_directory("ensure build directory exists", context.build_dir)
+        step = self.m.build_sandbox.run(
+            step_name,
+            cmd=main_build_cmd,
+            ro_mounts=ro_mounts,
+            rw_mounts=rw_mounts,
+            env=env,
+            bpw=bpw,
+            ok_ret="any",
+            timeout=timeout,
+            cwd=self.m.path.cast_to_path(context.checkout_dir),
+            use_sandboxing=use_sandboxing,
+            **kwargs,
+        )
 
         if step.retcode or step.exc_result.had_timeout:
             step.presentation.status = self.m.step.FAILURE

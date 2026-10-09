@@ -11,6 +11,7 @@ from recipe_engine import recipe_api
 from RECIPE_MODULES.fuchsia import (
     artifacts as artifacts_module,
     binary_size as binary_size_module,
+    build_sandbox as build_sandbox_module,
     buildbucket_util as buildbucket_util_module,
     buildproxywrap as buildproxywrap_module,
     cache as cache_module,
@@ -19,7 +20,6 @@ from RECIPE_MODULES.fuchsia import (
     gerrit as gerrit_module,
     gsutil as gsutil_module,
     macos_sdk as macos_sdk_module,
-    nsjail as nsjail_module,
     recipe_testing as recipe_testing_module,
     reported_step as reported_step_module,
     testsharder as testsharder_module,
@@ -46,6 +46,7 @@ from .test_api import FuchsiaBuildTestApi as TEST_API
 class DEPS(recipe_api.RecipeScriptApi):
     artifacts: artifacts_module.API
     binary_size: binary_size_module.API
+    build_sandbox: build_sandbox_module.API
     buildbucket: buildbucket_module.API
     buildbucket_util: buildbucket_util_module.API
     buildproxywrap: buildproxywrap_module.API
@@ -59,7 +60,6 @@ class DEPS(recipe_api.RecipeScriptApi):
     gsutil: gsutil_module.API
     json: json_module.API
     macos_sdk: macos_sdk_module.API
-    nsjail: nsjail_module.API
     path: path_module.API
     platform: platform_module.API
     properties: properties_module.API

@@ -563,6 +563,51 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.build.create_shards()
     )
 
+    yield (test("mac") + api.platform("mac", 64) + api.build.create_shards())
+
+    yield (
+        test("mac_no_rbe")
+        + api.platform("mac", 64)
+        + api.build.fint_set_artifacts(enable_rbe=False, build_event_service="")
+        + api.build.create_shards()
+    )
+
+    yield (
+        test("rbe_only")
+        + api.build.fint_set_artifacts(enable_rbe=True)
+        + api.step_data(
+            "build.render buildproxywrap config",
+            api.json.output(
+                [
+                    {
+                        "name": "RBE",
+                        "socket_file_name": "rbe.sock",
+                        "socket_path_env_var": "RBE_PROXY_SOCKET",
+                    },
+                ]
+            ),
+        )
+        + api.build.create_shards()
+    )
+
+    yield (
+        test("resultstore_only")
+        + api.build.fint_set_artifacts(build_event_service="resultstore")
+        + api.step_data(
+            "build.render buildproxywrap config",
+            api.json.output(
+                [
+                    {
+                        "name": "rsclient",
+                        "socket_file_name": "rsclient.sock",
+                        "socket_path_env_var": "RESULTSTORE_PROXY_SOCKET",
+                    },
+                ]
+            ),
+        )
+        + api.build.create_shards()
+    )
+
     yield (
         test("resultstore_no_rbe_with_cas_socket")
         + api.properties(
