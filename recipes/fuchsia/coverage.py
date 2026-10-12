@@ -898,7 +898,6 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 "coverage-builder2": [".h", ".c"],
                 "coverage-rust-builder": [".rs"],
             },
-            "absolute_coverage_args": {"host": "fuchsia", "project": "fuchsia"},
             "artifact_gcs_bucket": "fuchsia-infra-artifacts",
         }
         props.update(kwargs)
