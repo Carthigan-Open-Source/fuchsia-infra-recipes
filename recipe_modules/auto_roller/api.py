@@ -348,15 +348,17 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 production mode) using Gerrit push options to avoid making
                 separate API request to set the labels.
             -   If there is a change with the same diff:
-                -   If we're running in production mode, the change probably
-                    failed a previous CQ attempt and got abandoned. Restore
-                    the change if it's abandoned and then set the
-                    Commit-Queue+2 label using the Gerrit CLI.
-                -   If we're running in dry-run mode, assume that we've
-                    already done a dry run on the CL, and exit the build
-                    early. If the previous dry run succeeded, the build will
-                    turn green, otherwise it will turn red. This is to avoid
-                    needlessly running CQ many times on a broken dry run CL.
+                -   If we're running in production mode (or in dry-run mode
+                    with `rerun_cq_on_dry_run` set), the change probably failed
+                    a previous CQ attempt and got abandoned. Restore the change
+                    if it's abandoned and then set the Commit-Queue label using
+                    the Gerrit CLI.
+                -   If we're running in dry-run mode without
+                    `rerun_cq_on_dry_run`, assume that we've already done a dry
+                    run on the CL, and exit the build early. If the previous
+                    dry run succeeded, the build will turn green, otherwise it
+                    will turn red. This is to avoid needlessly running CQ many
+                    times on a broken dry run CL.
         3. Wait for CQ to complete.
             -   If CQ passes:
                 -   If we're running in production mode, then CQ will have
@@ -608,7 +610,11 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # Rolls created by dev or try builders should be only used for testing
         # and thus should not get submitted.
         if self.m.buildbucket_util.is_shadowed or self.m.buildbucket_util.is_dev_or_try:
-            opts.dry_run = True  # pragma: no cover
+            opts.dry_run = True
+            # Retrying a roller tryjob should actually rerun presubmits on the
+            # roll CL so it can recover from flakes, rather than caching
+            # previous dry-run failures.
+            opts.rerun_cq_on_dry_run = True
         return opts
 
     def _repo_has_uncommitted_files(
@@ -873,10 +879,13 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 # If there's a merged change with the same change ID, we'll
                 # recalculate the change ID using more specific hash inputs.
                 continue
-            elif change_details["status"] == "ABANDONED" and not opts.dry_run:
-                # Don't bother restoring abandoned changes in dry-run mode,
-                # since we'll just reuse the result of the previous dry run
-                # instead of retrying CQ.
+            elif change_details["status"] == "ABANDONED" and (
+                not opts.dry_run or opts.rerun_cq_on_dry_run
+            ):
+                # Don't bother restoring abandoned changes in dry-run mode
+                # unless rerunning CQ on dry runs, since otherwise we'll just
+                # reuse the result of the previous dry run instead of retrying
+                # CQ.
                 restore_step = self.m.gerrit.restore_change(
                     "restore CL from previous roll attempt",
                     change_id,
@@ -887,9 +896,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
                     "\nfound an identical roll CL that was abandoned."
                 )
             else:
-                # Either we're in dry-run mode, or the previous roll attempt's
-                # CL is open, rather than abandoned. If the change is open,
-                # it's likely that either:
+                # Either we're in dry-run mode (without rerun_cq_on_dry_run), or
+                # the previous roll attempt's CL is open, rather than abandoned.
+                # If the change is open, it's likely that either:
                 # - Someone restored a previously abandoned auto-roll CL
                 #   expecting the roller to pick it back up.
                 # - OR the roller failed to clean up properly on its last

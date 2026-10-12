@@ -392,6 +392,15 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + previous_dry_run_attempt_data(success=False)
     )
 
+    # Tryjobs should always restore and re-run presubmit even if a previous
+    # identical CL already completed a dry run.
+    yield (
+        test("previous_dry_run_tryjob", tryjob=True)
+        + properties()
+        + previous_dry_run_attempt_data(success=False)
+        + api.auto_roller.dry_run_success()
+    )
+
     # Test a failure to roll due to an auto-roller timeout. Sets the
     # execution_timeout to be very close to the poll_interval so only one loop
     # is made. Here, we substitute in mock data that indicates CQ is still
