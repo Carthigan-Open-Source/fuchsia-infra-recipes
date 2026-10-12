@@ -193,7 +193,7 @@ PROPERTIES = InputProperties
 
 FUCHSIA_REPO = "fuchsia.googlesource.com"
 FUCHSIA_PROJECT = "fuchsia"
-FUCHSIA_REF = "integration"
+FUCHSIA_REF = "refs/heads/main"
 FUCHSIA_CMAKE_GEN_PATH = "scripts/clang/generate_cmake_sdk.py"
 FUCHSIA_TEST_RUNNER_PATH = "scripts/clang/fuchsia_test_runner.py"
 
