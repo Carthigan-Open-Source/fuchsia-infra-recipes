@@ -161,9 +161,7 @@ def _cxxflags(sysroot):
 
 def _ldflags(args, sysroot):
     return "--sysroot=%s" % sysroot + (
-        " -L%s" % path.join(args.clang_prefix, "lib")
-        if "apple" in args.host
-        else " -static-libstdc++"
+        " -L%s" % path.join(args.clang_prefix, "lib") if "apple" in args.host else ""
     )
 
 
@@ -235,7 +233,8 @@ def generate_config_toml(args):
         cmake_fragment += CMAKE_SETTINGS.format(
             cflags=_cflags(args.host_sysroot),
             cxxflags=_cxxflags(args.host_sysroot),
-            ldflags=_ldflags(args, args.host_sysroot),
+            ldflags=_ldflags(args, args.host_sysroot)
+            + ("" if "apple" in args.host else " -static-libstdc++"),
         )
 
     config_toml = BUILD_CONFIG.format(
@@ -426,7 +425,14 @@ def generate_env(args):
                 # all non-Fuchsia targets for now.
                 "-Cdefault-linker-libraries=yes",
             ]
-            + (["-Clink-arg=-fuse-ld=lld"] if "apple" not in target else [])
+            + (
+                [
+                    "-Clink-arg=-fuse-ld=lld",
+                    "-Clink-arg=-static-libstdc++",
+                ]
+                if "apple" not in target
+                else []
+            )
         )
 
     # FIXME(http://b/326089386): Rust appears to have an issue generating the
