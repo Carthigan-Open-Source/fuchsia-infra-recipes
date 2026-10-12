@@ -156,13 +156,19 @@ def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
     )
 
     # file bug for updates
-    api.issuetracker.file_bug(
-        step_name="file IssueTracker bug",
-        summary=BUG_SUMMARY.format(version=latest_version),
-        description=BUG_DESCRIPTION.format(version=latest_version),
-        # This component ID points to the top-level Fuchsia component.
-        component_id=1360843,
-    )
+    try:
+        api.issuetracker.file_bug(
+            step_name="file IssueTracker bug",
+            summary=BUG_SUMMARY.format(version=latest_version),
+            description=BUG_DESCRIPTION.format(version=latest_version),
+            # Component ID for rvos > Fuchsia > Platform > i18n.
+            component_id=1408228,
+        )
+    except api.step.StepFailure:  # pragma: no cover
+        # TODO(https://fxbug.dev/572032566): Do not fail the build after
+        # uploading the CIPD package if IssueTracker API is disabled for the
+        # builder's service account project.
+        pass
     return None
 
 

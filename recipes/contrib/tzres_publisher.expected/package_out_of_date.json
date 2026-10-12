@@ -978,7 +978,7 @@
       "-description",
       "A new time zone data version was released: 2022b.\n\nThese need to be rolled, built and patched into all current and future Fuchsia\nreleases.\n\n----\nThis is a semi-automated process. It requires manual action, starting from the\npoint in the link below.\n\nhttps://fuchsia.dev/internal/intree/development/update-time-zone-definitions?hl=en#2_update_pinned_versions\n\nAs the process becomes more automated, the manual part will shrink and possibly\ndisappear altogether.\n",
       "-component-id",
-      "1360843"
+      "1408228"
     ],
     "name": "file IssueTracker bug",
     "~followup_annotations": [
