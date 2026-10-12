@@ -84,7 +84,6 @@ class JiriApi(recipe_api.RecipeApi):
             cmd.append("-dissociate=true")
         if partial:
             cmd.append("-partial=true")
-        cmd.append("-package-cache=true")
         if directory:
             cmd.append(directory)
 

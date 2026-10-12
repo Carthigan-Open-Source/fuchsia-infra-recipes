@@ -184,7 +184,6 @@
       "-cache",
       "[CACHE]/git",
       "-fetch-optional=",
-      "-package-cache=true",
       "[START_DIR]/fuchsia"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -1023,8 +1022,7 @@
       "-rewrite-sso-to-https=true",
       "-cache",
       "[CACHE]/git",
-      "-fetch-optional=",
-      "-package-cache=true"
+      "-fetch-optional="
     ],
     "cwd": "[START_DIR]/fuchsia",
     "name": "update fuchsia.jiri init",
@@ -1228,8 +1226,7 @@
       "-rewrite-sso-to-https=true",
       "-cache",
       "[CACHE]/git",
-      "-fetch-optional=",
-      "-package-cache=true"
+      "-fetch-optional="
     ],
     "cwd": "[START_DIR]/fuchsia/bar-integration",
     "name": "update integration.jiri init",

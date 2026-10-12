@@ -65,7 +65,4 @@ message InputProperties {
 
   // PGO profile used to build fuchsia.
   CustomCheckout pgo_profile = 8;
-
-  // Whether to enable Jiri's content-addressable package cache.
-  bool package_cache = 9;
 }

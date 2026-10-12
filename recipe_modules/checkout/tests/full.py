@@ -151,7 +151,6 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 "$fuchsia/checkout": {
                     "respect_gitiles_commit_with_gerrit_change": True,
                     "cherry_pick_patches": True,
-                    "package_cache": True,
                 }
             }
         )
