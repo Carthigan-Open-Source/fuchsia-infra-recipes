@@ -28,6 +28,7 @@ from RECIPE_MODULES.recipe_engine import (
 INLINE_PROPERTIES_PROTO = """
 message InputProperties {
     bool no_all = 1;
+    bool run_tests = 2;
 }
 """
 
@@ -60,10 +61,75 @@ def RunSteps(api: DEPS, props: InputProperties):
         entrypoint="other_shac.star",
         all_files=not props.no_all,
     )
+    if props.run_tests:
+        api.shac.test(
+            root=checkout_dir,
+            shac_path=shac_path,
+            runtime_vars={"foo": "bar"},
+        )
 
 
 def GenTests(api: TEST_DEPS):
     yield api.buildbucket_util.test("pass")
+
+    yield (
+        api.buildbucket_util.test("tests_pass")
+        + api.properties(run_tests=True)
+        + api.step_data(
+            "shac test",
+            api.json.output(
+                [{"name": "test_foo", "file": "foo_test.star", "status": "PASS"}]
+            ),
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test("tests_fail", status="FAILURE")
+        + api.properties(run_tests=True)
+        + api.step_data(
+            "shac test",
+            api.json.output(
+                [
+                    {"name": "test_foo", "file": "foo_test.star", "status": "PASS"},
+                    *(
+                        {
+                            "name": f"test_bar{i}",
+                            "file": "bar_test.star",
+                            "status": "FAIL",
+                            "error": "assertion failed",
+                        }
+                        for i in range(12)
+                    ),
+                ]
+            ),
+            retcode=1,
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test("tests_fail_single", status="FAILURE")
+        + api.properties(run_tests=True)
+        + api.step_data(
+            "shac test",
+            api.json.output(
+                [
+                    {
+                        "name": "test_bar",
+                        "file": "bar_test.star",
+                        "status": "FAIL",
+                        "error": "assertion failed",
+                    }
+                ]
+            ),
+            retcode=1,
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test("tests_fail_no_output", status="FAILURE")
+        + api.properties(run_tests=True)
+        + api.step_data("shac test", api.json.output(None), retcode=1)
+    )
 
     yield (api.buildbucket_util.test("affected_only") + api.properties(no_all=True))
 

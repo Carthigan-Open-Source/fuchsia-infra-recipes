@@ -14,6 +14,7 @@ from typing import Any
 
 from recipe_engine import recipe_api, recipe_test_api
 
+from PB.go.fuchsia.dev.shac_project.shac.internal.sarif import sarif as sarif_pb2
 from PB.recipes.fuchsia.shac import InputProperties
 
 from RECIPE_MODULES.fuchsia import (
@@ -26,7 +27,10 @@ from RECIPE_MODULES.fuchsia import (
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.recipe_engine import (
     context as context_module,
+    defer as defer_module,
+    json as json_module,
     properties as properties_module,
+    proto as proto_module,
     step as step_module,
 )
 
@@ -35,6 +39,7 @@ from RECIPE_MODULES.recipe_engine import (
 class DEPS(recipe_api.RecipeScriptApi):
     cipd_ensure: cipd_ensure_module.API
     context: context_module.API
+    defer: defer_module.API
     git_checkout: git_checkout_module.API
     raw_result: raw_result_module.API
     shac: shac_module.API
@@ -44,7 +49,9 @@ class DEPS(recipe_api.RecipeScriptApi):
 @dataclass
 class TEST_DEPS(recipe_test_api.RecipeTestApi):
     buildbucket_util: buildbucket_util_module.TEST_API
+    json: json_module.TEST_API
     properties: properties_module.TEST_API
+    proto: proto_module.TEST_API
 
 
 PROPERTIES = InputProperties
@@ -68,11 +75,17 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
             "fuchsia/shac/${platform}",
         )
 
-    api.shac.check(
-        root=checkout_dir,
-        shac_path=shac_path,
-        entrypoint=props.entrypoint,
-    )
+    # Defer results so a failure in one of `shac check` and `shac test` doesn't
+    # hide failures in the other.
+    with api.defer.context() as defer:
+        defer(
+            api.shac.check,
+            root=checkout_dir,
+            shac_path=shac_path,
+            entrypoint=props.entrypoint,
+        )
+        if props.run_tests:
+            defer(api.shac.test, root=checkout_dir, shac_path=shac_path)
 
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
@@ -84,4 +97,46 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield api.buildbucket_util.test("shac_path") + properties(
         bootstrap_step="scripts/bootstrap.sh",
         shac_path="tools/shac",
+    )
+
+    yield api.buildbucket_util.test("run_tests") + properties(run_tests=True)
+
+    yield (
+        api.buildbucket_util.test("run_tests_both_fail", status="FAILURE")
+        + properties(run_tests=True)
+        + api.step_data(
+            "shac check",
+            api.proto.output(
+                sarif_pb2.Document(
+                    runs=[
+                        sarif_pb2.Run(
+                            tool=sarif_pb2.Tool(
+                                driver=sarif_pb2.ToolComponent(name="some_check")
+                            ),
+                            results=[
+                                sarif_pb2.Result(
+                                    level="error",
+                                    message=sarif_pb2.Message(text="bad thing"),
+                                )
+                            ],
+                        )
+                    ]
+                )
+            ),
+            retcode=1,
+        )
+        + api.step_data(
+            "shac test",
+            api.json.output(
+                [
+                    {
+                        "name": "test_foo",
+                        "file": "foo_test.star",
+                        "status": "FAIL",
+                        "error": "assertion failed",
+                    }
+                ]
+            ),
+            retcode=1,
+        )
     )

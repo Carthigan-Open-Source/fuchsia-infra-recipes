@@ -21,4 +21,8 @@ message InputProperties {
   // be installed from CIPD at the version pinned in
   // recipes/shac.resources/cipd.ensure.
   string shac_path = 4;
+
+  // Whether to also run `shac test` to execute the repo's `*_test.star`
+  // Starlark tests.
+  bool run_tests = 5;
 }

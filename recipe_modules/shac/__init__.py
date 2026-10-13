@@ -18,6 +18,7 @@ from RECIPE_MODULES.recipe_engine import (
     context as context_module,
     file as file_module,
     findings as findings_module,
+    json as json_module,
     proto as proto_module,
     resultdb as resultdb_module,
     step as step_module,
@@ -35,6 +36,7 @@ class DEPS(recipe_api.RecipeScriptApi):
     findings: findings_module.API
     gerrit: gerrit_module.API
     git: git_module.API
+    json: json_module.API
     proto: proto_module.API
     resultdb: resultdb_module.API
     step: step_module.API

@@ -89,11 +89,7 @@ class ShacApi(recipe_api.RecipeApi):
         if entrypoint:
             common_args.extend(["--entrypoint", entrypoint])
 
-        for k, v in sorted((runtime_vars or {}).items()):
-            assert isinstance(k, str), f"runtime var keys must be strings: {k!r}"
-            assert isinstance(v, str), f"runtime var values must be strings: {v!r}"
-            cmd.extend(["--var", f"{k}={v}"])
-
+        cmd.extend(self._var_args(runtime_vars))
         cmd.extend(common_args)
         repro_cmd.extend(common_args)
 
@@ -462,3 +458,69 @@ class ShacApi(recipe_api.RecipeApi):
             ],
         ).json.output
         return details.get("labels", {})
+
+    def test(
+        self,
+        root: config_types.Path,
+        shac_path: config_types.Path,
+        runtime_vars: dict[str, str] | None = None,
+    ) -> None:
+        """Runs `shac test` to execute the repo's `*_test.star` Starlark tests.
+
+        Args:
+            root (Path): Path to the root of the repository to test.
+            shac_path (Path): Path to a shac executable to use.
+            runtime_vars (dict): Runtime variables to pass into shac.
+        """
+        cmd = [
+            shac_path,
+            "test",
+            "--quiet",
+            "--json-output",
+            self.m.json.output(),
+            *self._var_args(runtime_vars),
+        ]
+
+        # Use api.context instead of -C for the same reason as in check().
+        with self.m.context(cwd=root):
+            step = self.m.step(
+                "shac test",
+                cmd,
+                ok_ret=(0, 1),
+                step_test_data=lambda: self.m.json.test_api.output([]),
+            )
+        step.presentation.step_text = "Run `shac test` to reproduce locally."
+        if not step.retcode:
+            return
+
+        step.presentation.status = self.m.step.FAILURE
+        # On failure, shac only writes JSON output if at least one test failed,
+        # so a missing output means something went wrong before running tests,
+        # e.g. a Starlark syntax error or no test files found.
+        results = step.json.output
+        if not results:
+            raise self.m.step.StepFailure(
+                "shac test failed before running tests; see the step's stdout "
+                "for details"
+            )
+
+        failures = [r for r in results if r["status"] == "FAIL"]
+        noun = "test" if len(failures) == 1 else "tests"
+        msg = f"{len(failures)} shac {noun} failed:\n\n"
+        max_failures_to_show = 10
+        to_hide = len(failures) - max_failures_to_show
+        if to_hide > 1:
+            failures = failures[:max_failures_to_show]
+        for r in failures:
+            msg += f"- {r['file']}:{r['name']}: {r['error']}\n"
+        if to_hide > 1:
+            msg += f"- ({to_hide} more)\n"
+        raise self.m.step.StepFailure(msg)
+
+    def _var_args(self, runtime_vars: dict[str, str] | None) -> list[str]:
+        args = []
+        for k, v in sorted((runtime_vars or {}).items()):
+            assert isinstance(k, str), f"runtime var keys must be strings: {k!r}"
+            assert isinstance(v, str), f"runtime var values must be strings: {v!r}"
+            args.extend(["--var", f"{k}={v}"])
+        return args
