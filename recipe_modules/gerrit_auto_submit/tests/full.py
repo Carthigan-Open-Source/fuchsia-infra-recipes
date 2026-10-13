@@ -13,7 +13,7 @@ from google.protobuf import json_format, timestamp_pb2
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
 
-from PB.go.chromium.org.luci.cv.api.v0 import run as run_pb
+from PB.go.chromium.org.luci.cv.api.v0 import run as run_pb, tryjob as tryjob_pb
 from PB.recipe_modules.fuchsia.gerrit_auto_submit import state as state_pb
 from PB.recipe_modules.fuchsia.gerrit_auto_submit.tests.full import InputProperties
 
@@ -2841,4 +2841,325 @@ def GenTests(api: TEST_DEPS):
         + api.post_process(StepsInOrder, "cq.3966.set CQ+2", "cq.3965.set CQ+2")
         + api.post_process(OnBehalfOfEquals, "cq.3966.set CQ+2", "125215")
         + api.post_process(post_process.DropExpectation)
+    )
+
+    gas = api.gerrit_auto_submit
+    passed_build_id = 8900000000000000011
+    failed_build_id = 8900000000000000012
+
+    def rerun_test(name, **kwargs):
+        """A change whose last full run failed, now queued on the user's quota.
+
+        No Presubmit-Verified, but CV has posted its quota notice.
+        """
+        kwargs.setdefault("extra_messages", [gas.quota_notice_message()])
+        return (
+            test(name)
+            + api.time.step(0)
+            + gas.options()
+            + gas.changes_query_test_data(user_cq=True, auto_submit=False, **kwargs)
+            + gas.changes_submitted_together_test_data()
+            + gas.mergeable_test_data()
+        )
+
+    def cv_runs(runs):
+        return gas.cv_search_runs_test_data(runs=runs)
+
+    def passed_tryjob(create_time=now - datetime.timedelta(hours=2)):
+        """The build of the tryjob that passed in the failed run."""
+        return api.buildbucket.simulated_get_multi(
+            [gas.buildbucket_build(passed_build_id, create_time=create_time)],
+            step_name="cq.3965.get tryjobs for 3965",
+        )
+
+    def one_failed_run(**kwargs):
+        return [
+            run_pb.Run(status=run_pb.Run.PENDING),
+            gas.failed_run(
+                [
+                    gas.rerun_invocation(
+                        builder="passed",
+                        status=tryjob_pb.TryjobStatus.SUCCEEDED,
+                        build_id=passed_build_id,
+                    ),
+                    gas.rerun_invocation(builder="linux", build_id=failed_build_id),
+                ],
+                **kwargs,
+            ),
+        ]
+
+    rerun_build = gas.buildbucket_build(
+        8900000000000000013, create_time=now - datetime.timedelta(hours=1)
+    )
+
+    # The failed tryjob was rerun by hand and passed. CV will reuse it and the
+    # tryjob that passed the first time, so the bot can take over.
+    yield (
+        rerun_test("rerun_passed_takes_over")
+        + cv_runs(one_failed_run())
+        + passed_tryjob()
+        + gas.rerun_search(builds=[rerun_build])
+        + gas.cq_vote("unset CQ+2 for user@google.com")
+        + gas.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "waiting on quota with failed tryjobs rerun and passed, taking over as bot",
+        )
+        + api.post_process(OnBehalfOfEquals, "cq.3965.set CQ+2", None)
+        + api.post_process(QuotaBypassAttempted, DEFAULT_REVISION, True)
+    )
+
+    yield (
+        rerun_test("rerun_not_passed")
+        + cv_runs(one_failed_run())
+        + gas.rerun_search(builds=[])
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "linux has not passed since the failed run, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+        + api.post_process(post_process.DoesNotRun, "cq.3965.get tryjobs for 3965")
+    )
+
+    yield (
+        rerun_test("rerun_search_failure")
+        + cv_runs(one_failed_run())
+        + gas.rerun_search(error=True)
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "could not look up rerun tryjobs, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    # CV only reuses tryjobs created less than 24h ago, including the ones
+    # that passed in the failed run.
+    yield (
+        rerun_test("rerun_passed_tryjob_too_old")
+        + cv_runs(one_failed_run())
+        + passed_tryjob(now - datetime.timedelta(hours=30))
+        + gas.rerun_search(builds=[rerun_build])
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "passing tryjobs too old to reuse, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    yield (
+        rerun_test("rerun_passed_tryjob_undated")
+        + cv_runs(one_failed_run())
+        + gas.rerun_search(builds=[rerun_build])
+        + api.buildbucket.simulated_get_multi(
+            [gas.buildbucket_build(passed_build_id, create_time=None)],
+            step_name="cq.3965.get tryjobs for 3965",
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "could not date passing tryjobs, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    # A newer run passed, so if there's no Presubmit-Verified it has expired
+    # and there's nothing for reruns to recover.
+    yield (
+        rerun_test("rerun_latest_run_succeeded")
+        + cv_runs(
+            [
+                run_pb.Run(status=run_pb.Run.PENDING),
+                run_pb.Run(status=run_pb.Run.CANCELLED, mode="FULL_RUN"),
+                gas.failed_run([], status=run_pb.Run.SUCCEEDED),
+                gas.failed_run([gas.rerun_invocation()]),
+            ]
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "no failed CV run to recover, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    # A run can fail after every tryjob passed, e.g. at submission. A rerun
+    # can't have fixed that.
+    yield (
+        rerun_test("rerun_no_failed_tryjobs")
+        + cv_runs(
+            [
+                run_pb.Run(status=run_pb.Run.PENDING),
+                gas.failed_run(
+                    [gas.rerun_invocation(status=tryjob_pb.TryjobStatus.SUCCEEDED)]
+                ),
+            ]
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "failed CV run has no failed tryjobs, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    rework_revisions = {
+        "27cc4558b5a3d3387dd11ee2df7a117e7e581821": {
+            "_number": 1,
+            "kind": "REWORK",
+            "commit": {"message": "Old\n"},
+        },
+        DEFAULT_REVISION: {
+            "_number": 2,
+            "kind": "REWORK",
+            "commit": {"message": "New\n"},
+        },
+    }
+
+    # The tryjobs that failed were for code that has since changed.
+    yield (
+        rerun_test(
+            "rerun_failed_run_outdated_patchset",
+            revisions=rework_revisions,
+            extra_messages=[gas.quota_notice_message(patchset=2)],
+        )
+        + cv_runs(one_failed_run(patchset=1))
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "failed CV run is not for the current patchset, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    # A trivial rebase since the failed run doesn't invalidate reruns on
+    # either patchset; CV treats them as equivalent.
+    yield (
+        rerun_test(
+            "rerun_on_trivially_rebased_patchset",
+            revisions={
+                **rework_revisions,
+                DEFAULT_REVISION: {
+                    "_number": 2,
+                    "kind": "TRIVIAL_REBASE",
+                    "commit": {"message": "Old\n"},
+                },
+            },
+            extra_messages=[gas.quota_notice_message(patchset=2)],
+        )
+        + cv_runs(one_failed_run(patchset=1))
+        + passed_tryjob()
+        + gas.rerun_search(patchset=1, builds=[])
+        + gas.rerun_search(patchset=2, builds=[rerun_build])
+        + gas.cq_vote("unset CQ+2 for user@google.com")
+        + gas.cq_success()
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+    )
+
+    # A quota notice from an older patchset says nothing about the current run.
+    yield (
+        rerun_test(
+            "rerun_quota_notice_outdated_patchset",
+            revisions=rework_revisions,
+            extra_messages=[gas.quota_notice_message(patchset=1)],
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "CQ+2 set by user but Presubmit-Verified missing/expired, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.check CV run for 3965")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # A tryjob CV never managed to trigger has no build, so its builder comes
+    # from the config instead.
+    yield (
+        rerun_test("rerun_untriggered_tryjob")
+        + cv_runs(
+            [
+                run_pb.Run(status=run_pb.Run.PENDING),
+                gas.failed_run(
+                    [
+                        gas.rerun_invocation(
+                            status=tryjob_pb.TryjobStatus.UNTRIGGERED,
+                            triggered=False,
+                        )
+                    ]
+                ),
+            ]
+        )
+        + gas.rerun_search(builds=[rerun_build])
+        + gas.cq_vote("unset CQ+2 for user@google.com")
+        + gas.cq_success()
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+        + api.post_process(post_process.DoesNotRun, "cq.3965.get tryjobs for 3965")
+    )
+
+    unknown_builder = gas.rerun_invocation(
+        status=tryjob_pb.TryjobStatus.UNTRIGGERED, triggered=False
+    )
+    unknown_builder.builder_config.name = "linux"
+    yield (
+        rerun_test("rerun_unknown_builder")
+        + cv_runs(
+            [
+                run_pb.Run(status=run_pb.Run.PENDING),
+                gas.failed_run([unknown_builder]),
+            ]
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "could not identify failed tryjobs, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    # The notice alone isn't trusted: CV must still say the run is pending.
+    yield (
+        rerun_test("rerun_not_waiting_on_quota")
+        + cv_runs([run_pb.Run(status=run_pb.Run.RUNNING)])
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "CQ+2 set by user but not waiting on quota, skipping",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Like a Presubmit-Verified takeover, this may skip the retry backoff once.
+    yield (
+        rerun_test("rerun_ignores_backoff")
+        + cv_runs(one_failed_run())
+        + passed_tryjob()
+        + builder_state(previous_state_retryable)
+        + gas.rerun_search(builds=[rerun_build])
+        + gas.cq_vote("unset CQ+2 for user@google.com")
+        + gas.cq_success()
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    no_reuse = gas.rerun_invocation(
+        builder="passed", status=tryjob_pb.TryjobStatus.SUCCEEDED
+    )
+    no_reuse.builder_config.disable_reuse = True
+    yield (
+        rerun_test("rerun_tryjob_never_reused")
+        + cv_runs(
+            [
+                run_pb.Run(status=run_pb.Run.PENDING),
+                gas.failed_run([no_reuse, gas.rerun_invocation()]),
+            ]
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "failed CV run has tryjobs CV never reuses, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
     )

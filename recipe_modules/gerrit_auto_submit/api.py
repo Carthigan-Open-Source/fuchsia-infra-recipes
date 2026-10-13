@@ -17,8 +17,13 @@ from google.protobuf import json_format
 
 from recipe_engine import recipe_api
 
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
-from PB.go.chromium.org.luci.cv.api.v0 import run as run_pb
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb2,
+    builder_common as builder_common_pb2,
+    builds_service as builds_service_pb2,
+    common as common_pb2,
+)
+from PB.go.chromium.org.luci.cv.api.v0 import run as run_pb, tryjob as tryjob_pb
 from PB.recipe_engine import result as result_pb2
 from PB.recipe_modules.fuchsia.gerrit_auto_submit import (
     options as options_pb,
@@ -52,6 +57,11 @@ MAX_VERIFIED_TRYJOB_AGE = datetime.timedelta(hours=23)
 # How many of a change's most recent CV runs to scan for the one that stamped
 # Presubmit-Verified.
 CV_RUN_SEARCH_LIMIT = 10
+
+# Text of the message CV posts when a run is waiting on the triggering user's
+# quota. Used only to narrow which changes without Presubmit-Verified are worth
+# a CV lookup; CV itself is still asked whether the run is pending.
+QUOTA_EXHAUSTED_NOTICE = "has exhausted their run quota"
 
 TRIVIAL_CHANGE_KINDS = frozenset(
     {
@@ -274,11 +284,15 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             f"(label:{auto_submit_label}+1 OR label:{auto_submit_label}=ok)"
         )
         if presubmit_verified_label:
-            # Also look for submittable changes that have CQ+2 and
-            # Presubmit-Verified+1 (quota bypass sweeper)
+            # Also look for submittable changes that have CQ+2 and either
+            # Presubmit-Verified+1 or a run CV has reported as waiting on
+            # quota (quota bypass sweeper). The latter covers failed runs whose
+            # tryjobs were rerun by hand, which never get Presubmit-Verified.
             label_query = (
                 "("
-                f"(label:Commit-Queue+2 label:{presubmit_verified_label}+1) "
+                "(label:Commit-Queue+2 "
+                f"(label:{presubmit_verified_label}+1 "
+                f'OR comment:"{QUOTA_EXHAUSTED_NOTICE}")) '
                 "OR "
                 f"({label_query})"
                 ")"
@@ -469,20 +483,175 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         ]
         if not build_ids:
             return None
+        create_times = self._tryjob_create_times(change, build_ids)
+        if create_times is None:
+            return None
+        return now - min(create_times)
+
+    def _tryjob_create_times(
+        self, change: Change, build_ids: Sequence[int]
+    ) -> list[datetime.datetime] | None:
+        """Returns the creation times of `build_ids`, or None if any is undated.
+
+        Raises StepFailure if Buildbucket cannot be reached.
+        """
+        if not build_ids:
+            return []
         builds = self.m.buildbucket.get_multi(
             build_ids,
             step_name=f"get tryjobs for {change['_number']}",
             fields=frozenset({"id", "create_time"}),
         )
-        oldest_create_time = None
+        create_times = []
         for build_id in build_ids:
             build = builds.get(build_id)
             if build is None or not build.HasField("create_time"):
                 return None
-            create_time = build.create_time.ToDatetime()
-            if oldest_create_time is None or create_time < oldest_create_time:
-                oldest_create_time = create_time
-        return now - oldest_create_time
+            create_times.append(build.create_time.ToDatetime())
+        return create_times
+
+    def _has_quota_notice(self, change: Change) -> bool:
+        """Whether CV reported a run on the current patchset waiting on quota."""
+        latest_patchset = self._get_latest_patchset(change)
+        return any(
+            QUOTA_EXHAUSTED_NOTICE in msg.get("message", "")
+            and msg.get("_revision_number") == latest_patchset
+            for msg in change.get("messages", [])
+        )
+
+    def _invocation_builder(
+        self, invocation: tryjob_pb.TryjobInvocation
+    ) -> builder_common_pb2.BuilderID | None:
+        """Returns the builder a tryjob invocation ran on, if known."""
+        if invocation.attempts:
+            result = invocation.attempts[0].result
+            if result.HasField("buildbucket") and result.buildbucket.HasField(
+                "builder"
+            ):
+                return result.buildbucket.builder
+        # An attempt that was never triggered has no result, but the config
+        # still names the builder as "<project>/<bucket>/<builder>".
+        parts = invocation.builder_config.name.split("/")
+        if len(parts) != 3 or not all(parts):
+            return None
+        return builder_common_pb2.BuilderID(
+            project=parts[0], bucket=parts[1], builder=parts[2]
+        )
+
+    def _find_passing_rerun(
+        self,
+        gerrit_host: str,
+        change: Change,
+        builder: builder_common_pb2.BuilderID,
+        patchsets: Sequence[int],
+        since: datetime.datetime,
+    ) -> build_pb2.Build | None:
+        """Returns a successful build of `builder` on any of `patchsets`.
+
+        CV searches Buildbucket for builds of the CL it didn't launch itself,
+        e.g. ones rerun from Gerrit, and reuses a successful one. Only builds
+        created after `since` are considered.
+
+        Raises StepFailure if Buildbucket cannot be reached.
+        """
+        for patchset in patchsets:
+            predicate = builds_service_pb2.BuildPredicate(
+                builder=builder,
+                status=common_pb2.SUCCESS,
+                gerrit_changes=[
+                    common_pb2.GerritChange(
+                        host=gerrit_host,
+                        project=change["project"],
+                        change=change["_number"],
+                        patchset=patchset,
+                    )
+                ],
+            )
+            predicate.create_time.start_time.FromDatetime(since)
+            builds = self.m.buildbucket.search(
+                predicate=predicate,
+                limit=1,
+                step_name=f"find passing rerun of {builder.builder} on patchset {patchset}",
+                fields=frozenset({"id", "create_time"}),
+            )
+            if builds:
+                return builds[0]
+        return None
+
+    def rerun_tryjobs_reason(
+        self,
+        now: datetime.datetime,
+        gerrit_host: str,
+        change: Change,
+        runs: Sequence[run_pb.Run],
+        disable_reuse_footers: frozenset[str] = frozenset(),
+        max_age: datetime.timedelta = MAX_VERIFIED_TRYJOB_AGE,
+    ) -> str | None:
+        """Checks whether the latest failed run's tryjobs have all since passed.
+
+        Users often rerun just the failed tryjobs of a failed CQ run. No run
+        has passed, so Presubmit-Verified is never stamped, but CV will reuse
+        the passing reruns along with the tryjobs that passed the first time.
+        This checks for exactly that from CV and Buildbucket directly.
+
+        Returns why the change doesn't qualify, or None if it does.
+        """
+        run = next(
+            (
+                r
+                for r in runs
+                if r.status in (run_pb.Run.SUCCEEDED, run_pb.Run.FAILED)
+                and self.is_full_cv_run(r)
+            ),
+            None,
+        )
+        if run is None or run.status != run_pb.Run.FAILED:
+            return "no failed CV run to recover"
+        if len(run.cls) != 1 or not self._is_presubmit_verified_reusable(
+            change, run.cls[0].patchset, disable_reuse_footers
+        ):
+            return "failed CV run is not for the current patchset"
+
+        critical = [inv for inv in run.tryjob_invocations if inv.critical]
+        # CV relaunches these on every run, so a passing result says nothing
+        # about how the bot's run will go.
+        if any(inv.builder_config.disable_reuse for inv in critical):
+            return "failed CV run has tryjobs CV never reuses"
+        passed_build_ids = [
+            inv.attempts[0].result.buildbucket.id
+            for inv in critical
+            if inv.status == tryjob_pb.TryjobStatus.SUCCEEDED and inv.attempts
+        ]
+        not_passed = [
+            inv for inv in critical if inv.status != tryjob_pb.TryjobStatus.SUCCEEDED
+        ]
+        # A failed run with no failed critical tryjob failed for some other
+        # reason, e.g. at submission, which a rerun can't have fixed.
+        if not not_passed:
+            return "failed CV run has no failed tryjobs"
+
+        builders = [self._invocation_builder(inv) for inv in not_passed]
+        if any(b is None for b in builders):
+            return "could not identify failed tryjobs"
+
+        # Reruns must postdate the failed run, and be young enough for CV to
+        # reuse; those that passed in the run are dated separately below.
+        since = max(run.create_time.ToDatetime(), now - max_age)
+        patchsets = range(run.cls[0].patchset, self._get_latest_patchset(change) + 1)
+        try:
+            for builder in builders:
+                if not self._find_passing_rerun(
+                    gerrit_host, change, builder, patchsets, since
+                ):
+                    return f"{builder.builder} has not passed since the failed run"
+            create_times = self._tryjob_create_times(change, passed_build_ids)
+        except self.m.step.StepFailure:
+            return "could not look up rerun tryjobs"
+        if create_times is None:
+            return "could not date passing tryjobs"
+        if create_times and now - min(create_times) > max_age:
+            return "passing tryjobs too old to reuse"
+        return None
 
     def _auto_submit_approver(
         self, change: Change, auto_submit_label: str
@@ -884,6 +1053,11 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                     presubmit_verified_label=presubmit_verified_label,
                     disable_reuse_footers=disable_reuse_footers,
                 )
+                # Without Presubmit-Verified, the failed tryjobs may still have
+                # passed on a manual rerun; see `rerun_tryjobs_reason`.
+                may_have_rerun_tryjobs = (
+                    not has_presubmit_verified and self._has_quota_notice(change)
+                )
 
                 # quota_bypass_attempted limits a revision to one backoff
                 # exemption. Once spent, a change that still needs a takeover is
@@ -891,7 +1065,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                 # the queue on every iteration.
                 may_take_over_quota = (
                     has_cq
-                    and has_presubmit_verified
+                    and (has_presubmit_verified or may_have_rerun_tryjobs)
                     and not change_state.quota_bypass_attempted
                 )
                 in_backoff = self._in_backoff(now, change_state)
@@ -920,7 +1094,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                             "CQ+2 already set by auto-submit, skipping"
                         )
                         continue
-                    if not has_presubmit_verified:
+                    if not has_presubmit_verified and not may_have_rerun_tryjobs:
                         presentation.step_text = "CQ+2 set by user but Presubmit-Verified missing/expired, skipping"
                         continue
                     try:
@@ -937,12 +1111,23 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                             "CQ+2 set by user but not waiting on quota, skipping"
                         )
                         continue
-                    reason, _ = self.unusable_tryjobs_reason(now, change, runs)
+                    if has_presubmit_verified:
+                        reason, _ = self.unusable_tryjobs_reason(now, change, runs)
+                        verified_by = "Presubmit-Verified"
+                    else:
+                        reason = self.rerun_tryjobs_reason(
+                            now,
+                            gerrit_host,
+                            change,
+                            runs,
+                            disable_reuse_footers=disable_reuse_footers,
+                        )
+                        verified_by = "failed tryjobs rerun and passed"
                     if reason:
                         presentation.step_text = f"{reason}, skipping"
                         continue
                     presentation.step_text = (
-                        "waiting on quota with Presubmit-Verified, taking over as bot"
+                        f"waiting on quota with {verified_by}, taking over as bot"
                     )
                     bypass_quota = True
                 else:

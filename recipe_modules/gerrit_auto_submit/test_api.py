@@ -8,7 +8,11 @@ import datetime
 
 from recipe_engine import recipe_test_api
 
-from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb2,
+    builder_common as builder_common_pb2,
+)
+from PB.go.chromium.org.luci.cv.api.config.v2 import config as config_pb
 from PB.go.chromium.org.luci.cv.api.v0 import (
     run as run_pb,
     service_runs as service_runs_pb,
@@ -110,6 +114,89 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
         if create_time is not None:
             build.create_time.FromDatetime(create_time)
         return build
+
+    def quota_notice_message(self, patchset=1):
+        """Creates the message CV posts when a run waits on the user's quota."""
+        return {
+            "id": f"msg_quota_{patchset}",
+            "author": {"_account_id": 62965, "name": "CQ Bot"},
+            "message": (
+                f"Patch Set {patchset}:\n\nUser user@google.com has exhausted "
+                "their run quota. This run will start once the quota balance "
+                "has recovered."
+            ),
+            "_revision_number": patchset,
+            "date": "2025-01-01 11:55:00.000000000",
+        }
+
+    def rerun_invocation(
+        self,
+        builder="linux",
+        status=tryjob_pb.TryjobStatus.FAILED,
+        build_id=TRYJOB_BUILD_ID,
+        triggered=True,
+    ):
+        """Creates a critical TryjobInvocation for a run that later failed."""
+        name = f"project/try/{builder}"
+        attempts = []
+        if triggered:
+            attempts.append(
+                tryjob_pb.TryjobInvocation.Attempt(
+                    status=status,
+                    result=tryjob_pb.TryjobResult(
+                        buildbucket=tryjob_pb.TryjobResult.Buildbucket(
+                            id=build_id,
+                            builder=builder_common_pb2.BuilderID(
+                                project="project", bucket="try", builder=builder
+                            ),
+                        )
+                    ),
+                )
+            )
+        return tryjob_pb.TryjobInvocation(
+            builder_config=config_pb.Verifiers.Tryjob.Builder(name=name),
+            status=status,
+            critical=True,
+            attempts=attempts,
+        )
+
+    def failed_run(
+        self,
+        invocations,
+        patchset=1,
+        create_time=datetime.datetime(2025, 1, 1, 10, 0, 0),
+        status=run_pb.Run.FAILED,
+    ):
+        """Creates an ended full CV run for change 3965."""
+        run = run_pb.Run(
+            status=status,
+            mode="FULL_RUN",
+            cls=[
+                run_pb.GerritChange(
+                    host="fuchsia-review.googlesource.com",
+                    change=3965,
+                    patchset=patchset,
+                )
+            ],
+            tryjob_invocations=invocations,
+        )
+        run.create_time.FromDatetime(create_time)
+        return run
+
+    def rerun_search(self, builder="linux", patchset=1, builds=(), error=False):
+        """Mocks the Buildbucket search for a passing rerun of `builder`."""
+        step_name = f"cq.3965.find passing rerun of {builder} on patchset {patchset}"
+        if error:
+            return self.step_data(
+                step_name,
+                self.m.json.output_stream(
+                    {"responses": [{"error": {"code": 14, "message": "unavailable"}}]},
+                    retcode=1,
+                ),
+            )
+        return self.m.buildbucket.simulated_search_results(
+            list(builds), step_name=step_name
+        )
 
     def cv_search_runs_test_data(
         self,
