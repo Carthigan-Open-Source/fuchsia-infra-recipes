@@ -38,6 +38,7 @@ DEFAULT_CREATE_TIMEOUT_SECS: int = 450
 DEFAULT_DELETE_TIMEOUT_SECS: int = 30
 DEFAULT_GET_ZONES_TIMEOUT_SECS: int = 60
 DEFAULT_WARMUP_TIMEOUT_SECS: int = 30
+DEFAULT_SWEEP_ORPHANS_TIMEOUT_SECS: int = 300
 
 
 class GCEDiskManager(recipe_api.RecipeApi):
@@ -266,6 +267,28 @@ class GCEDiskManager(recipe_api.RecipeApi):
         valid_zones = [z.strip() for z in zones_str.split(",") if z.strip()]
         step_result.presentation.step_text = f"Valid zones: {', '.join(valid_zones)}"
         return valid_zones
+
+    def sweep_orphaned_cache_disks(
+        self,
+        step_name: str,
+        projects: Sequence[str] | None = None,
+        zones: Sequence[str] | None = None,
+        orphan_grace_period: str | None = None,
+        timeout: int = DEFAULT_SWEEP_ORPHANS_TIMEOUT_SECS,
+    ) -> step_data.StepData:
+        """Sweeps orphaned GCE cache disks across specified projects and zones."""
+        args: list[str] = [
+            "sweep-orphaned-cache-disks",
+            "-log-level",
+            "info",
+        ]
+        if projects:
+            args.extend(["--projects", ",".join(projects)])
+        if zones:
+            args.extend(["--zones", ",".join(zones)])
+        if orphan_grace_period:
+            args.extend(["--orphan-grace-period", orphan_grace_period])
+        return self._run(step_name, args, timeout=timeout)
 
     def _run(
         self, step_name: str, args: list[Any], **kwargs: Any

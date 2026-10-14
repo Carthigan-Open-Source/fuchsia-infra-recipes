@@ -92,6 +92,12 @@ def RunSteps(api: DEPS) -> None:
         "test get valid snapshot zones",
         "fake-builder",
     )
+    api.gce_disk_manager.sweep_orphaned_cache_disks(
+        "test sweep orphaned cache disks",
+        projects=["project-a", "project-b"],
+        zones=["zone-a", "zone-b"],
+        orphan_grace_period="1h",
+    )
 
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
