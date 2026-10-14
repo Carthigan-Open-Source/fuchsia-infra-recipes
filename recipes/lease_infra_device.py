@@ -90,7 +90,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         "host_isolation": "cell",
     }
     if props.bot_id:
-        dimensions["bot_id"] = props.bot_id
+        dimensions["id"] = props.bot_id
     else:
         dimensions["device_type"] = device_type
 
