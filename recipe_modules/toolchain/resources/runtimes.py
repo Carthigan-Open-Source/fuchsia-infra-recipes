@@ -59,6 +59,7 @@ import re
 import shutil
 import subprocess
 import sys
+from typing import Any
 
 import jsonschema
 
@@ -93,7 +94,7 @@ SCHEMA = {
 }
 
 
-def read_soname_and_build_id(readelf, filename):
+def read_soname_and_build_id(readelf: str, filename: str) -> tuple[str | None, str]:
     with subprocess.Popen(
         [readelf, "-Wnd", filename], stdout=subprocess.PIPE, env={"LC_ALL": "C"}
     ) as p:
@@ -109,7 +110,13 @@ def read_soname_and_build_id(readelf, filename):
     return soname, build_id
 
 
-def strip_and_populate_build_id(build_id_path, runtime, debug_file, dist_path, objcopy):
+def strip_and_populate_build_id(
+    build_id_path: str,
+    runtime: str,
+    debug_file: str,
+    dist_path: str | None,
+    objcopy: str,
+) -> None:
     # If objcopy was supplied, assume the library still needs to be
     # stripped and build-id entries need to be created.
     if os.path.exists(build_id_path):
@@ -143,7 +150,15 @@ def strip_and_populate_build_id(build_id_path, runtime, debug_file, dist_path, o
             shutil.copyfile(build_id_path, runtime)
 
 
-def finalize_entry(dirname, build_id_repo, dist, readelf, dump_syms, objcopy, entry):
+def finalize_entry(
+    dirname: str,
+    build_id_repo: str,
+    dist: str | None,
+    readelf: str,
+    dump_syms: str | None,
+    objcopy: str | None,
+    entry: dict[str, Any],
+) -> dict[str, Any]:
     pattern = entry["dist"]
     filenames = glob.glob(os.path.join(dirname, pattern))
     if len(filenames) != 1:
@@ -154,7 +169,7 @@ def finalize_entry(dirname, build_id_repo, dist, readelf, dump_syms, objcopy, en
     filename = os.path.relpath(filenames[0], dirname)
     entry["dist"] = filename
 
-    def full_path(filename):
+    def full_path(filename: str) -> str:
         return os.path.realpath(os.path.join(dirname, filename))
 
     soname, build_id = read_soname_and_build_id(readelf, full_path(filename))
@@ -188,7 +203,7 @@ def finalize_entry(dirname, build_id_repo, dist, readelf, dump_syms, objcopy, en
     return entry
 
 
-def main():
+def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dir", default=os.getcwd(), help="runtime.json directory")
     parser.add_argument(

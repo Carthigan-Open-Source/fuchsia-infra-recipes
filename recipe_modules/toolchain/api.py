@@ -6,14 +6,18 @@ from __future__ import annotations
 
 import collections
 import re
+from collections.abc import Mapping, Sequence
 from functools import cached_property
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from google.protobuf import json_format as jsonpb
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api
 
-from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb2,
+    common as common_pb2,
+)
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -37,15 +41,15 @@ class ToolchainApi(recipe_api.RecipeApi):
 
     def strip_runtimes(
         self,
-        name,
-        spec,
-        path,
-        build_id_subpath,
-        readelf,
-        dump_syms=None,
-        objcopy=None,
-        dist=None,
-    ):
+        name: str,
+        spec: Sequence[Mapping[str, Any]],
+        path: config_types.Path,
+        build_id_subpath: str,
+        readelf: config_types.Path,
+        dump_syms: config_types.Path | None = None,
+        objcopy: config_types.Path | None = None,
+        dist: config_types.Path | str | None = None,
+    ) -> None:
         """Prepares runtimes for deployment and generates a runtime.json file.
 
         Given a spec in the schema of runtime.json, does the following:
@@ -106,19 +110,19 @@ class ToolchainApi(recipe_api.RecipeApi):
 
     def trigger_toolchain_build(
         self,
-        toolchain_name,
-        builders,
-        gitiles_repository=None,
-        gitiles_revision=None,
-        gitiles_ref="refs/heads/main",
-        properties=None,
-        bucket=None,
-        git_repository_info=None,
-        git_revision_info=None,
-        step_name=None,
-        use_trigger=False,
-        trigger_project="fuchsia",
-    ):
+        toolchain_name: str,
+        builders: Sequence[str],
+        gitiles_repository: str | None = None,
+        gitiles_revision: str | None = None,
+        gitiles_ref: str = "refs/heads/main",
+        properties: Mapping[str, Any] | None = None,
+        bucket: str | None = None,
+        git_repository_info: str | None = None,
+        git_revision_info: str | None = None,
+        step_name: str | None = None,
+        use_trigger: bool = False,
+        trigger_project: str = "fuchsia",
+    ) -> list[build_pb2.Build] | None:
         """Schedules a build of LLVM with newly built clang, but
         don't wait for it to finish.
 
@@ -230,19 +234,19 @@ class ToolchainApi(recipe_api.RecipeApi):
 
     def trigger_build(
         self,
-        toolchain_name,
-        gitiles_repository,
-        gitiles_revision,
-        digest,
-        builders,
-        gitiles_ref="refs/heads/main",
-        git_repository_info=None,
-        git_revision_info=None,
-        fuchsia_host="fuchsia.googlesource.com",
-        fuchsia_project="integration",
-        fuchsia_ref="refs/heads/releases/canary",
-        step_name=None,
-    ):
+        toolchain_name: str,
+        gitiles_repository: str,
+        gitiles_revision: str,
+        digest: str,
+        builders: Sequence[str],
+        gitiles_ref: str = "refs/heads/main",
+        git_repository_info: str | None = None,
+        git_revision_info: str | None = None,
+        fuchsia_host: str = "fuchsia.googlesource.com",
+        fuchsia_project: str = "integration",
+        fuchsia_ref: str = "refs/heads/releases/canary",
+        step_name: str | None = None,
+    ) -> None:
         """Schedules a build of Fuchsia with the newly built toolchain.
 
         Required args:
@@ -320,8 +324,11 @@ class ToolchainApi(recipe_api.RecipeApi):
             )
 
     def read_clang_version_from_build(
-        self, build_dir, do_2stage, is_instrumented=False
-    ):
+        self,
+        build_dir: config_types.Path,
+        do_2stage: bool,
+        is_instrumented: bool = False,
+    ) -> str:
         step_result = self.m.file.read_text(
             "Version.inc",
             build_dir
@@ -344,19 +351,19 @@ class ToolchainApi(recipe_api.RecipeApi):
 
     def generate_license(
         self,
-        llvm_dir,
-        pkg_dir,
-        projects,
-        libxml2_src_dir=None,
-        zlib_src_dir=None,
-        boringssl_src_dir=None,
-        curl_src_dir=None,
-        ncurses_src_dir=None,
-        libedit_src_dir=None,
-        libffi_src_dir=None,
-        cpython_src_dir=None,
-        is_lldb=False,
-    ):
+        llvm_dir: config_types.Path,
+        pkg_dir: config_types.Path,
+        projects: Sequence[str],
+        libxml2_src_dir: config_types.Path | None = None,
+        zlib_src_dir: config_types.Path | None = None,
+        boringssl_src_dir: config_types.Path | None = None,
+        curl_src_dir: config_types.Path | None = None,
+        ncurses_src_dir: config_types.Path | None = None,
+        libedit_src_dir: config_types.Path | None = None,
+        libffi_src_dir: config_types.Path | None = None,
+        cpython_src_dir: config_types.Path | None = None,
+        is_lldb: bool = False,
+    ) -> None:
         license_args = ["--include"] + [
             llvm_dir / project / "LICENSE.TXT" for project in projects
         ]
@@ -451,44 +458,56 @@ class ToolchainApi(recipe_api.RecipeApi):
             stdout=self.m.raw_io.output_text(leak_to=pkg_dir / "LICENSE"),
         )
 
-    def compiler_wrapper_flags(self):
+    def compiler_wrapper_flags(self) -> list[str]:
         return [
             "-DCMAKE_C_COMPILER_LAUNCHER={compiler_wrapper}",
             "-DCMAKE_CXX_COMPILER_LAUNCHER={compiler_wrapper}",
             "-DCMAKE_ASM_COMPILER_LAUNCHER={compiler_wrapper}",
         ]
 
-    def zlib_deps_flags(self, deps_dir, is_win=False, prefix=""):
+    def zlib_deps_flags(
+        self, deps_dir: config_types.Path, is_win: bool = False, prefix: str = ""
+    ) -> list[str]:
         return [
             f"-D{prefix}LLVM_ENABLE_ZLIB=FORCE_ON",
             f"-D{prefix}ZLIB_INCLUDE_DIR={deps_dir.joinpath('include')}",
             f"-D{prefix}ZLIB_LIBRARY={deps_dir.joinpath('lib', 'zs.lib' if is_win else 'libz.a')}",
         ]
 
-    def libxml2_deps_flags(self, deps_dir, prefix=""):
+    def libxml2_deps_flags(
+        self, deps_dir: config_types.Path, prefix: str = ""
+    ) -> list[str]:
         return [
             f"-D{prefix}LLVM_ENABLE_LIBXML2=FORCE_ON",
             f"-D{prefix}LibXml2_ROOT={deps_dir.joinpath('lib', 'cmake', 'libxml2-2.9.10')}",
         ]
 
-    def zstd_deps_flags(self, deps_dir, prefix=""):
+    def zstd_deps_flags(
+        self, deps_dir: config_types.Path, prefix: str = ""
+    ) -> list[str]:
         return [
             f"-D{prefix}LLVM_ENABLE_ZSTD=FORCE_ON",
             f"-D{prefix}zstd_DIR={deps_dir.joinpath('lib', 'cmake', 'zstd')}",
         ]
 
-    def curl_deps_flags(self, deps_dir, prefix=""):
+    def curl_deps_flags(
+        self, deps_dir: config_types.Path, prefix: str = ""
+    ) -> list[str]:
         return [
             f"-D{prefix}LLVM_ENABLE_CURL=FORCE_ON",
             f"-D{prefix}CURL_ROOT={deps_dir.joinpath('lib', 'cmake', 'CURL')}",
         ]
 
-    def openssl_deps_flags(self, deps_dir, prefix=""):
+    def openssl_deps_flags(
+        self, deps_dir: config_types.Path, prefix: str = ""
+    ) -> list[str]:
         return [
             f"-D{prefix}OpenSSL_ROOT={deps_dir.joinpath('lib', 'cmake', 'OpenSSL')}",
         ]
 
-    def httplib_deps_flags(self, deps_dir, prefix=""):
+    def httplib_deps_flags(
+        self, deps_dir: config_types.Path, prefix: str = ""
+    ) -> list[str]:
         return [
             f"-D{prefix}LLVM_ENABLE_HTTPLIB=FORCE_ON",
             f"-D{prefix}httplib_ROOT={deps_dir.joinpath('lib', 'cmake', 'httplib')}",
@@ -496,24 +515,29 @@ class ToolchainApi(recipe_api.RecipeApi):
 
     def toolchain_lit_flags(
         self,
-        resultdb_filename,
-        max_time=1800,
-        allow_empty_runs=False,
-        prefix="",
-    ):
+        resultdb_filename: str,
+        max_time: int = 1800,
+        allow_empty_runs: bool = False,
+        prefix: str = "",
+    ) -> list[str]:
         lit_args = f"--resultdb-output={resultdb_filename} -v --max-time={max_time}"
         if allow_empty_runs:
             lit_args += " --allow-empty-runs"
         return [f"-D{prefix}LLVM_LIT_ARGS={lit_args}"]
 
-    def toolchain_assertion_flags(self, props, prefix=""):
+    def toolchain_assertion_flags(self, props: Any, prefix: str = "") -> list[str]:
         options = []
         options.append(f"-D{prefix}LLVM_ENABLE_ASSERTIONS={props.enable_assertions}")
         options.append(f"-D{prefix}LLVM_ENABLE_BACKTRACES={props.enable_backtraces}")
         options.append(f"-D{prefix}LLVM_USE_SANITIZER={props.use_sanitizer}")
         return options
 
-    def toolchain_ml_inliner_flags(self, model_dir, tensorflow_path, prefix=""):
+    def toolchain_ml_inliner_flags(
+        self,
+        model_dir: config_types.Path,
+        tensorflow_path: str | config_types.Path,
+        prefix: str = "",
+    ) -> list[str]:
         return [
             f"-D{prefix}TENSORFLOW_AOT_PATH={tensorflow_path}",
             f"-D{prefix}LLVM_OVERRIDE_MODEL_HEADER_INLINERSIZEMODEL={model_dir.joinpath('InlinerSizeModel.h')}",
@@ -522,8 +546,12 @@ class ToolchainApi(recipe_api.RecipeApi):
         ]
 
     def toolchain_host_linker_flags(
-        self, platform, libcxx_a_path=None, prefix="", include_syslibs=False
-    ):
+        self,
+        platform: str,
+        libcxx_a_path: str | config_types.Path | None = None,
+        prefix: str = "",
+        include_syslibs: bool = False,
+    ) -> list[str]:
         options = []
         for mode in ["SHARED", "MODULE", "EXE"]:
             if platform == "linux":
@@ -540,14 +568,14 @@ class ToolchainApi(recipe_api.RecipeApi):
 
     def toolchain_native_compiler_flags(
         self,
-        platform,
-        cc_path,
-        cxx_path,
-        sysroot_path,
-        libcxx_a_path=None,
-        prefix="",
-        include_asm=False,
-    ):
+        platform: str,
+        cc_path: str | config_types.Path,
+        cxx_path: str | config_types.Path,
+        sysroot_path: str | config_types.Path | None,
+        libcxx_a_path: str | config_types.Path | None = None,
+        prefix: str = "",
+        include_asm: bool = False,
+    ) -> list[str]:
         options = [
             f"-D{prefix}CMAKE_C_COMPILER={cc_path}",
             f"-D{prefix}CMAKE_CXX_COMPILER={cxx_path}",
@@ -567,15 +595,24 @@ class ToolchainApi(recipe_api.RecipeApi):
 
         return options
 
-    def linux_sysroot_flags(self, triples, sysroot_path, prefix=""):
+    def linux_sysroot_flags(
+        self,
+        triples: Sequence[str],
+        sysroot_path: str | config_types.Path,
+        prefix: str = "",
+    ) -> list[str]:
         flags = []
         for triple in triples:
             flags.append(f"-D{prefix}LINUX_{triple}_SYSROOT={sysroot_path}")
         return flags
 
     def default_target_sysroot_flags(
-        self, linux_sysroot, focal_sysroot=None, fuchsia_sdk=None, prefix=""
-    ):
+        self,
+        linux_sysroot: str | config_types.Path,
+        focal_sysroot: str | config_types.Path | None = None,
+        fuchsia_sdk: str | config_types.Path | None = None,
+        prefix: str = "",
+    ) -> list[str]:
         triples = [
             "aarch64-unknown-linux-gnu",
             "armv7-unknown-linux-gnueabihf",
@@ -597,23 +634,27 @@ class ToolchainApi(recipe_api.RecipeApi):
 
         return options
 
-    def opencsd_deps_flags(self, deps_dir, prefix=""):
+    def opencsd_deps_flags(
+        self, deps_dir: config_types.Path, prefix: str = ""
+    ) -> list[str]:
         return [
             f"-D{prefix}LLVM_ENABLE_OPENCSD=FORCE_ON",
             f"-D{prefix}OPENCSD_ROOT={deps_dir}",
         ]
 
-    def toolchain_repo_flags(self):
+    def toolchain_repo_flags(self) -> list[str]:
         return [
             "-DCLANG_REPOSITORY_STRING={llvm_repo}",
         ]
 
-    def toolchain_lto_flags(self, lto_option="{lto_option}", prefix=""):
+    def toolchain_lto_flags(
+        self, lto_option: str = "{lto_option}", prefix: str = ""
+    ) -> list[str]:
         return [
             f"-D{prefix}LLVM_ENABLE_LTO={lto_option}",
         ]
 
-    def toolchain_base_flags(self, platform):
+    def toolchain_base_flags(self, platform: str) -> list[str]:
         options = [
             "-DCMAKE_MAKE_PROGRAM={ninja}",
             "-DCMAKE_INSTALL_PREFIX={install_prefix}",
@@ -658,7 +699,9 @@ class ToolchainApi(recipe_api.RecipeApi):
         )
         return options
 
-    def toolchain_base_args(self, platform, toolchain_dir):
+    def toolchain_base_args(
+        self, platform: str, toolchain_dir: config_types.Path
+    ) -> dict[str, config_types.Path]:
         return {
             "win": {
                 "cc": toolchain_dir.joinpath("bin", "clang-cl.exe"),
@@ -707,7 +750,7 @@ class ToolchainApi(recipe_api.RecipeApi):
 
     # TODO(fxbug.dev/476039801): Delete this once we confirm
     # get_pyyaml_python3 addresses all the pyyaml issues we encountered.
-    def get_pyyaml_vpython(self):
+    def get_pyyaml_vpython(self) -> tuple[str, config_types.Path]:
         result = self.m.python3(
             "which vpython3",
             [self.resource("which.py"), "vpython3"],
@@ -720,7 +763,7 @@ class ToolchainApi(recipe_api.RecipeApi):
         return vpython_path, self.resource("pyyaml.vpython")
 
     @cached_property
-    def python3_path(self):
+    def python3_path(self) -> config_types.Path:
         with self.m.step.nest("Setup Python3"):
             cipd_dir = self.m.path.start_dir / "python3_yaml"
             pkgs = self.m.cipd.EnsureFile()
@@ -751,64 +794,76 @@ class ToolchainApi(recipe_api.RecipeApi):
             )
             return exe_path
 
-    def with_prefix(self, prefix) -> PrefixToolchain:
+    def with_prefix(self, prefix: str) -> PrefixToolchain:
         return PrefixToolchain(self, prefix)
 
 
 class PrefixToolchain:
-    def __init__(self, toolchain_api, prefix):
+    def __init__(self, toolchain_api: ToolchainApi, prefix: str) -> None:
         self._api = toolchain_api
         self._prefix = prefix
 
-    def zlib_deps_flags(self, deps_dir, is_win=False):
+    def zlib_deps_flags(
+        self, deps_dir: config_types.Path, is_win: bool = False
+    ) -> list[str]:
         underlying = self._api
         return underlying.zlib_deps_flags(deps_dir, is_win, prefix=self._prefix)
 
-    def libxml2_deps_flags(self, deps_dir):
+    def libxml2_deps_flags(self, deps_dir: config_types.Path) -> list[str]:
         underlying = self._api
         return underlying.libxml2_deps_flags(deps_dir, prefix=self._prefix)
 
-    def zstd_deps_flags(self, deps_dir):
+    def zstd_deps_flags(self, deps_dir: config_types.Path) -> list[str]:
         underlying = self._api
         return underlying.zstd_deps_flags(deps_dir, prefix=self._prefix)
 
-    def curl_deps_flags(self, deps_dir):
+    def curl_deps_flags(self, deps_dir: config_types.Path) -> list[str]:
         underlying = self._api
         return underlying.curl_deps_flags(deps_dir, prefix=self._prefix)
 
-    def openssl_deps_flags(self, deps_dir):
+    def openssl_deps_flags(self, deps_dir: config_types.Path) -> list[str]:
         underlying = self._api
         return underlying.openssl_deps_flags(deps_dir, prefix=self._prefix)
 
-    def httplib_deps_flags(self, deps_dir):
+    def httplib_deps_flags(self, deps_dir: config_types.Path) -> list[str]:
         underlying = self._api
         return underlying.httplib_deps_flags(deps_dir, prefix=self._prefix)
 
-    def opencsd_deps_flags(self, deps_dir):
+    def opencsd_deps_flags(self, deps_dir: config_types.Path) -> list[str]:
         underlying = self._api
         return underlying.opencsd_deps_flags(deps_dir, prefix=self._prefix)
 
     def toolchain_lit_flags(
-        self, resultdb_filename, max_time=600, allow_empty_runs=False
-    ):
+        self,
+        resultdb_filename: str,
+        max_time: int = 600,
+        allow_empty_runs: bool = False,
+    ) -> list[str]:
         underlying = self._api
         return underlying.toolchain_lit_flags(
             resultdb_filename, max_time, allow_empty_runs, prefix=self._prefix
         )
 
-    def toolchain_assertion_flags(self, props):
+    def toolchain_assertion_flags(self, props: Any) -> list[str]:
         underlying = self._api
         return underlying.toolchain_assertion_flags(props, prefix=self._prefix)
 
-    def toolchain_ml_inliner_flags(self, model_dir, tensorflow_path):
+    def toolchain_ml_inliner_flags(
+        self,
+        model_dir: config_types.Path,
+        tensorflow_path: str | config_types.Path,
+    ) -> list[str]:
         underlying = self._api
         return underlying.toolchain_ml_inliner_flags(
             model_dir, tensorflow_path, prefix=self._prefix
         )
 
     def toolchain_host_linker_flags(
-        self, platform, libcxx_a_path=None, include_syslibs=False
-    ):
+        self,
+        platform: str,
+        libcxx_a_path: str | config_types.Path | None = None,
+        include_syslibs: bool = False,
+    ) -> list[str]:
         underlying = self._api
         return underlying.toolchain_host_linker_flags(
             platform,
@@ -819,13 +874,13 @@ class PrefixToolchain:
 
     def toolchain_native_compiler_flags(
         self,
-        platform,
-        cc_path,
-        cxx_path,
-        sysroot_path,
-        libcxx_a_path=None,
-        include_asm=False,
-    ):
+        platform: str,
+        cc_path: str | config_types.Path,
+        cxx_path: str | config_types.Path,
+        sysroot_path: str | config_types.Path | None,
+        libcxx_a_path: str | config_types.Path | None = None,
+        include_asm: bool = False,
+    ) -> list[str]:
         underlying = self._api
         return underlying.toolchain_native_compiler_flags(
             platform,
@@ -838,8 +893,11 @@ class PrefixToolchain:
         )
 
     def default_target_sysroot_flags(
-        self, linux_sysroot, focal_sysroot=None, fuchsia_sdk=None
-    ):
+        self,
+        linux_sysroot: str | config_types.Path,
+        focal_sysroot: str | config_types.Path | None = None,
+        fuchsia_sdk: str | config_types.Path | None = None,
+    ) -> list[str]:
         underlying = self._api
         return underlying.default_target_sysroot_flags(
             linux_sysroot,
@@ -848,10 +906,10 @@ class PrefixToolchain:
             prefix=self._prefix,
         )
 
-    def toolchain_lto_flags(self, lto_option="{lto_option}"):
+    def toolchain_lto_flags(self, lto_option: str = "{lto_option}") -> list[str]:
         underlying = self._api
         return underlying.toolchain_lto_flags(lto_option, prefix=self._prefix)
 
-    def __getattr__(self, name):
+    def __getattr__(self, name: str) -> Any:
         underlying = self._api
         return getattr(underlying, name)

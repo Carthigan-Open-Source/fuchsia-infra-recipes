@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -41,7 +42,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
 PROPS = InputProperties
 
 
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     with api.step.nest("ensure_packages"):
         with api.context(infra_steps=True):
             pkgs = api.cipd.EnsureFile()
@@ -245,6 +246,6 @@ def RunSteps(api: DEPS):
     _ = wrapper.python3_path
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield api.test("full") + api.buildbucket.ci_build()
     yield api.test("win") + api.platform.name("win") + api.buildbucket.ci_build()
