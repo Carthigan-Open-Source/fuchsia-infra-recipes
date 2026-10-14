@@ -45,10 +45,10 @@ DEFAULT_LEASE_DURATION_MINUTES = 60
 MAX_LEASE_DURATION_MINUTES = 60
 
 # Default pool
-DEFAULT_POOL = "fuchsia.tests.cell"
+DEFAULT_POOL = "fuchsia.tests"
 
 # Allowed device types. Only devices that have fuchsia cell host testbeds can be leased.
-ALLOWED_DEVICE_TYPES = {"Sorrel", "Iris"}
+ALLOWED_DEVICE_TYPES = {"Iris"}
 
 # Matches GCP service account email addresses.
 SERVICE_ACCOUNT_RE = re.compile(
@@ -156,18 +156,18 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("basic_test")
         + api.properties(
-            device_type="Sorrel",
+            device_type="Iris",
             service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
         )
     )
     yield (
         api.test("lease_task_failure", status="FAILURE")
         + api.properties(
-            device_type="Sorrel",
+            device_type="Iris",
             service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
         )
         + api.step_data(
-            "launch/collect.leased Sorrel",
+            "launch/collect.leased Iris",
             api.swarming.collect(
                 [
                     api.swarming.task_result(
@@ -183,11 +183,11 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("lease_task_infra_failure", status="INFRA_FAILURE")
         + api.properties(
-            device_type="Sorrel",
+            device_type="Iris",
             service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
         )
         + api.step_data(
-            "launch/collect.leased Sorrel",
+            "launch/collect.leased Iris",
             api.swarming.collect(
                 [
                     api.swarming.task_result(
@@ -203,7 +203,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("invalid_service_account", status="FAILURE")
         + api.properties(
-            device_type="Sorrel",
+            device_type="Iris",
             service_account="user@google.com",
         )
     )
@@ -227,7 +227,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("exceed_max_lease_duration", status="FAILURE")
         + api.properties(
-            device_type="Sorrel",
+            device_type="Iris",
             lease_duration_minutes=MAX_LEASE_DURATION_MINUTES + 1,
             service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
         )
@@ -236,7 +236,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("negative_lease_duration", status="FAILURE")
         + api.properties(
-            device_type="Sorrel",
+            device_type="Iris",
             lease_duration_minutes=-1,
             service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
         )

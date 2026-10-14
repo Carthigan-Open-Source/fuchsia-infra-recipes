@@ -65,12 +65,12 @@
       "-server",
       "https://example.swarmingserver.appspot.com",
       "-json-input",
-      "{\"requests\": [{\"name\": \"lease_infra_device\", \"priority\": \"200\", \"service_account\": \"my-service-account@fuchsia-infra.iam.gserviceaccount.com\", \"task_slices\": [{\"expiration_secs\": \"300\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/third_party/3pp/platform_tools/adb/linux-amd64\", \"path\": \".\", \"version\": \"latest\"}, {\"package_name\": \"fuchsia/third_party/fastboot/linux-amd64\", \"path\": \".\", \"version\": \"latest\"}, {\"package_name\": \"fuchsia/third_party/openssh-portable/linux-amd64\", \"path\": \".\", \"version\": \"latest\"}, {\"package_name\": \"fuchsia_internal/infra/foundation/go/lease_infra_device\", \"path\": \".\", \"version\": \"latest\"}]}, \"command\": [\"./linux-amd64/lease_infra_device\", \"-duration=60\", \"-public_key=\"], \"containment\": {\"containment_type\": \"NONE\"}, \"dimensions\": [{\"key\": \"device_type\", \"value\": \"Sorrel\"}, {\"key\": \"host_isolation\", \"value\": \"cell\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests.cell\"}], \"env\": [], \"env_prefixes\": [], \"execution_timeout_secs\": \"7200\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"io_timeout_secs\": \"7200\", \"outputs\": [], \"relative_cwd\": \"\"}, \"wait_for_capacity\": false}]}]}",
+      "{\"requests\": [{\"name\": \"lease_infra_device\", \"priority\": \"200\", \"service_account\": \"my-service-account@fuchsia-infra.iam.gserviceaccount.com\", \"task_slices\": [{\"expiration_secs\": \"300\", \"properties\": {\"cipd_input\": {\"packages\": [{\"package_name\": \"fuchsia/third_party/3pp/platform_tools/adb/linux-amd64\", \"path\": \".\", \"version\": \"latest\"}, {\"package_name\": \"fuchsia/third_party/fastboot/linux-amd64\", \"path\": \".\", \"version\": \"latest\"}, {\"package_name\": \"fuchsia/third_party/openssh-portable/linux-amd64\", \"path\": \".\", \"version\": \"latest\"}, {\"package_name\": \"fuchsia_internal/infra/foundation/go/lease_infra_device\", \"path\": \".\", \"version\": \"latest\"}]}, \"command\": [\"./linux-amd64/lease_infra_device\", \"-duration=60\", \"-public_key=\"], \"containment\": {\"containment_type\": \"NONE\"}, \"dimensions\": [{\"key\": \"device_type\", \"value\": \"Iris\"}, {\"key\": \"host_isolation\", \"value\": \"cell\"}, {\"key\": \"pool\", \"value\": \"fuchsia.tests\"}], \"env\": [], \"env_prefixes\": [], \"execution_timeout_secs\": \"7200\", \"grace_period_secs\": \"30\", \"idempotent\": false, \"io_timeout_secs\": \"7200\", \"outputs\": [], \"relative_cwd\": \"\"}, \"wait_for_capacity\": false}]}]}",
       "-json-output",
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "name": "launch/collect.lease Sorrel",
+    "name": "launch/collect.lease Iris",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -129,7 +129,7 @@
       "@@@STEP_LOG_LINE@json.input@            \"dimensions\": [@@@",
       "@@@STEP_LOG_LINE@json.input@              {@@@",
       "@@@STEP_LOG_LINE@json.input@                \"key\": \"device_type\",@@@",
-      "@@@STEP_LOG_LINE@json.input@                \"value\": \"Sorrel\"@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"value\": \"Iris\"@@@",
       "@@@STEP_LOG_LINE@json.input@              },@@@",
       "@@@STEP_LOG_LINE@json.input@              {@@@",
       "@@@STEP_LOG_LINE@json.input@                \"key\": \"host_isolation\",@@@",
@@ -137,7 +137,7 @@
       "@@@STEP_LOG_LINE@json.input@              },@@@",
       "@@@STEP_LOG_LINE@json.input@              {@@@",
       "@@@STEP_LOG_LINE@json.input@                \"key\": \"pool\",@@@",
-      "@@@STEP_LOG_LINE@json.input@                \"value\": \"fuchsia.tests.cell\"@@@",
+      "@@@STEP_LOG_LINE@json.input@                \"value\": \"fuchsia.tests\"@@@",
       "@@@STEP_LOG_LINE@json.input@              }@@@",
       "@@@STEP_LOG_LINE@json.input@            ],@@@",
       "@@@STEP_LOG_LINE@json.input@            \"env\": [],@@@",
@@ -178,7 +178,7 @@
       "net": 0
     },
     "infra_step": true,
-    "name": "launch/collect.leased Sorrel",
+    "name": "launch/collect.leased Iris",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
