@@ -17,4 +17,6 @@ message InputProperties {
   string service_account = 4;
   // REQUIRED. The ssh public key to use for the lease.
   string public_key = 5;
+  // The bot ID to lease.
+  string bot_id = 6;
 }

@@ -86,10 +86,13 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         )
 
     dimensions = {
-        "device_type": device_type,
         "pool": props.pool or DEFAULT_POOL,
         "host_isolation": "cell",
     }
+    if props.bot_id:
+        dimensions["bot_id"] = props.bot_id
+    else:
+        dimensions["device_type"] = device_type
 
     request = (
         api.swarming.task_request()
@@ -220,6 +223,15 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.properties(
             device_type="Iris",
             pool="fuchsia.custom.pool",
+            service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
+        )
+    )
+
+    yield (
+        api.test("custom_bot_id")
+        + api.properties(
+            device_type="Iris",
+            bot_id="fuchsia-iris-bot-001",
             service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
         )
     )
