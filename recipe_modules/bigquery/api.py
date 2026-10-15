@@ -4,9 +4,9 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api, step_data
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -17,11 +17,13 @@ class BigQueryApi(recipe_api.RecipeApi):
 
     m: DEPS
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self.project = None
 
-    def query(self, step_name, sql, json_output):
+    def query(
+        self, step_name: str, sql: str, json_output: config_types.Path
+    ) -> step_data.StepData:
         """Run a SQL query.
 
         Args:
@@ -44,11 +46,11 @@ class BigQueryApi(recipe_api.RecipeApi):
         return step
 
     @property
-    def _bigquery_tool(self):
+    def _bigquery_tool(self) -> config_types.Path:
         return self.m.cipd_ensure(
             self.resource("cipd.ensure"),
             "fuchsia/infra/bigquery/${platform}",
         )
 
-    def _run(self, step_name, args):
+    def _run(self, step_name: str, args: list[Any]) -> step_data.StepData:
         return self.m.step(step_name, [self._bigquery_tool] + args)
