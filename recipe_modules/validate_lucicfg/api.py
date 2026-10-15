@@ -5,13 +5,16 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Container, Iterator
 from typing import TYPE_CHECKING
 
 from recipe_engine import config_types, recipe_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builder_common as builder_common_pb2,
+    project_config as project_config_pb2,
 )
+from PB.go.chromium.org.luci.cv.api.config.v2 import config as cv_config_pb2
 from PB.recipe_modules.fuchsia.validate_lucicfg.options import Options
 
 from RECIPE_MODULES.fuchsia.validate_lucicfg.test_api import (
@@ -123,8 +126,12 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
                 )
 
     def _validate(
-        self, checkout_root, lucicfg_path, rel_starlark_path, generate_script
-    ):
+        self,
+        checkout_root: config_types.Path,
+        lucicfg_path: config_types.Path,
+        rel_starlark_path: str,
+        generate_script: str,
+    ) -> None:
         # Run within the checkout root so we can pass a relative path to
         # lucicfg, so any error messages will include relative paths rather than
         # system-specific absolute paths.
@@ -164,7 +171,9 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
                 )
             )
 
-    def _check_for_deployment_race_conditions(self, generated_dir):
+    def _check_for_deployment_race_conditions(
+        self, generated_dir: config_types.Path
+    ) -> None:
         """
         There are some types of LUCI config changes that introduce race
         conditions in the process of deploying the updated config files to their
@@ -278,7 +287,9 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
                     self.m.buildbucket_util.summary_message(msg, escape_markdown=False)
                 )
 
-    def _all_builder_names(self, project_name, bb_config):
+    def _all_builder_names(
+        self, project_name: str, bb_config: project_config_pb2.BuildbucketCfg
+    ) -> Iterator[str]:
         for bucket in bb_config.buckets:
             for builder in bucket.swarming.builders:
                 yield self.m.buildbucket_util.full_builder_name(
@@ -290,8 +301,11 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
                 )
 
     def _nonexistent_cq_builders(
-        self, cq_config, all_known_builders, all_known_projects
-    ):
+        self,
+        cq_config: cv_config_pb2.Config,
+        all_known_builders: Container[str],
+        all_known_projects: Container[str],
+    ) -> list[str]:
         """Checks that all builders in cq_config are known to Buildbucket.
 
         Returns the names of any CQ builders that aren't in the list of builders

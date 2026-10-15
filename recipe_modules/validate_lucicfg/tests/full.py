@@ -5,7 +5,9 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass
+from typing import Any
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
 
@@ -53,13 +55,13 @@ PROPERTIES = InputProperties
 _REMOTE = "https://fuchsia.googlesource.com/infra/config"
 
 
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     checkout_root, _ = api.git_checkout(_REMOTE)
     api.validate_lucicfg(checkout_root, props.validate_lucicfg_options)
 
 
-def GenTests(api: TEST_DEPS):
-    def properties(**kwargs):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def properties(**kwargs: Any) -> recipe_test_api.TestData:
         return api.properties(
             InputProperties(
                 validate_lucicfg_options=api.validate_lucicfg.options(**kwargs)

@@ -4,6 +4,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+from typing import Any
+
 from recipe_engine import recipe_test_api
 
 from PB.go.chromium.org.luci.cv.api.config.v2 import config as cv_config_pb2
@@ -26,7 +29,9 @@ class ValidateLucicfgTestApi(recipe_test_api.RecipeTestApi):
     NEW_BUILDERS_IN_CQ_MSG = NEW_BUILDERS_IN_CQ_MSG
     CQ_BUILDERS_DELETED_MSG = CQ_BUILDERS_DELETED_MSG
 
-    def cq_config(self, builders, includable_only=False):
+    def cq_config(
+        self, builders: Iterable[str], includable_only: bool = False
+    ) -> cv_config_pb2.Config:
         return cv_config_pb2.Config(
             config_groups=[
                 dict(
@@ -42,7 +47,7 @@ class ValidateLucicfgTestApi(recipe_test_api.RecipeTestApi):
             ]
         )
 
-    def options(self, **kwargs):
+    def options(self, **kwargs: Any) -> Options:
         return Options(
             starlark_paths=["main.star", "dev.star"],
             generated_dir="generated",
