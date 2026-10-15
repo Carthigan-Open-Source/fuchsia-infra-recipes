@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
@@ -58,7 +59,7 @@ PROPERTIES = InputProperties
 _PACKAGE = "fuchsia/test/package/${platform}"
 
 
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     checkout_dir = api.path.start_dir / "src"
     # Default upload_package to True in tests if not explicitly set,
     # to match the default behavior of the API.
@@ -78,7 +79,7 @@ def RunSteps(api: DEPS, props: InputProperties):
     api.assertions.assertEqual(result.commit, expect_commit)
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.buildbucket_util.test("delay_0_days")
         + api.platform.name("linux")
