@@ -4,10 +4,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from contextlib import contextmanager
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -22,12 +23,12 @@ GUARD_FILE_NAME = ".GUARD_FILE"
 class CacheApi(recipe_api.RecipeApi):
     m: DEPS
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self._enabled = set()
 
     @contextmanager
-    def guard(self, cache):
+    def guard(self, cache: str) -> Iterator[None]:
         """Context wrapping Swarming named cache writes.
 
         Ensures the named cache is purged if an error occurs during the context,
@@ -91,7 +92,9 @@ class CacheApi(recipe_api.RecipeApi):
         finally:
             self._enabled.remove(cache)
 
-    def _purge(self, cache, cache_path, full_delete=True):
+    def _purge(
+        self, cache: str, cache_path: config_types.Path, full_delete: bool = True
+    ) -> None:
         """Atomically purge the named cache.
 
         Removing the cache directory in-place is not atomic because all of its

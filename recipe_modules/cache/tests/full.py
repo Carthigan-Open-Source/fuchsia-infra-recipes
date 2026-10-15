@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
@@ -29,7 +30,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
     path: path_module.TEST_API
 
 
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     with api.cache.guard(cache="example"):
         api.step("echo", ["echo", "hello"])
 
@@ -54,7 +55,7 @@ def RunSteps(api: DEPS):
             pass
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("default")
         + api.path.exists(api.path.cache_dir.joinpath("example", ".GUARD_FILE"))
