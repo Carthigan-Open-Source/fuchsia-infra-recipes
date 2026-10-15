@@ -13,14 +13,15 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import os
 import sys
-import urllib.request
 from collections.abc import Iterable, Sequence
 from typing import Any
 
 BATCH_SIZE = 500
+REPORT_TEST_RESULTS_PATH = "/prpc/luci.resultsink.v1.Sink/ReportTestResults"
 
 
 def read_jsons(json_files: Iterable[str]) -> list[dict[str, Any]]:
@@ -44,21 +45,33 @@ def read_jsons(json_files: Iterable[str]) -> list[dict[str, Any]]:
 
 
 def upload_results(
-    test_results: Sequence[dict[str, Any]], url: str, auth_token: str
+    test_results: Sequence[dict[str, Any]], address: str, auth_token: str
 ) -> None:
-    for i in range(0, len(test_results), BATCH_SIZE):
-        batch = test_results[i : i + BATCH_SIZE]
-        req = urllib.request.Request(
-            url,
-            data=json.dumps({"testResults": batch}).encode("utf-8"),
-            headers={
-                "Content-Type": "application/json",
-                "Accept": "application/json",
-                "Authorization": "ResultSink %s" % auth_token,
-            },
-        )
-        with urllib.request.urlopen(req):
-            pass
+    headers = {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "Authorization": f"ResultSink {auth_token}",
+        "Connection": "keep-alive",
+    }
+    conn = http.client.HTTPConnection(address)
+    try:
+        for i in range(0, len(test_results), BATCH_SIZE):
+            batch = test_results[i : i + BATCH_SIZE]
+            conn.request(
+                "POST",
+                REPORT_TEST_RESULTS_PATH,
+                body=json.dumps({"testResults": batch}).encode("utf-8"),
+                headers=headers,
+            )
+            resp = conn.getresponse()
+            resp_body = resp.read()
+            if resp.status >= 400:
+                raise RuntimeError(
+                    f"ResultSink returned HTTP {resp.status} {resp.reason}: "
+                    f"{resp_body.decode('utf-8', errors='replace')}"
+                )
+    finally:
+        conn.close()
 
 
 def main() -> int:
@@ -89,12 +102,7 @@ def main() -> int:
     if not test_results:
         print("Empty test results: skipping")
         return 0
-    url = str.format(
-        "http://{}/prpc/luci.resultsink.v1.Sink/{}",
-        sink["address"],
-        "ReportTestResults",
-    )
-    upload_results(test_results, url, sink["auth_token"])
+    upload_results(test_results, sink["address"], sink["auth_token"])
     return 0
 
 
