@@ -5,9 +5,10 @@
 from __future__ import annotations
 
 import datetime
+from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -20,12 +21,12 @@ class CasUtilApi(recipe_api.RecipeApi):
 
     def upload(
         self,
-        staging_dir,
-        upload_paths=(),
-        step_name=None,
-        output_property=None,
-        log_level="debug",
-    ):
+        staging_dir: config_types.Path,
+        upload_paths: Sequence[config_types.Path] = (),
+        step_name: str | None = None,
+        output_property: str | None = None,
+        log_level: str = "debug",
+    ) -> str:
         """Returns the digest of the archived tree created from the provided
         staging_dir.
 
@@ -37,7 +38,7 @@ class CasUtilApi(recipe_api.RecipeApi):
                 the digest.
         """
 
-        def do_upload(step_name):
+        def do_upload(step_name: str) -> str:
             # TODO(https://fxbug.dev/495460099): Remove retries after the `cas`
             # CLI retries internally in a way that reduces the rate of upload
             # timeouts when load-balanced to slow CAS backends.
@@ -69,7 +70,13 @@ class CasUtilApi(recipe_api.RecipeApi):
             cas_digest = do_upload(step_name or "archive")
         return cas_digest
 
-    def download(self, digest, output_dir, step_name=None, cas_instance=None):
+    def download(
+        self,
+        digest: str,
+        output_dir: config_types.Path,
+        step_name: str | None = None,
+        cas_instance: str | None = None,
+    ) -> None:
         """Downloads the archive with the CAS digest into output_dir."""
         if not cas_instance:
             cas_instance = self.m.cas.instance

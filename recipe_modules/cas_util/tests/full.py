@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -19,7 +20,7 @@ class DEPS(recipe_api.RecipeScriptApi):
     path: path_module.API
 
 
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     dir_path = api.path.cleanup_dir / "dir-to-upload"
     tree = api.file.symlink_tree(dir_path)
     temp_dir = api.path.mkdtemp()
@@ -40,5 +41,5 @@ def RunSteps(api: DEPS):
     api.cas_util.download("", api.path.cleanup_dir / "output_dir")
 
 
-def GenTests(api: recipe_test_api.RecipeTestApi):
+def GenTests(api: recipe_test_api.RecipeTestApi) -> Iterator[recipe_test_api.TestData]:
     yield api.test("basic")
