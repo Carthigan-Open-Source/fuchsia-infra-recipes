@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
@@ -40,7 +41,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
     time: time_module.TEST_API
 
 
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     repo_url = api.properties.get("repo_url")
     min_baking_delay_days = api.properties.get("min_baking_delay_days", 1)
     readonly = api.properties.get("readonly", None)
@@ -77,8 +78,8 @@ def RunSteps(api: DEPS):
             pres.properties["latest_tag"] = latest
 
 
-def GenTests(api: TEST_DEPS):
-    def build_with_bucket(bucket):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def build_with_bucket(bucket: str) -> recipe_test_api.TestData:
         return api.buildbucket.try_build(
             project="fuchsia",
             bucket=bucket,

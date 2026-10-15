@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
@@ -23,7 +24,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
     properties: properties_module.TEST_API
 
 
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     url = api.properties.get("url")
     ref = api.properties.get("ref", None)
     expected = api.properties.get("expected")
@@ -34,7 +35,7 @@ def RunSteps(api: DEPS):
     )
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     cases = [
         (
             "fuchsia_3p",

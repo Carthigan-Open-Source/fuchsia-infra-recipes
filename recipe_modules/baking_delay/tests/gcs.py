@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
@@ -35,7 +36,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
     raw_io: raw_io_module.TEST_API
 
 
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     readonly_override = api.properties.get("readonly_override", None)
 
     # Test GCS list
@@ -54,8 +55,8 @@ def RunSteps(api: DEPS):
         )
 
 
-def GenTests(api: TEST_DEPS):
-    def build_with_bucket(bucket):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def build_with_bucket(bucket: str) -> recipe_test_api.TestData:
         return api.buildbucket.try_build(
             project="fuchsia",
             bucket=bucket,
