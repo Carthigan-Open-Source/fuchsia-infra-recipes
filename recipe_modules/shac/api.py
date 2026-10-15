@@ -38,7 +38,7 @@ class ShacFindings:
 class ShacApi(recipe_api.RecipeApi):
     m: DEPS
 
-    def _resultdb_wrap(self, cmd, *args, **kwargs):
+    def _resultdb_wrap(self, cmd: list[Any], *args: Any, **kwargs: Any) -> list[Any]:
         if self.m.resultdb.enabled:
             return self.m.resultdb.wrap(cmd, *args, **kwargs)
         return cmd  # pragma: no cover
@@ -411,7 +411,7 @@ class ShacApi(recipe_api.RecipeApi):
         ) or finding.location.file_path in self._changed_files(root)
 
     @functools.lru_cache(maxsize=100)
-    def _read_file_lines(self, root: config_types.Path, path: str):
+    def _read_file_lines(self, root: config_types.Path, path: str) -> list[str]:
         return self.m.file.read_text(f"read {path}", root / path).split("\n")
 
     def _fail_if_missing_label(self, result: sarif_pb2.Result) -> str | None:
