@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -19,14 +19,14 @@ class BuildSetLookupApi(recipe_api.RecipeApi):
 
     def __call__(
         self,
-        step_name,
-        builder,
-        buildset,
-        build_status=None,
-        leak_to=None,
-        retries=0,
-        interval=0,
-    ):
+        step_name: str,
+        builder: str,
+        buildset: str,
+        build_status: int | None = None,
+        leak_to: config_types.Path | None = None,
+        retries: int = 0,
+        interval: int = 0,
+    ) -> str:
         """Retrieves the build ID for a given buildset and builder ID.
 
         Args:
@@ -76,7 +76,7 @@ class BuildSetLookupApi(recipe_api.RecipeApi):
                 return step.stdout
 
     @property
-    def _buildsetlookup_client(self):
+    def _buildsetlookup_client(self) -> config_types.Path:
         return self.m.cipd_ensure(
             self.resource("cipd.ensure"),
             "fuchsia/infra/buildsetlookup/${platform}",

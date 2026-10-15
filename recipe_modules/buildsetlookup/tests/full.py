@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -16,7 +17,7 @@ class DEPS(recipe_api.RecipeScriptApi):
     buildsetlookup: buildsetlookup_module.API
 
 
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     api.buildsetlookup(
         step_name="test",
         builder="fuchsia/ci/core.64-release",
@@ -28,7 +29,7 @@ def RunSteps(api: DEPS):
     )
 
 
-def GenTests(api: recipe_test_api.RecipeTestApi):
+def GenTests(api: recipe_test_api.RecipeTestApi) -> Iterator[recipe_test_api.TestData]:
     yield api.test("retry_into_success") + api.step_data("test.attempt 0", retcode=1)
     yield (
         api.test("retry_multi_failure", status="INFRA_FAILURE")
