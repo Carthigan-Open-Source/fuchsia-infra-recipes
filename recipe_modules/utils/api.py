@@ -12,7 +12,7 @@ Top-level functions stored in __init__.py can be imported and used directly
 from __future__ import annotations
 
 import traceback
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from typing import TYPE_CHECKING, Any
 
 from recipe_engine import recipe_api
@@ -26,14 +26,14 @@ class UtilsApi(recipe_api.RecipeApi):
 
     def retry(
         self,
-        func,
-        max_attempts,
+        func: Callable[..., Any],
+        max_attempts: int,
         *,
         sleep: int | float = 5.0,
         backoff_factor: int | float = 1.5,
-        args: Sequence[any] = (),
+        args: Sequence[Any] = (),
         kwargs: Mapping[str, Any] | None = None,
-    ):
+    ) -> Any:
         """Retry the given function with exponential backoff.
 
         Args:
@@ -65,7 +65,7 @@ class UtilsApi(recipe_api.RecipeApi):
             self.m.time.sleep(sleep)
             sleep *= backoff_factor
 
-    def traceback_format_exc(self):
+    def traceback_format_exc(self) -> str:
         """Simplify expectation file representation of exceptions.
 
         If in recipe unit testing, reduce the output of the exception to just

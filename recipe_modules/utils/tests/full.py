@@ -4,10 +4,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import timedelta
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import recipe_api, recipe_test_api, step_data
 
 from RECIPE_MODULES.fuchsia import utils as utils_module
 from RECIPE_MODULES.fuchsia.utils import nice_duration, pluralize
@@ -20,19 +21,19 @@ class DEPS(recipe_api.RecipeScriptApi):
     utils: utils_module.API
 
 
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     test_retry(api)
     test_nice_duration()
     test_pluralize()
     test_traceback_format_exc(api)
 
 
-def test_retry(api: DEPS):
+def test_retry(api: DEPS) -> None:
     max_attempts = 2
 
     call_count = {"count": 0}
 
-    def func_to_retry():
+    def func_to_retry() -> None:
         call_count["count"] += 1
         api.step.empty("step to retry")
         # Only the last attempt is successful.
@@ -45,7 +46,7 @@ def test_retry(api: DEPS):
 
     call_count = {"count": 0}
 
-    def raising_func():
+    def raising_func() -> step_data.StepData:
         call_count["count"] += 1
         return api.step.empty("failing step to retry", status=api.step.FAILURE)
 
@@ -59,7 +60,7 @@ def test_retry(api: DEPS):
     assert call_count["count"] == max_attempts
 
 
-def test_nice_duration():
+def test_nice_duration() -> None:
     test_cases = {
         timedelta(seconds=0): "0s",
         timedelta(seconds=0.5): "0.5s",
@@ -72,7 +73,7 @@ def test_nice_duration():
         assert actual == expected, f"{actual} != {expected}"
 
 
-def test_pluralize():
+def test_pluralize() -> None:
     assert pluralize("cat", 2) == "2 cats"
     assert pluralize("cat", 1) == "1 cat"
     assert pluralize("cat", 0) == "0 cats"
@@ -83,7 +84,7 @@ def test_pluralize():
 # Test that the interface of traceback_format_exc() stays the same
 # whether or not its test mode is enabled.  As a side effect, this
 # enables its test mode (prune_tracebacks_for_testing()).
-def test_traceback_format_exc(api: DEPS):
+def test_traceback_format_exc(api: DEPS) -> None:
     text = ""
     try:
         raise AssertionError()
@@ -93,5 +94,5 @@ def test_traceback_format_exc(api: DEPS):
     assert "line " not in text, repr(text)
 
 
-def GenTests(api: recipe_test_api.RecipeTestApi):
+def GenTests(api: recipe_test_api.RecipeTestApi) -> Iterator[recipe_test_api.TestData]:
     yield api.test("basic")

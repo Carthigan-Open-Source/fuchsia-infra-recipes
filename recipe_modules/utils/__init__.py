@@ -8,6 +8,7 @@ import collections
 import datetime
 import functools
 import operator
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api
@@ -28,7 +29,11 @@ class DEPS(recipe_api.RecipeScriptApi):
 # Example: `from RECIPE_MODULES.fuchsia.utils import pluralize`
 
 
-def pluralize(singular, items_or_count, plural=None):
+def pluralize(
+    singular: str,
+    items_or_count: int | collections.abc.Sized,
+    plural: str | None = None,
+) -> str:
     """Conditionally pluralizes a noun with its count.
 
     Examples:
@@ -57,7 +62,7 @@ def pluralize(singular, items_or_count, plural=None):
     return f"{int(count)} {noun}"
 
 
-def product(nums):
+def product(nums: Iterable[int | float]) -> int | float:
     return functools.reduce(operator.mul, nums)
 
 
