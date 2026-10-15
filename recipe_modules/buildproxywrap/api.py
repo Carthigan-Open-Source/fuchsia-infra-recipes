@@ -3,16 +3,24 @@
 # found in the LICENSE file.
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from collections.abc import Iterable, Iterator, Mapping, Sequence
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api, step_data
 
 if TYPE_CHECKING:
     from . import DEPS
 
 
 class BuildProxyWrapInstance:
-    def __init__(self, api, bpw_cfg, bpw, socat, auth_wrapper):
+    def __init__(
+        self,
+        api: DEPS,
+        bpw_cfg: Sequence[Mapping[str, Any]],
+        bpw: config_types.Path,
+        socat: config_types.Path,
+        auth_wrapper: config_types.Path,
+    ) -> None:
         """Provides necessary state to run sandboxed builds with buildproxywrap.
 
         Args:
@@ -30,7 +38,7 @@ class BuildProxyWrapInstance:
         self._socat = socat
         self._auth_wrapper = auth_wrapper
 
-    def env(self):
+    def env(self) -> dict[str, config_types.Path]:
         """Constructs the set of environment variables used by buildproxywrap.
 
         Environment variable values that denote socket file paths are converted
@@ -44,7 +52,9 @@ class BuildProxyWrapInstance:
             for entry in self._bpw_cfg
         }
 
-    def proxied_step(self, step_name, inner_cmd, **kwargs):
+    def proxied_step(
+        self, step_name: str, inner_cmd: Iterable[Any], **kwargs: Any
+    ) -> step_data.StepData:
         """
         Constructs a step that runs command inner_cmd with buildproxywrap.
 
@@ -73,7 +83,7 @@ class BuildProxyWrapInstance:
             **kwargs,
         )
 
-    def auth_proxied_cmd(self, cmd):
+    def auth_proxied_cmd(self, cmd: list[Any]) -> list[Any]:
         """Wrap command cmd by a proxy server to forward ADC auth requests.
 
         This is meant to be run during sandboxed builds because without it, ADC
@@ -92,7 +102,7 @@ class BuildProxyWrapInstance:
             self._socat,
         ] + cmd
 
-    def ro_mounts(self):
+    def ro_mounts(self) -> Iterator[str]:
         """Returns the read-only mounts needed for sandboxed builds.
 
         Returns:
@@ -108,7 +118,7 @@ class BuildProxyWrapInstance:
             ],
         )
 
-    def rw_mounts(self):
+    def rw_mounts(self) -> Iterator[str]:
         """Returns the read-write mounts needed for sandboxed builds.
 
         Returns:
@@ -154,7 +164,7 @@ class BuildProxyWrapApi(recipe_api.RecipeApi):
         auth_wrapper = self.resource("auth_wrapper.sh")
         return BuildProxyWrapInstance(self.m, bpw_cfg, bpw, socat, auth_wrapper)
 
-    def _render_config(self, cfg):
+    def _render_config(self, cfg: config_types.Path) -> list[dict[str, Any]]:
         """Substitutes placeholders in buildproxywrap configuration.
 
         Args:

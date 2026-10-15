@@ -11,12 +11,12 @@ import os
 import string
 
 
-def _eval_gce_meta_placeholders():
+def _eval_gce_meta_placeholders() -> dict[str, str]:
     """Get the address at which GCE metadata server is running."""
     return {"luci_gce_meta": os.environ["GCE_METADATA_HOST"]}
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(
         description="Writes an output file after substituting ${} placeholders in the input file.",
     )
