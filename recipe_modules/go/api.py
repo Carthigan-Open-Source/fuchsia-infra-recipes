@@ -5,9 +5,10 @@
 from __future__ import annotations
 
 import functools
-from typing import TYPE_CHECKING
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api, step_data
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -18,35 +19,58 @@ class GoApi(recipe_api.RecipeApi):
 
     m: DEPS
 
-    def build(self, args, step_name="go build"):
+    def build(
+        self,
+        args: Sequence[str | config_types.Path],
+        step_name: str = "go build",
+    ) -> step_data.StepData:
         cmd = [
             "build",
             *args,
         ]
         return self._run(step_name, cmd)
 
-    def test(self, args, step_name="go test", **kwargs):
+    def test(
+        self,
+        args: Sequence[str | config_types.Path],
+        step_name: str = "go test",
+        **kwargs: Any,
+    ) -> step_data.StepData:
         cmd = [
             "test",
             *args,
         ]
         return self._run(step_name, cmd, **kwargs)
 
-    def list(self, args, step_name="go list", **kwargs):
+    def list(
+        self,
+        args: Sequence[str | config_types.Path],
+        step_name: str = "go list",
+        **kwargs: Any,
+    ) -> step_data.StepData:
         cmd = [
             "list",
             *args,
         ]
         return self._run(step_name, cmd, **kwargs)
 
-    def install(self, args, step_name="go install"):
+    def install(
+        self,
+        args: Sequence[str | config_types.Path],
+        step_name: str = "go install",
+    ) -> step_data.StepData:
         cmd = [
             "install",
             *args,
         ]
         return self._run(step_name, cmd)
 
-    def _run(self, step_name, args, **kwargs):
+    def _run(
+        self,
+        step_name: str,
+        args: Sequence[str | config_types.Path],
+        **kwargs: Any,
+    ) -> step_data.StepData:
         env = {
             "GOROOT": self.go_root,
             # Clang is needed for cgo.
@@ -69,11 +93,11 @@ class GoApi(recipe_api.RecipeApi):
                 )
 
     @property
-    def go_bin(self):
+    def go_bin(self) -> config_types.Path:
         return self.go_root / "bin"
 
     @functools.cached_property
-    def go_root(self):
+    def go_root(self) -> config_types.Path:
         with self.m.step.nest("ensure go"), self.m.context(infra_steps=True):
             # Force-install the linux sysroot and clang so the installation
             # steps don't pollute the top level.
@@ -88,7 +112,7 @@ class GoApi(recipe_api.RecipeApi):
             )
 
     @functools.cached_property
-    def _clang(self):
+    def _clang(self) -> config_types.Path:
         return self.m.cipd_ensure(
             self.resource("clang/cipd.ensure"),
             "fuchsia/third_party/clang/${platform}",
