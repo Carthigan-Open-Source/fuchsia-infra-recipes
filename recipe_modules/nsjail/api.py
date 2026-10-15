@@ -6,7 +6,8 @@ from __future__ import annotations
 
 import collections
 import functools
-from typing import TYPE_CHECKING
+from collections.abc import Iterable, Mapping, Sequence
+from typing import TYPE_CHECKING, Any
 
 from recipe_engine import config_types, recipe_api
 
@@ -19,7 +20,12 @@ NSJAIL_PKG = "infra/3pp/tools/nsjail/${platform}"
 class NsjailCmdBuilder:
     """NsjailCmdBuilder builds a command to run an nsjail sandbox."""
 
-    def __init__(self, api, bin_path, dumb_init_path):
+    def __init__(
+        self,
+        api: DEPS,
+        bin_path: config_types.Path,
+        dumb_init_path: config_types.Path,
+    ) -> None:
         self._api = api
 
         self._path_parts = collections.deque()
@@ -30,10 +36,10 @@ class NsjailCmdBuilder:
         self._symlinks = {}
         self._env = {}
 
-    def _prepend_to_path(self, val):
+    def _prepend_to_path(self, val: str | config_types.Path) -> None:
         self._path_parts.appendleft(val)
 
-    def build(self, subcmd):
+    def build(self, subcmd: Sequence[str | config_types.Path]) -> list[Any]:
         """
         Build an nsjail command that wraps the given subcmd.
 
@@ -119,7 +125,7 @@ class NsjailCmdBuilder:
         cmd.extend(subcmd)
         return cmd
 
-    def add_ro_mounts(self, mounts):
+    def add_ro_mounts(self, mounts: Iterable[str | config_types.Path]) -> None:
         """
         Adds a set of read-only mounts to the sandbox.
 
@@ -128,7 +134,7 @@ class NsjailCmdBuilder:
         """
         self._ro_mounts.extend(mounts)
 
-    def add_rw_mounts(self, mounts):
+    def add_rw_mounts(self, mounts: Iterable[str | config_types.Path]) -> None:
         """
         Adds a set of read-write mounts to the sandbox.
 
@@ -137,7 +143,7 @@ class NsjailCmdBuilder:
         """
         self._rw_mounts.extend(mounts)
 
-    def add_env_vars(self, env_vars):
+    def add_env_vars(self, env_vars: Mapping[str, str | config_types.Path]) -> None:
         """
         Adds a set of environment variables to add to the sandbox.
 
@@ -146,7 +152,7 @@ class NsjailCmdBuilder:
         """
         self._env.update(env_vars)
 
-    def add_symlinks(self, symlinks):
+    def add_symlinks(self, symlinks: Mapping[str, str]) -> None:
         """
         Adds a set of symlinks to add to the sandbox.
 
@@ -156,7 +162,7 @@ class NsjailCmdBuilder:
         """
         self._symlinks.update(symlinks)
 
-    def add_luci_git(self):
+    def add_luci_git(self) -> None:
         """
         Adds the paths containing the git wrapper and git binary provisioned
         by LUCI environments to the sandbox.
@@ -171,7 +177,7 @@ class NsjailCmdBuilder:
         for p in paths:
             self._mount_git_and_exec_path(p)
 
-    def add_linux_tools(self):
+    def add_linux_tools(self) -> None:
         """
         Adds a set of linux tools we expect most programs in infra to use.
         """
@@ -257,7 +263,7 @@ class NsjailCmdBuilder:
         for p in sorted(path_additions):
             self._prepend_to_path(p)
 
-    def _mount_git_and_exec_path(self, git_path):
+    def _mount_git_and_exec_path(self, git_path: str) -> None:
         self.add_ro_mounts([git_path])
         self._prepend_to_path(self._api.path.dirname(git_path))
         # Just mounting `git` is not sufficient because many Git subcommands
@@ -275,13 +281,13 @@ class NsjailApi(recipe_api.RecipeApi):
 
     m: DEPS
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         # Cache repeated calls to `_which()`.
         self._which_cache = {}
 
     @functools.cached_property
-    def tool_metadata(self):
+    def tool_metadata(self) -> tuple[str, str]:
         version = self.m.cipd_ensure.get_packages(
             "read nsjail package",
             self.resource("nsjail/cipd.ensure"),
@@ -290,7 +296,7 @@ class NsjailApi(recipe_api.RecipeApi):
         return NSJAIL_PKG, version
 
     @property
-    def _nsjail_tool(self):
+    def _nsjail_tool(self) -> config_types.Path:
         """Fetch and provision nsjail from CIPD."""
         return self.m.cipd_ensure(
             self.resource("nsjail/cipd.ensure"),
@@ -298,7 +304,7 @@ class NsjailApi(recipe_api.RecipeApi):
         )
 
     @property
-    def _dumb_init_tool(self):
+    def _dumb_init_tool(self) -> config_types.Path:
         """Fetch and provision dumb_init from CIPD."""
         return self.m.cipd_ensure(
             self.resource("dumb_init/cipd.ensure"),
@@ -307,14 +313,14 @@ class NsjailApi(recipe_api.RecipeApi):
 
     def sandboxed_cmd(
         self,
-        cmd,
-        env=None,
-        symlinks=None,
-        ro_mounts=None,
-        rw_mounts=None,
-        use_linux_tools=False,
-        use_luci_git=False,
-    ):
+        cmd: Sequence[str | config_types.Path],
+        env: Mapping[str, str | config_types.Path] | None = None,
+        symlinks: Mapping[str, str] | None = None,
+        ro_mounts: Iterable[str | config_types.Path] | None = None,
+        rw_mounts: Iterable[str | config_types.Path] | None = None,
+        use_linux_tools: bool = False,
+        use_luci_git: bool = False,
+    ) -> list[Any]:
         """
         Constructs and returns a cmd that runs the given cmd in a sandbox.
 
@@ -347,7 +353,13 @@ class NsjailApi(recipe_api.RecipeApi):
             b.add_luci_git()
         return b.build(cmd)
 
-    def _which(self, name, *tools, include_all=False, test_output_lines=()):
+    def _which(
+        self,
+        name: str,
+        *tools: str,
+        include_all: bool = False,
+        test_output_lines: Sequence[str] = (),
+    ) -> list[str]:
         """Look up the absolute paths to executables on $PATH."""
         cmd = ["which"]
         if include_all:
