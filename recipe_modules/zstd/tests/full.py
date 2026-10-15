@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -18,12 +19,12 @@ class DEPS(recipe_api.RecipeScriptApi):
     zstd: zstd_module.API
 
 
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     api.zstd.build(
         cmake_extra_args=["-CMAKE_ARG=foo"],
         install_dir=api.path.start_dir / "install",
     )
 
 
-def GenTests(api: recipe_test_api.RecipeTestApi):
+def GenTests(api: recipe_test_api.RecipeTestApi) -> Iterator[recipe_test_api.TestData]:
     yield api.test("basic")
