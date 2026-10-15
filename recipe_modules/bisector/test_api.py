@@ -23,8 +23,8 @@ class BisectorTestApi(recipe_test_api.RecipeTestApi):
         passing_blamelist: Sequence[str] = (),
         failing_blamelist: Sequence[str] = (),
         remote: str = "https://pigweed.googlesource.com/pigweed/pigweed",
-    ):
-        def commit(shorthash: str):
+    ) -> recipe_test_api.TestData:
+        def commit(shorthash: str) -> Commit:
             fullhash = (shorthash * 40)[0:40]
 
             return Commit(
@@ -39,7 +39,7 @@ class BisectorTestApi(recipe_test_api.RecipeTestApi):
         )
         return self.m.properties(**{"$fuchsia/bisector": props})
 
-    def not_in_bisection(self):
+    def not_in_bisection(self) -> recipe_test_api.TestData:
         return self.in_bisection(False)  # pragma: no cover
 
     def options(
@@ -49,9 +49,9 @@ class BisectorTestApi(recipe_test_api.RecipeTestApi):
         excluded_buckets: Sequence[str] = (),
         dry_run: bool = False,
         max_triggered_builds: int = 0,
-        consoles=(),
-        failed_builds_threshold=0,
-    ):
+        consoles: Sequence[str] = (),
+        failed_builds_threshold: int = 0,
+    ) -> Options:
         opts = Options(
             dry_run=dry_run,
             max_triggered_builds=max_triggered_builds,

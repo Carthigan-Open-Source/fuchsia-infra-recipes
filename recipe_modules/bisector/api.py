@@ -139,7 +139,7 @@ class BisectorApi(recipe_api.RecipeApi):
         self._props = props
 
     @property
-    def enabled(self):
+    def enabled(self) -> bool:
         return self._props.enabled
 
     def include_bucket(self, props: BisectorOptions, bucket: str) -> bool:
@@ -247,7 +247,7 @@ class BisectorApi(recipe_api.RecipeApi):
 
         # If the builder hasn't recently passed, we don't have a
         # known good commit and can't bisect.
-        def is_bisector_build(build):
+        def is_bisector_build(build: build_pb.Build) -> bool:
             return any(
                 tag.key == USER_AGENT_KEY and tag.value == BISECTOR_USER_AGENT
                 for tag in build.tags
@@ -282,7 +282,7 @@ class BisectorApi(recipe_api.RecipeApi):
             # this builder to run quickly.)
             self.m.time.sleep(10.0)
 
-            def gitiles_log():
+            def gitiles_log() -> list[dict[str, Any]]:
                 with self.m.time.timeout(30):
                     return self.m.gitiles.log(
                         url=remote.url,
@@ -381,7 +381,7 @@ class BisectorApi(recipe_api.RecipeApi):
             pres.properties["builders"] = build_output_properties
             return result
 
-        def commit_link(commit: Commit):
+        def commit_link(commit: Commit) -> dict[str, str]:
             key = (
                 f"{commit.hash[0:7]} {commit.author.split('@')[0]} {commit.first_line}"
             )
@@ -467,7 +467,9 @@ class BisectorApi(recipe_api.RecipeApi):
         builder_groups = {}
         consoles_by_bucket_and_builder = {}
 
-        def get_bucket_builder_from_console_builder(builder_name):
+        def get_bucket_builder_from_console_builder(
+            builder_name: str,
+        ) -> tuple[str, str]:
             # The builder name from the milo config is in the format:
             # buildbucket/luci.{project}.{bucket}/{builder}.
             parts = builder_name.split("/", 2)
@@ -524,7 +526,7 @@ class BisectorApi(recipe_api.RecipeApi):
 
         return builder_groups
 
-    def __call__(self, opts: BisectorOptions):
+    def __call__(self, opts: BisectorOptions) -> result_pb.RawResult:
         assert not (
             opts.consoles and (opts.included_buckets or opts.excluded_buckets)
         ), "must choose to bisect by consoles or buckets, not both"
@@ -664,7 +666,9 @@ class BisectorApi(recipe_api.RecipeApi):
             # from alphabetically earlier bucket/builder names.
             self.m.random.shuffle(bb_requests)
 
-            def bb_request_sort_key(req):
+            def bb_request_sort_key(
+                req: builds_service_pb.ScheduleBuildRequest,
+            ) -> tuple[str, str]:
                 return (req.builder.bucket, req.builder.builder)
 
             num_existing_builds = len(state["triggered_builds"])

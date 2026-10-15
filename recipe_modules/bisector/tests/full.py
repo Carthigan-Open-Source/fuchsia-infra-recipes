@@ -9,6 +9,7 @@ import json
 import urllib
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
+from typing import Any
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
 
@@ -19,6 +20,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
     project_config as bb_pb,
 )
 from PB.go.chromium.org.luci.milo.proto.projectconfig import project as milo_pb
+from PB.recipe_engine import result as result_pb
 from PB.recipes.fuchsia.bisector import InputProperties
 
 from RECIPE_MODULES.fuchsia import (
@@ -51,19 +53,19 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
     properties: properties_module.TEST_API
 
 
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> result_pb.RawResult:
     return api.bisector(props.bisector_options)
 
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
-    def test(name, **kwargs):
+    def test(name: str, **kwargs: Any) -> recipe_test_api.TestData:
         return api.test(
             name,
             api.buildbucket.ci_build(project="fuchsia"),
             **kwargs,
         )
 
-    def buildbucket_config(buckets: Sequence[bb_pb.Bucket]):
+    def buildbucket_config(buckets: Sequence[bb_pb.Bucket]) -> bb_pb.BuildbucketCfg:
         cfg = bb_pb.BuildbucketCfg()
         cfg.buckets.extend(buckets)
         return cfg
@@ -100,25 +102,27 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     def console(
         name: str,
         *builder_names: str,
-    ):
+    ) -> milo_pb.Console:
         builders = [milo_pb.Builder(name=name) for name in builder_names]
         return milo_pb.Console(id=name, builders=builders)
 
-    def mock_buildbucket_config(*buckets: bb_pb.Bucket):
+    def mock_buildbucket_config(*buckets: bb_pb.Bucket) -> recipe_test_api.TestData:
         return api.luci_config.mock_config(
             project="fuchsia",
             config_name="cr-buildbucket.cfg",
             data=buildbucket_config(buckets),
         )
 
-    def mock_milo_config(*consoles: milo_pb.Console):
+    def mock_milo_config(*consoles: milo_pb.Console) -> recipe_test_api.TestData:
         return api.luci_config.mock_config(
             "fuchsia",
             "luci-milo.cfg",
             milo_config(consoles),
         )
 
-    def excluding_bucket(bucket, num=None):
+    def excluding_bucket(
+        bucket: str, num: int | None = None
+    ) -> recipe_test_api.TestData:
         result = api.post_check(post_process.MustRun, f"excluding.{bucket}")
         if num:
             result += api.post_check(
@@ -127,16 +131,16 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             )
         return result
 
-    def including_bucket(bucket):
+    def including_bucket(bucket: str) -> recipe_test_api.TestData:
         return api.post_check(post_process.MustRun, bucket)
 
-    def excluding_builder(bucket, num):
+    def excluding_builder(bucket: str, num: int) -> recipe_test_api.TestData:
         return api.post_check(
             post_process.MustRun,
             f"{bucket}.excluded {num}",
         )
 
-    def including_builder(bucket, num):
+    def including_builder(bucket: str, num: int) -> recipe_test_api.TestData:
         return api.post_check(
             post_process.MustRun,
             f"{bucket}.included {num}",
@@ -147,7 +151,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         spacing: int = 5,
         prefix: str = "",
         remote: str | None | Sequence[str | None] = _FUCHSIA,
-    ):
+    ) -> recipe_test_api.TestData:
         step_name = None
         if prefix:
             step_name = f"{prefix}.buildbucket.search"
@@ -181,82 +185,82 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             step_name=step_name,
         )
 
-    def assert_count_too_low(prefix):
+    def assert_count_too_low(prefix: str) -> recipe_test_api.TestData:
         return api.post_check(post_process.MustRun, f"{prefix}.count too low")
 
-    def assert_do_not_bisect(prefix):
+    def assert_do_not_bisect(prefix: str) -> recipe_test_api.TestData:
         return api.post_check(post_process.MustRun, f"{prefix}.do not bisect")
 
-    def assert_no_properties(prefix):
+    def assert_no_properties(prefix: str) -> recipe_test_api.TestData:
         return api.post_check(post_process.MustRun, f"{prefix}.no properties")
 
-    def assert_no_remote(prefix):
+    def assert_no_remote(prefix: str) -> recipe_test_api.TestData:
         return api.post_check(post_process.MustRun, f"{prefix}.no remote")
 
-    def assert_skip_no_recent_passes(prefix):
+    def assert_skip_no_recent_passes(prefix: str) -> recipe_test_api.TestData:
         return api.post_check(
             post_process.MustRun,
             f"{prefix}.no recent passes",
         )
 
-    def assert_too_many_infra_failures(prefix):
+    def assert_too_many_infra_failures(prefix: str) -> recipe_test_api.TestData:
         return api.post_check(
             post_process.MustRun,
             f"{prefix}.too many infra failures",
         )
 
-    def assert_no_need_to_bisect(prefix):
+    def assert_no_need_to_bisect(prefix: str) -> recipe_test_api.TestData:
         return api.post_check(
             post_process.MustRun,
             f"{prefix}.no need to bisect",
         )
 
-    def assert_already_attributed(prefix):
+    def assert_already_attributed(prefix: str) -> recipe_test_api.TestData:
         return api.post_check(
             post_process.MustRun,
             f"{prefix}.already attributed",
         )
 
-    def assert_picked(prefix, i):
+    def assert_picked(prefix: str, i: int) -> recipe_test_api.TestData:
         return api.post_check(post_process.MustRun, f"{prefix}.picked.{i}")
 
-    def assert_already_scheduled(prefix):
+    def assert_already_scheduled(prefix: str) -> recipe_test_api.TestData:
         return api.post_check(
             post_process.MustRun,
             f"{prefix}.already scheduled",
         )
 
-    def assert_scheduling(prefix):
+    def assert_scheduling(prefix: str) -> recipe_test_api.TestData:
         return api.post_check(post_process.MustRun, f"{prefix}.scheduling")
 
-    def assert_launching(n: int, dry_run: bool = False):
+    def assert_launching(n: int, dry_run: bool = False) -> recipe_test_api.TestData:
         launch = "dry-run, not launching builds" if dry_run else "launch"
         return api.post_check(post_process.MustRun, f"{launch}.{n} requests")
 
-    def assert_buildbucket_scheduled():
+    def assert_buildbucket_scheduled() -> recipe_test_api.TestData:
         return api.post_check(
             post_process.MustRun,
             "launch.buildbucket.schedule",
         )
 
-    def assert_nothing_to_launch():
+    def assert_nothing_to_launch() -> recipe_test_api.TestData:
         return api.post_check(
             post_process.MustRun,
             "nothing to launch",
         )
 
-    def assert_dry_run():
+    def assert_dry_run() -> recipe_test_api.TestData:
         return api.post_check(
             post_process.MustRun,
             "dry-run, not launching builds",
         )
 
-    def drop_expectations_must_be_last():
+    def drop_expectations_must_be_last() -> recipe_test_api.TestData:
         # No need for expectation files, everything of note here is tested by
         # assertions. This must be the last thing added to the test.
         return api.post_process(post_process.DropExpectation)
 
-    def properties(**kwargs):
+    def properties(**kwargs: Any) -> recipe_test_api.TestData:
         return (
             api.properties(bisector_options=api.bisector.options(**kwargs))
             + api.bisector.in_bisection()
@@ -664,7 +668,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + drop_expectations_must_be_last()
     )
 
-    def builder_state(running: int, completed: int):
+    def builder_state(running: int, completed: int) -> recipe_test_api.TestData:
         running_ids = range(10000, 10000 + running)
         completed_ids = range(20000, 20000 + completed)
 
@@ -698,10 +702,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         result += api.buildbucket.simulated_get_multi(builds)
         return result
 
-    def assert_max_triggered_builds():
+    def assert_max_triggered_builds() -> recipe_test_api.TestData:
         return api.post_check(post_process.MustRun, "max triggered builds")
 
-    def assert_truncated_requests(n):
+    def assert_truncated_requests(n: int) -> recipe_test_api.TestData:
         return api.post_check(post_process.MustRun, f"truncated {n} requests")
 
     yield (
@@ -747,7 +751,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + drop_expectations_must_be_last()
     )
 
-    def make_build(status, n):
+    def make_build(status: str, n: int) -> build_pb.Build:
         b = getattr(api.builder_status, status)()
         b.input.gitiles_commit.id = api.bisector.commit40(5 * n)
         b.input.gitiles_commit.ref = "refs/heads/main"

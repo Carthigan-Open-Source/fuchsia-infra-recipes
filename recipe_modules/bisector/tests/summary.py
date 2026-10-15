@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from dataclasses import dataclass
+from typing import Any
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
 
@@ -38,7 +39,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
     properties: properties_module.TEST_API
 
 
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> result_pb.RawResult:
     status = common_pb.SUCCESS if props.success else common_pb.FAILURE
 
     # Deliberately call api.bisector.summary() twice for coverage.
@@ -57,7 +58,9 @@ def RunSteps(api: DEPS, props: InputProperties):
 def GenTests(
     api: TEST_DEPS,
 ) -> Iterator[recipe_test_api.TestData]:
-    def test(*args, status: str = "SUCCESS", **kwargs):
+    def test(
+        *args: Any, status: str = "SUCCESS", **kwargs: Any
+    ) -> recipe_test_api.TestData:
         return api.test(*args, status=status, **kwargs) + api.properties(
             success=(status == "SUCCESS")
         )
