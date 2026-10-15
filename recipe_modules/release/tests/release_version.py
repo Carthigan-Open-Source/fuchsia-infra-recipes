@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
@@ -44,7 +45,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     del api
     version_a = ReleaseVersion(
         major=props.major,
@@ -69,8 +70,15 @@ def RunSteps(api: DEPS, props: InputProperties):
     assert version_b > version_a, 'version with larger "major" should be greater'
 
 
-def GenTests(api: TEST_DEPS):
-    def test(name, fail=False, major=0, date="20191019", release=0, candidate=1):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def test(
+        name: str,
+        fail: bool = False,
+        major: int = 0,
+        date: str = "20191019",
+        release: int = 0,
+        candidate: int = 1,
+    ) -> recipe_test_api.TestData:
         res = api.test(name, status="INFRA_FAILURE" if fail else "SUCCESS")
         res += api.properties(
             major=major, date=date, release=release, candidate=candidate

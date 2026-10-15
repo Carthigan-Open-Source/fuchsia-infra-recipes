@@ -4,11 +4,19 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 from recipe_engine import recipe_test_api
 
 
 class ReleaseTestApi(recipe_test_api.RecipeTestApi):
-    def ref_to_release_version(self, test_data, nesting=None, rep=None, retcode=None):
+    def ref_to_release_version(
+        self,
+        test_data: str,
+        nesting: str | None = None,
+        rep: int | None = None,
+        retcode: int | None = None,
+    ) -> recipe_test_api.TestData:
         step_name = "map ref to release version"
         if nesting:
             step_name = f"{nesting}.{step_name}"
@@ -18,13 +26,20 @@ class ReleaseTestApi(recipe_test_api.RecipeTestApi):
             step_name, self.m.raw_io.stream_output_text(test_data), retcode=retcode
         )
 
-    def get_branches(self, branches, remotes=False, nesting=None):
+    def get_branches(
+        self,
+        branches: Sequence[str],
+        remotes: bool = False,
+        nesting: str | None = None,
+    ) -> recipe_test_api.TestData:
         step_name = "get branches"
         if nesting:
             step_name = f"{nesting}.{step_name}"
         return self.m.git.branch(step_name, branches, remotes=remotes)
 
-    def get_major_number(self, number, nesting=None):
+    def get_major_number(
+        self, number: int, nesting: str | None = None
+    ) -> recipe_test_api.TestData:
         step_name = "get major number"
         if nesting:
             step_name = f"{nesting}.{step_name}"

@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -48,7 +49,7 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     repo_path = api.path.start_dir
     if not api.release.ref_to_release_version(ref=props.ref, repo_path=repo_path):
         raise api.step.StepFailure("not a release version")
@@ -175,7 +176,7 @@ Release-Operation-Build: {api.buildbucket.build_url()}"""
     assert got == want
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     test_tags = [
         "releases/0.20191019.1.2",
         "releases/0.20191019.1.1",
