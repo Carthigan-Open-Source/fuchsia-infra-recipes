@@ -296,6 +296,35 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     )
 
     yield (
+        test("empty_assembly_manifests", tryjob=True)
+        + api.build.create_shards()
+        + api.properties(size_diff_ci_bucket="ci")
+        + api.step_data(
+            "build.read assembly_manifests.json",
+            api.file.read_json([]),
+        )
+        + api.step_data(
+            "diff product size.read assembly_manifests.json",
+            api.file.read_json([]),
+        )
+        + api.step_data(
+            "check size creep.diff ci",
+            api.json.output(
+                {
+                    "component_diffs": [],
+                    "creep_budget_exceeded": False,
+                    "baseline_build_id": 123456,
+                }
+            ),
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "diff product size.run product size diff",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
         test("skip_if_unaffected", tryjob=True)
         + api.build.fint_set_artifacts(
             skip_build=True,

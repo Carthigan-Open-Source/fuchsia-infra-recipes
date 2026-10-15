@@ -120,7 +120,7 @@ def _get_assembly_manifest_path(api: Any, build_dir: Path) -> Path | None:
         path = build_dir / manifest_data["assembly_manifest_path"]
         if name == "fuchsia":
             return path
-    return None  # pragma: no cover
+    return None
 
 
 class NoSuchTool(Exception):
@@ -212,16 +212,14 @@ class FuchsiaBuildResults:
         )
 
     @functools.cached_property
-    def assembly_manifest(self) -> Path:
+    def assembly_manifest(self) -> Path | None:
         """The main assembly manifest produced by the build.
 
         Returns:
-            str: absolute path to the main assembly manifest
+            Path | None: absolute path to the main assembly manifest, or None if
+            not found.
         """
-        fuchsia_manifest = _get_assembly_manifest_path(self._api, self.build_dir)
-        if not fuchsia_manifest:  # pragma: no cover
-            raise self._api.step.StepFailure("expected fuchsia assembly manifest")
-        return fuchsia_manifest
+        return _get_assembly_manifest_path(self._api, self.build_dir)
 
     @functools.cached_property
     def binary_sizes(self) -> dict[str, Any]:
@@ -813,6 +811,8 @@ class FuchsiaBuildResults:
         """
 
         with self._api.step.nest("diff product size"):
+            if not self.assembly_manifest:
+                return
             # The diff will be available in stdout.
             # The creep limit will be enforced in check_size_creep.
             self._api.binary_size.diff_product_size(
