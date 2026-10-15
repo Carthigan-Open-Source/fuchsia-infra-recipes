@@ -4,9 +4,9 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api, step_data
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -27,33 +27,33 @@ class ArtifactsApi(recipe_api.RecipeApi):
 
     GCS_BUCKET_PROPERTY = "artifact_gcs_bucket"
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         # A GCS bucket (str) to which a package repository may be uploaded.
-        self.gcs_bucket = None
+        self.gcs_bucket: str | None = None
         # A unique identifier (str) giving a namespace in the GCS bucket under
         # which a package repository may be uploaded.
-        self.namespace = None
+        self.namespace: str | None = None
 
-    def build_path(self):
+    def build_path(self) -> str:
         assert self.namespace
         return f"builds/{self.namespace}"
 
-    def _base_url(self, host=None):
+    def _base_url(self, host: str | None = None) -> str:
         assert self.gcs_bucket
         if host:
             return f"http://{host}/{self.gcs_bucket}"
         return f"gs://{self.gcs_bucket}"
 
-    def debug_symbol_url(self):
+    def debug_symbol_url(self) -> str:
         """Returns the URL (str) of the artifact bucket's debug symbol path."""
         return f"{self._base_url()}/debug"
 
-    def debuginfod_url(self):
+    def debuginfod_url(self) -> str:
         """Returns the URL (str) of the artifact bucket's debuginfod server path."""
         return self.m.gsutil.http_url(self.gcs_bucket, "", unauthenticated_url=True)
 
-    def build_url(self, host=None):
+    def build_url(self, host: str | None = None) -> str:
         """Returns the URL (str) of the uploaded build subdirectory.
 
         Args:
@@ -63,7 +63,7 @@ class ArtifactsApi(recipe_api.RecipeApi):
         assert self.namespace
         return f"{self._base_url(host)}/{self.build_path()}"
 
-    def package_repo_url(self, host=None):
+    def package_repo_url(self, host: str | None = None) -> str:
         """Returns the URL (str) of an uploaded package repository.
 
         This assumes that we have already upload()ed to this bucket.
@@ -74,7 +74,7 @@ class ArtifactsApi(recipe_api.RecipeApi):
         """
         return f"{self.build_url(host)}/packages/repository"
 
-    def package_blob_url(self, host=None):
+    def package_blob_url(self, host: str | None = None) -> str:
         """Returns the URL (str) of the blobs of an uploaded package repository.
 
         Args:
@@ -83,7 +83,7 @@ class ArtifactsApi(recipe_api.RecipeApi):
         """
         return f"{self._base_url(host)}/blobs"
 
-    def image_url(self, host=None):
+    def image_url(self, host: str | None = None) -> str:
         """Returns the URL (str) of the uploaded images.
 
         Args:
@@ -92,14 +92,16 @@ class ArtifactsApi(recipe_api.RecipeApi):
         """
         return f"{self.build_url(host)}/images"
 
-    def cloud_storage_url(self):
+    def cloud_storage_url(self) -> str:
         return self.build_url(host="console.cloud.google.com/storage/browser")
 
-    def assembly_manifest_url(self):
+    def assembly_manifest_url(self) -> str:
         """Returns the URL (str) of the assembly manifest from the GCS build artifacts."""
         return f"{self._base_url()}/{self.build_path()}/assembly_manifests/fuchsia.json"
 
-    def verify_blobs(self, step_name, upload_manifest_json_input):
+    def verify_blobs(
+        self, step_name: str, upload_manifest_json_input: config_types.Path
+    ) -> step_data.StepData:
         """Verify blobs per the input upload manifest.
 
         Args:
@@ -121,11 +123,11 @@ class ArtifactsApi(recipe_api.RecipeApi):
 
     def upload(
         self,
-        step_name,
-        upload_manifest_json_input,
-        sign_artifacts=False,
-        timeout_secs=45 * 60,
-    ):
+        step_name: str,
+        upload_manifest_json_input: config_types.Path,
+        sign_artifacts: bool = False,
+        timeout_secs: int = 45 * 60,
+    ) -> None:
         """Upload build artifacts to GCS per the input upload manifest.
 
         Args:
@@ -175,7 +177,13 @@ class ArtifactsApi(recipe_api.RecipeApi):
                 # * bisect-tool
                 step.presentation.properties[self.GCS_BUCKET_PROPERTY] = self.gcs_bucket
 
-    def download(self, step_name, src, dest, from_root=False):
+    def download(
+        self,
+        step_name: str,
+        src: str,
+        dest: config_types.Path,
+        from_root: bool = False,
+    ) -> None:
         """Downloads the specified artifact.
 
         Args:
@@ -194,14 +202,14 @@ class ArtifactsApi(recipe_api.RecipeApi):
         )
 
     @property
-    def _blobfs_compression_tool(self):
+    def _blobfs_compression_tool(self) -> config_types.Path:
         return self.m.cipd_ensure(
             self.resource("blobfs_compression/cipd.ensure"),
             "fuchsia/tools/blobfs-compression/${platform}",
         )
 
     @property
-    def _gcs_util_tool(self):
+    def _gcs_util_tool(self) -> config_types.Path:
         return self.m.cipd_ensure(
             self.resource("gcs_util/cipd.ensure"),
             "fuchsia/infra/gcs-util/${platform}",

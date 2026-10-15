@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
@@ -39,7 +40,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
 UPLOAD_TIMEOUT = 30 * 60
 
 
-def RunSteps(api: DEPS):
+def RunSteps(api: DEPS) -> None:
     checkout = api.checkout.fuchsia_with_options(
         manifest="minimal",
         remote="https://fuchsia.googlesource.com/manifest",
@@ -79,7 +80,7 @@ def RunSteps(api: DEPS):
     api.artifacts.assembly_manifest_url()
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield api.test("basic") + api.buildbucket.try_build()
     yield (
         api.test("transient_failure", status="INFRA_FAILURE")
