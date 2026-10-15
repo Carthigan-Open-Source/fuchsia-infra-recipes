@@ -5,6 +5,8 @@
 from __future__ import annotations
 
 import datetime
+from collections.abc import Iterable, Mapping, Sequence
+from typing import Any
 
 from recipe_engine import recipe_test_api
 
@@ -24,7 +26,7 @@ from PB.recipe_modules.fuchsia.gerrit_auto_submit import options as gas_options
 DEFAULT_TRYJOB_CREATE_TIME = datetime.datetime(2025, 1, 1, 11, 0, 0)
 
 
-def _step_name_prefix(host, iteration):
+def _step_name_prefix(host: str | None, iteration: int | None) -> str:
     parts = []
     if iteration is not None:
         parts.append(str(iteration))
@@ -38,10 +40,15 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
     TRYJOB_BUILD_ID = 8900000000000000001
     FORMAT = "%Y-%m-%d %H:%M:%S.%f000"
 
-    def host_config(self, **kwargs):
+    def host_config(self, **kwargs: Any) -> gas_options.HostConfig:
         return gas_options.HostConfig(**kwargs)
 
-    def options(self, *host_configs, max_attempts=4, **kwargs):
+    def options(
+        self,
+        *host_configs: gas_options.HostConfig,
+        max_attempts: int = 4,
+        **kwargs: Any,
+    ) -> recipe_test_api.TestData:
         if not host_configs:
             host_configs = [self.host_config()]
 
@@ -53,14 +60,24 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
 
         return self.m.properties(**{"gerrit_auto_submit_options": opts})
 
-    def cq_success(self, gerrit_host=None, iteration=None, change_num=3965):
+    def cq_success(
+        self,
+        gerrit_host: str | None = None,
+        iteration: int | None = None,
+        change_num: int = 3965,
+    ) -> recipe_test_api.TestData:
         return self.step_data(
             f"{_step_name_prefix(gerrit_host, iteration)}cq.{change_num}.set CQ+2",
             self.m.json.output({}),
             retcode=0,
         )
 
-    def cq_failure(self, gerrit_host=None, iteration=None, change_num=3965):
+    def cq_failure(
+        self,
+        gerrit_host: str | None = None,
+        iteration: int | None = None,
+        change_num: int = 3965,
+    ) -> recipe_test_api.TestData:
         return self.step_data(
             f"{_step_name_prefix(gerrit_host, iteration)}cq.{change_num}.set CQ+2",
             self.m.json.output({}),
@@ -68,8 +85,13 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
         )
 
     def cq_vote(
-        self, step, gerrit_host=None, iteration=None, change_num=3965, retcode=0
-    ):
+        self,
+        step: str,
+        gerrit_host: str | None = None,
+        iteration: int | None = None,
+        change_num: int = 3965,
+        retcode: int = 0,
+    ) -> recipe_test_api.TestData:
         """Mocks any Commit-Queue `set-review` step by its step name."""
         return self.step_data(
             f"{_step_name_prefix(gerrit_host, iteration)}cq.{change_num}.{step}",
@@ -79,9 +101,9 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
 
     def tryjob_attempt(
         self,
-        build_id=TRYJOB_BUILD_ID,
-        reuse=True,
-    ):
+        build_id: int = TRYJOB_BUILD_ID,
+        reuse: bool = True,
+    ) -> tryjob_pb.TryjobInvocation.Attempt:
         """Creates a TryjobInvocation.Attempt proto."""
         return tryjob_pb.TryjobInvocation.Attempt(
             result=tryjob_pb.TryjobResult(
@@ -92,10 +114,10 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
 
     def tryjob_invocation(
         self,
-        build_id=TRYJOB_BUILD_ID,
-        critical=True,
-        attempts=None,
-    ):
+        build_id: int = TRYJOB_BUILD_ID,
+        critical: bool = True,
+        attempts: Sequence[tryjob_pb.TryjobInvocation.Attempt] | None = None,
+    ) -> tryjob_pb.TryjobInvocation:
         """Creates a TryjobInvocation proto."""
         if attempts is None:
             attempts = [self.tryjob_attempt(build_id=build_id)]
@@ -106,9 +128,9 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
 
     def buildbucket_build(
         self,
-        build_id=TRYJOB_BUILD_ID,
-        create_time=DEFAULT_TRYJOB_CREATE_TIME,
-    ):
+        build_id: int = TRYJOB_BUILD_ID,
+        create_time: datetime.datetime | None = DEFAULT_TRYJOB_CREATE_TIME,
+    ) -> build_pb2.Build:
         """Creates a Buildbucket Build proto."""
         build = build_pb2.Build(id=build_id)
         if create_time is not None:
@@ -200,18 +222,18 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
 
     def cv_search_runs_test_data(
         self,
-        gerrit_host=None,
-        iteration=None,
-        change_num=3965,
-        status=run_pb.Run.PENDING,
-        has_runs=True,
-        verified_run=True,
-        tryjob_critical=True,
-        tryjob_create_time=DEFAULT_TRYJOB_CREATE_TIME,
-        tryjob_lookup_error=False,
-        runs=None,
-        builds=None,
-    ):
+        gerrit_host: str | None = None,
+        iteration: int | None = None,
+        change_num: int = 3965,
+        status: int = run_pb.Run.PENDING,
+        has_runs: bool = True,
+        verified_run: bool = True,
+        tryjob_critical: bool = True,
+        tryjob_create_time: datetime.datetime | None = DEFAULT_TRYJOB_CREATE_TIME,
+        tryjob_lookup_error: bool = False,
+        runs: Iterable[run_pb.Run] | None = None,
+        builds: Sequence[build_pb2.Build] | None = None,
+    ) -> recipe_test_api.TestData:
         """Simulates the CV runs for a change, and the tryjobs they reused.
 
         With `verified_run`, an older SUCCEEDED run backed by one tryjob follows
@@ -290,10 +312,10 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
 
     def cv_search_runs_failure(
         self,
-        gerrit_host=None,
-        iteration=None,
-        change_num=3965,
-    ):
+        gerrit_host: str | None = None,
+        iteration: int | None = None,
+        change_num: int = 3965,
+    ) -> recipe_test_api.TestData:
         return self.step_data(
             f"{_step_name_prefix(gerrit_host, iteration)}cq.{change_num}.check CV run for {change_num}.request page 1",
             retcode=1,
@@ -301,27 +323,27 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
 
     def changes_query_test_data(
         self,
-        gerrit_host=None,
-        iteration=None,
-        change_num=3965,
-        revision="27cc4558b5a3d3387dd11ee2df7a117e7e581822",
-        presubmit_verified=False,
-        presubmit_verified_date=None,
-        undated_presubmit_verified_message=False,
-        presubmit_verified_zero_vote=False,
-        user_cq=False,
-        user_cq_value=2,
-        auto_submit=True,
-        presubmit_verified_label="Presubmit-Verified",
-        extra_presubmit_verified_voters=None,
-        cq_setter=None,
-        extra_cq_voters=None,
-        detailed_accounts=True,
-        messages=None,
-        extra_messages=None,
-        revisions=None,
-        extra_changes=None,
-    ):
+        gerrit_host: str | None = None,
+        iteration: int | None = None,
+        change_num: int = 3965,
+        revision: str = "27cc4558b5a3d3387dd11ee2df7a117e7e581822",
+        presubmit_verified: bool = False,
+        presubmit_verified_date: str | None = None,
+        undated_presubmit_verified_message: bool = False,
+        presubmit_verified_zero_vote: bool = False,
+        user_cq: bool = False,
+        user_cq_value: int = 2,
+        auto_submit: bool = True,
+        presubmit_verified_label: str = "Presubmit-Verified",
+        extra_presubmit_verified_voters: Iterable[Mapping[str, Any]] | None = None,
+        cq_setter: Mapping[str, Any] | None = None,
+        extra_cq_voters: Iterable[Mapping[str, Any]] | None = None,
+        detailed_accounts: bool = True,
+        messages: list[dict[str, Any]] | None = None,
+        extra_messages: Iterable[dict[str, Any]] | None = None,
+        revisions: dict[str, Any] | None = None,
+        extra_changes: Iterable[dict[str, Any]] | None = None,
+    ) -> recipe_test_api.TestData:
         """Mocks the eligibility query.
 
         `extra_changes` are raw change dicts returned after the default one.
@@ -447,8 +469,12 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
         )
 
     def changes_submitted_together_test_data(
-        self, other_change_count=0, gerrit_host=None, iteration=None, change_num=3965
-    ):
+        self,
+        other_change_count: int = 0,
+        gerrit_host: str | None = None,
+        iteration: int | None = None,
+        change_num: int = 3965,
+    ) -> recipe_test_api.TestData:
         return self.step_data(
             f"{_step_name_prefix(gerrit_host, iteration)}get eligible.get details for {change_num}.find dependent changes",
             self.m.json.output(
@@ -467,12 +493,12 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
 
     def mergeable_test_data(
         self,
-        mergeable=True,
-        retcode=0,
-        gerrit_host=None,
-        iteration=None,
-        change_num=3965,
-    ):
+        mergeable: bool = True,
+        retcode: int = 0,
+        gerrit_host: str | None = None,
+        iteration: int | None = None,
+        change_num: int = 3965,
+    ) -> recipe_test_api.TestData:
         return self.step_data(
             f"{_step_name_prefix(gerrit_host, iteration)}cq.{change_num}.get mergeable",
             self.m.json.output({"mergeable": mergeable}),
@@ -481,18 +507,22 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
 
     def mergeable_failure(
         self,
-        gerrit_host=None,
-        iteration=None,
-        change_num=3965,
-    ):
+        gerrit_host: str | None = None,
+        iteration: int | None = None,
+        change_num: int = 3965,
+    ) -> recipe_test_api.TestData:
         return self.step_data(
             f"{_step_name_prefix(gerrit_host, iteration)}cq.{change_num}.get mergeable",
             retcode=2,
         )
 
     def rebase_test_data(
-        self, success=True, gerrit_host=None, iteration=None, change_num=3965
-    ):
+        self,
+        success: bool = True,
+        gerrit_host: str | None = None,
+        iteration: int | None = None,
+        change_num: int = 3965,
+    ) -> recipe_test_api.TestData:
         return self.step_data(
             f"{_step_name_prefix(gerrit_host, iteration)}cq.{change_num}.rebase",
             retcode=0 if success else 1,

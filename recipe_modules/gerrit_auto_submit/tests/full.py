@@ -7,7 +7,9 @@ from __future__ import annotations
 import datetime
 import itertools
 import json
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
+from typing import Any
 
 from google.protobuf import json_format, timestamp_pb2
 
@@ -61,20 +63,25 @@ message InputProperties {
 PROPERTIES = InputProperties
 
 
-def RunSteps(api: DEPS, props: InputProperties):
+def RunSteps(api: DEPS, props: InputProperties) -> None:
     api.gerrit_auto_submit(
         opts=props.gerrit_auto_submit_options,
         dry_run=props.dry_run,
     )
 
 
-def gerrit_input_json(steps, step_name: str) -> dict:
+def gerrit_input_json(steps: post_process.StepODict, step_name: str) -> dict:
     """Returns the JSON payload passed to the `gerrit` tool by a step."""
     cmd = steps[step_name].cmd
     return json.loads(cmd[cmd.index("-input") + 1])
 
 
-def OnBehalfOfEquals(check, steps, step_name: str, account_id: str | None):
+def OnBehalfOfEquals(
+    check: Callable[..., bool],
+    steps: post_process.StepODict,
+    step_name: str,
+    account_id: str | None,
+) -> None:
     """Checks who a `set-review` step attributes its vote to.
 
     `account_id` of None means the vote must be cast as the bot itself, i.e.
@@ -84,13 +91,23 @@ def OnBehalfOfEquals(check, steps, step_name: str, account_id: str | None):
     check(gerrit_input["input"].get("on_behalf_of") == account_id)
 
 
-def CommitQueueValueEquals(check, steps, step_name: str, value: int):
+def CommitQueueValueEquals(
+    check: Callable[..., bool],
+    steps: post_process.StepODict,
+    step_name: str,
+    value: int,
+) -> None:
     """Checks the Commit-Queue value a `set-review` step sends."""
     gerrit_input = gerrit_input_json(steps, step_name)
     check(gerrit_input["input"]["labels"]["Commit-Queue"] == value)
 
 
-def QueryOptionsContain(check, steps, step_name: str, option: str):
+def QueryOptionsContain(
+    check: Callable[..., bool],
+    steps: post_process.StepODict,
+    step_name: str,
+    option: str,
+) -> None:
     """Checks that a `change-query` step requests a given Gerrit option."""
     gerrit_input = gerrit_input_json(steps, step_name)
     check(option in gerrit_input["params"]["o"])
@@ -100,7 +117,12 @@ def QueryOptionsContain(check, steps, step_name: str, option: str):
 DEFAULT_REVISION = "27cc4558b5a3d3387dd11ee2df7a117e7e581822"
 
 
-def QuotaBypassAttempted(check, steps, revision: str, expected: bool):
+def QuotaBypassAttempted(
+    check: Callable[..., bool],
+    steps: post_process.StepODict,
+    revision: str,
+    expected: bool,
+) -> None:
     """Checks the quota-bypass flag persisted for a revision.
 
     The flag is one-shot per revision, so a change that was blocked before
@@ -113,7 +135,12 @@ def QuotaBypassAttempted(check, steps, revision: str, expected: bool):
     check(change_state.get("quota_bypass_attempted", False) == expected)
 
 
-def SubmitAttemptsEquals(check, steps, revision: str, expected: int):
+def SubmitAttemptsEquals(
+    check: Callable[..., bool],
+    steps: post_process.StepODict,
+    revision: str,
+    expected: int,
+) -> None:
     """Checks the attempt counter persisted for a revision.
 
     A vote that failed still has to count, otherwise the backoff stays switched
@@ -154,19 +181,19 @@ config_groups {
 """
 
 
-def GenTests(api: TEST_DEPS):
+def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     now = datetime.datetime.fromisoformat("2025-01-01T12:00:00+00:00")
     bot_account = "auto-submit-builder@fuchsia-infra.iam.gserviceaccount.com"
 
-    def test(name, *args, **kwargs):
+    def test(name: str, *args: Any, **kwargs: Any) -> recipe_test_api.TestData:
         return api.test(name, *args, **kwargs) + api.time.seed(now.timestamp())
 
-    def builder_state(state: state_pb.BuilderState):
+    def builder_state(state: state_pb.BuilderState) -> recipe_test_api.TestData:
         return api.builder_state(
             json_format.MessageToDict(state, preserving_proto_field_name=True)
         )
 
-    def mock_cq_cfg(prefix="cq.3965"):
+    def mock_cq_cfg(prefix: str = "cq.3965") -> recipe_test_api.TestData:
         return api.luci_config.mock_config(
             project="project",
             config_name="commit-queue.cfg",
@@ -404,7 +431,9 @@ def GenTests(api: TEST_DEPS):
 
     max_verified_tryjob_age = datetime.timedelta(hours=23)
 
-    def verified_tryjob_data(status=run_pb.Run.PENDING, **cv_kwargs):
+    def verified_tryjob_data(
+        status: int = run_pb.Run.PENDING, **cv_kwargs: Any
+    ) -> recipe_test_api.TestData:
         # `time.step(0)` freezes the clock so tryjob ages are exact.
         return (
             api.time.step(0)
@@ -2425,7 +2454,9 @@ def GenTests(api: TEST_DEPS):
         ts.FromDatetime(dt)
         return ts
 
-    def state_at(age: datetime.timedelta, **change_state_kwargs):
+    def state_at(
+        age: datetime.timedelta, **change_state_kwargs: Any
+    ) -> state_pb.BuilderState:
         """State for the default revision, one attempt made `age` ago."""
         when = now - age
         return state_pb.BuilderState(
@@ -2443,11 +2474,11 @@ def GenTests(api: TEST_DEPS):
             }
         )
 
-    def backoff_state(**kwargs):
+    def backoff_state(**kwargs: Any) -> state_pb.BuilderState:
         """One minute into the 1h backoff, so retries are still blocked."""
         return state_at(datetime.timedelta(minutes=1), **kwargs)
 
-    def expired_backoff_state(**kwargs):
+    def expired_backoff_state(**kwargs: Any) -> state_pb.BuilderState:
         """Past the 1h backoff, so retries are allowed again."""
         return state_at(datetime.timedelta(hours=1, minutes=1), **kwargs)
 
@@ -2617,7 +2648,9 @@ def GenTests(api: TEST_DEPS):
         + api.post_process(OnBehalfOfEquals, "cq.3965.set CQ+2", None)
     )
 
-    def takeover_test(name, status="SUCCESS", **kwargs):
+    def takeover_test(
+        name: str, status: str = "SUCCESS", **kwargs: Any
+    ) -> recipe_test_api.TestData:
         """A change CV has confirmed is queued on the triggering user's quota."""
         return (
             test(name, status=status)
@@ -2736,7 +2769,9 @@ def GenTests(api: TEST_DEPS):
         + api.post_process(QuotaBypassAttempted, DEFAULT_REVISION, True)
     )
 
-    def second_change(change_num, cq=False, auto_submit=False):
+    def second_change(
+        change_num: int, cq: bool = False, auto_submit: bool = False
+    ) -> dict[str, Any]:
         """A raw change dict for the eligibility query, besides change 3965."""
         labels = {}
         messages = []
@@ -2780,7 +2815,9 @@ def GenTests(api: TEST_DEPS):
             "revisions": {revision: {"_number": 1, "kind": "REWORK"}},
         }
 
-    def StepsInOrder(check, steps, *names):
+    def StepsInOrder(
+        check: Callable[..., bool], steps: post_process.StepODict, *names: str
+    ) -> None:
         """Checks that `names` ran in the given order."""
         order = list(steps)
         check(

@@ -11,7 +11,7 @@ import functools
 import itertools
 import re
 from collections.abc import Sequence
-from typing import TYPE_CHECKING, TypedDict
+from typing import TYPE_CHECKING, Any, TypedDict
 
 from google.protobuf import json_format
 
@@ -105,7 +105,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
 
     m: DEPS
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         # Cache mergeability results in memory instead of in builder state so
         # that trivial rebases get retried on every new auto-submit build in
@@ -775,7 +775,9 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         )
         return step.retcode == 0
 
-    def filter_state(self, now: datetime.datetime, host_state: state_pb.HostState):
+    def filter_state(
+        self, now: datetime.datetime, host_state: state_pb.HostState
+    ) -> None:
         delete = []
         for revision, change_state in host_state.change_states.items():
             age = now - change_state.last_seen_time.ToDatetime()
