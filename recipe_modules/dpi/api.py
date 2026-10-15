@@ -4,9 +4,9 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api, step_data
 
 from PB.recipe_modules.fuchsia.dpi.options import DPIUploadOptions
 
@@ -28,10 +28,10 @@ class DpiAPI(recipe_api.RecipeApi):
 
     def fetch(
         self,
-        step_name,
-        artifact_lock,
-        out_dir,
-    ):
+        step_name: str,
+        artifact_lock: config_types.Path,
+        out_dir: config_types.Path,
+    ) -> step_data.StepData:
         """Fetches artifacts through DPI.
 
         Args:
@@ -49,10 +49,10 @@ class DpiAPI(recipe_api.RecipeApi):
 
     def upload(
         self,
-        step_name,
-        build_dir,
-        options,
-    ):
+        step_name: str,
+        build_dir: config_types.Path,
+        options: DPIUploadOptions,
+    ) -> step_data.StepData:
         """Uploads artifacts through DPI.
 
         Args:
@@ -79,11 +79,13 @@ class DpiAPI(recipe_api.RecipeApi):
         return self._run(step_name, args)
 
     @property
-    def _dpi_tool(self):
+    def _dpi_tool(self) -> config_types.Path:
         return self.m.cipd_ensure(
             self.resource("cipd.ensure"),
             "fuchsia/tools/dpi",
         )
 
-    def _run(self, step_name, args, **kwargs):
+    def _run(
+        self, step_name: str, args: list[Any], **kwargs: Any
+    ) -> step_data.StepData:
         return self.m.step(step_name, args, **kwargs)
