@@ -175,29 +175,6 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
-      "-vv",
-      "-time",
-      "-timefile",
-      "/path/to/tmp/",
-      "-j=8",
-      "import",
-      "-name",
-      "manifest",
-      "-overwrite=true",
-      "-remote-branch",
-      "main",
-      "minimal",
-      "https://fuchsia.googlesource.com"
-    ],
-    "name": "jiri import (2)",
-    "~followup_annotations": [
-      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
-    ]
-  },
-  {
-    "cmd": [
       "vpython3",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -382,7 +359,7 @@
       "-element",
       "test/project",
       "-template",
-      "{\n  \"gerrithost\": \"{{.GerritHost}}\",\n  \"githooks\": \"{{.GitHooks}}\",\n  \"historydepth\": \"{{.HistoryDepth}}\",\n  \"name\": \"{{.Name}}\",\n  \"path\": \"{{.Path}}\",\n  \"remote\": \"{{.Remote}}\",\n  \"remotebranch\": \"{{.RemoteBranch}}\",\n  \"revision\": \"{{.Revision}}\"\n}",
+      "{\n  \"gerrithost\": \"{{.GerritHost}}\",\n  \"githooks\": \"{{.GitHooks}}\",\n  \"historydepth\": \"{{.HistoryDepth}}\",\n  \"name\": \"{{.Name}}\",\n  \"path\": \"{{.Path}}\",\n  \"remote\": \"{{.Remote}}\",\n  \"revision\": \"{{.Revision}}\"\n}",
       "minimal"
     ],
     "name": "read manifest for test/project",
@@ -436,7 +413,7 @@
       "-element",
       "test/import",
       "-template",
-      "{\n  \"manifest\": \"{{.Manifest}}\",\n  \"name\": \"{{.Name}}\",\n  \"remote\": \"{{.Remote}}\",\n  \"remotebranch\": \"{{.RemoteBranch}}\",\n  \"revision\": \"{{.Revision}}\",\n  \"root\": \"{{.Root}}\"\n}",
+      "{\n  \"manifest\": \"{{.Manifest}}\",\n  \"name\": \"{{.Name}}\",\n  \"remote\": \"{{.Remote}}\",\n  \"revision\": \"{{.Revision}}\",\n  \"root\": \"{{.Root}}\"\n}",
       "minimal"
     ],
     "name": "read manifest for test/import",

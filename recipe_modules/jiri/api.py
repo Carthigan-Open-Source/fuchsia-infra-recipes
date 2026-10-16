@@ -360,7 +360,6 @@ class JiriApi(recipe_api.RecipeApi):
         name: str | None = None,
         revision: str | None = None,
         overwrite: bool = False,
-        remote_branch: str | None = None,
         **kwargs: Any,
     ) -> step_data.StepData:
         """Imports manifest into Jiri project.
@@ -370,8 +369,6 @@ class JiriApi(recipe_api.RecipeApi):
           remote (str): A remote manifest repository address.
           name (str): The name of the remote manifest project.
           revision (str): A revision to checkout for the remote.
-          remote_branch (str): A branch of the remote manifest repository
-            to checkout.  If a revision is specified, this value is ignored.
 
         Returns:
           A step result.
@@ -382,10 +379,7 @@ class JiriApi(recipe_api.RecipeApi):
         if overwrite:
             cmd.extend(["-overwrite=true"])
 
-        # revision cannot be passed along with remote-branch, because jiri.
-        if remote_branch:
-            cmd.extend(["-remote-branch", remote_branch])
-        elif revision:
+        if revision:
             cmd.extend(["-revision", revision])
 
         cmd.extend([manifest, remote])
@@ -738,7 +732,6 @@ class JiriApi(recipe_api.RecipeApi):
                 "name": "{{.Name}}",
                 "path": "{{.Path}}",
                 "remote": "{{.Remote}}",
-                "remotebranch": "{{.RemoteBranch}}",
                 "revision": "{{.Revision}}",
             }
         elif element_type == "package":
@@ -757,7 +750,6 @@ class JiriApi(recipe_api.RecipeApi):
                 "name": "{{.Name}}",
                 "remote": "{{.Remote}}",
                 "revision": "{{.Revision}}",
-                "remotebranch": "{{.RemoteBranch}}",
                 "root": "{{.Root}}",
             }
 
