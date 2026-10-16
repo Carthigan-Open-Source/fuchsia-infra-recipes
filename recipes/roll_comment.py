@@ -63,7 +63,6 @@ ROLLED_REPO_FOOTER = "Rolled-Repo"
 ROLLED_COMMITS_FOOTER = "Rolled-Commits"
 
 REVIEWED_ON_FOOTER = "Reviewed-on"
-CHANGE_ID_FOOTER = "Change-Id"
 
 # Copybara will add one of these footers to commits copied from Piper or
 # another Gerrit host where the copy of the commit didn't go through Gerrit.
@@ -164,18 +163,10 @@ def comment_on_commit(
     revision = rolled_commit["id"]
     commit_msg = rolled_commit["message"]
 
-    change_id = api.git.read_commit_footer(commit_msg, CHANGE_ID_FOOTER)
     reviewed_on = api.git.read_commit_footer(commit_msg, REVIEWED_ON_FOOTER)
 
     skip_reason = None
-    if not change_id:
-        # If no Change-Id is in the message then commenting will fail, so don't
-        # bother trying to comment. We retrieve and pass the change number into
-        # gerrit.set_review() because Change-Ids are sometimes copied when
-        # cherry-picking and are less reliable than a change number at uniquely
-        # identifying a CL.
-        skip_reason = f"no {CHANGE_ID_FOOTER}"
-    elif from_copybara(api, commit_msg):
+    if from_copybara(api, commit_msg):
         # Skip any commits made by Copybara that bypassed Gerrit.
         skip_reason = "copybara bypassed gerrit"
     elif not reviewed_on:
@@ -263,7 +254,6 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             f"process {remote}.log",
             "B",
             n=6,
-            add_change_id=True,
             extra_footers={REVIEWED_ON_FOOTER: f"{gerrit_project}/+/12345"},
         )
     )
@@ -280,7 +270,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 ROLLED_COMMITS_FOOTER: "1000005..100000a",
             },
         )
-        + api.gitiles.log(f"process {remote}.log", "B", n=1, add_change_id=True)
+        + api.gitiles.log(f"process {remote}.log", "B", n=1)
     )
 
     yield (
@@ -296,21 +286,6 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 COPYBARA_FOOTERS[0]: "blah",
             },
         )
-    )
-
-    yield (
-        api.buildbucket_util.test("no_change_ids")
-        + properties()
-        + api.gitiles.log(
-            "get commit message",
-            "A",
-            n=1,
-            extra_footers={
-                ROLLED_REPO_FOOTER: remote,
-                ROLLED_COMMITS_FOOTER: "1000005..100000a",
-            },
-        )
-        + api.gitiles.log(f"process {remote}.log", "B", n=1, add_change_id=False)
     )
 
     yield (
@@ -333,7 +308,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                         "id": "100000a",
                         "message": "\n".join(
                             [
-                                f"{CHANGE_ID_FOOTER}: Iabc",
+                                "Change-Id: Iabc",
                                 # Malformed Reviewed-on footer (missing "/c/"
                                 # before project name).
                                 f"{REVIEWED_ON_FOOTER}: https://foo-review.googlesource.com/foo/+/12345",
@@ -344,7 +319,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                         "id": "100000b",
                         "message": "\n".join(
                             [
-                                f"{CHANGE_ID_FOOTER}: Ixyz",
+                                "Change-Id: Ixyz",
                                 # Project name matches `Rolled-Repo`, but Gerrit
                                 # host does not.
                                 f"{REVIEWED_ON_FOOTER}: https://wrong-review.googlesource.com/c/bar-project/+/456",
@@ -355,7 +330,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                         "id": "100000c",
                         "message": "\n".join(
                             [
-                                f"{CHANGE_ID_FOOTER}: Ilmn",
+                                "Change-Id: Ilmn",
                                 # Gerrit host matches `Rolled-Repo`, but project
                                 # name does not.
                                 f"{REVIEWED_ON_FOOTER}: https://foo-review.googlesource.com/c/wrong-project/+/789",
@@ -384,7 +359,6 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             f"process {remote}.log",
             "B",
             n=1,
-            add_change_id=True,
             extra_footers={COPYBARA_FOOTERS[0]: 1234},
         )
         + api.post_process(post_process.DoesNotRunRE, r"comment on")
@@ -408,13 +382,11 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             f"process {remote}.log",
             "B",
             n=1,
-            add_change_id=True,
         )
         + api.gitiles.log(
             "process https://foo.googlesource.com/other.log",
             "A",
             n=1,
-            add_change_id=True,
         )
     )
 
@@ -446,7 +418,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                         "id": "100000a",
                         "message": "\n".join(
                             [
-                                f"{CHANGE_ID_FOOTER}: Iabc",
+                                "Change-Id: Iabc",
                                 f"{REVIEWED_ON_FOOTER}: {gerrit_project}/+/12345",
                             ]
                         ),
@@ -455,7 +427,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                         "id": "100000b",
                         "message": "\n".join(
                             [
-                                f"{CHANGE_ID_FOOTER}: Ixyz",
+                                "Change-Id: Ixyz",
                                 f"{REVIEWED_ON_FOOTER}: {gerrit_project}/+/5678",
                             ]
                         ),
@@ -465,6 +437,38 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + api.step_data(f"process {remote}.comment on 100000a", retcode=1)
         + api.post_process(post_process.MustRun, f"process {remote}.comment on 100000b")
+    )
+
+    yield (
+        api.buildbucket_util.test("change_id_in_separate_paragraph")
+        + properties()
+        + api.gitiles.log(
+            "get commit message",
+            "A",
+            n=1,
+            extra_footers={
+                REVIEWED_ON_FOOTER: "https://foo-review.googlesource.com/c/foo-project/+/123456",
+                ROLLED_REPO_FOOTER: remote,
+                ROLLED_COMMITS_FOOTER: "1000005..100000a",
+            },
+        )
+        + api.step_data(
+            f"process {remote}.log",
+            api.json.output(
+                [
+                    {
+                        "id": "100000a",
+                        "message": "\n\n".join(
+                            [
+                                "Change-Id: Iabc",
+                                f"{REVIEWED_ON_FOOTER}: {gerrit_project}/+/12345",
+                            ]
+                        ),
+                    },
+                ]
+            ),
+        )
+        + api.post_process(post_process.MustRun, f"process {remote}.comment on 100000a")
     )
 
     yield (
