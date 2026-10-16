@@ -38,7 +38,7 @@ from .orchestration_inputs import TestOrchestrationInputs
 if TYPE_CHECKING:
     from . import DEPS
 
-# `fint set` and `fint build`, respectively, will write these files to the
+# `fint set` and `main_build.py`, respectively, will write these files to the
 # artifact directory specified by the context spec.
 FINT_SET_ARTIFACTS = "set_artifacts.json"
 FINT_BUILD_ARTIFACTS = "build_artifacts.json"
@@ -84,6 +84,32 @@ BUILD_FAILED_PROPERTY = "build_failed"
 REPROXY_LOGS_DIR = "reproxy_logs"
 RSPROXY_LOGS_DIR = "rsproxy_logs"
 BAZEL_LOGS_DIR = "bazel_logs"
+TIMEOUT_LOGS_DIR = "timeout_logs"
+
+# Recommended in-tree shutdown allowance passed to main_build.py (--timeout-grace-period).
+# The in-tree progressive escalation schedule enforces a minimum floor of 45s
+# (15s drain -> 15s cancel -> 15s shutdown). 60s allows sufficient time for
+# pre-signal snapshot capture (pstree_stop.json), progressive signaling,
+# pre-kill snapshot capture (pstree_kill.json), and metadata serialization.
+DEFAULT_TIMEOUT_GRACE_PERIOD_SEC = 60
+
+# Dedicated buffer in seconds for outer container / nsjail cleanup after in-tree
+# shutdown completes, avoiding premature SIGKILL from the outer sandbox.
+OUTER_SANDBOX_MARGIN_SEC = 15
+
+# Default timeout in seconds for running main_build.py.
+DEFAULT_BUILD_TIMEOUT_SECS = 90 * 60
+
+# Exit code returned by standard Unix `timeout` and in-tree `build_timeout.py`
+# when a command exceeds its allotted deadline.
+EXIT_CODE_TIMEOUT = 124
+
+# Process exit codes indicating termination by external POSIX signals:
+# 128 + SIGINT (2) = 130
+# 128 + SIGTERM (15) = 143
+EXIT_CODE_SIGINT = 130
+EXIT_CODE_SIGTERM = 143
+CANCELLATION_EXIT_CODES = (EXIT_CODE_SIGINT, EXIT_CODE_SIGTERM)
 
 
 def _get_upload_filename(upload_name: str, source_path: str) -> str:
@@ -1120,6 +1146,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         use_sandboxing: bool = True,
         testsharder_params_path: str | None = None,
         skip_build_if_no_tests: bool = False,
+        timeout_secs: int = DEFAULT_BUILD_TIMEOUT_SECS,
         **kwargs: Any,
     ) -> FuchsiaBuildResults | None:
         """Builds Fuchsia from a Jiri checkout.
@@ -1277,6 +1304,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 checkout=checkout,
                 gn_results=gn_results,
                 presentation=presentation,
+                timeout_secs=timeout_secs,
                 use_sandboxing=use_sandboxing,
                 **kwargs,
             )
@@ -1431,17 +1459,17 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         checkout: FuchsiaCheckoutResults,
         gn_results: GNResults,
         presentation: recipe_api.StepPresentation,
+        timeout_secs: int,
         allow_dirty: bool = False,
         artifact_gcs_bucket: str | None = None,
         upload_namespace: str | None = None,
-        timeout_secs: int = 90 * 60,
         use_sandboxing: bool = False,
         product_bundle_override: str | None = None,
         bazel_sdk_name: str | None = None,
     ) -> FuchsiaBuildResults:
-        """Runs `fint build`.
+        """Runs `main_build.py`.
 
-        Fint build consumes the GN build APIs from the build directory as
+        `main_build.py` consumes the GN build APIs from the build directory as
         well as the fint params path to determine what targets to build.
 
         Args:
@@ -1452,10 +1480,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             allow_dirty (bool): Skip the ninja no op check.
             artifact_gcs_bucket (str): GCS bucket name to upload build artifacts
                 to.
-            timeout_secs (str): The timeout for running `fint build`.
+            timeout_secs (int): The timeout for running `main_build.py`.
             upload_namespace (str): The namespace within the build stats GCS
                 bucket to upload to.
-            use_sandboxing (bool): Whether to run the gen in a sandbox.
+            use_sandboxing (bool): Whether to run the build in a sandbox.
 
         Returns:
             A FuchsiaBuildResults, representing the build.
@@ -1487,7 +1515,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         # large action graphs, and memory-heavy operations (such as LTO links) are already
         # bounded by dedicated GN/Ninja resource pools ('highmem' and 'local').
 
-        # The `skip_ninja_noop_check` is only relevant for `fint build` and
+        # The `skip_ninja_noop_check` is only relevant for `main_build.py` and
         # should not be set for `fint set`.
         context.skip_ninja_noop_check = allow_dirty
 
@@ -1552,6 +1580,17 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
         # Process RBE diagnostic logs, summary metrics, and CAS upload candidates
         self._process_rbe_metadata(metadata, presentation, log_dir=log_dir)
+
+        had_timeout = (
+            main_build_step.retcode == EXIT_CODE_TIMEOUT
+            or main_build_step.exc_result.had_timeout
+        )
+        if (
+            had_timeout
+            or main_build_step.retcode in CANCELLATION_EXIT_CODES
+            or "timeout" in metadata
+        ):
+            self._attach_timeout_diagnostics(metadata, log_dir=log_dir)
 
         # Log the full failure summary so the entire text is visible even if
         # it's truncated in the summary markdown.
@@ -1655,13 +1694,18 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 gn_results, artifact_gcs_bucket, upload_namespace, fint_build_artifacts
             )
 
-        if main_build_step.retcode or main_build_step.exc_result.had_timeout:
-            if main_build_step.exc_result.had_timeout:
-                timeout_string = f"{int(timeout_secs)} seconds"
+        if main_build_step.retcode or had_timeout:
+            if had_timeout:
+                timeout_string = f"{timeout_secs} seconds"
                 if timeout_secs > 60:
-                    timeout_string = f"{int(timeout_secs / 60)} minutes"
+                    timeout_string = f"{timeout_secs // 60} minutes"
                 raise self.m.step.StepFailure(
-                    f"`ninja` timed out after {timeout_string}."
+                    f"the build timed out after {timeout_string}."
+                )
+
+            if main_build_step.retcode in CANCELLATION_EXIT_CODES:
+                raise self.m.step.StepFailure(
+                    f"the build was cancelled by external signal (code {main_build_step.retcode})."
                 )
 
             if fint_build_artifacts.failure_summary:
@@ -1670,13 +1714,13 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                     f"(failure summary truncated, see the '{FAILURE_SUMMARY_LOG}' log for full failure details)",
                 )
             else:
-                msg = "Unrecognized fint build failure, see stdout for details."
+                msg = "Unrecognized build failure, see stdout for details."
             msg += self._repro_line()
             raise self.m.step.StepFailure(msg)
 
         if fint_build_artifacts.failure_summary:
             raise self.m.step.StepFailure(
-                "`fint build` emitted a failure summary but had a retcode of zero."
+                "`main_build.py` emitted a failure summary but had a retcode of zero."
                 + self._repro_line()
             )
 
@@ -1970,10 +2014,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         static_path: Path,
         context: context_pb2.Context,
         output_metadata_path: Path,
+        timeout: int,
         log_dir: Path | None = None,
         enable_rbe: bool = False,
         enable_resultstore: bool = False,
-        timeout: int | None = None,
         use_sandboxing: bool = False,
         bpw: BuildProxyWrapInstance | None = None,
         **kwargs: Any,
@@ -2057,6 +2101,16 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 ]
 
         main_build_cmd += [
+            "--timeout",
+            f"{timeout + DEFAULT_TIMEOUT_GRACE_PERIOD_SEC}s",
+            "--timeout-grace-period",
+            f"{DEFAULT_TIMEOUT_GRACE_PERIOD_SEC}s",
+        ]
+        sandbox_timeout = (
+            timeout + DEFAULT_TIMEOUT_GRACE_PERIOD_SEC + OUTER_SANDBOX_MARGIN_SEC
+        )
+
+        main_build_cmd += [
             "--fint-params-path",
             static_path,
             "--fint-context-path",
@@ -2087,19 +2141,69 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             env=env,
             bpw=bpw,
             ok_ret="any",
-            timeout=timeout,
+            timeout=sandbox_timeout,
             cwd=self.m.path.cast_to_path(context.checkout_dir),
             use_sandboxing=use_sandboxing,
             **kwargs,
         )
 
-        if step.retcode or step.exc_result.had_timeout:
+        if step.retcode == EXIT_CODE_TIMEOUT:
             step.presentation.status = self.m.step.FAILURE
             step.presentation.properties[BUILD_FAILED_PROPERTY] = True
-        step.presentation.step_text = "run by `main_build.py`"
+            step.presentation.step_text = (
+                f"the build timed out after {timeout}s (interrupted by build_timeout)"
+            )
+        elif step.exc_result.had_timeout:
+            step.presentation.status = self.m.step.FAILURE
+            step.presentation.properties[BUILD_FAILED_PROPERTY] = True
+            step.presentation.step_text = f"the build timed out after {sandbox_timeout}s (killed by outer timeout)"
+        elif step.retcode in CANCELLATION_EXIT_CODES:
+            step.presentation.status = self.m.step.FAILURE
+            step.presentation.properties[BUILD_FAILED_PROPERTY] = True
+            step.presentation.step_text = (
+                f"the build was cancelled by external signal (code {step.retcode})"
+            )
+        elif step.retcode:
+            step.presentation.status = self.m.step.FAILURE
+            step.presentation.properties[BUILD_FAILED_PROPERTY] = True
+            step.presentation.step_text = "run by `main_build.py`"
+        else:
+            step.presentation.step_text = "run by `main_build.py`"
+
         step.presentation.logs["context.textproto"] = context_textproto
 
         return step
+
+    def _attach_timeout_diagnostics(
+        self,
+        metadata: Mapping[str, Any],
+        log_dir: Path,
+    ) -> None:
+        """Attaches process tree diagnostic snapshots under a nested step."""
+        timeout_meta = metadata.get("timeout", {})
+        log_dir_str = timeout_meta.get("log_dir")
+        snapshot_names = list(timeout_meta.get("snapshots", []))
+
+        timeout_dir = (
+            self.m.path.cast_to_path(log_dir_str)
+            if log_dir_str and log_dir_str.startswith("/")
+            else (log_dir / log_dir_str if log_dir_str else log_dir / TIMEOUT_LOGS_DIR)
+        )
+
+        snapshot_paths: list[Path] = []
+        if snapshot_names:
+            snapshot_paths = [timeout_dir / name for name in snapshot_names]
+        else:
+            snapshot_paths = self.m.file.glob_paths(
+                "find timeout diagnostics",
+                timeout_dir,
+                "*.json",
+                test_data=["sample_pstree.json"],
+            )
+
+        if snapshot_paths:
+            timeout_logs = {self.m.path.basename(p): p for p in sorted(snapshot_paths)}
+            self._read_diagnostic_log_group("read timeout diagnostics", timeout_logs)
 
     def _process_rbe_metadata(
         self,

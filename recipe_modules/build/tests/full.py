@@ -409,12 +409,28 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         test("fint_build_timeout", status="FAILURE")
         + api.step_data("build.ninja", times_out_after=5 * 60 * 60)
+        + api.step_data(
+            "build.read build metadata json",
+            api.file.read_json(
+                {
+                    "timeout": {
+                        "log_dir": "timeout_logs",
+                        "snapshots": ["pstree.json"],
+                    }
+                }
+            ),
+        )
     )
 
     yield (
-        test("timeout_with_missing_metadata_disk_fallback", status="FAILURE")
-        + api.step_data("build.ninja", times_out_after=5 * 60 * 60)
+        test("build_timeout_exit_124", status="FAILURE")
+        + api.step_data("build.ninja", retcode=124)
         + api.step_data("build.read build metadata json", api.file.read_json({}))
+    )
+
+    yield (
+        test("build_cancelled_signal_143", status="FAILURE")
+        + api.step_data("build.ninja", retcode=143)
     )
 
     yield (

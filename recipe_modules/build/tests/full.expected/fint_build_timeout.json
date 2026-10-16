@@ -1733,6 +1733,10 @@
       "--verbose",
       "--resultstore",
       "--rbe",
+      "--timeout",
+      "5460s",
+      "--timeout-grace-period",
+      "60s",
       "--fint-params-path",
       "[START_DIR]/fuchsia/infra/specs/fint-params.textproto",
       "--fint-context-path",
@@ -1758,10 +1762,10 @@
       }
     },
     "name": "build.ninja",
-    "timeout": 5400,
+    "timeout": 5475,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@run by `main_build.py`@@@",
+      "@@@STEP_TEXT@the build timed out after 5475s (killed by outer timeout)@@@",
       "@@@STEP_LOG_END@raw_io.output_text[nsjail_log]@@@",
       "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]/fuchsia\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/not-default\"@@@",
@@ -1805,23 +1809,11 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@metadata_json__tmp_1@{@@@",
-      "@@@STEP_LOG_LINE@metadata_json__tmp_1@  \"fint_build_artifacts\": \"[CLEANUP]/fint_artifacts_tmp_1/build_artifacts.json\",@@@",
-      "@@@STEP_LOG_LINE@metadata_json__tmp_1@  \"rbe\": {@@@",
-      "@@@STEP_LOG_LINE@metadata_json__tmp_1@    \"cas_upload_candidates\": [@@@",
-      "@@@STEP_LOG_LINE@metadata_json__tmp_1@      \"reproxy.rrpl\"@@@",
-      "@@@STEP_LOG_LINE@metadata_json__tmp_1@    ],@@@",
-      "@@@STEP_LOG_LINE@metadata_json__tmp_1@    \"diagnostic_logs\": {@@@",
-      "@@@STEP_LOG_LINE@metadata_json__tmp_1@      \"bootstrap.INFO\": \"bootstrap.INFO\",@@@",
-      "@@@STEP_LOG_LINE@metadata_json__tmp_1@      \"rbe_metrics.txt\": \"rbe_metrics.txt\",@@@",
-      "@@@STEP_LOG_LINE@metadata_json__tmp_1@      \"reproxy.INFO\": \"reproxy.INFO\"@@@",
-      "@@@STEP_LOG_LINE@metadata_json__tmp_1@    },@@@",
-      "@@@STEP_LOG_LINE@metadata_json__tmp_1@    \"log_dir\": \"reproxy_logs\"@@@",
-      "@@@STEP_LOG_LINE@metadata_json__tmp_1@  },@@@",
-      "@@@STEP_LOG_LINE@metadata_json__tmp_1@  \"resultstore\": {@@@",
-      "@@@STEP_LOG_LINE@metadata_json__tmp_1@    \"diagnostic_logs\": {@@@",
-      "@@@STEP_LOG_LINE@metadata_json__tmp_1@      \"rsproxy.INFO\": \"rsproxy.INFO\"@@@",
-      "@@@STEP_LOG_LINE@metadata_json__tmp_1@    },@@@",
-      "@@@STEP_LOG_LINE@metadata_json__tmp_1@    \"log_dir\": \"rsproxy_logs\"@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@  \"timeout\": {@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@    \"log_dir\": \"timeout_logs\",@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@    \"snapshots\": [@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@      \"pstree.json\"@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@    ]@@@",
       "@@@STEP_LOG_LINE@metadata_json__tmp_1@  }@@@",
       "@@@STEP_LOG_LINE@metadata_json__tmp_1@}@@@",
       "@@@STEP_LOG_END@metadata_json__tmp_1@@@"
@@ -1880,6 +1872,77 @@
       "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
       "@@@STEP_LOG_LINE@build_artifacts.json@}@@@",
       "@@@STEP_LOG_END@build_artifacts.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "glob",
+      "[CLEANUP]/main_build_logs_tmp_1/reproxy_logs",
+      "*"
+    ],
+    "env": {
+      "GCE_METADATA_HOST": "127.0.0.1:8080"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.find reproxy logs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@glob@[CLEANUP]/main_build_logs_tmp_1/reproxy_logs/bootstrap.INFO@@@",
+      "@@@STEP_LOG_LINE@glob@[CLEANUP]/main_build_logs_tmp_1/reproxy_logs/rbe_metrics.txt@@@",
+      "@@@STEP_LOG_LINE@glob@[CLEANUP]/main_build_logs_tmp_1/reproxy_logs/reproxy.INFO@@@",
+      "@@@STEP_LOG_LINE@glob@[CLEANUP]/main_build_logs_tmp_1/reproxy_logs/reproxy.rrpl@@@",
+      "@@@STEP_LOG_END@glob@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "glob",
+      "[CLEANUP]/main_build_logs_tmp_1/rsproxy_logs",
+      "*"
+    ],
+    "env": {
+      "GCE_METADATA_HOST": "127.0.0.1:8080"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.find rsproxy logs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@glob@[CLEANUP]/main_build_logs_tmp_1/rsproxy_logs/rsproxy.INFO@@@",
+      "@@@STEP_LOG_END@glob@@@"
     ]
   },
   {
@@ -2189,6 +2252,46 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.read timeout diagnostics",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/main_build_logs_tmp_1/timeout_logs/pstree.json",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "GCE_METADATA_HOST": "127.0.0.1:8080"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.read timeout diagnostics.read pstree_json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@pstree_json@@@"
     ]
   },
   {
@@ -2584,7 +2687,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "`ninja` timed out after 90 minutes."
+      "humanReason": "the build timed out after 90 minutes."
     },
     "name": "$result"
   }

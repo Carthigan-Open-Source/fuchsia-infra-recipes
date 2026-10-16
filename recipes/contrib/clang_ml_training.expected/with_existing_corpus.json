@@ -17677,6 +17677,10 @@
       "--verbose",
       "--resultstore",
       "--rbe",
+      "--timeout",
+      "5460s",
+      "--timeout-grace-period",
+      "60s",
       "--fint-params-path",
       "[START_DIR]/fuchsia/specs/clang-ml-training-arm64.fint.textproto",
       "--fint-context-path",
@@ -17699,7 +17703,7 @@
       }
     },
     "name": "evaluate.fuchsia.arm64.build.ninja",
-    "timeout": 5400,
+    "timeout": 5475,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_TEXT@run by `main_build.py`@@@",
@@ -19130,6 +19134,10 @@
       "--verbose",
       "--resultstore",
       "--rbe",
+      "--timeout",
+      "5460s",
+      "--timeout-grace-period",
+      "60s",
       "--fint-params-path",
       "[START_DIR]/fuchsia/specs/clang-ml-training-x64.fint.textproto",
       "--fint-context-path",
@@ -19152,7 +19160,7 @@
       }
     },
     "name": "evaluate.fuchsia.x64.build.ninja",
-    "timeout": 5400,
+    "timeout": 5475,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
       "@@@STEP_TEXT@run by `main_build.py`@@@",

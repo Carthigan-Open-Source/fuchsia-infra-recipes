@@ -1733,6 +1733,10 @@
       "--verbose",
       "--resultstore",
       "--rbe",
+      "--timeout",
+      "5460s",
+      "--timeout-grace-period",
+      "60s",
       "--fint-params-path",
       "[START_DIR]/fuchsia/infra/specs/fint-params.textproto",
       "--fint-context-path",
@@ -1758,7 +1762,7 @@
       }
     },
     "name": "build.ninja",
-    "timeout": 5400,
+    "timeout": 5475,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@run by `main_build.py`@@@",
@@ -2509,7 +2513,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "Unrecognized fint build failure, see stdout for details.\n\nYou can reproduce this build by running `fx repro 8945511751514863184`"
+      "humanReason": "Unrecognized build failure, see stdout for details.\n\nYou can reproduce this build by running `fx repro 8945511751514863184`"
     },
     "name": "$result"
   }

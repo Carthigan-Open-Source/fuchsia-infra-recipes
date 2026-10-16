@@ -3125,6 +3125,10 @@
       "--verbose",
       "--resultstore",
       "--rbe",
+      "--timeout",
+      "5460s",
+      "--timeout-grace-period",
+      "60s",
       "--fint-params-path",
       "[START_DIR]/fuchsia/fint_params/ffmpeg-arm64.textproto",
       "--fint-context-path",
@@ -3147,7 +3151,7 @@
       }
     },
     "name": "arm64-default.build.ninja",
-    "timeout": 5400,
+    "timeout": 5475,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@run by `main_build.py`@@@",
@@ -5460,6 +5464,10 @@
       "--verbose",
       "--resultstore",
       "--rbe",
+      "--timeout",
+      "5460s",
+      "--timeout-grace-period",
+      "60s",
       "--fint-params-path",
       "[START_DIR]/fuchsia/fint_params/ffmpeg-arm64.textproto",
       "--fint-context-path",
@@ -5482,7 +5490,7 @@
       }
     },
     "name": "arm64-max.build.ninja",
-    "timeout": 5400,
+    "timeout": 5475,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@run by `main_build.py`@@@",
@@ -7313,6 +7321,10 @@
       "--verbose",
       "--resultstore",
       "--rbe",
+      "--timeout",
+      "5460s",
+      "--timeout-grace-period",
+      "60s",
       "--fint-params-path",
       "[START_DIR]/fuchsia/fint_params/ffmpeg-x64.textproto",
       "--fint-context-path",
@@ -7335,7 +7347,7 @@
       }
     },
     "name": "x64-default.build.ninja",
-    "timeout": 5400,
+    "timeout": 5475,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@run by `main_build.py`@@@",
@@ -9166,6 +9178,10 @@
       "--verbose",
       "--resultstore",
       "--rbe",
+      "--timeout",
+      "5460s",
+      "--timeout-grace-period",
+      "60s",
       "--fint-params-path",
       "[START_DIR]/fuchsia/fint_params/ffmpeg-x64.textproto",
       "--fint-context-path",
@@ -9188,7 +9204,7 @@
       }
     },
     "name": "x64-max.build.ninja",
-    "timeout": 5400,
+    "timeout": 5475,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@run by `main_build.py`@@@",

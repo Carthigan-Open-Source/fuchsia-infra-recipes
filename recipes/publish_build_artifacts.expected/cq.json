@@ -3120,6 +3120,10 @@
       "--verbose",
       "--resultstore",
       "--rbe",
+      "--timeout",
+      "5460s",
+      "--timeout-grace-period",
+      "60s",
       "--fint-params-path",
       "[START_DIR]/fuchsia/host-prebuilts.textproto",
       "--fint-context-path",
@@ -3142,7 +3146,7 @@
       }
     },
     "name": "build.ninja",
-    "timeout": 5400,
+    "timeout": 5475,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@run by `main_build.py`@@@",
