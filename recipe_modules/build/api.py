@@ -80,6 +80,11 @@ FAILURE_SUMMARY_LOG = "failure summary"
 # go/cq-incremental-builder-monitor_dev dashboard.
 BUILD_FAILED_PROPERTY = "build_failed"
 
+# Standard subdirectories created by in-tree build wrappers under log_dir.
+REPROXY_LOGS_DIR = "reproxy_logs"
+RSPROXY_LOGS_DIR = "rsproxy_logs"
+BAZEL_LOGS_DIR = "bazel_logs"
+
 
 def _get_upload_filename(upload_name: str, source_path: str) -> str:
     """Compute the filename of an uploaded file.
@@ -1487,6 +1492,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         context.skip_ninja_noop_check = allow_dirty
 
         output_metadata_path = self.m.path.mkstemp("metadata_json_")
+        log_dir = self.m.path.mkdtemp("main_build_logs")
 
         main_build_step = self._run_main_build(
             step_name="ninja",
@@ -1495,6 +1501,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             static_path=gn_results.fint_params_path,
             context=context,
             output_metadata_path=output_metadata_path,
+            log_dir=log_dir,
             enable_rbe=gn_results.fint_set_artifacts.enable_rbe,
             enable_resultstore=bool(gn_results.fint_set_artifacts.build_event_service),
             timeout=timeout_secs,
@@ -1538,13 +1545,13 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 ),
             )
         except self.m.file.Error:
-            if main_build_step.retcode == 0:  # pragma: no cover
+            if not (main_build_step.retcode or main_build_step.exc_result.had_timeout):
                 # If build passed then we must be able to read the artifacts.
                 raise
             fint_build_artifacts = fint_build_artifacts_pb2.BuildArtifacts()
 
         # Process RBE diagnostic logs, summary metrics, and CAS upload candidates
-        self._process_rbe_metadata(metadata, presentation)
+        self._process_rbe_metadata(metadata, presentation, log_dir=log_dir)
 
         # Log the full failure summary so the entire text is visible even if
         # it's truncated in the summary markdown.
@@ -1648,7 +1655,15 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 gn_results, artifact_gcs_bucket, upload_namespace, fint_build_artifacts
             )
 
-        if main_build_step.retcode:
+        if main_build_step.retcode or main_build_step.exc_result.had_timeout:
+            if main_build_step.exc_result.had_timeout:
+                timeout_string = f"{int(timeout_secs)} seconds"
+                if timeout_secs > 60:
+                    timeout_string = f"{int(timeout_secs / 60)} minutes"
+                raise self.m.step.StepFailure(
+                    f"`ninja` timed out after {timeout_string}."
+                )
+
             if fint_build_artifacts.failure_summary:
                 msg = self.m.buildbucket_util.summary_message(
                     fint_build_artifacts.failure_summary,
@@ -1955,6 +1970,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         static_path: Path,
         context: context_pb2.Context,
         output_metadata_path: Path,
+        log_dir: Path | None = None,
         enable_rbe: bool = False,
         enable_resultstore: bool = False,
         timeout: int | None = None,
@@ -1973,7 +1989,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         env["BUILDBUCKET_ID"] = str(self.m.buildbucket.build.id)
         env["BUILDBUCKET_BUILDER"] = self.m.buildbucket_util.full_builder_name()
 
-        log_dir = self.m.path.mkdtemp("main_build_logs")
+        log_dir = log_dir or self.m.path.mkdtemp("main_build_logs")
 
         main_build_cmd = [
             python_path,
@@ -2083,107 +2099,141 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         step.presentation.step_text = "run by `main_build.py`"
         step.presentation.logs["context.textproto"] = context_textproto
 
-        if step.exc_result.had_timeout:
-            timeout_string = f"{int(timeout)} seconds"
-            if timeout > 60:
-                timeout_string = f"{int(timeout / 60)} minutes"
-
-            self.m.reported_step.upload(step_name, step)
-
-            raise self.m.step.StepFailure(
-                f"`{step_name}` timed out after {timeout_string}."
-            )
         return step
 
     def _process_rbe_metadata(
         self,
         metadata: Mapping[str, Any],
         presentation: recipe_api.StepPresentation,
+        log_dir: Path,
     ) -> None:
         """Processes and uploads RBE, ResultStore, and Bazel diagnostic logs from build metadata."""
         rbe_meta = metadata.get("rbe", {})
         rs_meta = metadata.get("resultstore", {})
         bazel_meta = metadata.get("bazel", {})
 
-        log_dir_str = (
-            rbe_meta.get("log_dir")
-            or rs_meta.get("log_dir")
-            or bazel_meta.get("log_dir")
-        )
-        if not log_dir_str and not rbe_meta and not rs_meta and not bazel_meta:
-            return
+        def _resolve_dir(raw: str | None, default_subdir: str) -> Path:
+            if not raw:
+                return log_dir / default_subdir
+            if raw.startswith("/"):
+                return self.m.path.cast_to_path(raw)
+            return log_dir / raw
 
-        log_dir = (
-            self.m.path.cast_to_path(log_dir_str)
-            if log_dir_str and log_dir_str.startswith("/")
-            else (
-                self.m.path.cleanup_dir / log_dir_str
-                if log_dir_str
-                else self.m.path.cleanup_dir
-            )
-        )
+        def _to_path(base_dir: Path, raw: str) -> Path:
+            if raw.startswith("/"):
+                return self.m.path.cast_to_path(raw)
+            return base_dir / raw
 
-        diagnostic_logs = {}
-        diagnostic_logs.update(rbe_meta.get("diagnostic_logs", {}))
+        reproxy_dir = _resolve_dir(rbe_meta.get("log_dir"), REPROXY_LOGS_DIR)
+        rsproxy_dir = _resolve_dir(rs_meta.get("log_dir"), RSPROXY_LOGS_DIR)
+        bazel_log_dir = _resolve_dir(bazel_meta.get("log_dir"), BAZEL_LOGS_DIR)
 
-        # Parse and merge ResultStore diagnostic logs from the metadata JSON:
-        diagnostic_logs.update(rs_meta.get("diagnostic_logs", {}))
+        rbe_logs: dict[str, Path] = {}
+        for name, log_path_raw in rbe_meta.get("diagnostic_logs", {}).items():
+            rbe_logs[name] = _to_path(reproxy_dir, log_path_raw)
 
-        # Parse and merge Bazel diagnostic logs from the metadata JSON:
-        bazel_log_dir_str = bazel_meta.get("log_dir")
-        if bazel_log_dir_str:
-            bazel_log_dir = (
-                self.m.path.cast_to_path(bazel_log_dir_str)
-                if bazel_log_dir_str.startswith("/")
-                else log_dir / bazel_log_dir_str
-            )
-        else:
-            bazel_log_dir = log_dir / "bazel_logs"
+        rs_logs: dict[str, Path] = {}
+        for name, log_path_raw in rs_meta.get("diagnostic_logs", {}).items():
+            rs_logs[name] = _to_path(rsproxy_dir, log_path_raw)
 
+        bazel_logs: dict[str, Path] = {}
         binary_exts = (".gz", ".zstd", ".pb", ".bin")
         for inv_name, files in sorted(bazel_meta.get("invocations", {}).items()):
             inv_dir = bazel_log_dir / inv_name
             for filename in sorted(files):
                 file_path = inv_dir / filename
                 if not any(filename.endswith(ext) for ext in binary_exts):
-                    diagnostic_logs[f"bazel/{inv_name}/{filename}"] = str(file_path)
+                    bazel_logs[f"{inv_name}/{filename}"] = file_path
 
-        if diagnostic_logs:
-            with self.m.step.nest("read RBE diagnostic logs"):
-                for name, log_path_str in sorted(diagnostic_logs.items()):
-                    log_path = (
-                        self.m.path.cast_to_path(log_path_str)
-                        if log_path_str.startswith("/")
-                        else log_dir / log_path_str
-                    )
-                    self.m.path.mock_add_paths(log_path)
-                    if self.m.path.exists(log_path):
-                        # Sanitized name to prevent Logdog stream creation errors (dots '.' and slashes '/' are forbidden in stream names):
-                        log_name = name.replace("/", "_").replace(".", "_")
-                        self.m.file.read_text(
-                            f"read {log_name}", log_path, include_log=True
-                        )
+        cas_candidates: list[Path] = [
+            _to_path(reproxy_dir, p) for p in rbe_meta.get("cas_upload_candidates", [])
+        ]
 
-        cas_candidates = rbe_meta.get("cas_upload_candidates", [])
+        # Fallback disk scan: if metadata.json was not written (e.g. timeout / kill),
+        # scan log directories directly for diagnostic logs and CAS upload candidates.
+        if not rbe_logs:
+            for p in self.m.file.glob_paths(
+                "find reproxy logs",
+                reproxy_dir,
+                "*",
+                test_data=[
+                    "bootstrap.INFO",
+                    "reproxy.INFO",
+                    "rbe_metrics.txt",
+                    "reproxy.rrpl",
+                ],
+            ):
+                name = self.m.path.basename(p)
+                if name.endswith(".rrpl"):
+                    cas_candidates.append(p)
+                elif any(name.endswith(ext) for ext in (".INFO", ".txt")):
+                    rbe_logs[name] = p
+
+        if not rs_logs:
+            for p in self.m.file.glob_paths(
+                "find rsproxy logs",
+                rsproxy_dir,
+                "*",
+                test_data=["rsproxy.INFO"],
+            ):
+                name = self.m.path.basename(p)
+                if any(name.endswith(ext) for ext in (".INFO", ".WARNING", ".ERROR")):
+                    rs_logs[name] = p
+
+        if not cas_candidates and rbe_logs:
+            for p in self.m.file.glob_paths(
+                "find reproxy logs for cas",
+                reproxy_dir,
+                "*.rrpl",
+                test_data=["reproxy.rrpl"],
+            ):
+                cas_candidates.append(p)
+
+        self._read_diagnostic_log_group("read RBE diagnostic logs", rbe_logs)
+        self._read_diagnostic_log_group("read ResultStore diagnostic logs", rs_logs)
+        self._read_diagnostic_log_group("read Bazel diagnostic logs", bazel_logs)
+
         if cas_candidates:
-            upload_paths = [
-                (self.m.path.cast_to_path(p) if p.startswith("/") else log_dir / p)
-                for p in cas_candidates
-            ]
+            cas_candidates = sorted(cas_candidates)
             digest = self.m.cas_util.upload(
-                log_dir,
-                upload_paths=upload_paths,
+                reproxy_dir,
+                upload_paths=cas_candidates,
                 step_name="upload detailed reproxy logs to cas",
                 output_property="reproxy_logs_cas_digest",
             )
             presentation.properties["cas_reproxy_log"] = {
                 "instance": self.m.cas.instance,
                 "digest": digest,
-                "file": self.m.path.basename(upload_paths[0]),
+                "file": self.m.path.basename(cas_candidates[0]),
             }
 
         if "metrics_summary" in rbe_meta:
             presentation.properties["rbe_metrics"] = rbe_meta["metrics_summary"]
+
+    def _read_diagnostic_log_group(
+        self,
+        step_name: str,
+        logs: Mapping[str, Path],
+    ) -> None:
+        """Reads a group of diagnostic log files inside a nested LUCI step.
+
+        Sanitizes log stream names to prevent Logdog stream creation errors
+        (dots '.' and slashes '/' are forbidden in Logdog stream names).
+        """
+        if not logs:
+            return
+
+        with self.m.step.nest(step_name):
+            for name, log_path in sorted(logs.items()):
+                self.m.path.mock_add_paths(log_path)
+                if self.m.path.exists(log_path):
+                    sanitized_name = name.replace("/", "_").replace(".", "_")
+                    content = self.m.file.read_text(
+                        f"read {sanitized_name}", log_path, include_log=False
+                    )
+                    self.m.step.active_result.presentation.logs[sanitized_name] = (
+                        content.splitlines()
+                    )
 
     def _read_output_metadata(
         self, output_metadata_path: Path, default_artifacts_path: Path
@@ -2203,6 +2253,12 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                             "rbe_metrics.txt": "rbe_metrics.txt",
                         },
                         "cas_upload_candidates": ["reproxy.rrpl"],
+                    },
+                    "resultstore": {
+                        "log_dir": "rsproxy_logs",
+                        "diagnostic_logs": {
+                            "rsproxy.INFO": "rsproxy.INFO",
+                        },
                     },
                 },
             )

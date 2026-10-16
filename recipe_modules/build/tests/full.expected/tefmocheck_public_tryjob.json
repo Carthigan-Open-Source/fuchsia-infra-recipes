@@ -1934,6 +1934,12 @@
       "@@@STEP_LOG_LINE@metadata_json__tmp_1@      \"reproxy.INFO\": \"reproxy.INFO\"@@@",
       "@@@STEP_LOG_LINE@metadata_json__tmp_1@    },@@@",
       "@@@STEP_LOG_LINE@metadata_json__tmp_1@    \"log_dir\": \"reproxy_logs\"@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@  },@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@  \"resultstore\": {@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@    \"diagnostic_logs\": {@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@      \"rsproxy.INFO\": \"rsproxy.INFO\"@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@    },@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@    \"log_dir\": \"rsproxy_logs\"@@@",
       "@@@STEP_LOG_LINE@metadata_json__tmp_1@  }@@@",
       "@@@STEP_LOG_LINE@metadata_json__tmp_1@}@@@",
       "@@@STEP_LOG_END@metadata_json__tmp_1@@@"
@@ -2013,7 +2019,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/reproxy_logs/bootstrap.INFO",
+      "[CLEANUP]/main_build_logs_tmp_1/reproxy_logs/bootstrap.INFO",
       "/path/to/tmp/"
     ],
     "env": {
@@ -2035,7 +2041,7 @@
     "name": "build.read RBE diagnostic logs.read bootstrap_INFO",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_END@bootstrap.INFO@@@"
+      "@@@STEP_LOG_END@bootstrap_INFO@@@"
     ]
   },
   {
@@ -2046,7 +2052,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/reproxy_logs/rbe_metrics.txt",
+      "[CLEANUP]/main_build_logs_tmp_1/reproxy_logs/rbe_metrics.txt",
       "/path/to/tmp/"
     ],
     "env": {
@@ -2068,7 +2074,7 @@
     "name": "build.read RBE diagnostic logs.read rbe_metrics_txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_END@rbe_metrics.txt@@@"
+      "@@@STEP_LOG_END@rbe_metrics_txt@@@"
     ]
   },
   {
@@ -2079,7 +2085,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/reproxy_logs/reproxy.INFO",
+      "[CLEANUP]/main_build_logs_tmp_1/reproxy_logs/reproxy.INFO",
       "/path/to/tmp/"
     ],
     "env": {
@@ -2101,7 +2107,47 @@
     "name": "build.read RBE diagnostic logs.read reproxy_INFO",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LOG_END@reproxy.INFO@@@"
+      "@@@STEP_LOG_END@reproxy_INFO@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.read ResultStore diagnostic logs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/main_build_logs_tmp_1/rsproxy_logs/rsproxy.INFO",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "GCE_METADATA_HOST": "127.0.0.1:8080"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.read ResultStore diagnostic logs.read rsproxy_INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@rsproxy_INFO@@@"
     ]
   },
   {
@@ -2242,7 +2288,7 @@
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[CLEANUP]/reproxy_logs\", \"reproxy.rrpl\"]]"
+      "[[\"[CLEANUP]/main_build_logs_tmp_1/reproxy_logs\", \"reproxy.rrpl\"]]"
     ],
     "env": {
       "GCE_METADATA_HOST": "127.0.0.1:8080"

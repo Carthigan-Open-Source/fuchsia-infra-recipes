@@ -412,6 +412,12 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     )
 
     yield (
+        test("timeout_with_missing_metadata_disk_fallback", status="FAILURE")
+        + api.step_data("build.ninja", times_out_after=5 * 60 * 60)
+        + api.step_data("build.read build metadata json", api.file.read_json({}))
+    )
+
+    yield (
         test("fint_build_unrecognized_failure", status="FAILURE")
         + api.step_data("build.ninja", retcode=1)
         + api.build.fint_build_artifacts(failure_summary="")
@@ -445,6 +451,11 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         test("no_fint_build_artifacts", status="FAILURE")
         + api.step_data("build.ninja", retcode=1)
+        + api.step_data("build.read fint build artifacts", api.file.errno("ENOENT"))
+    )
+
+    yield (
+        test("fint_build_artifacts_missing_on_success", status="FAILURE")
         + api.step_data("build.read fint build artifacts", api.file.errno("ENOENT"))
     )
 
@@ -701,6 +712,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 {
                     "rbe": {
                         "log_dir": "/path/to/reproxy_logs",
+                        "diagnostic_logs": {
+                            "reproxy.INFO": "/path/to/reproxy_logs/reproxy.INFO",
+                        },
                         "metrics_summary": {
                             "execution_statuses": {"all": {"STATUS_CACHE_HIT": 5}},
                             "data_sizes_bytes": {},

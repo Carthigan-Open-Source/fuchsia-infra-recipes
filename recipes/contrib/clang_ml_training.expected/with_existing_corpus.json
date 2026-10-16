@@ -17752,6 +17752,12 @@
       "@@@STEP_LOG_LINE@metadata_json__tmp_1@      \"reproxy.INFO\": \"reproxy.INFO\"@@@",
       "@@@STEP_LOG_LINE@metadata_json__tmp_1@    },@@@",
       "@@@STEP_LOG_LINE@metadata_json__tmp_1@    \"log_dir\": \"reproxy_logs\"@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@  },@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@  \"resultstore\": {@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@    \"diagnostic_logs\": {@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@      \"rsproxy.INFO\": \"rsproxy.INFO\"@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@    },@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@    \"log_dir\": \"rsproxy_logs\"@@@",
       "@@@STEP_LOG_LINE@metadata_json__tmp_1@  }@@@",
       "@@@STEP_LOG_LINE@metadata_json__tmp_1@}@@@",
       "@@@STEP_LOG_END@metadata_json__tmp_1@@@"
@@ -17824,7 +17830,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/reproxy_logs/bootstrap.INFO",
+      "[CLEANUP]/main_build_logs_tmp_1/reproxy_logs/bootstrap.INFO",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -17843,7 +17849,7 @@
     "name": "evaluate.fuchsia.arm64.build.read RBE diagnostic logs.read bootstrap_INFO",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
-      "@@@STEP_LOG_END@bootstrap.INFO@@@"
+      "@@@STEP_LOG_END@bootstrap_INFO@@@"
     ]
   },
   {
@@ -17854,7 +17860,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/reproxy_logs/rbe_metrics.txt",
+      "[CLEANUP]/main_build_logs_tmp_1/reproxy_logs/rbe_metrics.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -17873,7 +17879,7 @@
     "name": "evaluate.fuchsia.arm64.build.read RBE diagnostic logs.read rbe_metrics_txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
-      "@@@STEP_LOG_END@rbe_metrics.txt@@@"
+      "@@@STEP_LOG_END@rbe_metrics_txt@@@"
     ]
   },
   {
@@ -17884,7 +17890,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/reproxy_logs/reproxy.INFO",
+      "[CLEANUP]/main_build_logs_tmp_1/reproxy_logs/reproxy.INFO",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -17903,7 +17909,44 @@
     "name": "evaluate.fuchsia.arm64.build.read RBE diagnostic logs.read reproxy_INFO",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
-      "@@@STEP_LOG_END@reproxy.INFO@@@"
+      "@@@STEP_LOG_END@reproxy_INFO@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "evaluate.fuchsia.arm64.build.read ResultStore diagnostic logs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/main_build_logs_tmp_1/rsproxy_logs/rsproxy.INFO",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "evaluate.fuchsia.arm64.build.read ResultStore diagnostic logs.read rsproxy_INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@",
+      "@@@STEP_LOG_END@rsproxy_INFO@@@"
     ]
   },
   {
@@ -17925,7 +17968,7 @@
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[CLEANUP]/reproxy_logs\", \"reproxy.rrpl\"]]"
+      "[[\"[CLEANUP]/main_build_logs_tmp_1/reproxy_logs\", \"reproxy.rrpl\"]]"
     ],
     "infra_step": true,
     "luci_context": {
@@ -19162,6 +19205,12 @@
       "@@@STEP_LOG_LINE@metadata_json__tmp_2@      \"reproxy.INFO\": \"reproxy.INFO\"@@@",
       "@@@STEP_LOG_LINE@metadata_json__tmp_2@    },@@@",
       "@@@STEP_LOG_LINE@metadata_json__tmp_2@    \"log_dir\": \"reproxy_logs\"@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_2@  },@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_2@  \"resultstore\": {@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_2@    \"diagnostic_logs\": {@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_2@      \"rsproxy.INFO\": \"rsproxy.INFO\"@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_2@    },@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_2@    \"log_dir\": \"rsproxy_logs\"@@@",
       "@@@STEP_LOG_LINE@metadata_json__tmp_2@  }@@@",
       "@@@STEP_LOG_LINE@metadata_json__tmp_2@}@@@",
       "@@@STEP_LOG_END@metadata_json__tmp_2@@@"
@@ -19234,7 +19283,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/reproxy_logs/bootstrap.INFO",
+      "[CLEANUP]/main_build_logs_tmp_2/reproxy_logs/bootstrap.INFO",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -19253,7 +19302,7 @@
     "name": "evaluate.fuchsia.x64.build.read RBE diagnostic logs.read bootstrap_INFO",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
-      "@@@STEP_LOG_END@bootstrap.INFO@@@"
+      "@@@STEP_LOG_END@bootstrap_INFO@@@"
     ]
   },
   {
@@ -19264,7 +19313,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/reproxy_logs/rbe_metrics.txt",
+      "[CLEANUP]/main_build_logs_tmp_2/reproxy_logs/rbe_metrics.txt",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -19283,7 +19332,7 @@
     "name": "evaluate.fuchsia.x64.build.read RBE diagnostic logs.read rbe_metrics_txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
-      "@@@STEP_LOG_END@rbe_metrics.txt@@@"
+      "@@@STEP_LOG_END@rbe_metrics_txt@@@"
     ]
   },
   {
@@ -19294,7 +19343,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/reproxy_logs/reproxy.INFO",
+      "[CLEANUP]/main_build_logs_tmp_2/reproxy_logs/reproxy.INFO",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -19313,7 +19362,44 @@
     "name": "evaluate.fuchsia.x64.build.read RBE diagnostic logs.read reproxy_INFO",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@",
-      "@@@STEP_LOG_END@reproxy.INFO@@@"
+      "@@@STEP_LOG_END@reproxy_INFO@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "evaluate.fuchsia.x64.build.read ResultStore diagnostic logs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/main_build_logs_tmp_2/rsproxy_logs/rsproxy.INFO",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:prod"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "evaluate.fuchsia.x64.build.read ResultStore diagnostic logs.read rsproxy_INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@",
+      "@@@STEP_LOG_END@rsproxy_INFO@@@"
     ]
   },
   {
@@ -19335,7 +19421,7 @@
       "-dump-digest",
       "/path/to/tmp/",
       "-paths-json",
-      "[[\"[CLEANUP]/reproxy_logs\", \"reproxy.rrpl\"]]"
+      "[[\"[CLEANUP]/main_build_logs_tmp_2/reproxy_logs\", \"reproxy.rrpl\"]]"
     ],
     "infra_step": true,
     "luci_context": {
