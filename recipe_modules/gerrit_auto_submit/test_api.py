@@ -296,11 +296,11 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
                         retcode=1,
                     ),
                 )
-            elif builds is not None:
+            elif builds:
                 data += self.m.buildbucket.simulated_get_multi(
                     builds, step_name=step_name
                 )
-            else:
+            elif builds is None:
                 build = self.buildbucket_build(
                     build_id=self.TRYJOB_BUILD_ID,
                     create_time=tryjob_create_time,

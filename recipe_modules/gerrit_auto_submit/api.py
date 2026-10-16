@@ -7,6 +7,7 @@ from __future__ import annotations
 import collections
 import contextlib
 import datetime
+import enum
 import functools
 import itertools
 import re
@@ -87,6 +88,12 @@ TreeStatusCache = dict[str, tree_status_api.TreeStatus]
 # How many quota takeovers one iteration may make, across all hosts, unless
 # overridden by `Options.max_takeovers_per_iteration`.
 DEFAULT_MAX_TAKEOVERS_PER_ITERATION = 10
+
+
+class PresubmitVerified(enum.Enum):
+    NONE = enum.auto()  # no usable vote, or it doesn't apply to the current patchset
+    STALE = enum.auto()  # applies to the current patchset, but its message is > 23h old
+    FRESH = enum.auto()  # applies and the message is recent
 
 
 class GerritAutoSubmitApi(recipe_api.RecipeApi):
@@ -194,7 +201,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             rev_info = change["revisions"].get(current_rev)
             if rev_info and "_number" in rev_info:
                 return rev_info["_number"]
-        return 1
+        return change.get("current_revision_number", 1)
 
     def _is_presubmit_verified_reusable(
         self,
@@ -236,14 +243,15 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
 
         return True
 
-    def _has_valid_presubmit_verified(
+    def _presubmit_verified_state(
         self,
         change: Change,
         now: datetime.datetime,
         presubmit_verified_label: str,
         disable_reuse_footers: frozenset[str] = frozenset(),
-    ) -> bool:
+    ) -> PresubmitVerified:
         label_info = change.get("labels", {}).get(presubmit_verified_label, {})
+        state = PresubmitVerified.NONE
         for vote in label_info.get("all", []):
             if vote.get("value") != 1:
                 continue
@@ -259,17 +267,18 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             if vote_time is None:
                 continue
 
-            if now - vote_time > MAX_PRESUBMIT_VERIFIED_AGE:
-                continue
-
-            if self._is_presubmit_verified_reusable(
+            if not self._is_presubmit_verified_reusable(
                 change,
                 applied_patchset,
                 disable_reuse_footers,
             ):
-                return True
+                continue
 
-        return False
+            if now - vote_time <= MAX_PRESUBMIT_VERIFIED_AGE:
+                return PresubmitVerified.FRESH
+            state = PresubmitVerified.STALE
+
+        return state
 
     def get_eligible_changes(
         self,
@@ -428,11 +437,37 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             return False
         return patchset is None or run.cls[0].patchset == patchset
 
+    def _latest_completed_full_run(
+        self, runs: Sequence[run_pb.Run]
+    ) -> run_pb.Run | None:
+        """Returns the newest full CV run that finished (SUCCEEDED or FAILED)."""
+        return next(
+            (
+                r
+                for r in runs
+                if r.status in (run_pb.Run.SUCCEEDED, run_pb.Run.FAILED)
+                and self.is_full_cv_run(r)
+            ),
+            None,
+        )
+
+    def _should_check_verified_tryjobs(
+        self, pv: PresubmitVerified, runs: Sequence[run_pb.Run]
+    ) -> bool:
+        """Whether to verify reuse via the latest passing run vs. failed reruns."""
+        if pv is PresubmitVerified.FRESH:
+            return True
+        if pv is PresubmitVerified.NONE:
+            return False
+        latest_run = self._latest_completed_full_run(runs)
+        return latest_run is None or latest_run.status == run_pb.Run.SUCCEEDED
+
     def unusable_tryjobs_reason(
         self,
         now: datetime.datetime,
         change: Change,
         runs: Sequence[run_pb.Run],
+        disable_reuse_footers: frozenset[str] = frozenset(),
         max_age: datetime.timedelta = MAX_VERIFIED_TRYJOB_AGE,
     ) -> tuple[str | None, datetime.timedelta | None]:
         """Checks whether the latest passing run's tryjobs can be relied on.
@@ -441,7 +476,9 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         along with the age of the oldest tryjob if it could be determined.
         """
         try:
-            tryjob_age = self._verified_tryjob_age(now, change, runs)
+            tryjob_age = self._verified_tryjob_age(
+                now, change, runs, disable_reuse_footers
+            )
         except self.m.step.StepFailure:
             return "could not look up Presubmit-Verified tryjobs", None
         if tryjob_age is None:
@@ -455,6 +492,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         now: datetime.datetime,
         change: Change,
         runs: Sequence[run_pb.Run],
+        disable_reuse_footers: frozenset[str] = frozenset(),
     ) -> datetime.timedelta | None:
         """Returns the age of the oldest tryjob behind the latest passing run.
 
@@ -473,6 +511,10 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             None,
         )
         if run is None:
+            return None
+        if run.cls and not self._is_presubmit_verified_reusable(
+            change, run.cls[0].patchset, disable_reuse_footers
+        ):
             return None
         # Only critical tryjobs decide whether a run passes. The first attempt
         # is the latest, and for a reused attempt it names the reused build.
@@ -596,15 +638,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
 
         Returns why the change doesn't qualify, or None if it does.
         """
-        run = next(
-            (
-                r
-                for r in runs
-                if r.status in (run_pb.Run.SUCCEEDED, run_pb.Run.FAILED)
-                and self.is_full_cv_run(r)
-            ),
-            None,
-        )
+        run = self._latest_completed_full_run(runs)
         if run is None or run.status != run_pb.Run.FAILED:
             return "no failed CV run to recover"
         if len(run.cls) != 1 or not self._is_presubmit_verified_reusable(
@@ -1049,16 +1083,22 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                     project=project,
                     cq_config_name=cq_config_name,
                 )
-                has_presubmit_verified = self._has_valid_presubmit_verified(
+                pv = self._presubmit_verified_state(
                     change,
                     now,
                     presubmit_verified_label=presubmit_verified_label,
                     disable_reuse_footers=disable_reuse_footers,
                 )
-                # Without Presubmit-Verified, the failed tryjobs may still have
-                # passed on a manual rerun; see `rerun_tryjobs_reason`.
+                # The vote message can't date a re-run: Gerrit drops repeat
+                # votes. Let CV's tryjob ages decide, and without
+                # Presubmit-Verified check if failed tryjobs passed on rerun;
+                # see `rerun_tryjobs_reason`. Both apply only to runs CV says
+                # are waiting on quota.
+                may_verify_via_cv = (
+                    pv is PresubmitVerified.STALE and self._has_quota_notice(change)
+                )
                 may_have_rerun_tryjobs = (
-                    not has_presubmit_verified and self._has_quota_notice(change)
+                    pv is PresubmitVerified.NONE and self._has_quota_notice(change)
                 )
 
                 # quota_bypass_attempted limits a revision to one backoff
@@ -1067,7 +1107,11 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                 # the queue on every iteration.
                 may_take_over_quota = (
                     has_cq
-                    and (has_presubmit_verified or may_have_rerun_tryjobs)
+                    and (
+                        pv is PresubmitVerified.FRESH
+                        or may_verify_via_cv
+                        or may_have_rerun_tryjobs
+                    )
                     and not change_state.quota_bypass_attempted
                 )
                 in_backoff = self._in_backoff(now, change_state)
@@ -1096,7 +1140,11 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                             "CQ+2 already set by auto-submit, skipping"
                         )
                         continue
-                    if not has_presubmit_verified and not may_have_rerun_tryjobs:
+                    if (
+                        pv is not PresubmitVerified.FRESH
+                        and not may_verify_via_cv
+                        and not may_have_rerun_tryjobs
+                    ):
                         presentation.step_text = "CQ+2 set by user but Presubmit-Verified missing/expired, skipping"
                         continue
                     try:
@@ -1113,8 +1161,13 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                             "CQ+2 set by user but not waiting on quota, skipping"
                         )
                         continue
-                    if has_presubmit_verified:
-                        reason, _ = self.unusable_tryjobs_reason(now, change, runs)
+                    if self._should_check_verified_tryjobs(pv, runs):
+                        reason, _ = self.unusable_tryjobs_reason(
+                            now,
+                            change,
+                            runs,
+                            disable_reuse_footers=disable_reuse_footers,
+                        )
                         verified_by = "Presubmit-Verified"
                     else:
                         reason = self.rerun_tryjobs_reason(
@@ -1126,6 +1179,15 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                         )
                         verified_by = "failed tryjobs rerun and passed"
                     if reason:
+                        if in_backoff and reason not in (
+                            "could not look up Presubmit-Verified tryjobs",
+                            "could not look up rerun tryjobs",
+                        ):
+                            # While the pending run waits on quota, tryjobs will
+                            # not become younger and no new CV run can finish,
+                            # so spend the backoff exemption rather than
+                            # re-querying CV and Buildbucket every 30s.
+                            change_state.quota_bypass_attempted = True
                         presentation.step_text = f"{reason}, skipping"
                         continue
                     presentation.step_text = (

@@ -2962,6 +2962,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         rerun_test("rerun_search_failure")
+        + builder_state(backoff_state())
         + cv_runs(one_failed_run())
         + gas.rerun_search(error=True)
         + api.post_process(
@@ -2970,6 +2971,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "could not look up rerun tryjobs, skipping",
         )
         + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+        + api.post_process(QuotaBypassAttempted, DEFAULT_REVISION, False)
     )
 
     # CV only reuses tryjobs created less than 24h ago, including the ones
@@ -3004,9 +3006,12 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     )
 
     # A newer run passed, so if there's no Presubmit-Verified it has expired
-    # and there's nothing for reruns to recover.
+    # and there's nothing for reruns to recover. Also verifies that a
+    # backed-off change spends quota_bypass_attempted so it doesn't re-query CV
+    # on every 30s iteration.
     yield (
         rerun_test("rerun_latest_run_succeeded")
+        + builder_state(backoff_state())
         + cv_runs(
             [
                 run_pb.Run(status=run_pb.Run.PENDING),
@@ -3021,6 +3026,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "no failed CV run to recover, skipping",
         )
         + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+        + api.post_process(QuotaBypassAttempted, DEFAULT_REVISION, True)
     )
 
     # A run can fail after every tryjob passed, e.g. at submission. A rerun
@@ -3199,4 +3205,228 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "failed CV run has tryjobs CV never reuses, skipping",
         )
         + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    # A repeat dry run on the same patchset doesn't emit a new
+    # Presubmit-Verified+1 message because the voter already holds +1. With a
+    # quota notice on the current patchset, CV's tryjob ages decide freshness.
+    yield (
+        test("presubmit_verified_stale_rerun_passed_takes_over")
+        + api.time.step(0)
+        + gas.options()
+        + gas.changes_query_test_data(
+            user_cq=True,
+            auto_submit=False,
+            presubmit_verified=True,
+            presubmit_verified_date=expired_verified_date,
+            extra_messages=[gas.quota_notice_message()],
+        )
+        + gas.changes_submitted_together_test_data()
+        + gas.mergeable_test_data()
+        + gas.cv_search_runs_test_data(status=run_pb.Run.PENDING)
+        + gas.cq_vote("unset CQ+2 for user@google.com")
+        + gas.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "waiting on quota with Presubmit-Verified, taking over as bot",
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+        + api.post_process(OnBehalfOfEquals, "cq.3965.set CQ+2", None)
+        + api.post_process(QuotaBypassAttempted, DEFAULT_REVISION, True)
+    )
+
+    # Stale Presubmit-Verified message and tryjobs are genuinely > 23h old.
+    # Also verifies that a backed-off change marks quota_bypass_attempted so it
+    # doesn't re-query CV and Buildbucket on every 30s iteration.
+    yield (
+        test("presubmit_verified_stale_tryjobs_old")
+        + api.time.step(0)
+        + gas.options()
+        + builder_state(backoff_state())
+        + gas.changes_query_test_data(
+            user_cq=True,
+            auto_submit=False,
+            presubmit_verified=True,
+            presubmit_verified_date=expired_verified_date,
+            extra_messages=[gas.quota_notice_message()],
+        )
+        + gas.changes_submitted_together_test_data()
+        + gas.mergeable_test_data()
+        + gas.cv_search_runs_test_data(
+            status=run_pb.Run.PENDING,
+            tryjob_create_time=now - datetime.timedelta(hours=30),
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "Presubmit-Verified tryjobs too old to reuse, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+        + api.post_process(QuotaBypassAttempted, DEFAULT_REVISION, True)
+    )
+
+    # Stale Presubmit-Verified message, but a later full CV run on the same
+    # patchset failed and the failed tryjob was manually rerun and passed.
+    # Must dispatch to rerun_tryjobs_reason rather than unusable_tryjobs_reason.
+    yield (
+        rerun_test(
+            "presubmit_verified_stale_latest_run_failed_rerun_passed",
+            presubmit_verified=True,
+            presubmit_verified_date=expired_verified_date,
+        )
+        + gas.cv_search_runs_test_data(
+            runs=[
+                *one_failed_run(),
+                gas.failed_run(
+                    [
+                        gas.rerun_invocation(
+                            builder="passed",
+                            status=tryjob_pb.TryjobStatus.SUCCEEDED,
+                            build_id=8900000000000000099,
+                        )
+                    ],
+                    status=run_pb.Run.SUCCEEDED,
+                ),
+            ],
+            builds=(),
+        )
+        + passed_tryjob()
+        + gas.rerun_search(builds=[rerun_build])
+        + gas.cq_vote("unset CQ+2 for user@google.com")
+        + gas.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "waiting on quota with failed tryjobs rerun and passed, taking over as bot",
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+    )
+
+    # Latest SUCCEEDED CV run is on an outdated (REWORK) patchset.
+    yield (
+        test("verified_run_on_outdated_patchset")
+        + api.time.step(0)
+        + gas.options()
+        + gas.changes_query_test_data(
+            user_cq=True,
+            auto_submit=False,
+            presubmit_verified=True,
+            presubmit_verified_date=expired_verified_date,
+            revisions=rework_revisions,
+            messages=[
+                {
+                    "id": "msg_pv",
+                    "author": {"_account_id": 999999},
+                    "date": expired_verified_date,
+                    "message": "Patch Set 2: Presubmit-Verified+1",
+                    "_revision_number": 2,
+                },
+                gas.quota_notice_message(patchset=2),
+            ],
+        )
+        + gas.changes_submitted_together_test_data()
+        + gas.mergeable_test_data()
+        + gas.cv_search_runs_test_data(
+            runs=[
+                run_pb.Run(status=run_pb.Run.PENDING),
+                gas.failed_run(
+                    [
+                        gas.rerun_invocation(
+                            status=tryjob_pb.TryjobStatus.SUCCEEDED,
+                            build_id=passed_build_id,
+                        )
+                    ],
+                    patchset=1,
+                    status=run_pb.Run.SUCCEEDED,
+                ),
+            ],
+            builds=(),
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "could not date Presubmit-Verified tryjobs, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.get tryjobs for 3965")
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+    )
+
+    trivial_rebase_revisions = {
+        **rework_revisions,
+        DEFAULT_REVISION: {
+            "_number": 2,
+            "kind": "TRIVIAL_REBASE",
+            "commit": {"message": "Old\n"},
+        },
+    }
+    fresh_build_id = 8900000000000000021
+
+    def stale_copied_vote_test(
+        name: str, run_patchset: int
+    ) -> recipe_test_api.TestData:
+        """Presubmit-Verified was cast on PS1 and copied to trivially rebased PS2."""
+        return (
+            test(name)
+            + api.time.step(0)
+            + gas.options()
+            + gas.changes_query_test_data(
+                user_cq=True,
+                auto_submit=False,
+                presubmit_verified=True,
+                presubmit_verified_date=expired_verified_date,
+                revisions=trivial_rebase_revisions,
+                messages=[
+                    {
+                        "id": "msg_pv",
+                        "author": {"_account_id": 999999},
+                        "date": expired_verified_date,
+                        "message": "Patch Set 1: Presubmit-Verified+1",
+                        "_revision_number": 1,
+                    },
+                    gas.quota_notice_message(patchset=2),
+                ],
+            )
+            + gas.changes_submitted_together_test_data()
+            + gas.mergeable_test_data()
+            + gas.cv_search_runs_test_data(
+                runs=[
+                    run_pb.Run(status=run_pb.Run.PENDING),
+                    gas.failed_run(
+                        [
+                            gas.rerun_invocation(
+                                status=tryjob_pb.TryjobStatus.SUCCEEDED,
+                                build_id=fresh_build_id,
+                            )
+                        ],
+                        patchset=run_patchset,
+                        status=run_pb.Run.SUCCEEDED,
+                    ),
+                ],
+                builds=[
+                    gas.buildbucket_build(
+                        fresh_build_id, create_time=now - datetime.timedelta(hours=1)
+                    )
+                ],
+            )
+            + gas.cq_vote("unset CQ+2 for user@google.com")
+            + gas.cq_success()
+            + api.post_process(
+                post_process.StepTextEquals,
+                "cq.3965",
+                "waiting on quota with Presubmit-Verified, taking over as bot",
+            )
+            + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+            + api.post_process(post_process.DropExpectation)
+        )
+
+    # The re-run passed on PS2, where the vote was only copied, so Gerrit
+    # posts no new vote message on either patchset.
+    yield stale_copied_vote_test(
+        "presubmit_verified_stale_copied_vote_rerun_passed", run_patchset=2
+    )
+
+    # A passing run on PS1 still counts after a trivial rebase to PS2.
+    yield stale_copied_vote_test(
+        "verified_run_on_trivially_rebased_patchset", run_patchset=1
     )
