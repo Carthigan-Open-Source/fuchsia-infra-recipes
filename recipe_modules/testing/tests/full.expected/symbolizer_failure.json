@@ -1022,9 +1022,7 @@
     },
     "name": "launch/collect.0.process results.fuchsia-0000.read syslog.txt",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@syslog.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@syslog.txt@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {
@@ -1053,9 +1051,7 @@
     },
     "name": "launch/collect.0.process results.fuchsia-0000.read serial_log.txt",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@serial_log.txt@extra log contents@@@",
-      "@@@STEP_LOG_END@serial_log.txt@@@"
+      "@@@STEP_NEST_LEVEL@4@@@"
     ]
   },
   {

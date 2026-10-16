@@ -624,6 +624,7 @@ class Task(swarming_retry_api.TriggeredTask):
                     f"read {log_basename}",
                     log_path,
                     test_data="extra log contents",
+                    include_log=False,
                 ),
             )
 
@@ -757,10 +758,13 @@ class Task(swarming_retry_api.TriggeredTask):
                 )
                 if not self._retry_task_on_test_failure and not should_retry:
                     self.max_attempts = 1
-        # Log the contents of each output file mentioned in the summary.
-        # Note this assumes the outputs are all valid UTF-8 (See fxb/9500).
-        for output_name, output_path in test_results.summary.get("outputs", {}).items():
-            attempt.logs[output_name] = test_results.get_output(output_path)
+        if not attempt.success or attempt.has_flakes:
+            # Log the contents of each output file mentioned in the summary.
+            # Note this assumes the outputs are all valid UTF-8 (See fxb/9500).
+            for output_name, output_path in test_results.summary.get(
+                "outputs", {}
+            ).items():
+                attempt.logs[output_name] = test_results.get_output(output_path)
         test_logs_to_symbolize = []
         logs_to_read = []
         task_failed_test_count = 0
@@ -854,6 +858,8 @@ class Task(swarming_retry_api.TriggeredTask):
                     presentation.status = self._api.step.INFRA_FAILURE
                 else:
                     presentation.status = self._api.step.FAILURE
+                for log, data in sorted(attempt.logs.items()):
+                    presentation.logs[log] = data
 
             if (
                 attempt.result
@@ -884,18 +890,10 @@ class Task(swarming_retry_api.TriggeredTask):
             if attempt.failure_reason:
                 presentation.step_summary_text = attempt.failure_reason
 
-            for log, data in sorted(attempt.logs.items()):
-                presentation.logs[log] = data
-
             if attempt.test_results:
-                test_results = attempt.test_results
-
-                # Log the contents of each output file mentioned in the summary.
-                # Note this assumes the outputs are all valid UTF-8 (See fxb/9500).
-                for name, path in test_results.summary.get("outputs", {}).items():
-                    presentation.logs[name] = test_results.get_output(path).split("\n")
-
-                test_results.present_tests(show_failures_in_red=show_failures_in_red)
+                attempt.test_results.present_tests(
+                    show_failures_in_red=show_failures_in_red
+                )
 
 
 @dataclass
