@@ -532,6 +532,9 @@ def RunSteps(
             stage2_api.toolchain_lit_flags(
                 api.resultdb_util.resultdb_filename,
                 allow_empty_runs=True,
+                jobs=32
+                if api.platform.is_mac and api.platform.cpu_count > 32
+                else None,
             )
         )
 
@@ -761,6 +764,10 @@ def RunSteps(
                     [
                         "libcxx/utilities/expected/expected.expected/transform_error.mandates.verify.cpp",
                         "libcxx/utilities/expected/expected.void/transform_error.mandates.verify.cpp",
+                        # TODO(fxbug.dev/573624275): Temporarily disable extract_symbols tests that
+                        # deadlock on Windows bots with >63 logical processors.
+                        "LLVM :: tools/extract_symbols/registry-itanium.test",
+                        "LLVM :: tools/extract_symbols/registry-microsoft.test",
                     ]
                 )
             if api.platform.is_linux and api.platform.arch == "arm":

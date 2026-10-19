@@ -171,7 +171,7 @@ def RunSteps(api: DEPS) -> None:
     api.toolchain.zlib_deps_flags(api.path.start_dir, prefix="BOOTSTRAP_")
     api.toolchain.toolchain_lit_flags("resultdb_filename")
     api.toolchain.toolchain_lit_flags(
-        "resultdb_filename", allow_empty_runs=True, prefix="BOOTSTRAP_"
+        "resultdb_filename", allow_empty_runs=True, jobs=32, prefix="BOOTSTRAP_"
     )
     api.toolchain.toolchain_assertion_flags(
         PROPS(enable_assertions=True, enable_backtraces=False),
@@ -193,7 +193,7 @@ def RunSteps(api: DEPS) -> None:
     wrapper.openssl_deps_flags(api.path.start_dir)
     wrapper.httplib_deps_flags(api.path.start_dir)
     wrapper.opencsd_deps_flags(api.path.start_dir)
-    wrapper.toolchain_lit_flags("resultdb_filename", allow_empty_runs=True)
+    wrapper.toolchain_lit_flags("resultdb_filename", allow_empty_runs=True, jobs=32)
     wrapper.toolchain_assertion_flags(PROPS(enable_assertions=True))
     wrapper.toolchain_ml_inliner_flags(
         api.path.start_dir.joinpath("model"), api.path.start_dir / "tf"

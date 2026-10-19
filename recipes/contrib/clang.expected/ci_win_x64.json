@@ -1339,6 +1339,144 @@
   },
   {
     "cmd": [],
+    "name": "Setup Python3"
+  },
+  {
+    "cmd": [
+      "cipd.bat",
+      "ensure",
+      "-root",
+      "[START_DIR]\\python3_yaml",
+      "-ensure-file",
+      "@Subdir psutil\ninfra/python/wheels/psutil/${platform}_cp311_cp311 version:7.2.1\n@Subdir python3\ninfra/3pp/tools/cpython3/${platform} version:2@3.11.6.chromium.30\n@Subdir pyyaml\ninfra/python/wheels/pyyaml/${platform}_cp311_cp311 version:5.4.1.chromium.2",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin"
+      ]
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "Setup Python3.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"psutil\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:7.2.1---\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/python/wheels/psutil/resolved-platform_cp311_cp311\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ],@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"python3\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:2@3.11.6\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/cpython3/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ],@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"pyyaml\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:5.4.1.ch\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/python/wheels/pyyaml/resolved-platform_cp311_cp311\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]\\python3_yaml\\python3\\bin\\python3.exe",
+      "-m",
+      "pip",
+      "install",
+      "[START_DIR]\\python3_yaml\\pyyaml\\PyYAML-5.4.1-py2.py3-none-any.whl"
+    ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "Setup Python3.Install PyYaml to Python3",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]\\python3_yaml\\python3\\bin\\python3.exe",
+      "-m",
+      "pip",
+      "install",
+      "[START_DIR]\\python3_yaml\\psutil\\psutil-7.2.1-py3-none-any.whl"
+    ],
+    "env": {
+      "VSINSTALLDIR": "[CACHE]\\windows_sdk"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[CACHE]\\windows_sdk\\Windows Kits\\10\\bin\\x64",
+        "[START_DIR]\\cipd\\usr\\bin",
+        "[START_DIR]\\cipd\\bin"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "Setup Python3.Install psutil to Python3",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "build llvm dependencies"
   },
   {
@@ -10884,6 +11022,7 @@
       "-DCMAKE_STRIP=[START_DIR]/cipd/bin/llvm-strip.exe",
       "-DCLANG_REPOSITORY_STRING=https://llvm.googlesource.com/llvm-project",
       "-DLLVM_ENABLE_LTO=False",
+      "-DPython3_EXECUTABLE=[START_DIR]/python3_yaml/python3/bin/python3.exe",
       "-DCMAKE_SHARED_LINKER_FLAGS=-static-libstdc++",
       "-DCMAKE_MODULE_LINKER_FLAGS=-static-libstdc++",
       "-DCMAKE_EXE_LINKER_FLAGS=-static-libstdc++",
@@ -10910,7 +11049,7 @@
       "-DLLVM_ENABLE_ASSERTIONS=False",
       "-DLLVM_ENABLE_BACKTRACES=False",
       "-DLLVM_USE_SANITIZER=",
-      "-DLLVM_LIT_ARGS=--resultdb-output=r.j -v --max-time=1800",
+      "-DLLVM_LIT_ARGS=--resultdb-output=r.j -v --max-time=1800 --timeout=600",
       "-C",
       "RECIPE[fuchsia::contrib/clang].resources\\Fuchsia-toolchain.cmake"
     ],
@@ -11307,6 +11446,7 @@
     ],
     "env": {
       "CLANG_MODULE_CACHE_PATH": "",
+      "LIT_FILTER_OUT": "LLVM :: tools/extract_symbols/registry-itanium.test|LLVM :: tools/extract_symbols/registry-microsoft.test",
       "NINJA_STATUS": "[%f/%t](%r) ",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
@@ -11347,6 +11487,7 @@
     ],
     "env": {
       "CLANG_MODULE_CACHE_PATH": "",
+      "LIT_FILTER_OUT": "LLVM :: tools/extract_symbols/registry-itanium.test|LLVM :: tools/extract_symbols/registry-microsoft.test",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {
@@ -11394,6 +11535,7 @@
     ],
     "env": {
       "CLANG_MODULE_CACHE_PATH": "",
+      "LIT_FILTER_OUT": "LLVM :: tools/extract_symbols/registry-itanium.test|LLVM :: tools/extract_symbols/registry-microsoft.test",
       "VSINSTALLDIR": "[CACHE]\\windows_sdk"
     },
     "env_prefixes": {

@@ -558,16 +558,10 @@ def RunSteps(
             "CLANG_CRASH_DIAGNOSTICS_DIR": crash_report_dir,
         }
 
-        vpython3_path, vpython_config = api.toolchain.get_pyyaml_vpython()
         options.extend(
             [
-                f"-DPython3_EXECUTABLE={vpython3_path}",
+                f"-DPython3_EXECUTABLE={api.toolchain.python3_path}",
             ]
-        )
-        api.file.copy(
-            "pyyaml.vpython",
-            vpython_config,
-            llvm_dir / ".vpython3",
         )
 
         if api.platform.is_linux:
@@ -736,6 +730,10 @@ def RunSteps(
                     [
                         "libcxx/utilities/expected/expected.expected/transform_error.mandates.verify.cpp",
                         "libcxx/utilities/expected/expected.void/transform_error.mandates.verify.cpp",
+                        # TODO(fxbug.dev/573624275): Temporarily disable extract_symbols tests that
+                        # deadlock on Windows bots with >63 logical processors.
+                        "LLVM :: tools/extract_symbols/registry-itanium.test",
+                        "LLVM :: tools/extract_symbols/registry-microsoft.test",
                     ]
                 )
             if api.platform.is_linux and api.platform.arch == "arm":

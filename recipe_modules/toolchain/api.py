@@ -516,13 +516,17 @@ class ToolchainApi(recipe_api.RecipeApi):
     def toolchain_lit_flags(
         self,
         resultdb_filename: str,
-        max_time: int = 1800,
+        max_test_session_time: int = 1800,
+        max_single_test_time: int = 600,
         allow_empty_runs: bool = False,
+        jobs: int | None = None,
         prefix: str = "",
     ) -> list[str]:
-        lit_args = f"--resultdb-output={resultdb_filename} -v --max-time={max_time}"
+        lit_args = f"--resultdb-output={resultdb_filename} -v --max-time={max_test_session_time} --timeout={max_single_test_time}"
         if allow_empty_runs:
             lit_args += " --allow-empty-runs"
+        if jobs:
+            lit_args += f" -j {jobs}"
         return [f"-D{prefix}LLVM_LIT_ARGS={lit_args}"]
 
     def toolchain_assertion_flags(self, props: Any, prefix: str = "") -> list[str]:
@@ -777,6 +781,11 @@ class ToolchainApi(recipe_api.RecipeApi):
                 "version:5.4.1.chromium.2",
                 "pyyaml",
             )
+            pkgs.add_package(
+                "infra/python/wheels/psutil/${platform}_cp311_cp311",
+                "version:7.2.1",
+                "psutil",
+            )
             self.m.cipd.ensure(cipd_dir, pkgs)
             exe_name = "python3"
             if self.m.platform.is_win:
@@ -790,6 +799,16 @@ class ToolchainApi(recipe_api.RecipeApi):
                     "pip",
                     "install",
                     cipd_dir / "pyyaml" / "PyYAML-5.4.1-py2.py3-none-any.whl",
+                ],
+            )
+            self.m.step(
+                "Install psutil to Python3",
+                [
+                    exe_path,
+                    "-m",
+                    "pip",
+                    "install",
+                    cipd_dir / "psutil" / "psutil-7.2.1-py3-none-any.whl",
                 ],
             )
             return exe_path
@@ -836,12 +855,19 @@ class PrefixToolchain:
     def toolchain_lit_flags(
         self,
         resultdb_filename: str,
-        max_time: int = 600,
+        max_test_session_time: int = 1800,
+        max_single_test_time: int = 600,
         allow_empty_runs: bool = False,
+        jobs: int | None = None,
     ) -> list[str]:
         underlying = self._api
         return underlying.toolchain_lit_flags(
-            resultdb_filename, max_time, allow_empty_runs, prefix=self._prefix
+            resultdb_filename,
+            max_test_session_time,
+            max_single_test_time,
+            allow_empty_runs,
+            jobs=jobs,
+            prefix=self._prefix,
         )
 
     def toolchain_assertion_flags(self, props: Any) -> list[str]:
