@@ -1172,6 +1172,7 @@
       "BUILDBUCKET_BUILDER": "fuchsia/ci/builder",
       "BUILDBUCKET_ID": "8945511751514863184",
       "HOME": "[CLEANUP]",
+      "PYTHONPATH": "[START_DIR]/fuchsia",
       "XDG_CACHE_HOME": "[CLEANUP]",
       "XDG_CONFIG_HOME": "[CLEANUP]",
       "XDG_DATA_HOME": "[CLEANUP]",

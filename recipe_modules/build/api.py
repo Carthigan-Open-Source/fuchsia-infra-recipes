@@ -1886,6 +1886,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         # ResultStore pages (go/fxbtx) can link back to buildbucket pages.
         env["BUILDBUCKET_ID"] = str(self.m.buildbucket.build.id)
         env["BUILDBUCKET_BUILDER"] = self.m.buildbucket_util.full_builder_name()
+        # For main_build.py import path:
+        env["PYTHONPATH"] = str(context.checkout_dir)
 
         fint_cmd = [
             fint_path,
@@ -2032,6 +2034,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         env = self.m.context.env
         env["BUILDBUCKET_ID"] = str(self.m.buildbucket.build.id)
         env["BUILDBUCKET_BUILDER"] = self.m.buildbucket_util.full_builder_name()
+        # For main_build.py import path:
+        env["PYTHONPATH"] = str(context.checkout_dir)
 
         log_dir = log_dir or self.m.path.mkdtemp("main_build_logs")
 

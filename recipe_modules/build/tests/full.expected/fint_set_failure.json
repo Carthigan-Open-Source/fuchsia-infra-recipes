@@ -682,6 +682,8 @@
       "--env",
       "PATH=/usr/bin:/bin:/usr/lib/git-core",
       "--env",
+      "PYTHONPATH=[START_DIR]/fuchsia",
+      "--env",
       "TMPDIR=/tmp",
       "--env",
       "XDG_CACHE_HOME=/tmp",
