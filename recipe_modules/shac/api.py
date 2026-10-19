@@ -72,7 +72,12 @@ class ShacApi(recipe_api.RecipeApi):
             shac_path,
             "check",
             "--json-output",
-            self.m.proto.output(sarif_pb2.Document, self.m.proto.JSONPB),
+            # Don't log the SARIF output: with `--all` it includes full
+            # replacement text for every pre-existing formatter finding, which
+            # can add up to 100+ MB that takes minutes to stream to LogDog.
+            self.m.proto.output(
+                sarif_pb2.Document, self.m.proto.JSONPB, add_json_log=False
+            ),
         ]
         repro_cmd = [
             "shac",

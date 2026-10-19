@@ -3754,9 +3754,7 @@
     },
     "name": "run shac checks.shac check",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@proto.output@{}@@@",
-      "@@@STEP_LOG_END@proto.output@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
