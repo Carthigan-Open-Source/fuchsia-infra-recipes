@@ -20,6 +20,7 @@ from RECIPE_MODULES.recipe_engine import (
     context as context_module,
     json as json_module,
     led as led_module,
+    properties as properties_module,
     random as random_module,
     raw_io as raw_io_module,
     resultdb as resultdb_module,
@@ -40,6 +41,7 @@ class DEPS(recipe_api.RecipeScriptApi):
     git: git_module.API
     json: json_module.API
     led: led_module.API
+    properties: properties_module.API
     random: random_module.API
     raw_io: raw_io_module.API
     resultdb: resultdb_module.API

@@ -9,7 +9,7 @@ import functools
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.recipe_engine import result as result_pb2
 from PB.recipe_modules.fuchsia.auto_roller.tests.multi_commit import InputProperties
@@ -19,7 +19,6 @@ from RECIPE_MODULES.fuchsia import (
     git_checkout as git_checkout_module,
 )
 from RECIPE_MODULES.recipe_engine import (
-    buildbucket as buildbucket_module,
     file as file_module,
     properties as properties_module,
 )
@@ -35,7 +34,6 @@ class DEPS(recipe_api.RecipeScriptApi):
 @dataclass
 class TEST_DEPS(recipe_test_api.RecipeTestApi):
     auto_roller: auto_roller_module.TEST_API
-    buildbucket: buildbucket_module.TEST_API
     properties: properties_module.TEST_API
 
 
@@ -71,8 +69,11 @@ def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult:
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     remote = "https://fuchsia.googlesource.com/foo"
+
+    # Each edit becomes its own commit, and the whole stack is pushed at once
+    # and force-submitted.
     yield (
-        api.buildbucket.test("basic")
+        api.auto_roller.test("basic")
         + api.properties(
             remote=remote,
             roll_options=api.auto_roller.Options(
@@ -81,4 +82,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 force_submit=True,
             ),
         )
+        + api.post_check(post_process.MustRun, "git commit (10)")
+        + api.post_check(post_process.DoesNotRun, "git commit (11)", "git push (2)")
+        + api.post_check(post_process.MustRun, "git push", "force-submit change")
+        + api.auto_roller.summary(r"^Roll succeeded\.")
+        + api.post_process(post_process.DropExpectation)
     )
