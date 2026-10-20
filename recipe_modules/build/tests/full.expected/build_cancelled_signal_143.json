@@ -2748,7 +2748,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "the build was cancelled by external signal (code 143)."
+      "humanReason": "the build was cancelled by external signal (code 143).\n\nYou can reproduce this build by running `fx repro 8945511751514863184`"
     },
     "name": "$result"
   }

@@ -1710,26 +1710,30 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             )
 
         if main_build_step.retcode or had_timeout:
+            status_header: str | None = None
             if had_timeout:
                 timeout_string = f"{timeout_secs} seconds"
                 if timeout_secs > 60:
                     timeout_string = f"{timeout_secs // 60} minutes"
-                raise self.m.step.StepFailure(
-                    f"the build timed out after {timeout_string}."
-                )
+                status_header = f"the build timed out after {timeout_string}."
+            elif main_build_step.retcode in CANCELLATION_EXIT_CODES:
+                status_header = f"the build was cancelled by external signal (code {main_build_step.retcode})."
 
-            if main_build_step.retcode in CANCELLATION_EXIT_CODES:
-                raise self.m.step.StepFailure(
-                    f"the build was cancelled by external signal (code {main_build_step.retcode})."
+            parts = []
+            if status_header:
+                parts.append(status_header)
+            if raw_summary := fint_build_artifacts.failure_summary.strip():
+                parts.append(
+                    self.m.buildbucket_util.summary_message(
+                        raw_summary,
+                        f"(failure summary truncated, see the '{FAILURE_SUMMARY_LOG}' log for full failure details)",
+                    )
                 )
-
-            if fint_build_artifacts.failure_summary:
-                msg = self.m.buildbucket_util.summary_message(
-                    fint_build_artifacts.failure_summary,
-                    f"(failure summary truncated, see the '{FAILURE_SUMMARY_LOG}' log for full failure details)",
-                )
-            else:
-                msg = "Unrecognized build failure, see stdout for details."
+            msg = (
+                "\n\n".join(parts)
+                if parts
+                else "Unrecognized build failure, see stdout for details."
+            )
             msg += self._repro_line()
             raise self.m.step.StepFailure(msg)
 

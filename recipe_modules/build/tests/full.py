@@ -429,8 +429,24 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     )
 
     yield (
+        test("build_timeout_with_failure_summary", status="FAILURE")
+        + api.step_data("build.ninja", retcode=124)
+        + api.build.fint_build_artifacts(
+            failure_summary="Fuchsia build failed: exit status 124\n\nActive processes at timeout:\n* [CPU] rustc foo.rs (pid 1001)"
+        )
+    )
+
+    yield (
         test("build_cancelled_signal_143", status="FAILURE")
         + api.step_data("build.ninja", retcode=143)
+    )
+
+    yield (
+        test("build_cancelled_with_failure_summary", status="FAILURE")
+        + api.step_data("build.ninja", retcode=143)
+        + api.build.fint_build_artifacts(
+            failure_summary="Fuchsia build cancelled: signal 15\n\nActive processes at timeout:\n* [CPU] rustc foo.rs (pid 1001)"
+        )
     )
 
     yield (

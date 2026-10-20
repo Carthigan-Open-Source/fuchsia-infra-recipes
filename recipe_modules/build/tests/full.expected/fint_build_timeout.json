@@ -2804,7 +2804,7 @@
   {
     "failure": {
       "failure": {},
-      "humanReason": "the build timed out after 90 minutes."
+      "humanReason": "the build timed out after 90 minutes.\n\nYou can reproduce this build by running `fx repro 8945511751514863184`"
     },
     "name": "$result"
   }
