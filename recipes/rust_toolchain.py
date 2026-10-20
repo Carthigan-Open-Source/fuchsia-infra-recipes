@@ -165,6 +165,8 @@ RUST_EXCLUDED_SUBMODULES = [
     # It is complicated to get the rustc-perf satisfy
     # licensing requirement for GoB mirroring. Exclude it for now.
     "src/tools/rustc-perf",
+    # FIXME(b/575893186): Exclude tpde for now until it is mirrored into GoB.
+    "src/tpde",
     # TODO(haowei): Fix the edition-guide ACL and add it back.
     "src/doc/edition-guide",
 ]
