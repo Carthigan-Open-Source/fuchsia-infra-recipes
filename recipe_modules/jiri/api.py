@@ -55,6 +55,7 @@ class JiriApi(recipe_api.RecipeApi):
         attributes: Iterable[str] = (),
         partial: bool = False,
         use_shared_cache: bool = False,
+        cache_inside_checkout: bool = False,
         **kwargs: Any,
     ) -> step_data.StepData:
         """
@@ -63,13 +64,15 @@ class JiriApi(recipe_api.RecipeApi):
           attributes (seq(str)): A list of attributes used to identify optional
             projects to be added to the checkout.
           partial (bool): Whether to use a partial checkout.
+          use_shared_cache (bool): Whether to use the shared cache.
+          cache_inside_checkout (bool): Whether to put the git cache inside the
+            checkout directory (e.g. on a secondary networked disk).
 
         Returns:
           A step to provide structured info on existing projects and branches.
         """
         cache_path = self.m.path.cache_dir / "git"
-        cache_inside_checkout = bool(use_shared_cache and directory)
-        if cache_inside_checkout:
+        if (use_shared_cache or cache_inside_checkout) and directory:
             cache_path = directory / ".jiri_cache"
 
         cmd = [

@@ -12,7 +12,29 @@ import shutil
 import sys
 
 BYTES_PER_GB = 1024**3
-DEFAULT_MIN_FREE_GB = 150
+MIN_FREE_WARM_GB = 200
+MIN_FREE_COLD_GB = 500
+MIN_FREE_COLD_LARGE_GB = 850
+
+
+def is_large_tier(compiler_size: str | None) -> bool:
+    """Returns True if the compiler/machine tier is 'large' (e.g. c3-88, c3d-60, n2-64).
+
+    Prioritizes the explicit compiler_size dimension from Buildbucket, and falls
+    back to CPU count (>= 60 vCPUs) if compiler_size is omitted or unknown.
+    """
+    if compiler_size:
+        size = compiler_size.lower().strip()
+        if "large" in size:
+            return True
+        if "default" in size or "small" in size:
+            return False
+    # Large compile tier bots have >= 60 vCPUs (c3-88=88, c3d-60=60, n2-64=64).
+    # Default compile tier bots have <= 44 vCPUs (c3-44=44, c3d-30=30, n2-32=32).
+    cpus = os.cpu_count()
+    if cpus is not None and cpus >= 60:
+        return True
+    return False
 
 
 def prune_lru_caches(
@@ -61,8 +83,7 @@ def prune_lru_caches(
 
 
 def cleanup_symlink_on_fallback(swarming_cache_dir: str) -> None:
-    """Removes swarming_cache_dir if it is a symlink to prevent fallback builds
-
+    """Ensures swarming_cache_dir is not a symlink to prevent fallback builds
     from writing through to an unavailable or full networked disk.
     """
     if os.path.islink(swarming_cache_dir):
@@ -70,6 +91,7 @@ def cleanup_symlink_on_fallback(swarming_cache_dir: str) -> None:
             os.unlink(swarming_cache_dir)
         except OSError as e:
             sys.stderr.write(f"Warning: Failed to unlink {swarming_cache_dir}: {e}\n")
+    os.makedirs(swarming_cache_dir, exist_ok=True)
 
 
 def output_result(result: dict, output_file: str | None = None) -> int:
@@ -83,7 +105,7 @@ def output_result(result: dict, output_file: str | None = None) -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Verify networked disk and setup symlink indirection for Swarming cache."
+        description="Verify networked disk and setup cache indirection for Swarming."
     )
     parser.add_argument(
         "--disk-root", required=True, help="Networked disk root mount point."
@@ -95,10 +117,27 @@ def main() -> int:
         help="Swarming cache path ([CACHE]/incremental).",
     )
     parser.add_argument(
+        "--compiler-size",
+        default=None,
+        help="Compiler size tier (e.g. 'large', 'default').",
+    )
+    parser.add_argument(
+        "--min-free-warm-gb",
+        type=int,
+        default=MIN_FREE_WARM_GB,
+        help="Minimum free GB required for warm builds (default: 200).",
+    )
+    parser.add_argument(
+        "--min-free-cold-gb",
+        type=int,
+        default=None,
+        help="Explicit minimum free GB for cold builds (overrides tier defaults).",
+    )
+    parser.add_argument(
         "--min-free-gb",
         type=int,
-        default=DEFAULT_MIN_FREE_GB,
-        help="Minimum free GB required.",
+        default=None,
+        help="Legacy minimum free GB required.",
     )
     parser.add_argument(
         "--json-output", default=None, help="Optional path to write JSON status output."
@@ -137,13 +176,6 @@ def main() -> int:
             except OSError as e2:
                 sys.stderr.write(f"Failed to create fallback test root: {e2}\n")
 
-    min_free_gb = (
-        10
-        if (is_test_root and args.min_free_gb == DEFAULT_MIN_FREE_GB)
-        else args.min_free_gb
-    )
-    min_free_bytes = min_free_gb * BYTES_PER_GB
-
     result = {
         "status": "error",
         "cache_status": "miss",
@@ -152,6 +184,9 @@ def main() -> int:
         "target_dir": None,
         "pruned_count": 0,
         "free_gb": 0.0,
+        "required_free_gb": 0,
+        "is_warm": False,
+        "is_large": False,
     }
 
     # Check if disk_root exists and is writable
@@ -171,10 +206,72 @@ def main() -> int:
         cleanup_symlink_on_fallback(swarming_cache_dir)
         return output_result(result, args.json_output)
 
-    # Check space and prune LRU
     swarming_caches_dir = os.path.join(disk_root, "swarming_caches")
     os.makedirs(swarming_caches_dir, exist_ok=True)
 
+    # Target cache directory
+    target_dir = os.path.join(swarming_caches_dir, args.cache_key)
+    result["target_dir"] = target_dir
+
+    # Check for corruption guard file and warm/cold cache status.
+    # api.cache.guard writes .GUARD_FILE into the swarming cache directory
+    # ([CACHE]/builder). If a previous build crashed, the guard file persists
+    # in the named cache across tasks, indicating the target_dir on the
+    # networked disk may be corrupted.
+    guard_file = os.path.join(target_dir, ".GUARD_FILE")
+    swarming_cache_guard = os.path.join(swarming_cache_dir, ".GUARD_FILE")
+    cache_corrupted = os.path.exists(guard_file) or os.path.exists(swarming_cache_guard)
+
+    is_warm = False
+    if cache_corrupted:
+        sys.stderr.write(
+            f"Detected guard file; wiping corrupted cache at {target_dir}\n"
+        )
+        shutil.rmtree(target_dir, ignore_errors=True)
+        os.makedirs(target_dir, exist_ok=True)
+        result["cache_status"] = "clean_rebuild"
+    else:
+        ninja_file = os.path.join(target_dir, "out", "not-default", "build.ninja")
+        if os.path.isfile(ninja_file):
+            result["cache_status"] = "hit"
+            is_warm = True
+        elif os.path.isdir(target_dir) and os.listdir(target_dir):
+            result["cache_status"] = "hit"
+            is_warm = True
+        else:
+            result["cache_status"] = "miss"
+
+    is_large = is_large_tier(args.compiler_size)
+    result["is_warm"] = is_warm
+    result["is_large"] = is_large
+
+    # Determine required free space
+    if is_test_root:
+        required_free_gb = 10
+    elif args.min_free_gb is not None:
+        # Caller explicitly passed legacy --min-free-gb override
+        if (
+            args.min_free_warm_gb != MIN_FREE_WARM_GB
+            or args.min_free_cold_gb is not None
+        ):
+            sys.stderr.write(
+                "Notice: --min-free-gb passed alongside tier-specific flags; "
+                "legacy --min-free-gb override takes precedence.\n"
+            )
+        required_free_gb = args.min_free_gb
+    elif is_warm:
+        required_free_gb = args.min_free_warm_gb
+    elif args.min_free_cold_gb is not None:
+        required_free_gb = args.min_free_cold_gb
+    elif is_large:
+        required_free_gb = MIN_FREE_COLD_LARGE_GB
+    else:
+        required_free_gb = MIN_FREE_COLD_GB
+
+    result["required_free_gb"] = required_free_gb
+    min_free_bytes = required_free_gb * BYTES_PER_GB
+
+    # Prune LRU caches to reach min_free_bytes
     pruned = prune_lru_caches(swarming_caches_dir, args.cache_key, min_free_bytes)
     result["pruned_count"] = pruned
 
@@ -184,62 +281,60 @@ def main() -> int:
         if free_bytes < min_free_bytes:
             result["fallback"] = True
             result["fallback_reason"] = "networked_disk_insufficient_space"
+            state_desc = "warm" if is_warm else "cold"
+            tier_desc = "large" if is_large else "default"
             result["message"] = (
                 f"Networked disk has insufficient free space "
-                f"({result['free_gb']} GB < {args.min_free_gb} GB)."
+                f"({result['free_gb']} GB < {required_free_gb} GB required for {state_desc} {tier_desc} build)."
             )
             cleanup_symlink_on_fallback(swarming_cache_dir)
             return output_result(result, args.json_output)
     except OSError as e:
+        sys.stderr.write(f"Error: Failed to check disk usage on {disk_root}: {e}\n")
         result["fallback"] = True
         result["fallback_reason"] = "networked_disk_stat_failed"
         result["message"] = f"Failed to check disk usage on {disk_root}: {e}"
         cleanup_symlink_on_fallback(swarming_cache_dir)
         return output_result(result, args.json_output)
 
-    # Target cache directory
-    target_dir = os.path.join(swarming_caches_dir, args.cache_key)
-    result["target_dir"] = target_dir
+    # Touch cache directory
+    os.makedirs(target_dir, exist_ok=True)
+    try:
+        os.utime(target_dir, None)
+    except OSError:
+        pass
 
-    # Check for corruption guard file
-    guard_file = os.path.join(target_dir, ".GUARD_FILE")
-    symlink_guard = os.path.join(swarming_cache_dir, ".GUARD_FILE")
-    cache_corrupted = os.path.exists(guard_file) or os.path.exists(symlink_guard)
-
-    if cache_corrupted:
-        sys.stderr.write(
-            f"Detected guard file; wiping corrupted cache at {target_dir}\n"
-        )
-        shutil.rmtree(target_dir, ignore_errors=True)
-        os.makedirs(target_dir, exist_ok=True)
-        result["cache_status"] = "clean_rebuild"
-    else:
-        ninja_file = os.path.join(target_dir, "out", "default", "build.ninja")
-        if os.path.isfile(ninja_file):
-            result["cache_status"] = "hit"
-        else:
-            result["cache_status"] = "miss"
-        os.makedirs(target_dir, exist_ok=True)
-        try:
-            os.utime(target_dir, None)
-        except OSError:
-            pass
-
-    # Ensure swarming_cache_dir is a symlink pointing to target_dir
-    os.makedirs(os.path.dirname(swarming_cache_dir), exist_ok=True)
-
+    # Ensure swarming_cache_dir is a real directory (NOT a symlink to target_dir).
+    # If it is currently a symlink (from earlier tasks), unlink it to prevent
+    # Swarming from storing a symlink in /b/s/c, which causes shutil.rmtree to
+    # crash with OSError during cache trimming.
     if os.path.islink(swarming_cache_dir):
-        raw_target = os.readlink(swarming_cache_dir)
-        if raw_target != target_dir and os.path.realpath(
-            swarming_cache_dir
-        ) != os.path.realpath(target_dir):
+        try:
             os.unlink(swarming_cache_dir)
-            os.symlink(target_dir, swarming_cache_dir)
-    elif os.path.exists(swarming_cache_dir):
-        shutil.rmtree(swarming_cache_dir, ignore_errors=True)
-        os.symlink(target_dir, swarming_cache_dir)
-    else:
-        os.symlink(target_dir, swarming_cache_dir)
+        except OSError as e:
+            sys.stderr.write(
+                f"Warning: Failed to unlink symlink {swarming_cache_dir}: {e}\n"
+            )
+
+    os.makedirs(swarming_cache_dir, exist_ok=True)
+
+    # Place a small marker file so Swarming knows this cache exists, without
+    # storing hundreds of GBs on /b or confusing Swarming's rmtree cleanup.
+    marker_file = os.path.join(swarming_cache_dir, ".cache_marker")
+    try:
+        with open(marker_file, "w") as f:
+            f.write(f"{args.cache_key}\n")
+    except OSError as e:
+        sys.stderr.write(f"Warning: Failed to write cache marker {marker_file}: {e}\n")
+
+    # Clean up guard file from swarming_cache_dir if present
+    if os.path.exists(swarming_cache_guard):
+        try:
+            os.remove(swarming_cache_guard)
+        except OSError as e:
+            sys.stderr.write(
+                f"Warning: Failed to remove guard file {swarming_cache_guard}: {e}\n"
+            )
 
     result["status"] = "success"
     return output_result(result, args.json_output)

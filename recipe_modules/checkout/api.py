@@ -495,6 +495,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         checkout_spec: Fuchsia.Checkout,
         path: config_types.Path | None = None,
         use_shared_cache: bool = False,
+        cache_inside_checkout: bool = False,
         do_not_rebase_patch: bool = False,
         **kwargs: Any,
     ) -> FuchsiaCheckoutResults:
@@ -516,6 +517,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             timeout=datetime.timedelta(seconds=checkout_spec.timeout_secs),
             path=path,
             use_shared_cache=use_shared_cache,
+            cache_inside_checkout=cache_inside_checkout,
             **kwargs,
         )
 
@@ -529,6 +531,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         is_release_version: bool = False,
         use_incremental_cache: bool = False,
         use_shared_cache: bool = False,
+        cache_inside_checkout: bool = False,
         timeout: datetime.timedelta | None = None,
         **kwargs: Any,
     ) -> FuchsiaCheckoutResults:
@@ -568,6 +571,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 project=project,
                 use_incremental_cache=use_incremental_cache,
                 use_shared_cache=use_shared_cache,
+                cache_inside_checkout=cache_inside_checkout,
                 timeout=timeout,
                 **kwargs,
             )
@@ -623,6 +627,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         remote: str,
         path: config_types.Path | None = None,
         use_shared_cache: bool = False,
+        cache_inside_checkout: bool = False,
         timeout: datetime.timedelta | None = None,
         **kwargs: Any,
     ) -> CheckoutResults:
@@ -642,7 +647,11 @@ class CheckoutApi(recipe_api.RecipeApi):
 
         with self.m.time.timeout(timeout), self.m.context(infra_steps=True, cwd=path):
             return self._with_options(
-                remote=remote, path=path, use_shared_cache=use_shared_cache, **kwargs
+                remote=remote,
+                path=path,
+                use_shared_cache=use_shared_cache,
+                cache_inside_checkout=cache_inside_checkout,
+                **kwargs,
             )
 
     def _with_options(
@@ -658,6 +667,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         allow_skip_patch_projects: Container[str] = ALLOW_SKIP_PATCH_PROJECTS,
         use_incremental_cache: bool = False,
         use_shared_cache: bool = False,
+        cache_inside_checkout: bool = False,
         allow_skipping_patch: bool = False,
         rebase_patch: bool = True,
         partial: bool = False,
@@ -836,6 +846,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             attributes=attributes,
             partial=partial,
             use_shared_cache=use_shared_cache,
+            cache_inside_checkout=cache_inside_checkout,
         )
 
         self.m.file.read_text("read jiri config", path / ".jiri_root" / "config")

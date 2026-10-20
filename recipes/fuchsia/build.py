@@ -172,6 +172,12 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
             disk_root = props.networked_disk_dir or "/mnt/networked-disk"
             swarming_cache_dir = api.path.cache_dir / "incremental"
 
+            compiler_size = None
+            for dim in api.buildbucket.swarming_bot_dimensions or []:
+                if dim.key == "compiler_size":
+                    compiler_size = dim.value
+                    break
+
             cmd = [
                 "python3",
                 "-u",
@@ -183,6 +189,8 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
                 "--swarming-cache-dir",
                 swarming_cache_dir,
             ]
+            if compiler_size:
+                cmd.extend(["--compiler-size", compiler_size])
 
             step_res = None
             try:
@@ -199,6 +207,9 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
                             "target_dir": f"{disk_root}/swarming_caches/{effective_cache_key}",
                             "pruned_count": 0,
                             "free_gb": 500.0,
+                            "required_free_gb": 200,
+                            "is_warm": True,
+                            "is_large": False,
                         }
                     ),
                 )
@@ -246,9 +257,9 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
                         setup_data["target_dir"]
                     )
                     path = swarming_target_dir
-                step_res.presentation.step_text = (
-                    f"Status: {cache_status} | Free: {setup_data.get('free_gb')} GB"
-                )
+                req_free = setup_data.get("required_free_gb")
+                req_text = f" (min {req_free} GB)" if req_free else ""
+                step_res.presentation.step_text = f"Status: {cache_status} | Free: {setup_data.get('free_gb')} GB{req_text}"
                 step_res.presentation.properties["cache_backend"] = "swarming"
                 step_res.presentation.properties["cache_status"] = cache_status
 
@@ -296,6 +307,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
             path,
             bb_input,
             use_shared_cache=use_shared_cache,
+            cache_inside_checkout=bool(swarming_target_dir),
         )
         success = True
         return res
@@ -355,12 +367,14 @@ def build(
     path: config_types.Path | None,
     bb_input: build_pb2.Build.Input,
     use_shared_cache: bool = False,
+    cache_inside_checkout: bool = False,
 ) -> RawResult | None:
     checkout = api.checkout.from_spec(
         spec.checkout,
         use_incremental_cache=spec.build.incremental,
         path=path,
         use_shared_cache=use_shared_cache,
+        cache_inside_checkout=cache_inside_checkout,
         # If collecting coverage, we don't rebase patch on HEAD because
         # we want the line numbers to match those on the patchset in
         # gerrit.
@@ -1591,6 +1605,55 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.build.create_shards()
         + api.post_process(post_process.PropertyEquals, "cache_backend", "swarming")
         + api.post_process(post_process.PropertyEquals, "cache_status", "hit")
+        + api.post_process(
+            post_process.StepCommandContains,
+            "checkout.jiri init",
+            ["-cache", "/mnt/networked-disk/swarming_caches/builder/.jiri_cache"],
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        test(
+            "swarming_networked_disk_cache_large_tier",
+            tryjob=False,
+        )
+        + api.buildbucket.build(
+            api.buildbucket.raw_swarming_build(
+                bot_dimensions=[
+                    common_pb2.StringPair(key="compiler_size", value="large")
+                ],
+            )
+        )
+        + properties(
+            run_tests=True,
+            cache_backend="swarming",
+        )
+        + api.step_data(
+            "setup networked disk cache",
+            api.json.output_stream(
+                {
+                    "status": "success",
+                    "cache_status": "hit",
+                    "fallback": False,
+                    "fallback_reason": None,
+                    "target_dir": "/mnt/networked-disk/swarming_caches/builder",
+                    "pruned_count": 0,
+                    "free_gb": 1200.0,
+                    "required_free_gb": 200,
+                    "is_warm": True,
+                    "is_large": True,
+                }
+            ),
+        )
+        + api.build.create_shards()
+        + api.post_process(post_process.PropertyEquals, "cache_backend", "swarming")
+        + api.post_process(post_process.PropertyEquals, "cache_status", "hit")
+        + api.post_process(
+            post_process.StepCommandContains,
+            "setup networked disk cache",
+            ["--compiler-size", "large"],
+        )
         + api.post_process(post_process.DropExpectation)
     )
 
