@@ -85,6 +85,7 @@ REPROXY_LOGS_DIR = "reproxy_logs"
 RSPROXY_LOGS_DIR = "rsproxy_logs"
 BAZEL_LOGS_DIR = "bazel_logs"
 TIMEOUT_LOGS_DIR = "timeout_logs"
+BUILD_PROFILE_DIR = "build_profile"
 
 # Recommended in-tree shutdown allowance passed to main_build.py (--timeout-grace-period).
 # The in-tree progressive escalation schedule enforces a minimum floor of 45s
@@ -112,7 +113,7 @@ EXIT_CODE_SIGTERM = 143
 CANCELLATION_EXIT_CODES = (EXIT_CODE_SIGINT, EXIT_CODE_SIGTERM)
 
 
-def _get_upload_filename(upload_name: str, source_path: str) -> str:
+def _get_upload_filename(upload_name: str, source_path: str | Path) -> str:
     """Compute the filename of an uploaded file.
 
     Used to handle compressed source paths that can be optionally
@@ -129,7 +130,7 @@ def _get_upload_filename(upload_name: str, source_path: str) -> str:
         return |{upload_name}.gz| to ensure the uploaded file has the same
         suffix. Otherwise, return |upload_name| unmodified.
     """
-    if source_path.endswith(".gz"):
+    if str(source_path).endswith(".gz"):
         upload_name += ".gz"  # pragma: no cover
     return upload_name
 
@@ -1700,7 +1701,12 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                     "exception"
                 ] = str(e).splitlines()
             self._upload_tracing_data(
-                gn_results, artifact_gcs_bucket, upload_namespace, fint_build_artifacts
+                gn_results,
+                artifact_gcs_bucket,
+                upload_namespace,
+                fint_build_artifacts,
+                metadata=metadata,
+                log_dir=log_dir,
             )
 
         if main_build_step.retcode or had_timeout:
@@ -1859,6 +1865,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             "/dev/zero",
             "/usr/bin/openssl",
             str(context.clang_toolchain_dir),
+            # Mount /sys read-only so build/profile/hardware_profiler.py can inspect
+            # /sys/block and /sys/class/net to record host disk and network topology.
+            "/sys",
         ]
         rw_mounts = [
             context.checkout_dir,
@@ -1958,39 +1967,72 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         artifact_gcs_bucket: str,
         upload_namespace: str,
         fint_build_artifacts: fint_build_artifacts_pb2.BuildArtifacts,
+        metadata: Mapping[str, Any],
+        log_dir: Path,
     ) -> None:
-        """Uploads GN and ninja tracing results for this build to GCS."""
-        paths_to_upload = []
+        """Uploads GN, ninja, and other build profiling artifacts for this build to GCS."""
+        paths_to_upload: list[tuple[str, str | Path, bool]] = []
         if gn_results.gn_trace_path:
             source_path = gn_results.gn_trace_path
             upload_name = _get_upload_filename("fuchsia_gn_trace.json", source_path)
-            paths_to_upload += [(upload_name, source_path)]
+            paths_to_upload.append((upload_name, source_path, True))
 
         if fint_build_artifacts.ninjatrace_json_files:
             # TODO(b/349155983): support multiple ninja traces
             source_path = fint_build_artifacts.ninjatrace_json_files[0]
             upload_name = _get_upload_filename("fuchsia_ninja_trace.json", source_path)
-            paths_to_upload += [(upload_name, source_path)]
+            paths_to_upload.append((upload_name, source_path, True))
 
-        with self.m.step.nest("upload traces") as presentation:
-            for filename, path in paths_to_upload:
-                step = self.m.gsutil.upload_namespaced_file(
-                    source=path,
-                    bucket=artifact_gcs_bucket,
-                    subpath=filename,
-                    namespace=upload_namespace,
-                )
-                # Perfetto needs an unauthenticated URL.
-                # TODO(fxbug.dev/66249): Perfetto cannot load non-public traces.
-                # Consider hiding this link in such cases.
-                step.presentation.links["perfetto_ui"] = (
-                    f"https://ui.perfetto.dev/#!?url={self.m.gsutil.unauthenticated_url(step.presentation.links[filename])}"
-                )
-                # This is shown as a workaround to hint users on how to load
-                # non-public traces.
-                presentation.links["fuchsia.dev guide"] = (
-                    "https://fuchsia.dev/fuchsia-src/development/tracing/tutorial/converting-visualizing-a-trace#html-trace"
-                )
+        build_profile: list[Path] = [
+            self.m.path.cast_to_path(path_raw)
+            if path_raw.startswith("/")
+            else log_dir / path_raw
+            for path_raw in metadata.get("build_profile", {}).values()
+        ]
+        if not build_profile:
+            build_profile = self.m.file.glob_paths(
+                "find build profiles",
+                log_dir / BUILD_PROFILE_DIR,
+                "*.json",
+                test_data=[
+                    "system_profile.json",
+                    "hardware_profile.json",
+                ],
+            )
+
+        for path in sorted(build_profile):
+            base_name = self.m.path.basename(path)
+            upload_name = _get_upload_filename(base_name, path)
+            has_perfetto = "system" in base_name.lower() or "trace" in base_name.lower()
+            paths_to_upload.append((upload_name, path, has_perfetto))
+
+        if paths_to_upload:
+            with self.m.step.nest("upload traces") as presentation:
+                has_any_perfetto = False
+                for filename, path, has_perfetto in paths_to_upload:
+                    step = self.m.gsutil.upload_namespaced_file(
+                        source=path,
+                        bucket=artifact_gcs_bucket,
+                        subpath=filename,
+                        namespace=upload_namespace,
+                    )
+                    if has_perfetto:
+                        has_any_perfetto = True
+                        # Perfetto needs an unauthenticated URL.
+                        # TODO(fxbug.dev/66249): Perfetto cannot load non-public traces.
+                        # Consider hiding this link in such cases.
+                        step.presentation.links["perfetto_ui"] = (
+                            f"https://ui.perfetto.dev/#!?url={self.m.gsutil.unauthenticated_url(step.presentation.links[filename])}"
+                        )
+                    # Copy through the GCS link to the parent "upload traces" step.
+                    presentation.links[filename] = step.presentation.links[filename]
+
+                if has_any_perfetto:
+                    # This is shown as a workaround to hint users on how to load
+                    # non-public traces.
+                    presentation.links["fuchsia.dev guide"] = (
+                        "https://fuchsia.dev/fuchsia-src/development/tracing/tutorial/converting-visualizing-a-trace#html-trace"
+                    )
 
     def _show_build_event_service_search_links(
         self, presentation: recipe_api.StepPresentation, build_event_service: str
@@ -2064,6 +2106,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             "--auth-mode",
             "machine",
             "--verbose",  # display setup/teardown timings in build wrappers
+            "--profile",  # collect system and hardware profile during build
         ]
 
         if enable_resultstore:
@@ -2376,6 +2419,10 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                         "diagnostic_logs": {
                             "rsproxy.INFO": "rsproxy.INFO",
                         },
+                    },
+                    "build_profile": {
+                        "system_profile": "build_profile/system_profile.json",
+                        "hardware_profile": "build_profile/hardware_profile.json",
                     },
                 },
             )

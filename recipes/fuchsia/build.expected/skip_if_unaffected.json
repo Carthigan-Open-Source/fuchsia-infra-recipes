@@ -2454,6 +2454,8 @@
       "--bindmount_ro",
       "/lib64",
       "--bindmount_ro",
+      "/sys",
+      "--bindmount_ro",
       "/usr/bin/awk",
       "--bindmount_ro",
       "/usr/bin/basename",

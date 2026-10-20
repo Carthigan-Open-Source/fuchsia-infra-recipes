@@ -459,6 +459,28 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     )
 
     yield (
+        test("build_profile_disk_fallback")
+        + api.properties(extract_artifacts=True)
+        + api.step_data(
+            "build.read build metadata json",
+            api.file.read_json(
+                {
+                    "fint_build_artifacts": "/path/to/artifacts",
+                }
+            ),
+        )
+        + api.testing_requests.task_requests_step_data(
+            [api.swarming.example_task_request_jsonish()],
+            "download test orchestration inputs.load task requests",
+        )
+        + api.step_data(
+            "download test orchestration inputs.load triage sources",
+            api.file.read_json(["config.triage", "other/config.triage"]),
+        )
+        + api.build.create_shards()
+    )
+
+    yield (
         test("no_fint_set_artifacts", status="FAILURE")
         + api.step_data("build.gn gen", retcode=1)
         + api.step_data("build.read fint set artifacts", api.file.errno("ENOENT"))

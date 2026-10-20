@@ -2508,6 +2508,8 @@
       "--bindmount_ro",
       "/lib64",
       "--bindmount_ro",
+      "/sys",
+      "--bindmount_ro",
       "/usr/bin/awk",
       "--bindmount_ro",
       "/usr/bin/basename",
@@ -3459,6 +3461,8 @@
       "--bindmount_ro",
       "/lib64",
       "--bindmount_ro",
+      "/sys",
+      "--bindmount_ro",
       "/usr/bin/awk",
       "--bindmount_ro",
       "/usr/bin/basename",
@@ -3619,6 +3623,7 @@
       "--auth-mode",
       "machine",
       "--verbose",
+      "--profile",
       "--resultstore",
       "--rbe",
       "--timeout",
@@ -3695,6 +3700,10 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@metadata_json__tmp_1@{@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@  \"build_profile\": {@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@    \"hardware_profile\": \"build_profile/hardware_profile.json\",@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@    \"system_profile\": \"build_profile/system_profile.json\"@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@  },@@@",
       "@@@STEP_LOG_LINE@metadata_json__tmp_1@  \"fint_build_artifacts\": \"[CLEANUP]/fint_artifacts_tmp_1/build_artifacts.json\",@@@",
       "@@@STEP_LOG_LINE@metadata_json__tmp_1@  \"rbe\": {@@@",
       "@@@STEP_LOG_LINE@metadata_json__tmp_1@    \"cas_upload_candidates\": [@@@",
@@ -4227,6 +4236,10 @@
     "name": "build.upload traces",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@fuchsia_gn_trace.json@https://storage.cloud.google.com/fuchsia-infra-artifacts/builds/8945511751514863184/fuchsia_gn_trace.json@@@",
+      "@@@STEP_LINK@fuchsia_ninja_trace.json@https://storage.cloud.google.com/fuchsia-infra-artifacts/builds/8945511751514863184/fuchsia_ninja_trace.json@@@",
+      "@@@STEP_LINK@hardware_profile.json@https://storage.cloud.google.com/fuchsia-infra-artifacts/builds/8945511751514863184/hardware_profile.json@@@",
+      "@@@STEP_LINK@system_profile.json@https://storage.cloud.google.com/fuchsia-infra-artifacts/builds/8945511751514863184/system_profile.json@@@",
       "@@@STEP_LINK@fuchsia.dev guide@https://fuchsia.dev/fuchsia-src/development/tracing/tutorial/converting-visualizing-a-trace#html-trace@@@"
     ]
   },
@@ -4292,6 +4305,69 @@
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LINK@fuchsia_ninja_trace.json@https://storage.cloud.google.com/fuchsia-infra-artifacts/builds/8945511751514863184/fuchsia_ninja_trace.json@@@",
       "@@@STEP_LINK@perfetto_ui@https://ui.perfetto.dev/#!?url=https://storage.googleapis.com/fuchsia-infra-artifacts/builds/8945511751514863184/fuchsia_ninja_trace.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
+      "-h",
+      "Custom-Time:2012-05-14T12:53:30.500000Z",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "-n",
+      "[CLEANUP]/main_build_logs_tmp_1/build_profile/hardware_profile.json",
+      "gs://fuchsia-infra-artifacts/builds/8945511751514863184/hardware_profile.json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.upload traces.upload hardware_profile.json to fuchsia-infra-artifacts",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@hardware_profile.json@https://storage.cloud.google.com/fuchsia-infra-artifacts/builds/8945511751514863184/hardware_profile.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
+      "-h",
+      "Custom-Time:2012-05-14T12:53:32.000000Z",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "-n",
+      "[CLEANUP]/main_build_logs_tmp_1/build_profile/system_profile.json",
+      "gs://fuchsia-infra-artifacts/builds/8945511751514863184/system_profile.json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.upload traces.upload system_profile.json to fuchsia-infra-artifacts",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@system_profile.json@https://storage.cloud.google.com/fuchsia-infra-artifacts/builds/8945511751514863184/system_profile.json@@@",
+      "@@@STEP_LINK@perfetto_ui@https://ui.perfetto.dev/#!?url=https://storage.googleapis.com/fuchsia-infra-artifacts/builds/8945511751514863184/system_profile.json@@@"
     ]
   },
   {
@@ -7144,6 +7220,8 @@
       "--bindmount_ro",
       "/lib64",
       "--bindmount_ro",
+      "/sys",
+      "--bindmount_ro",
       "/usr/bin/awk",
       "--bindmount_ro",
       "/usr/bin/basename",
@@ -7724,6 +7802,8 @@
       "--bindmount_ro",
       "/lib64",
       "--bindmount_ro",
+      "/sys",
+      "--bindmount_ro",
       "/usr/bin/awk",
       "--bindmount_ro",
       "/usr/bin/basename",
@@ -7884,6 +7964,7 @@
       "--auth-mode",
       "machine",
       "--verbose",
+      "--profile",
       "--resultstore",
       "--rbe",
       "--timeout",
@@ -7961,6 +8042,10 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@metadata_json__tmp_2@{@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_2@  \"build_profile\": {@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_2@    \"hardware_profile\": \"build_profile/hardware_profile.json\",@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_2@    \"system_profile\": \"build_profile/system_profile.json\"@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_2@  },@@@",
       "@@@STEP_LOG_LINE@metadata_json__tmp_2@  \"fint_build_artifacts\": \"[CLEANUP]/fint_artifacts_tmp_1/build_artifacts.json\",@@@",
       "@@@STEP_LOG_LINE@metadata_json__tmp_2@  \"rbe\": {@@@",
       "@@@STEP_LOG_LINE@metadata_json__tmp_2@    \"cas_upload_candidates\": [@@@",
@@ -8351,7 +8436,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
       "-h",
-      "Custom-Time:2012-05-14T12:53:30.500000Z",
+      "Custom-Time:2012-05-14T12:53:33.500000Z",
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
@@ -8383,6 +8468,10 @@
     "name": "build without CL.build.upload traces",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@fuchsia_gn_trace.json@https://storage.cloud.google.com/fuchsia-infra-artifacts/builds/8945511751514863184_without_cl/fuchsia_gn_trace.json@@@",
+      "@@@STEP_LINK@fuchsia_ninja_trace.json@https://storage.cloud.google.com/fuchsia-infra-artifacts/builds/8945511751514863184_without_cl/fuchsia_ninja_trace.json@@@",
+      "@@@STEP_LINK@hardware_profile.json@https://storage.cloud.google.com/fuchsia-infra-artifacts/builds/8945511751514863184_without_cl/hardware_profile.json@@@",
+      "@@@STEP_LINK@system_profile.json@https://storage.cloud.google.com/fuchsia-infra-artifacts/builds/8945511751514863184_without_cl/system_profile.json@@@",
       "@@@STEP_LINK@fuchsia.dev guide@https://fuchsia.dev/fuchsia-src/development/tracing/tutorial/converting-visualizing-a-trace#html-trace@@@"
     ]
   },
@@ -8390,7 +8479,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
       "-h",
-      "Custom-Time:2012-05-14T12:53:32.000000Z",
+      "Custom-Time:2012-05-14T12:53:35.000000Z",
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
@@ -8422,7 +8511,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
       "-h",
-      "Custom-Time:2012-05-14T12:53:33.500000Z",
+      "Custom-Time:2012-05-14T12:53:36.500000Z",
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
@@ -8448,6 +8537,69 @@
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LINK@fuchsia_ninja_trace.json@https://storage.cloud.google.com/fuchsia-infra-artifacts/builds/8945511751514863184_without_cl/fuchsia_ninja_trace.json@@@",
       "@@@STEP_LINK@perfetto_ui@https://ui.perfetto.dev/#!?url=https://storage.googleapis.com/fuchsia-infra-artifacts/builds/8945511751514863184_without_cl/fuchsia_ninja_trace.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
+      "-h",
+      "Custom-Time:2012-05-14T12:53:38.000000Z",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "-n",
+      "[CLEANUP]/main_build_logs_tmp_2/build_profile/hardware_profile.json",
+      "gs://fuchsia-infra-artifacts/builds/8945511751514863184_without_cl/hardware_profile.json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build without CL.build.upload traces.upload hardware_profile.json to fuchsia-infra-artifacts",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LINK@hardware_profile.json@https://storage.cloud.google.com/fuchsia-infra-artifacts/builds/8945511751514863184_without_cl/hardware_profile.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
+      "-h",
+      "Custom-Time:2012-05-14T12:53:39.500000Z",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "-n",
+      "[CLEANUP]/main_build_logs_tmp_2/build_profile/system_profile.json",
+      "gs://fuchsia-infra-artifacts/builds/8945511751514863184_without_cl/system_profile.json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build without CL.build.upload traces.upload system_profile.json to fuchsia-infra-artifacts",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LINK@system_profile.json@https://storage.cloud.google.com/fuchsia-infra-artifacts/builds/8945511751514863184_without_cl/system_profile.json@@@",
+      "@@@STEP_LINK@perfetto_ui@https://ui.perfetto.dev/#!?url=https://storage.googleapis.com/fuchsia-infra-artifacts/builds/8945511751514863184_without_cl/system_profile.json@@@"
     ]
   },
   {

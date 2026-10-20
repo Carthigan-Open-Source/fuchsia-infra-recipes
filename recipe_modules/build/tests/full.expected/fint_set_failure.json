@@ -562,6 +562,8 @@
       "--bindmount_ro",
       "/path/to/luci_context.json",
       "--bindmount_ro",
+      "/sys",
+      "--bindmount_ro",
       "/usr/bin/awk",
       "--bindmount_ro",
       "/usr/bin/basename",
