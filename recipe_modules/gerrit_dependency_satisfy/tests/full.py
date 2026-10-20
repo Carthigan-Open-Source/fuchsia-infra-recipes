@@ -106,10 +106,11 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         dep_host: str = "fuchsia",
         tryjob_create_time: datetime.datetime = DEFAULT_TRYJOB_CREATE_TIME,
         tryjob_lookup_error: bool = False,
+        extra_leading_runs: Iterable[run_pb.Run] = (),
     ) -> recipe_test_api.TestData:
         tryjob_invocations = [api.gerrit_auto_submit.tryjob_invocation()]
         if has_runs:
-            runs = [
+            runs = list(extra_leading_runs) + [
                 run_pb.Run(
                     id="projects/prj/runs/3",
                     cls=[run_pb.GerritChange(patchset=patchset)],
@@ -957,6 +958,218 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         post_process.MustRun,
         "other.change myProject~3965.could not look up Presubmit-Verified tryjobs "
         "for fuchsia-review.googlesource.com/13532",
+    )
+
+    yield (
+        api.test("test_atomic_changes_ignores_canceled_and_new_patchset_runs")
+        + options()
+        + change_query_test_data(
+            "other", depends_on=["fuchsia: I12345"], auto_submit=True
+        )
+        + get_dependency_status_test_data(
+            "other",
+            "I12345",
+            "myProject~3965",
+            dep_host="fuchsia",
+            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
+            submitted=False,
+        )
+        + fetch_cv_run_test_data(
+            "other",
+            "13532",
+            "myProject~3965",
+            extra_leading_runs=[
+                run_pb.Run(
+                    id="projects/prj/runs/1",
+                    cls=[run_pb.GerritChange(patchset=2)],
+                    status=run_pb.Run.CANCELLED,
+                    start_time=timestamp_pb2.Timestamp(seconds=4063228217),
+                ),
+                run_pb.Run(
+                    id="projects/prj/runs/2",
+                    cls=[run_pb.GerritChange(patchset=2)],
+                    mode="NEW_PATCHSET_RUN",
+                    status=run_pb.Run.SUCCEEDED,
+                    start_time=timestamp_pb2.Timestamp(seconds=4063228217),
+                ),
+            ],
+        )
+        + fetch_cv_run_test_data("other", "3965", "myProject~3965", dep_host="other")
+        + set_satisfied("other", "myProject~3965")
+        + api.post_process(
+            post_process.MustRun,
+            "other.change myProject~3965.set Dependencies-Satisfied +1",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "other.change myProject~3965.set Dependencies-Satisfied +1 (2)",
+        )
+        + set_cq_plus_one("other", "myProject~3965", set_cq_plus_one=False)
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("test_atomic_changes_retry_cv_after_new_patchset_and_failed_runs")
+        + options()
+        + change_query_test_data(
+            "other", depends_on=["fuchsia: I12345"], auto_submit=True
+        )
+        + get_dependency_status_test_data(
+            "other",
+            "I12345",
+            "myProject~3965",
+            dep_host="fuchsia",
+            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
+            submitted=False,
+        )
+        + fetch_cv_run_test_data("other", "13532", "myProject~3965")
+        + fetch_cv_run_test_data(
+            "other",
+            "3965",
+            "myProject~3965",
+            cv_runs_succeed=False,
+            dep_host="other",
+            extra_leading_runs=[
+                run_pb.Run(
+                    id="projects/prj/runs/2",
+                    cls=[run_pb.GerritChange(patchset=2)],
+                    mode="NEW_PATCHSET_RUN",
+                    status=run_pb.Run.SUCCEEDED,
+                    start_time=timestamp_pb2.Timestamp(seconds=4063228217),
+                ),
+            ],
+        )
+        + set_cq_plus_one("other", "myProject~3965", set_cq_plus_one=True)
+        + api.post_process(
+            post_process.DoesNotRun,
+            "other.change myProject~3965.set Dependencies-Satisfied +1",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("test_atomic_changes_no_retry_after_canceled_and_failed_runs")
+        + options()
+        + change_query_test_data(
+            "other", depends_on=["fuchsia: I12345"], auto_submit=True
+        )
+        + get_dependency_status_test_data(
+            "other",
+            "I12345",
+            "myProject~3965",
+            dep_host="fuchsia",
+            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
+            submitted=False,
+        )
+        + fetch_cv_run_test_data("other", "13532", "myProject~3965")
+        + fetch_cv_run_test_data(
+            "other",
+            "3965",
+            "myProject~3965",
+            cv_runs_succeed=False,
+            dep_host="other",
+            extra_leading_runs=[
+                run_pb.Run(
+                    id="projects/prj/runs/1",
+                    cls=[run_pb.GerritChange(patchset=2)],
+                    status=run_pb.Run.CANCELLED,
+                    start_time=timestamp_pb2.Timestamp(seconds=4063228217),
+                ),
+            ],
+        )
+        + set_cq_plus_one("other", "myProject~3965", set_cq_plus_one=False)
+        + api.post_process(
+            post_process.DoesNotRun,
+            "other.change myProject~3965.set Dependencies-Satisfied +1",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("test_atomic_changes_only_canceled_runs_no_retrigger_after_retry")
+        + options()
+        + change_query_test_data(
+            "other", depends_on=["fuchsia: I12345"], auto_submit=True
+        )
+        + get_dependency_status_test_data(
+            "other",
+            "I12345",
+            "myProject~3965",
+            dep_host="fuchsia",
+            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
+            submitted=False,
+        )
+        + fetch_cv_run_test_data("other", "13532", "myProject~3965")
+        + api.step_data(
+            "other.change myProject~3965.fetch CV status for other-review.googlesource.com/3965.request page 1",
+            stdout=api.proto.output(
+                service_runs_pb.SearchRunsResponse(
+                    runs=[
+                        run_pb.Run(
+                            id="projects/prj/runs/1",
+                            cls=[run_pb.GerritChange(patchset=2)],
+                            status=run_pb.Run.CANCELLED,
+                            create_time=timestamp_pb2.Timestamp(seconds=4063228217),
+                        ),
+                        run_pb.Run(
+                            id="projects/prj/runs/2",
+                            cls=[run_pb.GerritChange(patchset=2)],
+                            status=run_pb.Run.CANCELLED,
+                            start_time=timestamp_pb2.Timestamp(seconds=4063228200),
+                        ),
+                    ]
+                )
+            ),
+        )
+        + set_cq_plus_one("other", "myProject~3965", set_cq_plus_one=False)
+        + api.post_process(
+            post_process.DoesNotRun,
+            "other.change myProject~3965.set Dependencies-Satisfied +1",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("test_atomic_changes_pending_cv_run")
+        + options()
+        + change_query_test_data(
+            "other", depends_on=["fuchsia: I12345"], auto_submit=True
+        )
+        + get_dependency_status_test_data(
+            "other",
+            "I12345",
+            "myProject~3965",
+            dep_host="fuchsia",
+            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
+            submitted=False,
+        )
+        + fetch_cv_run_test_data("other", "13532", "myProject~3965")
+        + fetch_cv_run_test_data(
+            "other",
+            "3965",
+            "myProject~3965",
+            cv_runs_succeed=False,
+            dep_host="other",
+            # A PENDING run in CV has no start_time set yet.
+            extra_leading_runs=[
+                run_pb.Run(
+                    id="projects/prj/runs/1",
+                    cls=[run_pb.GerritChange(patchset=2)],
+                    status=run_pb.Run.PENDING,
+                ),
+            ],
+        )
+        + set_cq_plus_one("other", "myProject~3965", set_cq_plus_one=False)
+        + api.post_process(
+            post_process.DoesNotRun,
+            "other.change myProject~3965.set Dependencies-Satisfied +1",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
     )
 
     yield (

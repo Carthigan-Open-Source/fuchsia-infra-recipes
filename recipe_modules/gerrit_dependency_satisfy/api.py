@@ -451,42 +451,58 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                 step_name=f"fetch CV status for {gerrit_host}/{change_number}",
             )
 
-            # If the last CV is not against latest patchset, or not succeeded,
-            # trigger a CQ run and return early
-            if not cv_runs:
-                self._set_cq_plus_one(change, dry_run)
+            # Ignore on-upload runs, which only run a small subset of builders.
+            full_runs = [
+                run for run in cv_runs if self.m.gerrit_auto_submit.is_full_cv_run(run)
+            ]
+            non_canceled_runs = [
+                run for run in full_runs if run.status != run_pb.Run.CANCELLED
+            ]
+            # Include canceled runs when counting attempts on the current
+            # patchset so a canceled run still counts toward the 24h retry
+            # limit. Use create_time (which is always set) if start_time is
+            # unset (e.g. if a run was canceled while still PENDING).
+            recent_patchset_runs = [
+                run
+                for run in full_runs
+                if run.cls[0].patchset == patchset
+                and self.m.time.utcnow()
+                - (
+                    run.start_time if run.HasField("start_time") else run.create_time
+                ).ToDatetime()
+                < datetime.timedelta(hours=24)
+            ]
+
+            if not non_canceled_runs:
+                if len(recent_patchset_runs) <= 1:
+                    self._set_cq_plus_one(change, dry_run)
                 all_dry_runs_succeeded = False
                 continue
 
-            latest_run = cv_runs[0]
+            latest_run = non_canceled_runs[0]
             run_status = latest_run.status
+
+            # Wait for any in-flight run to finish before triggering a new one
+            # or setting Dependencies-Satisfied+1. Checking this before
+            # inspecting start_time also avoids reading an unset start_time on
+            # PENDING runs.
+            if run_status < run_pb.Run.ENDED_MASK:
+                all_dry_runs_succeeded = False
+                continue
 
             run_age = self.m.time.utcnow() - latest_run.start_time.ToDatetime()
 
-            if not self.m.gerrit_auto_submit.is_full_cv_run(
-                latest_run, patchset
-            ) or run_age > datetime.timedelta(hours=23):
-                # If there is no CV running, trigger a new CQ
-                if run_status != run_pb.Run.RUNNING:
+            if latest_run.cls[0].patchset != patchset or run_age > datetime.timedelta(
+                hours=23
+            ):
+                if len(recent_patchset_runs) <= 1:
                     self._set_cq_plus_one(change, dry_run)
                 all_dry_runs_succeeded = False
                 continue
             elif run_status != run_pb.Run.SUCCEEDED:
                 # If there is a valid CV run on the latest patchset but it
                 # failed, only retry once in the last 24 hours.
-                if (
-                    run_status != run_pb.Run.RUNNING
-                    and len(
-                        [
-                            run
-                            for run in cv_runs
-                            if run.cls[0].patchset == patchset
-                            and self.m.time.utcnow() - run.start_time.ToDatetime()
-                            < datetime.timedelta(hours=24)
-                        ]
-                    )
-                    <= 1
-                ):
+                if len(recent_patchset_runs) <= 1:
                     self._set_cq_plus_one(change, dry_run)
                 all_dry_runs_succeeded = False
                 continue
@@ -500,7 +516,11 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                 self.m.step.empty(f"{reason} for {gerrit_host}/{change_number}")
                 # Only retrigger once CV can no longer reuse the tryjobs, since
                 # until then a new dry run would just reuse the same ones.
-                if tryjob_age is not None and tryjob_age > CV_TRYJOB_REUSE_LIMIT:
+                if (
+                    tryjob_age is not None
+                    and tryjob_age > CV_TRYJOB_REUSE_LIMIT
+                    and len(recent_patchset_runs) <= 1
+                ):
                     self._set_cq_plus_one(change, dry_run)
                 all_dry_runs_succeeded = False
                 continue
