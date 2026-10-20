@@ -24,6 +24,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
     builds_service as builds_service_pb2,
     common as common_pb2,
 )
+from PB.go.chromium.org.luci.cv.api.config.v2 import config as cq_config_pb2
 from PB.go.chromium.org.luci.cv.api.v0 import run as run_pb, tryjob as tryjob_pb
 from PB.recipe_engine import result as result_pb2
 from PB.recipe_modules.fuchsia.gerrit_auto_submit import (
@@ -119,10 +120,11 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         # case a previous failure was spurious, e.g. failed due to a Gerrit
         # outage or some other reason besides a merge conflict.
         self._mergeability_cache = {}
-        # Quota takeovers still allowed in the current iteration. Reset by
-        # `_one_iteration` and shared by all hosts, since the bot has a
-        # single CQ quota.
+        # Quota takeovers still allowed in the current iteration (shared across
+        # all hosts), and active bot-voted CQ+2 runs seen so far in the
+        # iteration per CQ config group. Both are reset by `_one_iteration`.
         self._takeovers_remaining = 0
+        self._bot_runs: collections.Counter[str | None] = collections.Counter()
 
     def _get_change_url(self, gerrit_host: str, change: Change) -> str:
         return f"https://{gerrit_host}/c/{change['project']}/+/{change['_number']}"
@@ -285,6 +287,8 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         gerrit_host: str,
         auto_submit_label: str,
         presubmit_verified_label: str | None = None,
+        project: str | None = None,
+        cq_config_name: str = "",
     ) -> list[Change]:
         # Look for submittable changes that have Auto-Submit+1 with no active CQ
         # vote (standard auto-submit)
@@ -347,6 +351,17 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         eligible_changes = []
         for change in changes:
             with self.m.step.nest(f"get details for {change['_number']}"):
+                cq_votes = self._cq_plus_two_votes(change)
+                if self._cq_votes_identifiable(
+                    cq_votes
+                ) and self._is_cq_set_by_auto_submit(cq_votes):
+                    group_name, _, _, _ = self._cq_config_for_change(
+                        gerrit_host,
+                        change["_number"],
+                        project or self.m.buildbucket.build.builder.project,
+                        cq_config_name or self.m.cv.CONFIG_FILE,
+                    )
+                    self._bot_runs[group_name] += 1
                 change_id = self.m.url.unquote(change["id"])
 
                 other_changes_info = self.m.gerrit.unsubmitted_changes_in_stack(
@@ -934,16 +949,38 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         )
         return rebase_step.retcode == 0
 
+    def _bot_run_limit(self, group: cq_config_pb2.ConfigGroup) -> int | None:
+        """Returns the bot's max active CV runs in `group`, or None if unlimited."""
+        bot = self.m.buildbucket.swarming_task_service_account
+        if not bot:
+            return None
+        principal = f"user:{bot}"
+        limit = next(
+            (ul for ul in group.user_limits if principal in ul.principals),
+            group.user_limit_default,
+        )
+        if not limit.HasField("run") or limit.run.max_active.unlimited:
+            return None
+        return limit.run.max_active.value or None
+
     @functools.cache
     def _cq_config_for_change(
-        self, gerrit_host: str, change_id: int, project: str, cq_config_name: str
-    ) -> tuple[str | None, frozenset[str]]:
-        group_name = self.m.change_verifier.match_config(
-            gerrit_host,
-            change_id,
-            project=project,
-            config_name=cq_config_name,
-        )
+        self, gerrit_host: str, change_id: int, project: str, cq_config_name: str, /
+    ) -> tuple[str | None, str | None, frozenset[str], int | None]:
+        try:
+            group_name = self.m.change_verifier.match_config(
+                gerrit_host,
+                change_id,
+                project=project,
+                config_name=cq_config_name,
+            )
+            cfg = self.m.luci_config.commit_queue(
+                project=project,
+                config_name=cq_config_name,
+                allow_unknown_fields=True,
+            )
+        except self.m.step.StepFailure:
+            return None, None, frozenset(), None
 
         # TODO: b/352739671 - If group_name is None, we're not looking at the
         # right project. In that case, we shouldn't CQ+2. Let another
@@ -954,55 +991,39 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
 
         tree_name = None
         disable_reuse_footers = set()
-        cfg = self.m.luci_config.commit_queue(
-            project=project,
-            config_name=cq_config_name,
-            allow_unknown_fields=True,
-        )
+        bot_run_limit = None
 
         if cfg:
-            for group in cfg.config_groups:
-                # If running recipe tests just assume the first group is a match.
-                # This greatly simplifies test configuration.
-                if group.name == group_name or self._test_data.enabled:
-                    if (
-                        group.verifiers.HasField("tree_status")
-                        and group.verifiers.tree_status.tree_name
-                    ):
-                        tree_name = group.verifiers.tree_status.tree_name
-                    for builder in group.verifiers.tryjob.builders:
-                        disable_reuse_footers.update(builder.disable_reuse_footers)
-                    break
+            # In recipe tests that don't mock `match-config`, `match_config`
+            # returns its built-in default ("chromium-src"); fall back to the
+            # first group so tests don't have to mock `match-config`.
+            default = (
+                cfg.config_groups[0]
+                if self._test_data.enabled
+                and group_name == "chromium-src"
+                and cfg.config_groups
+                else None
+            )
+            if group := next(
+                (g for g in cfg.config_groups if g.name == group_name), default
+            ):
+                group_name = group.name
+                if (
+                    group.verifiers.HasField("tree_status")
+                    and group.verifiers.tree_status.tree_name
+                ):
+                    tree_name = group.verifiers.tree_status.tree_name
+                for builder in group.verifiers.tryjob.builders:
+                    disable_reuse_footers.update(builder.disable_reuse_footers)
+                bot_run_limit = self._bot_run_limit(group)
 
-        return tree_name, frozenset(disable_reuse_footers)
-
-    def _tree_name_for_change(
-        self, gerrit_host: str, change_id: int, project: str, cq_config_name: str
-    ) -> str | None:
-        tree_name, _ = self._cq_config_for_change(
-            gerrit_host, change_id, project, cq_config_name
-        )
-        return tree_name
-
-    def _disable_reuse_footers_for_change(
-        self, gerrit_host: str, change_id: int, project: str, cq_config_name: str
-    ) -> frozenset[str]:
-        _, disable_reuse_footers = self._cq_config_for_change(
-            gerrit_host, change_id, project, cq_config_name
-        )
-        return disable_reuse_footers
+        return group_name, tree_name, frozenset(disable_reuse_footers), bot_run_limit
 
     def _tree_status(
         self,
-        gerrit_host: str,
-        change_id: int,
+        tree_name: str | None,
         cache: TreeStatusCache,
-        project: str,
-        cq_config_name: str,
     ) -> tree_status_api.TreeStatus | None:
-        tree_name = self._tree_name_for_change(
-            gerrit_host, change_id, project, cq_config_name
-        )
         if not tree_name:
             return None
 
@@ -1046,14 +1067,6 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                     )
                     continue
 
-                tree_status = self._tree_status(
-                    gerrit_host=gerrit_host,
-                    change_id=change["_number"],
-                    cache=tree_status_cache,
-                    project=project,
-                    cq_config_name=cq_config_name,
-                )
-
                 if change_state.submit_attempts >= max_attempts:
                     if self._auto_submit_approver(change, auto_submit_label) is None:
                         # The change is only eligible via the CQ+2 +
@@ -1077,43 +1090,11 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                         del host_state.change_states[current_rev]
                     continue
 
-                disable_reuse_footers = self._disable_reuse_footers_for_change(
-                    gerrit_host=gerrit_host,
-                    change_id=change["_number"],
-                    project=project,
-                    cq_config_name=cq_config_name,
-                )
-                pv = self._presubmit_verified_state(
-                    change,
-                    now,
-                    presubmit_verified_label=presubmit_verified_label,
-                    disable_reuse_footers=disable_reuse_footers,
-                )
-                # The vote message can't date a re-run: Gerrit drops repeat
-                # votes. Let CV's tryjob ages decide, and without
-                # Presubmit-Verified check if failed tryjobs passed on rerun;
-                # see `rerun_tryjobs_reason`. Both apply only to runs CV says
-                # are waiting on quota.
-                may_verify_via_cv = (
-                    pv is PresubmitVerified.STALE and self._has_quota_notice(change)
-                )
-                may_have_rerun_tryjobs = (
-                    pv is PresubmitVerified.NONE and self._has_quota_notice(change)
-                )
-
                 # quota_bypass_attempted limits a revision to one backoff
                 # exemption. Once spent, a change that still needs a takeover is
                 # throttled by the ordinary retry schedule rather than jumping
                 # the queue on every iteration.
-                may_take_over_quota = (
-                    has_cq
-                    and (
-                        pv is PresubmitVerified.FRESH
-                        or may_verify_via_cv
-                        or may_have_rerun_tryjobs
-                    )
-                    and not change_state.quota_bypass_attempted
-                )
+                may_take_over_quota = has_cq and not change_state.quota_bypass_attempted
                 in_backoff = self._in_backoff(now, change_state)
                 if in_backoff and not may_take_over_quota:
                     self.m.step.empty("last attempt too recent, do not submit")
@@ -1129,6 +1110,16 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                     presentation.step_text = "merge conflict"
                     continue
 
+                group_name, tree_name, disable_reuse_footers, bot_run_limit = (
+                    self._cq_config_for_change(
+                        gerrit_host,
+                        change["_number"],
+                        project,
+                        cq_config_name,
+                    )
+                )
+                tree_status = self._tree_status(tree_name, tree_status_cache)
+
                 if has_cq:
                     if not self._cq_votes_identifiable(cq_votes):
                         presentation.step_text = (
@@ -1140,6 +1131,23 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                             "CQ+2 already set by auto-submit, skipping"
                         )
                         continue
+                    pv = self._presubmit_verified_state(
+                        change,
+                        now,
+                        presubmit_verified_label=presubmit_verified_label,
+                        disable_reuse_footers=disable_reuse_footers,
+                    )
+                    # The vote message can't date a re-run: Gerrit drops repeat
+                    # votes. Let CV's tryjob ages decide, and without
+                    # Presubmit-Verified check if failed tryjobs passed on rerun;
+                    # see `rerun_tryjobs_reason`. Both apply only to runs CV says
+                    # are waiting on quota.
+                    may_verify_via_cv = (
+                        pv is PresubmitVerified.STALE and self._has_quota_notice(change)
+                    )
+                    may_have_rerun_tryjobs = (
+                        pv is PresubmitVerified.NONE and self._has_quota_notice(change)
+                    )
                     if (
                         pv is not PresubmitVerified.FRESH
                         and not may_verify_via_cv
@@ -1147,6 +1155,15 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                     ):
                         presentation.step_text = "CQ+2 set by user but Presubmit-Verified missing/expired, skipping"
                         continue
+                    bot_runs = self._bot_runs[group_name]
+                    if bot_run_limit is not None:
+                        presentation.logs["bot_quota"] = f"{bot_runs}/{bot_run_limit}"
+                        if bot_runs >= bot_run_limit:
+                            presentation.step_text = (
+                                f"bot quota exhausted ({bot_runs}/{bot_run_limit}),"
+                                " skipping"
+                            )
+                            continue
                     try:
                         runs = self._search_cv_runs(project, gerrit_host, change)
                     except self.m.step.StepFailure:
@@ -1190,8 +1207,14 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                             change_state.quota_bypass_attempted = True
                         presentation.step_text = f"{reason}, skipping"
                         continue
+                    quota_suffix = (
+                        f" ({bot_runs + 1}/{bot_run_limit})"
+                        if bot_run_limit is not None
+                        else ""
+                    )
                     presentation.step_text = (
                         f"waiting on quota with {verified_by}, taking over as bot"
+                        f"{quota_suffix}"
                     )
                     bypass_quota = True
                 else:
@@ -1249,6 +1272,8 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                 change_state.last_action_time.FromDatetime(now)
                 if not voted:
                     continue
+                if bypass_quota:
+                    self._bot_runs[group_name] += 1
                 submitted_changes.append(change)
 
         return submitted_changes
@@ -1269,7 +1294,11 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         changes = None
         with self.m.step.nest("get eligible") as presentation:
             changes = self.get_eligible_changes(
-                gerrit_host, auto_submit_label, presubmit_verified_label
+                gerrit_host,
+                auto_submit_label,
+                presubmit_verified_label,
+                project=project,
+                cq_config_name=cq_config_name,
             )
             if not changes:
                 presentation.step_text = "\nno eligible changes."
@@ -1382,6 +1411,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         self._takeovers_remaining = (
             opts.max_takeovers_per_iteration or DEFAULT_MAX_TAKEOVERS_PER_ITERATION
         )
+        self._bot_runs = collections.Counter()
 
         submitted_changes = []
         for host_config in host_configs:

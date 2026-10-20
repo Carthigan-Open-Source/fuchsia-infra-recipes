@@ -29,6 +29,7 @@ from RECIPE_MODULES.recipe_engine import (
     json as json_module,
     luci_config as luci_config_module,
     properties as properties_module,
+    raw_io as raw_io_module,
     time as time_module,
 )
 
@@ -46,6 +47,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
     json: json_module.TEST_API
     luci_config: luci_config_module.TEST_API
     properties: properties_module.TEST_API
+    raw_io: raw_io_module.TEST_API
     time: time_module.TEST_API
     tree_status: tree_status_module.TEST_API
 
@@ -330,6 +332,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.gerrit_auto_submit.changes_submitted_together_test_data()
         + api.gerrit_auto_submit.mergeable_test_data(mergeable=False)
         + api.gerrit_auto_submit.rebase_test_data(success=False)
+        + api.post_process(post_process.DoesNotRun, "cq.3965.match-config")
     )
 
     yield (
@@ -2531,6 +2534,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.post_process(
             post_process.StepTextEquals, "cq.3965", "waiting for next retry"
         )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.match-config")
         + api.post_process(post_process.DoesNotRun, "cq.3965.get mergeable")
         + api.post_process(post_process.DoesNotRun, "cq.3965.check CV run for 3965")
         + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
@@ -2617,6 +2621,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.post_process(
             post_process.StepTextEquals, "cq.3965", "waiting for next retry"
         )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.match-config")
         + api.post_process(post_process.DoesNotRun, "cq.3965.get mergeable")
         + api.post_process(post_process.DoesNotRun, "cq.3965.check CV run for 3965")
         + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
@@ -3429,4 +3434,436 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     # A passing run on PS1 still counts after a trivial rebase to PS2.
     yield stale_copied_vote_test(
         "verified_run_on_trivially_rebased_patchset", run_patchset=1
+    )
+
+    def cq_cfg_with_limits(
+        limits_text: str, prefix: str = "get eligible.get details for 3966"
+    ) -> recipe_test_api.TestData:
+        return api.luci_config.mock_config(
+            project="project",
+            config_name="commit-queue.cfg",
+            data=f'config_groups {{\n  name: "project"\n{limits_text}}}\n',
+            nesting=prefix,
+        )
+
+    bot_limit_1_cfg = f"""
+  user_limits {{
+    name: "auto_submit_user_limit"
+    principals: "user:{bot_account}"
+    run {{ max_active {{ value: 1 }} }}
+  }}
+"""
+
+    bot_held_change = second_change(3966, cq=True)
+    bot_held_change["labels"]["Commit-Queue"] = {
+        "approved": {"_account_id": 11111, "email": bot_account},
+        "all": [{"_account_id": 11111, "email": bot_account, "value": 2}],
+    }
+
+    # Existing bot-voted CQ+2 runs fill the bot's quota in that ConfigGroup:
+    # leave the user's CQ+2 vote in place and do not spend
+    # quota_bypass_attempted so whichever quota frees up first can proceed.
+    yield (
+        test("bot_quota_exhausted_by_existing_bot_runs")
+        + api.time.step(0)
+        + api.buildbucket.raw_swarming_build_message(task_service_account=bot_account)
+        + gas.options()
+        + cq_cfg_with_limits(bot_limit_1_cfg)
+        + builder_state(backoff_state())
+        + gas.changes_query_test_data(
+            user_cq=True,
+            auto_submit=False,
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+            extra_changes=[bot_held_change],
+        )
+        + gas.changes_submitted_together_test_data()
+        + gas.changes_submitted_together_test_data(change_num=3966)
+        + gas.mergeable_test_data()
+        + gas.mergeable_test_data(change_num=3966)
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "bot quota exhausted (1/1), skipping",
+        )
+        + api.post_process(post_process.LogEquals, "cq.3965", "bot_quota", "1/1")
+        + api.post_process(post_process.DoesNotRun, "cq.3965.check CV run for 3965")
+        + api.post_process(
+            post_process.DoesNotRun, "cq.3965.unset CQ+2 for user@google.com"
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+        + api.post_process(QuotaBypassAttempted, DEFAULT_REVISION, False)
+        + api.post_process(SubmitAttemptsEquals, DEFAULT_REVISION, 1)
+    )
+
+    # Taking over one change consumes a bot quota slot for the rest of the
+    # iteration, so the next candidate is skipped once the limit is reached.
+    yield (
+        test("bot_quota_exhausted_mid_iteration")
+        + api.time.step(0)
+        + api.buildbucket.raw_swarming_build_message(task_service_account=bot_account)
+        + gas.options()
+        + cq_cfg_with_limits(bot_limit_1_cfg, prefix="cq.3965")
+        + gas.changes_query_test_data(
+            user_cq=True,
+            auto_submit=False,
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+            extra_changes=[second_change(3966, cq=True)],
+        )
+        + gas.changes_submitted_together_test_data()
+        + gas.changes_submitted_together_test_data(change_num=3966)
+        + gas.mergeable_test_data()
+        + gas.mergeable_test_data(change_num=3966)
+        + gas.cv_search_runs_test_data(status=run_pb.Run.PENDING)
+        + gas.cq_vote("unset CQ+2 for user@google.com")
+        + gas.cq_success()
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "waiting on quota with Presubmit-Verified, taking over as bot (1/1)",
+        )
+        + api.post_process(post_process.LogEquals, "cq.3965", "bot_quota", "0/1")
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3966",
+            "bot quota exhausted (1/1), skipping",
+        )
+        + api.post_process(post_process.LogEquals, "cq.3966", "bot_quota", "1/1")
+        + api.post_process(post_process.DoesNotRun, "cq.3966.check CV run for 3966")
+        + api.post_process(post_process.DoesNotRun, "cq.3966.set CQ+2")
+        + api.post_process(QuotaBypassAttempted, f"{3966:040d}", False)
+    )
+
+    # Falls back to user_limit_default when no user_limits entry matches the
+    # bot, and ignores user_limits entries for other principals.
+    yield (
+        test("bot_quota_uses_default_limit")
+        + api.time.step(0)
+        + api.buildbucket.raw_swarming_build_message(task_service_account=bot_account)
+        + gas.options()
+        + cq_cfg_with_limits(
+            """
+  user_limits {
+    name: "other_user"
+    principals: "user:other@google.com"
+    run { max_active { value: 5 } }
+  }
+  user_limit_default {
+    name: "default_limit"
+    run { max_active { value: 1 } }
+  }
+""",
+        )
+        + gas.changes_query_test_data(
+            user_cq=True,
+            auto_submit=False,
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+            extra_changes=[bot_held_change],
+        )
+        + gas.changes_submitted_together_test_data()
+        + gas.changes_submitted_together_test_data(change_num=3966)
+        + gas.mergeable_test_data()
+        + gas.mergeable_test_data(change_num=3966)
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "bot quota exhausted (1/1), skipping",
+        )
+        + api.post_process(post_process.LogEquals, "cq.3965", "bot_quota", "1/1")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # First matching user_limits entry for the bot (with unlimited: true) wins
+    # over an earlier entry for another user and a restrictive user_limit_default.
+    yield (
+        test("bot_quota_unlimited")
+        + api.time.step(0)
+        + api.buildbucket.raw_swarming_build_message(task_service_account=bot_account)
+        + gas.options()
+        + cq_cfg_with_limits(
+            f"""
+  user_limits {{
+    name: "other_user"
+    principals: "user:other@google.com"
+    run {{ max_active {{ value: 1 }} }}
+  }}
+  user_limits {{
+    name: "unlimited_bot"
+    principals: "user:{bot_account}"
+    run {{ max_active {{ unlimited: true }} }}
+  }}
+  user_limit_default {{
+    name: "default_limit"
+    run {{ max_active {{ value: 1 }} }}
+  }}
+""",
+        )
+        + gas.changes_query_test_data(
+            user_cq=True,
+            auto_submit=False,
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+            extra_changes=[bot_held_change],
+        )
+        + gas.changes_submitted_together_test_data()
+        + gas.changes_submitted_together_test_data(change_num=3966)
+        + gas.mergeable_test_data()
+        + gas.mergeable_test_data(change_num=3966)
+        + gas.cv_search_runs_test_data(status=run_pb.Run.PENDING)
+        + gas.cq_vote("unset CQ+2 for user@google.com")
+        + gas.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "waiting on quota with Presubmit-Verified, taking over as bot",
+        )
+        + api.post_process(post_process.DoesNotHaveLog, "cq.3965", "bot_quota")
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Stacked CLs: a child CL (3966) is stacked on top of a CL (3966's parent)
+    # that the bot already took over (holds CQ+2), so `find dependent changes`
+    # drops the bot-held CL from `eligible_changes`. It must still count toward
+    # `_bot_runs`, so taking over another unrelated CL (3965) is blocked when
+    # `bot_run_limit == 1`.
+    yield (
+        test("bot_quota_exhausted_by_stacked_bot_run")
+        + api.time.step(0)
+        + api.buildbucket.raw_swarming_build_message(task_service_account=bot_account)
+        + gas.options()
+        + cq_cfg_with_limits(bot_limit_1_cfg)
+        + gas.changes_query_test_data(
+            user_cq=True,
+            auto_submit=False,
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+            extra_changes=[bot_held_change],
+        )
+        + gas.changes_submitted_together_test_data()
+        + gas.changes_submitted_together_test_data(
+            change_num=3966, other_change_count=2
+        )
+        + gas.mergeable_test_data()
+        + api.post_process(
+            post_process.MustRun,
+            "get eligible.get details for 3966.found dependent changes, not submitting",
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "bot quota exhausted (1/1), skipping",
+        )
+        + api.post_process(post_process.LogEquals, "cq.3965", "bot_quota", "1/1")
+        + api.post_process(post_process.DoesNotRun, "cq.3965.check CV run for 3965")
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # CV quotas are tracked per CQ ConfigGroup, not for the project as a whole.
+    # Exhausting bot quota in group_a must not block a takeover in group_b, and
+    # a non-existent group name from match-config must not fall back to the
+    # first group in tests.
+    yield (
+        test("bot_quota_tracked_per_config_group")
+        + api.time.step(0)
+        + api.buildbucket.raw_swarming_build_message(task_service_account=bot_account)
+        + gas.options()
+        + api.luci_config.mock_config(
+            project="project",
+            config_name="commit-queue.cfg",
+            data=(
+                f'config_groups {{\n  name: "group_a"\n{bot_limit_1_cfg}}}\n'
+                f'config_groups {{\n  name: "group_b"\n{bot_limit_1_cfg}}}\n'
+            ),
+            nesting="get eligible.get details for 3966",
+        )
+        + api.step_data(
+            "get eligible.get details for 3966.match-config",
+            api.raw_io.stream_output_text("  Matched: group_a\n"),
+        )
+        + api.step_data(
+            "cq.3965.match-config",
+            api.raw_io.stream_output_text("  Matched: group_b\n"),
+        )
+        + api.step_data(
+            "cq.3967.match-config",
+            api.raw_io.stream_output_text("  Matched: group_a\n"),
+        )
+        + api.step_data(
+            "cq.3968.match-config",
+            api.raw_io.stream_output_text("  Matched: unknown_group\n"),
+        )
+        + gas.changes_query_test_data(
+            user_cq=True,
+            auto_submit=False,
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+            extra_changes=[
+                bot_held_change,
+                second_change(3967, cq=True),
+                second_change(3968, cq=True),
+            ],
+        )
+        + gas.changes_submitted_together_test_data()
+        + gas.changes_submitted_together_test_data(change_num=3966)
+        + gas.changes_submitted_together_test_data(change_num=3967)
+        + gas.changes_submitted_together_test_data(change_num=3968)
+        + gas.mergeable_test_data()
+        + gas.mergeable_test_data(change_num=3966)
+        + gas.mergeable_test_data(change_num=3967)
+        + gas.mergeable_test_data(change_num=3968)
+        + gas.cv_search_runs_test_data(status=run_pb.Run.PENDING)
+        + gas.cq_vote("unset CQ+2 for user@google.com")
+        + gas.cq_success()
+        + gas.cv_search_runs_test_data(change_num=3968, status=run_pb.Run.PENDING)
+        + gas.cq_vote("unset CQ+2 for user@google.com", change_num=3968)
+        + gas.cq_success(change_num=3968)
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "waiting on quota with Presubmit-Verified, taking over as bot (1/1)",
+        )
+        + api.post_process(post_process.LogEquals, "cq.3965", "bot_quota", "0/1")
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3967",
+            "bot quota exhausted (1/1), skipping",
+        )
+        + api.post_process(post_process.LogEquals, "cq.3967", "bot_quota", "1/1")
+        + api.post_process(post_process.DoesNotRun, "cq.3967.set CQ+2")
+        + api.post_process(post_process.DoesNotHaveLog, "cq.3968", "bot_quota")
+        + api.post_process(post_process.MustRun, "cq.3968.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Multiple hosts matching the same CQ ConfigGroup share that ConfigGroup's
+    # bot quota within an iteration.
+    yield (
+        test("bot_quota_shared_across_multiple_hosts")
+        + api.time.step(0)
+        + api.buildbucket.raw_swarming_build_message(task_service_account=bot_account)
+        + gas.options(
+            gas.host_config(gerrit_host="fuchsia-review.googlesource.com"),
+            gas.host_config(gerrit_host="test-review.googlesource.com"),
+        )
+        + cq_cfg_with_limits(bot_limit_1_cfg, prefix="fuchsia.cq.3965")
+        + gas.changes_query_test_data(
+            gerrit_host="fuchsia",
+            user_cq=True,
+            auto_submit=False,
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+        )
+        + gas.changes_submitted_together_test_data(gerrit_host="fuchsia")
+        + gas.mergeable_test_data(gerrit_host="fuchsia")
+        + gas.cv_search_runs_test_data(gerrit_host="fuchsia", status=run_pb.Run.PENDING)
+        + gas.cq_vote("unset CQ+2 for user@google.com", gerrit_host="fuchsia")
+        + gas.cq_success(gerrit_host="fuchsia")
+        + gas.changes_query_test_data(
+            gerrit_host="test",
+            change_num=1234,
+            revision="abcdef",
+            user_cq=True,
+            auto_submit=False,
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+        )
+        + gas.changes_submitted_together_test_data(gerrit_host="test", change_num=1234)
+        + gas.mergeable_test_data(gerrit_host="test", change_num=1234)
+        + api.post_process(post_process.MustRun, "fuchsia.cq.3965.set CQ+2")
+        + api.post_process(
+            post_process.StepTextEquals,
+            "test.cq.1234",
+            "bot quota exhausted (1/1), skipping",
+        )
+        + api.post_process(
+            post_process.DoesNotRun, "test.cq.1234.check CV run for 1234"
+        )
+        + api.post_process(post_process.DoesNotRun, "test.cq.1234.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # A failure to fetch commit-queue.cfg while counting existing bot runs in
+    # get_eligible_changes must not abort the iteration or block ordinary
+    # auto-submit changes.
+    yield (
+        test("bot_quota_config_fetch_failure_does_not_abort_iteration")
+        + api.time.step(0)
+        + api.buildbucket.raw_swarming_build_message(task_service_account=bot_account)
+        + gas.options()
+        + api.step_data(
+            "get eligible.get details for 3966.fetch project commit-queue.cfg.get",
+            retcode=1,
+        )
+        + gas.changes_query_test_data(extra_changes=[bot_held_change])
+        + gas.changes_submitted_together_test_data()
+        + gas.changes_submitted_together_test_data(change_num=3966)
+        + gas.mergeable_test_data()
+        + gas.mergeable_test_data(change_num=3966)
+        + gas.cq_success()
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Multi-iteration recovery: on iteration 0, a backed-off change is skipped
+    # because bot quota is exhausted (and does not spend quota_bypass_attempted).
+    # On iteration 1, after the previous bot-held CL lands and frees bot quota,
+    # the backed-off change waives backoff and is taken over.
+    yield (
+        test("bot_quota_recovers_across_iterations_for_backed_off_change")
+        + api.time.step(1)
+        + api.buildbucket.raw_swarming_build_message(task_service_account=bot_account)
+        + gas.options(repeat_duration_seconds=10)
+        + cq_cfg_with_limits(
+            bot_limit_1_cfg, prefix="0.get eligible.get details for 3966"
+        )
+        + builder_state(backoff_state())
+        + gas.changes_query_test_data(
+            iteration=0,
+            user_cq=True,
+            auto_submit=False,
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+            extra_changes=[bot_held_change],
+        )
+        + gas.changes_submitted_together_test_data(iteration=0)
+        + gas.changes_submitted_together_test_data(iteration=0, change_num=3966)
+        + gas.mergeable_test_data(iteration=0)
+        + gas.mergeable_test_data(iteration=0, change_num=3966)
+        + gas.changes_query_test_data(
+            iteration=1,
+            user_cq=True,
+            auto_submit=False,
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+        )
+        + gas.changes_submitted_together_test_data(iteration=1)
+        + gas.cv_search_runs_test_data(iteration=1, status=run_pb.Run.PENDING)
+        + gas.cq_vote("unset CQ+2 for user@google.com", iteration=1)
+        + gas.cq_success(iteration=1)
+        + api.post_process(
+            post_process.StepTextEquals,
+            "0.cq.3965",
+            "bot quota exhausted (1/1), skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "0.cq.3965.set CQ+2")
+        + api.post_process(
+            post_process.MustRun,
+            "1.cq.3965.waiting on quota, ignoring retry backoff",
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "1.cq.3965",
+            "waiting on quota with Presubmit-Verified, taking over as bot (1/1)",
+        )
+        + api.post_process(post_process.LogEquals, "1.cq.3965", "bot_quota", "0/1")
+        + api.post_process(post_process.MustRun, "1.cq.3965.set CQ+2")
+        + api.post_process(QuotaBypassAttempted, DEFAULT_REVISION, True)
+        + api.post_process(SubmitAttemptsEquals, DEFAULT_REVISION, 2)
+        + api.post_process(post_process.DropExpectation)
     )
