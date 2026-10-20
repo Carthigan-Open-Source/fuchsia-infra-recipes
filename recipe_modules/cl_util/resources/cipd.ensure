@@ -12,4 +12,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-fuchsia/infra/cl-util/${platform} git_revision:5d68d6fe15cbbfa928ed13a09336662c168b0655
+fuchsia/infra/cl-util/${platform} git_revision:102c76cd760e9ec3c7cbdf98d9d20ab394107ea2

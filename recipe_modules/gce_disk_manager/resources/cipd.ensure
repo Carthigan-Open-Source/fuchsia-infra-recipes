@@ -12,4 +12,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-fuchsia/infra/gce_disk_manager/${platform} git_revision:7b13d8bd5a683af5bb80999b38ae0b59b2275487
+fuchsia/infra/gce_disk_manager/${platform} git_revision:102c76cd760e9ec3c7cbdf98d9d20ab394107ea2
