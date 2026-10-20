@@ -26,6 +26,8 @@ class ArtifactsApi(recipe_api.RecipeApi):
     m: DEPS
 
     GCS_BUCKET_PROPERTY = "artifact_gcs_bucket"
+    # Output property that is False if any provenance report in the build failed.
+    UPLOAD_PROVENANCE_OK_PROPERTY = "upload_provenance_ok"
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
@@ -34,6 +36,10 @@ class ArtifactsApi(recipe_api.RecipeApi):
         # A unique identifier (str) giving a namespace in the GCS bucket under
         # which a package repository may be uploaded.
         self.namespace: str | None = None
+
+    def initialize(self) -> None:
+        # Whether every call to `report_provenance` so far has succeeded.
+        self._upload_provenance_ok = True
 
     def build_path(self) -> str:
         assert self.namespace
@@ -176,6 +182,53 @@ class ArtifactsApi(recipe_api.RecipeApi):
                 # * fuchsia.googlesource.com/infra/infra/+/main/cmd/artifacts
                 # * bisect-tool
                 step.presentation.properties[self.GCS_BUCKET_PROPERTY] = self.gcs_bucket
+
+    def report_provenance(
+        self, step_name: str, upload_manifest_json_input: config_types.Path
+    ) -> None:
+        """Report the objects written by `upload` to the local BCID provenance
+        server, so that provenance can be generated for them.
+
+        Every object uploaded under this build's namespace is reported with
+        its SHA-256 and GCS URI. Objects that are deduplicated across builds
+        (blobs, debug symbols) are not reported. This is best-effort: if the
+        report fails the step is marked as a warning and the build goes on,
+        and the `upload_provenance_ok` output property is set to False so
+        that such builds are easy to find.
+
+        Args:
+            step_name (str): Name of the step.
+            upload_manifest_json_input (Path): Path of upload manifest as JSON,
+              the same one that was passed to `upload`.
+        """
+        assert self.gcs_bucket and self.namespace
+        cmd = [
+            "python3",
+            "-u",
+            self.resource("report_provenance.py"),
+            "--broker",
+            self.m.bcid_reporter.bcid_reporter_path,
+            "--bucket",
+            self.gcs_bucket,
+            "--namespace",
+            self.build_path(),
+            "--manifest-path",
+            upload_manifest_json_input,
+        ]
+        try:
+            step = self.m.step(step_name, cmd)
+        except self.m.step.StepFailure as e:
+            if e.exc_result.was_cancelled:
+                raise
+            self._upload_provenance_ok = False
+            step = self.m.step.active_result
+            step.presentation.status = self.m.step.WARNING
+            step.presentation.step_text = (
+                "failed to report the uploaded artifacts to the provenance server"
+            )
+        step.presentation.properties[self.UPLOAD_PROVENANCE_OK_PROPERTY] = (
+            self._upload_provenance_ok
+        )
 
     def download(
         self,

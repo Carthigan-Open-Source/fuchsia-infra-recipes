@@ -52,6 +52,7 @@ from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.fuchsia.release.api import ReleaseVersion
 from RECIPE_MODULES.fuchsia.testsharder.api import Shard, TestModifier
 from RECIPE_MODULES.recipe_engine import (
+    bcid_reporter as bcid_reporter_module,
     buildbucket as buildbucket_module,
     context as context_module,
     file as file_module,
@@ -78,6 +79,7 @@ class DEPS(recipe_api.RecipeScriptApi):
     artifact_versioning: artifact_versioning_module.API
     artifacts: artifacts_module.API
     autocorrelator: autocorrelator_module.API
+    bcid_reporter: bcid_reporter_module.API
     build: build_module.API
     buildbucket: buildbucket_module.API
     buildbucket_util: buildbucket_util_module.API
@@ -128,6 +130,11 @@ PROPERTIES = InputProperties
 @wrap_run_steps
 def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
     api.buildbucket_util.log_input_properties()
+
+    if props.bcid_provenance:
+        # Tell the local BCID provenance server (Snoopy) that the task has
+        # started, so it associates everything that follows with this build.
+        api.bcid_reporter.report_stage("start")
 
     if props.parent_id:
         # Present a link to make it easier to navigate to the parent's build
@@ -1050,7 +1057,12 @@ def run_build_steps(
                 ] = {api.buildbucket.build.builder.builder: digest}
 
     if spec.artifact_gcs_bucket:
-        build_results.upload_artifacts(sign_artifacts=spec.build.sign_artifacts)
+        build_results.upload_artifacts(
+            sign_artifacts=spec.build.sign_artifacts,
+            report_provenance=props.bcid_provenance,
+        )
+        if props.bcid_provenance:
+            api.bcid_reporter.report_stage("upload-complete")
         if spec.test.test_on_gce and spec.build.run_tests:
             api.gce.create_image(
                 spec.test.gce_mediator.endpoint,
@@ -1419,6 +1431,17 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + api.build.fint_set_artifacts(metadata=fint_set_metadata(variants=["profile"]))
         + api.build.create_shards()
+    )
+
+    yield (
+        test("bcid_provenance", tryjob=False)
+        + properties(run_tests=False, bcid_provenance=True)
+        + api.post_process(
+            post_process.MustRun,
+            "snoop: report_stage",
+            "upload artifacts.report provenance",
+            "snoop: report_stage (2)",
+        )
     )
 
     yield (

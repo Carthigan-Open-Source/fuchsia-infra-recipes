@@ -182,7 +182,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         # artifacts has to be configured before calling task_requests().
         api.artifacts.gcs_bucket = gcs_bucket
         api.artifacts.namespace = "namespace"
-        build_results.upload_artifacts(sign_artifacts=True)
+        build_results.upload_artifacts(sign_artifacts=True, report_provenance=True)
         task_requests = api.testing_requests.task_requests(
             shards,
             build_results,

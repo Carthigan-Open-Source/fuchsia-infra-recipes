@@ -68,6 +68,7 @@ def RunSteps(api: DEPS) -> None:
         sign_artifacts=True,
         timeout_secs=UPLOAD_TIMEOUT,
     )
+    api.artifacts.report_provenance("report provenance", upload_manifest)
     api.artifacts.download("download artifact", "src", api.path.start_dir / "dest")
     api.artifacts.debug_symbol_url()
     api.artifacts.debuginfod_url()
@@ -81,7 +82,11 @@ def RunSteps(api: DEPS) -> None:
 
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
-    yield api.test("basic") + api.buildbucket.try_build()
+    yield (
+        api.test("basic")
+        + api.buildbucket.try_build()
+        + api.post_process(post_process.PropertyEquals, "upload_provenance_ok", True)
+    )
     yield (
         api.test("transient_failure", status="INFRA_FAILURE")
         + api.step_data("upload artifacts", retcode=TRANSIENT_ERROR_RETCODE)
@@ -98,4 +103,18 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("timeout", status="INFRA_FAILURE")
         + api.step_data("upload artifacts", times_out_after=UPLOAD_TIMEOUT + 1)
+    )
+    yield (
+        api.test("report_provenance_failure")
+        + api.step_data("report provenance", retcode=1)
+        + api.post_process(post_process.StepWarning, "report provenance")
+        + api.post_process(post_process.PropertyEquals, "upload_provenance_ok", False)
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+    yield (
+        api.test("report_provenance_cancelled", status="INFRA_FAILURE")
+        + api.step_data("report provenance", cancel=True)
+        + api.post_process(post_process.StepCanceled, "report provenance")
+        + api.post_process(post_process.DropExpectation)
     )

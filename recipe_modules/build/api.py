@@ -674,13 +674,17 @@ class FuchsiaBuildResults:
         """The the list of files exposed by the exported_files build API."""
         return self.gn_results.exported_files
 
-    def upload_artifacts(self, sign_artifacts: bool = False) -> None:
+    def upload_artifacts(
+        self, sign_artifacts: bool = False, report_provenance: bool = False
+    ) -> None:
         """Upload artifacts to GCS based on the manifest emitted by the
         artifactory tool.
 
         Args:
             sign_artifacts (bool): Whether to sign the artifacts and attach the
               signatures to the uploaded files.
+            report_provenance (bool): Whether to report the uploaded artifacts
+              to the local BCID provenance server (see go/bcid-for-luci).
         """
         with self._api.step.nest("upload artifacts"):
             cmd = [
@@ -705,6 +709,11 @@ class FuchsiaBuildResults:
                 self._api.json.input(upload_manifest),
                 sign_artifacts=sign_artifacts,
             )
+            if report_provenance:
+                self._api.artifacts.report_provenance(
+                    "report provenance",
+                    self._api.json.input(upload_manifest),
+                )
 
     def report_binary_sizes(self) -> None:
         """Reports binary_sizes output property for consumption by Gerrit."""

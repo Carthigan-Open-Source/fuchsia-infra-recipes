@@ -12,13 +12,17 @@ from RECIPE_MODULES.fuchsia import (
     cipd_ensure as cipd_ensure_module,
     gsutil as gsutil_module,
 )
-from RECIPE_MODULES.recipe_engine import step as step_module
+from RECIPE_MODULES.recipe_engine import (
+    bcid_reporter as bcid_reporter_module,
+    step as step_module,
+)
 
 from .api import ArtifactsApi as API
 
 
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
+    bcid_reporter: bcid_reporter_module.API
     cipd_ensure: cipd_ensure_module.API
     gsutil: gsutil_module.API
     step: step_module.API

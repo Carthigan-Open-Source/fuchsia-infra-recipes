@@ -80,4 +80,10 @@ message InputProperties {
 
   // Directory for networked disk (e.g. /mnt/networked-disk or /tmp/test-networked-disk).
   string networked_disk_dir = 17;
+
+  // Whether to report this task and the artifacts it uploads to GCS to the
+  // local BCID provenance server, so that provenance can be generated for them
+  // (see go/bcid-for-luci). Best-effort: a bot without a provenance server
+  // builds and uploads exactly as before.
+  bool bcid_provenance = 18;
 }
