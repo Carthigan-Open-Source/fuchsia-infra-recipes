@@ -204,7 +204,8 @@
     "name": "other.change myProject~3965",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@https://other-review.googlesource.com/c/myProject/+/3965@@@"
+      "@@@STEP_LINK@CL@https://other-review.googlesource.com/c/myProject/+/3965@@@",
+      "@@@STEP_LINK@fuchsia:13532 (circular)@https://fuchsia-review.googlesource.com/c/myProject/+/13532@@@"
     ]
   },
   {
@@ -284,22 +285,6 @@
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "other.change myProject~3965.resolved dependencies",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@https://fuchsia-review.googlesource.com/c/myProject/+/13532 (circular)@https://fuchsia-review.googlesource.com/c/myProject/+/13532@@@",
-      "@@@STEP_LINK@https://other-review.googlesource.com/c/myProject/+/3965 (circular)@https://other-review.googlesource.com/c/myProject/+/3965@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "other.change myProject~3965.detected atomic changes",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {

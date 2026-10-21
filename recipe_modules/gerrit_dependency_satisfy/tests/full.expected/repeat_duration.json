@@ -217,7 +217,9 @@
     "name": "0.other.change myProject~3965",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_TEXT@https://other-review.googlesource.com/c/myProject/+/3965@@@"
+      "@@@STEP_LINK@CL@https://other-review.googlesource.com/c/myProject/+/3965@@@",
+      "@@@STEP_LINK@fuchsia:13532 (one-way)@https://fuchsia-review.googlesource.com/c/myProject/+/13532@@@",
+      "@@@STEP_LINK@other:13532 (one-way)@https://other-review.googlesource.com/c/myProject/+/13532@@@"
     ]
   },
   {
@@ -376,16 +378,6 @@
       "@@@STEP_LOG_LINE@json.input@  }@@@",
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "0.other.change myProject~3965.resolved dependencies",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@3@@@",
-      "@@@STEP_LINK@https://other-review.googlesource.com/c/myProject/+/3965 (circular)@https://other-review.googlesource.com/c/myProject/+/3965@@@",
-      "@@@STEP_LINK@https://fuchsia-review.googlesource.com/c/myProject/+/13532 (one-way)@https://fuchsia-review.googlesource.com/c/myProject/+/13532@@@",
-      "@@@STEP_LINK@https://other-review.googlesource.com/c/myProject/+/13532 (one-way)@https://other-review.googlesource.com/c/myProject/+/13532@@@"
     ]
   },
   {

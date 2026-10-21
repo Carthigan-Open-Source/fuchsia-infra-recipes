@@ -189,6 +189,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         tag: str = "",
         missing_revision: bool = False,
         empty_revisions: bool = False,
+        extra_change_ids: Iterable[str] = (),
     ) -> recipe_test_api.TestData:
         message = "\n".join(
             [
@@ -258,6 +259,15 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                             },
                         ],
                     }
+                ]
+                + [
+                    {
+                        "id": f"myProject~{cid}",
+                        "change_id": cid,
+                        "branch": "main",
+                        "project": "myProject",
+                    }
+                    for cid in extra_change_ids
                 ]
             ),
         )
@@ -472,7 +482,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         api.test("dry_run_multiple")
         + options()
         + api.properties(dry_run=True)
-        + change_query_test_data("fuchsia", depends_on=["Iabcdef"])
+        + change_query_test_data("fuchsia", depends_on=["Iabcdef", "I67890"])
         + get_dependency_status_test_data(
             "fuchsia",
             "Iabcdef",
@@ -480,12 +490,12 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             dep_host="fuchsia",
             submitted=False,
         )
+        + get_dependency_status_test_data(
+            "fuchsia", "I67890", "myProject~3965", dep_host="fuchsia"
+        )
         + change_query_test_data("other", depends_on=["I12345", "fuchsia:I67890"])
         + get_dependency_status_test_data(
             "other", "I12345", "myProject~3965", dep_host="other"
-        )
-        + get_dependency_status_test_data(
-            "other", "I67890", "myProject~3965", dep_host="fuchsia"
         )
     )
 
@@ -928,8 +938,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         "test_atomic_changes_stale_tryjobs",
         tryjob_create_time=TEST_NOW - datetime.timedelta(hours=23, minutes=30),
     ) + api.post_process(
-        post_process.MustRun,
-        "other.change myProject~3965.Presubmit-Verified tryjobs too old to reuse "
+        post_process.StepTextEquals,
+        "other.change myProject~3965",
+        "Presubmit-Verified tryjobs too old to reuse "
         "for fuchsia-review.googlesource.com/13532",
     )
 
@@ -939,24 +950,27 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         retriggers=True,
         tryjob_create_time=TEST_NOW - datetime.timedelta(hours=25),
     ) + api.post_process(
-        post_process.MustRun,
-        "other.change myProject~3965.Presubmit-Verified tryjobs too old to reuse "
+        post_process.StepTextEquals,
+        "other.change myProject~3965",
+        "Presubmit-Verified tryjobs too old to reuse "
         "for fuchsia-review.googlesource.com/13532",
     )
 
     yield atomic_tryjob_test(
         "test_atomic_changes_undated_tryjobs", tryjob_create_time=None
     ) + api.post_process(
-        post_process.MustRun,
-        "other.change myProject~3965.could not date Presubmit-Verified tryjobs "
+        post_process.StepTextEquals,
+        "other.change myProject~3965",
+        "could not date Presubmit-Verified tryjobs "
         "for fuchsia-review.googlesource.com/13532",
     )
 
     yield atomic_tryjob_test(
         "test_atomic_changes_tryjob_lookup_failure", tryjob_lookup_error=True
     ) + api.post_process(
-        post_process.MustRun,
-        "other.change myProject~3965.could not look up Presubmit-Verified tryjobs "
+        post_process.StepTextEquals,
+        "other.change myProject~3965",
+        "could not look up Presubmit-Verified tryjobs "
         "for fuchsia-review.googlesource.com/13532",
     )
 
@@ -1228,7 +1242,12 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("test_same_repo_circular_dependency")
         + options()
-        + change_query_test_data("other", depends_on=["Iabcdef"], auto_submit=True)
+        + change_query_test_data(
+            "other",
+            depends_on=["Iabcdef"],
+            auto_submit=True,
+            extra_change_ids=["Iabcdef"],
+        )
         + get_dependency_status_test_data(
             "other",
             "Iabcdef",
@@ -1244,6 +1263,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.post_process(
             post_process.MustRun,
             "other.change myProject~3965.send same repo circular dependency comment",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "other.change myProject~Iabcdef",
         )
     )
 
@@ -1276,12 +1299,8 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + options()
         + change_query_test_data("other", missing_revision=True)
         + api.post_process(
-            post_process.MustRun,
-            "other.change myProject~3965.missing revision info",
-        )
-        + api.post_process(
             post_process.StepTextContains,
-            "other.change myProject~3965.missing revision info",
+            "other.change myProject~3965",
             ["missing revision info; skipping change for this iteration"],
         )
         + api.post_process(
@@ -1305,12 +1324,8 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             missing_revision=True,
         )
         + api.post_process(
-            post_process.MustRun,
-            "other.change myProject~3965.missing revision info",
-        )
-        + api.post_process(
             post_process.StepTextContains,
-            "other.change myProject~3965.missing revision info",
+            "other.change myProject~3965",
             [
                 "Change Iabcdef is missing revision info; skipping change for this iteration"
             ],
@@ -1328,12 +1343,8 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + options()
         + change_query_test_data("other", empty_revisions=True)
         + api.post_process(
-            post_process.MustRun,
-            "other.change myProject~3965.missing revision info",
-        )
-        + api.post_process(
             post_process.StepTextContains,
-            "other.change myProject~3965.missing revision info",
+            "other.change myProject~3965",
             ["missing revision info; skipping change for this iteration"],
         )
         + api.post_process(
@@ -1402,12 +1413,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             dep_host="fuchsia",
         )
         + api.post_process(
-            post_process.MustRun,
-            (
-                "other.change myProject~3965."
-                "Waiting for https://fuchsia-review.googlesource.com/c/myProject/+/13532 "
-                "to roll into https://fuchsia.googlesource.com/integration"
-            ),
+            post_process.StepTextEquals,
+            "other.change myProject~3965",
+            "Waiting for https://fuchsia-review.googlesource.com/c/myProject/+/13532 "
+            "to roll into https://fuchsia.googlesource.com/integration",
         )
         + api.post_process(
             post_process.DoesNotRun,
@@ -1452,12 +1461,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             retcode=1,
         )
         + api.post_process(
-            post_process.MustRun,
-            (
-                "other.change myProject~3965."
-                "Waiting for https://fuchsia-review.googlesource.com/c/myProject/+/13532 "
-                "to roll into https://fuchsia.googlesource.com/integration"
-            ),
+            post_process.StepTextEquals,
+            "other.change myProject~3965",
+            "Waiting for https://fuchsia-review.googlesource.com/c/myProject/+/13532 "
+            "to roll into https://fuchsia.googlesource.com/integration",
         )
         + api.post_process(
             post_process.DoesNotRun,
@@ -1677,12 +1684,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             project="destX",
         )
         + api.post_process(
-            post_process.MustRun,
-            (
-                "other.change myProject~3965."
-                "Waiting for https://fuchsia-review.googlesource.com/c/myProject/+/13532 "
-                "to roll into https://other.googlesource.com/destY"
-            ),
+            post_process.StepTextEquals,
+            "other.change myProject~3965",
+            "Waiting for https://fuchsia-review.googlesource.com/c/myProject/+/13532 "
+            "to roll into https://other.googlesource.com/destY",
         )
         + api.post_process(
             post_process.DoesNotRun,
@@ -1969,12 +1974,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             project="submodule",
         )
         + api.post_process(
-            post_process.MustRun,
-            (
-                "other.change myProject~3965."
-                "Waiting for https://fuchsia-review.googlesource.com/c/submodule/+/13532 "
-                "to roll into https://other.googlesource.com/myProject"
-            ),
+            post_process.StepTextEquals,
+            "other.change myProject~3965",
+            "Waiting for https://fuchsia-review.googlesource.com/c/submodule/+/13532 "
+            "to roll into https://other.googlesource.com/myProject",
         )
         + api.post_process(
             post_process.DoesNotRun,

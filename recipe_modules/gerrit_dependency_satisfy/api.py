@@ -99,8 +99,15 @@ class Change:
     host: str
     details: ChangeDetails
 
-    def _key(self) -> str:
-        return self.host + ":" + self.details["change_id"]
+    def _key(self) -> tuple[str, str, str]:
+        return (
+            self.host,
+            self.details["change_id"],
+            self.details.get("branch", ""),
+        )
+
+    def __eq__(self, other: object) -> bool:
+        return isinstance(other, Change) and self._key() == other._key()
 
     def __hash__(self) -> int:
         return hash(self._key())
@@ -158,25 +165,33 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         self, opts: options.Options, results: dict[str, list[str]], dry_run: bool
     ) -> list[Change]:
         self._get_roll_change_details.cache_clear()
+        self._query_dependency_changes.cache_clear()
 
         # Process hosts in a random order so if there's a problem with ACLs for one of
         # them we won't starve the other hosts.
         gerrit_hosts = list(opts.gerrit_hosts)
         self.m.random.shuffle(gerrit_hosts)
 
+        visited_changes: set[Change] = set()
         labeled_changes = []
         for gerrit_host in gerrit_hosts:
             with self.m.step.nest(gerrit_host.split("-review")[0]):
                 for change in self._get_eligible_changes(gerrit_host):
+                    change_info = Change(gerrit_host, change)
+                    if change_info in visited_changes:
+                        continue
                     change_id = self.m.url.unquote(change["id"])
                     with self.m.step.nest(f"change {change_id}") as presentation:
-                        change_info = Change(gerrit_host, change)
-                        presentation.step_text = change_info._get_change_url()
-                        if self._validate_all_dependencies(
-                            opts, gerrit_host, change, dry_run
+                        presentation.links["CL"] = change_info._get_change_url()
+                        for approved in self._validate_all_dependencies(
+                            opts,
+                            change_info,
+                            dry_run,
+                            presentation,
+                            visited_changes,
                         ):
-                            labeled_changes.append(change_info)
-                            results[gerrit_host].append(change_info._get_change_url())
+                            labeled_changes.append(approved)
+                            results[approved.host].append(approved._get_change_url())
         return labeled_changes
 
     def _get_eligible_changes(self, gerrit_host: str) -> list[ChangeDetails]:
@@ -334,9 +349,8 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         opts: options.Options,
         atomic_set: list[Change],
         dry_run: bool,
+        presentation: recipe_api.StepPresentation,
     ) -> bool:
-        self.m.step.empty("detected atomic changes")
-
         # Validate repositories in the atomic group.
         if not self._validate_atomic_group_repositories(opts, atomic_set, dry_run):
             return False
@@ -353,7 +367,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             # Note that the `work_in_progress` field is omitted from responses
             # for non-WIP changes.
             if details.get("work_in_progress"):
-                self.m.step.empty("work in progress")
+                presentation.step_text = "work in progress"
                 return False
 
             # Check submission requirements are satisfied except Dependencies-Satisfied. The name of
@@ -365,7 +379,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                     requirement["status"] == "UNSATISFIED"
                     and requirement["name"] != "Dependencies-Satisfied"
                 ):
-                    self.m.step.empty("pending submit requirements")
+                    presentation.step_text = "pending submit requirements"
                     return False
 
             # Check if all dependent changes are submitted
@@ -383,7 +397,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                 len(other_changes_info["changes"]) > 1
                 or other_changes_info.get("non_visible_changes", 0) != 0
             ):
-                self.m.step.empty("found unsubmitted parent changes")
+                presentation.step_text = "found unsubmitted parent changes"
                 return False
 
             # If Auto-submit is not set, leave a comment to the CL and return early.
@@ -513,7 +527,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                 self.m.time.utcnow(), details, cv_runs
             )
             if reason:
-                self.m.step.empty(f"{reason} for {gerrit_host}/{change_number}")
+                presentation.step_text = f"{reason} for {gerrit_host}/{change_number}"
                 # Only retrigger once CV can no longer reuse the tryjobs, since
                 # until then a new dry run would just reuse the same ones.
                 if (
@@ -537,53 +551,60 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
     def _validate_all_dependencies(
         self,
         opts: options.Options,
-        gerrit_host: str,
-        change: ChangeDetails,
+        change_info: Change,
         dry_run: bool,
-    ) -> bool:
+        presentation: recipe_api.StepPresentation,
+        visited_changes: set[Change],
+    ) -> list[Change]:
+        change = change_info.details
+        gerrit_host = change_info.host
         # If latest message has the BAD_DEPENDS_ON_TAG, the deps are already checked.
         if self.m.gerrit.latest_patchset_has_message_tag(change, BAD_DEPENDS_ON_TAG):
-            return False
+            return []
 
         try:
             atomic_set, dependency_set = self._collect_dependencies(
                 gerrit_host, change, opts, dry_run
             )
-            atomic_urls = [c._get_change_url() for c in atomic_set]
-            dependency_urls = [c._get_change_url() for c in dependency_set]
-            presentation = self.m.step.empty("resolved dependencies").presentation
-            for url in atomic_urls:
-                presentation.links[f"{url} (circular)"] = url
-            for url in dependency_urls:
-                presentation.links[f"{url} (one-way)"] = url
-        except BadDependOnException as e:  # pragma: no cover
-            self.m.step.empty(
-                "found bad Depends-on footer"
-            ).presentation.step_text = str(e)
-            return False
+            for c in atomic_set:
+                if c != change_info:
+                    host_id = self.m.gerrit.host_basename(c.host)
+                    presentation.links[
+                        f"{host_id}:{c.details['_number']} (circular)"
+                    ] = c._get_change_url()
+            for c in dependency_set:
+                host_id = self.m.gerrit.host_basename(c.host)
+                presentation.links[f"{host_id}:{c.details['_number']} (one-way)"] = (
+                    c._get_change_url()
+                )
+        except BadDependOnException as e:
+            presentation.step_text = str(e)
+            return []
         except MissingRevisionException as e:
-            self.m.step.empty(
-                "missing revision info"
-            ).presentation.step_text = f"{e}; skipping change for this iteration"
-            return False
+            presentation.step_text = f"{e}; skipping change for this iteration"
+            return []
+
+        if len(atomic_set) > 1:
+            visited_changes.update(atomic_set)
 
         # Check if all changes in dependency_set are submitted and rolled
         for dep in dependency_set:
             if dep.details["status"] != "MERGED":
-                self.m.step.empty("dependency not satisfied").presentation.links[
-                    "CL"
-                ] = dep._get_change_url()
-                return False
-            if not self._check_for_roll(dep, change, gerrit_host, dry_run):
-                return False
+                presentation.step_text = "dependency not satisfied"
+                return []
+            if not self._check_for_roll(
+                dep, change, gerrit_host, dry_run, presentation
+            ):
+                return []
 
         if len(atomic_set) == 1:
             # If there is only one change in atomic_set, we can directly set
             # the DS+1
             self._set_dependency_satisfied(atomic_set[0], dry_run)
-            return True
-        else:
-            return self._process_atomic_changes(opts, atomic_set, dry_run)
+            return atomic_set
+        elif self._process_atomic_changes(opts, atomic_set, dry_run, presentation):
+            return atomic_set
+        return []
 
     def _normalize_repo_url(self, repo: str) -> str:
         """Normalizes a Git repository URL into a canonical HTTPS form."""
@@ -660,6 +681,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         change: ChangeDetails,
         gerrit_host: str,
         dry_run: bool,
+        presentation: recipe_api.StepPresentation,
     ) -> bool:
         """Checks whether a merged cross-repository dependency has rolled into a common destination.
 
@@ -685,9 +707,9 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                     common_dest,
                 ):
                     change_url = dep._get_change_url()
-                    self.m.step.empty(
+                    presentation.step_text = (
                         f"Waiting for {change_url} to roll into {common_dest}"
-                    ).presentation.links["Dependency CL"] = change_url
+                    )
                     return False
             return True
 
@@ -812,14 +834,13 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         #
         atomic_set: set[Change] = set()
         dependency_set: set[Change] = set()
+        change_lookup_dict: dict[tuple[str, str], ChangeDetails] = {
+            (gerrit_host, change["change_id"]): change
+        }
 
         main_change = Change(gerrit_host, change)
-        main_lookup_key = (gerrit_host, change["change_id"])
         atomic_stack = [main_change]
-        atomic_change_ids: set[tuple] = set()
-
-        # Dict to avoid repeated change query
-        change_lookup_dict = {main_lookup_key: change}
+        atomic_change_ids: set[tuple[str, str]] = set()
 
         while atomic_stack:
             atomic_change = atomic_stack.pop()
@@ -877,16 +898,32 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                 return True
         return False
 
+    @functools.cache
+    def _query_dependency_changes(
+        self, dep_host: str, dep_change_id: str
+    ) -> list[ChangeDetails]:
+        host_id = self.m.gerrit.host_basename(dep_host)
+        return self.m.gerrit.change_query(
+            f"get dependency status for {host_id}:{dep_change_id}",
+            f"change:{dep_change_id}",
+            host=dep_host,
+            query_params=DEFAULT_QUERY_PARAMS,
+            max_attempts=3,
+            timeout=GERRIT_TIMEOUT,
+            test_data=self.m.json.test_api.output([{"status": "MERGED"}]),
+        ).json.output
+
     def _collect_dependency_of_one_change(
         self,
         change_info: Change,
         opts: options.Options,
         dry_run: bool,
-        change_lookup_dict: dict[tuple, ChangeDetails],
+        change_lookup_dict: dict[tuple[str, str], ChangeDetails],
     ) -> set[Change]:
         change = change_info.details
         gerrit_host = change_info.host
         commit_message = self._get_commit_message(change)
+        parent_branch = self.m.url.unquote(change["branch"])
 
         # Each Depends-on footer map to one CL this change depends on
         dependencies = self.read_depends_on_footers(commit_message, gerrit_host)
@@ -918,17 +955,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                 )
                 raise BadDependOnException(full_error_comment)
 
-            changes = self.m.gerrit.change_query(
-                f"get dependency status for {host_id}:{dep_change_id}",
-                f"change:{dep_change_id}",
-                host=dep_host,
-                query_params=DEFAULT_QUERY_PARAMS,
-                max_attempts=3,
-                timeout=GERRIT_TIMEOUT,
-                test_data=self.m.json.test_api.output([{"status": "MERGED"}]),
-            ).json.output
-
-            parent_branch = self.m.url.unquote(change["branch"])
+            changes = self._query_dependency_changes(dep_host, dep_change_id)
 
             if len(changes) > 1:
                 # If the CL got cherry-picked onto multiple branches, assume the

@@ -208,7 +208,9 @@
     "name": "other.change myProject~3965",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@https://other-review.googlesource.com/c/myProject/+/3965@@@"
+      "@@@STEP_TEXT@found unsubmitted parent changes@@@",
+      "@@@STEP_LINK@CL@https://other-review.googlesource.com/c/myProject/+/3965@@@",
+      "@@@STEP_LINK@fuchsia:13532 (circular)@https://fuchsia-review.googlesource.com/c/myProject/+/13532@@@"
     ]
   },
   {
@@ -291,22 +293,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "other.change myProject~3965.resolved dependencies",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@",
-      "@@@STEP_LINK@https://fuchsia-review.googlesource.com/c/myProject/+/13532 (circular)@https://fuchsia-review.googlesource.com/c/myProject/+/13532@@@",
-      "@@@STEP_LINK@https://other-review.googlesource.com/c/myProject/+/3965 (circular)@https://other-review.googlesource.com/c/myProject/+/3965@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "other.change myProject~3965.detected atomic changes",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
     "cmd": [
       "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gerrit",
       "changes-submitted-together",
@@ -341,13 +327,6 @@
       "@@@STEP_LOG_LINE@json.input@}@@@",
       "@@@STEP_LOG_END@json.input@@@",
       "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/q/I12345@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "other.change myProject~3965.found unsubmitted parent changes",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
     ]
   },
   {
