@@ -516,18 +516,22 @@ class ToolchainApi(recipe_api.RecipeApi):
     def toolchain_lit_flags(
         self,
         resultdb_filename: str,
-        max_test_session_time: int = 1800,
-        max_single_test_time: int = 600,
+        max_test_session_time: int | None = 1800,
+        max_single_test_time: int | None = 600,
         allow_empty_runs: bool = False,
         jobs: int | None = None,
         prefix: str = "",
     ) -> list[str]:
-        lit_args = f"--resultdb-output={resultdb_filename} -v --max-time={max_test_session_time} --timeout={max_single_test_time}"
+        lit_args = [f"--resultdb-output={resultdb_filename}", "-v"]
+        if max_test_session_time:
+            lit_args.append(f"--max-time={max_test_session_time}")
+        if max_single_test_time:
+            lit_args.append(f"--timeout={max_single_test_time}")
         if allow_empty_runs:
-            lit_args += " --allow-empty-runs"
+            lit_args.append("--allow-empty-runs")
         if jobs:
-            lit_args += f" -j {jobs}"
-        return [f"-D{prefix}LLVM_LIT_ARGS={lit_args}"]
+            lit_args.append(f"-j {jobs}")
+        return [f"-D{prefix}LLVM_LIT_ARGS={' '.join(lit_args)}"]
 
     def toolchain_assertion_flags(self, props: Any, prefix: str = "") -> list[str]:
         options = []
@@ -855,8 +859,8 @@ class PrefixToolchain:
     def toolchain_lit_flags(
         self,
         resultdb_filename: str,
-        max_test_session_time: int = 1800,
-        max_single_test_time: int = 600,
+        max_test_session_time: int | None = 1800,
+        max_single_test_time: int | None = 600,
         allow_empty_runs: bool = False,
         jobs: int | None = None,
     ) -> list[str]:

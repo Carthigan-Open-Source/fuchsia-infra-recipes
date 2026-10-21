@@ -171,7 +171,11 @@ def RunSteps(api: DEPS) -> None:
     api.toolchain.zlib_deps_flags(api.path.start_dir, prefix="BOOTSTRAP_")
     api.toolchain.toolchain_lit_flags("resultdb_filename")
     api.toolchain.toolchain_lit_flags(
-        "resultdb_filename", allow_empty_runs=True, jobs=32, prefix="BOOTSTRAP_"
+        "resultdb_filename",
+        max_single_test_time=None,
+        allow_empty_runs=True,
+        jobs=32,
+        prefix="BOOTSTRAP_",
     )
     api.toolchain.toolchain_assertion_flags(
         PROPS(enable_assertions=True, enable_backtraces=False),

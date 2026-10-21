@@ -265,8 +265,9 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         options.extend(
             api.toolchain.toolchain_lit_flags(
                 api.resultdb_util.resultdb_filename,
-                jobs=32
-                if api.platform.is_mac and api.platform.cpu_count > 32
+                max_single_test_time=None if api.platform.is_mac else 500,
+                jobs=60
+                if api.platform.is_win and api.platform.cpu_count > 60
                 else None,
             )
         )
@@ -299,25 +300,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
                     build_dir=build_dir,
                 )
             cas_digest = api.cas_util.upload(pkg_dir, output_property="isolated")
-            filter_out_regexps = []
-            if api.platform.is_win:
-                filter_out_regexps.extend(
-                    [
-                        # TODO(fxbug.dev/573624275): Temporarily disable extract_symbols tests that
-                        # deadlock on Windows bots with >63 logical processors.
-                        "LLVM :: tools/extract_symbols/registry-itanium.test",
-                        "LLVM :: tools/extract_symbols/registry-microsoft.test",
-                    ]
-                )
-            filter_str = "|".join(filter_out_regexps)
-            env = (
-                {
-                    "LIT_FILTER_OUT": filter_str,
-                }
-                if filter_str
-                else {}
-            )
-            with api.context(env=env), api.resultdb_util.upload_to_resultdb(build_dir):
+            with api.resultdb_util.upload_to_resultdb(build_dir):
                 api.ninja(
                     "tests",
                     [
