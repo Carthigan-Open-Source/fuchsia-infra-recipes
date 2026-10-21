@@ -7,6 +7,8 @@ syntax = "proto3";
 package recipes.fuchsia.lease_infra_device;
 
 message InputProperties {
+  reserved "bot_id";
+
   // REQUIRED. The device type to lease.
   string device_type = 1;
   // The duration of the lease in minutes. Default and max is 60.
@@ -17,6 +19,6 @@ message InputProperties {
   string service_account = 4;
   // REQUIRED. The ssh public key to use for the lease.
   string public_key = 5;
-  // The bot ID to lease.
-  string bot_id = 6;
+  // The Swarming bot ID to lease.
+  string target_bot_id = 6;
 }

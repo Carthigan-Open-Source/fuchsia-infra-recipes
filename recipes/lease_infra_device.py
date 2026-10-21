@@ -89,8 +89,8 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         "pool": props.pool or DEFAULT_POOL,
         "host_isolation": "cell",
     }
-    if props.bot_id:
-        dimensions["id"] = props.bot_id
+    if props.target_bot_id:
+        dimensions["id"] = props.target_bot_id
     else:
         dimensions["device_type"] = device_type
 
@@ -231,7 +231,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         api.test("custom_bot_id")
         + api.properties(
             device_type="Iris",
-            bot_id="fuchsia-iris-bot-001",
+            target_bot_id="fuchsia-iris-bot-001",
             service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
         )
     )
