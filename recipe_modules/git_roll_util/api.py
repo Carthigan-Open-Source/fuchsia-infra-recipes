@@ -43,10 +43,14 @@ Rolled-Commits: {old}..{new}"""
 # If we're embedding the original commit message, prepend 'Original-' to lines
 # which begin with these tags.
 ESCAPE_TAGS = [
-    "Bug:",
-    "Bugs:",
-    "Fixed:",
-    "Fixes:",
+    # Gitwatcher comments on bugs referenced with any of these keywords, so
+    # rolls that copy them verbatim would cause duplicate bug comments. Keep in
+    # sync with google3/chrome/ops/workflow/boq/gitwatcher/utils/commit_parser.go.
+    re.compile(
+        r"(bugs?|bugfix|issues?|google-bug-id|cts-coverage-bug|reference-bug-id"
+        r"|fix|fixes|fixing|fixed)\s*[:=#]",
+        re.IGNORECASE,
+    ),
     "Reviewed-on:",
 ]
 

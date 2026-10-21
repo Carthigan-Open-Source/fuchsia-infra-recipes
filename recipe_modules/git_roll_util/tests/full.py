@@ -97,6 +97,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 "API-Review": "reviewer@foo.com",
                 "Bug": "12345",
                 "Fixed": "12345",
+                "Fix": "12345678",
+                "Issue": "12345678",
+                # Should not be escaped since it's not a bug footer.
+                "Fixture": "foo",
                 # This line should be handled as if it's part of the quoted
                 # original commit message for a (double) revert/reland.
                 "> > Fixed": "456",
