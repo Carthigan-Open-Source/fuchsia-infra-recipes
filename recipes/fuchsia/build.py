@@ -162,6 +162,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
         cache_backend = "shared_cache"
 
     swarming_target_dir = None
+    cipd_cache_dir = None
 
     try:
         success = False
@@ -257,6 +258,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
                         setup_data["target_dir"]
                     )
                     path = swarming_target_dir
+                    cipd_cache_dir = api.path.cast_to_path(disk_root) / ".cipd_cache"
                 req_free = setup_data.get("required_free_gb")
                 req_text = f" (min {req_free} GB)" if req_free else ""
                 step_res.presentation.step_text = f"Status: {cache_status} | Free: {setup_data.get('free_gb')} GB{req_text}"
@@ -300,17 +302,19 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
                 use_shared_cache = False
                 path = None
 
-        res = build(
-            api,
-            props,
-            spec,
-            path,
-            bb_input,
-            use_shared_cache=use_shared_cache,
-            cache_inside_checkout=bool(swarming_target_dir),
-        )
-        success = True
-        return res
+        env = {"CIPD_CACHE_DIR": str(cipd_cache_dir)} if cipd_cache_dir else None
+        with api.context(env=env):
+            res = build(
+                api,
+                props,
+                spec,
+                path,
+                bb_input,
+                use_shared_cache=use_shared_cache,
+                cache_inside_checkout=bool(swarming_target_dir),
+            )
+            success = True
+            return res
     finally:
         # Determine the target path and cache architecture for disk telemetry:
         # - shared_cache: persistent disk mounted at MOUNT_PATH (/mnt/shared-cache)
@@ -1609,6 +1613,11 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             post_process.StepCommandContains,
             "checkout.jiri init",
             ["-cache", "/mnt/networked-disk/swarming_caches/builder/.jiri_cache"],
+        )
+        + api.post_process(
+            post_process.StepEnvContains,
+            "checkout.jiri run-hooks",
+            {"CIPD_CACHE_DIR": "/mnt/networked-disk/.cipd_cache"},
         )
         + api.post_process(post_process.DropExpectation)
     )
