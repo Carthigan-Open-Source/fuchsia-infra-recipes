@@ -24,8 +24,28 @@ DEFAULT_GCP_PROJECT = (
     "fuchsia-flapjack-vuln-scanning"  # Production scanning GCP project
 )
 
-CPP_EXTENSIONS = (".cc", ".h", ".cpp", ".c", ".hh", ".hpp", ".cxx")
-RUST_EXTENSIONS = (".rs",)
+
+_TEST_PATH_RE = re.compile(
+    r"(?:^|/|_|-|\.)(test|tests|testing|unittest|unittests|test_data|testdata)(?:$|/|_|-|\.)",
+    re.IGNORECASE,
+)
+
+
+_EXCLUDED_EXTENSIONS = (".bzl", ".gn", ".gni", ".md")
+
+
+def is_relevant_file(path: str) -> bool:
+    """Returns True if the file should be scanned by Flapjack."""
+    basename = path.rsplit("/", 1)[-1]
+    if basename.startswith("BUILD") or "OWNERS" in basename:
+        return False
+    if basename.upper().startswith("README") or basename.lower().endswith(
+        _EXCLUDED_EXTENSIONS
+    ):
+        return False
+    if _TEST_PATH_RE.search(path):
+        return False
+    return True
 
 
 @dataclass
@@ -73,19 +93,17 @@ class FlapjackApi(recipe_api.RecipeApi):
                 "This recipe must be run as a tryjob (Gerrit trigger)."
             )
 
-        # Check if we have modified C++/Rust files
+        # Check if we have modified relevant files (excluding BUILD, OWNERS, test, README, and *.md)
         with self.m.context(cwd=checkout_root):
             changed_files = self.m.git.get_changed_files("get changed files")
 
-        relevant_files = [
-            f for f in changed_files if f.endswith(CPP_EXTENSIONS + RUST_EXTENSIONS)
-        ]
+        relevant_files = [f for f in changed_files if is_relevant_file(f)]
 
         if not relevant_files:
             step = self.m.step.empty("skip analysis")
-            step.presentation.step_text = "No C++/Rust files modified in this CL."
+            step.presentation.step_text = "No relevant files modified in this CL."
             return result_pb.RawResult(
-                summary_markdown="Flapjack was not run: No C++/Rust files modified in this CL.",
+                summary_markdown="Flapjack was not run: No relevant files modified in this CL.",
                 status=common_pb.SUCCESS,
             )
 

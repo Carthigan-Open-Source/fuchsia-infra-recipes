@@ -90,12 +90,25 @@ def GenTests(api: TEST_DEPS) -> Any:
     yield (
         api.buildbucket_util.test("no_relevant_files", tryjob=True)
         + properties()
-        + api.git.get_changed_files("get changed files", ["README.md"])
+        + api.git.get_changed_files(
+            "get changed files",
+            [
+                "README.md",
+                "OWNERS",
+                "src/OWNERS_security",
+                "docs/guide.md",
+                "build/config.gni",
+                "build/rules.bzl",
+                "src/BUILD.gn",
+                "src/foo_test.cc",
+                "src/tests/bar.py",
+            ],
+        )
         + api.post_check(post_process.MustRun, "skip analysis")
         + api.post_check(post_process.DoesNotRun, "run flapjack audit")
         + api.post_check(
             post_process.SummaryMarkdown,
-            "Flapjack was not run: No C++/Rust files modified in this CL.",
+            "Flapjack was not run: No relevant files modified in this CL.",
         )
         + api.post_process(post_process.DropExpectation)
     )
@@ -103,7 +116,10 @@ def GenTests(api: TEST_DEPS) -> Any:
     yield (
         api.buildbucket_util.test("no_vulns_found", tryjob=True)
         + properties()
-        + api.git.get_changed_files("get changed files", ["src/main.cc"])
+        + api.git.get_changed_files(
+            "get changed files",
+            ["src/BUILD.gn", "sdk/fidl/fuchsia.io/io.fidl"],
+        )
         + api.step_data("list vulnerabilities", api.file.listdir([]))
         + api.post_check(post_process.DoesNotRun, "skip analysis")
         + api.post_check(post_process.MustRun, "run flapjack audit")
