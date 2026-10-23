@@ -56,6 +56,7 @@ from RECIPE_MODULES.recipe_engine import (
     buildbucket as buildbucket_module,
     context as context_module,
     file as file_module,
+    futures as futures_module,
     json as json_module,
     path as path_module,
     properties as properties_module,
@@ -89,6 +90,7 @@ class DEPS(recipe_api.RecipeScriptApi):
     context: context_module.API
     disk_util: disk_util_module.API
     file: file_module.API
+    futures: futures_module.API
     gce: gce_module.API
     gce_disk_manager: gce_disk_manager_module.API
     gerrit: gerrit_module.API
@@ -933,6 +935,17 @@ def run_build_steps(
     api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
     api.artifacts.namespace = upload_namespace
 
+    # Uploading artifacts to GCS doesn't depend on test sharding or task
+    # request construction, so run it in the background to take the shorter
+    # of the two off the critical path.
+    upload_artifacts_future = None
+    if spec.artifact_gcs_bucket:
+        upload_artifacts_future = api.futures.spawn_immediate(
+            build_results.upload_artifacts,
+            sign_artifacts=spec.build.sign_artifacts,
+            report_provenance=props.bcid_provenance,
+        )
+
     bb_input = api.buildbucket.build.input
 
     # If the user didn't specifically request multipliers, testsharder
@@ -1028,9 +1041,8 @@ def run_build_steps(
             dest_property = api.build.test_orchestration_inputs_property_name(
                 without_cl
             )
-            api.step.empty("emit orchestration_inputs_hash").presentation.properties[
-                dest_property
-            ] = orchestration_inputs_digest
+            with api.step.nest("emit orchestration_inputs_hash") as presentation:
+                presentation.properties[dest_property] = orchestration_inputs_digest
 
     # The coverage data pipeline depends on this test_category_cas_digest output
     # property to locate and download the test category metadata. Note: this is
@@ -1074,11 +1086,8 @@ def run_build_steps(
                     api.testing.TEST_CATEGORY_CAS_DIGEST_PROPERTY
                 ] = {api.buildbucket.build.builder.builder: digest}
 
-    if spec.artifact_gcs_bucket:
-        build_results.upload_artifacts(
-            sign_artifacts=spec.build.sign_artifacts,
-            report_provenance=props.bcid_provenance,
-        )
+    if upload_artifacts_future:
+        upload_artifacts_future.result()
         if props.bcid_provenance:
             api.bcid_reporter.report_stage("upload-complete")
         if spec.test.test_on_gce and spec.build.run_tests:
