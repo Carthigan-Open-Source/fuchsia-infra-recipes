@@ -79,6 +79,10 @@ message InputProperties {
     bool only_run_previously_failed_tests = 6;
 
     bool log_passed_test_msg = 7;
+
+    bool display_performance_results = 8;
+
+    bool perfcompare = 9;
 }
 """
 
@@ -169,6 +173,13 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
     msg = api.testing.passed_test_msg(final_results, tasks=testing_tasks)
     if props.log_passed_test_msg:
         api.step.empty("passed_test_msg output", step_text=msg)
+    if props.display_performance_results:
+        api.testing.display_performance_results(
+            perfcompare_tool_dir=orchestration_inputs.perfcompare,
+            results_without_cl=final_results if props.perfcompare else None,
+            results_with_cl=final_results,
+            runs_per_shard=1,
+        )
     api.testing.raise_failures(api.testing.testing_metrics(testing_tasks))
 
 
@@ -1031,4 +1042,80 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         attempt_tefmocheck_results=["INFRA_FAIL", "FAIL"],
         expected_shard_check=post_process.StepFailure,
         expected_build_status="FAILURE",
+    )
+
+    def display_performance_results_test(
+        name: str,
+        *,
+        perfcompare: bool = False,
+        shard_name: str = "fuchsia-0000",
+    ) -> recipe_test_api.TestData:
+        return (
+            api.buildbucket_util.test(name)
+            + api.properties(display_performance_results=True, perfcompare=perfcompare)
+            + api.testsharder.execute(
+                "load test shards",
+                shards=[
+                    api.testsharder.shard(
+                        name="fuchsia-skipped-0000",
+                        skippable=True,
+                        dimensions=dict(device_type="QEMU"),
+                        summary_if_skipped={
+                            "tests": [{"name": "test1", "result": "SKIP"}]
+                        },
+                    ),
+                    api.testsharder.shard(
+                        name=shard_name,
+                        dimensions=dict(device_type="QEMU"),
+                        env_name="QEMU-x64",
+                    ),
+                ],
+            )
+            + api.testing.task_retry_step_data(
+                [
+                    api.swarming.task_result(
+                        id="610",
+                        name=shard_name,
+                        outputs=test_task_outputs,
+                    ),
+                ],
+                iteration=0,
+            )
+            + api.testing.test_step_data(shard_name=shard_name, iteration=0)
+        )
+
+    yield (
+        display_performance_results_test("display_performance_results")
+        + api.post_process(
+            post_process.MustRun,
+            "aggregate task outputs into single directory",
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "summary of perf test results",
+            ["--expected_sample_size=1"],
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        display_performance_results_test(
+            "display_performance_results_perfcompare",
+            perfcompare=True,
+            shard_name="multiplied:fuchsia-0000",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            'aggregate task outputs into single directory.convert results for "without_cl" revision',
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "compare perf test results without and with CL",
+        )
+        + api.post_process(
+            post_process.StepCommandDoesNotContain,
+            "compare perf test results without and with CL",
+            ["--expected_sample_size=1"],
+        )
+        + api.post_process(post_process.DropExpectation)
     )

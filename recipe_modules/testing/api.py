@@ -7,7 +7,7 @@ from __future__ import annotations
 import collections
 import dataclasses
 import hashlib
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
@@ -1251,3 +1251,105 @@ class TestingApi(recipe_api.RecipeApi):
         return [
             FuchsiaTestResults.from_skipped_shard(self.m, shard) for shard in shards
         ]
+
+    def display_performance_results(
+        self,
+        perfcompare_tool_dir: Path,
+        results_without_cl: Sequence[FuchsiaTestResults] | None,
+        results_with_cl: Sequence[FuchsiaTestResults],
+        runs_per_shard: int,
+    ) -> None:
+        dest_dir = self.m.path.cleanup_dir / "perf_dataset"
+        with_cl_dir = dest_dir / "with_cl"
+        without_cl_dir = dest_dir / "without_cl"
+        if results_without_cl:
+            dir_to_upload = dest_dir
+            dirs_to_display = [without_cl_dir, with_cl_dir]
+            property_name = "perfcompare_dataset_digest"
+            display_step_name = "compare perf test results without and with CL"
+        else:
+            dir_to_upload = with_cl_dir
+            dirs_to_display = [with_cl_dir]
+            property_name = "perf_dataset_digest"
+            display_step_name = "summary of perf test results"
+
+        with self.m.step.nest(
+            "aggregate task outputs into single directory"
+        ) as presentation:
+            self.m.file.ensure_directory("make directory", dest_dir)
+            if results_without_cl:
+                with self.m.step.nest('convert results for "without_cl" revision'):
+                    self._coalesce_multi_boot_dataset(
+                        without_cl_dir, results_without_cl
+                    )
+            with self.m.step.nest('convert results for "with_cl" revision'):
+                self._coalesce_multi_boot_dataset(with_cl_dir, results_with_cl)
+            # Upload the with/without-CL dataset to CAS so that it can be
+            # easily downloaded for further analysis.  The cost of this should be
+            # low because CAS uses share-by-hash (it is content-addressed) and
+            # the individual files already came from CAS. We set the log level to
+            # `info` because the default `debug` level prints logs for every file in
+            # the tree which can be extremely large (especially if there are
+            # multiplied runs) and cause the build to crash.
+            dataset_hash = self.m.cas_util.upload(dir_to_upload, log_level="info")
+            presentation.properties[property_name] = dataset_hash
+            # Consumers also need to know *which* CAS instance the dataset is
+            # stored on.
+            presentation.properties["cas_instance"] = self.m.cas.instance
+
+        has_multiplied_tests = any(
+            self.shard_is_multiplied(test_results.shard_name)
+            for test_results in results_with_cl
+        )
+        # "--expected_sample_size" causes the following invocation to check
+        # that we don't get more instances of a performance metric in the
+        # results than expected.  We disable that check if any tests are
+        # multiplied, because that can cause performance tests to get run more
+        # times.  This is a fix for b/477975823.
+        sample_size_arg_list = (
+            []
+            if has_multiplied_tests
+            else ["--expected_sample_size=%d" % runs_per_shard]
+        )
+
+        self.m.step(
+            display_step_name,
+            [
+                # Use vpython for running perfcompare.py, so that perfcompare's
+                # .vpython file gets used for specifying Python and library
+                # versions.
+                "vpython3",
+                perfcompare_tool_dir / "perfcompare.py",
+                "compare_perf",
+            ]
+            + sample_size_arg_list
+            + dirs_to_display,
+        )
+
+    def _coalesce_multi_boot_dataset(
+        self,
+        dest_dir: Path,
+        all_results: Iterable[FuchsiaTestResults],
+    ) -> None:
+        """Convert test results into the directory layout accepted by the
+        perfcompare.py tool for a multi-boot dataset.
+        """
+        by_boot_dir = dest_dir / "by_boot"
+        self.m.file.ensure_directory("make results directory", by_boot_dir)
+        futures = []
+        for boot_idx, test_results in enumerate(all_results):
+
+            def copy_perf_test_results(
+                boot_idx: int, test_results: FuchsiaTestResults
+            ) -> None:
+                if not test_results.skipped:
+                    self.m.file.copytree(
+                        "copy perf test results",
+                        test_results.results_dir,
+                        by_boot_dir.joinpath(f"boot{int(boot_idx):06}"),
+                    )
+
+            futures.append(
+                self.m.futures.spawn(copy_perf_test_results, boot_idx, test_results)
+            )
+        self.m.futures.wait(futures)

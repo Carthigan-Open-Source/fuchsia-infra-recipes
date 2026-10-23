@@ -86,7 +86,6 @@ from RECIPE_MODULES.fuchsia.swarming_retry.api import TaskTracker
 from RECIPE_MODULES.fuchsia.testing.api import FuchsiaTestResults
 from RECIPE_MODULES.recipe_engine import (
     buildbucket as buildbucket_module,
-    cas as cas_module,
     file as file_module,
     futures as futures_module,
     json as json_module,
@@ -109,7 +108,6 @@ class DEPS(recipe_api.RecipeScriptApi):
     build: build_module.API
     buildbucket: buildbucket_module.API
     buildbucket_util: buildbucket_util_module.API
-    cas: cas_module.API
     cas_util: cas_util_module.API
     checkout: checkout_module.API
     file: file_module.API
@@ -626,8 +624,7 @@ def build_and_run_tests_impl(
             results_without_cl = None
 
         if results_with_cl:
-            display_performance_results(
-                api,
+            api.testing.display_performance_results(
                 orchestration_inputs.perfcompare,
                 results_without_cl,
                 results_with_cl,
@@ -1154,103 +1151,6 @@ def compute_ctf_fidl_coverage(
         api.json.dumps(step.json.outputs[json_summary_output_key]),
     )
     prepared_step.upload()
-
-
-def display_performance_results(
-    api: DEPS,
-    perfcompare_tool_dir: config_types.Path,
-    results_without_cl: Sequence[FuchsiaTestResults] | None,
-    results_with_cl: Sequence[FuchsiaTestResults],
-    runs_per_shard: int,
-) -> None:
-    dest_dir = api.path.cleanup_dir / "perf_dataset"
-    with_cl_dir = dest_dir / "with_cl"
-    without_cl_dir = dest_dir / "without_cl"
-    if results_without_cl:
-        dir_to_upload = dest_dir
-        dirs_to_display = [without_cl_dir, with_cl_dir]
-        property_name = "perfcompare_dataset_digest"
-        display_step_name = "compare perf test results without and with CL"
-    else:
-        dir_to_upload = with_cl_dir
-        dirs_to_display = [with_cl_dir]
-        property_name = "perf_dataset_digest"
-        display_step_name = "summary of perf test results"
-
-    with api.step.nest("aggregate task outputs into single directory") as presentation:
-        api.file.ensure_directory("make directory", dest_dir)
-        if results_without_cl:
-            with api.step.nest('convert results for "without_cl" revision'):
-                coalesce_multi_boot_dataset(api, without_cl_dir, results_without_cl)
-        with api.step.nest('convert results for "with_cl" revision'):
-            coalesce_multi_boot_dataset(api, with_cl_dir, results_with_cl)
-        # Upload the with/without-CL dataset to CAS so that it can be
-        # easily downloaded for further analysis.  The cost of this should be
-        # low because CAS uses share-by-hash (it is content-addressed) and
-        # the individual files already came from CAS. We set the log level to
-        # `info` because the default `debug` level prints logs for every file in
-        # the tree which can be extremely large (especially if there are
-        # multiplied runs) and cause the build to crash.
-        dataset_hash = api.cas_util.upload(dir_to_upload, log_level="info")
-        presentation.properties[property_name] = dataset_hash
-        # Consumers also need to know *which* CAS instance the dataset is
-        # stored on.
-        presentation.properties["cas_instance"] = api.cas.instance
-
-    has_multiplied_tests = any(
-        api.testing.shard_is_multiplied(test_results.shard_name)
-        for test_results in results_with_cl
-    )
-    # "--expected_sample_size" causes the following invocation to check
-    # that we don't get more instances of a performance metric in the
-    # results than expected.  We disable that check if any tests are
-    # multiplied, because that can cause performance tests to get run more
-    # times.  This is a fix for b/477975823.
-    sample_size_arg_list = (
-        [] if has_multiplied_tests else ["--expected_sample_size=%d" % runs_per_shard]
-    )
-
-    api.step(
-        display_step_name,
-        [
-            # Use vpython for running perfcompare.py, so that perfcompare's
-            # .vpython file gets used for specifying Python and library
-            # versions.
-            "vpython3",
-            perfcompare_tool_dir / "perfcompare.py",
-            "compare_perf",
-        ]
-        + sample_size_arg_list
-        + dirs_to_display,
-    )
-
-
-# Convert test results into the directory layout accepted by the
-# perfcompare.py tool for a multi-boot dataset.
-def coalesce_multi_boot_dataset(
-    api: DEPS,
-    dest_dir: config_types.Path,
-    all_results: Iterable[FuchsiaTestResults],
-) -> None:
-    by_boot_dir = dest_dir / "by_boot"
-    api.file.ensure_directory("make results directory", by_boot_dir)
-    futures = []
-    for boot_idx, test_results in enumerate(all_results):
-
-        def copy_perf_test_results(
-            boot_idx: int, test_results: FuchsiaTestResults
-        ) -> None:
-            if not test_results.skipped:
-                api.file.copytree(
-                    "copy perf test results",
-                    test_results.results_dir,
-                    by_boot_dir.joinpath(f"boot{int(boot_idx):06}"),
-                )
-
-        futures.append(
-            api.futures.spawn(copy_perf_test_results, boot_idx, test_results)
-        )
-    api.futures.wait(futures)
 
 
 _TESTING_SHARD_NAME = "QEMU"
