@@ -241,8 +241,8 @@ index e684c1e..a76a10e 100644
             analyses=["GoFmt"],
             cipd_packages=[
                 {
-                    "name": "fuchsia/go/${platform}",
-                    "version": "integration",
+                    "name": "infra/3pp/tools/go/${platform}",
+                    "version": "latest",
                     "subdir": "go",
                 }
             ],
