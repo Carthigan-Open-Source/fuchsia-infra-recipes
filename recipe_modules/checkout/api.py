@@ -842,7 +842,11 @@ class CheckoutApi(recipe_api.RecipeApi):
 
         self.m.jiri.init(
             directory=path,
-            dissociate=use_incremental_cache,
+            # When the git cache lives inside the checkout directory, the two
+            # share the same lifecycle, so dissociating only wastes time and
+            # disk space duplicating objects.
+            dissociate=use_incremental_cache
+            and not (use_shared_cache or cache_inside_checkout),
             attributes=attributes,
             partial=partial,
             use_shared_cache=use_shared_cache,

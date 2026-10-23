@@ -1604,6 +1604,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         test("swarming_networked_disk_cache_hit", tryjob=False)
         + properties(
             run_tests=True,
+            incremental=True,
             cache_backend="swarming",
         )
         + api.build.create_shards()
@@ -1613,6 +1614,11 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             post_process.StepCommandContains,
             "checkout.jiri init",
             ["-cache", "/mnt/networked-disk/swarming_caches/builder/.jiri_cache"],
+        )
+        + api.post_process(
+            post_process.StepCommandDoesNotContain,
+            "checkout.jiri init",
+            ["-dissociate=true"],
         )
         + api.post_process(
             post_process.StepEnvContains,
