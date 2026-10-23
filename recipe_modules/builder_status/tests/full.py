@@ -158,6 +158,14 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     def assert_not_recently_failed_2() -> recipe_test_api.TestData:
         return api.post_process(post_process.DoesNotRun, "has recently failed 2")
 
+    def assert_link() -> recipe_test_api.TestData:
+        return api.post_process(
+            post_process.LinkEquals,
+            "link",
+            "link",
+            "https://cr-buildbucket.appspot.com/builder/fuchsia/ci/test",
+        )
+
     def drop_expectations_must_be_last() -> recipe_test_api.TestData:
         # No need for expectation files, everything of note here is tested by
         # assertions. This must be the last thing added to the test.
@@ -213,6 +221,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + assert_recently_passed_2()
         + assert_not_recently_failed()
         + assert_not_recently_failed_2()
+        + assert_link()
         + drop_expectations_must_be_last()
     )
 

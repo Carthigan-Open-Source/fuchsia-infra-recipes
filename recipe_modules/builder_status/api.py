@@ -42,7 +42,7 @@ class BuilderStatus:
 
     @property
     def link(self) -> str:
-        self._api.buildbucket.builder_url(
+        return self._api.buildbucket.builder_url(
             project=self.project,
             bucket=self.bucket,
             builder=self.builder,
