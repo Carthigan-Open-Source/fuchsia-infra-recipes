@@ -767,12 +767,6 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
-    "luci_context": {
-      "deadline": {
-        "grace_period": 30.0,
-        "soft_deadline": 1337000023.0
-      }
-    },
     "name": "get gerrit change numbers for fuchsia.ensure infra/tools/luci/gerrit/${platform}.get packages.read ensure file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -800,12 +794,6 @@
       "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
-    "luci_context": {
-      "deadline": {
-        "grace_period": 30.0,
-        "soft_deadline": 1337000023.0
-      }
-    },
     "name": "get gerrit change numbers for fuchsia.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -825,12 +813,6 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
-    "luci_context": {
-      "deadline": {
-        "grace_period": 30.0,
-        "soft_deadline": 1337000023.0
-      }
-    },
     "name": "get gerrit change numbers for fuchsia.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -860,7 +842,7 @@
     ],
     "infra_step": true,
     "name": "get gerrit change numbers for fuchsia.change details for 3e30158:https://fuchsia.googlesource.com/fuchsia/+/3e30158f2a7caccb7a9f6632a60011e7a44e1e5c",
-    "timeout": 600,
+    "timeout": 20.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -887,7 +869,7 @@
     ],
     "infra_step": true,
     "name": "get gerrit change numbers for fuchsia.change details for 3380b83:https://fuchsia.googlesource.com/fuchsia/+/3380b83c11e029b7291c83c44e7b1ce09d465fd1",
-    "timeout": 600,
+    "timeout": 20.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -914,7 +896,7 @@
     ],
     "infra_step": true,
     "name": "get gerrit change numbers for fuchsia.change details for 363caa9:https://fuchsia.googlesource.com/fuchsia/+/363caa907186de786cb5292cd1ab7245da954815",
-    "timeout": 600,
+    "timeout": 20.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

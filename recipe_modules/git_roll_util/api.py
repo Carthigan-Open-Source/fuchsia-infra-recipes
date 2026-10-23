@@ -352,22 +352,22 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
                     # rolling a repository that doesn't use Gerrit.
                     if i < 10 or found_change_number:
                         try:
-                            with self.m.time.timeout(datetime.timedelta(seconds=20)):
-                                step = self.m.gerrit.change_details(
-                                    f"change details for {cmt.label}",
-                                    commit["id"],
-                                    host=gerrit_host,
-                                    test_data=self.m.json.test_api.output(
-                                        {"_number": 12345}
-                                    ),
-                                    ok_ret=(0, 1),
-                                    max_attempts=2,
-                                )
-                                if step.retcode == 0:
-                                    change = step.json.output
-                                    cmt.project = urlparse(repo_url).path
-                                    cmt.number = change["_number"]
-                                    found_change_number = True
+                            step = self.m.gerrit.change_details(
+                                f"change details for {cmt.label}",
+                                commit["id"],
+                                host=gerrit_host,
+                                test_data=self.m.json.test_api.output(
+                                    {"_number": 12345}
+                                ),
+                                ok_ret=(0, 1),
+                                max_attempts=2,
+                                timeout=datetime.timedelta(seconds=20),
+                            )
+                            if step.retcode == 0:
+                                change = step.json.output
+                                cmt.project = urlparse(repo_url).path
+                                cmt.number = change["_number"]
+                                found_change_number = True
 
                         except self.m.step.StepFailure:  # pragma: no cover
                             failures += 1

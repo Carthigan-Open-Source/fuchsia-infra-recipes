@@ -1023,10 +1023,6 @@
     ],
     "infra_step": true,
     "luci_context": {
-      "deadline": {
-        "grace_period": 30.0,
-        "soft_deadline": 1337000023.0
-      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -1066,10 +1062,6 @@
     ],
     "infra_step": true,
     "luci_context": {
-      "deadline": {
-        "grace_period": 30.0,
-        "soft_deadline": 1337000023.0
-      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -1101,10 +1093,6 @@
     ],
     "infra_step": true,
     "luci_context": {
-      "deadline": {
-        "grace_period": 30.0,
-        "soft_deadline": 1337000023.0
-      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -1157,7 +1145,7 @@
       }
     },
     "name": "get gerrit change numbers for foo.change details for 3e30158:https://foo.googlesource.com/foo/+/3e30158f2a7caccb7a9f6632a60011e7a44e1e5c",
-    "timeout": 600,
+    "timeout": 20.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1223,7 +1211,7 @@
       }
     },
     "name": "get gerrit change numbers for bar.change details for 1cdae70:https://foo.googlesource.com/bar/+/1cdae70e35c82b8964d4f6b4390c2228f4d8eef6",
-    "timeout": 600,
+    "timeout": 20.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

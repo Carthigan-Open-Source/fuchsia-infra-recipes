@@ -21,7 +21,6 @@ from RECIPE_MODULES.recipe_engine import (
     buildbucket as buildbucket_module,
     json as json_module,
     step as step_module,
-    time as time_module,
 )
 
 from .api import GitRepoRollerApi as API
@@ -38,7 +37,6 @@ class DEPS(recipe_api.RecipeScriptApi):
     roll_commit_message: roll_commit_message_module.API
     sso: sso_module.API
     step: step_module.API
-    time: time_module.API
     utils: utils_module.API
 
 

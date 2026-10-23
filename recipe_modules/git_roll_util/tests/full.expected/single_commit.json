@@ -234,10 +234,6 @@
     ],
     "infra_step": true,
     "luci_context": {
-      "deadline": {
-        "grace_period": 30.0,
-        "soft_deadline": 1337000021.5
-      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -277,10 +273,6 @@
     ],
     "infra_step": true,
     "luci_context": {
-      "deadline": {
-        "grace_period": 30.0,
-        "soft_deadline": 1337000021.5
-      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -312,10 +304,6 @@
     ],
     "infra_step": true,
     "luci_context": {
-      "deadline": {
-        "grace_period": 30.0,
-        "soft_deadline": 1337000021.5
-      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -368,7 +356,7 @@
       }
     },
     "name": "get gerrit change numbers for foobar.change details for 3e30158:https://foobaz.googlesource.com/test_repo/+/3e30158f2a7caccb7a9f6632a60011e7a44e1e5c",
-    "timeout": 600,
+    "timeout": 20.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
