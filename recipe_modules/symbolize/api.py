@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import collections
 from collections.abc import Sequence
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from recipe_engine import config_types, recipe_api
 
@@ -21,6 +21,13 @@ class SymbolizeApi(recipe_api.RecipeApi):
     """Symbolizes logs."""
 
     m: DEPS
+
+    def __init__(self, **kwargs: Any) -> None:
+        super().__init__(**kwargs)
+        self._lock: recipe_api.futures.BoundedSemaphore | None = None
+
+    def initialize(self) -> None:
+        self._lock = self.m.futures.make_bounded_semaphore()
 
     def in_place(
         self,
@@ -52,11 +59,17 @@ class SymbolizeApi(recipe_api.RecipeApi):
             self.m.json.input(payload),
         ]
         timeout = SYMBOLIZER_TIMEOUT_SECS + 5 * len(paths)
-        try:
-            self.m.python3(name, cmd, infra_step=True, timeout=timeout)
-        except self.m.step.StepFailure as e:
-            if not e.had_timeout:
-                raise
+        # zxdb writes downloaded symbols to `<cache_dir>/<build_id>.debug.part`
+        # before renaming, so concurrent symbolizer processes sharing
+        # `--symbol-cache` can race. Serialize symbolization at the recipe level
+        # so waiting greenlets do not burn their step timeout in the queue.
+        assert self._lock
+        with self._lock:
+            try:
+                self.m.python3(name, cmd, infra_step=True, timeout=timeout)
+            except self.m.step.StepFailure as e:
+                if not e.had_timeout:
+                    raise
 
     def _make_symbolizer_cmd(
         self,

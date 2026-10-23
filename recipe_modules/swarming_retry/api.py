@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import abc
+import collections
 import dataclasses
 import itertools
 from collections.abc import Sequence
@@ -521,10 +522,36 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         failed_tasks = []
         if completed_results:
             with self.m.step.nest("process results") as process_results_presentation:
+                # Group completed attempts by TaskTracker so distinct shards run
+                # in parallel while multiple attempts of the same shard (when
+                # run_count > 1) run sequentially without racing on TaskTracker
+                # state or step nesting names.
+                results_by_task: dict[
+                    TaskTracker, list[tuple[Attempt, swarming_api.TaskResult]]
+                ] = collections.defaultdict(list)
                 for result in completed_results:
                     task, attempt = tasks_by_id[result.id]
-                    task.process_result(attempt, result)
+                    results_by_task[task].append((attempt, result))
 
+                def process_task_results(
+                    task: TaskTracker,
+                    attempts_and_results: list[tuple[Attempt, swarming_api.TaskResult]],
+                ) -> None:
+                    for attempt, result in attempts_and_results:
+                        task.process_result(attempt, result)
+
+                futures = [
+                    self.m.futures.spawn_immediate(
+                        process_task_results, task, attempts_and_results
+                    )
+                    for task, attempts_and_results in results_by_task.items()
+                ]
+                self.m.futures.wait(futures)
+                for future in futures:
+                    future.result()
+
+                for result in completed_results:
+                    task, attempt = tasks_by_id[result.id]
                     if attempt.success:
                         passed_tasks.append((task, attempt))
                     else:
