@@ -465,7 +465,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             iteration=0,
         )
         + api.step_data(
-            "launch/collect.0.process results.fuchsia-0000.symbolize syslog.txt",
+            "launch/collect.0.process results.fuchsia-0000.symbolize logs",
             retcode=1,
         )
     )

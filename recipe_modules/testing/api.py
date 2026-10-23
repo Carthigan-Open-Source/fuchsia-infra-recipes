@@ -573,8 +573,8 @@ class Task(swarming_retry_api.TriggeredTask):
         @dataclasses.dataclass
         class _LogToProcess:
             name: str
-            data: str
             path: Path
+            test_data: str = ""
 
         swarming_summary_path = self._api.path.mkstemp(result.id)
         self._api.file.write_raw(
@@ -596,14 +596,16 @@ class Task(swarming_retry_api.TriggeredTask):
             path=result.output_dir.joinpath(
                 self._api.testing_requests.TEST_TASK_OUTPUT_FILE
             ),
-            data=self._api.file.read_raw("read task stdio", result.text_output_file),
         )
         # infra_and_test_std_and_klog.txt (i.e. the swarming task stdio) is
         # returned via the Swarming API rather than being included in the CAS
-        # outputs. Write it to the task output directory so it can be treated
+        # outputs. Copy it to the task output directory so it can be treated
         # like other task logs.
-        self._api.file.write_raw(
-            f"write {swarming_output.name}", swarming_output.path, swarming_output.data
+        self._api.path.mock_add_paths(result.text_output_file)
+        self._api.file.copy(
+            f"copy {swarming_output.name}",
+            result.text_output_file,
+            swarming_output.path,
         )
 
         to_process = [swarming_output]
@@ -614,20 +616,6 @@ class Task(swarming_retry_api.TriggeredTask):
             self._api.testing_requests.TEST_TASK_OUTPUT_FILE: "-swarming-output",
         }
 
-        def get_log_to_process(log_path: Path) -> _LogToProcess:
-            self._api.path.mock_add_paths(log_path)
-            log_basename = self._api.path.basename(log_path)
-            return _LogToProcess(
-                name=log_basename,
-                path=log_path,
-                data=self._api.file.read_text(
-                    f"read {log_basename}",
-                    log_path,
-                    test_data="extra log contents",
-                    include_log=False,
-                ),
-            )
-
         for log_dir, flag_name in (
             (self._api.testing_requests.SYSLOG_DIR, "-syslog"),
             (self._api.testing_requests.SERIAL_LOG_DIR, "-serial-log"),
@@ -635,9 +623,16 @@ class Task(swarming_retry_api.TriggeredTask):
             for log_name, log_path in result.outputs.items():
                 if self._api.path.isdir(log_path) or not log_name.startswith(log_dir):
                     continue
+                self._api.path.mock_add_paths(log_path)
                 log_basename = self._api.path.basename(log_path)
                 logs_to_tefmo_flags[log_basename] = flag_name
-                to_process.append(get_log_to_process(log_path))
+                to_process.append(
+                    _LogToProcess(
+                        name=log_basename,
+                        path=log_path,
+                        test_data="extra log contents",
+                    )
+                )
 
         # Tasks that do not run against a fuchsia target will always have the OS
         # in the name.
@@ -647,25 +642,18 @@ class Task(swarming_retry_api.TriggeredTask):
 
         targets_linux = "linux" in result.name.lower()
 
-        def process_log(log: _LogToProcess) -> None:
-            # Some non-Fuchsia should already be symbolized, and attempting to use
-            # the symbolizer may fail, if e.g. it was built on Mac and this is
-            # running on Linux. For linux and Fuchsia symbolizing should not fail.
-            if targets_fuchsia or targets_linux:
-                log.data = self._api.symbolize(
-                    symbolizer_tool=self._orchestration_inputs.symbolizer_tool,
-                    data=log.data,
-                    name=f"symbolize {log.name}",
-                    debug_symbol_url=self._debug_symbol_url,
-                    # Update the file on disk as well so tefmocheck gets the
-                    # symbolized data.
-                    output_path=log.path,
-                )
-
-            attempt.logs[log.name] = log.data
+        # Some non-Fuchsia logs should already be symbolized, and attempting to
+        # use the symbolizer may fail, if e.g. it was built on Mac and this is
+        # running on Linux. For Linux and Fuchsia symbolizing should not fail.
+        if targets_fuchsia or targets_linux:
+            self._api.symbolize.in_place(
+                symbolizer_tool=self._orchestration_inputs.symbolizer_tool,
+                paths=[log.path for log in to_process],
+                name="symbolize logs",
+                debug_symbol_url=self._debug_symbol_url,
+            )
 
         for log in to_process:
-            process_log(log)
             if tefmocheck_flag_name := logs_to_tefmo_flags.get(log.name):
                 tefmocheck_cmd.extend((tefmocheck_flag_name, log.path))
 
@@ -697,7 +685,6 @@ class Task(swarming_retry_api.TriggeredTask):
             tefmocheck_cmd,
             step_test_data=lambda: self._api.json.test_api.output({}),
         ).json.output
-        attempt.logs[TEST_SUMMARY_JSON] = self._api.json.dumps(summary, indent=2)
 
         tags = dict(tag.split(":", 1) for tag in self._request.tags)
         env_name = tags[self._api.testing_requests.TEST_ENVIRONMENT_TAG_NAME]
@@ -759,6 +746,14 @@ class Task(swarming_retry_api.TriggeredTask):
                 if not self._retry_task_on_test_failure and not should_retry:
                     self.max_attempts = 1
         if not attempt.success or attempt.has_flakes:
+            attempt.logs[TEST_SUMMARY_JSON] = self._api.json.dumps(summary, indent=2)
+            for log in to_process:
+                attempt.logs[log.name] = self._api.file.read_text(
+                    f"read {log.name}",
+                    log.path,
+                    test_data=log.test_data,
+                    include_log=False,
+                )
             # Log the contents of each output file mentioned in the summary.
             # Note this assumes the outputs are all valid UTF-8 (See fxb/9500).
             for output_name, output_path in test_results.summary.get(

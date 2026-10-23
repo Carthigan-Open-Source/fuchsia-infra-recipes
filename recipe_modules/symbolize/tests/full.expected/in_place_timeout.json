@@ -3,28 +3,7 @@
     "cmd": [],
     "name": "nest",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_LINE@symbolized log@blah@@@",
-      "@@@STEP_LOG_END@symbolized log@@@",
       "@@@STEP_EXCEPTION@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "symbolizer-tool",
-      "--symbol-server",
-      "gs://artifacts/debug",
-      "--symbol-cache",
-      "[CACHE]/symbol",
-      "--dumpfile-output",
-      "path/to/symbolizer-output.json"
-    ],
-    "infra_step": true,
-    "name": "nest.symbolize logs",
-    "stdin": "blah\nblah\n",
-    "timeout": 300,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -123,7 +102,7 @@
       "{\"cmd\": [\"symbolizer-tool\", \"--symbol-server\", \"gs://artifacts/debug\", \"--symbol-cache\", \"[CACHE]/symbol\"], \"paths\": [\"[START_DIR]/foo.txt\"]}"
     ],
     "infra_step": true,
-    "name": "nest.symbolize logs (2)",
+    "name": "nest.symbolize logs",
     "timeout": 305,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",

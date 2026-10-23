@@ -12,7 +12,6 @@ from RECIPE_MODULES.fuchsia import python3 as python3_module
 from RECIPE_MODULES.recipe_engine import (
     json as json_module,
     path as path_module,
-    raw_io as raw_io_module,
     step as step_module,
 )
 
@@ -24,7 +23,6 @@ class DEPS(recipe_api.RecipeScriptApi):
     json: json_module.API
     path: path_module.API
     python3: python3_module.API
-    raw_io: raw_io_module.API
     step: step_module.API
 
 

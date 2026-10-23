@@ -947,35 +947,6 @@
       "/path/to/tmp/json",
       "copy",
       "[CLEANUP]/task-outputs_tmp_1/611.txt",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "launch/collect.0.process results.fuchsia-0000.read task stdio",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "",
       "[CLEANUP]/swarming_tmp_1/611/infra_and_test_std_and_klog.txt"
     ],
     "infra_step": true,
@@ -991,9 +962,23 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "launch/collect.0.process results.fuchsia-0000.write infra_and_test_std_and_klog.txt",
+    "name": "launch/collect.0.process results.fuchsia-0000.copy infra_and_test_std_and_klog.txt",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.0.process results.fuchsia-0000.ensure infra/3pp/tools/cpython3/${platform}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.0.process results.fuchsia-0000.ensure infra/3pp/tools/cpython3/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {
@@ -1004,7 +989,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[CLEANUP]/swarming_tmp_1/611/syslogs/syslog.txt",
+      "RECIPE_MODULE[fuchsia::python3]/resources/cipd.ensure",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1020,9 +1005,18 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "launch/collect.0.process results.fuchsia-0000.read syslog.txt",
+    "name": "launch/collect.0.process results.fuchsia-0000.ensure infra/3pp/tools/cpython3/${platform}.get packages.read ensure file",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@6@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/3pp/tools/cpython3/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.0.process results.fuchsia-0000.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@"
     ]
   },
   {
@@ -1032,9 +1026,10 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/swarming_tmp_1/611/serial_logs/serial_log.txt",
-      "/path/to/tmp/"
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
     "luci_context": {
@@ -1049,18 +1044,23 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "launch/collect.0.process results.fuchsia-0000.read serial_log.txt",
+    "name": "launch/collect.0.process results.fuchsia-0000.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3.ensure package directory",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@6@@@"
     ]
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/symbolizer",
-      "--symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "--symbol-cache",
-      "[CACHE]/symbol"
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
+      "-ensure-file",
+      "infra/3pp/tools/cpython3/${platform} version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
     ],
     "infra_step": true,
     "luci_context": {
@@ -1075,19 +1075,28 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "launch/collect.0.process results.fuchsia-0000.symbolize infra_and_test_std_and_klog.txt",
-    "timeout": 300,
+    "name": "launch/collect.0.process results.fuchsia-0000.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3.ensure_installed",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
+      "@@@STEP_NEST_LEVEL@6@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/cpython3/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
     ]
   },
   {
     "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/symbolizer",
-      "--symbol-server",
-      "gs://fuchsia-artifacts/debug",
-      "--symbol-cache",
-      "[CACHE]/symbol"
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
+      "RECIPE_MODULE[fuchsia::symbolize]/resources/batch_symbolize.py",
+      "--input",
+      "{\"cmd\": [\"[START_DIR]/out/not-default/linux_x64/symbolizer\", \"--symbol-server\", \"gs://fuchsia-artifacts/debug\", \"--symbol-cache\", \"[CACHE]/symbol\"], \"paths\": [\"[CLEANUP]/swarming_tmp_1/611/infra_and_test_std_and_klog.txt\", \"[CLEANUP]/swarming_tmp_1/611/syslogs/syslog.txt\", \"[CLEANUP]/swarming_tmp_1/611/serial_logs/serial_log.txt\"]}"
     ],
     "infra_step": true,
     "luci_context": {
@@ -1102,15 +1111,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "launch/collect.0.process results.fuchsia-0000.symbolize syslog.txt",
-    "stdin": "extra log contents",
-    "timeout": 300,
+    "name": "launch/collect.0.process results.fuchsia-0000.symbolize logs",
+    "timeout": 315,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LOG_LINE@stdin@extra log contents@@@",
-      "@@@STEP_LOG_END@stdin@@@",
-      "@@@STEP_LOG_LINE@stdout@extra log contents@@@",
-      "@@@STEP_LOG_END@stdout@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
   },
@@ -1119,10 +1123,10 @@
     "name": "launch/collect.0.process results.fuchsia-0000.exception",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_SUMMARY_TEXT@Infra Failure: Step('launch/collect.0.process results.fuchsia-0000.symbolize syslog.txt') (retcode: 1)@@@",
+      "@@@STEP_SUMMARY_TEXT@Infra Failure: Step('launch/collect.0.process results.fuchsia-0000.symbolize logs') (retcode: 1)@@@",
       "@@@STEP_LOG_LINE@exception@Traceback (most recent call last):@@@",
       "@@@STEP_LOG_LINE@exception@... <traceback text omitted to simplify test expectations>@@@",
-      "@@@STEP_LOG_LINE@exception@recipe_engine.recipe_api.InfraFailure: Infra Failure: Step('launch/collect.0.process results.fuchsia-0000.symbolize syslog.txt') (retcode: 1)@@@",
+      "@@@STEP_LOG_LINE@exception@recipe_engine.recipe_api.InfraFailure: Infra Failure: Step('launch/collect.0.process results.fuchsia-0000.symbolize logs') (retcode: 1)@@@",
       "@@@STEP_LOG_END@exception@@@"
     ]
   },
@@ -1170,13 +1174,11 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_TEXT@47m 17s@@@",
-      "@@@STEP_SUMMARY_TEXT@exception during result processing: symbolize syslog.txt (retcode 1)@@@",
+      "@@@STEP_SUMMARY_TEXT@exception during result processing: symbolize logs (retcode 1)@@@",
       "@@@STEP_LOG_LINE@exception@Traceback (most recent call last):@@@",
       "@@@STEP_LOG_LINE@exception@... <traceback text omitted to simplify test expectations>@@@",
-      "@@@STEP_LOG_LINE@exception@recipe_engine.recipe_api.InfraFailure: Infra Failure: Step('launch/collect.0.process results.fuchsia-0000.symbolize syslog.txt') (retcode: 1)@@@",
+      "@@@STEP_LOG_LINE@exception@recipe_engine.recipe_api.InfraFailure: Infra Failure: Step('launch/collect.0.process results.fuchsia-0000.symbolize logs') (retcode: 1)@@@",
       "@@@STEP_LOG_END@exception@@@",
-      "@@@STEP_LOG_LINE@infra_and_test_std_and_klog.txt@@@@",
-      "@@@STEP_LOG_END@infra_and_test_std_and_klog.txt@@@",
       "@@@STEP_LINK@swarming task@https://example.swarmingserver.appspot.com/task?id=611@@@",
       "@@@STEP_LINK@task outputs@https://cas-viewer.appspot.com/projects/example-project/instances/default_instance/blobs/24b2420bc49d8b8fdc1d011a163708927532b37dc9f91d7d8d6877e3a86559ca/73/tree@@@",
       "@@@STEP_LINK@bot vm-123@https://example.swarmingserver.appspot.com/bot?id=vm-123@@@",
