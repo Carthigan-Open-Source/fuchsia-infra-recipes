@@ -360,6 +360,11 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
             crubit_dir / "support",
             install_dir / "support",
         )
+        api.file.copy(
+            "copy LICENSE to install directory",
+            crubit_dir / "LICENSE",
+            install_dir / "LICENSE",
+        )
 
     if props.dry_run:
         api.cas_util.upload(install_dir, output_property="isolated")

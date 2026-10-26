@@ -4776,6 +4776,20 @@
   },
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia-third_party-github.com-google-crubit/LICENSE",
+      "[START_DIR]/install/LICENSE"
+    ],
+    "infra_step": true,
+    "name": "copy LICENSE to install directory"
+  },
+  {
+    "cmd": [
       "sudo",
       "xcode-select",
       "--reset"
