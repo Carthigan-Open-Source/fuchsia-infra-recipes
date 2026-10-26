@@ -2717,6 +2717,12 @@
       "--input",
       "{\"cmd\": [\"[START_DIR]/out/not-default/linux_x64/symbolizer\", \"--symbol-server\", \"gs://fuchsia-artifacts/debug\", \"--symbol-cache\", \"[CACHE]/symbol\"], \"paths\": [\"[CLEANUP]/swarming_tmp_1/610/infra_and_test_std_and_klog.txt\", \"[CLEANUP]/swarming_tmp_1/610/syslogs/syslog.txt\", \"[CLEANUP]/swarming_tmp_1/610/serial_logs/serial_log.txt\"]}"
     ],
+    "cost": {
+      "cpu": 1000,
+      "disk": 0,
+      "memory": 2048,
+      "net": 0
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -3360,8 +3366,270 @@
       "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
       "RECIPE_MODULE[fuchsia::symbolize]/resources/batch_symbolize.py",
       "--input",
+      "{\"cmd\": [\"[START_DIR]/out/not-default/linux_x64/symbolizer\", \"--symbol-server\", \"gs://fuchsia-artifacts/debug\", \"--symbol-cache\", \"[CACHE]/symbol\"], \"paths\": [\"[CLEANUP]/swarming_tmp_1/810/infra_and_test_std_and_klog.txt\"]}"
+    ],
+    "cost": {
+      "cpu": 1000,
+      "disk": 0,
+      "memory": 2048,
+      "net": 0
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0002.symbolize logs",
+    "timeout": 305,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]/810_tmp_2/test_results"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0002.create test results dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_1/810/infra_and_test_std_and_klog.txt",
+      "[CLEANUP]/810_tmp_2/test_results/infra_and_test_std_and_klog.txt"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0002.copy infra_and_test_std_and_klog.txt (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/not-default/linux_x64/tefmocheck",
+      "-swarming-summary-json",
+      "[CLEANUP]/810_tmp_1",
+      "-swarming-host",
+      "example.swarmingserver.appspot.com",
+      "-swarming-output",
+      "[CLEANUP]/swarming_tmp_1/810/infra_and_test_std_and_klog.txt",
+      "-outputs-dir",
+      "[CLEANUP]/810_tmp_2/test_results",
+      "-checks-config",
+      "[START_DIR]/tools/testing/tefmocheck/check-configs.yaml",
+      "-checks-config",
+      "[START_DIR]/vendor/google/tools/testing/tefmocheck/private-check-configs.yaml",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0002.tefmocheck",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/swarming_tmp_1/810/infra_and_test_std_and_klog.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0002.read infra_and_test_std_and_klog.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "launch/collect.0.process results.fuchsia-0002.run triage",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::archive]/resources/extract.py",
+      "--json-input",
+      "{\"archive_file\": \"[CLEANUP]/810_tmp_2/test_results/snapshot.zip\", \"include_files\": [], \"output\": \"[CLEANUP]/snapshot_tmp_2\", \"safe_mode\": true}",
+      "--json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0002.run triage.extract snapshot",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@",
+      "@@@STEP_TEXT@<br/>extracted 1337 files - 50159.75 MB@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"extracted\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"bytes\": 50159747054,@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"filecount\": 1337@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/out/not-default/linux_x64/triage",
+      "--config=config.triage",
+      "--config=other/config.triage",
+      "--data",
+      "[CLEANUP]/snapshot_tmp_2"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0002.run triage.triage",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@5@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
+      "-h",
+      "Custom-Time:2012-05-14T12:53:23.000000Z",
+      "-o",
+      "GSUtil:software_update_check_period=0",
+      "cp",
+      "-n",
+      "[CLEANUP]/810_tmp_2/test_results/snapshot.zip",
+      "gs://fuchsia_infra/builds/8945511751514863184/59e81b2dd74073c35e3c16c9057ef2a1c04f96d8c0df12cbd129f4d6143132a5/810/snapshot.zip"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0002.upload snapshot.zip to GCS",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@",
+      "@@@STEP_LINK@59e81b2dd74073c35e3c16c9057ef2a1c04f96d8c0df12cbd129f4d6143132a5/810/snapshot.zip@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/59e81b2dd74073c35e3c16c9057ef2a1c04f96d8c0df12cbd129f4d6143132a5/810/snapshot.zip@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
+      "RECIPE_MODULE[fuchsia::symbolize]/resources/batch_symbolize.py",
+      "--input",
       "{\"cmd\": [\"[START_DIR]/out/not-default/linux_x64/symbolizer\", \"--symbol-server\", \"gs://fuchsia-artifacts/debug\", \"--symbol-cache\", \"[CACHE]/symbol\"], \"paths\": [\"[CLEANUP]/swarming_tmp_1/710/infra_and_test_std_and_klog.txt\", \"[CLEANUP]/swarming_tmp_1/710/syslogs/syslog.txt\", \"[CLEANUP]/swarming_tmp_1/710/serial_logs/serial_log.txt\"]}"
     ],
+    "cost": {
+      "cpu": 1000,
+      "disk": 0,
+      "memory": 2048,
+      "net": 0
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -3696,6 +3964,12 @@
       "--input",
       "{\"cmd\": [\"[START_DIR]/out/not-default/linux_x64/symbolizer\", \"--symbol-server\", \"gs://fuchsia-artifacts/debug\", \"--symbol-cache\", \"[CACHE]/symbol\"], \"paths\": [\"[CLEANUP]/710_tmp_2/test_results/hello/syslog.txt\", \"[CLEANUP]/710_tmp_2/test_results/goodbye/syslog.txt\"]}"
     ],
+    "cost": {
+      "cpu": 1000,
+      "disk": 0,
+      "memory": 2048,
+      "net": 0
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -3793,7 +4067,7 @@
       "-u",
       "RECIPE_MODULE[recipe_engine::archive]/resources/extract.py",
       "--json-input",
-      "{\"archive_file\": \"[CLEANUP]/710_tmp_2/test_results/snapshot.zip\", \"include_files\": [], \"output\": \"[CLEANUP]/snapshot_tmp_2\", \"safe_mode\": true}",
+      "{\"archive_file\": \"[CLEANUP]/710_tmp_2/test_results/snapshot.zip\", \"include_files\": [], \"output\": \"[CLEANUP]/snapshot_tmp_3\", \"safe_mode\": true}",
       "--json-output",
       "/path/to/tmp/json"
     ],
@@ -3829,7 +4103,7 @@
       "--config=config.triage",
       "--config=other/config.triage",
       "--data",
-      "[CLEANUP]/snapshot_tmp_2"
+      "[CLEANUP]/snapshot_tmp_3"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3853,7 +4127,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
       "-h",
-      "Custom-Time:2012-05-14T12:53:23.000000Z",
+      "Custom-Time:2012-05-14T12:53:24.500000Z",
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
@@ -3953,256 +4227,6 @@
     ]
   },
   {
-    "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
-      "RECIPE_MODULE[fuchsia::symbolize]/resources/batch_symbolize.py",
-      "--input",
-      "{\"cmd\": [\"[START_DIR]/out/not-default/linux_x64/symbolizer\", \"--symbol-server\", \"gs://fuchsia-artifacts/debug\", \"--symbol-cache\", \"[CACHE]/symbol\"], \"paths\": [\"[CLEANUP]/swarming_tmp_1/810/infra_and_test_std_and_klog.txt\"]}"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "launch/collect.0.process results.fuchsia-0002.symbolize logs",
-    "timeout": 305,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0o777",
-      "[CLEANUP]/810_tmp_2/test_results"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "launch/collect.0.process results.fuchsia-0002.create test results dir",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/swarming_tmp_1/810/infra_and_test_std_and_klog.txt",
-      "[CLEANUP]/810_tmp_2/test_results/infra_and_test_std_and_klog.txt"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "launch/collect.0.process results.fuchsia-0002.copy infra_and_test_std_and_klog.txt (2)",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/tefmocheck",
-      "-swarming-summary-json",
-      "[CLEANUP]/810_tmp_1",
-      "-swarming-host",
-      "example.swarmingserver.appspot.com",
-      "-swarming-output",
-      "[CLEANUP]/swarming_tmp_1/810/infra_and_test_std_and_klog.txt",
-      "-outputs-dir",
-      "[CLEANUP]/810_tmp_2/test_results",
-      "-checks-config",
-      "[START_DIR]/tools/testing/tefmocheck/check-configs.yaml",
-      "-checks-config",
-      "[START_DIR]/vendor/google/tools/testing/tefmocheck/private-check-configs.yaml",
-      "-json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "launch/collect.0.process results.fuchsia-0002.tefmocheck",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[CLEANUP]/swarming_tmp_1/810/infra_and_test_std_and_klog.txt",
-      "/path/to/tmp/"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "launch/collect.0.process results.fuchsia-0002.read infra_and_test_std_and_klog.txt",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [],
-    "name": "launch/collect.0.process results.fuchsia-0002.run triage",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::archive]/resources/extract.py",
-      "--json-input",
-      "{\"archive_file\": \"[CLEANUP]/810_tmp_2/test_results/snapshot.zip\", \"include_files\": [], \"output\": \"[CLEANUP]/snapshot_tmp_3\", \"safe_mode\": true}",
-      "--json-output",
-      "/path/to/tmp/json"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "launch/collect.0.process results.fuchsia-0002.run triage.extract snapshot",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@5@@@",
-      "@@@STEP_TEXT@<br/>extracted 1337 files - 50159.75 MB@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"extracted\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"bytes\": 50159747054,@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"filecount\": 1337@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/out/not-default/linux_x64/triage",
-      "--config=config.triage",
-      "--config=other/config.triage",
-      "--data",
-      "[CLEANUP]/snapshot_tmp_3"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "launch/collect.0.process results.fuchsia-0002.run triage.triage",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@5@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
-      "-h",
-      "Custom-Time:2012-05-14T12:53:24.500000Z",
-      "-o",
-      "GSUtil:software_update_check_period=0",
-      "cp",
-      "-n",
-      "[CLEANUP]/810_tmp_2/test_results/snapshot.zip",
-      "gs://fuchsia_infra/builds/8945511751514863184/59e81b2dd74073c35e3c16c9057ef2a1c04f96d8c0df12cbd129f4d6143132a5/810/snapshot.zip"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "launch/collect.0.process results.fuchsia-0002.upload snapshot.zip to GCS",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@4@@@",
-      "@@@STEP_LINK@59e81b2dd74073c35e3c16c9057ef2a1c04f96d8c0df12cbd129f4d6143132a5/810/snapshot.zip@https://storage.cloud.google.com/fuchsia_infra/builds/8945511751514863184/59e81b2dd74073c35e3c16c9057ef2a1c04f96d8c0df12cbd129f4d6143132a5/810/snapshot.zip@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "launch/collect.0.process results.fuchsia-0003",
     "~followup_annotations": [
@@ -4274,6 +4298,12 @@
       "--input",
       "{\"cmd\": [\"[START_DIR]/out/not-default/linux_x64/symbolizer\", \"--symbol-server\", \"gs://fuchsia-artifacts/debug\", \"--symbol-cache\", \"[CACHE]/symbol\"], \"paths\": [\"[CLEANUP]/swarming_tmp_1/910/infra_and_test_std_and_klog.txt\", \"[CLEANUP]/swarming_tmp_1/910/syslogs/syslog.txt\", \"[CLEANUP]/swarming_tmp_1/910/serial_logs/serial_log.txt\"]}"
     ],
+    "cost": {
+      "cpu": 1000,
+      "disk": 0,
+      "memory": 2048,
+      "net": 0
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -4608,6 +4638,12 @@
       "--input",
       "{\"cmd\": [\"[START_DIR]/out/not-default/linux_x64/symbolizer\", \"--symbol-server\", \"gs://fuchsia-artifacts/debug\", \"--symbol-cache\", \"[CACHE]/symbol\"], \"paths\": [\"[CLEANUP]/910_tmp_2/test_results/hello/syslog.txt\", \"[CLEANUP]/910_tmp_2/test_results/goodbye/syslog.txt\"]}"
     ],
+    "cost": {
+      "cpu": 1000,
+      "disk": 0,
+      "memory": 2048,
+      "net": 0
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -4936,6 +4972,12 @@
       "--input",
       "{\"cmd\": [\"[START_DIR]/out/not-default/linux_x64/symbolizer\", \"--symbol-server\", \"gs://fuchsia-artifacts/debug\", \"--symbol-cache\", \"[CACHE]/symbol\"], \"paths\": [\"[CLEANUP]/swarming_tmp_1/1010/infra_and_test_std_and_klog.txt\", \"[CLEANUP]/swarming_tmp_1/1010/syslogs/syslog.txt\", \"[CLEANUP]/swarming_tmp_1/1010/serial_logs/serial_log.txt\"]}"
     ],
+    "cost": {
+      "cpu": 1000,
+      "disk": 0,
+      "memory": 2048,
+      "net": 0
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -5270,6 +5312,12 @@
       "--input",
       "{\"cmd\": [\"[START_DIR]/out/not-default/linux_x64/symbolizer\", \"--symbol-server\", \"gs://fuchsia-artifacts/debug\", \"--symbol-cache\", \"[CACHE]/symbol\"], \"paths\": [\"[CLEANUP]/1010_tmp_2/test_results/hello/syslog.txt\", \"[CLEANUP]/1010_tmp_2/test_results/goodbye/syslog.txt\"]}"
     ],
+    "cost": {
+      "cpu": 1000,
+      "disk": 0,
+      "memory": 2048,
+      "net": 0
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -6798,6 +6846,12 @@
       "--input",
       "{\"cmd\": [\"[START_DIR]/out/not-default/linux_x64/symbolizer\", \"--symbol-server\", \"gs://fuchsia-artifacts/debug\", \"--symbol-cache\", \"[CACHE]/symbol\"], \"paths\": [\"[CLEANUP]/swarming_tmp_1/711/infra_and_test_std_and_klog.txt\", \"[CLEANUP]/swarming_tmp_1/711/syslogs/syslog.txt\", \"[CLEANUP]/swarming_tmp_1/711/serial_logs/serial_log.txt\"]}"
     ],
+    "cost": {
+      "cpu": 1000,
+      "disk": 0,
+      "memory": 2048,
+      "net": 0
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -7132,6 +7186,12 @@
       "--input",
       "{\"cmd\": [\"[START_DIR]/out/not-default/linux_x64/symbolizer\", \"--symbol-server\", \"gs://fuchsia-artifacts/debug\", \"--symbol-cache\", \"[CACHE]/symbol\"], \"paths\": [\"[CLEANUP]/711_tmp_2/test_results/hello/syslog.txt\", \"[CLEANUP]/711_tmp_2/test_results/goodbye/syslog.txt\"]}"
     ],
+    "cost": {
+      "cpu": 1000,
+      "disk": 0,
+      "memory": 2048,
+      "net": 0
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -7460,6 +7520,12 @@
       "--input",
       "{\"cmd\": [\"[START_DIR]/out/not-default/linux_x64/symbolizer\", \"--symbol-server\", \"gs://fuchsia-artifacts/debug\", \"--symbol-cache\", \"[CACHE]/symbol\"], \"paths\": [\"[CLEANUP]/swarming_tmp_1/811/infra_and_test_std_and_klog.txt\"]}"
     ],
+    "cost": {
+      "cpu": 1000,
+      "disk": 0,
+      "memory": 2048,
+      "net": 0
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -7775,6 +7841,12 @@
       "--input",
       "{\"cmd\": [\"[START_DIR]/out/not-default/linux_x64/symbolizer\", \"--symbol-server\", \"gs://fuchsia-artifacts/debug\", \"--symbol-cache\", \"[CACHE]/symbol\"], \"paths\": [\"[CLEANUP]/swarming_tmp_1/911/infra_and_test_std_and_klog.txt\", \"[CLEANUP]/swarming_tmp_1/911/syslogs/syslog.txt\", \"[CLEANUP]/swarming_tmp_1/911/serial_logs/serial_log.txt\"]}"
     ],
+    "cost": {
+      "cpu": 1000,
+      "disk": 0,
+      "memory": 2048,
+      "net": 0
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -8230,6 +8302,12 @@
       "--input",
       "{\"cmd\": [\"[START_DIR]/out/not-default/linux_x64/symbolizer\", \"--symbol-server\", \"gs://fuchsia-artifacts/debug\", \"--symbol-cache\", \"[CACHE]/symbol\"], \"paths\": [\"[CLEANUP]/swarming_tmp_1/1011/infra_and_test_std_and_klog.txt\", \"[CLEANUP]/swarming_tmp_1/1011/syslogs/syslog.txt\", \"[CLEANUP]/swarming_tmp_1/1011/serial_logs/serial_log.txt\"]}"
     ],
+    "cost": {
+      "cpu": 1000,
+      "disk": 0,
+      "memory": 2048,
+      "net": 0
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {

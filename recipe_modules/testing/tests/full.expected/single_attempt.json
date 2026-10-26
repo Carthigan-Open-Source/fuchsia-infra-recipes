@@ -1106,6 +1106,12 @@
       "--input",
       "{\"cmd\": [\"[START_DIR]/out/not-default/linux_x64/symbolizer\", \"--symbol-server\", \"gs://fuchsia-artifacts/debug\", \"--symbol-cache\", \"[CACHE]/symbol\"], \"paths\": [\"[CLEANUP]/swarming_tmp_1/610/infra_and_test_std_and_klog.txt\", \"[CLEANUP]/swarming_tmp_1/610/syslogs/syslog.txt\", \"[CLEANUP]/swarming_tmp_1/610/serial_logs/serial_log.txt\"]}"
     ],
+    "cost": {
+      "cpu": 1000,
+      "disk": 0,
+      "memory": 2048,
+      "net": 0
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1439,6 +1445,12 @@
       "--input",
       "{\"cmd\": [\"[START_DIR]/out/not-default/linux_x64/symbolizer\", \"--symbol-server\", \"gs://fuchsia-artifacts/debug\", \"--symbol-cache\", \"[CACHE]/symbol\"], \"paths\": [\"[CLEANUP]/610_tmp_2/test_results/test0/syslog.txt\"]}"
     ],
+    "cost": {
+      "cpu": 1000,
+      "disk": 0,
+      "memory": 2048,
+      "net": 0
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {

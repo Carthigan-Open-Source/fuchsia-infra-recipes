@@ -1155,6 +1155,12 @@
       "--input",
       "{\"cmd\": [\"[START_DIR]/out/not-default/linux_x64/symbolizer\", \"--symbol-server\", \"gs://fuchsia-artifacts/debug\", \"--symbol-cache\", \"[CACHE]/symbol\"], \"paths\": [\"[CLEANUP]/swarming_tmp_1/611/infra_and_test_std_and_klog.txt\", \"[CLEANUP]/swarming_tmp_1/611/syslogs/syslog.txt\", \"[CLEANUP]/swarming_tmp_1/611/serial_logs/serial_log.txt\"]}"
     ],
+    "cost": {
+      "cpu": 1000,
+      "disk": 0,
+      "memory": 2048,
+      "net": 0
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1507,6 +1513,12 @@
       "--input",
       "{\"cmd\": [\"[START_DIR]/out/not-default/linux_x64/symbolizer\", \"--symbol-server\", \"gs://fuchsia-artifacts/debug\", \"--symbol-cache\", \"[CACHE]/symbol\"], \"paths\": [\"[CLEANUP]/611_tmp_2/test_results/test00/syslog.txt\", \"[CLEANUP]/611_tmp_2/test_results/test01/syslog.txt\", \"[CLEANUP]/611_tmp_2/test_results/test02/syslog.txt\", \"[CLEANUP]/611_tmp_2/test_results/test03/syslog.txt\", \"[CLEANUP]/611_tmp_2/test_results/test04/syslog.txt\", \"[CLEANUP]/611_tmp_2/test_results/test05/syslog.txt\", \"[CLEANUP]/611_tmp_2/test_results/test06/syslog.txt\", \"[CLEANUP]/611_tmp_2/test_results/test07/syslog.txt\", \"[CLEANUP]/611_tmp_2/test_results/test08/syslog.txt\", \"[CLEANUP]/611_tmp_2/test_results/test09/syslog.txt\", \"[CLEANUP]/611_tmp_2/test_results/test10/syslog.txt\", \"[CLEANUP]/611_tmp_2/test_results/test11/syslog.txt\", \"[CLEANUP]/611_tmp_2/test_results/test12/syslog.txt\", \"[CLEANUP]/611_tmp_2/test_results/test13/syslog.txt\", \"[CLEANUP]/611_tmp_2/test_results/test14/syslog.txt\", \"[CLEANUP]/611_tmp_2/test_results/test15/syslog.txt\", \"[CLEANUP]/611_tmp_2/test_results/test16/syslog.txt\", \"[CLEANUP]/611_tmp_2/test_results/test17/syslog.txt\", \"[CLEANUP]/611_tmp_2/test_results/test18/syslog.txt\", \"[CLEANUP]/611_tmp_2/test_results/test19/syslog.txt\"]}"
     ],
+    "cost": {
+      "cpu": 1000,
+      "disk": 0,
+      "memory": 2048,
+      "net": 0
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {

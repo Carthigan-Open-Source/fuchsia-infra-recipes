@@ -98,6 +98,12 @@
       "--input",
       "{\"cmd\": [\"symbolizer-tool\", \"--build-id-dir\", \"a\", \"--build-id-dir\", \"b\", \"--build-id-dir\", \"c\", \"--build-id-dir\", \"d\", \"--build-id-dir\", \"e\"], \"paths\": [\"[START_DIR]/foo.txt\"]}"
     ],
+    "cost": {
+      "cpu": 1000,
+      "disk": 0,
+      "memory": 2048,
+      "net": 0
+    },
     "infra_step": true,
     "name": "nest.symbolize logs",
     "timeout": 305,

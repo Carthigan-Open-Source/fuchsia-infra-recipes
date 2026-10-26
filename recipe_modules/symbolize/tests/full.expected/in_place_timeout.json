@@ -101,6 +101,12 @@
       "--input",
       "{\"cmd\": [\"symbolizer-tool\", \"--symbol-server\", \"gs://artifacts/debug\", \"--symbol-cache\", \"[CACHE]/symbol\"], \"paths\": [\"[START_DIR]/foo.txt\"]}"
     ],
+    "cost": {
+      "cpu": 1000,
+      "disk": 0,
+      "memory": 2048,
+      "net": 0
+    },
     "infra_step": true,
     "name": "nest.symbolize logs",
     "timeout": 305,

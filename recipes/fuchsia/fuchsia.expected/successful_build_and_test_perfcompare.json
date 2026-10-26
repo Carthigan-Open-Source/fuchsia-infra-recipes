@@ -1736,6 +1736,12 @@
       "--input",
       "{\"cmd\": [\"[CLEANUP]/test-orchestration-inputs_tmp_1/symbolizer\", \"--symbol-server\", \"gs://gcs-bucket/debug\", \"--symbol-cache\", \"[CACHE]/symbol\"], \"paths\": [\"[CLEANUP]/swarming_tmp_1/9900100/infra_and_test_std_and_klog.txt\"]}"
     ],
+    "cost": {
+      "cpu": 1000,
+      "disk": 0,
+      "memory": 2048,
+      "net": 0
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2351,6 +2357,12 @@
       "--input",
       "{\"cmd\": [\"[CLEANUP]/test-orchestration-inputs_tmp_1/symbolizer\", \"--symbol-server\", \"gs://gcs-bucket/debug\", \"--symbol-cache\", \"[CACHE]/symbol\"], \"paths\": [\"[CLEANUP]/swarming_tmp_1/9900101/infra_and_test_std_and_klog.txt\"]}"
     ],
+    "cost": {
+      "cpu": 1000,
+      "disk": 0,
+      "memory": 2048,
+      "net": 0
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -3269,6 +3281,12 @@
       "--input",
       "{\"cmd\": [\"[CLEANUP]/test-orchestration-inputs_tmp_2/symbolizer\", \"--symbol-server\", \"gs://gcs-bucket/debug\", \"--symbol-cache\", \"[CACHE]/symbol\"], \"paths\": [\"[CLEANUP]/swarming_tmp_2/9900200/infra_and_test_std_and_klog.txt\"]}"
     ],
+    "cost": {
+      "cpu": 1000,
+      "disk": 0,
+      "memory": 2048,
+      "net": 0
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -3760,6 +3778,12 @@
       "--input",
       "{\"cmd\": [\"[CLEANUP]/test-orchestration-inputs_tmp_2/symbolizer\", \"--symbol-server\", \"gs://gcs-bucket/debug\", \"--symbol-cache\", \"[CACHE]/symbol\"], \"paths\": [\"[CLEANUP]/swarming_tmp_2/9900201/infra_and_test_std_and_klog.txt\"]}"
     ],
+    "cost": {
+      "cpu": 1000,
+      "disk": 0,
+      "memory": 2048,
+      "net": 0
+    },
     "infra_step": true,
     "luci_context": {
       "realm": {
