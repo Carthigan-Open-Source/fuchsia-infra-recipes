@@ -118,6 +118,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
         output_dir_contents: Mapping[str, str] | None = None,
         run_count_per_test: int = 1,
         step_name_prefix: str = "",
+        extra_output_files: Sequence[str] = (),
     ) -> recipe_test_api.TestData:
         """Returns mock step data for test results.
 
@@ -133,6 +134,8 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
           run_count_per_test (int): How many times to present each test in the
             summary.json. This represents the number of times the test was
             attempted. All attempts except the last is a flake.
+          extra_output_files (seq(str)): Additional output file paths to include
+            in each test's `output_files` in summary.json.
 
         Returns:
           RecipeTestApi.step_data for the extract_results step and related steps.
@@ -154,6 +157,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
                 tefmocheck_failure=tefmocheck_failure,
                 tests=tests,
                 run_count_per_test=run_count_per_test,
+                extra_output_files=extra_output_files,
             )
         steps = self.step_data(
             extract_step_name, self.m.file.listdir(output_dir_contents.keys())
@@ -173,6 +177,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
         tefmocheck_failure: bool,
         tests: Sequence[str] | Mapping[str, TestSpec] | None,
         run_count_per_test: int,
+        extra_output_files: Sequence[str] = (),
     ) -> dict[str, str]:
         """Returns mock data for the test results directory.
 
@@ -205,7 +210,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
                 summary_test = {
                     "name": name,
                     "result": spec.status,
-                    "output_files": ["syslog.txt", "stdio.txt"],
+                    "output_files": ["syslog.txt", "stdio.txt", *extra_output_files],
                     "output_dir": f"{name}",
                     "is_testing_failure_mode": spec.is_testing_failure_mode,
                     "duration_milliseconds": 1000,

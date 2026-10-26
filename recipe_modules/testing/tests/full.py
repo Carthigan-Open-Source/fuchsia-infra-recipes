@@ -78,9 +78,11 @@ message InputProperties {
     // Whether only previously failed tests should be run on this CQ retry.
     bool only_run_previously_failed_tests = 6;
 
+    // Property used within this test only, not in the software-under-test.
     bool log_passed_test_msg = 7;
 
-    bool display_performance_results = 8;
+    // Property used within this test only, not in the software-under-test.
+    bool enable_test_of_display_performance_results = 8;
 
     bool perfcompare = 9;
 }
@@ -173,7 +175,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
     msg = api.testing.passed_test_msg(final_results, tasks=testing_tasks)
     if props.log_passed_test_msg:
         api.step.empty("passed_test_msg output", step_text=msg)
-    if props.display_performance_results:
+    if props.enable_test_of_display_performance_results:
         api.testing.display_performance_results(
             perfcompare_tool_dir=orchestration_inputs.perfcompare,
             results_without_cl=final_results if props.perfcompare else None,
@@ -1049,10 +1051,14 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         *,
         perfcompare: bool = False,
         shard_name: str = "fuchsia-0000",
+        extra_output_files: Sequence[str] = (),
     ) -> recipe_test_api.TestData:
         return (
             api.buildbucket_util.test(name)
-            + api.properties(display_performance_results=True, perfcompare=perfcompare)
+            + api.properties(
+                enable_test_of_display_performance_results=True,
+                perfcompare=perfcompare,
+            )
             + api.testsharder.execute(
                 "load test shards",
                 shards=[
@@ -1081,11 +1087,18 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 ],
                 iteration=0,
             )
-            + api.testing.test_step_data(shard_name=shard_name, iteration=0)
+            + api.testing.test_step_data(
+                shard_name=shard_name,
+                iteration=0,
+                extra_output_files=extra_output_files,
+            )
         )
 
     yield (
-        display_performance_results_test("display_performance_results")
+        display_performance_results_test(
+            "display_performance_results",
+            extra_output_files=["results.fuchsiaperf.json"],
+        )
         + api.post_process(
             post_process.MustRun,
             "aggregate task outputs into single directory",
@@ -1100,9 +1113,40 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         display_performance_results_test(
+            "display_performance_results_freeform_only",
+            extra_output_files=["metrics.freeform.json"],
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "aggregate task outputs into single directory",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "summary of perf test results",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        display_performance_results_test("display_performance_results_none")
+        + api.post_process(post_process.MustRun, "no perf test results produced")
+        + api.post_process(
+            post_process.DoesNotRun,
+            "aggregate task outputs into single directory",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "summary of perf test results",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        display_performance_results_test(
             "display_performance_results_perfcompare",
             perfcompare=True,
             shard_name="multiplied:fuchsia-0000",
+            extra_output_files=["results.fuchsiaperf.json"],
         )
         + api.post_process(
             post_process.MustRun,

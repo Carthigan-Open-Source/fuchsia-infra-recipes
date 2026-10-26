@@ -13,6 +13,7 @@ from RECIPE_MODULES.fuchsia import (
     buildbucket_util as buildbucket_util_module,
     cas_util as cas_util_module,
     catapult as catapult_module,
+    cipd_util as cipd_util_module,
     emu as emu_module,
     gsutil as gsutil_module,
     swarming_retry as swarming_retry_module,
@@ -27,7 +28,6 @@ from RECIPE_MODULES.recipe_engine import (
     cas as cas_module,
     context as context_module,
     file as file_module,
-    futures as futures_module,
     json as json_module,
     path as path_module,
     properties as properties_module,
@@ -51,10 +51,10 @@ class DEPS(recipe_api.RecipeScriptApi):
     cas: cas_module.API
     cas_util: cas_util_module.API
     catapult: catapult_module.API
+    cipd_util: cipd_util_module.API
     context: context_module.API
     emu: emu_module.API
     file: file_module.API
-    futures: futures_module.API
     gsutil: gsutil_module.API
     json: json_module.API
     path: path_module.API

@@ -226,6 +226,27 @@ class FuchsiaTestResults:
         return skipped_tests
 
     @property
+    def perf_files(self) -> list[str]:
+        """Relative paths in results_dir to performance test output files."""
+        if self.skipped:
+            return []
+        # Read output_files from the already-parsed summary.json (which
+        # testrunner populates by walking each test's output directory) so we
+        # don't have to spawn a subprocess step per shard to scan results_dir on
+        # disk. Go serializes empty lists as null, hence the `or []`s. Test
+        # case output files are relative to the test's `output_dir`, which is
+        # empty for tefmocheck's synthetic tests.
+        files = []
+        for test in self.summary["tests"] or []:
+            for entry in [test, *(test.get("cases") or [])]:
+                for output_file in entry.get("output_files") or []:
+                    if output_file.endswith((".fuchsiaperf.json", ".freeform.json")):
+                        files.append(
+                            self._api.path.join(test["output_dir"], output_file)
+                        )
+        return files
+
+    @property
     def has_only_infra_failures(self) -> bool:
         """Returns true if all failed tests are infra failures."""
         infra_failures = 0
@@ -1259,6 +1280,13 @@ class TestingApi(recipe_api.RecipeApi):
         results_with_cl: Sequence[FuchsiaTestResults],
         runs_per_shard: int,
     ) -> None:
+        has_perf_results = results_without_cl or any(
+            r.perf_files for r in results_with_cl
+        )
+        if not has_perf_results:
+            self.m.step.empty("no perf test results produced")
+            return
+
         dest_dir = self.m.path.cleanup_dir / "perf_dataset"
         with_cl_dir = dest_dir / "with_cl"
         without_cl_dir = dest_dir / "without_cl"
@@ -1336,20 +1364,12 @@ class TestingApi(recipe_api.RecipeApi):
         """
         by_boot_dir = dest_dir / "by_boot"
         self.m.file.ensure_directory("make results directory", by_boot_dir)
-        futures = []
+        tree = self.m.cipd_util.hardlink_tree(by_boot_dir)
         for boot_idx, test_results in enumerate(all_results):
-
-            def copy_perf_test_results(
-                boot_idx: int, test_results: FuchsiaTestResults
-            ) -> None:
-                if not test_results.skipped:
-                    self.m.file.copytree(
-                        "copy perf test results",
-                        test_results.results_dir,
-                        by_boot_dir.joinpath(f"boot{int(boot_idx):06}"),
-                    )
-
-            futures.append(
-                self.m.futures.spawn(copy_perf_test_results, boot_idx, test_results)
-            )
-        self.m.futures.wait(futures)
+            boot_dir = by_boot_dir / f"boot{boot_idx:06}"
+            for rel_path in test_results.perf_files:
+                tree.register_link(
+                    test_results.results_dir / rel_path,
+                    boot_dir / rel_path,
+                )
+        tree.create_links("copy perf test results")

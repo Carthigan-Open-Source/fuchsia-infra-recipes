@@ -2348,8 +2348,16 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 iteration=1,
             )
             # Expectations for the "process results" steps.
-            + api.testing.test_step_data(shard_name=shard_name, iteration=0)
-            + api.testing.test_step_data(shard_name=shard_name, iteration=1)
+            + api.testing.test_step_data(
+                shard_name=shard_name,
+                iteration=0,
+                extra_output_files=["results.fuchsiaperf.json"],
+            )
+            + api.testing.test_step_data(
+                shard_name=shard_name,
+                iteration=1,
+                extra_output_files=["results.fuchsiaperf.json"],
+            )
         )
         return test
 

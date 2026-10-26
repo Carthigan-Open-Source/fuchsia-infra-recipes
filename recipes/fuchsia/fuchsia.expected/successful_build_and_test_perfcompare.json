@@ -2137,7 +2137,7 @@
       "--",
       "[CLEANUP]/test-orchestration-inputs_tmp_1/resultdb",
       "--summary",
-      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_dir\": \"hello\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"PASS\", \"source_label\": \"//path/to/hello:hello\"}, {\"duration_milliseconds\": 1000, \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_dir\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"PASS\", \"source_label\": \"//path/to/goodbye:goodbye\"}]}",
+      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_dir\": \"hello\", \"output_files\": [\"syslog.txt\", \"stdio.txt\", \"results.fuchsiaperf.json\"], \"result\": \"PASS\", \"source_label\": \"//path/to/hello:hello\"}, {\"duration_milliseconds\": 1000, \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_dir\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"stdio.txt\", \"results.fuchsiaperf.json\"], \"result\": \"PASS\", \"source_label\": \"//path/to/goodbye:goodbye\"}]}",
       "--output",
       "[CLEANUP]/9900100_tmp_2/test_results",
       "--tag",
@@ -2634,7 +2634,7 @@
       "--",
       "[CLEANUP]/test-orchestration-inputs_tmp_1/resultdb",
       "--summary",
-      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_dir\": \"hello\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"PASS\", \"source_label\": \"//path/to/hello:hello\"}, {\"duration_milliseconds\": 1000, \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_dir\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"PASS\", \"source_label\": \"//path/to/goodbye:goodbye\"}]}",
+      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_dir\": \"hello\", \"output_files\": [\"syslog.txt\", \"stdio.txt\", \"results.fuchsiaperf.json\"], \"result\": \"PASS\", \"source_label\": \"//path/to/hello:hello\"}, {\"duration_milliseconds\": 1000, \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_dir\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"stdio.txt\", \"results.fuchsiaperf.json\"], \"result\": \"PASS\", \"source_label\": \"//path/to/goodbye:goodbye\"}]}",
       "--output",
       "[CLEANUP]/9900101_tmp_2/test_results",
       "--tag",
@@ -3558,7 +3558,7 @@
       "--",
       "[CLEANUP]/test-orchestration-inputs_tmp_2/resultdb",
       "--summary",
-      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_dir\": \"hello\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"PASS\", \"source_label\": \"//path/to/hello:hello\"}, {\"duration_milliseconds\": 1000, \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_dir\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"PASS\", \"source_label\": \"//path/to/goodbye:goodbye\"}]}",
+      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_dir\": \"hello\", \"output_files\": [\"syslog.txt\", \"stdio.txt\", \"results.fuchsiaperf.json\"], \"result\": \"PASS\", \"source_label\": \"//path/to/hello:hello\"}, {\"duration_milliseconds\": 1000, \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_dir\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"stdio.txt\", \"results.fuchsiaperf.json\"], \"result\": \"PASS\", \"source_label\": \"//path/to/goodbye:goodbye\"}]}",
       "--output",
       "[CLEANUP]/9900200_tmp_2/test_results",
       "--tag",
@@ -4055,7 +4055,7 @@
       "--",
       "[CLEANUP]/test-orchestration-inputs_tmp_2/resultdb",
       "--summary",
-      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_dir\": \"hello\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"PASS\", \"source_label\": \"//path/to/hello:hello\"}, {\"duration_milliseconds\": 1000, \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_dir\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"stdio.txt\"], \"result\": \"PASS\", \"source_label\": \"//path/to/goodbye:goodbye\"}]}",
+      "{\"outputs\": {\"goodbye-txt\": \"goodbye.txt\"}, \"tests\": [{\"duration_milliseconds\": 1000, \"is_testing_failure_mode\": false, \"name\": \"hello\", \"output_dir\": \"hello\", \"output_files\": [\"syslog.txt\", \"stdio.txt\", \"results.fuchsiaperf.json\"], \"result\": \"PASS\", \"source_label\": \"//path/to/hello:hello\"}, {\"duration_milliseconds\": 1000, \"is_testing_failure_mode\": false, \"name\": \"goodbye\", \"output_dir\": \"goodbye\", \"output_files\": [\"syslog.txt\", \"stdio.txt\", \"results.fuchsiaperf.json\"], \"result\": \"PASS\", \"source_label\": \"//path/to/goodbye:goodbye\"}]}",
       "--output",
       "[CLEANUP]/9900201_tmp_2/test_results",
       "--tag",
@@ -4281,14 +4281,11 @@
   },
   {
     "cmd": [
-      "vpython3",
+      "python3",
       "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copytree",
-      "[CLEANUP]/9900200_tmp_2/test_results",
-      "[CLEANUP]/perf_dataset/without_cl/by_boot/boot000001"
+      "RECIPE_MODULE[fuchsia::cipd_util]/resources/hardlink.py",
+      "--link-json",
+      "{\"[CLEANUP]/9900200_tmp_2/test_results/goodbye/results.fuchsiaperf.json\": [\"[CLEANUP]/perf_dataset/without_cl/by_boot/boot000001/goodbye/results.fuchsiaperf.json\"], \"[CLEANUP]/9900200_tmp_2/test_results/hello/results.fuchsiaperf.json\": [\"[CLEANUP]/perf_dataset/without_cl/by_boot/boot000001/hello/results.fuchsiaperf.json\"], \"[CLEANUP]/9900201_tmp_2/test_results/goodbye/results.fuchsiaperf.json\": [\"[CLEANUP]/perf_dataset/without_cl/by_boot/boot000002/goodbye/results.fuchsiaperf.json\"], \"[CLEANUP]/9900201_tmp_2/test_results/hello/results.fuchsiaperf.json\": [\"[CLEANUP]/perf_dataset/without_cl/by_boot/boot000002/hello/results.fuchsiaperf.json\"]}"
     ],
     "infra_step": true,
     "luci_context": {
@@ -4304,35 +4301,6 @@
       }
     },
     "name": "aggregate task outputs into single directory.convert results for \"without_cl\" revision.copy perf test results",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copytree",
-      "[CLEANUP]/9900201_tmp_2/test_results",
-      "[CLEANUP]/perf_dataset/without_cl/by_boot/boot000002"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "aggregate task outputs into single directory.convert results for \"without_cl\" revision.copy perf test results (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -4376,14 +4344,11 @@
   },
   {
     "cmd": [
-      "vpython3",
+      "python3",
       "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copytree",
-      "[CLEANUP]/9900100_tmp_2/test_results",
-      "[CLEANUP]/perf_dataset/with_cl/by_boot/boot000001"
+      "RECIPE_MODULE[fuchsia::cipd_util]/resources/hardlink.py",
+      "--link-json",
+      "{\"[CLEANUP]/9900100_tmp_2/test_results/goodbye/results.fuchsiaperf.json\": [\"[CLEANUP]/perf_dataset/with_cl/by_boot/boot000001/goodbye/results.fuchsiaperf.json\"], \"[CLEANUP]/9900100_tmp_2/test_results/hello/results.fuchsiaperf.json\": [\"[CLEANUP]/perf_dataset/with_cl/by_boot/boot000001/hello/results.fuchsiaperf.json\"], \"[CLEANUP]/9900101_tmp_2/test_results/goodbye/results.fuchsiaperf.json\": [\"[CLEANUP]/perf_dataset/with_cl/by_boot/boot000002/goodbye/results.fuchsiaperf.json\"], \"[CLEANUP]/9900101_tmp_2/test_results/hello/results.fuchsiaperf.json\": [\"[CLEANUP]/perf_dataset/with_cl/by_boot/boot000002/hello/results.fuchsiaperf.json\"]}"
     ],
     "infra_step": true,
     "luci_context": {
@@ -4399,35 +4364,6 @@
       }
     },
     "name": "aggregate task outputs into single directory.convert results for \"with_cl\" revision.copy perf test results",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copytree",
-      "[CLEANUP]/9900101_tmp_2/test_results",
-      "[CLEANUP]/perf_dataset/with_cl/by_boot/boot000002"
-    ],
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "aggregate task outputs into single directory.convert results for \"with_cl\" revision.copy perf test results (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
