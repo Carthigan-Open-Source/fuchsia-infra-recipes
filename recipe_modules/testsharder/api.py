@@ -223,6 +223,7 @@ class TestsharderApi(recipe_api.RecipeApi):
         affected_only: bool = False,
         skip_unaffected_tests: bool = False,
         test_on_gce: bool = False,
+        random_order_in_shards_seed: int | None = None,
     ) -> list[Shard]:
         """Executes the testsharder tool.
 
@@ -248,6 +249,8 @@ class TestsharderApi(recipe_api.RecipeApi):
           affected_only (bool): whether to only create shards for affected tests.
           skip_unaffected_tests (bool): whether to skip running unaffected tests.
           test_on_gce (bool): whether to include tests that run on GCE.
+          random_order_in_shards_seed (int): optional random seed to pass to
+            testsharder for randomizing the test order within shards.
 
         Returns:
           A list of Shards, each representing one test shard.
@@ -289,6 +292,11 @@ class TestsharderApi(recipe_api.RecipeApi):
             cmd.append("-affected-only")
         if skip_unaffected_tests:
             cmd.append("-skip-unaffected")
+        # This value may be 0, telling testsharder to its use original
+        # ordering. We pass the value explicitly in that case for
+        # debuggability and clarity.
+        if random_order_in_shards_seed is not None:
+            cmd.extend(["-random-order-in-shards-seed", random_order_in_shards_seed])
 
         step = self.m.step(
             step_name,

@@ -39,6 +39,7 @@ INLINE_PROPERTIES_PROTO = """
 message InputProperties {
     repeated string multiplied_tests = 1;
     bool test_on_gce = 2;
+    uint32 random_order_in_shards_seed = 3;
 }
 """
 
@@ -68,6 +69,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         affected_only=True,
         skip_unaffected_tests=True,
         test_on_gce=props.test_on_gce,
+        random_order_in_shards_seed=props.random_order_in_shards_seed,
     )
 
     for shard in shards:
@@ -291,6 +293,14 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
     )
 
-    yield api.test("shard_with_multiplied_tests") + shards_data(multiply=True)
+    # This tests two cases in one to reduce the number of expectation
+    # files:
+    #  * use of multiply=True
+    #  * use of random_order_in_shards_seed
+    yield (
+        api.test("shard_with_multiplied_tests")
+        + shards_data(multiply=True)
+        + api.properties(random_order_in_shards_seed=12345)
+    )
 
     yield api.test("no_tests", status="FAILURE") + shards_data(no_tests=True)

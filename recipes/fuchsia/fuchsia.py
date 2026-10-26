@@ -116,6 +116,7 @@ class DEPS(recipe_api.RecipeScriptApi):
     json: json_module.API
     led: led_module.API
     path: path_module.API
+    properties: properties_module.API
     python3: python3_module.API
     raw_result: raw_result_module.API
     recipe_testing: recipe_testing_module.API
@@ -156,6 +157,8 @@ RERAN_TEST_COUNT_PROPERTY = "reran_test_count"
 SHARD_TO_FAILED_TESTS_PROPERTY = "shard_to_failed_tests"
 FAILED_TESTS_PROPERTY = "failed_test_names"
 SHARDS_WITH_TEFMOCHECK_FAILURES_PROPERTY = "shards_with_tefmocheck_failures"
+RANDOM_TEST_ORDER_IN_SHARDS_SEED_PROPERTY = "random_test_order_in_shards_seed"
+RANDOM_TEST_ORDER_IN_SHARDS_FRACTION_PROPERTY = "random_test_order_in_shards_fraction"
 
 # How much to boost (numerically decrease) the Swarming priority of test tasks
 # on presubmit retries that reuse build artifacts and only rerun previously
@@ -474,6 +477,15 @@ def build_and_run_tests_impl(
             shared_cache_source_disks=props.shared_cache_source_disks,
             shared_cache_snapshots_per_disk=props.shared_cache_snapshots_per_disk,
         )
+        child_input_properties_dict = json_format.MessageToDict(
+            child_input_properties, preserving_proto_field_name=True
+        )
+        # Propagate random_test_order_in_shards_seed to the subbuild if passed
+        # as an input property to the orchestrator.
+        if RANDOM_TEST_ORDER_IN_SHARDS_SEED_PROPERTY in api.properties:
+            child_input_properties_dict[RANDOM_TEST_ORDER_IN_SHARDS_SEED_PROPERTY] = (
+                api.properties[RANDOM_TEST_ORDER_IN_SHARDS_SEED_PROPERTY]
+            )
         child_build = None
         child_props = {}
         if not use_local_build:
@@ -481,9 +493,7 @@ def build_and_run_tests_impl(
                 api,
                 presentation,
                 child_build_id,
-                json_format.MessageToDict(
-                    child_input_properties, preserving_proto_field_name=True
-                ),
+                child_input_properties_dict,
                 enable_swarming_cache_experiment=props.enable_swarming_cache_experiment,
                 cache_backend=props.cache_backend,
             )
@@ -748,6 +758,8 @@ def run_build_steps(
         # Used for seeing zbi size changes between commits.
         api.build.ZBI_SIZE_PROPERTY,
         api.testing.TEST_CATEGORY_CAS_DIGEST_PROPERTY,
+        RANDOM_TEST_ORDER_IN_SHARDS_SEED_PROPERTY,
+        RANDOM_TEST_ORDER_IN_SHARDS_FRACTION_PROPERTY,
     ):
         if prop in output_props:
             presentation.properties[prop] = output_props[prop]
@@ -3003,4 +3015,48 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "shared_cache",
         )
         + api.post_process(post_process.DropExpectation)
+    )
+
+    # Test that the random_test_order_in_shards properties are
+    # propagated from the orchestrator build's input to the subbuild's
+    # input and from the subbuild's output to the orchestrator build's
+    # output. Use different values for those two cases for testing
+    # purposes, even though that's not realistic.
+    yield (
+        api.buildbucket_util.test(
+            "random_test_order_in_shards_seed_propagation",
+        )
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            mock_generate_filtered_files=True,
+            **{RANDOM_TEST_ORDER_IN_SHARDS_SEED_PROPERTY: 123000},
+        )
+        + api.subbuild.child_build_steps(
+            builds=[
+                api.subbuild.ci_build_message(
+                    builder="builder-subbuild",
+                    input_props={"parent_id": "123123"},
+                    output_props={
+                        "integration-revision-count": 1,
+                        "test_orchestration_inputs_digest": "abc",
+                        "got_revision": "abcdef",
+                        RANDOM_TEST_ORDER_IN_SHARDS_SEED_PROPERTY: 456000,
+                        RANDOM_TEST_ORDER_IN_SHARDS_FRACTION_PROPERTY: 0.5,
+                    },
+                    status="SUCCESS",
+                )
+            ]
+        )
+        + api.build.load_shards(nesting="build")
+        + test_step_data()
+        + api.post_process(
+            post_process.PropertyEquals,
+            RANDOM_TEST_ORDER_IN_SHARDS_SEED_PROPERTY,
+            456000,
+        )
+        + api.post_process(
+            post_process.PropertyEquals,
+            RANDOM_TEST_ORDER_IN_SHARDS_FRACTION_PROPERTY,
+            0.5,
+        )
     )

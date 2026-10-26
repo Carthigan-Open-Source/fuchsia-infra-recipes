@@ -116,4 +116,9 @@ message InputProperties {
   // Cache backend to force ("shared_cache" or "swarming"). If unset and
   // enable_swarming_cache_experiment is true, a 50/50 split is used for tryjobs.
   string cache_backend = 23;
+
+  // Seed to use for randomizing the order of tests in shards. Optional.
+  // This is not usually passed in to builds, but it may be passed in to
+  // reproduce a previously-used ordering.
+  optional int32 random_test_order_in_shards_seed = 24;
 }

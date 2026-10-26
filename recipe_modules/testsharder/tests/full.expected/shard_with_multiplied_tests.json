@@ -35,7 +35,9 @@
       "-affected-tests-max-attempts",
       "1",
       "-affected-only",
-      "-skip-unaffected"
+      "-skip-unaffected",
+      "-random-order-in-shards-seed",
+      "12345"
     ],
     "name": "shard test specs",
     "~followup_annotations": [

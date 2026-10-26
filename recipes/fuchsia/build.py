@@ -60,6 +60,7 @@ from RECIPE_MODULES.recipe_engine import (
     json as json_module,
     path as path_module,
     properties as properties_module,
+    random as random_module,
     raw_io as raw_io_module,
     step as step_module,
     swarming as swarming_module,
@@ -73,6 +74,12 @@ RULES_FUCHSIA_OUTPUT_KEY = "rules_fuchsia_cas_digest"
 # This represents a map of tool name to CAS digest for the tools provided in the
 # cas_tools property. Must be kept in sync with sdk.py.
 CAS_TOOLS_OUTPUT_KEY = "tools_cas_digests"
+
+RANDOM_TEST_ORDER_IN_SHARDS_SEED_PROPERTY = "random_test_order_in_shards_seed"
+RANDOM_TEST_ORDER_IN_SHARDS_FRACTION_PROPERTY = "random_test_order_in_shards_fraction"
+
+# Fraction of builds for which to enable test order randomization.
+RANDOMIZE_TEST_ORDER_FRACTION = 0.01
 
 
 @dataclass
@@ -99,6 +106,8 @@ class DEPS(recipe_api.RecipeScriptApi):
     jiri: jiri_module.API
     json: json_module.API
     path: path_module.API
+    properties: properties_module.API
+    random: random_module.API
     raw_result: raw_result_module.API
     recipe_testing: recipe_testing_module.API
     release: release_module.API
@@ -121,6 +130,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
     json: json_module.TEST_API
     path: path_module.TEST_API
     properties: properties_module.TEST_API
+    random: random_module.TEST_API
     raw_io: raw_io_module.TEST_API
     release: release_module.TEST_API
     testsharder: testsharder_module.TEST_API
@@ -463,6 +473,45 @@ def build(
         with api.context(cwd=checkout.root_dir):
             repo_path = api.path.cast_to_path(checkout.project(project)["path"])
 
+    # Determine whether to randomize test ordering, and if so what
+    # seed value to use.
+    #
+    # We are running an A/B experiment to check whether randomizing
+    # test ordering affects flakiness, so currently we only apply this
+    # to a fraction of builds.
+    #
+    # To enable reproducibility, we report the seed chosen as an
+    # output property and accept it via an input property as an
+    # override.
+    #
+    # Currently, for perfcompare builds, both the "with CL" and
+    # "without CL" cases use the same seed. That is fairer given that
+    # perfcompare's use of runs_per_shard is not yet able to
+    # re-randomize the ordering for each run of a shard, given that
+    # the randomization is done in the subbuild.
+    with api.step.nest("choose test order randomization seed") as presentation:
+        if RANDOM_TEST_ORDER_IN_SHARDS_SEED_PROPERTY in api.properties:
+            seed_value = api.properties.get(RANDOM_TEST_ORDER_IN_SHARDS_SEED_PROPERTY)
+        else:
+            if api.random.random() < RANDOMIZE_TEST_ORDER_FRACTION:
+                # Keep seeds to within 32 bits because that is more
+                # JSON-friendly.
+                seed_value = api.random.randrange(1, 2**31)
+            else:
+                # This value of 0 tells testsharder to use its original
+                # non-randomized ordering. (We considered reporting
+                # None/null in the output property for this case, but
+                # Buildbucket currently does not allow output properties to
+                # have the null JSON value, though recipe tests do not
+                # catch that.)
+                seed_value = 0
+            # Report the experiment fraction as an output property to
+            # make it easier to track which fractions have been used.
+            presentation.properties[RANDOM_TEST_ORDER_IN_SHARDS_FRACTION_PROPERTY] = (
+                RANDOMIZE_TEST_ORDER_FRACTION
+            )
+        presentation.properties[RANDOM_TEST_ORDER_IN_SHARDS_SEED_PROPERTY] = seed_value
+
     try:
         with api.autocorrelator.context(
             ci_base_commit=checkout.integration_base_revision,
@@ -475,6 +524,7 @@ def build(
                 upload_namespace,
                 checkout,
                 multipliers,
+                random_order_in_shards_seed=seed_value,
                 sdk_id=sdk_id,
                 cipd_ref=cipd_ref,
                 without_cl=False,
@@ -544,6 +594,7 @@ def build(
                 upload_namespace + "_without_cl",
                 checkout,
                 multipliers,
+                random_order_in_shards_seed=seed_value,
                 sdk_id=sdk_id,
                 cipd_ref=cipd_ref,
                 without_cl=True,
@@ -557,6 +608,7 @@ def run_build_steps(
     upload_namespace: str,
     checkout: FuchsiaCheckoutResults,
     modifiers: list[TestModifier],
+    random_order_in_shards_seed: int,
     sdk_id: str,
     cipd_ref: str | None,
     without_cl: bool,
@@ -999,6 +1051,7 @@ def run_build_steps(
                 and not api.recipe_testing.enabled
             ),
             test_on_gce=spec.test.test_on_gce,
+            random_order_in_shards_seed=random_order_in_shards_seed,
         )
 
         if bb_input.gerrit_changes and should_report_multipliers:
@@ -2034,6 +2087,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             tryjob=True,
             repo="third_party/example_repo",
         )
+        # This seed is chosen so that random_test_order_in_shards_seed
+        # gets enabled (random() value < 0.001).
+        + api.random.seed(1514)
         + properties(
             run_tests=True,
             max_attempts_per_test=5,
@@ -2148,4 +2204,68 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.build.fint_build_artifacts()
         + api.post_process(post_process.PropertyEquals, "build_only", True)
         + api.post_process(post_process.PropertyEquals, "run_all_tests", False)
+    )
+
+    # Test the case where randomizing shard order gets enabled.
+    yield (
+        test("with_random_test_order_randomly_enabled", tryjob=True)
+        + properties(run_tests=True)
+        + api.build.create_shards()
+        # This seed is chosen so that random_test_order_in_shards_seed
+        # gets enabled (random() value < 0.001).
+        + api.random.seed(1514)
+        + api.post_process(
+            post_process.PropertyEquals,
+            RANDOM_TEST_ORDER_IN_SHARDS_SEED_PROPERTY,
+            1167981504,
+        )
+        + api.post_process(
+            post_process.PropertyEquals,
+            RANDOM_TEST_ORDER_IN_SHARDS_FRACTION_PROPERTY,
+            RANDOMIZE_TEST_ORDER_FRACTION,
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Test the case where randomizing shard order gets disabled.
+    yield (
+        test("with_random_test_order_randomly_disabled", tryjob=True)
+        + properties(run_tests=True)
+        + api.build.create_shards()
+        # This seed is chosen so that random_test_order_in_shards_seed
+        # gets disabled (random() value > 0.999).
+        + api.random.seed(2172)
+        + api.post_process(
+            post_process.PropertyEquals,
+            RANDOM_TEST_ORDER_IN_SHARDS_SEED_PROPERTY,
+            0,
+        )
+        + api.post_process(
+            post_process.PropertyEquals,
+            RANDOM_TEST_ORDER_IN_SHARDS_FRACTION_PROPERTY,
+            RANDOMIZE_TEST_ORDER_FRACTION,
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Test that the seed input property gets used if provided.
+    yield (
+        api.buildbucket_util.test(
+            "random_test_order_in_shards_seed_propagation",
+        )
+        + properties(
+            run_tests=True,
+            **{RANDOM_TEST_ORDER_IN_SHARDS_SEED_PROPERTY: 123000},
+        )
+        + api.build.create_shards()
+        + api.post_process(
+            post_process.PropertyEquals,
+            RANDOM_TEST_ORDER_IN_SHARDS_SEED_PROPERTY,
+            123000,
+        )
+        + api.post_process(
+            post_process.PropertiesDoNotContain,
+            RANDOM_TEST_ORDER_IN_SHARDS_FRACTION_PROPERTY,
+        )
+        + api.post_process(post_process.DropExpectation)
     )
