@@ -87,7 +87,10 @@
   },
   {
     "cmd": [],
-    "name": "mount shared cache"
+    "name": "mount shared cache",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@cache_status@\"cold_mount\"@@@"
+    ]
   },
   {
     "cmd": [],
@@ -412,7 +415,7 @@
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
-        "soft_deadline": 1337002701.5
+        "soft_deadline": 1337002703.0
       },
       "realm": {
         "name": "fuchsia:ci"
@@ -456,7 +459,7 @@
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
-        "soft_deadline": 1337002701.5
+        "soft_deadline": 1337002703.0
       },
       "realm": {
         "name": "fuchsia:ci"
@@ -492,7 +495,7 @@
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
-        "soft_deadline": 1337002701.5
+        "soft_deadline": 1337002703.0
       },
       "realm": {
         "name": "fuchsia:ci"
@@ -542,7 +545,7 @@
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
-        "soft_deadline": 1337002701.5
+        "soft_deadline": 1337002703.0
       },
       "realm": {
         "name": "fuchsia:ci"
@@ -579,7 +582,7 @@
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
-        "soft_deadline": 1337002701.5
+        "soft_deadline": 1337002703.0
       },
       "realm": {
         "name": "fuchsia:ci"
@@ -612,7 +615,7 @@
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
-        "soft_deadline": 1337002701.5
+        "soft_deadline": 1337002703.0
       },
       "realm": {
         "name": "fuchsia:ci"
@@ -646,7 +649,7 @@
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
-        "soft_deadline": 1337002701.5
+        "soft_deadline": 1337002703.0
       },
       "realm": {
         "name": "fuchsia:ci"
@@ -680,7 +683,7 @@
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
-        "soft_deadline": 1337002701.5
+        "soft_deadline": 1337002703.0
       },
       "realm": {
         "name": "fuchsia:ci"
@@ -720,7 +723,7 @@
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
-        "soft_deadline": 1337002701.5
+        "soft_deadline": 1337002703.0
       },
       "realm": {
         "name": "fuchsia:ci"
@@ -757,7 +760,7 @@
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
-        "soft_deadline": 1337002701.5
+        "soft_deadline": 1337002703.0
       },
       "realm": {
         "name": "fuchsia:ci"
@@ -791,7 +794,7 @@
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
-        "soft_deadline": 1337002701.5
+        "soft_deadline": 1337002703.0
       },
       "realm": {
         "name": "fuchsia:ci"
@@ -829,7 +832,7 @@
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
-        "soft_deadline": 1337002701.5
+        "soft_deadline": 1337002703.0
       },
       "realm": {
         "name": "fuchsia:ci"
@@ -864,7 +867,7 @@
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
-        "soft_deadline": 1337002701.5
+        "soft_deadline": 1337002703.0
       },
       "realm": {
         "name": "fuchsia:ci"
@@ -898,7 +901,7 @@
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
-        "soft_deadline": 1337002701.5
+        "soft_deadline": 1337002703.0
       },
       "realm": {
         "name": "fuchsia:ci"
@@ -939,7 +942,7 @@
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
-        "soft_deadline": 1337002701.5
+        "soft_deadline": 1337002703.0
       },
       "realm": {
         "name": "fuchsia:ci"
@@ -1324,7 +1327,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
       "-h",
-      "Custom-Time:2012-05-14T12:53:23.000000Z",
+      "Custom-Time:2012-05-14T12:53:24.500000Z",
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
@@ -1404,7 +1407,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
       "-h",
-      "Custom-Time:2012-05-14T12:53:24.500000Z",
+      "Custom-Time:2012-05-14T12:53:26.000000Z",
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
@@ -3641,7 +3644,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
       "-h",
-      "Custom-Time:2012-05-14T12:53:26.000000Z",
+      "Custom-Time:2012-05-14T12:53:27.500000Z",
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
@@ -3684,7 +3687,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
       "-h",
-      "Custom-Time:2012-05-14T12:53:27.500000Z",
+      "Custom-Time:2012-05-14T12:53:29.000000Z",
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
@@ -3716,7 +3719,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
       "-h",
-      "Custom-Time:2012-05-14T12:53:29.000000Z",
+      "Custom-Time:2012-05-14T12:53:30.500000Z",
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
@@ -3748,7 +3751,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
       "-h",
-      "Custom-Time:2012-05-14T12:53:30.500000Z",
+      "Custom-Time:2012-05-14T12:53:32.000000Z",
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
@@ -3779,7 +3782,7 @@
     "cmd": [
       "[START_DIR]/cipd_tool/infra/3pp/tools/gsutil/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gsutil",
       "-h",
-      "Custom-Time:2012-05-14T12:53:32.000000Z",
+      "Custom-Time:2012-05-14T12:53:33.500000Z",
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",

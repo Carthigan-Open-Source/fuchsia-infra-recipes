@@ -40,11 +40,27 @@ DEFAULT_GET_ZONES_TIMEOUT_SECS: int = 60
 DEFAULT_WARMUP_TIMEOUT_SECS: int = 30
 DEFAULT_SWEEP_ORPHANS_TIMEOUT_SECS: int = 300
 
+# Sticky disk reuse TTLs:
+# - DEFAULT_STICKY_IDLE_TTL_SECS (3 hours): If a bot has been idle for >3 hours
+#   since its last build, mount a fresh CI snapshot instead of catching up 3+ hours
+#   of JIRI_HEAD commits.
+# - DEFAULT_STICKY_MAX_LIFETIME_SECS (24 hours): Periodically refresh from a clean
+#   CI snapshot once every 24 hours so orphaned CL build artifacts do not accumulate
+#   indefinitely in out/not-default.
+DEFAULT_STICKY_IDLE_TTL_SECS: int = 3 * 3600
+DEFAULT_STICKY_MAX_LIFETIME_SECS: int = 24 * 3600
+
 
 class GCEDiskManager(recipe_api.RecipeApi):
     """Module for interacting with GCEDiskManager"""
 
     m: DEPS
+
+    STICKY_METADATA_FILENAME: str = ".sticky_metadata.json"
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self._sticky_mounted_at: int | None = None
 
     @property
     def MOUNT_PATH(self) -> config_types.Path:
@@ -58,6 +74,216 @@ class GCEDiskManager(recipe_api.RecipeApi):
             self.m.path.join(self.MOUNT_PATH, "cache")
         )  # pragma: no cover
 
+    @property
+    def sticky_metadata_path(self) -> config_types.Path:
+        return self.m.path.cast_to_path(
+            self.m.path.join(self.MOUNT_PATH, self.STICKY_METADATA_FILENAME)
+        )  # pragma: no cover
+
+    @property
+    def swarming_cache_dir(self) -> config_types.Path:
+        return self.m.path.cache_dir / "shared_cache"
+
+    @property
+    def swarming_cache_marker_path(self) -> config_types.Path:
+        return self.swarming_cache_dir / self.STICKY_METADATA_FILENAME
+
+    def is_shared_cache_mounted(self) -> bool:
+        """Returns True if MOUNT_PATH (/mnt/shared-cache) is currently mounted."""
+        try:
+            res = self.m.step(
+                "check if shared cache is mounted",
+                ["grep", "-qs", f"{self.MOUNT_PATH} ", "/proc/mounts"],
+                infra_step=True,
+                ok_ret=(0, 1),
+            )
+            return res.retcode == 0
+        except recipe_api.StepFailure as f:  # pragma: no cover
+            f.result.presentation.status = self.m.step.WARNING
+            return False
+        except Exception:  # pragma: no cover
+            return False
+
+    def check_sticky_cache(
+        self,
+        builder_name: str,
+        cache_key: str | None = None,
+        idle_ttl_secs: int = DEFAULT_STICKY_IDLE_TTL_SECS,
+        max_lifetime_secs: int = DEFAULT_STICKY_MAX_LIFETIME_SECS,
+    ) -> bool:
+        """Checks if an existing shared cache disk can be reused for this build."""
+        self._sticky_mounted_at = None
+        with self.m.step.nest("check sticky cache reuse") as presentation:
+            if not self.is_shared_cache_mounted():
+                presentation.step_text = "Shared cache disk is not mounted"
+                return False
+
+            if not self.m.path.exists(self.sticky_metadata_path):
+                presentation.step_text = "No sticky metadata found on cache disk"
+                return False
+
+            try:
+                metadata_str = self.m.file.read_text(
+                    "read sticky metadata",
+                    self.sticky_metadata_path,
+                    test_data=(
+                        '{"builder": "test", "cache_key": "test", '
+                        '"status": "SUCCESS", "timestamp": 1337000000, '
+                        '"mounted_at": 1337000000}'
+                    ),
+                )
+                metadata = self.m.json.loads(metadata_str)
+            except recipe_api.StepFailure as f:
+                f.result.presentation.status = self.m.step.WARNING
+                presentation.status = self.m.step.WARNING
+                presentation.step_text = f"Failed to read sticky metadata: {f}"
+                return False
+            except Exception as e:
+                presentation.status = self.m.step.WARNING
+                presentation.step_text = f"Failed to parse sticky metadata: {e}"
+                return False
+
+            expected_key = cache_key or builder_name
+            actual_key = metadata.get("cache_key") or metadata.get("builder")
+            actual_status = metadata.get("status")
+
+            if actual_status != "SUCCESS":
+                presentation.step_text = (
+                    f"Previous build status was {actual_status} (expected SUCCESS)"
+                )
+                return False
+
+            if actual_key != expected_key:
+                presentation.step_text = (
+                    f"Cache key mismatch: found {actual_key}, expected {expected_key}"
+                )
+                return False
+
+            last_build_ts = metadata.get("timestamp")
+            mounted_at = metadata.get("mounted_at")
+            if (
+                isinstance(last_build_ts, bool)
+                or not isinstance(last_build_ts, (int, float))
+                or last_build_ts <= 0
+                or isinstance(mounted_at, bool)
+                or not isinstance(mounted_at, (int, float))
+                or mounted_at <= 0
+            ):
+                presentation.step_text = (
+                    f"Invalid or missing timestamps in sticky metadata: "
+                    f"timestamp={last_build_ts}, mounted_at={mounted_at}"
+                )
+                return False
+
+            now = int(self.m.time.time())
+            if idle_ttl_secs > 0:
+                idle_age = now - int(last_build_ts)
+                if idle_age > idle_ttl_secs:
+                    presentation.step_text = (
+                        f"Sticky cache idle TTL expired: idle for {idle_age}s "
+                        f"(max {idle_ttl_secs}s)"
+                    )
+                    return False
+
+            if max_lifetime_secs > 0:
+                lifetime_age = now - int(mounted_at)
+                if lifetime_age > max_lifetime_secs:
+                    presentation.step_text = (
+                        f"Sticky cache max lifetime expired: mounted {lifetime_age}s ago "
+                        f"(max {max_lifetime_secs}s)"
+                    )
+                    return False
+
+            resolved_mounted_at = int(mounted_at)
+            in_progress_metadata = {
+                "builder": builder_name,
+                "cache_key": expected_key,
+                "build_id": str(self.m.buildbucket.build.id),
+                "status": "IN_PROGRESS",
+                "timestamp": now,
+                "mounted_at": resolved_mounted_at,
+            }
+            try:
+                self.m.file.write_json(
+                    "mark sticky disk in progress",
+                    self.sticky_metadata_path,
+                    in_progress_metadata,
+                )
+            except recipe_api.StepFailure as f:
+                f.result.presentation.status = self.m.step.WARNING
+                presentation.status = self.m.step.WARNING
+                presentation.step_text = (
+                    f"Sticky disk is not writable, falling back to cold mount: {f}"
+                )
+                return False
+
+            self._sticky_mounted_at = resolved_mounted_at
+            prev_build_id = metadata.get("build_id", "unknown")
+            presentation.step_text = (
+                f"Sticky cache hit! Reusing warm disk from build {prev_build_id}"
+            )
+            presentation.properties["sticky_cache_hit"] = True
+            presentation.properties["prev_build_id"] = prev_build_id
+            return True
+
+    def record_sticky_metadata(
+        self,
+        builder_name: str,
+        cache_key: str | None = None,
+        status: str = "SUCCESS",
+    ) -> None:
+        """Records metadata on the shared cache disk marking it clean for reuse."""
+        if not self.m.buildbucket_util.is_tryjob:
+            return
+        now = int(self.m.time.time())
+        mounted_at = self._sticky_mounted_at or now
+        metadata = {
+            "builder": builder_name,
+            "cache_key": cache_key or builder_name,
+            "build_id": str(self.m.buildbucket.build.id),
+            "status": status,
+            "timestamp": now,
+            "mounted_at": mounted_at,
+        }
+        with self.m.step.nest("record sticky shared cache metadata") as presentation:
+            try:
+                self.m.file.write_json(
+                    "write disk metadata",
+                    self.sticky_metadata_path,
+                    metadata,
+                )
+                self.m.file.ensure_directory(
+                    "ensure swarming shared_cache dir",
+                    self.swarming_cache_dir,
+                )
+                self.m.file.write_json(
+                    "write swarming cache marker",
+                    self.swarming_cache_marker_path,
+                    metadata,
+                )
+            except recipe_api.StepFailure as f:
+                f.result.presentation.status = self.m.step.WARNING
+                presentation.status = self.m.step.WARNING
+
+    def clear_sticky_metadata(self) -> None:
+        """Removes sticky metadata from disk and Swarming cache so failed builds un-advertise the cache."""
+        if not self.m.buildbucket_util.is_tryjob:
+            return
+        try:
+            self.m.file.remove(
+                "remove disk sticky metadata",
+                self.sticky_metadata_path,
+            )
+        except recipe_api.StepFailure as f:
+            f.result.presentation.status = self.m.step.WARNING
+        try:
+            self.m.file.rmcontents(
+                "clear swarming shared_cache marker",
+                self.swarming_cache_dir,
+            )
+        except recipe_api.StepFailure as f:
+            f.result.presentation.status = self.m.step.WARNING
+
     def mount_shared_cache(
         self,
         step_name: str,
@@ -65,10 +291,25 @@ class GCEDiskManager(recipe_api.RecipeApi):
         cache_key: str | None = None,
         max_retained_generations: int | None = 2,
         timeout: int | None = None,
-    ) -> None:
+        allow_sticky_reuse: bool | None = None,
+    ) -> bool:
         if timeout is None:
             timeout = DEFAULT_MOUNT_TIMEOUT_SECS
-        with self.m.step.nest(step_name), self.m.context(infra_steps=True):
+        if allow_sticky_reuse is None:
+            allow_sticky_reuse = self.m.buildbucket_util.is_tryjob
+        with (
+            self.m.step.nest(step_name) as presentation,
+            self.m.context(infra_steps=True),
+        ):
+            if allow_sticky_reuse and self.check_sticky_cache(
+                builder_name, cache_key=cache_key
+            ):
+                presentation.step_text = "Reusing warm sticky shared cache disk"
+                presentation.properties["cache_status"] = "sticky_hit"
+                return True
+
+            self._sticky_mounted_at = int(self.m.time.time())
+            presentation.properties["cache_status"] = "cold_mount"
             # Clean up any leftover disks from previous cancelled/crashed builds first!
             try:
                 self.cleanup_shared_cache("cleanup leftover shared cache")
@@ -136,6 +377,7 @@ class GCEDiskManager(recipe_api.RecipeApi):
                         infra_step=True,
                         timeout=DEFAULT_WARMUP_TIMEOUT_SECS,
                     )
+            return False
 
     def save_cache_entry(
         self,

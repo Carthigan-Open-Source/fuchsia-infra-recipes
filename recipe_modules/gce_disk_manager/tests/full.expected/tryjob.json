@@ -1,7 +1,43 @@
 [
   {
     "cmd": [],
-    "name": "test mount shared cache"
+    "name": "test mount shared cache",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@cache_status@\"cold_mount\"@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "test mount shared cache.check sticky cache reuse",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@No sticky metadata found on cache disk@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "grep",
+      "-qs",
+      "/mnt/shared-cache ",
+      "/proc/mounts"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "test mount shared cache.check sticky cache reuse.check if shared cache is mounted",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
   },
   {
     "cmd": [],
@@ -320,7 +356,170 @@
   },
   {
     "cmd": [],
-    "name": "test mount shared cache with key"
+    "name": "record sticky shared cache metadata"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "{\"build_id\": \"8945511751514863184\", \"builder\": \"fake.x64-asan-subbuild\", \"cache_key\": \"board=x64/product=core/variants=asan\", \"mounted_at\": 1337000001, \"status\": \"SUCCESS\", \"timestamp\": 1337000003}",
+      "/mnt/shared-cache/.sticky_metadata.json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "record sticky shared cache metadata.write disk metadata",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@.sticky_metadata.json@{\"build_id\": \"8945511751514863184\", \"builder\": \"fake.x64-asan-subbuild\", \"cache_key\": \"board=x64/product=core/variants=asan\", \"mounted_at\": 1337000001, \"status\": \"SUCCESS\", \"timestamp\": 1337000003}@@@",
+      "@@@STEP_LOG_END@.sticky_metadata.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CACHE]/shared_cache"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "record sticky shared cache metadata.ensure swarming shared_cache dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "{\"build_id\": \"8945511751514863184\", \"builder\": \"fake.x64-asan-subbuild\", \"cache_key\": \"board=x64/product=core/variants=asan\", \"mounted_at\": 1337000001, \"status\": \"SUCCESS\", \"timestamp\": 1337000003}",
+      "[CACHE]/shared_cache/.sticky_metadata.json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "record sticky shared cache metadata.write swarming cache marker",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@.sticky_metadata.json@{\"build_id\": \"8945511751514863184\", \"builder\": \"fake.x64-asan-subbuild\", \"cache_key\": \"board=x64/product=core/variants=asan\", \"mounted_at\": 1337000001, \"status\": \"SUCCESS\", \"timestamp\": 1337000003}@@@",
+      "@@@STEP_LOG_END@.sticky_metadata.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "test mount shared cache with key",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@cache_status@\"cold_mount\"@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "test mount shared cache with key.check sticky cache reuse",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@Cache key mismatch: found test, expected board=x64/product=core/variants=asan@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "grep",
+      "-qs",
+      "/mnt/shared-cache ",
+      "/proc/mounts"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "test mount shared cache with key.check sticky cache reuse.check if shared cache is mounted",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "/mnt/shared-cache/.sticky_metadata.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "test mount shared cache with key.check sticky cache reuse.read sticky metadata",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@.sticky_metadata.json@{\"builder\": \"test\", \"cache_key\": \"test\", \"status\": \"SUCCESS\", \"timestamp\": 1337000000, \"mounted_at\": 1337000000}@@@",
+      "@@@STEP_LOG_END@.sticky_metadata.json@@@"
+    ]
   },
   {
     "cmd": [
@@ -412,6 +611,56 @@
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "/mnt/shared-cache/.sticky_metadata.json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "remove disk sticky metadata"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "rmcontents",
+      "[CACHE]/shared_cache"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "clear swarming shared_cache marker"
   },
   {
     "cmd": [

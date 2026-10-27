@@ -14,11 +14,14 @@ from RECIPE_MODULES.fuchsia import (
     utils as utils_module,
 )
 from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
     context as context_module,
     file as file_module,
+    json as json_module,
     path as path_module,
     raw_io as raw_io_module,
     step as step_module,
+    time as time_module,
 )
 
 from .api import GCEDiskManager as API
@@ -26,13 +29,16 @@ from .api import GCEDiskManager as API
 
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket: buildbucket_module.API
     buildbucket_util: buildbucket_util_module.API
     cipd_ensure: cipd_ensure_module.API
     context: context_module.API
     file: file_module.API
+    json: json_module.API
     path: path_module.API
     raw_io: raw_io_module.API
     step: step_module.API
+    time: time_module.API
     utils: utils_module.API
 
 

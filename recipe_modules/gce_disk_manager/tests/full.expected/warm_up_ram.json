@@ -1,7 +1,10 @@
 [
   {
     "cmd": [],
-    "name": "test mount shared cache"
+    "name": "test mount shared cache",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@cache_status@\"cold_mount\"@@@"
+    ]
   },
   {
     "cmd": [],
@@ -291,7 +294,10 @@
   },
   {
     "cmd": [],
-    "name": "test mount shared cache with key"
+    "name": "test mount shared cache with key",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@cache_status@\"cold_mount\"@@@"
+    ]
   },
   {
     "cmd": [

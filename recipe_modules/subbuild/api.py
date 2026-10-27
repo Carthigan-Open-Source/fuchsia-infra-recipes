@@ -522,13 +522,7 @@ class SubbuildApi(recipe_api.RecipeApi):
         'cores:32|44') or multi-zone fallbacks are used, the secondary fallback
         tier is capped at floor(8 / num_options).
         """
-        dimensions = [
-            common_pb2.RequestedDimension(
-                key="zone",
-                value=primary_zone,
-                expiration=duration_pb2.Duration(seconds=60),
-            )
-        ]
+        fallback_zones = [primary_zone]
         if len(valid_zones) > 1:
             # Swarming allows at most 8 dimension combinations per task slice.
             # If neither compiler_size nor cores is known, assume at least 2 options
@@ -548,14 +542,33 @@ class SubbuildApi(recipe_api.RecipeApi):
                 sorted_zones = sorted_zones[idx:] + sorted_zones[:idx]
             fallback_zones = sorted(sorted_zones[:max_zones])
 
-            if len(fallback_zones) > 1:
-                dimensions.append(
-                    common_pb2.RequestedDimension(
-                        key="zone",
-                        value="|".join(fallback_zones),
-                        expiration=duration_pb2.Duration(seconds=120),
-                    )
+        if self.m.buildbucket_util.is_tryjob:
+            # On tryjobs, skip the 60s single-zone primary_zone slice so the 60s
+            # Swarming sticky-cache slice can match warm bots across any valid
+            # snapshot zone, and cold fallbacks use the 120s multi-zone slice.
+            return [
+                common_pb2.RequestedDimension(
+                    key="zone",
+                    value="|".join(fallback_zones),
+                    expiration=duration_pb2.Duration(seconds=120),
                 )
+            ]
+
+        dimensions = [
+            common_pb2.RequestedDimension(
+                key="zone",
+                value=primary_zone,
+                expiration=duration_pb2.Duration(seconds=60),
+            )
+        ]
+        if len(fallback_zones) > 1:
+            dimensions.append(
+                common_pb2.RequestedDimension(
+                    key="zone",
+                    value="|".join(fallback_zones),
+                    expiration=duration_pb2.Duration(seconds=120),
+                )
+            )
         return dimensions
 
     def collect(

@@ -280,7 +280,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
         elif use_shared_cache:
             try:
                 path = api.gce_disk_manager.PD_SSD_CACHE_DIR
-                api.gce_disk_manager.mount_shared_cache(
+                is_sticky = api.gce_disk_manager.mount_shared_cache(
                     "mount shared cache",
                     api.buildbucket.build.builder.builder,
                     cache_key=cache_key,
@@ -289,6 +289,9 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
                     active_step = api.step.empty("shared cache active")
                     active_step.presentation.properties["cache_backend"] = (
                         "shared_cache"
+                    )
+                    active_step.presentation.properties["cache_status"] = (
+                        "sticky_hit" if is_sticky else "cold_mount"
                     )
             except api.step.StepFailure:
                 fallback_step = api.step.empty(
@@ -358,6 +361,14 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
         if use_shared_cache:
             if success:
                 try:
+                    api.gce_disk_manager.record_sticky_metadata(
+                        api.buildbucket.build.builder.builder,
+                        cache_key=cache_key,
+                        status="SUCCESS",
+                    )
+                except Exception:  # pragma: no cover
+                    pass
+                try:
                     api.gce_disk_manager.save_cache_entry(
                         "save cache entry",
                         api.buildbucket.build.builder.builder,
@@ -368,6 +379,10 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
                 except api.step.StepFailure:  # pragma: no cover
                     pass
             else:
+                try:
+                    api.gce_disk_manager.clear_sticky_metadata()
+                except Exception:  # pragma: no cover
+                    pass
                 try:
                     api.gce_disk_manager.cleanup_shared_cache(
                         "cleanup the shared cache"
