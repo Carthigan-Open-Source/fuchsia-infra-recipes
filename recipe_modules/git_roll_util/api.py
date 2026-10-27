@@ -61,7 +61,7 @@ FILTER_TAGS = [
     "Acked-by:",
     "Auto-Submit:",
     re.compile(r"\S*-Auto-Submit:"),
-    "Build-Only",
+    "Build-Only:",
     "CC:",
     "Change-Id:",
     "Commit:",
