@@ -323,3 +323,26 @@ step_result = api.step("run my tool", [...])
 if error_condition:
     step_result.presentation.status = api.step.FAILURE
 ```
+
+## Commit message footers and roller hygiene
+
+When introducing or modifying commit message footers recognized by recipes or
+CI (e.g. footers that control CQ, tryjobs, test selection, or build behavior,
+such as `Build-Only: true`):
+
+* **Update roller tag filters**: Consider whether to add the footer (with its
+  trailing colon, e.g. `"Build-Only:"`, so `_match_tag` matches only footer
+  keys rather than prose lines) to `FILTER_TAGS` in
+  `recipe_modules/git_roll_util/api.py` so single-commit rollers do not leak
+  developer or tryjob directives into roll commit messages.
+* **Check downstream submit requirements**: If the footer has an associated
+  Gerrit submit requirement (e.g. `No-Build-Only-Footer` in `All-Projects`),
+  check whether automated submitters (`uploader:copybara-worker@google.com`,
+  roller service accounts) or automated repos (`integration`) require an
+  exemption in `All-Projects`.
+* **Check Copybara label sanitization**: If the footer can appear in
+  repositories synchronized by Copybara, ensure it is added to
+  `labels_to_remove` (as the bare label name without a trailing colon, e.g.
+  `"Build-Only"`, since `metadata.remove_label` matches `^<label>:.*`) in
+  `_sanitize_integration_gerrit_labels` and `_sanitize_gerrit_labels` within
+  Copybara config.
