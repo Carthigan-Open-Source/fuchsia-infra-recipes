@@ -120,6 +120,12 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         # case a previous failure was spurious, e.g. failed due to a Gerrit
         # outage or some other reason besides a merge conflict.
         self._mergeability_cache = {}
+        # Maps a revision that auto-submit rebased in this build to the
+        # revision of the patchset the rebase created, so that `submit` can
+        # copy the old revision's retry state over to the new one.
+        # (`gerrit_dependency_satisfy` also calls `attempt_conflict_resolution`,
+        # so entries from those calls remain in the map unused.)
+        self._rebased_revisions: dict[str, str] = {}
         # Quota takeovers still allowed in the current iteration (shared across
         # all hosts), and active bot-voted CQ+2 runs seen so far in the
         # iteration per CQ config group. Both are reset by `_one_iteration`.
@@ -906,12 +912,12 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         """
         if not use_cache or revision not in self._mergeability_cache:
             self._mergeability_cache[revision] = self._attempt_conflict_resolution_impl(
-                change, gerrit_host, dry_run
+                revision, change, gerrit_host, dry_run
             )
         return self._mergeability_cache[revision]
 
     def _attempt_conflict_resolution_impl(
-        self, change: Change, gerrit_host: str, dry_run: bool
+        self, revision: str, change: Change, gerrit_host: str, dry_run: bool
     ) -> bool:
         change_id = self.m.url.unquote(change["id"])
         try:
@@ -947,7 +953,16 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             # approval from the change author.
             on_behalf_of_uploader=True,
         )
-        return rebase_step.retcode == 0
+        if rebase_step.retcode != 0:
+            return False
+        # Gerrit responds with the rebased change, including its new current
+        # revision.
+        new_revision = (rebase_step.json.output or {}).get("current_revision")
+        if new_revision:
+            self._rebased_revisions[revision] = new_revision
+        else:
+            rebase_step.presentation.step_text = "rebased, new revision unknown"
+        return True
 
     def _bot_run_limit(self, group: cq_config_pb2.ConfigGroup) -> int | None:
         """Returns the bot's max active CV runs in `group`, or None if unlimited."""
@@ -1110,6 +1125,9 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                     presentation.step_text = "merge conflict"
                     continue
 
+                # Note that if `attempt_conflict_resolution` rebased the
+                # change, `change` itself remains the pre-rebase snapshot for
+                # the rest of this pass.
                 group_name, tree_name, disable_reuse_footers, bot_run_limit = (
                     self._cq_config_for_change(
                         gerrit_host,
@@ -1275,6 +1293,23 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                 if bypass_quota:
                     self._bot_runs[group_name] += 1
                 submitted_changes.append(change)
+
+        # State is keyed by revision so that a new patchset uploaded by the
+        # author starts with a clean slate. A patchset created by our own
+        # rebase is not new work, though, so copy the final retry state of any
+        # rebased change seen in this pass to the new revision. Using `.get`
+        # (and keeping the old revision's entry until `filter_state` drops it
+        # after a day) means that if a later iteration reads a stale Gerrit
+        # index and still reports `old_rev`, any state update on `old_rev` is
+        # copied to `new_rev` too; once the index catches up and reports
+        # `new_rev`, `old_rev` is no longer in `changes` so `new_rev` is not
+        # overwritten.
+        for change in changes:
+            old_rev = change["current_revision"]
+            if new_rev := self._rebased_revisions.get(old_rev):
+                host_state.change_states[new_rev].CopyFrom(
+                    host_state.change_states[old_rev]
+                )
 
         return submitted_changes
 

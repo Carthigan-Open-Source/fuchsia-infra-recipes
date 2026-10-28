@@ -323,6 +323,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.gerrit_auto_submit.changes_query_test_data()
         + api.gerrit_auto_submit.changes_submitted_together_test_data()
         + api.gerrit_auto_submit.mergeable_test_data(mergeable=False)
+        + api.gerrit_auto_submit.rebase_test_data()
     )
 
     yield (
@@ -333,6 +334,96 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.gerrit_auto_submit.mergeable_test_data(mergeable=False)
         + api.gerrit_auto_submit.rebase_test_data(success=False)
         + api.post_process(post_process.DoesNotRun, "cq.3965.match-config")
+    )
+
+    # A rebase by auto-submit creates a new patchset. Its retry state must be
+    # copied from the rebased revision, otherwise the next iteration would
+    # treat the new patchset as a fresh change and skip the backoff, the
+    # closed-tree check and max_attempts. The old revision's entry is kept too
+    # in case the next iteration reads a stale Gerrit index.
+    rebased_revision = "27cc4558b5a3d3387dd11ee2df7a117e7e589999"
+    yield (
+        test("unmergeable_trivial_rebase_carries_over_state")
+        + api.gerrit_auto_submit.options(repeat_duration_seconds=10)
+        + api.gerrit_auto_submit.changes_query_test_data(iteration=0)
+        + api.gerrit_auto_submit.changes_submitted_together_test_data(iteration=0)
+        + api.gerrit_auto_submit.mergeable_test_data(iteration=0, mergeable=False)
+        + api.gerrit_auto_submit.rebase_test_data(
+            iteration=0, new_revision=rebased_revision
+        )
+        + api.gerrit_auto_submit.cq_success(iteration=0)
+        + api.gerrit_auto_submit.changes_query_test_data(
+            iteration=1, revision=rebased_revision
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data(iteration=1)
+        + api.post_process(post_process.MustRun, "0.cq.3965.set CQ+2")
+        + api.post_process(
+            post_process.MustRun,
+            "1.cq.3965.last attempt too recent, do not submit",
+        )
+        + api.post_process(post_process.DoesNotRun, "1.cq.3965.set CQ+2")
+        + api.post_process(SubmitAttemptsEquals, rebased_revision, 1)
+        + api.post_process(SubmitAttemptsEquals, DEFAULT_REVISION, 1)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        test("unmergeable_trivial_rebase_stale_index")
+        + api.gerrit_auto_submit.options(repeat_duration_seconds=10)
+        + builder_state(previous_state_retryable)
+        + api.luci_config.mock_config(
+            project="project",
+            config_name="commit-queue.cfg",
+            data=MOCK_COMMIT_QUEUE_CFG,
+            nesting="0.cq.3965",
+        )
+        + api.tree_status.get(
+            state="CLOSED",
+            tree_name="fuchsia",
+            prefix="0.cq.3965",
+        )
+        + api.gerrit_auto_submit.changes_query_test_data(iteration=0)
+        + api.gerrit_auto_submit.changes_submitted_together_test_data(iteration=0)
+        + api.gerrit_auto_submit.mergeable_test_data(iteration=0, mergeable=False)
+        + api.gerrit_auto_submit.rebase_test_data(
+            iteration=0, new_revision=rebased_revision
+        )
+        # Iteration 1's query hits a stale Gerrit index and still reports
+        # DEFAULT_REVISION, while the tree reopens so a vote happens on
+        # DEFAULT_REVISION. Using `.get` copies that update to
+        # `rebased_revision` too.
+        + api.tree_status.get(
+            state="OPEN",
+            tree_name="fuchsia",
+            prefix="1.cq.3965",
+        )
+        + api.gerrit_auto_submit.changes_query_test_data(iteration=1)
+        + api.gerrit_auto_submit.changes_submitted_together_test_data(iteration=1)
+        + api.gerrit_auto_submit.cq_success(iteration=1)
+        + api.post_process(
+            post_process.MustRun,
+            "0.cq.3965.tree closed, do not submit",
+        )
+        + api.post_process(post_process.MustRun, "1.cq.3965.set CQ+2")
+        + api.post_process(SubmitAttemptsEquals, rebased_revision, 2)
+        + api.post_process(SubmitAttemptsEquals, DEFAULT_REVISION, 2)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        test("unmergeable_trivial_rebase_unknown_revision")
+        + api.gerrit_auto_submit.options()
+        + api.gerrit_auto_submit.changes_query_test_data()
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data(mergeable=False)
+        + api.gerrit_auto_submit.rebase_test_data(new_revision=None)
+        + api.gerrit_auto_submit.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965.rebase",
+            "rebased, new revision unknown",
+        )
+        + api.post_process(post_process.DropExpectation)
     )
 
     yield (

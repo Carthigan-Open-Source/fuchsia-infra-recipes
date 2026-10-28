@@ -522,8 +522,19 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
         gerrit_host: str | None = None,
         iteration: int | None = None,
         change_num: int = 3965,
+        new_revision: str | None = "27cc4558b5a3d3387dd11ee2df7a117e7e589999",
     ) -> recipe_test_api.TestData:
-        return self.step_data(
-            f"{_step_name_prefix(gerrit_host, iteration)}cq.{change_num}.rebase",
-            retcode=0 if success else 1,
-        )
+        """Mocks the rebase step.
+
+        `new_revision` is the current revision Gerrit reports for the rebased
+        change.
+        """
+        step_name = f"{_step_name_prefix(gerrit_host, iteration)}cq.{change_num}.rebase"
+        retcode = 0 if success else 1
+        if success and new_revision:
+            return self.step_data(
+                step_name,
+                self.m.json.output({"current_revision": new_revision}),
+                retcode=retcode,
+            )
+        return self.step_data(step_name, retcode=retcode)
