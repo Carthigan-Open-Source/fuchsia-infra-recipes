@@ -1169,6 +1169,7 @@
       }
     },
     "name": "upload skipped test results.QEMU",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1885,6 +1886,7 @@
       }
     },
     "name": "launch/collect.0.process results.QEMU.tefmocheck",
+    "timeout": 300,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2177,6 +2179,7 @@
       }
     },
     "name": "launch/collect.0.process results.QEMU.upload to resultdb",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2506,6 +2509,7 @@
       }
     },
     "name": "launch/collect.1.process results.QEMU.tefmocheck",
+    "timeout": 300,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2674,6 +2678,7 @@
       }
     },
     "name": "launch/collect.1.process results.QEMU.upload to resultdb",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2914,6 +2919,7 @@
       }
     },
     "name": "test without CL.upload skipped test results.QEMU",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -3430,6 +3436,7 @@
       }
     },
     "name": "test without CL.launch/collect.0.process results.QEMU.tefmocheck",
+    "timeout": 300,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
     ]
@@ -3598,6 +3605,7 @@
       }
     },
     "name": "test without CL.launch/collect.0.process results.QEMU.upload to resultdb",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
     ]
@@ -3927,6 +3935,7 @@
       }
     },
     "name": "test without CL.launch/collect.1.process results.QEMU.tefmocheck",
+    "timeout": 300,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
     ]
@@ -4095,6 +4104,7 @@
       }
     },
     "name": "test without CL.launch/collect.1.process results.QEMU.upload to resultdb",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@5@@@"
     ]

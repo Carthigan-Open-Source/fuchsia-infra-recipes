@@ -1677,6 +1677,7 @@
       }
     },
     "name": "launch/collect.0.process results.affected:Shard1.tefmocheck",
+    "timeout": 300,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2561,6 +2562,7 @@
       }
     },
     "name": "launch/collect.1.process results.affected:Shard1.tefmocheck",
+    "timeout": 300,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2884,6 +2886,7 @@
       }
     },
     "name": "launch/collect.1.process results.affected:Shard1.upload to resultdb",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]

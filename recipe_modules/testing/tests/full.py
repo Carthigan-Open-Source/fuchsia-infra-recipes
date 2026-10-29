@@ -271,6 +271,81 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
     )
 
+    # Per-shard result-processing steps for the single shard used by the
+    # result_processing_test() cases below.
+    process_results_prefix = "launch/collect.0.process results.fuchsia-0000"
+    resultdb_upload_step = f"{process_results_prefix}.upload to resultdb"
+    tefmocheck_step = f"{process_results_prefix}.tefmocheck"
+    process_results_exception_step = f"{process_results_prefix}.exception"
+
+    def result_processing_test(name: str) -> recipe_test_api.TestData:
+        """Returns a single-shard test whose result processing fails.
+
+        Exceptions raised by Task.process_result() are caught by
+        swarming_retry and recorded as a failed attempt, surfaced as that
+        attempt's "exception" step. Callers add step data for the failing
+        step via summation.
+        """
+        return (
+            api.buildbucket_util.test(name, status="FAILURE")
+            + api.testsharder.execute(
+                "load test shards",
+                shards=[
+                    api.testsharder.shard(
+                        name="fuchsia-0000",
+                        dimensions=dict(device_type="QEMU"),
+                    ),
+                ],
+            )
+            + api.testing.task_retry_step_data(
+                [
+                    api.swarming.task_result(
+                        id="610",
+                        name="fuchsia-0000",
+                        outputs=test_task_outputs,
+                    ),
+                ]
+            )
+            + api.testing.test_step_data(shard_name="fuchsia-0000", iteration=0)
+            + api.post_process(post_process.MustRun, process_results_exception_step)
+        )
+
+    yield (
+        result_processing_test("resultdb_upload_timeout")
+        + api.step_data(resultdb_upload_step, times_out_after=60 * 60)
+        + api.post_process(post_process.StepException, resultdb_upload_step)
+        + api.post_process(
+            post_process.StepSummaryEquals,
+            process_results_exception_step,
+            "upload to resultdb timed out after 10m",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        result_processing_test("resultdb_upload_failure")
+        + api.step_data(resultdb_upload_step, retcode=1)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        result_processing_test("tefmocheck_timeout")
+        + api.step_data(tefmocheck_step, times_out_after=60 * 60)
+        + api.post_process(post_process.StepException, tefmocheck_step)
+        + api.post_process(
+            post_process.StepSummaryEquals,
+            process_results_exception_step,
+            "tefmocheck timed out after 5m",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        result_processing_test("tefmocheck_failure")
+        + api.step_data(tefmocheck_step, retcode=1)
+        + api.post_process(post_process.DropExpectation)
+    )
+
     # fuchsia-0000 passes the first time.
     # fuchsia-0001 has tests that always fail.
     # fuchsia-0002 always times out.

@@ -1078,6 +1078,7 @@
       }
     },
     "name": "upload skipped test results.unaffected:NUC",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -1740,6 +1741,7 @@
       }
     },
     "name": "launch/collect.0.process results.QEMU.tefmocheck",
+    "timeout": 300,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -2032,6 +2034,7 @@
       }
     },
     "name": "launch/collect.0.process results.QEMU.upload to resultdb",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]

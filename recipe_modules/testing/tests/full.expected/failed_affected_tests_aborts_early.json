@@ -2351,6 +2351,7 @@
       }
     },
     "name": "launch/collect.0.process results.fuchsia-0001.tefmocheck",
+    "timeout": 300,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -3333,6 +3334,7 @@
       }
     },
     "name": "launch/collect.1.process results.affected:fuchsia-0000.tefmocheck",
+    "timeout": 300,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -3716,6 +3718,7 @@
       }
     },
     "name": "launch/collect.1.process results.affected:fuchsia-0000.upload to resultdb",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -4005,6 +4008,7 @@
       }
     },
     "name": "launch/collect.1.process results.fuchsia-0003.tefmocheck",
+    "timeout": 300,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -4388,6 +4392,7 @@
       }
     },
     "name": "launch/collect.1.process results.fuchsia-0003.upload to resultdb",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -4795,6 +4800,7 @@
       }
     },
     "name": "launch/collect.2.process results.affected:fuchsia-0002.tefmocheck",
+    "timeout": 300,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]
@@ -4965,6 +4971,7 @@
       }
     },
     "name": "launch/collect.2.process results.affected:fuchsia-0002.upload to resultdb",
+    "timeout": 600,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
     ]

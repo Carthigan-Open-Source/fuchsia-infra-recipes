@@ -33,6 +33,14 @@ TEST_SUMMARY_JSON = "summary.json"
 MAX_FAILING_TESTS_PER_TASK = 20
 MAX_FAILING_TESTS_PER_BUILD = 100
 
+# Timeouts for per-shard result-processing steps, which otherwise have no
+# bound and can hang until the build's execution timeout (e.g. during a
+# ResultDB slowdown). Measured over 5 days (n~=50k each), `upload to resultdb`
+# had a p99 of 55s and `tefmocheck` had a p99 of 16s (max 1,043s), so these
+# leave a large margin.
+RESULTDB_UPLOAD_TIMEOUT_SECS = 10 * 60
+TEFMOCHECK_TIMEOUT_SECS = 5 * 60
+
 # Property used to pass the CAS digest of test coverage metadata between builds.
 TEST_CATEGORY_CAS_DIGEST_PROPERTY = "test_category_cas_digest"
 
@@ -448,13 +456,22 @@ class FuchsiaTestResults:
         for artifact in self.resultdb_artifacts:
             cmd += ["--invocation-artifact", artifact]
 
-        self._api.step(
-            step_name,
-            self._api.resultdb.wrap(
-                cmd, base_variant=variants, include=True, inherit_sources=True
-            ),
-            infra_step=True,
-        )
+        try:
+            self._api.step(
+                step_name,
+                self._api.resultdb.wrap(
+                    cmd, base_variant=variants, include=True, inherit_sources=True
+                ),
+                infra_step=True,
+                timeout=RESULTDB_UPLOAD_TIMEOUT_SECS,
+            )
+        except self._api.step.StepFailure as e:
+            if not e.had_timeout:
+                raise
+            raise self._api.step.InfraFailure(
+                f"{step_name} timed out after "
+                f"{nice_duration(RESULTDB_UPLOAD_TIMEOUT_SECS)}"
+            ) from e
 
     def upload_snapshot(self, gcs_bucket: str) -> None:
         snapshot_path = self.results_dir / self._api.testing_requests.SNAPSHOT_NAME
@@ -701,11 +718,19 @@ class Task(swarming_retry_api.TriggeredTask):
         tefmocheck_cmd.extend(
             ("-json-output", self._api.json.output(add_json_log=False))
         )
-        summary = self._api.step(
-            "tefmocheck",
-            tefmocheck_cmd,
-            step_test_data=lambda: self._api.json.test_api.output({}),
-        ).json.output
+        try:
+            summary = self._api.step(
+                "tefmocheck",
+                tefmocheck_cmd,
+                step_test_data=lambda: self._api.json.test_api.output({}),
+                timeout=TEFMOCHECK_TIMEOUT_SECS,
+            ).json.output
+        except self._api.step.StepFailure as e:
+            if not e.had_timeout:
+                raise
+            raise self._api.step.InfraFailure(
+                f"tefmocheck timed out after {nice_duration(TEFMOCHECK_TIMEOUT_SECS)}"
+            ) from e
 
         tags = dict(tag.split(":", 1) for tag in self._request.tags)
         env_name = tags[self._api.testing_requests.TEST_ENVIRONMENT_TAG_NAME]
