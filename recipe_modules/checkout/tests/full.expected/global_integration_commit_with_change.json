@@ -620,6 +620,7 @@
       "import",
       "-name",
       "integration",
+      "-overwrite=true",
       "-revision",
       "base-revision",
       "minimal",

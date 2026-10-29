@@ -411,6 +411,7 @@
       "import",
       "-name",
       "integration",
+      "-overwrite=true",
       "-revision",
       "lkgrevision",
       "integration",

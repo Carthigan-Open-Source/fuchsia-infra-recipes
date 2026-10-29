@@ -365,6 +365,7 @@
       "import",
       "-name",
       "integration",
+      "-overwrite=true",
       "-revision",
       "base_revision",
       "minimal",

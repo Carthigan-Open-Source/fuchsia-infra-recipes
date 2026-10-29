@@ -765,6 +765,7 @@
       "import",
       "-name",
       "integration",
+      "-overwrite=true",
       "-revision",
       "h3ll0",
       "minimal",

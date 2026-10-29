@@ -860,7 +860,10 @@ class CheckoutApi(recipe_api.RecipeApi):
             remote,
             name=project,
             revision=base_manifest_revision,
-            overwrite=use_incremental_cache,
+            # Always overwrite .jiri_manifest to ensure warm caches (such as
+            # persistent disks or Swarming bot caches) don't retain a stale
+            # manifest from a prior build.
+            overwrite=True,
         )
 
         # Resets the checkout to make sure that nothing remains in the cache

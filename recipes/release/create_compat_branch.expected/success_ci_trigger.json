@@ -608,6 +608,7 @@
       "/path/to/tmp/",
       "-j=8",
       "import",
+      "-overwrite=true",
       "-revision",
       "h3ll0",
       "integration",

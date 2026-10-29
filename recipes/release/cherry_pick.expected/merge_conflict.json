@@ -309,6 +309,7 @@
       "import",
       "-name",
       "bar-integration",
+      "-overwrite=true",
       "-revision",
       "h3ll0",
       "bar-manifest",

@@ -662,6 +662,7 @@
       "import",
       "-name",
       "third_party/prebuilts",
+      "-overwrite=true",
       "-revision",
       "h3ll0",
       "third_party/prebuilts",

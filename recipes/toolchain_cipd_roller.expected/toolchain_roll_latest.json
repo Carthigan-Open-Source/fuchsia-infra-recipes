@@ -414,6 +414,7 @@
       "import",
       "-name",
       "fuchsia",
+      "-overwrite=true",
       "-revision",
       "h3ll0",
       "minimal",

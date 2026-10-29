@@ -309,6 +309,7 @@
       "import",
       "-name",
       "integration",
+      "-overwrite=true",
       "-revision",
       "foo",
       "integration",
