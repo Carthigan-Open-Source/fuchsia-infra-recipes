@@ -29,6 +29,10 @@ DEFAULT_TOOLS = [
     "rustc-dev",
     "rustdoc",
     "rustfmt",
+    # FIXME: Remove "src" once all branches (including stable) include
+    # https://github.com/rust-lang/rust/pull/162423, which renamed the
+    # `src` install step to `rust-src`.
+    "src",
 ]
 
 FUCHSIA_TRIPLE_TO_GN_ARCH = {
