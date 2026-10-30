@@ -22,7 +22,7 @@ from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from urllib.parse import urlparse
 
-from recipe_engine import config_types, recipe_api, recipe_test_api
+from recipe_engine import config_types, post_process, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
     build as build_pb2,
@@ -81,37 +81,27 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
 
 PROPERTIES = InputProperties
 
+
 PROJECTS_TEST_DATA_TEMPLATE = [
     {
         "name": "foo",
         "path": "{start_dir}/local/path/to/foo",
         "remote": "https://fuchsia.googlesource.com/foo",
-        "revision": "snapme",
+        "revision": "foo_rev",
         "manifest": "local/path/to/foo/manifest",
     },
     {
         "name": "bar",
         "path": "{start_dir}/local/path/to/bar",
         "remote": "https://fuchsia.googlesource.com/bar",
-        # Simulate revision that does not need snapping.
-        "revision": "deadbeef",
+        "revision": "bar_rev",
         "manifest": "local/path/to/bar/manifest",
     },
     {
-        # This should always be skipped.
-        "name": "integration",
-        "path": "{start_dir}/local/path/to/integration",
-        "remote": "https://fuchsia.googlesource.com/integration",
-        "revision": "skipme",
-        "manifest": "local/path/to/integration/manifest",
-    },
-    {
-        # TODO(fxbug.dev/385378627): Remove this when removing the special case
-        # for treating fuchsia as an <import>.
         "name": "fuchsia",
         "path": "{start_dir}/local/path/to/fuchsia",
         "remote": "https://fuchsia.googlesource.com/fuchsia",
-        "revision": "snapme",
+        "revision": "fuchsia_rev",
         "manifest": "local/path/to/foo/manifest",
     },
 ]
@@ -363,38 +353,22 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
             push=False,
         )
 
-    snapped_project_paths = []
-    if props.snap_projects:
+    if props.repos_to_snap:
         with api.step.nest("snap projects"), api.context(infra_steps=True):
-            snapped_project_paths = snap_projects(
+            snap_projects(
                 api=api,
                 target_branch=props.target_branch,
                 checkout_root=checkout.root_dir,
                 integration_project=props.project,
                 integration_root=integration_root,
-                subimports=props.subimports,
+                repos_to_snap=props.repos_to_snap,
+                dryrun=props.dryrun,
             )
-            for path in snapped_project_paths:
-                with api.context(cwd=path):
-                    api.git.push(
-                        step_name="push commit",
-                        refs=f"HEAD:refs/heads/{props.target_branch}",
-                        dryrun=props.dryrun,
-                    )
 
     with (
         api.context(cwd=integration_root, infra_steps=True),
         api.step.nest("push integration") as presentation,
     ):
-        # Squash integration snap and project snaps together.
-        if snapped_project_paths:
-            api.git.add(step_name="add project snaps", add_all=True)
-            api.git.commit(
-                step_name="squash project snaps",
-                amend=True,
-                no_edit=True,
-            )
-
         release_revision = api.git.get_hash()
         # Tag the snap commit.
         api.git.tag(release_version.tag_name, step_name="tag release")
@@ -440,11 +414,11 @@ def snap_projects(
     checkout_root: config_types.Path,
     integration_project: str,
     integration_root: config_types.Path,
-    subimports: Sequence[InputProperties.SubimportRepo],
-) -> list[config_types.Path]:
-    """Snap any existing project branches to their global integration revisions.
-    Sync manifest revisions in global integration to their new snap revisions
-    created by the snaps.
+    repos_to_snap: Sequence[InputProperties.RepoToSnap],
+    dryrun: bool,
+) -> None:
+    """Snap project branches to their global integration revisions, reconcile
+    manifest pins in topological order, and push the snapped branches.
 
     Args:
         api: Recipe API object.
@@ -452,11 +426,9 @@ def snap_projects(
         checkout_root: Path including all project checkouts.
         integration_project: Name of the integration project.
         integration_root: Path to the integration checkout.
-        subimports: Subimport repos pinned as <import> elements in
-            integration.git.
-
-    Returns:
-        Paths of snapped project directories.
+        repos_to_snap: Repos to snap, in topological order (children before
+            parents).
+        dryrun: Whether to dry-run git pushes.
     """
     with api.context(cwd=checkout_root):
         # Format test data with start directory.
@@ -464,75 +436,80 @@ def snap_projects(
         for project in PROJECTS_TEST_DATA_TEMPLATE:
             project["path"] = project["path"].format(start_dir=start_dir)
         projects = api.jiri.project(
+            projects=[r.name for r in repos_to_snap],
             list_remote=True,
             test_data=PROJECTS_TEST_DATA_TEMPLATE,
         ).json.output
+    projects_by_name = {p["name"]: p for p in projects}
+    project_roots = {
+        integration_project: integration_root,
+        **{p["name"]: api.path.cast_to_path(p["path"]) for p in projects},
+    }
 
-    project_paths = []
-    for project in projects:
-        if project["name"] == integration_project:
-            continue
-        project_remote = api.sso.sso_to_https(project["remote"])
-        project_branch_revision = api.git.get_remote_branch_head(
-            step_name=f"get {project['name']} branch HEAD",
-            url=project_remote,
+    for repo in repos_to_snap:
+        project = projects_by_name[repo.name]
+        api.git.snap_branch(
+            step_name=f"snap {repo.name}",
+            snap_ref=project["revision"],
             branch=target_branch,
+            message=api.release.format_commit_message(
+                f"Snap to {api.release.shorten_revision(project['revision'])}"
+            ),
+            path=project_roots[repo.name],
+            push=False,
         )
-        if project_branch_revision:
-            project_path = api.path.cast_to_path(project["path"])
-            # Snap to target project revision.
-            api.git.snap_branch(
-                step_name=f"snap {project['name']}",
-                snap_ref=project["revision"],
-                branch=target_branch,
-                message=api.release.format_commit_message(
-                    f"Snap to {api.release.shorten_revision(project['revision'])}"
-                ),
-                path=project_path,
-                push=False,
-            )
 
-            with api.context(cwd=project_path):
-                new_project_revision = api.git.get_hash()
-                # Skip if the snap revision, target project revision, and remote
-                # revision are all equal. This means that the project branch is
-                # already consistent with integration.
-                if (
-                    new_project_revision
-                    == project["revision"]
-                    == project_branch_revision
-                ):
+    # Now that all repos have been snapped to their target trees, walk them in
+    # topological order (children before parents). If a repo's HEAD changed from
+    # the revision originally pinned by Jiri, update its pin in the parent
+    # repo's manifest and squash that edit into the parent repo's snap commit
+    # before the parent repo's own HEAD is read and pinned into *its* parent.
+    with api.step.nest("reconcile pins"):
+        for repo in repos_to_snap:
+            with api.step.nest(repo.name):
+                project = projects_by_name[repo.name]
+                with api.context(cwd=project_roots[repo.name]):
+                    new_revision = api.git.get_hash()
+                if new_revision == project["revision"]:
                     continue
-            # For snapped project, sync its manifest revision to the new revision
-            # created by the snap.
-            with api.context(cwd=checkout_root):
-                subimport_manifest = None
-                for subimport in subimports:
-                    if (
-                        project["name"] == subimport.name
-                        and "/integration/" not in project["manifest"]
-                    ):
-                        # This hack is necessary because some repos (e.g.
-                        # fuchsia.git, vendor/google) are pinned as an <import>
-                        # rather than a <project> in integration.git.
-                        # TODO(fxbug.dev/385378627): Remove this hack by
-                        # automatically detecting when a repository is pinned as an
-                        # <import>.
-                        subimport_manifest = integration_root / subimport.import_in
-                        break
 
-                if subimport_manifest:
-                    api.jiri.edit_manifest(
-                        manifest=subimport_manifest,
-                        imports={project["name"]: new_project_revision},
+                parent_root = project_roots[repo.parent_project]
+                manifest = parent_root / repo.parent_manifest
+                with api.context(cwd=checkout_root):
+                    if repo.is_import:
+                        api.jiri.edit_manifest(
+                            manifest=manifest,
+                            imports={repo.name: new_revision},
+                        )
+                    else:
+                        api.jiri.edit_manifest(
+                            manifest=manifest,
+                            projects={repo.name: new_revision},
+                        )
+                with api.context(cwd=parent_root):
+                    api.git.add(
+                        step_name=f"add {repo.name} snap to {repo.parent_project}",
+                        add_all=True,
                     )
-                else:
-                    api.jiri.edit_manifest(
-                        manifest=project["manifest"],
-                        projects={project["name"]: new_project_revision},
+                    # It's safe to amend HEAD because the only scenario where we
+                    # get here without an existing commit in our local client is
+                    # if a subproject has changes but its parent doesn't, which
+                    # shouldn't be possible: if the parent is the same as it was
+                    # before the snap, then the child must be too, since we use
+                    # the pin in the parent to fetch the child!
+                    api.git.commit(
+                        step_name=f"squash {repo.name} snap into {repo.parent_project}",
+                        amend=True,
+                        no_edit=True,
                     )
-            project_paths.append(project_path)
-    return project_paths
+
+    for repo in repos_to_snap:
+        with api.context(cwd=project_roots[repo.name]):
+            api.git.push(
+                step_name=f"push {repo.name}",
+                refs=f"HEAD:refs/heads/{target_branch}",
+                dryrun=dryrun,
+            )
 
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
@@ -541,6 +518,26 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     default_manifest = "integration"
     default_remote = "sso://fuchsia/integration"
     default_branch = "releases/targetbranch"
+    default_repos_to_snap = [
+        {
+            "name": "bar",
+            "parent_project": "fuchsia",
+            "parent_manifest": "manifests/bar",
+            "is_import": False,
+        },
+        {
+            "name": "fuchsia",
+            "parent_project": "integration",
+            "parent_manifest": "fuchsia/stem",
+            "is_import": True,
+        },
+        {
+            "name": "foo",
+            "parent_project": "integration",
+            "parent_manifest": "foo/import",
+            "is_import": True,
+        },
+    ]
     empty_output = api.raw_io.stream_output_text("")
     branch_does_not_exist = api.step_data(
         "check inputs.get target branch HEAD",
@@ -685,15 +682,74 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             manifest=default_manifest,
             remote=default_remote,
             downstream_builders=["a/b/c"],
-            snap_projects=True,
+            repos_to_snap=default_repos_to_snap,
         )
         + revision_has_no_release_history
         + tip_of_target_branch_has_version
         + remote_version_tag_does_not_exist
         + no_matching_source_version
         + api.step_data(
-            "snap projects.get bar branch HEAD",
-            api.raw_io.stream_output_text("deadbeef\trefs/heads/branch"),
+            "snap projects.reconcile pins.bar.git rev-parse",
+            api.raw_io.stream_output_text("bar_snapped"),
+        )
+        + api.step_data(
+            "snap projects.reconcile pins.fuchsia.git rev-parse",
+            api.raw_io.stream_output_text("fuchsia_snapped"),
+        )
+        + api.step_data(
+            "snap projects.reconcile pins.foo.git rev-parse",
+            api.raw_io.stream_output_text("foo_snapped"),
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "snap projects.reconcile pins.bar.jiri edit",
+            [
+                "-project",
+                "bar=bar_snapped",
+                "[START_DIR]/local/path/to/fuchsia/manifests/bar",
+            ],
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "snap projects.reconcile pins.bar.squash bar snap into fuchsia",
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "snap projects.reconcile pins.fuchsia.jiri edit",
+            [
+                "-import",
+                "fuchsia=fuchsia_snapped",
+                "[START_DIR]/fuchsia/integration/fuchsia/stem",
+            ],
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "snap projects.reconcile pins.fuchsia.squash fuchsia snap into integration",
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "snap projects.reconcile pins.foo.jiri edit",
+            [
+                "-import",
+                "foo=foo_snapped",
+                "[START_DIR]/fuchsia/integration/foo/import",
+            ],
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "snap projects.reconcile pins.foo.squash foo snap into integration",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "snap projects.push bar",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "snap projects.push fuchsia",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "snap projects.push foo",
         )
     )
 
@@ -706,17 +762,45 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             manifest=default_manifest,
             remote=default_remote,
             rollback=True,
-            snap_projects=True,
-            subimports=[
-                {"name": "foo", "import_in": "foo/import"},
-                {"name": "fuchsia", "import_in": "fuchsia/stem"},
-            ],
+            repos_to_snap=default_repos_to_snap,
         )
         + rollback_source_version
         + rollback_branch_version
         + rollback_target_version
         + remote_version_tag_does_not_exist
         + no_matching_source_version
+        + api.step_data(
+            "snap projects.snap foo.git rev-parse",
+            api.raw_io.stream_output_text("foo_rev"),
+        )
+        + api.step_data(
+            "snap projects.reconcile pins.bar.git rev-parse",
+            api.raw_io.stream_output_text("bar_snapped"),
+        )
+        + api.step_data(
+            "snap projects.reconcile pins.fuchsia.git rev-parse",
+            api.raw_io.stream_output_text("fuchsia_snapped"),
+        )
+        + api.step_data(
+            "snap projects.reconcile pins.foo.git rev-parse",
+            api.raw_io.stream_output_text("foo_rev"),
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "snap projects.reconcile pins.bar.squash bar snap into fuchsia",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "snap projects.reconcile pins.fuchsia.squash fuchsia snap into integration",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "snap projects.reconcile pins.foo.jiri edit",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "snap projects.reconcile pins.foo.squash foo snap into integration",
+        )
     )
 
     yield (
@@ -728,7 +812,6 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             manifest=default_manifest,
             remote=default_remote,
             rollback=True,
-            snap_projects=True,
         )
         + rollback_source_version
         + invalid_rollback_branch_version
@@ -742,12 +825,44 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             project=default_project,
             manifest=default_manifest,
             remote=default_remote,
-            snap_projects=True,
+            repos_to_snap=default_repos_to_snap,
         )
         + source_version
         + source_version_is_previous_version
         + remote_version_tag_does_not_exist
         + matching_source_version
+        + api.step_data(
+            "snap projects.snap bar.git rev-parse",
+            api.raw_io.stream_output_text("bar_rev"),
+        )
+        + api.step_data(
+            "snap projects.reconcile pins.bar.git rev-parse",
+            api.raw_io.stream_output_text("bar_rev"),
+        )
+        + api.step_data(
+            "snap projects.reconcile pins.fuchsia.git rev-parse",
+            api.raw_io.stream_output_text("fuchsia_snapped"),
+        )
+        + api.step_data(
+            "snap projects.reconcile pins.foo.git rev-parse",
+            api.raw_io.stream_output_text("foo_snapped"),
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "snap projects.reconcile pins.bar.jiri edit",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "snap projects.reconcile pins.bar.squash bar snap into fuchsia",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "snap projects.reconcile pins.fuchsia.squash fuchsia snap into integration",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "snap projects.reconcile pins.foo.squash foo snap into integration",
+        )
     )
     yield (
         api.test("mismatched_milestones")
@@ -758,7 +873,6 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             manifest=default_manifest,
             remote=default_remote,
             must_match_milestone=True,
-            snap_projects=True,
         )
         + revision_has_no_release_history
         + remote_version_tag_does_not_exist
