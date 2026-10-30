@@ -44,8 +44,8 @@ PROPERTIES = InputProperties
 DEFAULT_LEASE_DURATION_MINUTES = 60
 MAX_LEASE_DURATION_MINUTES = 60
 
-# Default pool
-DEFAULT_POOL = "fuchsia.tests"
+# Pool to lease devices from.
+LEASE_POOL = "fuchsia.tests.lease"
 
 # Allowed device types. Only devices that have fuchsia cell host testbeds can be leased.
 ALLOWED_DEVICE_TYPES = {"Iris"}
@@ -86,7 +86,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         )
 
     dimensions = {
-        "pool": props.pool or DEFAULT_POOL,
+        "pool": LEASE_POOL,
         "host_isolation": "cell",
     }
     if props.target_bot_id:
@@ -214,15 +214,6 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         api.test("disallowed_device_type", status="FAILURE")
         + api.properties(
             device_type="unsupported",
-            service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
-        )
-    )
-
-    yield (
-        api.test("custom_pool")
-        + api.properties(
-            device_type="Iris",
-            pool="fuchsia.custom.pool",
             service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
         )
     )

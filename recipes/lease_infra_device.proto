@@ -13,7 +13,7 @@ message InputProperties {
   string device_type = 1;
   // The duration of the lease in minutes. Default and max is 60.
   int32 lease_duration_minutes = 2;
-  // The pool to get devices from. Defaults to fuchsia.tests.
+  // DEPRECATED: Ignored. Devices are always leased from fuchsia.tests.lease.
   string pool = 3;
   // REQUIRED. The service account to use for the lease.
   string service_account = 4;
