@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from typing import Any
 from urllib.parse import urlparse
 
-from recipe_engine import config_types, recipe_api, recipe_test_api
+from recipe_engine import config_types, post_process, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import common
 from PB.recipe_engine.result import RawResult
@@ -121,6 +121,9 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
     # The android_downloader tool doesn't expect all of the artifact metadata,
     # so this formats them into a dict<string><array<string>> for consumption.
     ad_artifacts = defaultdict(list)
+    file_specs_by_key: dict[tuple[str, str], list[AndroidBuildArtifactSpec]] = (
+        defaultdict(list)
+    )
     for artifact_spec in props.artifact_specs:
         # The paths of source artifacts lie within the checkout, so skip those
         # as artifact paths to be downloaded, but include the (templated)
@@ -133,7 +136,14 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
         if artifact_spec.HasField("source"):
             ad_artifacts[artifact_spec.target] += ["manifest_{bid}.xml"]
         elif artifact_spec.HasField("file") or artifact_spec.HasField("archive"):
-            ad_artifacts[artifact_spec.target] += [artifact_spec.file_path]
+            if artifact_spec.file_path not in ad_artifacts[artifact_spec.target]:
+                # Avoid downloading the same artifact multiple times when multiple
+                # specs share the same (target, file_path) with different cipd_paths.
+                ad_artifacts[artifact_spec.target] += [artifact_spec.file_path]
+            if artifact_spec.HasField("file"):
+                file_specs_by_key[
+                    (artifact_spec.target, artifact_spec.file_path)
+                ].append(artifact_spec)
 
     luci_auth = api.cipd_ensure(
         api.resource("luci_auth/cipd.ensure"),
@@ -190,7 +200,14 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
         pkg: api.path.mkdtemp(pkg.replace("/", "-")) for pkg in all_cipd_packages
     }
 
-    apply_transformations(api, props.artifact_specs, bid, download_root, pkg_to_path)
+    apply_transformations(
+        api,
+        props.artifact_specs,
+        file_specs_by_key,
+        bid,
+        download_root,
+        pkg_to_path,
+    )
 
     # Report version history before setting any `version:` tags on CIPD.
     # This ensures if the recipe crashes before a version is reported, the next run of this recipe
@@ -329,6 +346,7 @@ def check_if_build_exists(
 def apply_transformations(
     api: DEPS,
     artifacts: Iterable[AndroidBuildArtifactSpec],
+    file_specs_by_key: dict[tuple[str, str], list[AndroidBuildArtifactSpec]],
     bid: str,
     download_root: config_types.Path,
     pkg_to_path: Mapping[str, config_types.Path],
@@ -399,36 +417,31 @@ def apply_transformations(
                             f,
                             pkg_to_path[artifact.cipd_path] / api.path.basename(f),
                         )
-            else:
-                if artifact.HasField("source"):
-                    # Parse this target's manifest if we haven't yet parsed any.
-                    if not projects:
-                        manifest = artifact_dir / f"manifest_{bid}.xml"
-                        projects = parse_manifest(api, manifest)
+            elif artifact.HasField("source"):
+                # Parse this target's manifest if we haven't yet parsed any.
+                if not projects:
+                    manifest = artifact_dir / f"manifest_{bid}.xml"
+                    projects = parse_manifest(api, manifest)
 
-                    if artifact.source.project not in projects:  # pragma: no cover
-                        raise api.step.InfraFailure(
-                            f"Unknown project: {artifact.source.project}"
-                        )
-
-                    # Fetch the desired file from Gitiles.
-                    project = projects[artifact.source.project]
-                    file_contents = api.gitiles.fetch(
-                        host=project.host,
-                        project=project.name,
-                        path=fp,
-                        ref=project.revision,
-                        test_data=f"file contents of {fp}",
+                if artifact.source.project not in projects:  # pragma: no cover
+                    raise api.step.InfraFailure(
+                        f"Unknown project: {artifact.source.project}"
                     )
-                    file_src = api.path.mkstemp()
-                    api.file.write_raw(f"write {fp}", file_src, file_contents)
-                    destination = artifact.source.destination
-                else:
-                    destination = artifact.file.destination
-                    if artifact.file.executable:
-                        api.file.chmod(f"make {fp} executable", file_src, "0755")
 
-                file_dest = pkg_to_path[artifact.cipd_path] / (destination or fp)
+                # Fetch the desired file from Gitiles.
+                project = projects[artifact.source.project]
+                file_contents = api.gitiles.fetch(
+                    host=project.host,
+                    project=project.name,
+                    path=fp,
+                    ref=project.revision,
+                    test_data=f"file contents of {fp}",
+                )
+                file_src = api.path.mkstemp()
+                api.file.write_raw(f"write {fp}", file_src, file_contents)
+                file_dest = pkg_to_path[artifact.cipd_path] / (
+                    artifact.source.destination or fp
+                )
                 api.file.ensure_directory(
                     f"ensure destination {file_dest}", api.path.dirname(file_dest)
                 )
@@ -437,6 +450,38 @@ def apply_transformations(
                     file_src,
                     file_dest,
                 )
+            else:
+                file_specs = file_specs_by_key.pop(
+                    (artifact.target, artifact.file_path), None
+                )
+                if not file_specs:
+                    continue
+                if len({s.file.executable for s in file_specs}) > 1:
+                    raise api.step.InfraFailure(
+                        f"Conflicting executable settings for {artifact.target}/{fp}"
+                    )
+                if file_specs[0].file.executable:
+                    api.file.chmod(f"make {fp} executable", file_src, "0755")
+                for i, spec in enumerate(file_specs):
+                    file_dest = pkg_to_path[spec.cipd_path] / (
+                        spec.file.destination or fp
+                    )
+                    api.file.ensure_directory(
+                        f"ensure destination {file_dest}",
+                        api.path.dirname(file_dest),
+                    )
+                    if i < len(file_specs) - 1:
+                        api.file.copy(
+                            f"copy {fp} to {spec.cipd_path} package",
+                            file_src,
+                            file_dest,
+                        )
+                    else:
+                        api.file.move(
+                            f"move {fp} to {spec.cipd_path} package",
+                            file_src,
+                            file_dest,
+                        )
 
 
 # Parses a given Android manifest, returning the dictionary mapping project name to its
@@ -623,6 +668,72 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "check if CIPD packages already exist for this bid.cipd search path/to/pkg bid:4000",
             api.cipd.example_search("path/to/pkg", []),
         )
+    )
+
+    yield (
+        api.buildbucket_util.test("duplicate_file_artifact")
+        + properties(
+            artifact_specs=[
+                {
+                    "target": "build-target",
+                    "cipd_path": "path/to/pkg",
+                    "file_path": "binary2",
+                    "file": {},
+                },
+                {
+                    "target": "build-target",
+                    "cipd_path": "path/to/pkg2",
+                    "file_path": "binary2",
+                    "file": {},
+                },
+            ],
+        )
+        + api.step_data(
+            "check if CIPD packages already exist for this bid.cipd search path/to/pkg bid:1234567",
+            api.cipd.example_search("path/to/pkg", []),
+        )
+        + api.post_check(
+            lambda check, steps: check(
+                steps[
+                    "download artifacts from branch: android-branch bid: 1234567"
+                ].cmd.count("build-target,binary2")
+                == 1
+            )
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "apply transformations to downloaded files.copy binary2 to path/to/pkg package",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "apply transformations to downloaded files.move binary2 to path/to/pkg2 package",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test("conflicting_file_executable", status="INFRA_FAILURE")
+        + properties(
+            artifact_specs=[
+                {
+                    "target": "build-target",
+                    "cipd_path": "path/to/pkg",
+                    "file_path": "binary2",
+                    "file": {"executable": True},
+                },
+                {
+                    "target": "build-target",
+                    "cipd_path": "path/to/pkg2",
+                    "file_path": "binary2",
+                    "file": {"executable": False},
+                },
+            ],
+        )
+        + api.step_data(
+            "check if CIPD packages already exist for this bid.cipd search path/to/pkg bid:1234567",
+            api.cipd.example_search("path/to/pkg", []),
+        )
+        + api.post_process(post_process.DropExpectation)
     )
 
     yield (
