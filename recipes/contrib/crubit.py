@@ -335,28 +335,6 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
                 ],
             )
 
-        api.file.ensure_directory("ensure lib directory", install_dir / "lib")
-        lib_pattern = "*.dylib" if host_platform.is_mac else "*.so"
-        for lib in api.file.glob_paths(
-            "glob rustc shared libraries",
-            cipd_dir / "lib",
-            lib_pattern,
-            test_data=[
-                cipd_dir
-                / "lib"
-                / (
-                    "librustc_driver-test.dylib"
-                    if host_platform.is_mac
-                    else "librustc_driver-test.so"
-                )
-            ],
-        ):
-            api.file.copy(
-                f"copy {lib.name} to install lib directory",
-                lib,
-                install_dir / "lib" / lib.name,
-            )
-
         api.file.copytree(
             "copy support directory to install directory",
             crubit_dir / "support",

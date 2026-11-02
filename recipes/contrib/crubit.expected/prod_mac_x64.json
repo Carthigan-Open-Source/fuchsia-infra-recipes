@@ -4720,53 +4720,6 @@
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
-      "ensure-directory",
-      "--mode",
-      "0o777",
-      "[START_DIR]/install/lib"
-    ],
-    "infra_step": true,
-    "name": "ensure lib directory"
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "glob",
-      "[START_DIR]/cipd/lib",
-      "*.dylib"
-    ],
-    "infra_step": true,
-    "name": "glob rustc shared libraries",
-    "~followup_annotations": [
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/cipd/lib/[START_DIR]/cipd/lib/librustc_driver-test.dylib@@@",
-      "@@@STEP_LOG_END@glob@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
-      "copy",
-      "[START_DIR]/cipd/lib/[START_DIR]/cipd/lib/librustc_driver-test.dylib",
-      "[START_DIR]/install/lib/librustc_driver-test.dylib"
-    ],
-    "infra_step": true,
-    "name": "copy librustc_driver-test.dylib to install lib directory"
-  },
-  {
-    "cmd": [
-      "vpython3",
-      "-u",
-      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
-      "--json-output",
-      "/path/to/tmp/json",
       "copytree",
       "[START_DIR]/fuchsia-third_party-github.com-google-crubit/support",
       "[START_DIR]/install/support"
