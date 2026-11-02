@@ -29,6 +29,10 @@ if TYPE_CHECKING:
 # Timeout for Gerrit API operations.
 GERRIT_TIMEOUT = datetime.timedelta(seconds=120)
 
+# Auto-submit label for hosts configured via the deprecated `gerrit_hosts`
+# option rather than `gerrit_host_configs`.
+LEGACY_AUTO_SUBMIT_LABEL = "Fuchsia-Auto-Submit"
+
 # CV won't reuse tryjobs older than this, so a new dry run gets fresh ones.
 CV_TRYJOB_REUSE_LIMIT = datetime.timedelta(hours=24)
 
@@ -127,11 +131,14 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
 
     def initialize(self) -> None:
         self._roller_graph: dict[str, set[str]] = {}
+        # Maps each watched Gerrit host to the name of its auto-submit label.
+        self._auto_submit_labels: dict[str, str] = {}
 
     def __call__(self, opts: options.Options, dry_run: bool) -> result_pb2.RawResult:
         self._find_reachable_dests.cache_clear()
         self._find_minimal_common_dests.cache_clear()
         self._roller_graph = self._build_roller_graph(opts.rollers)
+        self._auto_submit_labels = self._build_auto_submit_labels(opts)
         results: dict[str, list[str]] = collections.defaultdict(list)
 
         finish_time = self.m.time.time() + opts.repeat_duration_seconds
@@ -169,7 +176,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
 
         # Process hosts in a random order so if there's a problem with ACLs for one of
         # them we won't starve the other hosts.
-        gerrit_hosts = list(opts.gerrit_hosts)
+        gerrit_hosts = list(self._auto_submit_labels)
         self.m.random.shuffle(gerrit_hosts)
 
         visited_changes: set[Change] = set()
@@ -193,6 +200,23 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                             labeled_changes.append(approved)
                             results[approved.host].append(approved._get_change_url())
         return labeled_changes
+
+    def _build_auto_submit_labels(self, opts: options.Options) -> dict[str, str]:
+        """Returns a mapping from each watched Gerrit host to its auto-submit label."""
+        labels = {host: LEGACY_AUTO_SUBMIT_LABEL for host in opts.gerrit_hosts}
+        for config in opts.gerrit_host_configs:
+            if not config.auto_submit_label:
+                raise self.m.step.InfraFailure(
+                    f"gerrit_host_configs entry for {config.name!r} is missing "
+                    "auto_submit_label"
+                )
+            labels[config.name] = config.auto_submit_label
+        return labels
+
+    def _has_auto_submit(self, change: Change) -> bool:
+        """Returns whether the change's host's auto-submit label is approved."""
+        label = self._auto_submit_labels[change.host]
+        return "approved" in change.details["labels"].get(label, {})
 
     def _get_eligible_changes(self, gerrit_host: str) -> list[ChangeDetails]:
         footer_string = (
@@ -403,7 +427,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             # If Auto-submit is not set, leave a comment to the CL and return early.
             # If latest message has the NO_AUTO_SUBMIT_TAG, the deps are already checked. We don't
             # repeatedly send comments.
-            if "approved" not in details["labels"].get("Fuchsia-Auto-Submit", {}):
+            if not self._has_auto_submit(change):
                 # Keep track of a variable instead of exiting early when
                 # encountering a change without auto-submit set to ensure we
                 # comment on all CLs that are missing auto-submit.
@@ -564,7 +588,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
 
         try:
             atomic_set, dependency_set = self._collect_dependencies(
-                gerrit_host, change, opts, dry_run
+                gerrit_host, change, dry_run
             )
             for c in atomic_set:
                 if c != change_info:
@@ -714,7 +738,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             return True
 
         # No common destination exists between dep and current_change.
-        if "approved" in change["labels"].get("Fuchsia-Auto-Submit", {}):
+        if self._has_auto_submit(current_change):
             self.m.gerrit.ensure_patchset_comment(
                 "send no auto-submit comments",
                 change=change,
@@ -814,7 +838,6 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         self,
         gerrit_host: str,
         change: ChangeDetails,
-        opts: options.Options,
         dryrun: bool,
     ) -> tuple[list[Change], list[Change]]:
         # All the changes that needs to be submitted together are saved in
@@ -849,7 +872,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                 (atomic_change.host, atomic_change.details["change_id"])
             )
             dep_infos = self._collect_dependency_of_one_change(
-                atomic_change, opts, dryrun, change_lookup_dict
+                atomic_change, dryrun, change_lookup_dict
             )
             for dep_info in dep_infos:
                 # If this is part of atomic set, we push it into the stack so
@@ -916,7 +939,6 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
     def _collect_dependency_of_one_change(
         self,
         change_info: Change,
-        opts: options.Options,
         dry_run: bool,
         change_lookup_dict: dict[tuple[str, str], ChangeDetails],
     ) -> set[Change]:
@@ -948,8 +970,8 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                 )
                 raise BadDependOnException(full_error_comment)
 
-            if dep_host not in opts.gerrit_hosts:
-                message = f"uses an invalid Gerrit host shortname {host_id!r}. Supported gerrit_hosts: {opts.gerrit_hosts}"
+            if dep_host not in self._auto_submit_labels:
+                message = f"uses an invalid Gerrit host shortname {host_id!r}. Supported gerrit_hosts: {list(self._auto_submit_labels)}"
                 full_error_comment = self._send_change_id_error_comment(
                     dep_change_id, gerrit_host, message, change, dry_run
                 )

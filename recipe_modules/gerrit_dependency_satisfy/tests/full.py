@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import datetime
+import json
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from typing import Any
@@ -77,6 +78,15 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
     )
 
 
+def set_review_for_change(
+    check: Any, steps: dict[str, Any], step_name: str, change_id: str
+) -> None:
+    """Checks that a `gerrit set-review` step targets the given change."""
+    cmd = steps[step_name].cmd
+    input_json = json.loads(cmd[cmd.index("-input") + 1])
+    check(input_json["change_id"] == change_id)
+
+
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     def options(**kwargs: Any) -> recipe_test_api.TestData:
         return api.properties(
@@ -84,6 +94,25 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 gerrit_hosts=[
                     "fuchsia-review.googlesource.com",
                     "other-review.googlesource.com",
+                ],
+                **kwargs,
+            )
+        )
+
+    def host_configs_options(
+        other_auto_submit_label: str = "Other-Auto-Submit", **kwargs: Any
+    ) -> recipe_test_api.TestData:
+        return api.properties(
+            gerrit_dependency_satisfy_options=gds_options.Options(
+                gerrit_host_configs=[
+                    gds_options.Options.GerritHostConfig(
+                        name="fuchsia-review.googlesource.com",
+                        auto_submit_label="Fuchsia-Auto-Submit",
+                    ),
+                    gds_options.Options.GerritHostConfig(
+                        name="other-review.googlesource.com",
+                        auto_submit_label=other_auto_submit_label,
+                    ),
                 ],
                 **kwargs,
             )
@@ -186,6 +215,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         depends_on: Iterable[str] = (),
         iteration: int | None = None,
         auto_submit: bool = False,
+        auto_submit_label: str = "Fuchsia-Auto-Submit",
         tag: str = "",
         missing_revision: bool = False,
         empty_revisions: bool = False,
@@ -201,16 +231,16 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             + [f"Depends-on: {d}" for d in depends_on]
         )
 
-        auto_submit_label = (
+        labels = (
             {
-                "Fuchsia-Auto-Submit": {
+                auto_submit_label: {
                     "approved": {
                         "_account_id": 3873,
                     },
                 }
             }
             if auto_submit
-            else {"Fuchsia-Auto-Submit": {}}
+            else {auto_submit_label: {}}
         )
 
         current_revision = (
@@ -241,7 +271,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                         "_number": 3965,
                         "current_revision": current_revision,
                         "revisions": revisions,
-                        "labels": auto_submit_label,
+                        "labels": labels,
                         "submit_requirements": [
                             {
                                 "status": "UNSATISFIED",
@@ -313,6 +343,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         submitted: bool = True,
         iteration: int | None = None,
         auto_submit: bool = True,
+        auto_submit_label: str = "Fuchsia-Auto-Submit",
         depends_on: Iterable[str] = (),
         work_in_progress: bool = False,
         submit_requirements_satisfied: bool = True,
@@ -336,16 +367,16 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             + [f"Depends-on: {d}" for d in depends_on]
         )
 
-        auto_submit_label = (
+        labels = (
             {
-                "Fuchsia-Auto-Submit": {
+                auto_submit_label: {
                     "approved": {
                         "_account_id": 3873,
                     },
                 }
             }
             if auto_submit
-            else {"Fuchsia-Auto-Submit": {}}
+            else {auto_submit_label: {}}
         )
 
         current_revision = (
@@ -404,7 +435,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                         "name": "API-Review",
                     },
                 ],
-                "labels": auto_submit_label,
+                "labels": labels,
                 **wip_kwargs,
             }
         ] * num_changes
@@ -1614,6 +1645,131 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "other.change myProject~3965.set Dependencies-Satisfied +1",
         )
         + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Each host's own auto-submit label is checked: the "other" change has its
+    # host's label approved, but the "fuchsia" dependency only has the "other"
+    # host's label approved, so it's the only one asked to enable Auto-Submit.
+    yield (
+        api.test("host_configs_atomic_per_host_auto_submit_label")
+        + host_configs_options()
+        + change_query_test_data(
+            "other",
+            depends_on=["fuchsia: I12345"],
+            auto_submit=True,
+            auto_submit_label="Other-Auto-Submit",
+        )
+        + get_dependency_status_test_data(
+            "other",
+            "I12345",
+            "myProject~3965",
+            dep_host="fuchsia",
+            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
+            submitted=False,
+            auto_submit=True,
+            auto_submit_label="Other-Auto-Submit",
+        )
+        + api.post_process(
+            set_review_for_change,
+            "other.change myProject~3965.send auto-submit comments",
+            "I12345",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "other.change myProject~3965.send auto-submit comments (2)",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "other.change myProject~3965.set Dependencies-Satisfied +1",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("host_configs_no_common_dest_remove_auto_submit")
+        + host_configs_options(
+            rollers=[
+                gds_options.Options.Roller(
+                    source_repo="https://other.googlesource.com/myProject",
+                    dest_repo="https://other.googlesource.com/destA",
+                ),
+            ]
+        )
+        + change_query_test_data(
+            "other",
+            depends_on=["fuchsia: I12345"],
+            auto_submit=True,
+            auto_submit_label="Other-Auto-Submit",
+        )
+        + get_dependency_status_test_data(
+            "other", "I12345", "myProject~3965", dep_host="fuchsia"
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "other.change myProject~3965.send no auto-submit comments",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "other.change myProject~3965.set Dependencies-Satisfied +1",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # A host listed in both gerrit_hosts and gerrit_host_configs uses the label
+    # from gerrit_host_configs rather than the legacy "Fuchsia-Auto-Submit".
+    yield (
+        api.test("host_configs_override_gerrit_hosts")
+        + api.properties(
+            gerrit_dependency_satisfy_options=gds_options.Options(
+                gerrit_hosts=[
+                    "fuchsia-review.googlesource.com",
+                    "other-review.googlesource.com",
+                ],
+                gerrit_host_configs=[
+                    gds_options.Options.GerritHostConfig(
+                        name="other-review.googlesource.com",
+                        auto_submit_label="Other-Auto-Submit",
+                    ),
+                ],
+                rollers=[
+                    gds_options.Options.Roller(
+                        source_repo="https://other.googlesource.com/myProject",
+                        dest_repo="https://other.googlesource.com/destA",
+                    ),
+                ],
+            )
+        )
+        + change_query_test_data(
+            "other",
+            depends_on=["fuchsia: I12345"],
+            auto_submit=True,
+            auto_submit_label="Other-Auto-Submit",
+        )
+        + get_dependency_status_test_data(
+            "other", "I12345", "myProject~3965", dep_host="fuchsia"
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "other.change myProject~3965.send no auto-submit comments",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "other.change myProject~3965.set Dependencies-Satisfied +1",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("host_configs_missing_auto_submit_label", status="INFRA_FAILURE")
+        + host_configs_options(other_auto_submit_label="")
+        + api.post_process(
+            post_process.SummaryMarkdownRE,
+            "missing auto_submit_label",
+        )
         + api.post_process(post_process.DropExpectation)
     )
 
