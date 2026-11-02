@@ -7,8 +7,9 @@
 from __future__ import annotations
 
 import datetime
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
+from typing import Any
 from urllib.parse import urlparse
 
 from google.protobuf import timestamp_pb2
@@ -73,7 +74,6 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
     git_host_llvm, git_project_llvm = parsed.hostname, parsed.path.strip("/")
     parsed = urlparse(props.rust_repo)
     git_host_rust, git_project_rust = parsed.hostname, parsed.path.strip("/")
-    candidate_commit_llvm = props.llvm_revision
     if not props.llvm_repo:
         gitiles_commit = api.buildbucket.build.input.gitiles_commit
         git_host_llvm = gitiles_commit.host
@@ -87,98 +87,31 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         end_time=timestamp_pb2.Timestamp(seconds=now),
     )
 
-    candidate_commit_rust = props.rust_revision
-    if not candidate_commit_rust:
-        # Query the rust builder build results.
-        rust_candidate_commits = api.buildbucket_util.find_common_green_commits_exact(
-            bucket=props.input_rust_builder_bucket,
-            builders=props.input_rust_builders,
-            max_age=datetime.timedelta(days=props.start_time_delta_days),
-            n=50,
-        )
-
-        if not rust_candidate_commits:
-            raise api.step.StepFailure(
-                "candidate_commit cannot be found for rust"
-            )  # pragma: no cover
-
-        api.step.empty("candidate commits of rust").presentation.logs["stdout"] = (
-            "\n".join(rust_candidate_commits)
-        )
-        candidate_commit_rust = rust_candidate_commits[0]
-    elif candidate_commit_rust == "integration":
-        candidate_commit_rust = ""
-        pkg = api.cipd.describe(
-            package_name="fuchsia/third_party/rust/host/linux-amd64",
-            version="integration",
-            test_data_tags=[
-                "git_revisions:" + "a" * 40 + "," + "a" * 40,
-            ],
-        )
-        if not pkg:
-            raise api.step.StepFailure(
-                "integration ref not found for rust"
-            )  # pragma: no cover
-        for tag in pkg.tags:
-            if tag.tag.startswith("git_revisions:"):
-                candidate_commit_rust = tag.tag[
-                    len("git_revisions:") : tag.tag.find(",")
-                ]
-                break
-        if not candidate_commit_rust:
-            raise api.step.StepFailure(
-                "rust revision cannot be retrieved from CIPD integration ref"
-            )  # pragma: no cover
-
-    # If not triggered with explicit llvm_revision , query the llvm builder build results.
-    if not candidate_commit_llvm:
-        repo_url = f"https://{git_host_llvm}/{git_project_llvm}"
-        output = api.gitiles.log(
-            url=repo_url,
-            treeish="refs/heads/main",
-            limit=SHALLOW_DEPTH,
-            step_name="read commit history",
-        )
-        commits_history = [entry["id"] for entry in output]
-        api.step.empty(f"commit history of {repo_url}").presentation.logs["stdout"] = (
-            commits_history
-        )
-        llvm_candidate_commits = api.buildbucket_util.find_common_green_commits(
-            builders=props.input_llvm_builders,
-            bucket=props.input_llvm_builder_bucket,
-            max_age=datetime.timedelta(days=props.start_time_delta_days),
-            commits_history=commits_history,
-            n=50,
-        )
-        if not llvm_candidate_commits:
-            raise api.step.StepFailure(
-                "candidate_commit cannot be found for llvm"
-            )  # pragma: no cover
-        api.step.empty("candidate commits of llvm").presentation.logs["stdout"] = (
-            "\n".join(llvm_candidate_commits)
-        )
-        candidate_commit_llvm = llvm_candidate_commits[0]
-    elif candidate_commit_llvm == "integration":
-        candidate_commit_llvm = ""
-        pkg = api.cipd.describe(
-            package_name="fuchsia/third_party/clang/linux-amd64",
-            version="integration",
-            test_data_tags=[
-                "git_revision:" + "a" * 40,
-            ],
-        )
-        if not pkg:
-            raise api.step.StepFailure(
-                "integration ref not found for clang"
-            )  # pragma: no cover
-        for tag in pkg.tags:
-            if tag.tag.startswith("git_revision:"):
-                candidate_commit_llvm = tag.tag[len("git_revision:") :]
-                break
-        if not candidate_commit_llvm:
-            raise api.step.StepFailure(
-                "integration ref not found for clang"
-            )  # pragma: no cover
+    candidate_commit_rust = resolve_component_commit(
+        api,
+        component_name="rust",
+        revision=props.rust_revision,
+        builders=props.input_rust_builders,
+        bucket=props.input_rust_builder_bucket,
+        max_age_days=props.start_time_delta_days,
+        cipd_package="fuchsia/third_party/rust/host/linux-amd64",
+        cipd_tag_prefix="git_revisions:",
+        test_data_tag="git_revisions:" + "a" * 40 + "," + "a" * 40,
+        exact_match=True,
+    )
+    candidate_commit_llvm = resolve_component_commit(
+        api,
+        component_name="llvm",
+        revision=props.llvm_revision,
+        builders=props.input_llvm_builders,
+        bucket=props.input_llvm_builder_bucket,
+        max_age_days=props.start_time_delta_days,
+        cipd_package="fuchsia/third_party/clang/linux-amd64",
+        cipd_tag_prefix="git_revision:",
+        test_data_tag="git_revision:" + "a" * 40,
+        exact_match=False,
+        repo_url=f"https://{git_host_llvm}/{git_project_llvm}",
+    )
 
     prod_builds = api.buildbucket.search_with_multiple_predicates(
         predicate=[
@@ -266,6 +199,82 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
     )
 
 
+def resolve_component_commit(
+    api: DEPS,
+    component_name: str,
+    revision: str,
+    builders: Sequence[str],
+    bucket: str,
+    max_age_days: int,
+    cipd_package: str,
+    cipd_tag_prefix: str,
+    test_data_tag: str,
+    exact_match: bool = True,
+    repo_url: str = "",
+) -> str:
+    """Resolves a toolchain component's candidate git revision from an explicit
+    SHA, the CIPD `integration` ref, or common green commits across CI builders.
+    """
+    if not revision:
+        max_age = datetime.timedelta(days=max_age_days)
+        if exact_match:
+            candidate_commits = api.buildbucket_util.find_common_green_commits_exact(
+                bucket=bucket,
+                builders=builders,
+                max_age=max_age,
+                n=50,
+            )
+        else:
+            output = api.gitiles.log(
+                url=repo_url,
+                treeish="refs/heads/main",
+                limit=SHALLOW_DEPTH,
+                step_name=f"read commit history of {component_name}",
+            )
+            commits_history = [entry["id"] for entry in output]
+            api.step.empty(f"commit history of {repo_url}").presentation.logs[
+                "stdout"
+            ] = commits_history
+            candidate_commits = api.buildbucket_util.find_common_green_commits(
+                builders=builders,
+                bucket=bucket,
+                max_age=max_age,
+                commits_history=commits_history,
+                n=50,
+            )
+        if not candidate_commits:
+            raise api.step.StepFailure(
+                f"candidate_commit cannot be found for {component_name}"
+            )  # pragma: no cover
+        api.step.empty(f"candidate commits of {component_name}").presentation.logs[
+            "stdout"
+        ] = "\n".join(candidate_commits)
+        return candidate_commits[0]
+
+    if revision == "integration":
+        pkg = api.cipd.describe(
+            package_name=cipd_package,
+            version="integration",
+            test_data_tags=[test_data_tag],
+        )
+        if not pkg:
+            raise api.step.StepFailure(
+                f"integration ref not found for {component_name}"
+            )  # pragma: no cover
+        candidate_commit = ""
+        for tag in pkg.tags:
+            if tag.tag.startswith(cipd_tag_prefix):
+                candidate_commit = tag.tag.removeprefix(cipd_tag_prefix).split(",")[0]
+                break
+        if not candidate_commit:
+            raise api.step.StepFailure(
+                f"{component_name} revision cannot be retrieved from CIPD integration ref"
+            )  # pragma: no cover
+        return candidate_commit
+
+    return revision
+
+
 def gen_rust_llvm_build_message(
     api: TEST_DEPS,
     id_offset: int,
@@ -313,27 +322,31 @@ def gen_build_message(
 
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
-    default_properties = api.properties(
-        input_rust_builders=[
-            "rust-linux-arm64",
-            "rust-linux-x64",
-            "rust-mac-x64",
-            "rust-windows-x64",
-        ],
-        input_rust_builder_bucket="toolchain.ci",
-        input_llvm_builders=[
-            "clang-linux-arm64",
-            "clang-linux-x64",
-            "clang-mac-x64",
-            "clang-windows-x64",
-        ],
-        input_llvm_builder_bucket="toolchain.ci",
-        triggers=["rust-prod-trigger"],
-        bucket="prod",
-        rust_repo="https://rust.googlesource.com/rust-lang/rust",
-        start_time_delta_days=0,
-        timeout_secs=3600,
-    )
+    def properties(**kwargs: Any) -> recipe_test_api.TestData:
+        props = {
+            "input_rust_builders": [
+                "rust-linux-arm64",
+                "rust-linux-x64",
+                "rust-mac-x64",
+                "rust-windows-x64",
+            ],
+            "input_rust_builder_bucket": "toolchain.ci",
+            "input_llvm_builders": [
+                "clang-linux-arm64",
+                "clang-linux-x64",
+                "clang-mac-x64",
+                "clang-windows-x64",
+            ],
+            "input_llvm_builder_bucket": "toolchain.ci",
+            "triggers": ["rust-prod-trigger"],
+            "bucket": "prod",
+            "rust_repo": "https://rust.googlesource.com/rust-lang/rust",
+            "start_time_delta_days": 0,
+            "timeout_secs": 3600,
+        }
+        props.update(kwargs)
+        return api.properties(**props)
+
     gitiles_json_test_data = [
         {"id": "6" * 40},
         {"id": "5" * 40},
@@ -344,7 +357,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     ]
 
     gitiles_step_data = api.step_data(
-        "read commit history", api.json.output(gitiles_json_test_data)
+        "read commit history of llvm", api.json.output(gitiles_json_test_data)
     )
     mock_search_data_rust = (
         api.buildbucket.simulated_search_results(
@@ -400,7 +413,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     )
     yield (
         api.buildbucket_util.test("default")
-        + default_properties
+        + properties()
         + gitiles_step_data
         + mock_search_data_rust
         + mock_search_data_llvm
@@ -408,10 +421,8 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.buildbucket_util.test("already_scheduled")
-        + default_properties
-        + gitiles_step_data
+        + properties(llvm_revision="4" * 40)
         + mock_search_data_rust
-        + mock_search_data_llvm
         + mock_search_data_prod
     )
 

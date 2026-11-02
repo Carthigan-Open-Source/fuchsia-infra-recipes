@@ -197,7 +197,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "read commit history",
+    "name": "read commit history of llvm",
     "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
