@@ -6,17 +6,25 @@
 
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb2,
+    builder_common as builder_common_pb2,
+    builds_service as builds_service_pb2,
+    common as common_pb2,
+)
 from PB.recipes.fuchsia.lease_infra_device import InputProperties
 
 from RECIPE_MODULES.fuchsia import raw_result as raw_result_module
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
     cipd as cipd_module,
     properties as properties_module,
     step as step_module,
@@ -26,6 +34,7 @@ from RECIPE_MODULES.recipe_engine import (
 
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
+    buildbucket: buildbucket_module.API
     cipd: cipd_module.API
     raw_result: raw_result_module.API
     step: step_module.API
@@ -34,6 +43,7 @@ class DEPS(recipe_api.RecipeScriptApi):
 
 @dataclass
 class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    buildbucket: buildbucket_module.TEST_API
     properties: properties_module.TEST_API
     swarming: swarming_module.TEST_API
 
@@ -50,10 +60,22 @@ LEASE_POOL = "fuchsia.tests.lease"
 # Allowed device types. Only devices that have fuchsia cell host testbeds can be leased.
 ALLOWED_DEVICE_TYPES = {"Iris"}
 
+# Bucket and builder name of the lease builder, used to count the number of
+# concurrent leases held by a single user.
+LEASE_BUCKET = "global.manual"
+LEASE_BUILDER = "lease-infra-device"
+
+# Maximum number of concurrent lease builds a single user may have running.
+MAX_CONCURRENT_LEASES_PER_USER = 5
+
 # Matches GCP service account email addresses.
 SERVICE_ACCOUNT_RE = re.compile(
     r"^[\w\.-]+@[\w\.-]+\.gserviceaccount\.com$", re.IGNORECASE
 )
+
+# Matches the buildbucket `created_by` identity of a user, e.g.
+# "user:ldap@google.com", capturing the part of the email before the "@".
+CREATED_BY_RE = re.compile(r"^user:(?P<ldap>[\w.+-]+)@[\w-]+(\.[\w-]+)+$")
 
 
 @wrap_run_steps
@@ -85,6 +107,9 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
             f"Lease duration cannot exceed {MAX_LEASE_DURATION_MINUTES} minutes."
         )
 
+    ldap = triggering_user_ldap(api)
+    check_concurrent_leases(api)
+
     dimensions = {
         "pool": LEASE_POOL,
         "host_isolation": "cell",
@@ -96,8 +121,9 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
 
     request = (
         api.swarming.task_request()
-        .with_name("lease_infra_device")
+        .with_name(f"lease_infra_device-{ldap}")
         .with_service_account(service_account)
+        .with_tags({"leased_by": [ldap]})
     )
 
     ensure_file = api.cipd.EnsureFile()
@@ -155,16 +181,129 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
                 raise api.step.InfraFailure(f"Infra failure on {leased_device_id}.")
 
 
+def triggering_user_ldap(api: DEPS) -> str:
+    """Returns the LDAP of the user who triggered this build.
+
+    `created_by` is an identity string like "user:ldap@google.com".
+    """
+    created_by = api.buildbucket.build.created_by
+    match = CREATED_BY_RE.match(created_by)
+    if not match:
+        raise api.step.StepFailure(
+            f"Build was triggered by '{created_by}', expected a user identity "
+            "of the form 'user:<email>'."
+        )
+    return match.group("ldap")
+
+
+def check_concurrent_leases(api: DEPS) -> None:
+    """Fails if the triggering user already has too many active leases."""
+    build = api.buildbucket.build
+    builder = builder_common_pb2.BuilderID(
+        project=build.builder.project,
+        bucket=LEASE_BUCKET,
+        builder=LEASE_BUILDER,
+    )
+    predicates = [
+        builds_service_pb2.BuildPredicate(
+            builder=builder,
+            created_by=build.created_by,
+            status=status,
+        )
+        for status in (common_pb2.SCHEDULED, common_pb2.STARTED)
+    ]
+    builds = api.buildbucket.search_with_multiple_predicates(
+        predicates,
+        step_name="check concurrent leases",
+        fields={"id"},
+    )
+    other_builds = [b for b in builds if b.id != build.id]
+    if len(other_builds) >= MAX_CONCURRENT_LEASES_PER_USER:
+        raise api.step.StepFailure(
+            f"{build.created_by} already has {len(other_builds)} active "
+            f"{LEASE_BUCKET}/{LEASE_BUILDER} builds; at most "
+            f"{MAX_CONCURRENT_LEASES_PER_USER} concurrent leases are allowed. "
+            "Please wait for an existing lease to finish before starting a new one."
+        )
+
+
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def build(
+        api: TEST_DEPS, created_by: str = "user:someone@google.com"
+    ) -> recipe_test_api.TestData:
+        return api.buildbucket.generic_build(
+            bucket=LEASE_BUCKET,
+            builder=LEASE_BUILDER,
+            created_by=created_by,
+        )
+
+    def search_filters_on_user(check, steps, created_by):
+        cmd = steps["check concurrent leases"].cmd
+        predicates = [
+            json.loads(cmd[i + 1]) for i, arg in enumerate(cmd) if arg == "-predicate"
+        ]
+        check(predicates)
+        for predicate in predicates:
+            check(predicate["createdBy"] == created_by)
+            check(predicate["builder"]["bucket"] == LEASE_BUCKET)
+            check(predicate["builder"]["builder"] == LEASE_BUILDER)
+
+    def task_request_has_user(check, steps, ldap):
+        cmd = steps["launch/collect.lease Iris"].cmd
+        request = json.loads(cmd[cmd.index("-json-input") + 1])["requests"][0]
+        check(request["name"] == f"lease_infra_device-{ldap}")
+        check(f"leased_by:{ldap}" in request["tags"])
+
     yield (
         api.test("basic_test")
+        + build(api)
         + api.properties(
             device_type="Iris",
             service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
         )
+        + api.buildbucket.simulated_multi_predicates_search_results(
+            # The current build shows up in the results, but shouldn't count
+            # towards the limit.
+            [build_pb2.Build(id=8945511751514863184)]
+            + [build_pb2.Build(id=i) for i in range(1, MAX_CONCURRENT_LEASES_PER_USER)],
+            step_name="check concurrent leases",
+        )
+        + api.post_check(search_filters_on_user, "user:someone@google.com")
+        + api.post_check(task_request_has_user, "someone")
+        + api.post_process(post_process.DropExpectation)
+    )
+    yield (
+        api.test("too_many_concurrent_leases", status="FAILURE")
+        + build(api)
+        + api.properties(
+            device_type="Iris",
+            service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
+        )
+        + api.buildbucket.simulated_multi_predicates_search_results(
+            [
+                build_pb2.Build(id=i)
+                for i in range(1, MAX_CONCURRENT_LEASES_PER_USER + 1)
+            ],
+            step_name="check concurrent leases",
+        )
+        + api.post_check(post_process.SummaryMarkdownRE, "already has 5 active")
+        + api.post_check(post_process.DoesNotRun, "launch/collect")
+        + api.post_process(post_process.DropExpectation)
+    )
+    yield (
+        api.test("invalid_created_by", status="FAILURE")
+        + build(api, created_by="project:fuchsia")
+        + api.properties(
+            device_type="Iris",
+            service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
+        )
+        + api.post_check(post_process.SummaryMarkdownRE, "expected a user identity")
+        + api.post_check(post_process.DoesNotRun, "check concurrent leases")
+        + api.post_process(post_process.DropExpectation)
     )
     yield (
         api.test("lease_task_failure", status="FAILURE")
+        + build(api)
         + api.properties(
             device_type="Iris",
             service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
@@ -185,6 +324,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     )
     yield (
         api.test("lease_task_infra_failure", status="INFRA_FAILURE")
+        + build(api)
         + api.properties(
             device_type="Iris",
             service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
@@ -205,6 +345,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     )
     yield (
         api.test("invalid_service_account", status="FAILURE")
+        + build(api)
         + api.properties(
             device_type="Iris",
             service_account="user@google.com",
@@ -212,6 +353,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     )
     yield (
         api.test("disallowed_device_type", status="FAILURE")
+        + build(api)
         + api.properties(
             device_type="unsupported",
             service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
@@ -220,6 +362,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.test("custom_bot_id")
+        + build(api)
         + api.properties(
             device_type="Iris",
             target_bot_id="fuchsia-iris-bot-001",
@@ -229,6 +372,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.test("exceed_max_lease_duration", status="FAILURE")
+        + build(api)
         + api.properties(
             device_type="Iris",
             lease_duration_minutes=MAX_LEASE_DURATION_MINUTES + 1,
@@ -238,6 +382,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.test("negative_lease_duration", status="FAILURE")
+        + build(api)
         + api.properties(
             device_type="Iris",
             lease_duration_minutes=-1,
