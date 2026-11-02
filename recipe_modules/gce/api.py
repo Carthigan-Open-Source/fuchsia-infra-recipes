@@ -13,7 +13,7 @@ if TYPE_CHECKING:
     from . import DEPS
 
 GCEM_CLIENT_CIPD_PATH = "fuchsia/gce_mediator/client/gcem_client"
-GCEM_CLIENT_CIPD_REVISION = "g3-revision:gce-mediator-client_20210405_RC00"
+GCEM_CLIENT_CIPD_REVISION = "g3-revision:gce-mediator-client_20261030_RC00"
 
 
 class GCEApi(recipe_api.RecipeApi):
@@ -70,10 +70,12 @@ class GCEApi(recipe_api.RecipeApi):
         self,
         gcem_host: str,
         gcem_cloud_project: str,
-        image_manifest: Iterable[Mapping[str, Any]],
+        build_dir: config_types.Path,
+        product_bundles: Iterable[Mapping[str, Any]],
         swarming_task_id: str,
         gcs_bucket: str,
         namespace: str,
+        arch: str = "",
         timeout_secs: int = 5 * 60,
     ) -> None:
         """Uses a build's UEFI disk artifact to create a fuchsia image on google compute.
@@ -81,12 +83,14 @@ class GCEApi(recipe_api.RecipeApi):
         Args:
             gcem_host (string): the GCE Mediator endpoint to use.
             gcem_cloud_project (string): the cloud project to create the image in.
-            image_manifest (dict): Manifest of images in the GN graph.
+            build_dir (Path): the build output directory.
+            product_bundles (list): Manifest of product bundles in the build.
             swarming_task_id (string): the orchestrator's swarming task.
-            timeout_secs (int): the number of seconds to wait for GCE image creation.
             gcs_bucket (string): A GCS bucket containing a GCE disk image.
             namespace (string): The build ID or led run ID of the build that
                                 created the disk image.
+            arch (string): Target CPU architecture for the GCE image (e.g. "x64", "arm64").
+            timeout_secs (int): the number of seconds to wait for GCE image creation.
         """
         gcem_cli_path = self.m.cipd.ensure_tool(
             GCEM_CLIENT_CIPD_PATH,
@@ -97,12 +101,13 @@ class GCEApi(recipe_api.RecipeApi):
         # gcem_client tool below will catch the error, so we don't need another
         # check here.
         gcs_path = ""
-        for image in image_manifest:
-            if image["name"] == "uefi-disk":
+        for pb in product_bundles:
+            uefi_disk_path = pb.get("uefi_disk_path")
+            if uefi_disk_path and self.m.path.exists(build_dir / uefi_disk_path):
                 # The filename here must match the canonical GCE image name used
                 # in artifactory here:
-                # https://cs.opensource.google/fuchsia/fuchsia/+/main:tools/artifactory/images.go;l=22
-                gcs_path = f"https://storage.googleapis.com/{gcs_bucket}/builds/{namespace}/images/{self.m.path.dirname(image['path'])}/disk.tar.gz"
+                # https://cs.opensource.google/fuchsia/fuchsia/+/main:tools/artifactory/product_bundle2.go;l=73
+                gcs_path = f"https://storage.googleapis.com/{gcs_bucket}/builds/{namespace}/product_bundles/{pb['name']}/disk.tar.gz"
                 break
 
         cmd = [
@@ -119,5 +124,7 @@ class GCEApi(recipe_api.RecipeApi):
             "-gcs-path",
             gcs_path,
         ]
+        if arch:
+            cmd.extend(["-arch", arch])
 
         self.m.step("create GCE image", cmd, timeout=timeout_secs)

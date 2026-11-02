@@ -1162,10 +1162,12 @@ def run_build_steps(
             api.gce.create_image(
                 spec.test.gce_mediator.endpoint,
                 spec.test.gce_mediator.cloud_project,
-                build_results.images,
+                build_results.build_dir,
+                build_results.product_bundles,
                 api.buildbucket.backend_task_id_from_build(buildbucket_build),
                 spec.artifact_gcs_bucket,
                 upload_namespace,
+                arch=build_results.set_metadata.target_arch,
             )
 
     # This property refers to the location of assembly manifest file of this
@@ -2137,6 +2139,13 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 endpoint="gcem-endpoint", cloud_project="gcem-cloud-project"
             ),
             test_on_gce=True,
+        )
+        + api.path.exists(
+            api.path.start_dir
+            / "fuchsia"
+            / "out"
+            / "not-default"
+            / "path/to/uefi_disk/disk.raw"
         )
         + api.build.create_shards()
     )

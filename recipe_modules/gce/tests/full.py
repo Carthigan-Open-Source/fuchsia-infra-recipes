@@ -27,16 +27,30 @@ class DEPS(recipe_api.RecipeScriptApi):
 @dataclass
 class TEST_DEPS(recipe_test_api.RecipeTestApi):
     buildbucket: buildbucket_module.TEST_API
+    path: path_module.TEST_API
 
 
 def RunSteps(api: DEPS) -> None:
     api.gce.create_image(
         "http://gce-endpoint",
         "cloud-project",
-        [{"name": "uefi-disk", "path": "images/disk.tar.gz"}],
+        api.path.start_dir,
+        [
+            {
+                "name": "unbuilt.x64",
+                "path": "obj/products/unbuilt/product_bundle.x64",
+                "uefi_disk_path": "obj/products/unbuilt/product_bundle.x64/disk.raw",
+            },
+            {
+                "name": "core.x64",
+                "path": "obj/products/core/product_bundle.x64",
+                "uefi_disk_path": "obj/products/core/product_bundle.x64/disk.raw",
+            },
+        ],
         "50a0cbcff444d810",
         "fuchsia-artifacts",
         "123456789",
+        arch="x64",
     )
 
     output_path = api.path.mkdtemp() / "gce.json"
@@ -50,12 +64,18 @@ def RunSteps(api: DEPS) -> None:
 
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
-    yield api.test("basic") + api.buildbucket.build(
-        build_pb2.Build(
-            infra=build_pb2.BuildInfra(
-                backend=build_pb2.BuildInfra.Backend(
-                    hostname="chrome-swarming.appspot.com",
+    yield (
+        api.test("basic")
+        + api.buildbucket.build(
+            build_pb2.Build(
+                infra=build_pb2.BuildInfra(
+                    backend=build_pb2.BuildInfra.Backend(
+                        hostname="chrome-swarming.appspot.com",
+                    )
                 )
             )
+        )
+        + api.path.exists(
+            api.path.start_dir / "obj/products/core/product_bundle.x64/disk.raw"
         )
     )

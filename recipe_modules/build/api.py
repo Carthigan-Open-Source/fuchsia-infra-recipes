@@ -289,22 +289,27 @@ class FuchsiaBuildResults:
         )
 
     @functools.cached_property
-    def zbi_size(self) -> int:
-        if not self.product_bundle_name:  # pragma: nocover
-            return 0
-        product_bundles = self._api.file.read_json(
+    def product_bundles(self) -> list[dict[str, Any]]:
+        """Parses the `product_bundles` build api module."""
+        return self._api.file.read_json(
             f"read {PRODUCT_BUNDLES_JSON}",
             self.build_dir / PRODUCT_BUNDLES_JSON,
             test_data=[
                 {
                     "name": f"{self.product_bundle_name}",
                     "path": "path/to/product_bundle",
+                    "uefi_disk_path": "path/to/uefi_disk/disk.raw",
                 }
             ],
         )
+
+    @functools.cached_property
+    def zbi_size(self) -> int:
+        if not self.product_bundle_name:  # pragma: nocover
+            return 0
         pb_path = [
             pb["path"]
-            for pb in product_bundles
+            for pb in self.product_bundles
             if pb["name"] == self.product_bundle_name
         ]
         if not pb_path:  # pragma: nocover

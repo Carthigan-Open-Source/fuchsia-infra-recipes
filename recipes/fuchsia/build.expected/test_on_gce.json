@@ -3667,7 +3667,8 @@
       "@@@STEP_LOG_LINE@product_bundles.json@[@@@",
       "@@@STEP_LOG_LINE@product_bundles.json@  {@@@",
       "@@@STEP_LOG_LINE@product_bundles.json@    \"name\": \"core.x64\",@@@",
-      "@@@STEP_LOG_LINE@product_bundles.json@    \"path\": \"path/to/product_bundle\"@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@    \"path\": \"path/to/product_bundle\",@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@    \"uefi_disk_path\": \"path/to/uefi_disk/disk.raw\"@@@",
       "@@@STEP_LOG_LINE@product_bundles.json@  }@@@",
       "@@@STEP_LOG_LINE@product_bundles.json@]@@@",
       "@@@STEP_LOG_END@product_bundles.json@@@"
@@ -5954,7 +5955,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[START_DIR]/cipd_tool/fuchsia/gce_mediator/client/gcem_client/7fa85566de730a25d3d7919395787d305d60fc1f2a26af017a188adb5bd1faff"
+      "[START_DIR]/cipd_tool/fuchsia/gce_mediator/client/gcem_client/b13d7fdc641403117f73093d2fbdafc041b6ec44bef7e846cdb555e65973343a"
     ],
     "infra_step": true,
     "luci_context": {
@@ -5979,9 +5980,9 @@
       "cipd",
       "ensure",
       "-root",
-      "[START_DIR]/cipd_tool/fuchsia/gce_mediator/client/gcem_client/7fa85566de730a25d3d7919395787d305d60fc1f2a26af017a188adb5bd1faff",
+      "[START_DIR]/cipd_tool/fuchsia/gce_mediator/client/gcem_client/b13d7fdc641403117f73093d2fbdafc041b6ec44bef7e846cdb555e65973343a",
       "-ensure-file",
-      "fuchsia/gce_mediator/client/gcem_client g3-revision:gce-mediator-client_20210405_RC00",
+      "fuchsia/gce_mediator/client/gcem_client g3-revision:gce-mediator-client_20261030_RC00",
       "-max-threads",
       "0",
       "-json-output",
@@ -6018,7 +6019,7 @@
   },
   {
     "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/gce_mediator/client/gcem_client/7fa85566de730a25d3d7919395787d305d60fc1f2a26af017a188adb5bd1faff/gcem_client",
+      "[START_DIR]/cipd_tool/fuchsia/gce_mediator/client/gcem_client/b13d7fdc641403117f73093d2fbdafc041b6ec44bef7e846cdb555e65973343a/gcem_client",
       "create-image",
       "-host",
       "gcem-endpoint",
@@ -6029,7 +6030,9 @@
       "-build-id",
       "",
       "-gcs-path",
-      ""
+      "https://storage.googleapis.com/fuchsia-infra-artifacts/builds/8945511751514863184/product_bundles/core.x64/disk.tar.gz",
+      "-arch",
+      "x64"
     ],
     "luci_context": {
       "realm": {

@@ -445,7 +445,7 @@
       "@@@STEP_LOG_LINE@requests@              {@@@",
       "@@@STEP_LOG_LINE@requests@                \"package_name\": \"fuchsia/gce_mediator/client/gcem_client\",@@@",
       "@@@STEP_LOG_LINE@requests@                \"path\": \"out/not-default\",@@@",
-      "@@@STEP_LOG_LINE@requests@                \"version\": \"g3-revision:gce-mediator-client_20210405_RC00\"@@@",
+      "@@@STEP_LOG_LINE@requests@                \"version\": \"g3-revision:gce-mediator-client_20261030_RC00\"@@@",
       "@@@STEP_LOG_LINE@requests@              },@@@",
       "@@@STEP_LOG_LINE@requests@              {@@@",
       "@@@STEP_LOG_LINE@requests@                \"package_name\": \"edk2_package\",@@@",
