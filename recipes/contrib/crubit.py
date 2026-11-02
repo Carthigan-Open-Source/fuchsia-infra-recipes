@@ -271,6 +271,8 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
                     "-Clink-arg=-Wl,-rpath,@loader_path/../lib",
                     "-Zosx-rpath-install-name",
                     f"-Clink-arg={cipd_dir / 'lib' / 'libc++.a'}",
+                    "-Clink-arg=-framework",
+                    "-Clink-arg=CoreFoundation",
                 ]
             )
 

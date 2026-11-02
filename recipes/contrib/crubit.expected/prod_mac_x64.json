@@ -4656,7 +4656,7 @@
       "ABSL_INCLUDE_PATH": "[START_DIR]/install-absl-x86_64-apple-darwin/include",
       "ABSL_LIB_STATIC_PATH": "[START_DIR]/install-absl-x86_64-apple-darwin/lib",
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
-      "CARGO_ENCODED_RUSTFLAGS": "-Clinker=[START_DIR]/cipd/bin/clang++\u001f-Clink-arg=--sysroot=[START_DIR]/xcode\u001f-Cdefault-linker-libraries=yes\u001f-L[START_DIR]/cipd/lib\u001f-L[START_DIR]/install-zlib-x86_64-apple-darwin/lib\u001f-L[START_DIR]/install-zstd-x86_64-apple-darwin/lib\u001f-Clink-arg=-Wl,-rpath,@loader_path/../lib\u001f-Zosx-rpath-install-name\u001f-Clink-arg=[START_DIR]/cipd/lib/libc++.a",
+      "CARGO_ENCODED_RUSTFLAGS": "-Clinker=[START_DIR]/cipd/bin/clang++\u001f-Clink-arg=--sysroot=[START_DIR]/xcode\u001f-Cdefault-linker-libraries=yes\u001f-L[START_DIR]/cipd/lib\u001f-L[START_DIR]/install-zlib-x86_64-apple-darwin/lib\u001f-L[START_DIR]/install-zstd-x86_64-apple-darwin/lib\u001f-Clink-arg=-Wl,-rpath,@loader_path/../lib\u001f-Zosx-rpath-install-name\u001f-Clink-arg=[START_DIR]/cipd/lib/libc++.a\u001f-Clink-arg=-framework\u001f-Clink-arg=CoreFoundation",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/xcode",
       "CLANG_INCLUDE_PATH": "[START_DIR]/llvm-llvm-project/clang/include,[START_DIR]/llvm-llvm-project/llvm/include,[START_DIR]/llvm_build/tools/clang/include,[START_DIR]/llvm_build/include",
