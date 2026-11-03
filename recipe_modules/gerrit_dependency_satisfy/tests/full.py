@@ -490,6 +490,39 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             ),
         )
 
+    def get_roll_build_test_data(
+        gerrit_host: str,
+        parent_change_id: str,
+        build_id: int,
+        gerrit_changes: Iterable[dict[str, Any]],
+    ) -> recipe_test_api.TestData:
+        return api.buildbucket.simulated_get(
+            build_pb2.Build(
+                id=build_id,
+                output=build_pb2.Build.Output(
+                    properties=json_format.ParseDict(
+                        {"gerrit_changes": list(gerrit_changes)},
+                        struct_pb2.Struct(),
+                    )
+                ),
+            ),
+            step_name=(
+                f"{gerrit_host}.change {parent_change_id}.get roll build b{build_id}"
+            ),
+        )
+
+    def pigweed_rollers() -> list[gds_options.Options.Roller]:
+        return [
+            gds_options.Options.Roller(
+                source_repo="https://fuchsia.googlesource.com/myProject",
+                dest_repo="https://pigweed.googlesource.com/pigweed/kudzu",
+            ),
+            gds_options.Options.Roller(
+                source_repo="https://other.googlesource.com/myProject",
+                dest_repo="https://pigweed.googlesource.com/pigweed/kudzu",
+            ),
+        ]
+
     def default_rollers() -> list[gds_options.Options.Roller]:
         return [
             gds_options.Options.Roller(
@@ -1505,18 +1538,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     # runs. A build that can't be fetched is ignored.
     yield (
         api.test("test_submission_roll_complete_build_id")
-        + options(
-            rollers=[
-                gds_options.Options.Roller(
-                    source_repo="https://fuchsia.googlesource.com/myProject",
-                    dest_repo="https://pigweed.googlesource.com/pigweed/kudzu",
-                ),
-                gds_options.Options.Roller(
-                    source_repo="https://other.googlesource.com/myProject",
-                    dest_repo="https://pigweed.googlesource.com/pigweed/kudzu",
-                ),
-            ]
-        )
+        + options(rollers=pigweed_rollers())
         + change_query_test_data("other", depends_on=["fuchsia: I12345"])
         + get_dependency_status_test_data(
             "other",
@@ -1532,30 +1554,22 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 retcode=1,
             ),
         )
-        + api.buildbucket.simulated_get(
-            build_pb2.Build(
-                id=8666193822084371713,
-                output=build_pb2.Build.Output(
-                    properties=json_format.ParseDict(
-                        {
-                            "gerrit_changes": [
-                                {
-                                    "change_id": "pigweed/kudzu~main~Idryrun",
-                                    "dry_run": True,
-                                    "host": "pigweed-review.googlesource.com",
-                                },
-                                {
-                                    "change_id": "pigweed/kudzu~main~I4463",
-                                    "dry_run": False,
-                                    "host": "pigweed-review.googlesource.com",
-                                },
-                            ]
-                        },
-                        struct_pb2.Struct(),
-                    )
-                ),
-            ),
-            step_name="other.change myProject~3965.get roll build b8666193822084371713",
+        + get_roll_build_test_data(
+            "other",
+            "myProject~3965",
+            8666193822084371713,
+            gerrit_changes=[
+                {
+                    "change_id": "pigweed/kudzu~main~Idryrun",
+                    "dry_run": True,
+                    "host": "pigweed-review.googlesource.com",
+                },
+                {
+                    "change_id": "pigweed/kudzu~main~I4463",
+                    "dry_run": False,
+                    "host": "pigweed-review.googlesource.com",
+                },
+            ],
         )
         + get_roll_change_details_test_data(
             "other",
@@ -1569,6 +1583,66 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             post_process.DoesNotRun,
             "other.change myProject~3965.get change details for "
             "https://pigweed-review.googlesource.com/pigweed/kudzu~main~Idryrun",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "other.change myProject~3965.set Dependencies-Satisfied +1",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # A tag may list multiple comma-separated entries, each processed as if it
+    # were in its own tag. Here the first roll CL doesn't lead to the target,
+    # the first build has no roll CLs, and the last build's roll CL does.
+    yield (
+        api.test("test_submission_roll_complete_multiple_entries")
+        + options(rollers=pigweed_rollers())
+        + change_query_test_data("other", depends_on=["fuchsia: I12345"])
+        + get_dependency_status_test_data(
+            "other",
+            "I12345",
+            "myProject~3965",
+            dep_host="fuchsia",
+            roll_changes=[
+                "https://fuchsia-review.googlesource.com/54321,b111, b222",
+            ],
+        )
+        + get_roll_change_details_test_data(
+            "other",
+            "myProject~3965",
+            "fuchsia-review.googlesource.com",
+            "54321",
+            project="unrelated",
+        )
+        + get_roll_build_test_data("other", "myProject~3965", 111, gerrit_changes=[])
+        + get_roll_build_test_data(
+            "other",
+            "myProject~3965",
+            222,
+            gerrit_changes=[
+                {
+                    "change_id": "pigweed/kudzu~main~I4463",
+                    "host": "pigweed-review.googlesource.com",
+                },
+            ],
+        )
+        + get_roll_change_details_test_data(
+            "other",
+            "myProject~3965",
+            "pigweed-review.googlesource.com",
+            "pigweed/kudzu~main~I4463",
+            project="pigweed/kudzu",
+        )
+        + set_satisfied("other", "myProject~3965")
+        + api.post_process(
+            post_process.MustRun,
+            "other.change myProject~3965.get change details for "
+            "https://fuchsia-review.googlesource.com/54321",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "other.change myProject~3965.get roll build b111",
         )
         + api.post_process(
             post_process.MustRun,
