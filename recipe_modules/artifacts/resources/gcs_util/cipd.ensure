@@ -12,4 +12,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-fuchsia/infra/gcs-util/${platform} git_revision:4557e0bfb24d2f0a4c63d777e8cfaad388548593
+fuchsia/infra/gcs-util/${platform} git_revision:7dbf35e4d7e26871c152c466bdb36fb0f57a7308
