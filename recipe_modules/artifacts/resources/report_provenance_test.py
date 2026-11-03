@@ -92,7 +92,7 @@ class ReportProvenanceTest(unittest.TestCase):
     def test_objects_mirrors_gcs_util_destinations(self) -> None:
         manifest = [
             {"source": str(self.src / "a.txt"), "destination": "a.txt"},
-            # Deduplicated objects and tar members are not reported.
+            # Deduplicated objects, tar members, and directory entries are not reported.
             {
                 "source": str(self.src / "a.txt"),
                 "destination": "blobs/1",
@@ -103,7 +103,6 @@ class ReportProvenanceTest(unittest.TestCase):
                 "destination": "t.txt",
                 "tar_header": {},
             },
-            # Directories expand to their top-level files, or all files recursively.
             {"source": str(self.src / "d"), "destination": "flat"},
             {"source": str(self.src / "d"), "destination": "deep", "recursive": True},
             # Inline contents are base64 (Go's encoding/json for []byte).
@@ -129,9 +128,6 @@ class ReportProvenanceTest(unittest.TestCase):
             [
                 ("builds/123/a.txt", "a.txt"),
                 ("builds/123/already", "a.txt"),
-                ("builds/123/deep/sub/y.bin", "y.bin"),
-                ("builds/123/deep/x.bin", "x.bin"),
-                ("builds/123/flat/x.bin", "x.bin"),
                 ("builds/123/inline.txt", b"inline"),
             ],
         )

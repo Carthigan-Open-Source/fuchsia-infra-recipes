@@ -13,7 +13,9 @@ the GCS URIs are derived the same way that tool derives them:
   (unless the manifest destination already starts with it).
 * Deduplicated objects (content-addressed blobs and debug symbols, shared by
   many builds) are skipped: they are not specific to this build.
-* Directory entries expand to their files, recursively if requested.
+* Directory entries are skipped: downstream BCID consumers currently only need
+  to verify top-level manifest files (such as `packages/all_blobs.json`) and do
+  not need attestations for individual files inside uploaded directories.
 
 The reported digest is the SHA-256 of the uploaded content. Compressed objects
 are stored with `Content-Encoding: gzip` and are transparently decompressed on
@@ -75,19 +77,7 @@ def objects(
         if not dest.startswith(namespace):
             dest = posixpath.join(namespace, dest)
         source = upload.get("source")
-        if source and os.path.isdir(source):
-            if upload.get("recursive"):
-                for root, _, names in os.walk(source):
-                    for name in names:
-                        path = os.path.join(root, name)
-                        rel = os.path.relpath(path, source).replace(os.sep, "/")
-                        yield posixpath.join(dest, rel), path
-            else:
-                for name in os.listdir(source):
-                    path = os.path.join(source, name)
-                    if os.path.isfile(path):
-                        yield posixpath.join(dest, name), path
-        elif source:
+        if source and not os.path.isdir(source):
             yield dest, source
         elif upload.get("contents"):
             # Go's encoding/json writes []byte as base64.
