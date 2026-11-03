@@ -14,6 +14,9 @@ message HostConfig {
   string gerrit_host = 2;
 
   // Label indicating presubmit verification. Defaults to "Presubmit-Verified".
+  // Changes with a user's Commit-Queue+2 and a recent +1 on this label whose CV
+  // run is waiting on the user's quota are taken over and re-voted CQ+2 by the
+  // auto-submit bot.
   string presubmit_verified_label = 3;
 }
 
@@ -21,7 +24,8 @@ message Options {
   repeated HostConfig host_configs = 1;
 
   // Maximum number of times to attempt submission for a single patchset of a
-  // CL. Defaults to 4.
+  // CL. Defaults to 4. Once reached, the auto-submit label is removed from the
+  // CL and auto-submit no longer sees the change.
   int32 max_attempts = 2;
 
   // Keep the build alive and continuously poll for this amount of time. If
