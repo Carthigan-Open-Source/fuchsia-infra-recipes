@@ -559,6 +559,18 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     )
 
     yield (
+        test("presubmit_verified_tryjob_never_reused")
+        + verified_tryjob_data(tryjob_disable_reuse=True)
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "passing CV run has tryjobs CV never reuses, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
         test("verified_tryjob_age_exactly_at_limit")
         + verified_tryjob_data(tryjob_create_time=now - max_verified_tryjob_age)
         + api.gerrit_auto_submit.cq_success()

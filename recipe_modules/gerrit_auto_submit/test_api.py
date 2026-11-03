@@ -117,13 +117,20 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
         build_id: int = TRYJOB_BUILD_ID,
         critical: bool = True,
         attempts: Sequence[tryjob_pb.TryjobInvocation.Attempt] | None = None,
+        disable_reuse: bool = False,
     ) -> tryjob_pb.TryjobInvocation:
         """Creates a TryjobInvocation proto."""
         if attempts is None:
             attempts = [self.tryjob_attempt(build_id=build_id)]
+        builder_config = (
+            config_pb.Verifiers.Tryjob.Builder(disable_reuse=True)
+            if disable_reuse
+            else None
+        )
         return tryjob_pb.TryjobInvocation(
             critical=critical,
             attempts=attempts,
+            builder_config=builder_config,
         )
 
     def buildbucket_build(
@@ -231,6 +238,7 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
         tryjob_critical: bool = True,
         tryjob_create_time: datetime.datetime | None = DEFAULT_TRYJOB_CREATE_TIME,
         tryjob_lookup_error: bool = False,
+        tryjob_disable_reuse: bool = False,
         runs: Iterable[run_pb.Run] | None = None,
         builds: Sequence[build_pb2.Build] | None = None,
     ) -> recipe_test_api.TestData:
@@ -253,6 +261,7 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
                                 self.tryjob_invocation(
                                     build_id=self.TRYJOB_BUILD_ID,
                                     critical=tryjob_critical,
+                                    disable_reuse=tryjob_disable_reuse,
                                 )
                             ],
                         )
@@ -261,6 +270,7 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
                 has_runs
                 and verified_run
                 and tryjob_critical
+                and not tryjob_disable_reuse
                 and status == run_pb.Run.PENDING
             )
         else:

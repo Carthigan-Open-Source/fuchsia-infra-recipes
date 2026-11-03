@@ -135,9 +135,12 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         dep_host: str = "fuchsia",
         tryjob_create_time: datetime.datetime = DEFAULT_TRYJOB_CREATE_TIME,
         tryjob_lookup_error: bool = False,
+        tryjob_disable_reuse: bool = False,
         extra_leading_runs: Iterable[run_pb.Run] = (),
     ) -> recipe_test_api.TestData:
-        tryjob_invocations = [api.gerrit_auto_submit.tryjob_invocation()]
+        tryjob_invocations = [
+            api.gerrit_auto_submit.tryjob_invocation(disable_reuse=tryjob_disable_reuse)
+        ]
         if has_runs:
             runs = list(extra_leading_runs) + [
                 run_pb.Run(
@@ -176,8 +179,8 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             stdout=api.proto.output(service_runs_pb.SearchRunsResponse(runs=runs)),
         )
         # The tryjobs are only looked up for a passing run on the latest
-        # patchset.
-        if has_runs and cv_runs_succeed and patchset == 2:
+        # patchset when tryjob reuse is allowed.
+        if has_runs and cv_runs_succeed and patchset == 2 and not tryjob_disable_reuse:
             step_name = f"{prefix}.get tryjobs for {change_id}"
             if tryjob_lookup_error:
                 data += api.step_data(
@@ -1003,6 +1006,24 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         "other.change myProject~3965",
         "could not look up Presubmit-Verified tryjobs "
         "for fuchsia-review.googlesource.com/13532",
+    )
+
+    yield (
+        atomic_tryjob_test(
+            "test_atomic_changes_tryjob_reuse_disabled",
+            tryjob_disable_reuse=True,
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "other.change myProject~3965",
+            "passing CV run has tryjobs CV never reuses "
+            "for fuchsia-review.googlesource.com/13532",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "other.change myProject~3965.send tryjob reuse disabled comment",
+        )
+        + api.post_process(post_process.DropExpectation)
     )
 
     yield (

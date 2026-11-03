@@ -483,6 +483,31 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         latest_run = self._latest_completed_full_run(runs)
         return latest_run is None or latest_run.status == run_pb.Run.SUCCEEDED
 
+    def _latest_passing_full_run(
+        self,
+        change: Change,
+        runs: Sequence[run_pb.Run],
+        disable_reuse_footers: frozenset[str] = frozenset(),
+    ) -> run_pb.Run | None:
+        """Returns the newest full CV run that SUCCEEDED and is reusable on `change`."""
+        run = next(
+            (
+                r
+                for r in runs
+                if r.status == run_pb.Run.SUCCEEDED and self.is_full_cv_run(r)
+            ),
+            None,
+        )
+        if (
+            run
+            and run.cls
+            and not self._is_presubmit_verified_reusable(
+                change, run.cls[0].patchset, disable_reuse_footers
+            )
+        ):
+            return None
+        return run
+
     def unusable_tryjobs_reason(
         self,
         now: datetime.datetime,
@@ -496,10 +521,17 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         Returns why they can't, or None if they are no older than `max_age`,
         along with the age of the oldest tryjob if it could be determined.
         """
+        passing_run = self._latest_passing_full_run(change, runs, disable_reuse_footers)
+        if passing_run is not None:
+            # If any critical builder has tryjob reuse disabled in CQ config
+            # (e.g. to invalidate build caches), CV will never reuse its build on
+            # subsequent runs and will always trigger a fresh build.
+            critical = [inv for inv in passing_run.tryjob_invocations if inv.critical]
+            if any(inv.builder_config.disable_reuse for inv in critical):
+                return "passing CV run has tryjobs CV never reuses", None
+
         try:
-            tryjob_age = self._verified_tryjob_age(
-                now, change, runs, disable_reuse_footers
-            )
+            tryjob_age = self._verified_tryjob_age(now, change, passing_run)
         except self.m.step.StepFailure:
             return "could not look up Presubmit-Verified tryjobs", None
         if tryjob_age is None:
@@ -512,36 +544,27 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         self,
         now: datetime.datetime,
         change: Change,
-        runs: Sequence[run_pb.Run],
-        disable_reuse_footers: frozenset[str] = frozenset(),
+        passing_run: run_pb.Run | None,
     ) -> datetime.timedelta | None:
-        """Returns the age of the oldest tryjob behind the latest passing run.
+        """Returns the age of the oldest individual tryjob reused by `passing_run`.
 
-        The run that stamped Presubmit-Verified may have reused tryjobs rather
-        than launching them, so this is the age CV will judge reuse by. Returns
-        None if it can't be established.
+        A passing CV run may be composed of both freshly run tryjobs and tryjobs
+        reused from earlier attempts. Because CV refuses to reuse any tryjob older
+        than 24 hours, the oldest tryjob in the run bounds whether CV can reuse the
+        run's results on a subsequent CQ attempt.
+
+        Returns None if `passing_run` is None or tryjob creation times cannot be
+        determined.
 
         Raises StepFailure if Buildbucket cannot be reached.
         """
-        run = next(
-            (
-                r
-                for r in runs
-                if r.status == run_pb.Run.SUCCEEDED and self.is_full_cv_run(r)
-            ),
-            None,
-        )
-        if run is None:
-            return None
-        if run.cls and not self._is_presubmit_verified_reusable(
-            change, run.cls[0].patchset, disable_reuse_footers
-        ):
+        if passing_run is None:
             return None
         # Only critical tryjobs decide whether a run passes. The first attempt
         # is the latest, and for a reused attempt it names the reused build.
         build_ids = [
             inv.attempts[0].result.buildbucket.id
-            for inv in run.tryjob_invocations
+            for inv in passing_run.tryjob_invocations
             if inv.critical and inv.attempts
         ]
         if not build_ids:
