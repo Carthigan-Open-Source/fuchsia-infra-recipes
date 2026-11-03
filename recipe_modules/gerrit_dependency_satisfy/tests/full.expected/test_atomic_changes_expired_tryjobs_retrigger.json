@@ -414,7 +414,7 @@
   },
   {
     "cmd": [],
-    "name": "other.change myProject~3965.fetch CV status for fuchsia-review.googlesource.com/13532",
+    "name": "other.change myProject~3965.fetch turquoise CV status for fuchsia-review.googlesource.com/13532",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -428,7 +428,7 @@
       "cv.v0.Runs.SearchRuns"
     ],
     "infra_step": true,
-    "name": "other.change myProject~3965.fetch CV status for fuchsia-review.googlesource.com/13532.request page 1",
+    "name": "other.change myProject~3965.fetch turquoise CV status for fuchsia-review.googlesource.com/13532.request page 1",
     "stdin": "{\n  \"predicate\": {\n    \"gerrit_changes\": [\n      {\n        \"change\": \"13532\",\n        \"host\": \"fuchsia-review.googlesource.com\"\n      }\n    ],\n    \"project\": \"turquoise\"\n  }\n}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -538,7 +538,7 @@
   },
   {
     "cmd": [],
-    "name": "other.change myProject~3965.fetch CV status for other-review.googlesource.com/3965",
+    "name": "other.change myProject~3965.fetch turquoise CV status for other-review.googlesource.com/3965",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -552,7 +552,7 @@
       "cv.v0.Runs.SearchRuns"
     ],
     "infra_step": true,
-    "name": "other.change myProject~3965.fetch CV status for other-review.googlesource.com/3965.request page 1",
+    "name": "other.change myProject~3965.fetch turquoise CV status for other-review.googlesource.com/3965.request page 1",
     "stdin": "{\n  \"predicate\": {\n    \"gerrit_changes\": [\n      {\n        \"change\": \"3965\",\n        \"host\": \"other-review.googlesource.com\"\n      }\n    ],\n    \"project\": \"turquoise\"\n  }\n}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",

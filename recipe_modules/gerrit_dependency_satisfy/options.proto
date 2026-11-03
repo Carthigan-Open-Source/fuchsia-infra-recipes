@@ -61,4 +61,9 @@ message Options {
   // Gerrit hosts to watch. Intended to replace gerrit_hosts. If a host is
   // listed in both, the config here takes precedence.
   repeated GerritHostConfig gerrit_host_configs = 5;
+
+  // LUCI projects whose Change Verifier runs are checked before marking
+  // circular dependencies as satisfied (e.g. "turquoise"). Runs from all
+  // listed projects are considered. If empty, defaults to ["turquoise"].
+  repeated string cv_projects = 6;
 }

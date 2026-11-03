@@ -137,6 +137,8 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         tryjob_lookup_error: bool = False,
         tryjob_disable_reuse: bool = False,
         extra_leading_runs: Iterable[run_pb.Run] = (),
+        cv_project: str = "turquoise",
+        create_time: datetime.datetime | None = None,
     ) -> recipe_test_api.TestData:
         tryjob_invocations = [
             api.gerrit_auto_submit.tryjob_invocation(disable_reuse=tryjob_disable_reuse)
@@ -155,6 +157,8 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                     tryjob_invocations=tryjob_invocations,
                 )
             ]
+            if create_time:
+                runs[-1].create_time.FromDatetime(create_time)
             if previous_run_patchset:
                 runs.append(
                     run_pb.Run(
@@ -175,7 +179,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             runs = []
         prefix = f"{gerrit_host}.change {parent_change_id}"
         data = api.step_data(
-            f"{prefix}.fetch CV status for {dep_host}-review.googlesource.com/{change_id}.request page 1",
+            f"{prefix}.fetch {cv_project} CV status for {dep_host}-review.googlesource.com/{change_id}.request page 1",
             stdout=api.proto.output(service_runs_pb.SearchRunsResponse(runs=runs)),
         )
         # The tryjobs are only looked up for a passing run on the latest
@@ -938,6 +942,61 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + set_satisfied("other", "myProject~3965")
     )
 
+    # Runs from all CV projects are merged, so the newer passing run in proj-b
+    # takes precedence over the older failed run in proj-a.
+    yield (
+        api.test("test_atomic_changes_multiple_cv_projects")
+        + options(cv_projects=["proj-a", "proj-b"])
+        + change_query_test_data(
+            "other", depends_on=["fuchsia: I12345"], auto_submit=True
+        )
+        + get_dependency_status_test_data(
+            "other",
+            "I12345",
+            "myProject~3965",
+            dep_host="fuchsia",
+            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
+            submitted=False,
+        )
+        + fetch_cv_run_test_data(
+            "other",
+            "13532",
+            "myProject~3965",
+            cv_project="proj-a",
+            cv_runs_succeed=False,
+        )
+        + fetch_cv_run_test_data(
+            "other",
+            "13532",
+            "myProject~3965",
+            cv_project="proj-b",
+            create_time=DEFAULT_TRYJOB_CREATE_TIME,
+        )
+        + fetch_cv_run_test_data(
+            "other",
+            "3965",
+            "myProject~3965",
+            dep_host="other",
+            cv_project="proj-a",
+            cv_runs_succeed=False,
+        )
+        + fetch_cv_run_test_data(
+            "other",
+            "3965",
+            "myProject~3965",
+            dep_host="other",
+            cv_project="proj-b",
+            create_time=DEFAULT_TRYJOB_CREATE_TIME,
+        )
+        + set_cq_plus_one("other", "myProject~3965", set_cq_plus_one=False)
+        + api.post_process(
+            post_process.MustRun,
+            "other.change myProject~3965.set Dependencies-Satisfied +1",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
     def atomic_tryjob_test(
         name: str, retriggers: bool = False, **cv_kwargs: Any
     ) -> recipe_test_api.TestData:
@@ -1170,7 +1229,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + fetch_cv_run_test_data("other", "13532", "myProject~3965")
         + api.step_data(
-            "other.change myProject~3965.fetch CV status for other-review.googlesource.com/3965.request page 1",
+            "other.change myProject~3965.fetch turquoise CV status for other-review.googlesource.com/3965.request page 1",
             stdout=api.proto.output(
                 service_runs_pb.SearchRunsResponse(
                     runs=[

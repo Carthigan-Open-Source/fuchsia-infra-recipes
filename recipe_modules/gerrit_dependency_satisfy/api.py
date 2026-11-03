@@ -33,6 +33,9 @@ GERRIT_TIMEOUT = datetime.timedelta(seconds=120)
 # option rather than `gerrit_host_configs`.
 LEGACY_AUTO_SUBMIT_LABEL = "Fuchsia-Auto-Submit"
 
+# LUCI projects whose CV runs are checked if the `cv_projects` option is unset.
+DEFAULT_CV_PROJECTS = ("turquoise",)
+
 # CV won't reuse tryjobs older than this, so a new dry run gets fresh ones.
 CV_TRYJOB_REUSE_LIMIT = datetime.timedelta(hours=24)
 
@@ -478,19 +481,15 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
 
         # Do a presubmit dry run on the changes.
         all_dry_runs_succeeded = True
+        cv_projects = opts.cv_projects or DEFAULT_CV_PROJECTS
         for change in atomic_set:
             # Make sure there are recent green CV runs for both CLs, to ensure that when auto-submit
             # sets CQ+2 on them, they both submit quickly to minimize the risk of roller blockages.
-            cv_project = "turquoise"
             details = change.details
             gerrit_host = change.host
             change_number = details["_number"]
             patchset = details["current_revision_number"]
-            cv_runs = self.m.change_verifier.search_runs(
-                cv_project,
-                (gerrit_host, change_number),
-                step_name=f"fetch CV status for {gerrit_host}/{change_number}",
-            )
+            cv_runs = self._search_cv_runs(cv_projects, change)
 
             # Ignore on-upload runs, which only run a small subset of builders.
             full_runs = [
@@ -589,6 +588,47 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         for change in atomic_set:
             self._set_dependency_satisfied(change, dry_run)
         return True
+
+    def _search_cv_runs(
+        self, cv_projects: Sequence[str], change: Change
+    ) -> list[run_pb.Run]:
+        """Returns the change's CV runs across all cv_projects, newest first.
+
+        A change is normally only watched by one LUCI project's CV, but which
+        one isn't known up front, so every project in cv_projects is searched
+        and the results are merged. Runs are sorted by creation time so callers
+        can treat the first run as the latest one regardless of which project
+        it came from. This supports Pigweed which has multiple CV projects.
+
+        Args:
+            cv_projects: LUCI projects whose CV runs should be searched.
+            change: The change to search for runs of.
+
+        Returns:
+            The change's CV runs from all projects, newest first. Each project
+            contributes at most its 32 most recent runs (the
+            change_verifier.search_runs() default limit).
+
+        Raises:
+            InfraFailure: If the CV request fails for any of the projects.
+        """
+        change_number = change.details["_number"]
+        runs: list[run_pb.Run] = []
+        for cv_project in cv_projects:
+            runs.extend(
+                self.m.change_verifier.search_runs(
+                    cv_project,
+                    (change.host, change_number),
+                    step_name=(
+                        f"fetch {cv_project} CV status for "
+                        f"{change.host}/{change_number}"
+                    ),
+                )
+            )
+        # Each project's runs are already sorted newest first, so a stable sort
+        # is a no-op when there's only one project.
+        runs.sort(key=lambda run: run.create_time.ToNanoseconds(), reverse=True)
+        return runs
 
     def _validate_all_dependencies(
         self,
