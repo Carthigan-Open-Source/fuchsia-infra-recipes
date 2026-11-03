@@ -3667,8 +3667,7 @@
       "@@@STEP_LOG_LINE@product_bundles.json@[@@@",
       "@@@STEP_LOG_LINE@product_bundles.json@  {@@@",
       "@@@STEP_LOG_LINE@product_bundles.json@    \"name\": \"core.x64\",@@@",
-      "@@@STEP_LOG_LINE@product_bundles.json@    \"path\": \"path/to/product_bundle\",@@@",
-      "@@@STEP_LOG_LINE@product_bundles.json@    \"uefi_disk_path\": \"path/to/uefi_disk/disk.raw\"@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@    \"path\": \"path/to/product_bundle\"@@@",
       "@@@STEP_LOG_LINE@product_bundles.json@  }@@@",
       "@@@STEP_LOG_LINE@product_bundles.json@]@@@",
       "@@@STEP_LOG_END@product_bundles.json@@@"
@@ -4725,6 +4724,69 @@
     "name": "set cas_digests output property",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@cas_digests@{\"fuchsia/assembly-inputs/core.x64\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"fuchsia/assembly/board_input_bundles/foo\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"fuchsia/assembly/boards/foo\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"fuchsia/assembly/partitions/foo\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"fuchsia/assembly/platform/foo-arch\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"fuchsia/assembly/product_input_bundles/foo\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"fuchsia/assembly/products/foo\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"}@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/make-fuchsia-vol",
+      "[START_DIR]/fuchsia/out/not-default/path/to/product_bundle/disk.raw",
+      "--arch",
+      "x64",
+      "--fuchsia-build-dir",
+      "[START_DIR]/fuchsia/out/not-default",
+      "--product-bundle",
+      "[START_DIR]/fuchsia/out/not-default/path/to/product_bundle",
+      "--resize",
+      "12000000000"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "create UEFI disk image"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[\n  {\n    \"name\": \"core.x64\",\n    \"path\": \"path/to/product_bundle\",\n    \"uefi_disk_path\": \"path/to/product_bundle/disk.raw\"\n  }\n]",
+      "[START_DIR]/fuchsia/out/not-default/product_bundles.json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "update product_bundles.json with uefi_disk_path",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@product_bundles.json@[@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@  {@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@    \"name\": \"core.x64\",@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@    \"path\": \"path/to/product_bundle\",@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@    \"uefi_disk_path\": \"path/to/product_bundle/disk.raw\"@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@  }@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@]@@@",
+      "@@@STEP_LOG_END@product_bundles.json@@@"
     ]
   },
   {

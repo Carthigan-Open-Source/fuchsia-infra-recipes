@@ -1002,6 +1002,15 @@ def run_build_steps(
     api.artifacts.gcs_bucket = spec.artifact_gcs_bucket
     api.artifacts.namespace = upload_namespace
 
+    if spec.test.test_on_gce and spec.build.run_tests:
+        api.gce.prepare_uefi_disk(
+            build_results.tool("make-fuchsia-vol"),
+            build_results.build_dir,
+            build_results.product_bundles,
+            build_results.product_bundle_name,
+            build_results.set_metadata.target_arch,
+        )
+
     # Uploading artifacts to GCS doesn't depend on test sharding or task
     # request construction, so run it in the background to take the shorter
     # of the two off the critical path.
@@ -2139,13 +2148,6 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 endpoint="gcem-endpoint", cloud_project="gcem-cloud-project"
             ),
             test_on_gce=True,
-        )
-        + api.path.exists(
-            api.path.start_dir
-            / "fuchsia"
-            / "out"
-            / "not-default"
-            / "path/to/uefi_disk/disk.raw"
         )
         + api.build.create_shards()
     )

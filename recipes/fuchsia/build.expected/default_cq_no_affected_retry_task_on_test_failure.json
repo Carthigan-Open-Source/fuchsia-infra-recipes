@@ -4333,8 +4333,7 @@
       "@@@STEP_LOG_LINE@product_bundles.json@[@@@",
       "@@@STEP_LOG_LINE@product_bundles.json@  {@@@",
       "@@@STEP_LOG_LINE@product_bundles.json@    \"name\": \"core.x64\",@@@",
-      "@@@STEP_LOG_LINE@product_bundles.json@    \"path\": \"path/to/product_bundle\",@@@",
-      "@@@STEP_LOG_LINE@product_bundles.json@    \"uefi_disk_path\": \"path/to/uefi_disk/disk.raw\"@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@    \"path\": \"path/to/product_bundle\"@@@",
       "@@@STEP_LOG_LINE@product_bundles.json@  }@@@",
       "@@@STEP_LOG_LINE@product_bundles.json@]@@@",
       "@@@STEP_LOG_END@product_bundles.json@@@"

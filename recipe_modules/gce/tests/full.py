@@ -27,26 +27,32 @@ class DEPS(recipe_api.RecipeScriptApi):
 @dataclass
 class TEST_DEPS(recipe_test_api.RecipeTestApi):
     buildbucket: buildbucket_module.TEST_API
-    path: path_module.TEST_API
 
 
 def RunSteps(api: DEPS) -> None:
+    product_bundles = [
+        {
+            "name": "unbuilt.x64",
+            "path": "obj/products/unbuilt/product_bundle.x64",
+            "uefi_disk_path": "obj/products/unbuilt/product_bundle.x64/disk.raw",
+        },
+        {
+            "name": "core.x64",
+            "path": "obj/products/core/product_bundle.x64",
+        },
+    ]
+    api.gce.prepare_uefi_disk(
+        api.path.start_dir / "host_x64/make-fuchsia-vol",
+        api.path.start_dir,
+        product_bundles,
+        "core.x64",
+        "x64",
+    )
     api.gce.create_image(
         "http://gce-endpoint",
         "cloud-project",
         api.path.start_dir,
-        [
-            {
-                "name": "unbuilt.x64",
-                "path": "obj/products/unbuilt/product_bundle.x64",
-                "uefi_disk_path": "obj/products/unbuilt/product_bundle.x64/disk.raw",
-            },
-            {
-                "name": "core.x64",
-                "path": "obj/products/core/product_bundle.x64",
-                "uefi_disk_path": "obj/products/core/product_bundle.x64/disk.raw",
-            },
-        ],
+        product_bundles,
         "50a0cbcff444d810",
         "fuchsia-artifacts",
         "123456789",
@@ -74,8 +80,5 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                     )
                 )
             )
-        )
-        + api.path.exists(
-            api.path.start_dir / "obj/products/core/product_bundle.x64/disk.raw"
         )
     )

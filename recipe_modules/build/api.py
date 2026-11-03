@@ -298,7 +298,6 @@ class FuchsiaBuildResults:
                 {
                     "name": f"{self.product_bundle_name}",
                     "path": "path/to/product_bundle",
-                    "uefi_disk_path": "path/to/uefi_disk/disk.raw",
                 }
             ],
         )

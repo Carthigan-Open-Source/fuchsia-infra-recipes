@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, MutableMapping, Sequence
 from typing import TYPE_CHECKING, Any
 
 from recipe_engine import config_types, recipe_api
@@ -63,6 +63,58 @@ class GCEApi(recipe_api.RecipeApi):
             "write gce config",
             output_path,
             config,
+            indent=2,
+        )
+
+    def prepare_uefi_disk(
+        self,
+        make_fuchsia_vol_path: config_types.Path,
+        build_dir: config_types.Path,
+        product_bundles: Sequence[MutableMapping[str, Any]],
+        product_bundle_name: str | None,
+        arch: str,
+    ) -> None:
+        """Creates a UEFI GPT disk image for a product bundle using make-fuchsia-vol.
+
+        Updates product_bundles in place and writes product_bundles.json so that
+        artifactory uploads the disk image as disk.tar.gz.
+
+        Args:
+            make_fuchsia_vol_path (Path): Path to the make-fuchsia-vol host tool.
+            build_dir (Path): The build output directory.
+            product_bundles (list): Manifest of product bundles in the build.
+            product_bundle_name (string): Name of the target product bundle.
+            arch (string): Target CPU architecture (e.g. "x64", "arm64").
+        """
+        target_pb = None
+        for pb in product_bundles:
+            if pb.get("name") == product_bundle_name:
+                target_pb = pb
+                break
+        if target_pb is None:  # pragma: no cover
+            return
+
+        rel_disk_path = f"{target_pb['path']}/disk.raw"
+        disk_path = build_dir / rel_disk_path
+        cmd = [
+            make_fuchsia_vol_path,
+            disk_path,
+            "--arch",
+            arch,
+            "--fuchsia-build-dir",
+            build_dir,
+            "--product-bundle",
+            build_dir / target_pb["path"],
+            "--resize",
+            str(12 * 1000 * 1000 * 1000),
+        ]
+        self.m.step("create UEFI disk image", cmd)
+        self.m.path.mock_add_paths(disk_path)
+        target_pb["uefi_disk_path"] = rel_disk_path
+        self.m.file.write_json(
+            "update product_bundles.json with uefi_disk_path",
+            build_dir / "product_bundles.json",
+            product_bundles,
             indent=2,
         )
 
