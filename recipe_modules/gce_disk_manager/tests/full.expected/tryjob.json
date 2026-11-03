@@ -189,6 +189,35 @@
   },
   {
     "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "prune-disk-pool",
+      "-max-disks",
+      "2",
+      "-idle-ttl",
+      "10800s",
+      "-max-lifetime",
+      "86400s"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "test mount shared cache.manage attached cache disks (LRU)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "vpython3",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -330,6 +359,29 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "cleanup",
+      "--disk-name",
+      "test-disk"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "test cleanup shared cache with disk name",
+    "timeout": 60
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
       "delete-old-cache-entries",
       "--projects",
       "project-a,project-b",
@@ -360,13 +412,40 @@
   },
   {
     "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "get-mounted-disk",
+      "-mount-point",
+      "/mnt/shared-cache"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "record sticky shared cache metadata.resolve mounted cache disk name",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@cache-disk-test-1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
+    ]
+  },
+  {
+    "cmd": [
       "vpython3",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\"build_id\": \"8945511751514863184\", \"builder\": \"fake.x64-asan-subbuild\", \"cache_key\": \"board=x64/product=core/variants=asan\", \"mounted_at\": 1337000001, \"status\": \"SUCCESS\", \"timestamp\": 1337000003}",
+      "{\"build_id\": \"8945511751514863184\", \"builder\": \"fake.x64-asan-subbuild\", \"cache_key\": \"board=x64/product=core/variants=asan\", \"disk_name\": \"cache-disk-test-1\", \"mounted_at\": 1337000003, \"status\": \"SUCCESS\", \"timestamp\": 1337000004}",
       "/mnt/shared-cache/.sticky_metadata.json"
     ],
     "infra_step": true,
@@ -385,7 +464,7 @@
     "name": "record sticky shared cache metadata.write disk metadata",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@.sticky_metadata.json@{\"build_id\": \"8945511751514863184\", \"builder\": \"fake.x64-asan-subbuild\", \"cache_key\": \"board=x64/product=core/variants=asan\", \"mounted_at\": 1337000001, \"status\": \"SUCCESS\", \"timestamp\": 1337000003}@@@",
+      "@@@STEP_LOG_LINE@.sticky_metadata.json@{\"build_id\": \"8945511751514863184\", \"builder\": \"fake.x64-asan-subbuild\", \"cache_key\": \"board=x64/product=core/variants=asan\", \"disk_name\": \"cache-disk-test-1\", \"mounted_at\": 1337000003, \"status\": \"SUCCESS\", \"timestamp\": 1337000004}@@@",
       "@@@STEP_LOG_END@.sticky_metadata.json@@@"
     ]
   },
@@ -427,7 +506,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\"build_id\": \"8945511751514863184\", \"builder\": \"fake.x64-asan-subbuild\", \"cache_key\": \"board=x64/product=core/variants=asan\", \"mounted_at\": 1337000001, \"status\": \"SUCCESS\", \"timestamp\": 1337000003}",
+      "{\"build_id\": \"8945511751514863184\", \"builder\": \"fake.x64-asan-subbuild\", \"cache_key\": \"board=x64/product=core/variants=asan\", \"disk_name\": \"cache-disk-test-1\", \"mounted_at\": 1337000003, \"status\": \"SUCCESS\", \"timestamp\": 1337000004}",
       "[CACHE]/shared_cache/.sticky_metadata.json"
     ],
     "infra_step": true,
@@ -446,8 +525,41 @@
     "name": "record sticky shared cache metadata.write swarming cache marker",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@.sticky_metadata.json@{\"build_id\": \"8945511751514863184\", \"builder\": \"fake.x64-asan-subbuild\", \"cache_key\": \"board=x64/product=core/variants=asan\", \"mounted_at\": 1337000001, \"status\": \"SUCCESS\", \"timestamp\": 1337000003}@@@",
+      "@@@STEP_LOG_LINE@.sticky_metadata.json@{\"build_id\": \"8945511751514863184\", \"builder\": \"fake.x64-asan-subbuild\", \"cache_key\": \"board=x64/product=core/variants=asan\", \"disk_name\": \"cache-disk-test-1\", \"mounted_at\": 1337000003, \"status\": \"SUCCESS\", \"timestamp\": 1337000004}@@@",
       "@@@STEP_LOG_END@.sticky_metadata.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "record-disk",
+      "-disk-name",
+      "cache-disk-test-1",
+      "-builder-name",
+      "fake.x64-asan-subbuild",
+      "-cache-key",
+      "board=x64/product=core/variants=asan",
+      "-build-id",
+      "8945511751514863184",
+      "-mounted-at",
+      "1337000003"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "record sticky shared cache metadata.update lru disk registry",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -462,7 +574,7 @@
     "name": "test mount shared cache with key.check sticky cache reuse",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@Cache key mismatch: found test, expected board=x64/product=core/variants=asan@@@"
+      "@@@STEP_TEXT@Shared cache disk is not mounted@@@"
     ]
   },
   {
@@ -539,8 +651,92 @@
         "hostname": "rdbhost"
       }
     },
+    "name": "test mount shared cache with key.check sticky cache reuse.cleanup leftover shared cache",
+    "timeout": 60,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CACHE]/shared_cache/.sticky_metadata.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "test mount shared cache with key.check sticky cache reuse.read swarming cache marker",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@.sticky_metadata.json@{\"builder\": \"test\", \"cache_key\": \"test\", \"disk_name\": \"cache-disk-test-1\", \"status\": \"SUCCESS\", \"timestamp\": 1337000000, \"mounted_at\": 1337000000}@@@",
+      "@@@STEP_LOG_END@.sticky_metadata.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "cleanup"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
     "name": "test mount shared cache with key.cleanup leftover shared cache",
     "timeout": 60,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "prune-disk-pool",
+      "-max-disks",
+      "2",
+      "-idle-ttl",
+      "10800s",
+      "-max-lifetime",
+      "86400s"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "test mount shared cache with key.manage attached cache disks (LRU)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

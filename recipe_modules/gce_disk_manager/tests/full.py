@@ -60,6 +60,9 @@ def RunSteps(api: DEPS) -> None:
         source_disks=1,
     )
     api.gce_disk_manager.cleanup_shared_cache("test cleanup shared cache")
+    api.gce_disk_manager.cleanup_shared_cache(
+        "test cleanup shared cache with disk name", disk_name="test-disk"
+    )
     api.gce_disk_manager.delete_old_cache_entries(
         "test delete old cache entries",
         projects=["project-a", "project-b"],
@@ -495,5 +498,290 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "clear swarming shared_cache marker",
         )
         + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test("sticky_cache_hit_attached_disk", tryjob=True)
+        + api.step_data(
+            "test mount shared cache with key.check sticky cache reuse.check if shared cache is mounted",
+            retcode=1,
+        )
+        + api.path.exists(
+            api.path.cache_dir / "shared_cache" / ".sticky_metadata.json",
+            api.path.cast_to_path("/dev/disk/by-id/google-cache-disk-asan"),
+        )
+        + api.step_data(
+            "test mount shared cache with key.check sticky cache reuse.read swarming cache marker",
+            api.file.read_text(
+                '{"builder": "fake.x64-asan-subbuild", "cache_key": "board=x64/product=core/variants=asan", "disk_name": "cache-disk-asan", "build_id": "222", "status": "SUCCESS", "timestamp": 1337000000, "mounted_at": 1337000000}'
+            ),
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "test mount shared cache with key.check sticky cache reuse.mount attached sticky disk",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "sticky_cache_key_mismatch_preserves_disk", tryjob=True
+        )
+        + api.step_data(
+            "test mount shared cache with key.check sticky cache reuse.check if shared cache is mounted",
+            retcode=0,
+        )
+        + api.path.exists(
+            api.path.cast_to_path("/mnt/shared-cache/.sticky_metadata.json"),
+        )
+        + api.step_data(
+            "test mount shared cache with key.check sticky cache reuse.read sticky metadata",
+            api.file.read_text(
+                '{"builder": "other-builder", "cache_key": "other-key", "disk_name": "cache-disk-other", "status": "SUCCESS", "timestamp": 1337000000, "mounted_at": 1337000000}'
+            ),
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "test mount shared cache with key.check sticky cache reuse.unmount previous shared cache disk",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "test mount shared cache with key.manage attached cache disks (LRU)",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "test mount shared cache with key.cleanup leftover shared cache",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "sticky_cache_key_mismatch_remounts_other_disk", tryjob=True
+        )
+        + api.step_data(
+            "test mount shared cache with key.check sticky cache reuse.check if shared cache is mounted",
+            retcode=0,
+        )
+        + api.path.exists(
+            api.path.cast_to_path("/mnt/shared-cache/.sticky_metadata.json"),
+            api.path.cache_dir / "shared_cache" / ".sticky_metadata.json",
+            api.path.cast_to_path("/dev/disk/by-id/google-cache-disk-asan"),
+        )
+        + api.step_data(
+            "test mount shared cache with key.check sticky cache reuse.read sticky metadata",
+            api.file.read_text(
+                '{"builder": "other-builder", "cache_key": "other-key", "disk_name": "cache-disk-other", "status": "SUCCESS", "timestamp": 1337000000, "mounted_at": 1337000000}'
+            ),
+        )
+        + api.step_data(
+            "test mount shared cache with key.check sticky cache reuse.read swarming cache marker",
+            api.file.read_text(
+                '{"builder": "fake.x64-asan-subbuild", "cache_key": "board=x64/product=core/variants=asan", "disk_name": "cache-disk-asan", "build_id": "222", "status": "SUCCESS", "timestamp": 1337000000, "mounted_at": 1337000000}'
+            ),
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "test mount shared cache with key.check sticky cache reuse.unmount previous shared cache disk",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "test mount shared cache with key.check sticky cache reuse.mount attached sticky disk",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test("sticky_cache_attached_mount_failure", tryjob=True)
+        + api.step_data(
+            "test mount shared cache with key.check sticky cache reuse.check if shared cache is mounted",
+            retcode=1,
+        )
+        + api.path.exists(
+            api.path.cache_dir / "shared_cache" / ".sticky_metadata.json",
+            api.path.cast_to_path("/dev/disk/by-id/google-cache-disk-asan"),
+        )
+        + api.step_data(
+            "test mount shared cache with key.check sticky cache reuse.read swarming cache marker",
+            api.file.read_text(
+                '{"builder": "fake.x64-asan-subbuild", "cache_key": "board=x64/product=core/variants=asan", "disk_name": "cache-disk-asan", "build_id": "222", "status": "SUCCESS", "timestamp": 1337000000, "mounted_at": 1337000000}'
+            ),
+        )
+        + api.step_data(
+            "test mount shared cache with key.check sticky cache reuse.mount attached sticky disk",
+            retcode=1,
+        )
+        + api.post_process(
+            post_process.StepWarning,
+            "test mount shared cache with key.check sticky cache reuse.mount attached sticky disk",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "test mount shared cache with key.mount cache directory",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "sticky_cache_attached_marker_unwritable", tryjob=True
+        )
+        + api.step_data(
+            "test mount shared cache with key.check sticky cache reuse.check if shared cache is mounted",
+            retcode=1,
+        )
+        + api.path.exists(
+            api.path.cache_dir / "shared_cache" / ".sticky_metadata.json",
+            api.path.cast_to_path("/dev/disk/by-id/google-cache-disk-asan"),
+        )
+        + api.step_data(
+            "test mount shared cache with key.check sticky cache reuse.read swarming cache marker",
+            api.file.read_text(
+                '{"builder": "fake.x64-asan-subbuild", "cache_key": "board=x64/product=core/variants=asan", "disk_name": "cache-disk-asan", "build_id": "222", "status": "SUCCESS", "timestamp": 1337000000, "mounted_at": 1337000000}'
+            ),
+        )
+        + api.step_data(
+            "test mount shared cache with key.check sticky cache reuse.mark sticky disk in progress",
+            retcode=1,
+        )
+        + api.post_process(
+            post_process.StepWarning,
+            "test mount shared cache with key.check sticky cache reuse.mark sticky disk in progress",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test("sticky_cache_missing_timestamp", tryjob=True)
+        + api.step_data(
+            "test mount shared cache with key.check sticky cache reuse.check if shared cache is mounted",
+            retcode=0,
+        )
+        + api.path.exists(
+            api.path.cast_to_path("/mnt/shared-cache/.sticky_metadata.json"),
+        )
+        + api.step_data(
+            "test mount shared cache with key.check sticky cache reuse.read sticky metadata",
+            api.file.read_text(
+                '{"builder": "fake.x64-asan-subbuild", "cache_key": "board=x64/product=core/variants=asan", "status": "SUCCESS"}'
+            ),
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "test mount shared cache with key.mount cache directory",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test("sticky_cache_missing_mounted_at", tryjob=True)
+        + api.step_data(
+            "test mount shared cache with key.check sticky cache reuse.check if shared cache is mounted",
+            retcode=0,
+        )
+        + api.path.exists(
+            api.path.cast_to_path("/mnt/shared-cache/.sticky_metadata.json"),
+        )
+        + api.step_data(
+            "test mount shared cache with key.check sticky cache reuse.read sticky metadata",
+            api.file.read_text(
+                '{"builder": "fake.x64-asan-subbuild", "cache_key": "board=x64/product=core/variants=asan", "status": "SUCCESS", "timestamp": 1337000000}'
+            ),
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "test mount shared cache with key.mount cache directory",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test("sticky_cache_remount_unmount_failure", tryjob=True)
+        + api.step_data(
+            "test mount shared cache with key.check sticky cache reuse.check if shared cache is mounted",
+            retcode=0,
+        )
+        + api.path.exists(
+            api.path.cast_to_path("/mnt/shared-cache/.sticky_metadata.json"),
+        )
+        + api.step_data(
+            "test mount shared cache with key.check sticky cache reuse.read sticky metadata",
+            api.file.read_text(
+                '{"builder": "fake.x64-other", "cache_key": "other-key", "disk_name": "other-disk", "status": "SUCCESS", "timestamp": 1337000000, "mounted_at": 1337000000}'
+            ),
+        )
+        + api.step_data(
+            "test mount shared cache with key.check sticky cache reuse.unmount previous shared cache disk",
+            retcode=1,
+        )
+        + api.step_data(
+            "test mount shared cache with key.check sticky cache reuse.cleanup leftover shared cache",
+            retcode=1,
+        )
+        + api.post_process(
+            post_process.StepWarning,
+            "test mount shared cache with key.check sticky cache reuse.unmount previous shared cache disk",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "resolve_mounted_cache_disk_name_failure", tryjob=True
+        )
+        + api.step_data(
+            "record sticky shared cache metadata.resolve mounted cache disk name",
+            retcode=1,
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test("sticky_cache_swarming_marker_corrupted", tryjob=True)
+        + api.step_data(
+            "test mount shared cache with key.check sticky cache reuse.check if shared cache is mounted",
+            retcode=1,
+        )
+        + api.path.exists(
+            api.path.cache_dir / "shared_cache" / ".sticky_metadata.json",
+        )
+        + api.step_data(
+            "test mount shared cache with key.check sticky cache reuse.read swarming cache marker",
+            api.file.read_text("not-a-valid-json"),
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test("evict_lru_cache_disks_failure", tryjob=True)
+        + api.step_data(
+            "test mount shared cache with key.manage attached cache disks (LRU)",
+            retcode=1,
+        )
+        + api.post_process(
+            post_process.StepWarning,
+            "test mount shared cache with key.manage attached cache disks (LRU)",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "cleanup_shared_cache_failure", status="INFRA_FAILURE"
+        )
+        + api.step_data("test cleanup shared cache", retcode=1)
+        + api.post_process(post_process.StatusException)
         + api.post_process(post_process.DropExpectation)
     )

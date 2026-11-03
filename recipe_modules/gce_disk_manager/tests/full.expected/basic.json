@@ -265,6 +265,17 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "cleanup",
+      "--disk-name",
+      "test-disk"
+    ],
+    "infra_step": true,
+    "name": "test cleanup shared cache with disk name",
+    "timeout": 60
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
       "delete-old-cache-entries",
       "--projects",
       "project-a,project-b",
