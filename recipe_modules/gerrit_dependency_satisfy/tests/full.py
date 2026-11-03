@@ -11,10 +11,11 @@ from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from typing import Any
 
-from google.protobuf import timestamp_pb2
+from google.protobuf import json_format, struct_pb2, timestamp_pb2
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
 
+from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.go.chromium.org.luci.cv.api.v0 import (
     run as run_pb,
     service_runs as service_runs_pb,
@@ -476,7 +477,13 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             ),
             api.json.output(
                 {
-                    "_number": int(change_num),
+                    # Roll CLs may be looked up by "project~branch~Change-Id"
+                    # rather than by change number.
+                    **(
+                        {"_number": int(change_num)}
+                        if str(change_num).isdigit()
+                        else {}
+                    ),
                     "project": project,
                     "messages": messages,
                 }
@@ -1491,6 +1498,84 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             post_process.MustRun,
             "other.change myProject~3965.set Dependencies-Satisfied +1",
         )
+    )
+
+    # Tags may reference the roller build rather than the roll CL. The roll CLs
+    # are read from the build's gerrit_changes output property, skipping dry
+    # runs. A build that can't be fetched is ignored.
+    yield (
+        api.test("test_submission_roll_complete_build_id")
+        + options(
+            rollers=[
+                gds_options.Options.Roller(
+                    source_repo="https://fuchsia.googlesource.com/myProject",
+                    dest_repo="https://pigweed.googlesource.com/pigweed/kudzu",
+                ),
+                gds_options.Options.Roller(
+                    source_repo="https://other.googlesource.com/myProject",
+                    dest_repo="https://pigweed.googlesource.com/pigweed/kudzu",
+                ),
+            ]
+        )
+        + change_query_test_data("other", depends_on=["fuchsia: I12345"])
+        + get_dependency_status_test_data(
+            "other",
+            "I12345",
+            "myProject~3965",
+            dep_host="fuchsia",
+            roll_changes=["b111", "b8666193822084371713"],
+        )
+        + api.step_data(
+            "other.change myProject~3965.get roll build b111",
+            api.json.output_stream(
+                {"responses": [{"error": {"code": 5, "message": "not found"}}]},
+                retcode=1,
+            ),
+        )
+        + api.buildbucket.simulated_get(
+            build_pb2.Build(
+                id=8666193822084371713,
+                output=build_pb2.Build.Output(
+                    properties=json_format.ParseDict(
+                        {
+                            "gerrit_changes": [
+                                {
+                                    "change_id": "pigweed/kudzu~main~Idryrun",
+                                    "dry_run": True,
+                                    "host": "pigweed-review.googlesource.com",
+                                },
+                                {
+                                    "change_id": "pigweed/kudzu~main~I4463",
+                                    "dry_run": False,
+                                    "host": "pigweed-review.googlesource.com",
+                                },
+                            ]
+                        },
+                        struct_pb2.Struct(),
+                    )
+                ),
+            ),
+            step_name="other.change myProject~3965.get roll build b8666193822084371713",
+        )
+        + get_roll_change_details_test_data(
+            "other",
+            "myProject~3965",
+            "pigweed-review.googlesource.com",
+            "pigweed/kudzu~main~I4463",
+            project="pigweed/kudzu",
+        )
+        + set_satisfied("other", "myProject~3965")
+        + api.post_process(
+            post_process.DoesNotRun,
+            "other.change myProject~3965.get change details for "
+            "https://pigweed-review.googlesource.com/pigweed/kudzu~main~Idryrun",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "other.change myProject~3965.set Dependencies-Satisfied +1",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
     )
 
     yield (
