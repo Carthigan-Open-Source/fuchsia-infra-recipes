@@ -9,7 +9,7 @@ import "go.chromium.org/luci/buildbucket/proto/common.proto";
 
 message InputProperties {
   // Gitiles commit to checkout. This will replace the gitiles_commit in
-  // `api.buildbucket.build.input`.
+  // `api.buildbucket.build.input`. Ignored unless `host` is set.
   //
   // This will be set in the case that the build input commit is tracking a
   // different repo than the one we want to checkout (as in the fuchsia builds
@@ -17,6 +17,14 @@ message InputProperties {
   buildbucket.v2.GitilesCommit gitiles_commit = 1;
 
   // Whether to respect a Gitiles commit when set alongside a Gerrit change.
+  //
+  // When the build input has a Gerrit change, the base manifest revision is
+  // resolved to the head of the change's target branch whenever this is unset
+  // or the build input has no Gitiles commit (with an ID). Either way, a
+  // Gitiles commit in the manifest repo takes precedence over that resolved
+  // revision. So this only matters when the Gitiles commit is in a different
+  // repo, in which case setting it makes the base manifest revision fall back
+  // to the head of the default branch instead of the change's target branch.
   bool respect_gitiles_commit_with_gerrit_change = 2;
 
   // Whether to cherry-pick patches.
@@ -35,6 +43,10 @@ message InputProperties {
   // will ignore any parent patches.
   bool cherry_pick_patches = 3;
 
+  // A custom prebuilt to download into
+  // `<checkout>/prebuilt/third_party/<name>/custom` after the checkout is
+  // populated. If neither cas_digest nor cipd_version is set, nothing is
+  // downloaded.
   message CustomCheckout {
     // CAS digest (used in production).
     //
@@ -44,10 +56,13 @@ message InputProperties {
     // is no way for a triggered build to "unset" a field set on the builder.
     string cas_digest = 1;
 
-    // CAS instance corresponding to the CAS digest.
+    // CAS instance corresponding to the CAS digest. Only used if cas_digest is
+    // set. If unset, the default CAS instance is used.
     string cas_instance = 2;
 
-    // CIPD version string.
+    // CIPD version string of the `fuchsia/<package>/${platform}` CIPD package
+    // (e.g. `fuchsia/third_party/clang/${platform}`). Ignored if cas_digest is
+    // set.
     string cipd_version = 3;
   }
 

@@ -803,8 +803,10 @@ class CheckoutApi(recipe_api.RecipeApi):
                 )
             )
 
-        # Only use the Gitiles commit to resolve the base manifest revision if
-        # it wasn't already resolved in the previous section.
+        # If the Gitiles commit is in the manifest repo, use it as the base
+        # manifest revision. This takes precedence over any revision resolved in
+        # the previous section, including one from the base_manifest_revision
+        # property.
         if build_input.gitiles_commit.id:
             commit = build_input.gitiles_commit
             manifest_remote_url = urlparse(remote)
