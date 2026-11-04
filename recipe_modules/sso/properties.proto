@@ -6,8 +6,10 @@ syntax = "proto3";
 package recipe_modules.fuchsia.sso;
 
 message InputProperties {
-  // Host names for which insteadof should be configured ahead of time. Do not
-  // include "sso://" or a trailing "/". If both "fuchsia" and
-  // "fuchsia.googlesource.com" are needed they must both be listed.
+  // Host names for which git insteadof rules (rewriting sso:// to https://)
+  // should be configured when the module is initialized. Do not include
+  // "sso://" or a trailing "/". A short name without a "." (e.g. "fuchsia")
+  // configures both "sso://fuchsia" and "sso://fuchsia.googlesource.com", so
+  // there's no need to list both forms.
   repeated string hosts_to_configure_insteadof = 1;
 }
