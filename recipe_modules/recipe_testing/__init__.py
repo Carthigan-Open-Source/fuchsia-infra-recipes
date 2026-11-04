@@ -16,6 +16,7 @@ from RECIPE_MODULES.fuchsia import (
     git as git_module,
     gitiles as gitiles_module,
     subbuild as subbuild_module,
+    utils as utils_module,
 )
 from RECIPE_MODULES.recipe_engine import (
     buildbucket as buildbucket_module,
@@ -53,6 +54,7 @@ class DEPS(recipe_api.RecipeScriptApi):
     step: step_module.API
     subbuild: subbuild_module.API
     time: time_module.API
+    utils: utils_module.API
 
 
 PROPERTIES = InputProperties

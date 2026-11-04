@@ -251,11 +251,16 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         # dimensions).
         # By default the priority is increased by 10 (resulting in a "lower"
         # priority), but we want it to stay the same.
-        led_data = self.m.led(
-            "get-builder",
-            "-adjust-priority",
-            "0",
-            builder_lookup_name,
+        # Retry because Buildbucket occasionally returns transient errors (e.g.
+        # HTTP 500), and failing to launch one build fails the whole run.
+        led_data = self.m.utils.retry(
+            lambda: self.m.led(
+                "get-builder",
+                "-adjust-priority",
+                "0",
+                builder_lookup_name,
+            ),
+            max_attempts=3,
         )
 
         led_data = led_data.then("edit", "-name", led_task_name(builder.builder))

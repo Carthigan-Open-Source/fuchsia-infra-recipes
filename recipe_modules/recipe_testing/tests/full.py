@@ -159,6 +159,29 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + test.build_data("fuchsia/try/core.arm64-debug", "fuchsia", fake_id=200)
     )
 
+    # A transient `led get-builder` failure is retried rather than failing the
+    # build.
+    yield (
+        api.buildbucket_util.test("led_get_builder_retried")
+        + api.recipe_testing.options()
+        + api.recipe_testing.commit_queue_config_data(project)
+        + test.affected_recipes_data(["fuchsia"])
+        + test.build_data("fuchsia/try/cobalt-x64-linux", "cobalt", skip=True)
+        + test.build_data(
+            "fuchsia/try/core.x64-debug", "fuchsia", cl_cached=True, fake_id=100
+        )
+        + test.build_data("fuchsia/try/core.arm64-debug", "fuchsia", fake_id=200)
+        + api.step_data(
+            "launch builds.fuchsia/try/core.x64-debug.led get-builder", retcode=1
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "launch builds.fuchsia/try/core.x64-debug.led get-builder (2)",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
     yield (
         api.buildbucket_util.test("fuchsia_recipe_unaffected")
         + api.recipe_testing.options()
