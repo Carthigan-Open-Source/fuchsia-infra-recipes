@@ -776,7 +776,9 @@ def RunSteps(
                         "MemorySanitizer-AARCH64 :: Linux/sunrpc_bytes.cpp",
                         "MemorySanitizer-AARCH64 :: Linux/sunrpc_string.cpp",
                         "ThreadSanitizer-aarch64 :: sunrpc.cpp",
+                        # TODO(https://fxbug.dev/581510136): Re-enable once the Linux sysroot is updated.
                         # Following tests failed due to the fact that libclang_rt lacks interceptors.
+                        "MemorySanitizer-AARCH64 :: Linux/strlcpy_strlcat.c",
                         "MemorySanitizer-AARCH64 :: fstat.cpp",
                         "MemorySanitizer-AARCH64 :: fstat64.cpp",
                         "MemorySanitizer-AARCH64 :: fstatat64.cpp",
@@ -810,11 +812,14 @@ def RunSteps(
                         "MemorySanitizer-lld-X86_64 :: Linux/sunrpc_bytes.cpp",
                         "MemorySanitizer-lld-X86_64 :: Linux/sunrpc_string.cpp",
                         "ThreadSanitizer-x86_64 :: sunrpc.cpp",
+                        # TODO(https://fxbug.dev/581510136): Re-enable once the Linux sysroot is updated.
                         # Following tests failed due to the fact that libclang_rt lacks interceptors.
+                        "MemorySanitizer-X86_64 :: Linux/strlcpy_strlcat.c",
                         "MemorySanitizer-X86_64 :: fstat.cpp",
                         "MemorySanitizer-X86_64 :: fstat64.cpp",
                         "MemorySanitizer-X86_64 :: fstatat64.cpp",
                         "MemorySanitizer-X86_64 :: stat64.cpp",
+                        "MemorySanitizer-lld-X86_64 :: Linux/strlcpy_strlcat.c",
                         "MemorySanitizer-lld-X86_64 :: fstat.cpp",
                         "MemorySanitizer-lld-X86_64 :: fstat64.cpp",
                         "MemorySanitizer-lld-X86_64 :: fstatat64.cpp",
