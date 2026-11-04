@@ -158,12 +158,12 @@ def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
             rolled_package = {}
             for p in packages:
                 if p.startswith(CLANG_CIPD_PREFIX):
-                    version = candidate_llvm_version
+                    pkg_version = candidate_llvm_version
                 else:
-                    version = candidate_rust_version
-                rolled_package[p] = version
+                    pkg_version = candidate_rust_version
+                rolled_package[p] = pkg_version
                 api.cipd_util.check_uploader(
-                    [p], version, props.allowed_package_uploaders
+                    [p], pkg_version, props.allowed_package_uploaders
                 )
             if not manifest_up_to_date(api, manifest, rolled_package):
                 changes = api.jiri.edit_manifest(
@@ -244,7 +244,11 @@ def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
     )
     return api.auto_roller.raw_result(
         change,
-        success_text=(None if props.roll_options.dry_run else f"Rolled to {version}"),
+        success_text=(
+            None
+            if props.roll_options.dry_run
+            else f"Rolled to {candidate_rust_version}"
+        ),
     )
 
 
@@ -466,4 +470,26 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "fuchsia/third_party/rust/host/${platform}", ["linux-amd64"]
         )
         + api.auto_roller.dry_run_success()
+    )
+
+    yield (
+        api.buildbucket_util.test("clang_processed_last", builder="toolchain-roller")
+        + properties(
+            packages_by_manifest={
+                "manifest/toolchain": [
+                    "fuchsia/third_party/rust/host/linux-amd64",
+                    "fuchsia/third_party/clang/linux-amd64",
+                ]
+            },
+        )
+        + resolved_tags(
+            [
+                "git_revision:" + "a" * 40 + "," + "b" * 40,
+            ]
+        )
+        + api.auto_roller.success()
+        + api.auto_roller.summary(
+            r"^Rolled to git_revision:" + "a" * 40 + "," + "b" * 40 + r"\."
+        )
+        + api.post_process(post_process.DropExpectation)
     )
