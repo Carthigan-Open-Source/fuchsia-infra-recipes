@@ -18,12 +18,15 @@ message InputProperties {
   // skipped unless one or more of the attribute values are specified here.
   repeated string checkout_attributes = 3;
 
-  // Script to be run.
+  // Path of the script to run, relative to the checkout root. It runs from the
+  // checkout root, wrapped with ResultDB.
   string script = 4;
 
-  // Model name to evaluate (e.g. "gemini-3.5-flash").
+  // Model name to evaluate (e.g. "gemini-3.5-flash"). If set, passed to the
+  // script as `--model`.
   string model = 5;
 
-  // Evaluation tags filter (e.g. "self-test").
+  // Evaluation tags filter (e.g. "self-test"). If set, passed to the script as
+  // `--tags`.
   string tags = 6;
 }
