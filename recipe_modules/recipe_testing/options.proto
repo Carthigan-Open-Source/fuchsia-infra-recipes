@@ -13,23 +13,27 @@ message Project {
   // Include tryjobs with result_visibility COMMENT_LEVEL_RESTRICTED.
   bool include_restricted = 2;
 
-  // Include tryjobs with result_visibility COMMENT_LEVEL_FULL.
+  // Include tryjobs with any result_visibility other than
+  // COMMENT_LEVEL_RESTRICTED (including unset).
   bool include_unrestricted = 3;
 
   // Name of the CQ file. Defaults to "commit-queue.cfg".
   string cq_config_name = 4;
 
-  // Buckets to exclude from recipe testing. Uses glob-style matching.
+  // Buckets to exclude from recipe testing. Uses glob-style matching against
+  // the bucket name only (e.g. "try"), not "project/bucket".
   repeated string excluded_buckets = 5;
 
-  // Builders to exclude from recipe testing. Uses glob-style matching.
+  // Builders to exclude from recipe testing. Uses glob-style matching against
+  // the builder name only, not "project/bucket/builder".
   repeated string excluded_builders = 6;
 
   // Include tryjobs where the first location filter is not an exclude rule.
   bool include_path_filtered = 7;
 
   // Repositories whose presubmit builders should be included. If empty, all
-  // repositories with entries in commit-queue.cfg will be considered.
+  // repositories with entries in the CQ config (see `cq_config_name`) will be
+  // considered.
   //
   // This is useful for including only repositories considered to be critical
   // and excluding tryjobs for other repositories that might be less
@@ -51,7 +55,7 @@ message Options {
   // builders are affected, to guarantee that we exercise the full recipe
   // testing codepath to catch any issues that affect the "recipes.py" recipe
   // itself. Must be an absolute builder name (in "project/bucket/builder"
-  // form).
+  // form). Required in that case; the build fails an assertion if it's unset.
   string self_test_builder = 3;
 
   // If this build is being triggered from a change to this recipe, we need to
@@ -60,7 +64,11 @@ message Options {
   // version does not test much of what this recipe actually does. In that case
   // we should use a recipe that is used by a slightly more interesting builder.
   //
-  // Note that this is only accepted if `use_buildbucket` is False. If using
+  // Must be a Gerrit CL URL. It's passed to led builds whose recipe is
+  // "recipes".
+  //
+  // Note that this is required if `use_buildbucket` is False and must be unset
+  // if `use_buildbucket` is True (enforced by an assertion). If using
   // Buildbucket then the top-level recipe testing build can safely be assumed
   // to already be using the CL under test and so the recipe testing codepath is
   // being exercised with no need to launch a subbuild.
