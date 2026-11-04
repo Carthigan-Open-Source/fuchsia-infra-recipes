@@ -26,7 +26,6 @@ from RECIPE_MODULES.fuchsia import (
 )
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.recipe_engine import (
-    buildbucket as buildbucket_module,
     context as context_module,
     file as file_module,
     json as json_module,
@@ -39,7 +38,6 @@ from RECIPE_MODULES.recipe_engine import (
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
     auto_roller: auto_roller_module.API
-    buildbucket: buildbucket_module.API
     checkout: checkout_module.API
     context: context_module.API
     file: file_module.API
@@ -101,15 +99,12 @@ def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
     with api.context(cwd=checkout.root_dir):
         update_crashpad_deps(api, revision, checkout.root_dir / props.import_in)
 
-    commit_message = COMMIT_MESSAGE.format(
-        builder=api.buildbucket.builder_name,
-    )
     change = api.auto_roller.attempt_roll(
         api.auto_roller.Options(
             remote=props.remote,
         ),
         repo_dir=checkout.root_dir,
-        commit_message=commit_message,
+        commit_message=COMMIT_MESSAGE,
     )
     return api.auto_roller.raw_result(change)
 
