@@ -4,8 +4,9 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
+from typing import Any
 
 from google.protobuf import json_format as jsonpb, struct_pb2
 
@@ -590,6 +591,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                                 "commit": {
                                     "message": "Test message\n\nChange-Id: Iea57d1483b4be8480aaa87bb48af8d03cfa45858"
                                 },
+                                "uploader": {"email": "nobody@google.com"},
                             },
                         },
                     },
@@ -628,4 +630,159 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 ]
             ),
         )
+    )
+
+    dep_change_id = "Iea57d1483b4be8480aaa87bb48af8d03cfa45858"
+    nested_dep_change_id = "I0000000000000000000000000000000000000001"
+
+    def depends_on_test_data(
+        *,
+        uploader: str | None = None,
+        code_review: Mapping[str, int] | None = None,
+        nested_dep: bool = False,
+    ) -> recipe_test_api.StepTestData:
+        dep_msg = f"Test message\n\nChange-Id: {dep_change_id}"
+        if nested_dep:
+            dep_msg = (
+                f"Test message\n\nDepends-on: {nested_dep_change_id}\n"
+                f"Change-Id: {dep_change_id}"
+            )
+        revision: dict[str, Any] = {
+            "_number": 9,
+            "ref": "refs/changes/01/101/9",
+            "commit": {"message": dep_msg},
+        }
+        if uploader:
+            revision["uploader"] = {"email": uploader}
+
+        labels: dict[str, Any] = {}
+        if code_review is not None:
+            labels["Code-Review"] = {
+                "all": [
+                    {"email": email, "value": value}
+                    for email, value in code_review.items()
+                ],
+                "values": {
+                    "-2": "This shall not be merged",
+                    "-1": "I would prefer this is not merged as is",
+                    " 0": "No score",
+                    "+1": "Looks good to me, but someone else must approve",
+                    "+2": "Looks good to me, approved",
+                },
+            }
+
+        return api.step_data(
+            "checkout.get change details",
+            api.json.output(
+                {
+                    "_number": 100,
+                    "branch": "main",
+                    "change_id": "Idc82d1483b4be8480aaa87bb48af8d03cfa45858",
+                    "project": "fuchsia",
+                    "current_revision": "d4e5f6",
+                    "revisions": {
+                        "d4e5f6": {
+                            "_number": 7,
+                            "ref": "refs/changes/00/100/7",
+                            "commit": {
+                                "message": (
+                                    f"Test message\n\nDepends-on: {dep_change_id}\n"
+                                    "Change-Id: Idc82d1483b4be8480aaa87bb48af8d03cfa45858\n"
+                                )
+                            },
+                        },
+                    },
+                }
+            ),
+        ) + api.step_data(
+            f"checkout.get dependency status for fuchsia:{dep_change_id}",
+            api.json.output(
+                [
+                    {
+                        "_number": 101,
+                        "branch": "main",
+                        "change_id": dep_change_id,
+                        "project": "fuchsia",
+                        "current_revision": "g7h8i9",
+                        "labels": labels,
+                        "revisions": {"g7h8i9": revision},
+                    }
+                ]
+            ),
+        )
+
+    yield (
+        api.buildbucket_util.test(
+            "depends_on_untrusted_uploader",
+            tryjob=True,
+            repo="integration",
+            status="FAILURE",
+        )
+        + depends_on_test_data(uploader="evil@example.com", nested_dep=True)
+        + api.post_process(post_process.StepFailure, "checkout.untrusted fuchsia:101")
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"checkout.get dependency status for fuchsia:{nested_dep_change_id}",
+        )
+        + api.post_process(post_process.DoesNotRun, "checkout.jiri patch")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "depends_on_untrusted_lookalike_domain",
+            tryjob=True,
+            repo="integration",
+            status="FAILURE",
+        )
+        + depends_on_test_data(uploader="evil@google.com.example")
+        + api.post_process(post_process.StepFailure, "checkout.untrusted fuchsia:101")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "depends_on_approved_by_googler",
+            tryjob=True,
+            repo="integration",
+        )
+        + depends_on_test_data(
+            uploader="contributor@example.com",
+            code_review={"reviewer@google.com": 2},
+        )
+        + api.post_process(post_process.DoesNotRun, "checkout.untrusted fuchsia:101")
+        + api.post_process(post_process.MustRun, "checkout.jiri patch")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "depends_on_not_approved_by_googler",
+            tryjob=True,
+            repo="integration",
+            status="FAILURE",
+        )
+        + depends_on_test_data(
+            uploader="contributor@example.com",
+            code_review={
+                "reviewer@example.com": 2,
+                "reviewer@google.com": 1,
+            },
+        )
+        + api.post_process(post_process.StepFailure, "checkout.untrusted fuchsia:101")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "depends_on_trusted_service_account",
+            tryjob=True,
+            repo="integration",
+        )
+        + depends_on_test_data(
+            uploader="third-party-roller@fuchsia-infra.iam.gserviceaccount.com",
+        )
+        + api.post_process(post_process.DoesNotRun, "checkout.untrusted fuchsia:101")
+        + api.post_process(post_process.MustRun, "checkout.jiri patch")
+        + api.post_process(post_process.DropExpectation)
     )

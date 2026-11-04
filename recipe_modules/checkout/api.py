@@ -50,6 +50,20 @@ CACHED_REVISION_PROPERTY = "cached_revision"
 # Fuchsia checkouts.
 ALLOW_SKIP_PATCH_PROJECTS = ("infra/recipes",)
 
+# Uploaders and approvers from these domains are trusted for Depends-on changes.
+_TRUSTED_DOMAINS = (
+    "google.com",
+    "fuchsia-infra.iam.gserviceaccount.com",
+    "fuchsia-internal-service-accts.iam.gserviceaccount.com",
+    "fuchsia-service-accounts.iam.gserviceaccount.com",
+    "luci-project-accounts.iam.gserviceaccount.com",
+)
+
+
+def _is_trusted_email(email: str | None) -> bool:
+    user, sep, domain = (email or "").rpartition("@")
+    return bool(user and sep) and domain.lower() in _TRUSTED_DOMAINS
+
 
 class CheckoutResults:
     """Represents the results of a Jiri workspace checkout.
@@ -1232,6 +1246,9 @@ class CheckoutApi(recipe_api.RecipeApi):
 
         Returns:
             A list of patches this change depends on.
+
+        Raises:
+            StepFailure: A dependency is missing, ambiguous, or not trusted.
         """
 
         if not depends_on_patches:
@@ -1280,6 +1297,8 @@ class CheckoutApi(recipe_api.RecipeApi):
                     query_params=[
                         "ALL_REVISIONS",
                         "CURRENT_COMMIT",
+                        "DETAILED_ACCOUNTS",
+                        "DETAILED_LABELS",
                     ],
                     test_data=self.m.json.test_api.output(
                         [
@@ -1296,6 +1315,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                                         "commit": {
                                             "message": f"Test message\n\nChange-Id: {change_id}"
                                         },
+                                        "uploader": {"email": "nobody@google.com"},
                                     },
                                 },
                             }
@@ -1329,6 +1349,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                     "Depends-on footer does not resolve to a unique CL"
                 )
 
+            self._ensure_trusted(changes[0], host)
             deps = self._recursively_collect_dependencies(
                 changes[0],
                 host,
@@ -1407,6 +1428,48 @@ class CheckoutApi(recipe_api.RecipeApi):
         )
 
         return depends_on_patches[key]
+
+    def _is_trusted(self, change_details: dict[str, Any]) -> bool:
+        """Return whether a dependency change can be trusted.
+
+        A change is trusted if the uploader of its current patchset is from a
+        trusted domain, or if somebody from a trusted domain gave it the
+        maximum Code-Review vote.
+        """
+        current_revision = change_details["revisions"][
+            change_details["current_revision"]
+        ]
+        uploader: dict[str, Any] = current_revision.get("uploader", {})
+        if _is_trusted_email(uploader.get("email")):
+            return True
+
+        label: dict[str, Any] = change_details.get("labels", {}).get("Code-Review", {})
+        max_value = max((int(x) for x in label.get("values", ())), default=0)
+        for vote in label.get("all", ()):
+            approved = vote.get("value", 0) == max_value > 0
+            if approved and _is_trusted_email(vote.get("email")):
+                return True
+
+        return False
+
+    def _ensure_trusted(self, change_details: dict[str, Any], gerrit_host: str) -> None:
+        """Fail the build if a dependency change can't be trusted."""
+        if self._is_trusted(change_details):
+            return
+
+        host_id = self.m.gerrit.host_basename(gerrit_host)
+        change_name = f"{host_id}:{change_details['_number']}"
+        failure = (
+            f"Dependency {change_name} was neither uploaded by nor approved "
+            "by a Googler, so it cannot be included in this build."
+        )
+        pres = self.m.step.empty(f"untrusted {change_name}").presentation
+        pres.status = self.m.step.FAILURE
+        pres.step_summary_text = failure
+        pres.links[change_name] = self.m.gerrit.change_link(
+            change_details["_number"], host=gerrit_host
+        )
+        raise self.m.step.StepFailure(failure)
 
     def _get_change_details(self, gerrit_change: common_pb2.GerritChange) -> dict:
         """Fetches the details of a Gerrit change.
