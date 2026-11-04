@@ -11,9 +11,7 @@
       "--var",
       "baz=quux",
       "--var",
-      "foo=bar",
-      "--entrypoint",
-      "other_shac.star"
+      "foo=bar"
     ],
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "luci_context": {
@@ -30,7 +28,7 @@
     },
     "name": "shac check",
     "~followup_annotations": [
-      "@@@STEP_TEXT@Run `shac check --entrypoint other_shac.star` to reproduce locally.@@@"
+      "@@@STEP_TEXT@Run `shac check` to reproduce locally.@@@"
     ]
   },
   {

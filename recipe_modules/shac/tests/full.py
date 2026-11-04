@@ -59,7 +59,6 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         root=checkout_dir,
         shac_path=shac_path,
         runtime_vars={"foo": "bar", "baz": "quux"},
-        entrypoint="other_shac.star",
         all_files=not props.no_all,
     )
     if props.run_tests:

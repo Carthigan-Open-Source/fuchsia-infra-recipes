@@ -47,7 +47,6 @@ class ShacApi(recipe_api.RecipeApi):
         self,
         root: config_types.Path,
         shac_path: config_types.Path,
-        entrypoint: str | None = None,
         runtime_vars: dict[str, str] | None = None,
         show_repro_cmd: bool = True,
         emit_comments: bool = True,
@@ -59,7 +58,6 @@ class ShacApi(recipe_api.RecipeApi):
         Args:
             root (Path): Path to the root of the repository to analyze.
             shac_path (Path): Path to a shac executable to use.
-            entrypoint (str): Basename of shac files to run, if not "shac.star".
             runtime_vars (dict): Runtime variables to pass into shac.
             show_repro_cmd (bool): Whether to show `shac` local repro command in the
               step UI.
@@ -91,8 +89,6 @@ class ShacApi(recipe_api.RecipeApi):
             # interfaces with, so it can't be assumed that new findings can only
             # show up in affected files.
             common_args.append("--all")
-        if entrypoint:
-            common_args.extend(["--entrypoint", entrypoint])
 
         cmd.extend(self._var_args(runtime_vars))
         cmd.extend(common_args)

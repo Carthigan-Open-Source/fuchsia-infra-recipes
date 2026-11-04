@@ -82,7 +82,6 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
             api.shac.check,
             root=checkout_dir,
             shac_path=shac_path,
-            entrypoint=props.entrypoint,
         )
         if props.run_tests:
             defer(api.shac.test, root=checkout_dir, shac_path=shac_path)

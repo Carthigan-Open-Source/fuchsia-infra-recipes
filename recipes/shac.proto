@@ -10,19 +10,16 @@ message InputProperties {
   // Remote repository.
   string remote = 1;
 
-  // Basename of shac Starlark files to run, defaults to "shac.star".
-  string entrypoint = 2;
-
   // Optional bootstrap script to run to download additional dependencies.
   // Should be a relative path to an executable within the checkout.
-  string bootstrap_step = 3;
+  string bootstrap_step = 2;
 
   // Relative path to a shac executable within the checkout. If unset, shac will
   // be installed from CIPD at the version pinned in
   // recipes/shac.resources/cipd.ensure.
-  string shac_path = 4;
+  string shac_path = 3;
 
   // Whether to also run `shac test` to execute the repo's `*_test.star`
   // Starlark tests.
-  bool run_tests = 5;
+  bool run_tests = 4;
 }
