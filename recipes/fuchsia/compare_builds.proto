@@ -13,9 +13,10 @@ message InputProperties {
   // The remote integration manifest repository.
   string remote = 2;
 
-  // Path in the checkout to a fint parameter file.
+  // Path in the checkout to the fint parameter file used for the first build.
   string fint_params_path = 3;
 
-  // Path in the checkout to another fint parameter file.
+  // Path in the checkout to the fint parameter file used for the second build,
+  // whose outputs are compared against those of the first build.
   string fint_params_path_2 = 4;
 }
