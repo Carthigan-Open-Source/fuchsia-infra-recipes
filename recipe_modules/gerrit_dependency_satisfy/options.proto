@@ -6,9 +6,9 @@ syntax = "proto3";
 package recipe_modules.fuchsia.gerrit_dependency_satisfy;
 
 message Options {
-  // Deprecated: use gerrit_host_configs instead. Hosts listed here are treated
-  // as if they were listed in gerrit_host_configs with an auto_submit_label of
-  // "Fuchsia-Auto-Submit".
+  // Deprecated: use gerrit_host_configs instead. Gerrit review hosts (e.g.
+  // "fuchsia-review.googlesource.com") to watch, treated as if they were listed
+  // in gerrit_host_configs with an auto_submit_label of "Fuchsia-Auto-Submit".
   repeated string gerrit_hosts = 1;
 
   // Keep the build alive and continuously poll for this amount of time. If
@@ -18,10 +18,15 @@ message Options {
   // A group of repositories in which circular dependencies are allowed
   // and atomic commits are possible.
   message AtomicCommitRepoGroup {
+    // Repository URLs of the form "https://<host>.googlesource.com/<project>"
+    // (no "-review" suffix, no ".git" suffix), matched exactly.
     repeated string remotes = 1;
   }
 
   // All groups of repositories for which circular dependencies are allowed.
+  // All changes in a circular dependency must be in repositories from a single
+  // group. If empty, circular dependencies are allowed between any
+  // repositories (but never within a single repository).
   repeated AtomicCommitRepoGroup atomic_commit_repo_groups = 3;
 
   message Roller {
@@ -46,7 +51,10 @@ message Options {
     string builder = 5;
   }
 
-  // All rollers between repositories watched by this builder.
+  // All rollers between repositories watched by this builder. Used to require
+  // that a merged cross-repository dependency has rolled into the nearest
+  // common destination repository before setting Dependencies-Satisfied. If
+  // empty, a dependency is satisfied as soon as it's merged.
   repeated Roller rollers = 4;
 
   message GerritHostConfig {
@@ -58,7 +66,9 @@ message Options {
     string auto_submit_label = 2;
   }
 
-  // Gerrit hosts to watch. Intended to replace gerrit_hosts. If a host is
+  // Gerrit review hosts to query for open changes with Depends-on footers.
+  // Depends-on footers that reference a host not listed here or in gerrit_hosts
+  // are rejected as invalid. Intended to replace gerrit_hosts; if a host is
   // listed in both, the config here takes precedence.
   repeated GerritHostConfig gerrit_host_configs = 5;
 
