@@ -9,5 +9,8 @@ package recipes.fuchsia.cipd_acl_audit;
 import "recipe_modules/fuchsia/cipd_acl_audit/options.proto";
 
 message InputProperties {
+  // Which CIPD prefixes to audit and how to evaluate the grants found; passed
+  // straight to the cipd_acl_audit recipe module. Required: the build fails
+  // if `prefixes` is empty.
   recipe_modules.fuchsia.cipd_acl_audit.Options cipd_acl_audit_options = 1;
 }
