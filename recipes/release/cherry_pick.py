@@ -483,21 +483,32 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     def properties(**kwargs: Any) -> recipe_test_api.TestData:
         defaults = {
-            "bug": "123456",
-            "changes": [{"revision": "foo", "change_id": "Ia123b"}],
+            "changes": [InputProperties.ChangeInfo(revision="foo", change_id="Ia123b")],
             "target_project": default_target_project,
             "target_remote": "https://fuchsia.googlesource.com/test-project",
             "target_branch": "releases/targetbranch",
             "integration_repo_options": [
-                {
-                    "target_branch_regex": r".*",
-                    "project": "bar-integration",
-                    "manifest": "bar-manifest",
-                    "remote": "sso://fuchsia/bar-integration",
-                },
+                InputProperties.IntegrationRepo(
+                    target_branch_regex=r".*",
+                    project="bar-integration",
+                    manifest="bar-manifest",
+                    remote="sso://fuchsia/bar-integration",
+                ),
             ],
         }
-        return api.properties(**{**defaults, **kwargs})
+        props = {**defaults, **kwargs}
+        if props.get("changes") is not None:
+            props["changes"] = [
+                InputProperties.ChangeInfo(**c) if isinstance(c, dict) else c
+                for c in props["changes"]
+            ]
+        if props.get("integration_repo_options") is not None:
+            props["integration_repo_options"] = [
+                InputProperties.IntegrationRepo(**r) if isinstance(r, dict) else r
+                for r in props["integration_repo_options"]
+            ]
+        proto_kwargs = {k: v for k, v in props.items() if v is not None}
+        return api.properties(InputProperties(**proto_kwargs))
 
     project_info = api.jiri.read_manifest_element(
         default_target_project,
