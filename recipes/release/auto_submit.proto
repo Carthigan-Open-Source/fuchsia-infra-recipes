@@ -7,12 +7,17 @@ syntax = "proto3";
 package recipes.fuchsia.release.auto_submit;
 
 message InputProperties {
-  // Gerrit hosts to run against.
+  // Gerrit review hosts to query for changes with Release-Approval that are
+  // eligible for auto-submit, e.g. "fuchsia-review.googlesource.com". The
+  // git remote of each change is derived by removing "-review" from the host.
   repeated string gerrit_hosts = 1;
 
-  // The builder used to offload submission.
+  // Name of the builder (in the current project and bucket) used to offload
+  // submission. It's scheduled once per eligible change, sequentially, with
+  // cherry_pick recipe properties.
   string submission_builder = 2;
 
-  // Passed through to `submission_builder`.
+  // Passed through to `submission_builder` as the cherry_pick `dryrun`
+  // property.
   bool dry_run = 3;
 }
