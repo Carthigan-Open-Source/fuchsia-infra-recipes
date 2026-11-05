@@ -8,6 +8,7 @@ package recipes.fuchsia.recipe_wrapper_test.child;
 
 message InputProperties {
   // Expected to be set by the parent as a test of recipe_wrapper's support
-  // for passing request properties to the recipe.
+  // for passing request properties to the recipe. If false or unset, the
+  // build fails.
   bool recipe_wrapper_enabled = 1;
 }
