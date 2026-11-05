@@ -39,6 +39,7 @@ def RunSteps(api: DEPS) -> None:
         "test mount shared cache",
         "fake.x64-asan-subbuild",
     )
+    _ = api.gce_disk_manager.cache_type
     api.gce_disk_manager.save_cache_entry(
         "test save cache entry",
         "fake.x64-asan-subbuild",

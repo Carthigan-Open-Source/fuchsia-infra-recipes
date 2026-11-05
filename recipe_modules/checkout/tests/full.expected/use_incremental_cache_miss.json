@@ -4,6 +4,7 @@
     "name": "checkout",
     "~followup_annotations": [
       "@@@STEP_TEXT@(cache miss)@@@",
+      "@@@SET_BUILD_PROPERTY@cache_type@\"cache_miss\"@@@",
       "@@@SET_BUILD_PROPERTY@cached_revision@\"\"@@@",
       "@@@SET_BUILD_PROPERTY@checkout_info@{\"attributes\": [], \"base_manifest_revision\": \"h3ll0\", \"manifest\": \"minimal\", \"manifest_project\": \"integration\", \"manifest_remote\": \"https://fuchsia.googlesource.com/integration\", \"patches\": []}@@@"
     ]

@@ -69,6 +69,12 @@ class GCEDiskManager(recipe_api.RecipeApi):
         self._sticky_mounted_at: int | None = None
         self._active_disk_name: str | None = None
         self._preserved_disk: bool = False
+        self._cache_type: str | None = None
+
+    @property
+    def cache_type(self) -> str | None:
+        """Classification of the active cache disk."""
+        return self._cache_type
 
     @property
     def MOUNT_PATH(self) -> config_types.Path:
@@ -322,6 +328,7 @@ class GCEDiskManager(recipe_api.RecipeApi):
 
         self._sticky_mounted_at = resolved_mounted_at
         self._active_disk_name = target_disk
+        self._cache_type = "remounted_sticky_hit"
         prev_build_id = marker.get("build_id", "unknown")
         presentation.step_text = (
             f"Sticky cache hit! Remounted warm disk {target_disk} for {expected_key} "
@@ -342,6 +349,7 @@ class GCEDiskManager(recipe_api.RecipeApi):
         self._sticky_mounted_at = None
         self._active_disk_name = None
         self._preserved_disk = False
+        self._cache_type = None
         expected_key = cache_key or builder_name
         now = int(self.m.time.time())
 
@@ -407,6 +415,7 @@ class GCEDiskManager(recipe_api.RecipeApi):
 
                             self._sticky_mounted_at = resolved_mounted_at
                             self._active_disk_name = disk_name
+                            self._cache_type = "consecutive_sticky_hit"
                             prev_build_id = metadata.get("build_id", "unknown")
                             presentation.step_text = f"Sticky cache hit! Reusing warm disk for {expected_key} from build {prev_build_id}"
                             presentation.properties["sticky_cache_hit"] = True
@@ -567,6 +576,7 @@ class GCEDiskManager(recipe_api.RecipeApi):
 
             self._sticky_mounted_at = int(self.m.time.time())
             self._active_disk_name = None
+            self._cache_type = "snapshot_cold_mount"
             presentation.properties["cache_status"] = "cold_mount"
 
             if not self._preserved_disk:
@@ -603,6 +613,7 @@ class GCEDiskManager(recipe_api.RecipeApi):
                 )
                 # Pass a non-existent cache key ("clean") so mount-cache matches
                 # zero existing snapshots and provisions a blank shared cache disk.
+                self._cache_type = "clean_mount"
                 self._run(
                     "mount clean cache directory",
                     [

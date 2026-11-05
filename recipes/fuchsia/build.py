@@ -410,6 +410,7 @@ def build(
         # we want the line numbers to match those on the patchset in
         # gerrit.
         do_not_rebase_patch=bool(props.coverage_collection),
+        cache_type=api.gce_disk_manager.cache_type if use_shared_cache else None,
     )
 
     sdk_id = props.parent_id or str(api.buildbucket.build.id)

@@ -82,6 +82,8 @@ class CheckoutResults:
         base_manifest_revision: str,
         project_base_revisions: dict[str, str] = None,
         cache_enabled: bool = False,
+        cache_type: str | None = None,
+        cache_commit_distance: int | None = None,
     ) -> None:
         self._api = api
         self._recipe_unit_testing_enabled = recipe_unit_testing_enabled
@@ -92,6 +94,18 @@ class CheckoutResults:
         self._base_manifest_revision = base_manifest_revision
         self._cache_enabled = cache_enabled
         self._changed_files_cache = None
+        self._cache_type = cache_type
+        self._cache_commit_distance = cache_commit_distance
+
+    @property
+    def cache_type(self) -> str | None:
+        """The classification of cache used for this checkout."""
+        return self._cache_type
+
+    @property
+    def cache_commit_distance(self) -> int | None:
+        """The number of commits between the cached revision and target revision."""
+        return self._cache_commit_distance
 
     @property
     def root_dir(self) -> config_types.Path:
@@ -511,6 +525,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         use_shared_cache: bool = False,
         cache_inside_checkout: bool = False,
         do_not_rebase_patch: bool = False,
+        cache_type: str | None = None,
         **kwargs: Any,
     ) -> FuchsiaCheckoutResults:
         """Initialize a Fuchsia checkout according to a checkout spec.
@@ -532,6 +547,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             path=path,
             use_shared_cache=use_shared_cache,
             cache_inside_checkout=cache_inside_checkout,
+            cache_type=cache_type,
             **kwargs,
         )
 
@@ -547,6 +563,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         use_shared_cache: bool = False,
         cache_inside_checkout: bool = False,
         timeout: datetime.timedelta | None = None,
+        cache_type: str | None = None,
         **kwargs: Any,
     ) -> FuchsiaCheckoutResults:
         """Uses Jiri to check out a Fuchsia project.
@@ -587,6 +604,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 use_shared_cache=use_shared_cache,
                 cache_inside_checkout=cache_inside_checkout,
                 timeout=timeout,
+                cache_type=cache_type,
                 **kwargs,
             )
 
@@ -619,6 +637,8 @@ class CheckoutApi(recipe_api.RecipeApi):
             project_base_revisions=base_checkout._project_base_revisions,
             base_manifest_revision=base_checkout._base_manifest_revision,
             cache_enabled=use_incremental_cache,
+            cache_type=base_checkout.cache_type,
+            cache_commit_distance=base_checkout.cache_commit_distance,
         )
 
         if self.m.resultdb.enabled:
@@ -643,6 +663,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         use_shared_cache: bool = False,
         cache_inside_checkout: bool = False,
         timeout: datetime.timedelta | None = None,
+        cache_type: str | None = None,
         **kwargs: Any,
     ) -> CheckoutResults:
         """Wrapper to avoid deeply nesting the function body.
@@ -665,6 +686,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 path=path,
                 use_shared_cache=use_shared_cache,
                 cache_inside_checkout=cache_inside_checkout,
+                cache_type=cache_type,
                 **kwargs,
             )
 
@@ -685,6 +707,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         allow_skipping_patch: bool = False,
         rebase_patch: bool = True,
         partial: bool = False,
+        cache_type: str | None = None,
     ) -> CheckoutResults:
         """Initializes and populates a jiri checkout from a remote manifest.
 
@@ -844,13 +867,21 @@ class CheckoutApi(recipe_api.RecipeApi):
             )
 
         cached_revision = ""
-        if use_incremental_cache:
+        if use_incremental_cache or use_shared_cache:
             resolved_revision = self._resolve_cached_revision(project)
             if resolved_revision:
                 cached_revision = resolved_revision
                 self._presentation.step_text = "(cache hit)"
+                if not cache_type:
+                    cache_type = (
+                        "local_incremental_hit"
+                        if use_incremental_cache
+                        else "cache_hit"
+                    )
             else:
                 self._presentation.step_text = "(cache miss)"
+                if not cache_type:
+                    cache_type = "cache_miss"
 
         # This information is consumed by a variety of incremental builder
         # dashboards.
@@ -897,6 +928,30 @@ class CheckoutApi(recipe_api.RecipeApi):
             fetch_packages=False,
             gc=True,
         )
+
+        cache_commit_distance = None
+        if cached_revision and base_manifest_revision:
+            if cached_revision == base_manifest_revision:
+                cache_commit_distance = 0
+            else:
+                integration_path = path / (project or "integration")
+                with self.m.context(cwd=integration_path):
+                    try:
+                        cache_commit_distance = self.m.git.rev_list_count(
+                            cached_revision,
+                            base_manifest_revision,
+                            step_name="get cache commit distance",
+                            test_data="42",
+                        )
+                    except (self.m.step.StepFailure, ValueError, TypeError):
+                        pass
+
+        if cache_commit_distance is not None:
+            self._presentation.properties["cache_commit_distance"] = (
+                cache_commit_distance
+            )
+        if cache_type:
+            self._presentation.properties["cache_type"] = cache_type
 
         # This is used to track which project already have patches applied.
         all_patched_projects = set()
@@ -1053,6 +1108,8 @@ class CheckoutApi(recipe_api.RecipeApi):
             project_base_revisions=project_base_revisions,
             base_manifest_revision=base_manifest_revision,
             cache_enabled=use_incremental_cache,
+            cache_type=cache_type,
+            cache_commit_distance=cache_commit_distance,
         )
 
     def is_integration_project(self, project: str) -> bool:

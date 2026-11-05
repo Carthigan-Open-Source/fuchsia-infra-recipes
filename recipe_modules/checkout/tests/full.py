@@ -80,6 +80,9 @@ message InputProperties {
 
     // Whether to rebase patch on top of HEAD.
     bool do_not_rebase_patch = 9;
+
+    // Classification of cache disk.
+    string cache_type = 10;
 }
 """
 
@@ -108,6 +111,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
     checkout = api.checkout.from_spec(
         checkout_spec,
         use_incremental_cache=props.use_incremental_cache,
+        cache_type=props.cache_type or None,
     )
 
     assert checkout.root_dir
@@ -125,6 +129,8 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
     checkout.changed_files(base=None)
     checkout.upload_results("artifact_gcs_bucket")
     checkout.check_clean()
+    checkout.cache_type
+    checkout.cache_commit_distance
 
     # Checkouts should not be allowed to be rooted in start_dir.
     with api.assertions.assertRaises(ValueError):
@@ -784,5 +790,45 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + api.post_process(post_process.DoesNotRun, "checkout.untrusted fuchsia:101")
         + api.post_process(post_process.MustRun, "checkout.jiri patch")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "cache_commit_distance_zero",
+            tryjob=True,
+            repo="integration",
+        )
+        + api.properties(
+            use_incremental_cache=True,
+            base_manifest_revision="foobar",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "cache_commit_distance_failure",
+            tryjob=True,
+            repo="integration",
+        )
+        + api.properties(
+            use_incremental_cache=True,
+            base_manifest_revision="other_rev",
+        )
+        + api.step_data("checkout.get cache commit distance", retcode=1)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "cache_type_snapshot_cold_mount",
+            tryjob=True,
+            repo="integration",
+        )
+        + api.properties(
+            use_incremental_cache=True,
+            cache_type="snapshot_cold_mount",
+        )
         + api.post_process(post_process.DropExpectation)
     )
