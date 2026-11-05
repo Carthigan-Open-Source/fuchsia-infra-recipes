@@ -285,10 +285,13 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 "profile-builder",
                 "profile-builder2",
             ],
-            "artifact_gcs_bucket": "fuchsia-infra-artifacts",
         }
         props.update(kwargs)
-        return api.properties(**props)
+        led = props.pop("$recipe_engine/led", None)
+        ret = api.properties(InputProperties(**props))
+        if led is not None:
+            ret += api.properties(**{"$recipe_engine/led": led})
+        return ret
 
     profile_build = api.subbuild.ci_build_message(
         build_id=8945511751514863184,
