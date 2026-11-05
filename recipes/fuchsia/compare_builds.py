@@ -107,7 +107,6 @@ def run_build(
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     properties = {
         "manifest": "minimal",
-        "project": "integration",
         "remote": "https://fuchsia.googlesource.com/manifest",
         "fint_params_path": "fint_params/core.textproto",
         "fint_params_path_2": "fint_params/core_with_rbe.textproto",
@@ -116,7 +115,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     # Test case for matching builds.
     yield (
         api.buildbucket_util.test("matching_build", tryjob=False)
-        + api.properties(**properties)
+        + api.properties(InputProperties(**properties))
     )
 
     # Test case where builds contain differences.
@@ -126,5 +125,5 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             f"compare built artifacts in {_COMPARE_SUBDIRS[0]}",
             retcode=1,
         )
-        + api.properties(**properties)
+        + api.properties(InputProperties(**properties))
     )
