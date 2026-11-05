@@ -680,9 +680,11 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 + api.platform(host_os, 64)
                 + api.buildbucket.ci_build(git_repo=LLVM_PROJECT_GIT, revision=revision)
                 + api.properties(
-                    platform=plat,
-                    upload_package=True,
-                    ignore_test_failure=not expect_fail,
+                    InputProperties(
+                        platform=plat,
+                        upload_package=True,
+                        ignore_test_failure=not expect_fail,
+                    )
                 )
                 + api.step_data(
                     "checkout.git rev-parse", api.raw_io.stream_output_text(revision)
@@ -699,7 +701,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 api.test(plat.replace("-", "_"))
                 + api.platform(host_os, 64)
                 + api.buildbucket.ci_build(git_repo=LLVM_PROJECT_GIT, revision=revision)
-                + api.properties(platform=plat, upload_package=True)
+                + api.properties(InputProperties(platform=plat, upload_package=True))
                 + api.step_data(
                     "checkout.git rev-parse", api.raw_io.stream_output_text(revision)
                 )
@@ -708,7 +710,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("linux_arm64_rbe")
         + api.buildbucket.ci_build(git_repo=LLVM_PROJECT_GIT, revision=revision)
-        + api.properties(platform="linux-arm64", use_rbe=True)
+        + api.properties(InputProperties(platform="linux-arm64"))
         + api.step_data(
             "checkout.git rev-parse", api.raw_io.stream_output_text(revision)
         )
@@ -719,7 +721,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.platform.name("linux")
         + api.platform.arch("arm")
         + api.platform.bits(64)
-        + api.properties(platform="linux-arm64")
+        + api.properties(InputProperties(platform="linux-arm64"))
         + api.step_data(
             "checkout.git rev-parse", api.raw_io.stream_output_text(revision)
         )
