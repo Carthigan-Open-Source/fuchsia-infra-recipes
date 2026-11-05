@@ -741,6 +741,7 @@
     "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rustc-demangle",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -782,6 +783,7 @@
     ],
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -811,6 +813,7 @@
     "cwd": "[START_DIR]/chromium-breakpad-breakpad",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -854,6 +857,7 @@
     "cwd": "[START_DIR]/chromium-breakpad-breakpad",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -896,6 +900,7 @@
     "cwd": "[START_DIR]/chromium-breakpad-breakpad",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -938,6 +943,7 @@
     "cwd": "[START_DIR]/chromium-breakpad-breakpad",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -991,6 +997,7 @@
     "cwd": "[START_DIR]/chromium-breakpad-breakpad",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -1027,6 +1034,7 @@
     "cwd": "[START_DIR]/chromium-breakpad-breakpad",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -1057,6 +1065,7 @@
     "cwd": "[CACHE]/git/chromium.googlesource.com-breakpad-breakpad",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -1099,6 +1108,7 @@
     "cwd": "[CACHE]/git/chromium.googlesource.com-breakpad-breakpad",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -1141,6 +1151,7 @@
     "cwd": "[CACHE]/git/chromium.googlesource.com-breakpad-breakpad",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -1183,6 +1194,7 @@
     "cwd": "[CACHE]/git/chromium.googlesource.com-breakpad-breakpad",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -1227,6 +1239,7 @@
     "cwd": "[CACHE]/git/chromium.googlesource.com-breakpad-breakpad",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -1273,6 +1286,7 @@
     "cwd": "[CACHE]/git/chromium.googlesource.com-breakpad-breakpad",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -1320,6 +1334,7 @@
     "cwd": "[START_DIR]/chromium-breakpad-breakpad",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -1355,6 +1370,7 @@
     "cwd": "[START_DIR]/chromium-breakpad-breakpad",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -1389,6 +1405,7 @@
     "cwd": "[START_DIR]/chromium-breakpad-breakpad",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -1423,6 +1440,7 @@
     "cwd": "[START_DIR]/chromium-breakpad-breakpad",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -1465,6 +1483,7 @@
     "cwd": "[START_DIR]/chromium-breakpad-breakpad",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -1506,6 +1525,7 @@
     "cwd": "[START_DIR]/chromium-breakpad-breakpad",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -1549,6 +1569,7 @@
     "cwd": "[START_DIR]/chromium-breakpad-breakpad",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -1604,6 +1625,7 @@
     "cwd": "[START_DIR]/chromium-breakpad-breakpad",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -1645,6 +1667,7 @@
     "cwd": "[START_DIR]/chromium-breakpad-breakpad",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -1691,6 +1714,7 @@
     "cwd": "[START_DIR]/chromium-breakpad-breakpad",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -1749,6 +1773,7 @@
     ],
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -1778,6 +1803,7 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -1821,6 +1847,7 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -1863,6 +1890,7 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -1905,6 +1933,7 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -1958,6 +1987,7 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -1994,6 +2024,7 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -2024,6 +2055,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -2066,6 +2098,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -2108,6 +2141,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -2150,6 +2184,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -2194,6 +2229,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -2240,6 +2276,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zlib",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -2287,6 +2324,7 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -2322,6 +2360,7 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -2356,6 +2395,7 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -2390,6 +2430,7 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -2432,6 +2473,7 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -2473,6 +2515,7 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -2516,6 +2559,7 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -2571,6 +2615,7 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -2615,6 +2660,7 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zlib",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -2674,6 +2720,7 @@
     ],
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -2718,6 +2765,7 @@
     ],
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -2754,6 +2802,7 @@
     ],
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -2800,6 +2849,7 @@
     ],
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -2833,6 +2883,7 @@
     ],
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -2882,6 +2933,7 @@
     ],
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -2926,6 +2978,7 @@
     ],
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -2962,6 +3015,7 @@
     ],
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -3003,6 +3057,7 @@
     ],
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -3033,6 +3088,7 @@
     ],
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -3069,6 +3125,7 @@
     ],
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -3116,6 +3173,7 @@
     ],
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -3145,6 +3203,7 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -3188,6 +3247,7 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -3230,6 +3290,7 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -3272,6 +3333,7 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -3325,6 +3387,7 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -3361,6 +3424,7 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -3391,6 +3455,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -3433,6 +3498,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -3475,6 +3541,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -3517,6 +3584,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -3561,6 +3629,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -3606,6 +3675,7 @@
     "cwd": "[CACHE]/git/fuchsia.googlesource.com-third_party-zstd",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -3653,6 +3723,7 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -3688,6 +3759,7 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -3722,6 +3794,7 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -3754,6 +3827,7 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -3791,11 +3865,12 @@
       "git",
       "checkout",
       "-f",
-      "63779c798237346c2b245c546c40b72a5a5913fe"
+      "f8745da6ff1ad1e7bab384bd1f9d742439278e99"
     ],
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -3837,6 +3912,7 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -3880,6 +3956,7 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -3935,6 +4012,7 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -3979,6 +4057,7 @@
     "cwd": "[START_DIR]/fuchsia-third_party-zstd",
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -4026,6 +4105,7 @@
     ],
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -4059,6 +4139,7 @@
     ],
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -4090,6 +4171,7 @@
     ],
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -4120,6 +4202,7 @@
     ],
     "env": {
       "AR": "[START_DIR]/cipd/bin/llvm-ar",
+      "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": "[START_DIR]/cipd/bin/clang",
       "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": "-Clink-arg=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
       "CC": "[START_DIR]/cipd/bin/clang",
       "CFLAGS": "--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
@@ -4150,10 +4233,10 @@
       "--enable-zstd",
       "AR=llvm-ar",
       "CC=clang",
-      "CFLAGS=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07 -O3 -I[START_DIR]/zlib/usr/local/include -I[START_DIR]/zstd/include -I[START_DIR]/fuchsia-third_party-github.com-rust-lang-rustc-demangle/crates/capi/include -DHAVE_RUSTC_DEMANGLE -DEM_RISCV=243 -DSHF_COMPRESSED=2048 -DELFCOMPRESS_ZLIB=1 -DELFCOMPRESS_ZSTD=2",
-      "CPPFLAGS=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07 -O3 -I[START_DIR]/zlib/usr/local/include -I[START_DIR]/zstd/include -I[START_DIR]/fuchsia-third_party-github.com-rust-lang-rustc-demangle/crates/capi/include -DHAVE_RUSTC_DEMANGLE -DEM_RISCV=243 -DSHF_COMPRESSED=2048 -DELFCOMPRESS_ZLIB=1 -DELFCOMPRESS_ZSTD=2",
+      "CFLAGS=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07 -O3 -I[START_DIR]/zlib/usr/local/include -I[START_DIR]/zstd/include -I[START_DIR]/fuchsia-third_party-github.com-rust-lang-rustc-demangle/crates/capi/include -DHAVE_RUSTC_DEMANGLE -DEM_NDS32=167 -DEM_RISCV=243 -DSHF_COMPRESSED=2048 -DELFCOMPRESS_ZLIB=1 -DELFCOMPRESS_ZSTD=2",
+      "CPPFLAGS=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07 -O3 -I[START_DIR]/zlib/usr/local/include -I[START_DIR]/zstd/include -I[START_DIR]/fuchsia-third_party-github.com-rust-lang-rustc-demangle/crates/capi/include -DHAVE_RUSTC_DEMANGLE -DEM_NDS32=167 -DEM_RISCV=243 -DSHF_COMPRESSED=2048 -DELFCOMPRESS_ZLIB=1 -DELFCOMPRESS_ZSTD=2",
       "CXX=clang++",
-      "CXXFLAGS=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07 -O3 -I[START_DIR]/zlib/usr/local/include -I[START_DIR]/zstd/include -I[START_DIR]/fuchsia-third_party-github.com-rust-lang-rustc-demangle/crates/capi/include -DHAVE_RUSTC_DEMANGLE -DEM_RISCV=243 -DSHF_COMPRESSED=2048 -DELFCOMPRESS_ZLIB=1 -DELFCOMPRESS_ZSTD=2",
+      "CXXFLAGS=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07 -O3 -I[START_DIR]/zlib/usr/local/include -I[START_DIR]/zstd/include -I[START_DIR]/fuchsia-third_party-github.com-rust-lang-rustc-demangle/crates/capi/include -DHAVE_RUSTC_DEMANGLE -DEM_NDS32=167 -DEM_RISCV=243 -DSHF_COMPRESSED=2048 -DELFCOMPRESS_ZLIB=1 -DELFCOMPRESS_ZSTD=2",
       "LDFLAGS=--sysroot=[START_DIR]/cipd_tool/fuchsia/third_party/sysroot/linux/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07 -O3 -I[START_DIR]/zlib/usr/local/include -I[START_DIR]/zstd/include -I[START_DIR]/fuchsia-third_party-github.com-rust-lang-rustc-demangle/crates/capi/include -L[START_DIR]/fuchsia-third_party-github.com-rust-lang-rustc-demangle/target/x86_64-unknown-linux-gnu/release -L[START_DIR]/zlib/usr/local/lib -L[START_DIR]/zstd/lib -l:librustc_demangle.a -lpthread -ldl",
       "NM=llvm-nm",
       "OBJCOPY=llvm-objcopy",

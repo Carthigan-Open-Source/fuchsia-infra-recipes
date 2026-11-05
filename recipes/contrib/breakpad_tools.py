@@ -113,6 +113,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         "CFLAGS": f"--sysroot={sysroot_dir}",
         "CXXFLAGS": f"--sysroot={sysroot_dir}",
         "LDFLAGS": f"--sysroot={sysroot_dir}",
+        "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER": f"{str(cipd_dir.joinpath('bin', 'clang'))}",
         "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS": f"-Clink-arg=--sysroot={sysroot_dir}",
     }
     with api.context(env=env, env_prefixes={"PATH": [cipd_dir / "bin"]}):
@@ -178,6 +179,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
             "-DHAVE_RUSTC_DEMANGLE",
             # TODO(fxbug.dev/64200): These defines should come from `elf.h` however the
             # Fuchsia linux sysroot is sufficiently old that it does not contain these.
+            "-DEM_NDS32=167",
             "-DEM_RISCV=243",
             "-DSHF_COMPRESSED=2048",
             "-DELFCOMPRESS_ZLIB=1",

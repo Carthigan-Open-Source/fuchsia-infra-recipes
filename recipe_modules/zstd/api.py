@@ -48,7 +48,7 @@ class ZstdApi(recipe_api.RecipeApi):
             # It's a good idea to keep this matching the revision used in
             # integration/fuchsia/third_party/flower, which tends to track the
             # latest stable version.
-            revision="63779c798237346c2b245c546c40b72a5a5913fe",
+            revision="f8745da6ff1ad1e7bab384bd1f9d742439278e99",
             tags=False,
         )
         return checkout_dir
