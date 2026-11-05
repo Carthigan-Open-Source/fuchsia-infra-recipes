@@ -3,7 +3,8 @@
     "cmd": [],
     "name": "checkout",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@cached_revision@\"\"@@@",
+      "@@@STEP_TEXT@(cache hit)@@@",
+      "@@@SET_BUILD_PROPERTY@cached_revision@\"foobar\"@@@",
       "@@@SET_BUILD_PROPERTY@checkout_info@{\"attributes\": [], \"base_manifest_revision\": \"h3ll0\", \"manifest\": \"fuchsia\", \"manifest_project\": \"integration\", \"manifest_remote\": \"https://fuchsia.googlesource.com/integration\", \"patches\": [{\"base_revision\": \"abc123\", \"host\": \"https://fuchsia-review.googlesource.com\", \"project\": \"fuchsia\", \"ref\": \"refs/changes/00/100/7\"}]}@@@"
     ]
   },
@@ -17,7 +18,66 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[START_DIR]/fuchsia"
+      "[CACHE]/incremental"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout.ensure incremental cache dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[CACHE]/incremental/.GUARD_FILE"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout.write incremental cache guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CACHE]/incremental"
     ],
     "infra_step": true,
     "luci_context": {
@@ -62,7 +122,7 @@
       "RECIPE_MODULE[fuchsia::gerrit]/resources/cipd.ensure",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -106,7 +166,7 @@
       "0o777",
       "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -142,7 +202,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -187,7 +247,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -250,7 +310,7 @@
       "https://fuchsia.googlesource.com/integration",
       "main"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "4",
@@ -295,7 +355,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -359,7 +419,7 @@
       "RECIPE_MODULE[fuchsia::jiri]/resources/cipd.ensure",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -403,7 +463,7 @@
       "0o777",
       "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -439,7 +499,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -481,15 +541,55 @@
       "-timefile",
       "/path/to/tmp/",
       "-j=8",
+      "manifest",
+      "-element",
+      "integration",
+      "-template={{.Revision}}",
+      ".jiri_manifest"
+    ],
+    "cwd": "[CACHE]/incremental",
+    "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      },
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout.get cached revision",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
+      "-vv",
+      "-time",
+      "-timefile",
+      "/path/to/tmp/",
+      "-j=8",
       "init",
       "-analytics-opt=false",
       "-rewrite-sso-to-https=true",
       "-cache",
       "[CACHE]/git",
       "-fetch-optional=",
-      "[START_DIR]/fuchsia"
+      "-dissociate=true",
+      "[CACHE]/incremental"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -524,9 +624,9 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[START_DIR]/fuchsia/.jiri_root/bin"
+      "[CACHE]/incremental/.jiri_root/bin"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -557,9 +657,9 @@
       "--json-output",
       "/path/to/tmp/json",
       "remove",
-      "[START_DIR]/fuchsia/.jiri_root/bin/jiri"
+      "[CACHE]/incremental/.jiri_root/bin/jiri"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -591,9 +691,9 @@
       "/path/to/tmp/json",
       "copy",
       "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
-      "[START_DIR]/fuchsia/.jiri_root/bin/jiri"
+      "[CACHE]/incremental/.jiri_root/bin/jiri"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -624,10 +724,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/.jiri_root/config",
+      "[CACHE]/incremental/.jiri_root/config",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -668,7 +768,7 @@
       "fuchsia",
       "https://fuchsia.googlesource.com/integration"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -695,6 +795,46 @@
   },
   {
     "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
+      "-vv",
+      "-time",
+      "-timefile",
+      "/path/to/tmp/",
+      "-j=8",
+      "runp",
+      "--",
+      "git",
+      "checkout",
+      "--detach",
+      "JIRI_HEAD"
+    ],
+    "cwd": "[CACHE]/incremental",
+    "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      },
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout.jiri runp",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
+  },
+  {
+    "cmd": [
       "vpython3",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -705,7 +845,7 @@
       "0o777",
       "[CACHE]/git"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -739,7 +879,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -777,7 +917,7 @@
       "-run-hooks=false",
       "-fetch-packages=false"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -812,7 +952,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -848,7 +988,7 @@
       "/path/to/tmp/json",
       "fuchsia"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -877,7 +1017,7 @@
       "@@@STEP_LOG_LINE@json.output@    ],@@@",
       "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia/fuchsia\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[CACHE]/incremental/fuchsia\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"fuchsia\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/fuchsia\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
@@ -893,7 +1033,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/fuchsia/fuchsia",
+    "cwd": "[CACHE]/incremental/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "4",
@@ -944,7 +1084,7 @@
       "abc123",
       "refs/changes/00/100/7"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
@@ -976,7 +1116,7 @@
       "-n",
       "10"
     ],
-    "cwd": "[START_DIR]/fuchsia/fuchsia",
+    "cwd": "[CACHE]/incremental/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "4",
@@ -1011,6 +1151,46 @@
   },
   {
     "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
+      "-vv",
+      "-time",
+      "-timefile",
+      "/path/to/tmp/",
+      "-j=8",
+      "runp",
+      "--",
+      "git",
+      "clean",
+      "--force",
+      "-d"
+    ],
+    "cwd": "[CACHE]/incremental",
+    "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      },
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout.git clean",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
+  },
+  {
+    "cmd": [
       "vpython3",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -1020,7 +1200,7 @@
       "",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -1059,7 +1239,7 @@
       "-run-hooks=false",
       "-fetch-packages=false"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -1094,7 +1274,7 @@
       "remove",
       "[CACHE]/git/.GUARD_FILE"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -1125,10 +1305,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/package_overrides.json",
+      "[CACHE]/incremental/package_overrides.json",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "deadline": {
@@ -1166,9 +1346,9 @@
       "-hook-timeout=20",
       "-local-manifest-project=fuchsia"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "env": {
-      "HOME": "[START_DIR]/fuchsia",
+      "HOME": "[CACHE]/incremental",
       "INFRA_RECIPES": "1"
     },
     "infra_step": true,
@@ -1197,6 +1377,34 @@
   },
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CACHE]/incremental/.GUARD_FILE"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout.remove incremental cache guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
       "-vv",
       "-time",
@@ -1206,7 +1414,7 @@
       "snapshot",
       "[CLEANUP]/jiri_snapshot.xml"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1238,7 +1446,7 @@
       "[CLEANUP]/jiri_snapshot.xml",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1266,7 +1474,7 @@
       "--format=%B",
       "--no-patch"
     ],
-    "cwd": "[START_DIR]/fuchsia/integration",
+    "cwd": "[CACHE]/incremental/integration",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "4",
@@ -1307,7 +1515,7 @@
       "--count",
       "h3ll0"
     ],
-    "cwd": "[START_DIR]/fuchsia/integration",
+    "cwd": "[CACHE]/incremental/integration",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "4",
@@ -1395,6 +1603,35 @@
   },
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[CACHE]/incremental/.GUARD_FILE"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout.write incremental cache guard file (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
       "-vv",
       "-time",
@@ -1403,7 +1640,7 @@
       "-j=8",
       "check-clean"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -1421,6 +1658,34 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CACHE]/incremental/.GUARD_FILE"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "checkout.remove incremental cache guard file (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -1446,7 +1711,36 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/specs/static-checks.textproto",
+      "",
+      "[CACHE]/incremental/.GUARD_FILE"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.write incremental cache guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CACHE]/incremental/specs/static-checks.textproto",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -1489,7 +1783,7 @@
       "/path/to/tmp/json",
       "fuchsia"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1510,7 +1804,7 @@
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia/fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[CACHE]/incremental/fuchsia\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@",
@@ -1532,7 +1826,7 @@
       "abc123",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/fuchsia/fuchsia",
+    "cwd": "[CACHE]/incremental/fuchsia",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "4",
@@ -1569,11 +1863,11 @@
   },
   {
     "cmd": [
-      "[START_DIR]/fuchsia/tools/integration/bootstrap.sh",
+      "[CACHE]/incremental/tools/integration/bootstrap.sh",
       "-o",
       "[CLEANUP]/fint_tmp_1/fint"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -1599,10 +1893,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"fuchsia/bar/METADATA.textproto\"\n}\nrelease_version: \"8945511751514863184\"\njob_count: 80\n",
+      "checkout_dir: \"[CACHE]/incremental\"\nbuild_dir: \"[CACHE]/incremental/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"fuchsia/bar/METADATA.textproto\"\n}\nrelease_version: \"8945511751514863184\"\njob_count: 80\n",
       "[CLEANUP]/tmp_tmp_1"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1631,9 +1925,9 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[START_DIR]/fuchsia/out/not-default"
+      "[CACHE]/incremental/out/not-default"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1677,7 +1971,7 @@
       "RECIPE_MODULE[fuchsia::nsjail]/resources/nsjail/cipd.ensure",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1717,7 +2011,7 @@
       "0o777",
       "[START_DIR]/cipd_tool/infra/3pp/tools/nsjail/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1749,7 +2043,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1804,7 +2098,7 @@
       "RECIPE_MODULE[fuchsia::nsjail]/resources/dumb_init/cipd.ensure",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1844,7 +2138,7 @@
       "0o777",
       "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1876,7 +2170,7 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -1950,7 +2244,7 @@
       "wc",
       "which"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -1973,7 +2267,7 @@
       "/usr/bin/git",
       "--exec-path"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -1997,7 +2291,7 @@
       "-a",
       "git"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -2136,6 +2430,10 @@
       "--bindmount",
       "[CACHE]",
       "--bindmount",
+      "[CACHE]/incremental",
+      "--bindmount",
+      "[CACHE]/incremental/out/not-default",
+      "--bindmount",
       "[CLEANUP]/fint_artifacts_tmp_1",
       "--bindmount_ro",
       "[CLEANUP]/fint_tmp_1/fint",
@@ -2145,10 +2443,6 @@
       "[CLEANUP]/tmp_tmp_1",
       "--bindmount_ro",
       "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/dumb_init",
-      "--bindmount",
-      "[START_DIR]/fuchsia",
-      "--bindmount",
-      "[START_DIR]/fuchsia/out/not-default",
       "--symlink",
       "/bin/bash:/bin/sh",
       "--symlink",
@@ -2164,7 +2458,7 @@
       "--env",
       "PATH=/usr/bin:/bin:/usr/lib/git-core",
       "--env",
-      "PYTHONPATH=[START_DIR]/fuchsia",
+      "PYTHONPATH=[CACHE]/incremental",
       "--env",
       "TMPDIR=/tmp",
       "--env",
@@ -2184,11 +2478,11 @@
       "[CLEANUP]/fint_tmp_1/fint",
       "set",
       "-static",
-      "[START_DIR]/fuchsia/specs/static-checks.textproto",
+      "[CACHE]/incremental/specs/static-checks.textproto",
       "-context",
       "[CLEANUP]/tmp_tmp_1"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -2206,8 +2500,8 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@run by `fint set`@@@",
       "@@@STEP_LOG_END@raw_io.output_text[nsjail_log]@@@",
-      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]/fuchsia\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[CACHE]/incremental\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[CACHE]/incremental/out/not-default\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@changed_files {@@@",
       "@@@STEP_LOG_LINE@context.textproto@  path: \"fuchsia/bar/METADATA.textproto\"@@@",
@@ -2228,7 +2522,7 @@
       "[CLEANUP]/fint_artifacts_tmp_1/set_artifacts.json",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2271,7 +2565,7 @@
       "RECIPE_MODULE[fuchsia::reported_step]/resources/resultdb.py",
       "{\n  \"status_v2\": \"PASSED\",\n  \"summary_html\": \"<ul><li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/build|gn gen?log=raw_io.output_text[nsjail_log]\\\" target=\\\"_blank\\\">raw_io.output_text[nsjail_log]</a></li>\\n<li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/build|gn gen?log=context.textproto\\\" target=\\\"_blank\\\">context.textproto</a></li>\\n<li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/build|gn gen?log=stdout\\\" target=\\\"_blank\\\">stdout</a></li></ul>\",\n  \"test_id\": \"gn_gen\"\n}"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2298,10 +2592,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/out/not-default/tool_paths.json",
+      "[CACHE]/incremental/out/not-default/tool_paths.json",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -2337,7 +2631,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/out/not-default/ninja_subbuilds.json",
+      "[CACHE]/incremental/out/not-default/ninja_subbuilds.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2367,7 +2661,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/out/not-default/rbe_settings.json",
+      "[CACHE]/incremental/out/not-default/rbe_settings.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2397,7 +2691,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/out/not-default/tests.json",
+      "[CACHE]/incremental/out/not-default/tests.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -2859,7 +3153,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"fuchsia/bar/METADATA.textproto\"\n}\nrelease_version: \"8945511751514863184\"\njob_count: 80\n",
+      "checkout_dir: \"[CACHE]/incremental\"\nbuild_dir: \"[CACHE]/incremental/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nchanged_files {\n  path: \"fuchsia/bar/METADATA.textproto\"\n}\nrelease_version: \"8945511751514863184\"\njob_count: 80\n",
       "[CLEANUP]/tmp_tmp_3"
     ],
     "infra_step": true,
@@ -2878,8 +3172,8 @@
     "name": "build.write fint context (2)",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tmp_tmp_3@checkout_dir: \"[START_DIR]/fuchsia\"@@@",
-      "@@@STEP_LOG_LINE@tmp_tmp_3@build_dir: \"[START_DIR]/fuchsia/out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@tmp_tmp_3@checkout_dir: \"[CACHE]/incremental\"@@@",
+      "@@@STEP_LOG_LINE@tmp_tmp_3@build_dir: \"[CACHE]/incremental/out/not-default\"@@@",
       "@@@STEP_LOG_LINE@tmp_tmp_3@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
       "@@@STEP_LOG_LINE@tmp_tmp_3@changed_files {@@@",
       "@@@STEP_LOG_LINE@tmp_tmp_3@  path: \"fuchsia/bar/METADATA.textproto\"@@@",
@@ -2899,7 +3193,7 @@
       "ensure-directory",
       "--mode",
       "0o777",
-      "[START_DIR]/fuchsia/out/not-default"
+      "[CACHE]/incremental/out/not-default"
     ],
     "infra_step": true,
     "luci_context": {
@@ -3050,6 +3344,14 @@
       "--bindmount",
       "[CACHE]",
       "--bindmount",
+      "[CACHE]/incremental",
+      "--bindmount",
+      "[CACHE]/incremental/out/not-default",
+      "--bindmount_ro",
+      "[CACHE]/incremental/out/not-default/linux_x64/main_build",
+      "--bindmount_ro",
+      "[CACHE]/incremental/out/not-default/linux_x64/python3",
+      "--bindmount",
       "[CLEANUP]",
       "--bindmount",
       "[CLEANUP]/buildproxy_socket_dir_tmp_1",
@@ -3063,14 +3365,6 @@
       "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/dumb_init",
       "--bindmount_ro",
       "[START_DIR]/cipd_tool/fuchsia/third_party/socat/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/socat",
-      "--bindmount",
-      "[START_DIR]/fuchsia",
-      "--bindmount",
-      "[START_DIR]/fuchsia/out/not-default",
-      "--bindmount_ro",
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/main_build",
-      "--bindmount_ro",
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/python3",
       "--symlink",
       "/bin/bash:/bin/sh",
       "--symlink",
@@ -3088,7 +3382,7 @@
       "--env",
       "PATH=/usr/bin:/bin:/usr/lib/git-core",
       "--env",
-      "PYTHONPATH=[START_DIR]/fuchsia",
+      "PYTHONPATH=[CACHE]/incremental",
       "--env",
       "TMPDIR=/tmp",
       "--env",
@@ -3107,14 +3401,14 @@
       "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/dumb_init",
       "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/auth_wrapper.sh",
       "[START_DIR]/cipd_tool/fuchsia/third_party/socat/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/socat",
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/python3",
+      "[CACHE]/incremental/out/not-default/linux_x64/python3",
       "-S",
       "-u",
-      "[START_DIR]/fuchsia/out/not-default/linux_x64/main_build",
+      "[CACHE]/incremental/out/not-default/linux_x64/main_build",
       "--build-dir",
-      "[START_DIR]/fuchsia/out/not-default",
+      "[CACHE]/incremental/out/not-default",
       "--out-dir",
-      "[START_DIR]/fuchsia/out/not-default",
+      "[CACHE]/incremental/out/not-default",
       "--log-dir",
       "[CLEANUP]/main_build_logs_tmp_1",
       "--auth-mode",
@@ -3128,14 +3422,14 @@
       "--timeout-grace-period",
       "60s",
       "--fint-params-path",
-      "[START_DIR]/fuchsia/specs/static-checks.textproto",
+      "[CACHE]/incremental/specs/static-checks.textproto",
       "--fint-context-path",
       "[CLEANUP]/tmp_tmp_3",
       "--output-metadata-json",
       "[CLEANUP]/metadata_json__tmp_1",
       "ninja"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -3154,8 +3448,8 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@run by `main_build.py`@@@",
       "@@@STEP_LOG_END@raw_io.output_text[nsjail_log]@@@",
-      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]/fuchsia\"@@@",
-      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[CACHE]/incremental\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[CACHE]/incremental/out/not-default\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@changed_files {@@@",
       "@@@STEP_LOG_LINE@context.textproto@  path: \"fuchsia/bar/METADATA.textproto\"@@@",
@@ -3568,7 +3862,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/out/not-default/assembly_manifests.json",
+      "[CACHE]/incremental/out/not-default/assembly_manifests.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -3604,7 +3898,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/out/not-default/assembly_manifest.json",
+      "[CACHE]/incremental/out/not-default/assembly_manifest.json",
       "/path/to/tmp/"
     ],
     "infra_step": true,
@@ -3620,7 +3914,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "build.read [START_DIR]/fuchsia/out/not-default/assembly_manifest.json",
+    "name": "build.read [CACHE]/incremental/out/not-default/assembly_manifest.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@assembly_manifest.json@{\"some\": \"product bundle\"}@@@",
@@ -3703,7 +3997,7 @@
       "-j=8",
       "check-clean"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "luci_context": {
       "realm": {
         "name": "fuchsia:try"
@@ -3724,6 +4018,34 @@
     ]
   },
   {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CACHE]/incremental/.GUARD_FILE"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.remove incremental cache guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "check metadata validity",
     "~followup_annotations": [
@@ -3738,10 +4060,10 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "[START_DIR]/fuchsia/fuchsia/bar/METADATA.textproto",
+      "[CACHE]/incremental/fuchsia/bar/METADATA.textproto",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "realm": {
@@ -3779,7 +4101,7 @@
       "RECIPE_MODULE[fuchsia::reported_step]/resources/resultdb.py",
       "{\n  \"failure_reason\": {\n    \"kind\": \"ORDINARY\"\n  },\n  \"status_v2\": \"FAILED\",\n  \"summary_html\": \"<ul><li><a href=\\\"https://cr-buildbucket.appspot.com/log/8945511751514863184/check metadata validity|METADATA.textproto?log=stdout\\\" target=\\\"_blank\\\">stdout</a></li></ul>\",\n  \"test_id\": \"metadata_validity\"\n}"
     ],
-    "cwd": "[START_DIR]/fuchsia",
+    "cwd": "[CACHE]/incremental",
     "infra_step": true,
     "luci_context": {
       "realm": {

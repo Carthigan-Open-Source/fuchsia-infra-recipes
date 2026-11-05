@@ -180,11 +180,13 @@ def check_metadata(api: DEPS, checkout: FuchsiaCheckoutResults) -> None:
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     def props(**kwargs: Any) -> recipe_test_api.TestData:
         return api.properties(
-            manifest="fuchsia",
-            remote="https://fuchsia.googlesource.com/integration",
-            fint_params_path="specs/static-checks.textproto",
-            incremental=True,
-            **kwargs,
+            InputProperties(
+                manifest="fuchsia",
+                remote="https://fuchsia.googlesource.com/integration",
+                fint_params_path="specs/static-checks.textproto",
+                incremental_build=True,
+                **kwargs,
+            )
         )
 
     yield (api.buildbucket_util.test("default_ci", tryjob=False) + props())
