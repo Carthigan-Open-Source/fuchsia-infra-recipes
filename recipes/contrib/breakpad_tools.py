@@ -15,7 +15,6 @@ from PB.recipes.fuchsia.contrib.breakpad_tools import InputProperties
 from RECIPE_MODULES.fuchsia import (
     buildbucket_util as buildbucket_util_module,
     cipd_util as cipd_util_module,
-    git as git_module,
     git_checkout as git_checkout_module,
     linux_sdk as linux_sdk_module,
     platform_util as platform_util_module,
@@ -29,7 +28,6 @@ from RECIPE_MODULES.recipe_engine import (
     cipd as cipd_module,
     context as context_module,
     file as file_module,
-    json as json_module,
     path as path_module,
     platform as platform_module,
     step as step_module,
@@ -43,9 +41,7 @@ class DEPS(recipe_api.RecipeScriptApi):
     cipd_util: cipd_util_module.API
     context: context_module.API
     file: file_module.API
-    git: git_module.API
     git_checkout: git_checkout_module.API
-    json: json_module.API
     linux_sdk: linux_sdk_module.API
     path: path_module.API
     platform: platform_module.API
@@ -59,12 +55,10 @@ class DEPS(recipe_api.RecipeScriptApi):
 
 @dataclass
 class TEST_DEPS(recipe_test_api.RecipeTestApi):
-    git: git_module.TEST_API
     platform: platform_module.TEST_API
 
 
 BREAKPAD_GIT = "https://chromium.googlesource.com/breakpad/breakpad"
-DEPOT_TOOLS_GIT = "https://chromium.googlesource.com/chromium/tools/depot_tools.git"
 RUSTC_DEMANGLE_GIT = (
     "https://fuchsia.googlesource.com/third_party/github.com/rust-lang/rustc-demangle"
 )
@@ -128,13 +122,17 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
             "target", RUSTC_DEMANGLE_TARGET, "release"
         )
 
-        with api.context(infra_steps=True):
-            breakpad_url = props.url or BREAKPAD_GIT
-            breakpad_ref = props.ref or "refs/heads/main"
-
-            breakpad_src_dir, breakpad_revision = checkout_breakpad(
-                api, breakpad_url, breakpad_ref
-            )
+        breakpad_url = props.url or BREAKPAD_GIT
+        breakpad_ref = props.ref or "refs/heads/main"
+        breakpad_src_dir, breakpad_revision = api.git_checkout(
+            breakpad_url,
+            fallback_ref=breakpad_ref,
+            step_name="checkout breakpad",
+            submodules=True,
+            # src/testing (googletest) is hosted on github.com, which builders
+            # cannot reach, and is only needed for Breakpad's unit tests.
+            excluded_submodules=["src/testing"],
+        )
 
         with api.step.nest("zlib"):
             zlib_path = api.zlib.build(
@@ -242,51 +240,5 @@ def build_rustc_demangle(api: DEPS, src: config_types.Path, target: str) -> None
         api.step("cargo build", ["cargo", "build"] + cargo_args)
 
 
-def checkout_breakpad(api: DEPS, url: str, ref: str) -> tuple[config_types.Path, str]:
-    revision = api.git.get_remote_branch_head(url, ref)
-
-    depot_tools_path, _ = api.git_checkout(
-        DEPOT_TOOLS_GIT, step_name="checkout breakpad"
-    )
-
-    # Use gclient to fetch the DEPS.
-    tree_root_dir = api.path.start_dir / "breakpad"
-
-    api.file.ensure_directory("makedirs breakpad", tree_root_dir)
-
-    with api.context(cwd=tree_root_dir, env_prefixes={"PATH": [depot_tools_path]}):
-        # The gclient root is breakpad/.
-        api.step(
-            "gclient config",
-            ["gclient", "config", "--name=src", "--unmanaged", "-v", url],
-        )
-
-        # This first sync seems redundant, but is necessary on a clean tree,
-        # otherwise the root git repo won't yet have been pulled, so there won't be
-        # anything for git to pin.
-        api.step("gclient sync", ["gclient", "sync"])
-
-        # The code is pulled by gclient sync inside breakpad/src, which is then
-        # pinned to the specified revision.
-        src_dir = tree_root_dir / "src"
-        with api.context(cwd=src_dir):
-            api.step("pin git", ["git", "checkout", revision])
-
-            # This sync updates the dependencies to those matching |revision| as
-            # specified by DEPS in the root git repo.
-            step = api.step(
-                "gclient sync",
-                ["gclient", "sync", "-v", "--output-json", api.json.output()],
-            )
-            step.presentation.properties["got_revision"] = revision
-        return src_dir, revision
-
-
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
-    yield (
-        api.test("default")
-        + api.platform.name("linux")
-        + api.git.get_remote_branch_head(
-            "git ls-remote", "9eac2058b70615519b2c4d8c6bdbfca1bd079e39"
-        )
-    )
+    yield api.test("default") + api.platform.name("linux")
