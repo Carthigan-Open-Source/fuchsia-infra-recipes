@@ -515,6 +515,60 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
                     use_upstream_stage0,
                 )
 
+        # We don't build the fuchsia runtime on windows
+        if not api.platform.is_win:
+            runtime_result = api.python3(
+                "generate runtime spec",
+                [
+                    api.resource("generate_config.py"),
+                    "runtime",
+                    "--prefix",
+                    pkg_dir,
+                ],
+                stdout=api.json.output(),
+            )
+            api.toolchain.strip_runtimes(
+                "generate runtime.json",
+                spec=runtime_result.stdout,
+                path=pkg_dir / "lib",
+                build_id_subpath="debug/.build-id",
+                readelf=cipd_dir.joinpath("bin", "llvm-readelf"),
+                objcopy=cipd_dir.joinpath("bin", "llvm-objcopy"),
+                dump_syms=(
+                    cipd_dir.joinpath("breakpad", "dump_syms", "dump_syms")
+                    if use_breakpad
+                    else None
+                ),
+                dist="dist",
+            )
+
+        # Rust & Clang disagree on the triple for M1 Macs, do a replacement
+        # so it can find the correct llvm build directory.
+        host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform].replace(
+            "arm64-apple-darwin", "aarch64-apple-darwin"
+        )
+        api.file.copy(
+            "distribute llvm-profdata",
+            source=build_dir.joinpath(
+                "fuchsia-build", host_triple, "llvm", "bin", exe("llvm-profdata", api)
+            ),
+            dest=pkg_dir / "bin",
+        )
+
+        # FIXME(https://fxbug.dev/517954380): Remove this once we have figured out how to manage the
+        # licenses in the standard library vendored dependencies.
+        api.file.rmtree(
+            "remove rust library vendor",
+            pkg_dir / "lib" / "rustlib" / "src" / "rust" / "library" / "vendor",
+        )
+
+        # Upload the toolchain to CAS before running the tests, so that it's
+        # available for debugging even if the tests fail.
+        digest = ""
+        if not props.local:
+            digest = api.cas_util.upload(pkg_dir, output_property="isolated")
+
+        with api.context(cwd=build_dir, env=env, env_prefixes=env_prefixes):
             run_tests(
                 api,
                 env,
@@ -529,56 +583,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
                 use_upstream_stage0,
             )
 
-    # We don't build the fuchsia runtime on windows
-    if not api.platform.is_win:
-        runtime_result = api.python3(
-            "generate runtime spec",
-            [
-                api.resource("generate_config.py"),
-                "runtime",
-                "--prefix",
-                pkg_dir,
-            ],
-            stdout=api.json.output(),
-        )
-        api.toolchain.strip_runtimes(
-            "generate runtime.json",
-            spec=runtime_result.stdout,
-            path=pkg_dir / "lib",
-            build_id_subpath="debug/.build-id",
-            readelf=cipd_dir.joinpath("bin", "llvm-readelf"),
-            objcopy=cipd_dir.joinpath("bin", "llvm-objcopy"),
-            dump_syms=(
-                cipd_dir.joinpath("breakpad", "dump_syms", "dump_syms")
-                if use_breakpad
-                else None
-            ),
-            dist="dist",
-        )
-
-    # Rust & Clang disagree on the triple for M1 Macs, do a replacement
-    # so it can find the correct llvm build directory.
-    host_triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform].replace(
-        "arm64-apple-darwin", "aarch64-apple-darwin"
-    )
-    api.file.copy(
-        "distribute llvm-profdata",
-        source=build_dir.joinpath(
-            "fuchsia-build", host_triple, "llvm", "bin", exe("llvm-profdata", api)
-        ),
-        dest=pkg_dir / "bin",
-    )
-
-    # FIXME(https://fxbug.dev/517954380): Remove this once we have figured out how to manage the
-    # licenses in the standard library vendored dependencies.
-    api.file.rmtree(
-        "remove rust library vendor",
-        pkg_dir / "lib" / "rustlib" / "src" / "rust" / "library" / "vendor",
-    )
-
     if not props.local:
-        digest = api.cas_util.upload(pkg_dir, output_property="isolated")
-
         for builders in props.builders.values():
             # Do a full integration build. This will use the just-built toolchain
             # to build all of Fuchsia to check whether there are any regressions.

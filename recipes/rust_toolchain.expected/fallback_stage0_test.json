@@ -5273,148 +5273,6 @@
   {
     "cmd": [
       "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
-      "[START_DIR]/fuchsia-third_party-rust/x.py",
-      "test",
-      "tests/ui",
-      "--config",
-      "config.toml",
-      "--stage=2",
-      "--target=aarch64-unknown-fuchsia",
-      "--verbose",
-      "--skip-stage0-validation",
-      "--run=never",
-      "--test-args",
-      "--host-rustcflags",
-      "--test-args",
-      "-L",
-      "--test-args",
-      "--host-rustcflags",
-      "--test-args",
-      "[START_DIR]/cipd/linux/lib",
-      "--test-args",
-      "--target-rustcflags",
-      "--test-args",
-      "-Zpanic-abort-tests",
-      "--test-args",
-      "--target-rustcflags",
-      "--test-args",
-      "-L",
-      "--test-args",
-      "--target-rustcflags",
-      "--test-args",
-      "sdk/arch/arm64/sysroot/lib",
-      "--test-args",
-      "--target-rustcflags",
-      "--test-args",
-      "-Cpanic=abort"
-    ],
-    "cwd": "[START_DIR]/staging/build",
-    "env": {
-      "CARGO_TARGET_AARCH64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
-      "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
-      "CARGO_TARGET_X86_64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
-      "CFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
-      "CXXFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
-      "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
-      "RUSTFLAGS": " -Clink-arg=-L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -Clink-arg=-L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
-      "SOURCE_DATE_EPOCH": "1735689600",
-      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd",
-        "[START_DIR]/cipd/bin",
-        "[CLEANUP]/tmp_tmp_1"
-      ]
-    },
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "rust test aarch64-unknown-fuchsia"
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
-      "[START_DIR]/fuchsia-third_party-rust/x.py",
-      "test",
-      "tests/ui",
-      "--config",
-      "config.toml",
-      "--stage=2",
-      "--target=x86_64-unknown-fuchsia",
-      "--verbose",
-      "--skip-stage0-validation",
-      "--run=never",
-      "--test-args",
-      "--host-rustcflags",
-      "--test-args",
-      "-L",
-      "--test-args",
-      "--host-rustcflags",
-      "--test-args",
-      "[START_DIR]/cipd/linux/lib",
-      "--test-args",
-      "--target-rustcflags",
-      "--test-args",
-      "-Zpanic-abort-tests",
-      "--test-args",
-      "--target-rustcflags",
-      "--test-args",
-      "-L",
-      "--test-args",
-      "--target-rustcflags",
-      "--test-args",
-      "sdk/arch/x64/sysroot/lib",
-      "--test-args",
-      "--target-rustcflags",
-      "--test-args",
-      "-Cpanic=abort"
-    ],
-    "cwd": "[START_DIR]/staging/build",
-    "env": {
-      "CARGO_TARGET_AARCH64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
-      "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
-      "CARGO_TARGET_X86_64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
-      "CFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
-      "CXXFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
-      "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
-      "RUSTFLAGS": " -Clink-arg=-L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -Clink-arg=-L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
-      "SOURCE_DATE_EPOCH": "1735689600",
-      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[START_DIR]/cipd",
-        "[START_DIR]/cipd/bin",
-        "[CLEANUP]/tmp_tmp_1"
-      ]
-    },
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:ci"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "rust test x86_64-unknown-fuchsia"
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
       "RECIPE[fuchsia::rust_toolchain].resources/generate_config.py",
       "runtime",
       "--prefix",
@@ -5676,6 +5534,148 @@
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
     ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
+      "[START_DIR]/fuchsia-third_party-rust/x.py",
+      "test",
+      "tests/ui",
+      "--config",
+      "config.toml",
+      "--stage=2",
+      "--target=aarch64-unknown-fuchsia",
+      "--verbose",
+      "--skip-stage0-validation",
+      "--run=never",
+      "--test-args",
+      "--host-rustcflags",
+      "--test-args",
+      "-L",
+      "--test-args",
+      "--host-rustcflags",
+      "--test-args",
+      "[START_DIR]/cipd/linux/lib",
+      "--test-args",
+      "--target-rustcflags",
+      "--test-args",
+      "-Zpanic-abort-tests",
+      "--test-args",
+      "--target-rustcflags",
+      "--test-args",
+      "-L",
+      "--test-args",
+      "--target-rustcflags",
+      "--test-args",
+      "sdk/arch/arm64/sysroot/lib",
+      "--test-args",
+      "--target-rustcflags",
+      "--test-args",
+      "-Cpanic=abort"
+    ],
+    "cwd": "[START_DIR]/staging/build",
+    "env": {
+      "CARGO_TARGET_AARCH64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_X86_64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
+      "CFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
+      "CXXFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
+      "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
+      "RUSTFLAGS": " -Clink-arg=-L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -Clink-arg=-L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
+      "SOURCE_DATE_EPOCH": "1735689600",
+      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd",
+        "[START_DIR]/cipd/bin",
+        "[CLEANUP]/tmp_tmp_1"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "rust test aarch64-unknown-fuchsia"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
+      "[START_DIR]/fuchsia-third_party-rust/x.py",
+      "test",
+      "tests/ui",
+      "--config",
+      "config.toml",
+      "--stage=2",
+      "--target=x86_64-unknown-fuchsia",
+      "--verbose",
+      "--skip-stage0-validation",
+      "--run=never",
+      "--test-args",
+      "--host-rustcflags",
+      "--test-args",
+      "-L",
+      "--test-args",
+      "--host-rustcflags",
+      "--test-args",
+      "[START_DIR]/cipd/linux/lib",
+      "--test-args",
+      "--target-rustcflags",
+      "--test-args",
+      "-Zpanic-abort-tests",
+      "--test-args",
+      "--target-rustcflags",
+      "--test-args",
+      "-L",
+      "--test-args",
+      "--target-rustcflags",
+      "--test-args",
+      "sdk/arch/x64/sysroot/lib",
+      "--test-args",
+      "--target-rustcflags",
+      "--test-args",
+      "-Cpanic=abort"
+    ],
+    "cwd": "[START_DIR]/staging/build",
+    "env": {
+      "CARGO_TARGET_AARCH64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_X86_64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
+      "CFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
+      "CXXFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
+      "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
+      "RUSTFLAGS": " -Clink-arg=-L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -Clink-arg=-L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
+      "SOURCE_DATE_EPOCH": "1735689600",
+      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/cipd",
+        "[START_DIR]/cipd/bin",
+        "[CLEANUP]/tmp_tmp_1"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "rust test x86_64-unknown-fuchsia"
   },
   {
     "cmd": [
