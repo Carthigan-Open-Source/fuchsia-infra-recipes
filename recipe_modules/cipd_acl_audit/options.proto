@@ -46,14 +46,17 @@ message Options {
     // A group that is not in `owner_groups` holds OWNER.
     UNAUTHORIZED_OWNER_GROUP = 4;
 
-    // WRITER on a top-level prefix, which covers every package under it.
+    // WRITER on a top-level prefix or on the CIPD root, which covers every
+    // package under it.
     BROAD_WRITER = 5;
 
     // A group holds WRITER. Group membership is not visible to the audit, so
     // every one of these needs a human decision.
     GROUP_WRITER = 6;
 
-    // A private prefix is readable by the public.
+    // A private prefix is readable by the public: a principal listed in
+    // `public_principals` holds READER on the prefix, a path under it, or a
+    // path it inherits from (e.g. the root).
     INTERNAL_LEAK = 7;
   }
 
@@ -66,10 +69,12 @@ message Options {
   message Exception {
     Rule rule = 1;
 
-    // For BROAD_WRITER this is the top-level prefix, since that is the path
-    // the grant sits on.
+    // The path the grant sits on, which may be above the package that showed
+    // it. For BROAD_WRITER this is the top-level prefix, or "" for a grant on
+    // the CIPD root.
     string package_path = 2;
 
+    // The full principal string, e.g. "user:foo@example.com" or "group:bar".
     string principal = 3;
 
     // Why this is tolerated and what would remove it. Shown in the build log.
@@ -78,12 +83,13 @@ message Options {
 
   repeated Exception exceptions = 2;
 
-  // Groups permitted to hold OWNER. Anything else trips
-  // UNAUTHORIZED_OWNER_GROUP.
+  // Groups permitted to hold OWNER, including the "group:" prefix (e.g.
+  // "group:foo-admins"). Any other group trips UNAUTHORIZED_OWNER_GROUP.
   repeated string owner_groups = 3;
 
-  // Principals that mean "anyone", used by the INTERNAL_LEAK rule. Configured
-  // rather than hardcoded because whether a broad group such as
+  // Principals that mean "anyone", used by the INTERNAL_LEAK rule. Matched
+  // exactly against READER grants, so include the "user:"/"group:" prefix.
+  // Configured rather than hardcoded because whether a broad group such as
   // "group:googlers" counts as public is a per-namespace judgement.
   repeated string public_principals = 4;
 
@@ -91,7 +97,8 @@ message Options {
   // hidden package's ACLs are still live.
   optional bool include_hidden = 5;
 
-  // Defaults to true.
+  // Whether unexcused violations fail the audit step and the build result.
+  // Defaults to true; when false, violations are still reported.
   optional bool fail_on_violation = 6;
 
   // Whether to fail when an exception no longer matches anything. Defaults to
