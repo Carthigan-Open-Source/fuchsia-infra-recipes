@@ -99,7 +99,6 @@ def run_build(
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     properties = {
         "manifest": "minimal",
-        "project": "integration",
         "remote": "https://fuchsia.googlesource.com/manifest",
         "fint_params_path": "fint_params/core.textproto",
     }
@@ -107,7 +106,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     # Test case for deterministic builds.
     yield (
         api.buildbucket_util.test("deterministic_build", tryjob=False)
-        + api.properties(**properties)
+        + api.properties(InputProperties(**properties))
     )
 
     # Test case where builds contain differences.
@@ -117,5 +116,5 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "compare built artifacts",
             retcode=1,
         )
-        + api.properties(**properties)
+        + api.properties(InputProperties(**properties))
     )
