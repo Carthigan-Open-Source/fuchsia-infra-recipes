@@ -13,10 +13,12 @@ message InputProperties {
   // The name of the binary produced by `cargo build --release`.
   string bin_name = 2;
 
-  // The name of the CIPD package to upload the binary to.
+  // The name of the CIPD package to upload the binary to. Ignored if
+  // `dry_run` is set.
   string cipd_package = 3;
 
-  // Whether this is being executed for a dry run or a real build.
+  // If true, upload the binary to CAS instead of CIPD (and skip the CIPD
+  // upload).
   bool dry_run = 4;
 
   // List of cargo features to enable for the build.
