@@ -13,12 +13,14 @@ message InputProperties {
   // Jiri manifest to use.
   string manifest = 2;
 
-  // Remote manifest repository.
+  // Remote manifest repository. The roll CL is also uploaded to this remote.
   string remote = 3;
 
-  // Path to the manifest to edit relative to $project.
+  // Path to the manifest to edit, relative to the checkout root.
   string import_in = 4;
 
-  // Crashpad revision to roll to.
+  // Crashpad revision to roll to. If unset, rolls to the HEAD of the Crashpad
+  // repository's primary branch. The mini_chromium revision is taken from the
+  // DEPS file at this Crashpad revision.
   string revision = 5;
 }
