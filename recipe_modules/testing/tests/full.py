@@ -85,6 +85,8 @@ message InputProperties {
     bool enable_test_of_display_performance_results = 8;
 
     bool perfcompare = 9;
+
+    repeated string sheriff_rotations = 10;
 }
 """
 
@@ -352,7 +354,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     # fuchsia-0003 has tests that fail the first time but pass the second time.
     yield (
         api.buildbucket_util.test("mixed_failure", status="FAILURE")
-        + api.properties(max_attempts=2)
+        + api.properties(InputProperties(max_attempts=2))
         + api.testsharder.execute(
             "load test shards",
             shards=[
@@ -513,7 +515,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.buildbucket_util.test("upload_to_catapult")
-        + api.properties(upload_to_catapult=True)
+        + api.properties(InputProperties(upload_to_catapult=True))
         + api.testsharder.execute(
             "load test shards",
             shards=[
@@ -629,7 +631,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         api.buildbucket_util.test(
             "failed_affected_tests_aborts_early", status="FAILURE"
         )
-        + api.properties(max_attempts=2)
+        + api.properties(InputProperties(max_attempts=2))
         + api.testsharder.execute(
             "load test shards",
             shards=[
@@ -817,7 +819,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.buildbucket_util.test("exonerated_success", status="FAILURE")
-        + api.properties(log_passed_test_msg=True)
+        + api.properties(InputProperties(log_passed_test_msg=True))
         + api.testsharder.execute(
             "load test shards",
             shards=[
@@ -877,7 +879,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     )
     yield (
         api.buildbucket_util.test("gardened_builder", bucket="global.dev.ci")
-        + api.properties(sheriff_rotations=["fuchsia"])
+        + api.properties(InputProperties(sheriff_rotations=["fuchsia"]))
         + api.testsharder.execute(
             "load test shards",
             shards=[
@@ -913,7 +915,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "mixed_test_and_infra_failure_single_shard",
             status="INFRA_FAILURE",
         )
-        + api.properties(max_attempts=2)
+        + api.properties(InputProperties(max_attempts=2))
         + api.testsharder.execute(
             "load test shards",
             shards=[
@@ -1031,7 +1033,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     ) -> recipe_test_api.TestData:
         test = (
             api.buildbucket_util.test(name, status=expected_build_status)
-            + api.properties(max_attempts=len(attempt_tefmocheck_results))
+            + api.properties(
+                InputProperties(max_attempts=len(attempt_tefmocheck_results))
+            )
             + api.testsharder.execute(
                 "load test shards",
                 shards=[
@@ -1131,8 +1135,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         return (
             api.buildbucket_util.test(name)
             + api.properties(
-                enable_test_of_display_performance_results=True,
-                perfcompare=perfcompare,
+                InputProperties(
+                    enable_test_of_display_performance_results=True,
+                    perfcompare=perfcompare,
+                )
             )
             + api.testsharder.execute(
                 "load test shards",
