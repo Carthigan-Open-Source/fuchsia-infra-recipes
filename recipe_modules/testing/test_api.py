@@ -17,6 +17,7 @@ from RECIPE_MODULES.fuchsia.testing_requests.api import TestingRequestsApi
 class TestSpec:
     status: str = "PASS"
     is_testing_failure_mode: bool = False
+    tags: Sequence[Mapping[str, str]] = ()
 
 
 class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
@@ -216,6 +217,8 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
                     "duration_milliseconds": 1000,
                     "source_label": f"//path/to/{name}:{name}",
                 }
+                if spec.tags:
+                    summary_test["tags"] = list(spec.tags)
                 if attempt_index + 1 < run_count_per_test:
                     summary_test["result"] = "FAIL"
                 summary_tests.append(summary_test)

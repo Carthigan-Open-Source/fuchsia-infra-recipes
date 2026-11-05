@@ -498,16 +498,16 @@ def build_and_run_tests_impl(
                 cache_backend=props.cache_backend,
             )
 
+        sources_pb = None
         if (
             resultdb_sources := child_props.get(api.checkout.RESULTDB_SOURCES_PROPERTY)
         ) is not None:
+            sources_pb = json_format.ParseDict(
+                resultdb_sources, resultdb_common_pb2.Sources()
+            )
             api.resultdb.update_invocation(
                 step_name="set resultdb sources",
-                source_spec=invocation_pb2.SourceSpec(
-                    sources=json_format.ParseDict(
-                        resultdb_sources, resultdb_common_pb2.Sources()
-                    )
-                ),
+                source_spec=invocation_pb2.SourceSpec(sources=sources_pb),
                 is_source_spec_final=True,
             )
 
@@ -599,6 +599,7 @@ def build_and_run_tests_impl(
                     spec,
                     runs_per_shard,
                     run_all_tests=run_all_tests,
+                    resultdb_sources=sources_pb,
                 )
         except api.step.StepFailure as exc:
             if (
@@ -893,6 +894,7 @@ def run_test_steps(
     spec: Fuchsia,
     runs_per_shard: int,
     run_all_tests: bool = False,
+    resultdb_sources: resultdb_common_pb2.Sources | None = None,
 ) -> tuple[list[FuchsiaTestResults], list[TaskTracker]]:
     tryjob = api.buildbucket_util.is_tryjob
 
@@ -1017,6 +1019,7 @@ def run_test_steps(
         abort_early_if_failed=not props.coverage_collection,
         gcs_bucket=None if use_local_build else spec.artifact_gcs_bucket,
         upload_to_catapult=upload_to_catapult,
+        resultdb_sources=resultdb_sources,
     )
 
     testing_metrics = api.testing.testing_metrics(testing_tasks)

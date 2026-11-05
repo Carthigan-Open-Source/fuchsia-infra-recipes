@@ -1431,6 +1431,38 @@
     ]
   },
   {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
+      "RECIPE_MODULE[fuchsia::symbolize]/resources/batch_symbolize.py",
+      "--input",
+      "{\"cmd\": [\"[START_DIR]/out/not-default/linux_x64/symbolizer\", \"--symbol-server\", \"gs://fuchsia-artifacts/debug\", \"--symbol-cache\", \"[CACHE]/symbol\"], \"paths\": [\"[CLEANUP]/610_tmp_2/test_results/my_test/syslog.txt\"]}"
+    ],
+    "cost": {
+      "cpu": 1000,
+      "disk": 0,
+      "memory": 2048,
+      "net": 0
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "launch/collect.0.process results.fuchsia-0000.symbolize test failure logs",
+    "timeout": 305,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@4@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "launch/collect.0.process results.fuchsia-0000.run triage",
     "~followup_annotations": [

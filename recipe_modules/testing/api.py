@@ -14,6 +14,12 @@ from typing import TYPE_CHECKING, Any
 from recipe_engine import recipe_api, step_data
 from recipe_engine.config_types import Path
 
+from PB.go.chromium.org.luci.resultdb.proto.v1 import common as resultdb_common_pb2
+from PB.recipe_modules.fuchsia.testing.properties import (
+    ExonerationMode,
+    InputProperties,
+)
+
 from RECIPE_MODULES.fuchsia.build.orchestration_inputs import TestOrchestrationInputs
 from RECIPE_MODULES.fuchsia.swarming_retry import api as swarming_retry_api
 from RECIPE_MODULES.fuchsia.testsharder.api import Shard
@@ -43,6 +49,13 @@ TEFMOCHECK_TIMEOUT_SECS = 5 * 60
 
 # Property used to pass the CAS digest of test coverage metadata between builds.
 TEST_CATEGORY_CAS_DIGEST_PROPERTY = "test_category_cas_digest"
+
+# Defaults, ResultDB tag key, and output property for LUCI Analysis test
+# stability exoneration in tefmocheck.
+LUCI_ANALYSIS_HOST = "analysis.api.luci.app"
+DEFAULT_MAX_EXONERATED_TESTS = 5
+EXONERATION_DRY_RUN_TAG_KEY = "luci_exoneration_v2_dry_run"
+EXONERATION_SUMMARY_PROPERTY = "exoneration_summary"
 
 # These env vars cause botanist to only run an explicitly specified list
 # of tests, skipping all others, for example when doing retries of
@@ -211,6 +224,19 @@ class FuchsiaTestResults:
         for tests in self._exonerated_name_to_tests.values():
             exonerated_tests.extend(tests)
         return exonerated_tests
+
+    @property
+    def dry_run_exonerated_tests(self) -> list[dict[str, Any]]:
+        """All failed test entries tagged as dry-run exoneration candidates."""
+        return [
+            test
+            for test in self.failed_tests
+            if any(
+                tag.get("key") == EXONERATION_DRY_RUN_TAG_KEY
+                and tag.get("value") == "true"
+                for tag in (test.get("tags") or ())
+            )
+        ]
 
     @property
     def flaked_tests(self) -> list[dict[str, Any]]:
@@ -411,15 +437,7 @@ class FuchsiaTestResults:
         if not self.summary or not self._api.resultdb.enabled or not oi.resultdb:
             return
 
-        variants = {
-            "builder": self._api.buildbucket.build.builder.builder,
-            "build_type": oi.fint_set_metadata.compilation_mode,
-            "board": oi.fint_set_metadata.board,
-            "product": oi.fint_set_metadata.product,
-            "test_environment": self.env_name,
-        }
-        if self._api.buildbucket_util.is_dev_environment:
-            variants["dev_builder"] = "true"
+        variants = self._api.testing._resultdb_variants(oi, self.env_name)
         tags = {
             "shard_name": self.shard_name,
             "bucket": self._api.buildbucket.build.builder.bucket,
@@ -551,10 +569,11 @@ class Task(swarming_retry_api.TriggeredTask):
         api: Any,
         orchestration_inputs: TestOrchestrationInputs,
         debug_symbol_url: str,
-        gcs_bucket: str,
+        gcs_bucket: str | None,
         upload_to_catapult: bool,
         retry_task_on_test_failure: bool = False,
         abort_early_if_failed: bool = False,
+        skip_exoneration: bool = False,
         **kwargs: Any,
     ) -> None:
         super().__init__(request, api, **kwargs)
@@ -563,6 +582,7 @@ class Task(swarming_retry_api.TriggeredTask):
         self._gcs_bucket = gcs_bucket
         self._upload_to_catapult = upload_to_catapult
         self._retry_task_on_test_failure = retry_task_on_test_failure
+        self._skip_exoneration = skip_exoneration
         # Abort on test failures that are likely due to the change being tested
         # to decrease true rejection time.
         self.abort_early_if_failed = abort_early_if_failed
@@ -706,11 +726,32 @@ class Task(swarming_retry_api.TriggeredTask):
                 f"copy {log.name}", log.path, test_results_dir / log.name
             )
 
+        tags = dict(tag.split(":", 1) for tag in self._request.tags)
+        env_name = tags[self._api.testing_requests.TEST_ENVIRONMENT_TAG_NAME]
+
         tefmocheck_cmd.extend(("-outputs-dir", test_results_dir))
         summary_json_path = test_results_dir / TEST_SUMMARY_JSON
 
         if self._api.path.exists(summary_json_path):
             tefmocheck_cmd.extend(("-test-summary-json", summary_json_path))
+            # Multiplied shards, isolated Multiply: shards (STOP_ON_FAILURE),
+            # and repeated-shard runs (runs_per_shard > 1) exist to surface
+            # flakes or benchmark variance, so skip passing -exoneration-config.
+            if not self._skip_exoneration and (
+                exoneration_config := self._api.testing._exoneration_config(
+                    self._orchestration_inputs,
+                    env_name,
+                )
+            ):
+                exoneration_config_path = self._api.path.mkstemp(
+                    f"{result.id}_exoneration"
+                )
+                self._api.file.write_json(
+                    "write tefmocheck exoneration config",
+                    exoneration_config_path,
+                    exoneration_config,
+                )
+                tefmocheck_cmd.extend(("-exoneration-config", exoneration_config_path))
 
         for abs_path in self._orchestration_inputs.tefmocheck_config_sources:
             tefmocheck_cmd.extend(("-checks-config", abs_path))
@@ -731,9 +772,6 @@ class Task(swarming_retry_api.TriggeredTask):
             raise self._api.step.InfraFailure(
                 f"tefmocheck timed out after {nice_duration(TEFMOCHECK_TIMEOUT_SECS)}"
             ) from e
-
-        tags = dict(tag.split(":", 1) for tag in self._request.tags)
-        env_name = tags[self._api.testing_requests.TEST_ENVIRONMENT_TAG_NAME]
         # The env name should look like {device_type}-{target_arch}.
         env_name_parts = env_name.split("-", 1)
         if targets_fuchsia and (
@@ -809,8 +847,12 @@ class Task(swarming_retry_api.TriggeredTask):
         test_logs_to_symbolize = []
         logs_to_read = []
         task_failed_test_count = 0
-        for test in failed_tests + flaked_tests:
-            task_failed_test_count += 1
+        # Exonerated test logs are symbolized in place for ResultDB upload, while
+        # step-level log presentation only reads unexonerated failures and flakes.
+        for test in failed_tests + flaked_tests + test_results.exonerated_tests:
+            is_presented = test["result"] != test_results._TEST_RESULT_EXONERATED
+            if is_presented:
+                task_failed_test_count += 1
             for output_file in test["output_files"]:
                 test_output_dir = test.get("output_dir", "")
                 if test_output_dir != "":
@@ -827,7 +869,10 @@ class Task(swarming_retry_api.TriggeredTask):
                         test_logs_to_symbolize.append(
                             test_results.results_dir / output_file
                         )
-                    if task_failed_test_count <= MAX_FAILING_TESTS_PER_TASK:
+                    if (
+                        is_presented
+                        and task_failed_test_count <= MAX_FAILING_TESTS_PER_TASK
+                    ):
                         logs_to_read.append(output_file)
 
         if test_logs_to_symbolize and (targets_fuchsia or targets_linux):
@@ -939,6 +984,8 @@ class Task(swarming_retry_api.TriggeredTask):
 
 @dataclass
 class TestingMetrics:
+    """Aggregated test outcomes and metadata across all test tasks in a build."""
+
     task_ids: list[str] = field(default_factory=list)
     failed_tests: list[str] = field(default_factory=list)
     failed_tests_no_tefmo: list[str] = field(default_factory=list)
@@ -946,6 +993,7 @@ class TestingMetrics:
     shard_to_failed_tests: dict[str, list[str]] = field(default_factory=dict)
     successful_results: list[FuchsiaTestResults] = field(default_factory=list)
     exonerated_results: list[FuchsiaTestResults] = field(default_factory=list)
+    exonerated_tests: list[str] = field(default_factory=list)
     shards_with_tefmocheck_failures: list[str] = field(default_factory=list)
 
 
@@ -960,11 +1008,28 @@ class TestingApi(recipe_api.RecipeApi):
     TEST_CATEGORY_CAS_DIGEST_PROPERTY = TEST_CATEGORY_CAS_DIGEST_PROPERTY
     _TEST_RESULT_INFRA_FAILURE = "INFRA_FAIL"
 
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
+    def __init__(self, props: InputProperties, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         # Keep track of how many tests have failed in the current build, so we
         # can avoid presenting more than MAX_FAILING_TESTS_PER_BUILD tests.
         self._build_failed_test_count = 0
+        self._configured_exoneration_mode = props.exoneration_mode
+        self._resultdb_sources: resultdb_common_pb2.Sources | None = None
+        self._max_exonerated_tests = (
+            props.max_exonerated_tests
+            if props.max_exonerated_tests > 0
+            else DEFAULT_MAX_EXONERATED_TESTS
+        )
+
+    def _exoneration_mode(self) -> ExonerationMode.ValueType:
+        """Returns the effective exoneration mode for the current build."""
+        if (
+            not self.m.buildbucket_util.is_tryjob
+            or not self._resultdb_sources
+            or not self._resultdb_sources.HasField("gitiles_commit")
+        ):
+            return ExonerationMode.OFF
+        return self._configured_exoneration_mode
 
     def shard_name_from_task(self, shard_name: str) -> str:
         """Removes builder/bucket suffix from task name to get the shard name.
@@ -975,6 +1040,7 @@ class TestingApi(recipe_api.RecipeApi):
         return shard_name.split("|")[0].strip()
 
     def shard_is_multiplied(self, shard_name: str) -> bool:
+        """Returns whether the shard was created by a test multiplier."""
         return shard_name.startswith("multiplied:")
 
     def extract_test_results(
@@ -1039,11 +1105,12 @@ class TestingApi(recipe_api.RecipeApi):
         debug_symbol_url: str,
         max_attempts: int,
         orchestration_inputs: TestOrchestrationInputs,
-        gcs_bucket: str,
+        gcs_bucket: str | None,
         upload_to_catapult: bool,
         runs_per_shard: int = 1,
         retry_task_on_test_failure: bool = False,
         abort_early_if_failed: bool = True,
+        resultdb_sources: resultdb_common_pb2.Sources | None = None,
     ) -> list[swarming_retry_api.TaskTracker]:
         """Tests a Fuchsia build by sharding.
 
@@ -1056,29 +1123,43 @@ class TestingApi(recipe_api.RecipeApi):
                 shard as failed.
             orchestration_inputs (TestOrchestrationInputs): Build artifacts
                 needed for testing.
+            gcs_bucket (str | None): GCS bucket for uploading snapshot
+                artifacts, or None for local builds.
+            upload_to_catapult (bool): Whether to upload performance results to
+                Catapult.
             runs_per_shard (int): Number of times to run each shard.
             retry_task_on_test_failure (bool): Retry tasks on all test
                 failures. If false, retry whole tasks on tefmocheck failures
                 but not on regular test failures.
             abort_early_if_failed (bool): Abort early if affected shards fail.
-            shard_to_failed_tests (dict[str, list[str]]): a mapping of shards to
-                tests to rerun that failed in a previous build on the same
-                patchset.
-            only_run_previously_failed_tests (bool): whether only previously
-                failed tests should be run on this CQ retry.
+            resultdb_sources (resultdb_common_pb2.Sources | None): ResultDB
+                commit and changelist sources for test stability exoneration.
 
         Returns:
-            A list of swarming_retry.Tasks representing the completed test
-            tasks that were not subject to an infra failure.
+            A list of swarming_retry.TaskTrackers representing the test tasks.
         """
 
+        self._resultdb_sources = resultdb_sources
         # If no shards have been provided, then we have successfully run the empty
         # set of tests.
         if not orchestration_inputs.task_requests:
             self.m.step.empty("no tests to run")
             return []
+        stop_on_failure_shards = (
+            {
+                shard.name
+                for shard in orchestration_inputs.shards
+                if any(
+                    t.get("run_algorithm") == "STOP_ON_FAILURE"
+                    for t in (shard.tests or ())
+                )
+            }
+            if self._exoneration_mode() != ExonerationMode.OFF
+            else set()
+        )
         tasks = []
         for task_request in orchestration_inputs.task_requests:
+            shard_name = self.shard_name_from_task(task_request.name)
             tasks.append(
                 Task(
                     request=task_request,
@@ -1092,6 +1173,11 @@ class TestingApi(recipe_api.RecipeApi):
                     ),
                     upload_to_catapult=upload_to_catapult,
                     gcs_bucket=gcs_bucket,
+                    skip_exoneration=(
+                        runs_per_shard > 1
+                        or self.shard_is_multiplied(shard_name)
+                        or shard_name in stop_on_failure_shards
+                    ),
                 )
             )
         tasks = self.m.swarming_retry.run_tasks(
@@ -1106,19 +1192,49 @@ class TestingApi(recipe_api.RecipeApi):
     def testing_metrics(
         self, tasks: Sequence[swarming_retry_api.TaskTracker]
     ) -> TestingMetrics:
+        """Aggregates test outcomes across all shards and records exoneration metrics."""
         failed_tests = []
         failed_tests_no_tefmo = []
         failed_infra_tests = []
         shard_to_failed_tests = {}
         successful_results = []
         exonerated_results = []
+        exoneration_mode = self._exoneration_mode()
+        exoneration_candidates = []
+        all_failures_exonerated = True
+        aborted_early = False
         task_ids = []
         shards_with_tefmocheck_failures = set()
         for task in tasks:
+            if task.attempts and task.attempts[-1].test_results:
+                final_test_results = task.attempts[-1].test_results
+                if exoneration_mode == ExonerationMode.DRY_RUN:
+                    exoneration_candidates.extend(
+                        t["name"] for t in final_test_results.dry_run_exonerated_tests
+                    )
+                elif exoneration_mode == ExonerationMode.ACTIVE:
+                    exoneration_candidates.extend(
+                        t["name"] for t in final_test_results.exonerated_tests
+                    )
             if task.failed:
                 shard_to_failed_tests[task.name] = []
                 # Report the test failures from the last failed attempt.
                 last_failed_attempt = [a for a in task.attempts if not a.success][-1]
+                # Even if tefmocheck tagged every test in summary.json as a
+                # dry-run candidate, a task-level Swarming failure (where
+                # result.success is False, e.g. a non-zero harness exit or
+                # timeout) would still fail the build in active mode.
+                attempt_would_exonerate = (
+                    exoneration_mode == ExonerationMode.DRY_RUN
+                    and last_failed_attempt.result
+                    and last_failed_attempt.result.success
+                    and last_failed_attempt.test_results
+                    and last_failed_attempt.test_results.failed_tests
+                    and len(last_failed_attempt.test_results.dry_run_exonerated_tests)
+                    == len(last_failed_attempt.test_results.failed_tests)
+                )
+                if not attempt_would_exonerate:
+                    all_failures_exonerated = False
                 if last_failed_attempt.test_results:
                     # Only record tefmocheck failures from the last failed
                     # attempt of a failed task, and check `failed_tests` rather
@@ -1148,6 +1264,12 @@ class TestingApi(recipe_api.RecipeApi):
                         for t in last_failed_attempt.test_results.failed_tests
                         if t.get("result") == self._TEST_RESULT_INFRA_FAILURE
                     )
+            elif not task.success:
+                # Tasks still in progress when the build aborts early never
+                # finished running, so we cannot know whether the full build
+                # would have passed with exoneration.
+                aborted_early = True
+                all_failures_exonerated = False
             for attempt in task.attempts:
                 task_ids.append(attempt.task_id)
                 if attempt.success:
@@ -1160,6 +1282,40 @@ class TestingApi(recipe_api.RecipeApi):
                         f"no results for task {attempt.task_id}"
                     )
                     exonerated_results.append(attempt.test_results)
+
+        exonerated_tests = []
+        if exoneration_mode != ExonerationMode.OFF:
+            candidate_names = sorted(set(exoneration_candidates))
+            cap_exceeded = len(candidate_names) > self._max_exonerated_tests
+            if exoneration_mode == ExonerationMode.ACTIVE:
+                exonerated_tests = candidate_names
+                if cap_exceeded:
+                    for task in tasks:
+                        if task.attempts and task.attempts[-1].test_results:
+                            shard_exonerated = [
+                                t["name"]
+                                for t in task.attempts[-1].test_results.exonerated_tests
+                            ]
+                            if shard_exonerated:
+                                shard_to_failed_tests[task.name] = sorted(
+                                    set(shard_to_failed_tests.get(task.name, []))
+                                    | set(shard_exonerated)
+                                )
+            mode_name = ExonerationMode.Name(exoneration_mode).lower()
+            step = self.m.step.empty("record exoneration metrics")
+            step.presentation.properties[EXONERATION_SUMMARY_PROPERTY] = {
+                "mode": mode_name,
+                "candidate_tests": candidate_names,
+                "candidate_count": len(candidate_names),
+                "cap_exceeded": cap_exceeded,
+                "aborted_early": aborted_early,
+                "would_exonerate_build": (
+                    bool(candidate_names)
+                    and all_failures_exonerated
+                    and not cap_exceeded
+                ),
+            }
+
         return TestingMetrics(
             task_ids=task_ids,
             failed_tests=failed_tests,
@@ -1168,11 +1324,41 @@ class TestingApi(recipe_api.RecipeApi):
             shard_to_failed_tests=shard_to_failed_tests,
             successful_results=successful_results,
             exonerated_results=exonerated_results,
+            exonerated_tests=exonerated_tests,
             shards_with_tefmocheck_failures=sorted(shards_with_tefmocheck_failures),
         )
 
     def raise_failures(self, testing_metrics: TestingMetrics) -> None:
-        if not testing_metrics.failed_tests:
+        """Raises StepFailure or InfraFailure if tests failed or exceeded exoneration limits."""
+        # Present up to 10 tests and show a count of the rest. But if there are
+        # 11-15 failed tests, still show all of the tests because it's not
+        # worth saving lines by hiding only a couple tests.
+        max_tests_to_present = 15
+        min_tests_to_hide = 5
+
+        exoneration_cap_msg = ""
+        if (
+            self._exoneration_mode() == ExonerationMode.ACTIVE
+            and len(testing_metrics.exonerated_tests) > self._max_exonerated_tests
+        ):
+            exonerated = testing_metrics.exonerated_tests
+            shown = (
+                exonerated[: max_tests_to_present - min_tests_to_hide]
+                if len(exonerated) > max_tests_to_present
+                else exonerated
+            )
+            remaining = len(exonerated) - len(shown)
+            formatted_tests = ", ".join(
+                [f"`{t}`" for t in shown]
+                + ([f"({remaining} more)"] if remaining > 0 else [])
+            )
+            exoneration_cap_msg = (
+                f"{pluralize('test', exonerated)} exonerated in ResultDB "
+                f"(exceeds max_exonerated_tests={self._max_exonerated_tests}): "
+                f"{formatted_tests}"
+            )
+
+        if not testing_metrics.failed_tests and not exoneration_cap_msg:
             if testing_metrics.shard_to_failed_tests:
                 raise self.m.step.StepFailure(
                     f"failed to process test results for {pluralize('task', len(testing_metrics.shard_to_failed_tests))}: {', '.join(sorted(testing_metrics.shard_to_failed_tests.keys()))}"
@@ -1185,43 +1371,43 @@ class TestingApi(recipe_api.RecipeApi):
                 count_info = f" ({int(failure_count)} failures)"
             return f"`{test}`{count_info}"
 
-        failure_counts = collections.Counter(testing_metrics.failed_tests)
-        header = f"{pluralize('test', failure_counts)} failed:"
+        error_lines: list[str] = []
+        if testing_metrics.failed_tests:
+            failure_counts = collections.Counter(testing_metrics.failed_tests)
+            header = f"{pluralize('test', failure_counts)} failed:"
 
-        # Emit a one-line summary if only one test failed, instead of using a
-        # bulleted list, so the summary will not be collapsed in the LUCI UI.
-        if len(failure_counts) == 1:
-            test, failure_count = failure_counts.popitem()
-            error_message = f"{header} {_test_description(test, failure_count)}"
-            if testing_metrics.failed_infra_tests:
-                raise self.m.step.InfraFailure(error_message)
-            raise self.m.step.StepFailure(error_message)
+            # Emit a one-line summary if only one test failed, instead of using a
+            # bulleted list, so the summary will not be collapsed in the LUCI UI.
+            if len(failure_counts) == 1:
+                test, failure_count = failure_counts.popitem()
+                error_lines.append(f"{header} {_test_description(test, failure_count)}")
+            else:
+                error_lines.extend(
+                    [
+                        header,
+                        # Milo's markdown renderer requires a blank line before the
+                        # start of a bulleted list. Otherwise the list lines will all
+                        # be rendered on one hyphen-separated line.
+                        "",
+                    ]
+                )
+                if len(failure_counts) > max_tests_to_present:
+                    tests_to_present = max_tests_to_present - min_tests_to_hide
+                else:
+                    tests_to_present = len(failure_counts)
 
-        error_lines = [
-            header,
-            # Milo's markdown renderer requires a blank line before the
-            # start of a bulleted list. Otherwise the list lines will all
-            # be rendered on one hyphen-separated line.
-            "",
-        ]
+                counts_to_present = sorted(failure_counts.items())[:tests_to_present]
+                for test, failure_count in counts_to_present:
+                    error_lines.append(f"- {_test_description(test, failure_count)}")
 
-        # Present up to 10 tests and show a count of the rest. But if there are
-        # 11-15 failed tests, still show all of the tests because it's not
-        # worth saving lines by hiding only a couple tests.
-        max_tests_to_present = 15
-        min_tests_to_hide = 5
-        if len(failure_counts) > max_tests_to_present:
-            tests_to_present = max_tests_to_present - min_tests_to_hide
-        else:
-            tests_to_present = len(failure_counts)
+                hidden_tests = len(failure_counts) - tests_to_present
+                if hidden_tests > 0:
+                    error_lines.append(f"- ({int(hidden_tests)} more)")
 
-        counts_to_present = sorted(failure_counts.items())[:tests_to_present]
-        for test, failure_count in counts_to_present:
-            error_lines.append(f"- {_test_description(test, failure_count)}")
-
-        hidden_tests = len(failure_counts) - tests_to_present
-        if hidden_tests > 0:
-            error_lines.append(f"- ({int(hidden_tests)} more)")
+        if exoneration_cap_msg:
+            error_lines.extend(
+                ["", exoneration_cap_msg] if error_lines else [exoneration_cap_msg]
+            )
 
         # Raise InfraFuilure to turn build purple if at least one test
         # failure was a result of infrastructure issues.
@@ -1378,6 +1564,57 @@ class TestingApi(recipe_api.RecipeApi):
             + sample_size_arg_list
             + dirs_to_display,
         )
+
+    def _resultdb_variants(
+        self, oi: TestOrchestrationInputs, env_name: str
+    ) -> dict[str, str]:
+        """Builds the ResultDB variant key-value map for a test shard."""
+        variants = {
+            "builder": self.m.buildbucket.build.builder.builder,
+            "build_type": oi.fint_set_metadata.compilation_mode,
+            "board": oi.fint_set_metadata.board,
+            "product": oi.fint_set_metadata.product,
+            "test_environment": env_name,
+        }
+        if self.m.buildbucket_util.is_dev_environment:
+            variants["dev_builder"] = "true"
+        return variants
+
+    def _exoneration_config(
+        self,
+        oi: TestOrchestrationInputs,
+        env_name: str,
+    ) -> dict[str, Any] | None:
+        """Builds the JSON config for tefmocheck stability exoneration, or None if disabled."""
+        mode = self._exoneration_mode()
+        if mode == ExonerationMode.OFF:
+            return None
+
+        assert self._resultdb_sources is not None
+        gc = self._resultdb_sources.gitiles_commit
+        return {
+            "dry_run": mode == ExonerationMode.DRY_RUN,
+            "max_exonerated_tests": self._max_exonerated_tests,
+            "project": self.m.buildbucket.build.builder.project,
+            "luci_analysis_host": LUCI_ANALYSIS_HOST,
+            "variant": self._resultdb_variants(oi, env_name),
+            "gitiles_commit": {
+                "host": gc.host,
+                "project": gc.project,
+                "ref": gc.ref,
+                "commit_hash": gc.commit_hash,
+                "position": gc.position,
+            },
+            "changelists": [
+                {
+                    "host": c.host,
+                    "project": c.project,
+                    "change": c.change,
+                    "patchset": c.patchset,
+                }
+                for c in self._resultdb_sources.changelists
+            ],
+        }
 
     def _coalesce_multi_boot_dataset(
         self,

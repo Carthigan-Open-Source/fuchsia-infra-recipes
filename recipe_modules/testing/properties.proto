@@ -1,0 +1,24 @@
+// Copyright 2026 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipe_modules.fuchsia.testing;
+
+enum ExonerationMode {
+  OFF = 0;
+  DRY_RUN = 1;
+  ACTIVE = 2;
+}
+
+message InputProperties {
+  // Mode for LUCI Analysis test stability exoneration in tefmocheck on
+  // tryjobs. Ignored on non-tryjob builds.
+  ExonerationMode exoneration_mode = 1;
+
+  // Maximum number of distinct tests that may be exonerated across all shards
+  // in a single build when exoneration_mode is ACTIVE. If unset or <= 0,
+  // uses the module default.
+  int32 max_exonerated_tests = 2;
+}

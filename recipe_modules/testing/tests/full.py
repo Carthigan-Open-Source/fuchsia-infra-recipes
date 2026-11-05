@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -58,6 +59,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
 
 
 INLINE_PROPERTIES_PROTO = """
+import "go.chromium.org/luci/resultdb/proto/v1/common.proto";
 import "google/protobuf/struct.proto";
 
 message InputProperties {
@@ -87,6 +89,10 @@ message InputProperties {
     bool perfcompare = 9;
 
     repeated string sheriff_rotations = 10;
+
+    luci.resultdb.v1.Sources resultdb_sources = 11;
+
+    int32 runs_per_shard = 12;
 }
 """
 
@@ -159,9 +165,13 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         debug_symbol_url=api.artifacts.debug_symbol_url(),
         orchestration_inputs=orchestration_inputs,
         max_attempts=props.max_attempts,
+        runs_per_shard=props.runs_per_shard or 1,
         retry_task_on_test_failure=False,
         gcs_bucket=props.gcs_bucket,
         upload_to_catapult=props.upload_to_catapult,
+        resultdb_sources=props.resultdb_sources
+        if props.HasField("resultdb_sources")
+        else None,
     )
 
     skipped_shard_results = api.testing.test_results_from_skipped_shards(
@@ -1241,6 +1251,535 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             post_process.StepCommandDoesNotContain,
             "compare perf test results without and with CL",
             ["--expected_sample_size=1"],
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    sample_resultdb_sources = {
+        "gitiles_commit": {
+            "host": "fuchsia.googlesource.com",
+            "project": "integration",
+            "ref": "refs/heads/main",
+            "commit_hash": "abc123",
+            "position": 100,
+        },
+        "changelists": [
+            {
+                "host": "fuchsia-review.googlesource.com",
+                "project": "fuchsia",
+                "change": 123456,
+                "patchset": 7,
+            },
+        ],
+    }
+
+    yield (
+        api.buildbucket_util.test("exoneration_dry_run", tryjob=True, status="FAILURE")
+        + api.properties(
+            InputProperties(resultdb_sources=sample_resultdb_sources),
+            **{
+                "$fuchsia/testing": {
+                    "exoneration_mode": "DRY_RUN",
+                },
+            },
+        )
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000",
+                    dimensions=dict(device_type="QEMU"),
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="610",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=0,
+            tests={
+                "my_flaky_test": api.testing.TestSpec(
+                    status="FAIL",
+                    tags=[{"key": "luci_exoneration_v2_dry_run", "value": "true"}],
+                ),
+            },
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "launch/collect.0.process results.fuchsia-0000.write tefmocheck exoneration config",
+            [
+                re.compile(
+                    r'"luci_analysis_host": "analysis\.api\.luci\.app", '
+                    r'"max_exonerated_tests": 5'
+                )
+            ],
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "launch/collect.0.process results.fuchsia-0000.tefmocheck",
+            ["-exoneration-config"],
+        )
+        + api.post_process(
+            post_process.PropertyEquals,
+            "exoneration_summary",
+            {
+                "mode": "dry_run",
+                "candidate_tests": ["my_flaky_test"],
+                "candidate_count": 1,
+                "cap_exceeded": False,
+                "aborted_early": False,
+                "would_exonerate_build": True,
+            },
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test("exoneration_active_within_cap", tryjob=True)
+        + api.properties(
+            InputProperties(resultdb_sources=sample_resultdb_sources),
+            **{
+                "$fuchsia/testing": {
+                    "exoneration_mode": "ACTIVE",
+                    "max_exonerated_tests": 2,
+                },
+            },
+        )
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000",
+                    dimensions=dict(device_type="QEMU"),
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="610",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=0,
+            test_status="EXONERATED",
+            tests=["my_test"],
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "launch/collect.0.process results.fuchsia-0000.write tefmocheck exoneration config",
+            [
+                re.compile(
+                    r'"luci_analysis_host": "analysis\.api\.luci\.app", '
+                    r'"max_exonerated_tests": 2'
+                )
+            ],
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "launch/collect.0.process results.fuchsia-0000.symbolize test failure logs",
+        )
+        + api.post_process(
+            post_process.PropertyEquals,
+            "exoneration_summary",
+            {
+                "mode": "active",
+                "candidate_tests": ["my_test"],
+                "candidate_count": 1,
+                "cap_exceeded": False,
+                "aborted_early": False,
+                "would_exonerate_build": True,
+            },
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "exoneration_active_exceeds_cap", tryjob=True, status="FAILURE"
+        )
+        + api.properties(
+            InputProperties(resultdb_sources=sample_resultdb_sources),
+            **{
+                "$fuchsia/testing": {
+                    "exoneration_mode": "ACTIVE",
+                    "max_exonerated_tests": 2,
+                },
+            },
+        )
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000",
+                    dimensions=dict(device_type="QEMU"),
+                ),
+                api.testsharder.shard(
+                    name="fuchsia-0001",
+                    dimensions=dict(device_type="QEMU"),
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="610",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+                api.swarming.task_result(
+                    id="611",
+                    name="fuchsia-0001",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=0,
+            test_status="EXONERATED",
+            tests=["test1", "test2"],
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0001",
+            iteration=0,
+            test_status="EXONERATED",
+            tests=["test3"],
+        )
+        + api.post_process(
+            post_process.PropertyEquals,
+            "exoneration_summary",
+            {
+                "mode": "active",
+                "candidate_tests": ["test1", "test2", "test3"],
+                "candidate_count": 3,
+                "cap_exceeded": True,
+                "aborted_early": False,
+                "would_exonerate_build": False,
+            },
+        )
+        + api.post_process(
+            post_process.SummaryMarkdownRE,
+            r"3 tests exonerated in ResultDB \(exceeds max_exonerated_tests=2\)",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test("exoneration_skipped_for_non_tryjob")
+        + api.properties(
+            InputProperties(resultdb_sources=sample_resultdb_sources),
+            **{
+                "$fuchsia/testing": {
+                    "exoneration_mode": "ACTIVE",
+                },
+            },
+        )
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000",
+                    dimensions=dict(device_type="QEMU"),
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="610",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+        )
+        + api.testing.test_step_data(shard_name="fuchsia-0000", iteration=0)
+        + api.post_process(
+            post_process.DoesNotRun,
+            "launch/collect.0.process results.fuchsia-0000.write tefmocheck exoneration config",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "record exoneration metrics",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "exoneration_skipped_for_multiplied_shard", tryjob=True
+        )
+        + api.properties(
+            InputProperties(resultdb_sources=sample_resultdb_sources),
+            **{
+                "$fuchsia/testing": {
+                    "exoneration_mode": "ACTIVE",
+                },
+            },
+        )
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="multiplied:fuchsia-0000",
+                    dimensions=dict(device_type="QEMU"),
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="610",
+                    name="multiplied:fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+        )
+        + api.testing.test_step_data(
+            shard_name="multiplied:fuchsia-0000",
+            iteration=0,
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "launch/collect.0.process results.multiplied:fuchsia-0000.write tefmocheck exoneration config",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "exoneration_skipped_for_stop_on_failure_shard", tryjob=True
+        )
+        + api.properties(
+            InputProperties(resultdb_sources=sample_resultdb_sources),
+            **{
+                "$fuchsia/testing": {
+                    "exoneration_mode": "ACTIVE",
+                },
+            },
+        )
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000-(1)",
+                    tests=[
+                        {
+                            "name": "my_isolated_multiplied_test",
+                            "run_algorithm": "STOP_ON_FAILURE",
+                        }
+                    ],
+                    dimensions=dict(device_type="QEMU"),
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="610",
+                    name="fuchsia-0000-(1)",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000-(1)",
+            iteration=0,
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "launch/collect.0.process results.fuchsia-0000-(1).write tefmocheck exoneration config",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "exoneration_skipped_for_multi_run_shards", tryjob=True
+        )
+        + api.properties(
+            InputProperties(
+                runs_per_shard=2,
+                resultdb_sources=sample_resultdb_sources,
+            ),
+            **{
+                "$fuchsia/testing": {
+                    "exoneration_mode": "ACTIVE",
+                },
+            },
+        )
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000",
+                    dimensions=dict(device_type="QEMU"),
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="610",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+            attempt=0,
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="611",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+            collect_iteration=1,
+            attempt=1,
+        )
+        + api.testing.test_step_data(shard_name="fuchsia-0000", iteration=0)
+        + api.testing.test_step_data(shard_name="fuchsia-0000", iteration=1)
+        + api.post_process(
+            post_process.DoesNotRun,
+            "launch/collect.0.process results.fuchsia-0000.write tefmocheck exoneration config",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "exoneration_skipped_for_missing_gitiles_commit", tryjob=True
+        )
+        + api.properties(
+            InputProperties(
+                resultdb_sources={"changelists": sample_resultdb_sources["changelists"]}
+            ),
+            **{
+                "$fuchsia/testing": {
+                    "exoneration_mode": "ACTIVE",
+                },
+            },
+        )
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000",
+                    dimensions=dict(device_type="QEMU"),
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="610",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+        )
+        + api.testing.test_step_data(shard_name="fuchsia-0000", iteration=0)
+        + api.post_process(
+            post_process.DoesNotRun,
+            "launch/collect.0.process results.fuchsia-0000.write tefmocheck exoneration config",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "record exoneration metrics",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "exoneration_dry_run_crashed_shard",
+            tryjob=True,
+            status="FAILURE",
+        )
+        + api.properties(
+            InputProperties(resultdb_sources=sample_resultdb_sources),
+            **{
+                "$fuchsia/testing": {
+                    "exoneration_mode": "DRY_RUN",
+                },
+            },
+        )
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000",
+                    dimensions=dict(device_type="QEMU"),
+                ),
+                api.testsharder.shard(
+                    name="fuchsia-0001",
+                    dimensions=dict(device_type="QEMU"),
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="610",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+                api.swarming.task_result(
+                    id="611",
+                    name="fuchsia-0001",
+                    outputs=test_task_outputs,
+                    failure=True,
+                ),
+            ],
+            iteration=0,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=0,
+            tests={
+                "my_flaky_test": api.testing.TestSpec(
+                    status="FAIL",
+                    tags=[{"key": "luci_exoneration_v2_dry_run", "value": "true"}],
+                ),
+            },
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0001",
+            iteration=0,
+            tests=["passing_test"],
+        )
+        + api.post_process(
+            post_process.PropertyEquals,
+            "exoneration_summary",
+            {
+                "mode": "dry_run",
+                "candidate_tests": ["my_flaky_test"],
+                "candidate_count": 1,
+                "cap_exceeded": False,
+                "aborted_early": False,
+                "would_exonerate_build": False,
+            },
         )
         + api.post_process(post_process.DropExpectation)
     )

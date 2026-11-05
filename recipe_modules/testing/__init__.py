@@ -8,6 +8,8 @@ from dataclasses import dataclass
 
 from recipe_engine import recipe_api
 
+from PB.recipe_modules.fuchsia.testing.properties import InputProperties
+
 from RECIPE_MODULES.fuchsia import (
     build as build_module,
     buildbucket_util as buildbucket_util_module,
@@ -71,4 +73,6 @@ class DEPS(recipe_api.RecipeScriptApi):
     utils: utils_module.API
 
 
-__all__ = ["API", "DEPS", "TEST_API"]
+PROPERTIES = InputProperties
+
+__all__ = ["API", "DEPS", "PROPERTIES", "TEST_API"]

@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from typing import Any
 
 from recipe_engine import recipe_test_api
@@ -14,14 +14,17 @@ from .api import Shard
 
 class TestsharderTestApi(recipe_test_api.RecipeTestApi):
     def shard(
-        self, tests: Iterable[str] = ("hello", "goodbye"), **kwargs: Any
+        self,
+        tests: Iterable[str | Mapping[str, Any]] = ("hello", "goodbye"),
+        **kwargs: Any,
     ) -> Shard:
         """Creates a Shard object representing a shard."""
-        # The actual shard test schema has more fields than just "name", but
-        # recipes don't care about any of those fields, so we just use the bare
-        # minimum necessary to be somewhat realistic.
+        # The actual shard test schema has more fields than just "name"; callers
+        # can pass a dict when a test needs extra fields (e.g. "run_algorithm").
         kwargs.setdefault("skippable", False)
-        kwargs["tests"] = [{"name": test_name} for test_name in tests]
+        kwargs["tests"] = [
+            dict(t) if isinstance(t, Mapping) else {"name": t} for t in tests
+        ]
         kwargs.setdefault("timeout_secs", 30 * 60)
         kwargs.setdefault("host_cpu", "x64")
         kwargs.setdefault("env_name", "QEMU-x64")
