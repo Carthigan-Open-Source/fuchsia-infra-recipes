@@ -216,7 +216,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield api.test("basic_ci_mac") + api.platform.name(name="mac")
 
-    yield api.test("ci_with_override") + api.properties(override=True)
+    yield api.test("ci_with_override") + api.properties(InputProperties(override=True))
 
     # This should result in an infra failure.
     yield (
@@ -279,9 +279,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
     )
 
-    yield (api.test("use_shared_cache") + api.properties(use_shared_cache=True))
-
     yield (
-        api.test("use_shared_cache_path")
-        + api.properties(use_shared_cache=True, use_shared_cache_path=True)
+        api.test("use_shared_cache")
+        + api.properties(InputProperties(use_shared_cache=True))
     )
