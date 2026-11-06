@@ -11,6 +11,7 @@ message InputProperties {
   string fint_params_path = 1;
   // Jiri manifest to use.
   string manifest = 2;
-  // Remote manifest repository.
+  // Remote manifest repository. Also recorded as the source repository in the
+  // metadata of the uploaded CIPD packages.
   string remote = 3;
 }
