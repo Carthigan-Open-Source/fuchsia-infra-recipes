@@ -17,10 +17,12 @@ message Options {
   // Whether to use staging host for RPCs.
   bool use_staging_host = 3;
 
-  // How long to wait for external tests to finish.
+  // How long to wait for external tests to finish, in seconds. Defaults to 40
+  // minutes if unset.
   int32 timeout_secs = 4;
 
-  // Config to run Guitar tests.
+  // Config to run Guitar tests. If unset, no Guitar tests are launched and any
+  // Guitar test filter expressions are ignored.
   google.protobuf.Struct guitar_config = 5;
 
   // Whether to trigger a Piper presubmit on CLs created by fxt.
