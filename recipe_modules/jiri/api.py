@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from recipe_engine import config_types, recipe_api, step_data
@@ -13,10 +14,35 @@ if TYPE_CHECKING:
     from . import DEPS
 
 
+@dataclass(frozen=True)
+class ManifestPin:
+    """Where a project's revision is pinned in its parent project."""
+
+    parent: str
+    manifest: config_types.Path
+    is_import: bool
+
+
+@dataclass(frozen=True)
+class Project:
+    """A repository in a Jiri checkout and where it's pinned."""
+
+    name: str
+    path: config_types.Path
+    remote: str
+    revision: str
+    gerrit_host: str = ""
+    # None only for the root project.
+    pin: ManifestPin | None = None
+
+
 class JiriApi(recipe_api.RecipeApi):
     """JiriApi provides support for Jiri managed checkouts."""
 
     m: DEPS
+
+    ManifestPin = ManifestPin
+    Project = Project
 
     # If a patch fails because the specified project is not in the
     # checkout, it probably means someone triggered a builder on a CL
@@ -775,6 +801,99 @@ class JiriApi(recipe_api.RecipeApi):
 
         # Strip whitespace from any attribute values and discard empty values.
         return {k: v.strip() for k, v in element_json.items() if v.strip()}
+
+    def project_pins(
+        self,
+        checkout_root: config_types.Path,
+        step_name: str = "resolve project pins",
+    ) -> dict[str, Project]:
+        """Returns projects in `checkout_root` keyed by name, with parent pin metadata.
+
+        Raises `InfraFailure` if multiple projects share the same name.
+        """
+        with self.m.context(cwd=checkout_root, infra_steps=True):
+            jiri_projects = self.project(
+                name=step_name,
+                list_remote=True,
+                test_data=self._default_project_pins(checkout_root),
+            ).json.output
+
+        projects: dict[str, Project] = {}
+        for entry in jiri_projects:
+            name = entry["name"]
+            if name in projects:
+                raise self.m.step.InfraFailure(
+                    f"duplicate Jiri project name {name!r}: "
+                    f"{projects[name].remote} and {entry['remote']}"
+                )
+            parent = entry.get("imported_by") or None
+            import_manifest = entry.get("import_manifest", "")
+            pin = (
+                ManifestPin(
+                    parent=parent,
+                    manifest=self.m.path.cast_to_path(
+                        import_manifest or entry["manifest"]
+                    ),
+                    is_import=bool(import_manifest),
+                )
+                if parent
+                else None
+            )
+            projects[name] = Project(
+                name=name,
+                path=self.m.path.cast_to_path(entry["path"]),
+                remote=entry["remote"],
+                revision=entry["revision"],
+                gerrit_host=entry.get("gerrithost", ""),
+                pin=pin,
+            )
+        return projects
+
+    def update_pin(
+        self,
+        project: Project,
+        revision: str,
+        **kwargs: Any,
+    ) -> dict[str, Any]:
+        """Updates `project`'s revision pin in its parent project's manifest."""
+        if project.pin is None:
+            raise ValueError(f"project {project.name!r} has no parent manifest pin")
+        with self.m.context(
+            cwd=self.m.context.cwd or self.m.path.dirname(project.pin.manifest)
+        ):
+            return self.edit_manifest(
+                manifest=project.pin.manifest,
+                imports={project.name: revision} if project.pin.is_import else None,
+                projects=None if project.pin.is_import else {project.name: revision},
+                **kwargs,
+            )
+
+    def _default_project_pins(
+        self, checkout_root: config_types.Path
+    ) -> list[dict[str, Any]]:
+        return [
+            {
+                "name": "fuchsia",
+                "path": str(checkout_root),
+                "remote": "https://fuchsia.googlesource.com/fuchsia",
+                "revision": "fuchsia_rev",
+                "manifest": str(checkout_root / "manifests" / "platform"),
+                "import_manifest": str(
+                    checkout_root / "integration" / "fuchsia" / "stem"
+                ),
+                "imported_by": "integration",
+                "gerrithost": "https://fuchsia-review.googlesource.com",
+            },
+            {
+                "name": "integration",
+                "path": str(checkout_root / "integration"),
+                "remote": "sso://fuchsia/integration",
+                "revision": "integration_rev",
+                "manifest": str(checkout_root / "integration" / "fuchsia" / "minimal"),
+                "import_manifest": str(checkout_root / ".jiri_manifest"),
+                "gerrithost": "https://fuchsia-review.googlesource.com",
+            },
+        ]
 
     @property
     def runhooks_env(self) -> dict[str, str | config_types.Path]:

@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 from recipe_engine import recipe_test_api
@@ -245,3 +245,63 @@ class JiriTestApi(recipe_test_api.RecipeTestApi):
         """Provides test mock for the `source_manifest` method."""
         assert data is not None
         return self.m.json.output(data, name="source manifest")
+
+    def project_pins(
+        self,
+        projects: Sequence[Mapping[str, Any]],
+        step_name: str = "resolve project pins",
+    ) -> recipe_test_api.TestData:
+        """Mocks `api.jiri.project_pins(...)` with `projects`.
+
+        Each dict in `projects` mirrors `Project` fields: requires `"name"` and
+        may optionally specify `"path"`, `"remote"`, `"revision"`,
+        `"gerrit_host"`, and `"pin"` (a dict with `"parent"`, and optional
+        `"manifest"` and `"is_import"`).
+        """
+        paths_by_name: dict[str, str] = {}
+        for raw in projects:
+            name = raw["name"]
+            default_path = (
+                "[START_DIR]/fuchsia"
+                if name == "fuchsia"
+                else f"[START_DIR]/fuchsia/{name}"
+            )
+            paths_by_name.setdefault(name, str(raw.get("path", default_path)))
+
+        jiri_projects: list[dict[str, Any]] = []
+        for raw in projects:
+            name = raw["name"]
+            default_path = (
+                "[START_DIR]/fuchsia"
+                if name == "fuchsia"
+                else f"[START_DIR]/fuchsia/{name}"
+            )
+            path = str(raw.get("path", default_path))
+            pin = raw.get("pin")
+            entry: dict[str, Any] = {
+                "name": name,
+                "path": path,
+                "remote": raw.get("remote", f"https://fuchsia.googlesource.com/{name}"),
+                "revision": raw.get("revision", f"{name}_rev"),
+                "gerrithost": raw.get(
+                    "gerrit_host", "https://fuchsia-review.googlesource.com"
+                ),
+            }
+            if pin is None:
+                entry["manifest"] = f"{path}/manifests/minimal"
+                entry["import_manifest"] = "[START_DIR]/fuchsia/.jiri_manifest"
+            else:
+                parent = pin["parent"]
+                manifest = pin.get("manifest", "manifest")
+                is_import = bool(pin.get("is_import", False))
+                if is_import:
+                    entry["manifest"] = f"{path}/manifests/platform"
+                    entry["import_manifest"] = f"{paths_by_name[parent]}/{manifest}"
+                    entry["imported_by"] = parent
+                else:
+                    entry["manifest"] = f"{paths_by_name[parent]}/{manifest}"
+                    entry["imported_by"] = parent
+            jiri_projects.append(entry)
+
+        jiri_projects.sort(key=lambda d: (d["name"], d["remote"]))
+        return self.step_data(step_name, self.project(jiri_projects))
