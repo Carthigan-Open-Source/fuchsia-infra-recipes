@@ -7,7 +7,8 @@ syntax = "proto3";
 package recipes.fuchsia.contrib.third_party_prebuilts;
 
 message InputProperties {
-  // Jiri remote manifest project.
+  // Jiri remote manifest project. Its checked-out revision is used as the
+  // `git_revision` search tag of the uploaded CIPD package.
   string project = 1;
 
   // Jiri manifest to use.
@@ -16,19 +17,20 @@ message InputProperties {
   // Remote manifest repository.
   string remote = 3;
 
-  // A JSON file describing the i/o that the recipe should undertake to prepare
-  // a staging directory.
+  // Path, relative to the checkout root, of a JSON file describing the i/o
+  // that the recipe should undertake to prepare a staging directory.
   string content_manifest = 4;
 
-  // A script that will consume a staging directory and populate another
-  // directory to be uploaded to CIPD.
+  // Path, relative to the checkout root, of a script that will consume a
+  // staging directory (set as its CWD) and populate another directory (passed
+  // as its sole argument) to be uploaded to CIPD.
   string packing_script = 5;
 
-  // pairings of the form '<src>=<CIPD path>'; see recipe documentation for more
-  // details.
+  // Name of the CIPD package to upload, e.g. "fuchsia/third_party/foo".
   string cipd_pkg_name = 6;
 
-  // Whether to upload to CIPD.
+  // If true, upload the output to CAS instead of CIPD. Tryjobs and dev builds
+  // always upload to CAS regardless of this field.
   bool dry_run = 7;
 
   // Minimum age (in days) a commit must bake before building and publishing.
