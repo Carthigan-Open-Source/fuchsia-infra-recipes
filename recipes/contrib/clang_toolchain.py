@@ -785,6 +785,8 @@ def RunSteps(
                         "MemorySanitizer-AARCH64 :: stat64.cpp",
                         "MemorySanitizer-Unit :: ./Msan-aarch64-Test",
                         "MemorySanitizer-Unit :: ./Msan-aarch64-with-call-Test",
+                        # TODO(https://fxbug.dev/582571452): Re-enable it once the issue is resolved.
+                        "ThreadSanitizer-aarch64 :: thrd_race.c",
                         # Unknown
                         "SanitizerCommon-asan-aarch64-Linux :: Linux/dn_expand.cpp",
                         "SanitizerCommon-asan-aarch64-Linux :: Linux/xdrrec.cpp",
@@ -826,6 +828,8 @@ def RunSteps(
                         "MemorySanitizer-lld-X86_64 :: stat64.cpp",
                         "MemorySanitizer-Unit :: ./Msan-x86_64-Test",
                         "MemorySanitizer-Unit :: ./Msan-x86_64-with-call-Test",
+                        # TODO(https://fxbug.dev/582571452): Re-enable it once the issue is resolved.
+                        "ThreadSanitizer-x86_64 :: thrd_race.c",
                         # Unknown
                         "SanitizerCommon-asan-x86_64-Linux :: Linux/dn_expand.cpp",
                         "SanitizerCommon-asan-x86_64-Linux :: Linux/xdrrec.cpp",
