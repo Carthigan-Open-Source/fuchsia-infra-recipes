@@ -7,16 +7,19 @@ syntax = "proto3";
 package recipes.fuchsia.flapjack;
 
 message InputProperties {
-  // Jiri manifest to use.
+  // Jiri manifest to use. Defaults to "flower".
   string manifest = 1;
 
-  // Remote manifest repository.
+  // Remote manifest repository. Defaults to
+  // "https://fuchsia.googlesource.com/integration".
   string remote = 2;
 
-  // Optional CIPD version tag/hash of Flapjack.
+  // Optional CIPD version (ref, tag, or instance ID) of the Flapjack package.
+  // Defaults to "dogfood".
   string flapjack_version = 3;
 
-  // GCP project ID for Gemini API.
+  // GCP project ID for Gemini API. Defaults to
+  // "fuchsia-flapjack-vuln-scanning".
   string gcp_project = 4;
 
   // Codebase config name (default "rvos/fuchsia").
