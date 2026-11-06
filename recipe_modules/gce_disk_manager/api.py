@@ -41,8 +41,8 @@ DEFAULT_WARMUP_TIMEOUT_SECS: int = 30
 DEFAULT_SWEEP_ORPHANS_TIMEOUT_SECS: int = 300
 
 # Sticky disk reuse TTLs and multi-disk pool configuration:
-# - DEFAULT_STICKY_IDLE_TTL_SECS (3 hours): If a disk has been idle for >3 hours
-#   since its last build, mount a fresh CI snapshot instead of catching up 3+ hours
+# - DEFAULT_STICKY_IDLE_TTL_SECS (12 hours): If a disk has been idle for >12 hours
+#   since its last build, mount a fresh CI snapshot instead of catching up 12+ hours
 #   of JIRI_HEAD commits.
 # - DEFAULT_STICKY_MAX_LIFETIME_SECS (24 hours): Periodically refresh from a clean
 #   CI snapshot once every 24 hours so orphaned CL build artifacts do not accumulate
@@ -50,7 +50,7 @@ DEFAULT_SWEEP_ORPHANS_TIMEOUT_SECS: int = 300
 # - DEFAULT_MAX_ATTACHED_CACHE_DISKS (3): Maximum number of warm shared-cache disks
 #   kept attached to a single GCE VM across distinct cache_keys before evicting the
 #   least-recently-used (LRU) disk.
-DEFAULT_STICKY_IDLE_TTL_SECS: int = 3 * 3600
+DEFAULT_STICKY_IDLE_TTL_SECS: int = 12 * 3600
 DEFAULT_STICKY_MAX_LIFETIME_SECS: int = 24 * 3600
 DEFAULT_MAX_ATTACHED_CACHE_DISKS: int = 3
 

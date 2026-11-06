@@ -194,7 +194,7 @@
       "-max-disks",
       "2",
       "-idle-ttl",
-      "10800s",
+      "43200s",
       "-max-lifetime",
       "86400s"
     ],
@@ -719,7 +719,7 @@
       "-max-disks",
       "2",
       "-idle-ttl",
-      "10800s",
+      "43200s",
       "-max-lifetime",
       "86400s"
     ],
