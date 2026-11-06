@@ -80,9 +80,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 git_repo="https://fuchsia.googlesource.com/infra/recipes",
             )
             + api.properties(
-                manifest="manifest/minimal",
-                remote="https://fuchsia.googlesource.com/infra/recipes",
-                **props,
+                InputProperties(
+                    remote="https://fuchsia.googlesource.com/infra/recipes",
+                    **props,
+                )
             )
         )
 
