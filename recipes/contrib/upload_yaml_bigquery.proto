@@ -7,10 +7,12 @@ syntax = "proto3";
 package recipes.fuchsia.contrib.upload_yaml_bigquery;
 
 message InputProperties {
-  // Repository to checkout.
+  // URL of the git repository to checkout.
   string repo = 1;
 
-  // Path of the YAML to upload.
+  // Path of the YAML file to upload, relative to the root of the checkout.
+  // Its parsed contents are uploaded as JSON in the "data" column, along with
+  // the checked-out revision and its commit timestamp.
   string yaml_path = 2;
 
   // BigQuery cloud project.
