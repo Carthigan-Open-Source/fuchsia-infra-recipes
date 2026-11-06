@@ -228,6 +228,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         missing_revision: bool = False,
         empty_revisions: bool = False,
         extra_change_ids: Iterable[str] = (),
+        project: str = "myProject",
     ) -> recipe_test_api.TestData:
         message = "\n".join(
             [
@@ -275,7 +276,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                             "_account_id": 3873,
                         },
                         "branch": "main",
-                        "project": "myProject",
+                        "project": project,
                         "_number": 3965,
                         "current_revision": current_revision,
                         "revisions": revisions,
@@ -361,6 +362,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         project: str = "myProject",
         roll_changes: Iterable[str] | None = None,
         old_roll_tag: bool = False,
+        status: str | None = None,
     ) -> recipe_test_api.TestData:
         dep_host = dep_host or gerrit_host
         actual_change_id = returned_change_id or change_id
@@ -424,7 +426,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 "project": project,
                 "_number": 13532,
                 "branch": "main",
-                "status": "MERGED" if submitted else "NEW",
+                "status": status or ("MERGED" if submitted else "NEW"),
                 "owner": {
                     "_account_id": 3873,
                 },
@@ -2479,5 +2481,234 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "other.change myProject~3965.set Dependencies-Satisfied +1",
         )
         + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    def pass_through_options(
+        *extra_projects: gds_options.Options.PassThroughProject,
+    ) -> recipe_test_api.TestData:
+        # The pass-through project's host isn't otherwise watched.
+        return options(
+            pass_through_projects=[
+                gds_options.Options.PassThroughProject(
+                    host="helper-review.googlesource.com", project="helpers"
+                ),
+                *extra_projects,
+            ]
+        )
+
+    def pass_through_status_test_data(
+        change_id: str, depends_on: Iterable[str], **kwargs: Any
+    ) -> recipe_test_api.TestData:
+        return get_dependency_status_test_data(
+            "other",
+            change_id,
+            "myProject~3965",
+            dep_host="helper",
+            project="helpers",
+            submitted=False,
+            depends_on=depends_on,
+            **kwargs,
+        )
+
+    def check_comment(
+        check: Any, steps: dict[str, Any], step_name: str, tag: str, text: str
+    ) -> None:
+        """Checks the tag and message of a comment posted by a step."""
+        cmd = steps[step_name].cmd
+        input_json = json.loads(cmd[cmd.index("-input") + 1])["input"]
+        check(input_json["tag"] == tag)
+        check(text in input_json["message"])
+
+    # A dependency on a pass-through change is replaced by the pass-through
+    # change's dependencies, including those of other pass-through changes it
+    # depends on, even if they depend on each other in a cycle.
+    yield (
+        api.test("pass_through_followed")
+        + pass_through_options()
+        + change_query_test_data("other", depends_on=["helper:Ihelper1"])
+        + pass_through_status_test_data(
+            "Ihelper1", depends_on=["fuchsia:I12345", "Ihelper2"]
+        )
+        + get_dependency_status_test_data(
+            "other", "I12345", "myProject~3965", dep_host="fuchsia"
+        )
+        + pass_through_status_test_data(
+            "Ihelper2", depends_on=["Ihelper1", "other:I67890"]
+        )
+        + get_dependency_status_test_data(
+            "other",
+            "I67890",
+            "myProject~3965",
+            dep_host="other",
+            # Footers of one-way dependencies are only looked up if they may
+            # reference a pass-through change.
+            depends_on=["Iunrelated"],
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "other.change myProject~3965.get dependency status for other:Iunrelated",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "other.change myProject~3965.get dependency status for other:I67890",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "other.change myProject~3965.set Dependencies-Satisfied +1",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # The pass-through change's dependencies must still be satisfied.
+    yield (
+        api.test("pass_through_dependency_not_merged")
+        + pass_through_options()
+        + change_query_test_data("other", depends_on=["helper:Ihelper1"])
+        + pass_through_status_test_data("Ihelper1", depends_on=["fuchsia:I12345"])
+        + get_dependency_status_test_data(
+            "other", "I12345", "myProject~3965", dep_host="fuchsia", submitted=False
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "other.change myProject~3965",
+            "dependency not satisfied",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "other.change myProject~3965.set Dependencies-Satisfied +1",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # An abandoned pass-through change is an unsatisfied dependency, and its
+    # footers aren't followed.
+    yield (
+        api.test("pass_through_abandoned")
+        + pass_through_options()
+        + change_query_test_data("other", depends_on=["helper:Ihelper1"])
+        + pass_through_status_test_data(
+            "Ihelper1", depends_on=["fuchsia:I12345"], status="ABANDONED"
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "other.change myProject~3965.get dependency status for fuchsia:I12345",
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "other.change myProject~3965",
+            "dependency not satisfied",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "other.change myProject~3965.set Dependencies-Satisfied +1",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Bad footers on a pass-through change are reported on the depending
+    # change, which keeps getting re-checked since the pass-through change can
+    # be fixed without updating the depending change.
+    yield (
+        api.test("pass_through_bad_footer")
+        + pass_through_options()
+        + change_query_test_data("other", depends_on=["helper:Ihelper1"])
+        + pass_through_status_test_data("Ihelper1", depends_on=["123"])
+        + api.post_process(
+            check_comment,
+            "other.change myProject~3965.send comments",
+            BAD_DEPENDS_ON_MAYBE_TRANSIENT_TAG,
+            "`123` (from pass-through change "
+            "https://helper-review.googlesource.com/c/helpers/+/13532) is not a "
+            "valid Depends-on format.",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "other.change myProject~3965.set Dependencies-Satisfied +1",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Only pass-through changes may be referenced on a pass-through project's
+    # host if it's not otherwise watched.
+    yield (
+        api.test("pass_through_host_other_project")
+        + pass_through_options()
+        + change_query_test_data("other", depends_on=["helper:I12345"])
+        + get_dependency_status_test_data(
+            "other", "I12345", "myProject~3965", dep_host="helper"
+        )
+        + api.post_process(
+            check_comment,
+            "other.change myProject~3965.send comments",
+            BAD_DEPENDS_ON_TAG,
+            "`I12345` uses an invalid Gerrit host shortname 'helper'.",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "other.change myProject~3965.set Dependencies-Satisfied +1",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Pass-through changes on watched hosts aren't voted on.
+    yield (
+        api.test("pass_through_change_skipped")
+        + pass_through_options(
+            gds_options.Options.PassThroughProject(
+                host="other-review.googlesource.com", project="helpers"
+            ),
+        )
+        + change_query_test_data(
+            "other", depends_on=["fuchsia:I12345"], project="helpers"
+        )
+        + api.post_process(post_process.DoesNotRun, "other.change myProject~3965")
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Circular dependencies are detected through pass-through changes in both
+    # directions.
+    yield (
+        api.test("pass_through_circular")
+        + pass_through_options()
+        + change_query_test_data("other", depends_on=["helper:Ihelper1"])
+        + pass_through_status_test_data("Ihelper1", depends_on=["fuchsia:I12345"])
+        + get_dependency_status_test_data(
+            "other",
+            "I12345",
+            "myProject~3965",
+            dep_host="fuchsia",
+            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
+            submitted=False,
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "other.change myProject~3965.send auto-submit comments",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "other.change myProject~3965.set Dependencies-Satisfied +1",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("pass_through_missing_project", status="INFRA_FAILURE")
+        + pass_through_options(
+            gds_options.Options.PassThroughProject(
+                host="other-review.googlesource.com"
+            ),
+        )
+        + api.post_process(
+            post_process.SummaryMarkdownRE,
+            "must set both host and project",
+        )
         + api.post_process(post_process.DropExpectation)
     )

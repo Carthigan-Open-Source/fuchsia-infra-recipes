@@ -11,7 +11,7 @@ import datetime
 import functools
 import itertools
 from collections.abc import Sequence
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, NoReturn
 from urllib.parse import urlparse
 
 from google.protobuf import json_format
@@ -146,12 +146,18 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         self._roller_graph: dict[str, set[str]] = {}
         # Maps each watched Gerrit host to the name of its auto-submit label.
         self._auto_submit_labels: dict[str, str] = {}
+        # (host, project) pairs of projects containing pass-through changes.
+        self._pass_through_projects: set[tuple[str, str]] = set()
+        # Hosts of all pass-through projects.
+        self._pass_through_hosts: set[str] = set()
 
     def __call__(self, opts: options.Options, dry_run: bool) -> result_pb2.RawResult:
         self._find_reachable_dests.cache_clear()
         self._find_minimal_common_dests.cache_clear()
         self._roller_graph = self._build_roller_graph(opts.rollers)
         self._auto_submit_labels = self._build_auto_submit_labels(opts)
+        self._pass_through_projects = self._build_pass_through_projects(opts)
+        self._pass_through_hosts = {host for host, _ in self._pass_through_projects}
         results: dict[str, list[str]] = collections.defaultdict(list)
 
         finish_time = self.m.time.time() + opts.repeat_duration_seconds
@@ -201,6 +207,11 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                     change_info = Change(gerrit_host, change)
                     if change_info in visited_changes:
                         continue
+                    # Pass-through changes are never submitted, and their
+                    # Depends-on footers are checked on behalf of the changes
+                    # that depend on them, so there's nothing to vote on.
+                    if self._is_pass_through(change_info):
+                        continue
                     change_id = self.m.url.unquote(change["id"])
                     with self.m.step.nest(f"change {change_id}") as presentation:
                         presentation.links["CL"] = change_info._get_change_url()
@@ -226,6 +237,53 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                 )
             labels[config.name] = config.auto_submit_label
         return labels
+
+    def _build_pass_through_projects(
+        self, opts: options.Options
+    ) -> set[tuple[str, str]]:
+        """Returns the (host, project) pairs of all pass-through projects."""
+        projects = set()
+        for config in opts.pass_through_projects:
+            if not config.host or not config.project:
+                raise self.m.step.InfraFailure(
+                    f"pass_through_projects entry {config.host!r}/"
+                    f"{config.project!r} must set both host and project"
+                )
+            projects.add((config.host, config.project))
+        return projects
+
+    def _is_pass_through(self, change: Change) -> bool:
+        """Returns whether the change is in a pass-through project.
+
+        Changes in pass-through projects are never submitted. A dependency on
+        one is replaced by its own dependencies.
+        """
+        return (
+            change.host,
+            change.details["project"],
+        ) in self._pass_through_projects
+
+    def _follows_pass_through(self, change: Change) -> bool:
+        """Returns whether to follow the change's footers instead of waiting on it.
+
+        Abandoned pass-through changes are treated as ordinary dependencies,
+        which are never satisfied, since abandoning one signals that its
+        dependencies are no longer wanted (and CQ won't test the depending
+        change with them either).
+        """
+        return self._is_pass_through(change) and change.details["status"] != "ABANDONED"
+
+    def _lookup_pass_through_change(self, host: str, change_id: str) -> Change | None:
+        """Returns the followable pass-through change with this Change-Id, if any."""
+        if host not in self._pass_through_hosts or not change_id.startswith("I"):
+            return None
+        matches = [
+            Change(host, details)
+            for details in self._query_dependency_changes(host, change_id)
+            if details["change_id"] == change_id
+            and self._follows_pass_through(Change(host, details))
+        ]
+        return matches[0] if matches else None
 
     def _has_auto_submit(self, change: Change) -> bool:
         """Returns whether the change's host's auto-submit label is approved."""
@@ -302,9 +360,17 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         parent_change: ChangeDetails,
         dry_run: bool,
         maybe_transient: bool = False,
+        via: Change | None = None,
     ) -> str:
+        footer_value = f"`{change_id}`"
+        if via:
+            # The footer is on a pass-through change, which can be fixed
+            # without uploading a new patchset of parent_change, so keep
+            # re-checking parent_change.
+            footer_value += f" (from pass-through change {via._get_change_url()})"
+            maybe_transient = True
         full_error_comment = (
-            f"`{change_id}` {message}\n"
+            f"{footer_value} {message}\n"
             "The Depends-on footer value should come from the dependency's Change-Id footer. Example supported formats:\n\n"
             "- `I8473b95934b5732ac55d26311a706c9c2bde9939`\n"
             "- `fuchsia:I8473b95934b5732ac55d26311a706c9c2bde9939`\n"
@@ -1023,16 +1089,35 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         return message
 
     def _check_atomic(self, dep_info: Change, atomic_change_ids: set[tuple]) -> bool:
+        # Pass-through changes are never submitted, so they can't be part of
+        # an atomic set.
+        if self._is_pass_through(dep_info):
+            return False
+
         change = dep_info.details
         commit_message = self._get_commit_message(change)
 
         # If any of the footer matches cl in the atomic changes set, this is
-        # part of atomic set
-        for host, change_id in self.read_depends_on_footers(
-            commit_message, dep_info.host
-        ):
+        # part of atomic set. Footers referencing pass-through changes are
+        # replaced by the pass-through change's footers.
+        footers = collections.deque(
+            self.read_depends_on_footers(commit_message, dep_info.host)
+        )
+        followed: set[Change] = set()
+        while footers:
+            host, change_id = footers.popleft()
             if (host, change_id) in atomic_change_ids:
                 return True
+            pass_through = self._lookup_pass_through_change(host, change_id)
+            # Skip pass-through changes that were already followed, in case
+            # pass-through changes depend on each other in a cycle.
+            if pass_through and pass_through not in followed:
+                followed.add(pass_through)
+                footers.extend(
+                    self.read_depends_on_footers(
+                        self._get_commit_message(pass_through.details), host
+                    )
+                )
         return False
 
     @functools.cache
@@ -1056,91 +1141,157 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         dry_run: bool,
         change_lookup_dict: dict[tuple[str, str], ChangeDetails],
     ) -> set[Change]:
+        """Returns the changes that change_info depends on.
+
+        Depends-on footers that reference pass-through changes are replaced by
+        the pass-through changes' own footers, transitively. So the result
+        contains the final non-pass-through dependencies reached through that
+        traversal, plus any abandoned pass-through changes (which aren't
+        followed).
+        """
         change = change_info.details
         gerrit_host = change_info.host
         commit_message = self._get_commit_message(change)
-        parent_branch = self.m.url.unquote(change["branch"])
 
-        # Each Depends-on footer map to one CL this change depends on
-        dependencies = self.read_depends_on_footers(commit_message, gerrit_host)
+        # Each Depends-on footer maps to one CL this change depends on, unless
+        # it references a pass-through change, in which case the pass-through
+        # change's own Depends-on footers are followed instead. Each entry is a
+        # footer's (host, Change-Id) and the pass-through change it's from, if
+        # any.
+        dependencies: collections.deque[tuple[str, str, Change | None]] = (
+            collections.deque(
+                (dep_host, dep_change_id, None)
+                for dep_host, dep_change_id in self.read_depends_on_footers(
+                    commit_message, gerrit_host
+                )
+            )
+        )
+        followed_pass_through: set[Change] = set()
 
         dep_infos = set()
 
-        for dep_host, dep_change_id in dependencies:
-            host_id = self.m.gerrit.host_basename(dep_host)
-            lookup_key = (dep_host, dep_change_id)
-
-            # If we already looked up this change Id, avoid re-querying
-            if lookup_key in change_lookup_dict:
-                dep_infos.add(Change(dep_host, change_lookup_dict[lookup_key]))
-                continue
-
-            # Fail early if the change_id is malformed
-            if not dep_change_id.startswith("I"):
-                # The given change_id is malformed
-                message = "is not a valid Depends-on format."
-                full_error_comment = self._send_change_id_error_comment(
-                    dep_change_id, gerrit_host, message, change, dry_run
-                )
-                raise BadDependOnException(full_error_comment)
-
-            if dep_host not in self._auto_submit_labels:
-                message = f"uses an invalid Gerrit host shortname {host_id!r}. Supported gerrit_hosts: {list(self._auto_submit_labels)}"
-                full_error_comment = self._send_change_id_error_comment(
-                    dep_change_id, gerrit_host, message, change, dry_run
-                )
-                raise BadDependOnException(full_error_comment)
-
-            changes = self._query_dependency_changes(dep_host, dep_change_id)
-
-            if len(changes) > 1:
-                # If the CL got cherry-picked onto multiple branches, assume the
-                # footer is referring to the one on the same branch as the parent
-                # CL.
-                changes = [c for c in changes if c["branch"] == parent_branch]
-
-            if not changes:
-                message = "cannot be found."
-                full_error_comment = self._send_change_id_error_comment(
+        while dependencies:
+            dep_host, dep_change_id, via = dependencies.popleft()
+            dep_info = Change(
+                dep_host,
+                self._resolve_dependency(
+                    change_info,
+                    dep_host,
                     dep_change_id,
-                    gerrit_host,
-                    message,
-                    change,
+                    via,
                     dry_run,
-                    # The Change-Id may reference a CL that hasn't been uploaded
-                    # yet, in which case the failure is transient.
-                    maybe_transient=True,
+                    change_lookup_dict,
+                ),
+            )
+            if not self._follows_pass_through(dep_info):
+                dep_infos.add(dep_info)
+            # Skip pass-through changes that were already followed, in case
+            # pass-through changes depend on each other in a cycle.
+            elif dep_info not in followed_pass_through:
+                followed_pass_through.add(dep_info)
+                dependencies.extend(
+                    (footer_host, footer_change_id, dep_info)
+                    for footer_host, footer_change_id in self.read_depends_on_footers(
+                        self._get_commit_message(dep_info.details), dep_host
+                    )
                 )
-                raise BadDependOnException(full_error_comment)
-
-            # Even after filtering by branch, it's possible that a change ID matches
-            # multiple CLs in different repositories.
-            if len(changes) > 1:
-                message = "matches multiple CLs."
-                full_error_comment = self._send_change_id_error_comment(
-                    dep_change_id, gerrit_host, message, change, dry_run
-                )
-                raise BadDependOnException(full_error_comment)
-
-            # Check if the change_id matches exactly because Gerrit queries support
-            # prefix/substring matching and may return a CL even if the user
-            # specified a truncated/partial Change-Id.
-            if changes[0]["change_id"] != dep_change_id:
-                message = (
-                    f"is a partial match for `{changes[0]['change_id']}`. "
-                    "Change-Ids must match character-for-character."
-                )
-                full_error_comment = self._send_change_id_error_comment(
-                    dep_change_id, gerrit_host, message, change, dry_run
-                )
-                raise BadDependOnException(full_error_comment)
-
-            dep_infos.add(Change(dep_host, changes[0]))
-
-            # Update lookup dict
-            change_lookup_dict[lookup_key] = changes[0]
 
         return dep_infos
+
+    def _resolve_dependency(
+        self,
+        change_info: Change,
+        dep_host: str,
+        dep_change_id: str,
+        via: Change | None,
+        dry_run: bool,
+        change_lookup_dict: dict[tuple[str, str], ChangeDetails],
+    ) -> ChangeDetails:
+        """Returns the details of the change referenced by a Depends-on footer.
+
+        The returned change may be a pass-through change; following its
+        footers is up to the caller (see _collect_dependency_of_one_change).
+
+        Args:
+            change_info: The change whose dependencies are being collected.
+                Errors are commented on this change.
+            dep_host: The Gerrit host from the footer.
+            dep_change_id: The Change-Id from the footer.
+            via: The pass-through change that has the footer, or None if the
+                footer is on change_info itself.
+            dry_run: Whether to skip commenting.
+            change_lookup_dict: Cache of previously resolved footers.
+
+        Raises:
+            BadDependOnException: If the footer doesn't reference exactly one
+                change on a supported host.
+        """
+        change = change_info.details
+        gerrit_host = change_info.host
+        parent_branch = self.m.url.unquote(change["branch"])
+        host_id = self.m.gerrit.host_basename(dep_host)
+        lookup_key = (dep_host, dep_change_id)
+
+        def error(message: str, maybe_transient: bool = False) -> NoReturn:
+            full_error_comment = self._send_change_id_error_comment(
+                dep_change_id,
+                gerrit_host,
+                message,
+                change,
+                dry_run,
+                maybe_transient=maybe_transient,
+                via=via,
+            )
+            raise BadDependOnException(full_error_comment)
+
+        # If we already looked up this change Id, avoid re-querying
+        if lookup_key in change_lookup_dict:
+            return change_lookup_dict[lookup_key]
+
+        # Fail early if the change_id is malformed
+        if not dep_change_id.startswith("I"):
+            # The given change_id is malformed
+            error("is not a valid Depends-on format.")
+
+        # Pass-through changes may be on hosts that aren't otherwise watched.
+        invalid_host_message = f"uses an invalid Gerrit host shortname {host_id!r}. Supported gerrit_hosts: {list(self._auto_submit_labels)}"
+        watched = dep_host in self._auto_submit_labels
+        if not watched and dep_host not in self._pass_through_hosts:
+            error(invalid_host_message)
+
+        changes = self._query_dependency_changes(dep_host, dep_change_id)
+
+        if len(changes) > 1:
+            # If the CL got cherry-picked onto multiple branches, assume the
+            # footer is referring to the one on the same branch as the parent
+            # CL.
+            changes = [c for c in changes if c["branch"] == parent_branch]
+
+        if not changes:
+            # The Change-Id may reference a CL that hasn't been uploaded yet,
+            # in which case the failure is transient.
+            error("cannot be found.", maybe_transient=True)
+
+        # Even after filtering by branch, it's possible that a change ID matches
+        # multiple CLs in different repositories.
+        if len(changes) > 1:
+            error("matches multiple CLs.")
+
+        # Check if the change_id matches exactly because Gerrit queries support
+        # prefix/substring matching and may return a CL even if the user
+        # specified a truncated/partial Change-Id.
+        if changes[0]["change_id"] != dep_change_id:
+            error(
+                f"is a partial match for `{changes[0]['change_id']}`. "
+                "Change-Ids must match character-for-character."
+            )
+
+        if not watched and not self._is_pass_through(Change(dep_host, changes[0])):
+            error(invalid_host_message)
+
+        # Update lookup dict
+        change_lookup_dict[lookup_key] = changes[0]
+        return changes[0]
 
     def read_depends_on_footers(
         self, commit_msg: str, gerrit_host: str
