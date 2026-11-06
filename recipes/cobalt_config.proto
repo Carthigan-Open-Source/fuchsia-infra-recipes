@@ -13,6 +13,8 @@ message InputProperties {
   // Jiri manifest file to use, relative to `remote`.
   string manifest = 2;
 
-  // Path to a fint params file within the fuchsia checkout.
+  // Path to a fint params file within the fuchsia checkout. The resulting
+  // build must produce the `config_parser` and `config_change_validator`
+  // tools.
   string fint_params_path = 3;
 }
