@@ -1462,38 +1462,40 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 testsharder_params_path="testsharder_params/core.textproto",
             )
         return api.properties(
-            parent_id=parent_id,
-            spec=Fuchsia(
-                checkout=Fuchsia.Checkout(
-                    project="integration",
-                    manifest="minimal",
-                    remote="https://fuchsia.googlesource.com/manifest",
-                    is_release_version=is_release_version,
-                    do_not_rebase_patch=do_not_rebase_patch,
+            InputProperties(
+                parent_id=parent_id,
+                spec=Fuchsia(
+                    checkout=Fuchsia.Checkout(
+                        project="integration",
+                        manifest="minimal",
+                        remote="https://fuchsia.googlesource.com/manifest",
+                        is_release_version=is_release_version,
+                        do_not_rebase_patch=do_not_rebase_patch,
+                    ),
+                    build=Fuchsia.Build(
+                        run_tests=run_tests,
+                        sdk_subbuild=sdk_subbuild,
+                        incremental=incremental,
+                        timeout_secs=build_timeout_secs,
+                        fint_params_path="fint_params/core.textproto",
+                        report_binary_sizes=True,
+                        check_size_budgets=True,
+                        size_diff_ci_bucket=size_diff_ci_bucket,
+                        size_creep_label=size_creep_label,
+                        assembly_artifacts_cipd_package="fuchsia/assembly-inputs/core.x64",
+                        enable_sandboxing=True,
+                    ),
+                    test=test_spec,
+                    artifact_gcs_bucket="fuchsia-infra-artifacts",
+                    platform_artifacts_cipd_path="fuchsia/assembly/platform/foo-arch",
+                    board_cipd_prefix="fuchsia/assembly/boards",
+                    product_cipd_prefix="fuchsia/assembly/products",
+                    board_input_bundle_set_cipd_prefix="fuchsia/assembly/board_input_bundles",
+                    product_input_bundle_cipd_prefix="fuchsia/assembly/product_input_bundles",
+                    partitions_cipd_prefix="fuchsia/assembly/partitions",
                 ),
-                build=Fuchsia.Build(
-                    run_tests=run_tests,
-                    sdk_subbuild=sdk_subbuild,
-                    incremental=incremental,
-                    timeout_secs=build_timeout_secs,
-                    fint_params_path="fint_params/core.textproto",
-                    report_binary_sizes=True,
-                    check_size_budgets=True,
-                    size_diff_ci_bucket=size_diff_ci_bucket,
-                    size_creep_label=size_creep_label,
-                    assembly_artifacts_cipd_package="fuchsia/assembly-inputs/core.x64",
-                    enable_sandboxing=True,
-                ),
-                test=test_spec,
-                artifact_gcs_bucket="fuchsia-infra-artifacts",
-                platform_artifacts_cipd_path="fuchsia/assembly/platform/foo-arch",
-                board_cipd_prefix="fuchsia/assembly/boards",
-                product_cipd_prefix="fuchsia/assembly/products",
-                board_input_bundle_set_cipd_prefix="fuchsia/assembly/board_input_bundles",
-                product_input_bundle_cipd_prefix="fuchsia/assembly/product_input_bundles",
-                partitions_cipd_prefix="fuchsia/assembly/partitions",
-            ),
-            **kwargs,
+                **kwargs,
+            )
         )
 
     def fint_set_metadata(**kwargs: Any) -> dict[str, Any]:
@@ -2086,7 +2088,6 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + properties(
             run_tests=False,
             sdk_subbuild=True,
-            sdk_id="sdk-id",
             is_release_version=True,
             cas_tools=["tool1", "tool2"],
             ref_settings=[{"branch": "refs/heads/foo", "update_ref": "foo"}],
@@ -2158,7 +2159,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + properties(
             run_tests=False,
             do_not_rebase_patch=True,
-            **{"$fuchsia/autocorrelator": {"ci_bucket": "ci", "ci_builder": "builder"}},
+        )
+        + api.properties(
+            **{"$fuchsia/autocorrelator": {"ci_bucket": "ci", "ci_builder": "builder"}}
         )
         + api.step_data("build.ninja", retcode=1)
         + api.autocorrelator.check_try(

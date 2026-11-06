@@ -16,7 +16,6 @@
       "@@@STEP_LOG_LINE@properties@      \"update_ref\": \"foo\"@@@",
       "@@@STEP_LOG_LINE@properties@    }@@@",
       "@@@STEP_LOG_LINE@properties@  ],@@@",
-      "@@@STEP_LOG_LINE@properties@  \"sdk_id\": \"sdk-id\",@@@",
       "@@@STEP_LOG_LINE@properties@  \"spec\": {@@@",
       "@@@STEP_LOG_LINE@properties@    \"checkout\": {@@@",
       "@@@STEP_LOG_LINE@properties@      \"project\": \"integration\",@@@",

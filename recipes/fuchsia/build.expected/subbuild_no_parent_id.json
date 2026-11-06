@@ -4,7 +4,6 @@
     "name": "input properties",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@properties@{@@@",
-      "@@@STEP_LOG_LINE@properties@  \"parent_id\": \"\",@@@",
       "@@@STEP_LOG_LINE@properties@  \"recipe\": \"fuchsia/build\",@@@",
       "@@@STEP_LOG_LINE@properties@  \"spec\": {@@@",
       "@@@STEP_LOG_LINE@properties@    \"checkout\": {@@@",
