@@ -7,7 +7,9 @@ syntax = "proto3";
 package recipes.fuchsia.contrib.kythe;
 
 message InputProperties {
-  // GCS bucket for uploading extracted kzip for kythe indexing.
+  // GCS bucket for uploading extracted kzip for kythe indexing. The kzip is
+  // uploaded under "prod/" in CI builds and under
+  // "testing/kythe/<build ID>/" in dev and try builds.
   string gcs_bucket = 1;
 
   // Jiri manifest to use.
