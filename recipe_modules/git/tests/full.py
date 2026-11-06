@@ -88,7 +88,7 @@ def RunSteps(
     props: InputProperties,
 ) -> None:
     if props.test_trace:
-        api.git("status", "status", trace=True)
+        api.git("status", "status")
         return
 
     if props.call_initialize:
@@ -386,7 +386,6 @@ def RunSteps(
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("basic")
-        + api.properties(**{"fuchsia/git": {"trace": True}})
         + api.git.get_changed_files("git diff-tree", ["foo.txt"])
         + api.git.rev_parse("git rev-parse", "foo")
         + api.post_process(post_process.DoesNotRun, "invalid git cherry")
@@ -412,11 +411,13 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             experiments=["pigweed.disable_github"],
         )
     )
-    yield api.test("basic_path") + api.properties(path="foo")
-    yield api.test("basic_ref") + api.properties(revision="refs/foo/bar")
+    yield api.test("basic_path") + api.properties(InputProperties(path="foo"))
+    yield api.test("basic_ref") + api.properties(
+        InputProperties(revision="refs/foo/bar")
+    )
     yield (
         api.test("basic_branch")
-        + api.properties(revision="refs/heads/testing")
+        + api.properties(InputProperties(revision="refs/heads/testing"))
         + api.git.get_remote_branch_head("git ls-remote", "foobar")
         + api.git.get_all_remote_branch_heads(
             "git ls-remote",
@@ -427,7 +428,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
     )
     yield api.test("basic_hash") + api.properties(
-        revision="abcdef0123456789abcdef0123456789abcdef01"
+        InputProperties(revision="abcdef0123456789abcdef0123456789abcdef01")
     )
     yield api.test("basic_commit_msg") + api.git.get_commit_message(
         "get commit msg", "[foo] bar\nbaz"
@@ -448,32 +449,43 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     )
 
     yield api.test("snap") + api.properties(
-        snap_ref="5n4p",
-        branch="snap_branch",
+        InputProperties(
+            snap_ref="5n4p",
+            branch="snap_branch",
+        )
     )
     yield api.test("snap_path") + api.properties(
-        snap_ref="5n4p",
-        branch="snap_branch",
-        snap_path="snap_workdir",
+        InputProperties(
+            snap_ref="5n4p",
+            branch="snap_branch",
+            snap_path="snap_workdir",
+        )
     )
     yield (
         api.test("snap_to_same_ref")
         + api.properties(
-            snap_ref="deadbeef",
-            branch="snap_branch",
-            **{"fuchsia/git": {"trace": True}},
+            InputProperties(
+                snap_ref="deadbeef",
+                branch="snap_branch",
+            )
         )
     )
 
-    yield api.test("initialize") + api.properties(call_initialize=True)
+    yield api.test("initialize") + api.properties(InputProperties(call_initialize=True))
 
-    yield (api.test("trace") + api.properties(test_trace=True))
+    yield (
+        api.test("trace")
+        + api.properties(
+            InputProperties(test_trace=True),
+            **{"$fuchsia/git": {"trace": True}},
+        )
+    )
 
-    yield api.test("unshallow") + api.properties(test_unshallow=True)
+    yield api.test("unshallow") + api.properties(InputProperties(test_unshallow=True))
 
     yield (
         api.test("get_baked_commit_0_days")
-        + api.properties(test_get_baked_commit_0_days=True)
+        + api.properties(InputProperties(test_get_baked_commit_0_days=True))
         + api.git.rev_parse("get baked commit", "b" * 40)
         + api.post_process(
             post_process.StepCommandContains,
@@ -485,7 +497,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.test("get_baked_commit_multiday")
-        + api.properties(test_get_baked_commit_multiday=True)
+        + api.properties(InputProperties(test_get_baked_commit_multiday=True))
         + api.time.seed(1700000000)
         + api.git.get_baked_commit("get baked commit", "c" * 40)
         + api.post_process(
@@ -498,7 +510,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.test("get_baked_commit_none")
-        + api.properties(test_get_baked_commit_none=True)
+        + api.properties(InputProperties(test_get_baked_commit_none=True))
         + api.time.seed(1700000000)
         + api.git.get_baked_commit("get baked commit", "", retcode=128)
         + api.post_process(
@@ -511,7 +523,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.test("get_baked_commit_shallow", status="FAILURE")
-        + api.properties(test_get_baked_commit_shallow=True)
+        + api.properties(InputProperties(test_get_baked_commit_shallow=True))
         + api.step_data(
             "get baked commit.check shallow repository",
             stdout=api.raw_io.output_text("true"),
