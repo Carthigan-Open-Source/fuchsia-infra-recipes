@@ -328,22 +328,40 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     def properties(dry_run: bool = False, **kwargs: Any) -> recipe_test_api.TestData:
         remote = "https://fuchsia.googlesource.com/integration"
-        props = {
-            "project": "fuchsia",
-            "checkout_manifest": "minimal",
-            "remote": remote,
-            "packages_by_manifest": {"manifest/toolchain": default_packages},
-            "lockfiles": ["manifest/toolchain=manifest/jiri.lock"],
-            "roll_options": api.auto_roller.Options(
+        packages_by_manifest = kwargs.pop(
+            "packages_by_manifest",
+            {"manifest/toolchain": default_packages},
+        )
+        resolve_mode = kwargs.pop("resolve_mode", 0)
+        if isinstance(resolve_mode, str):
+            resolve_mode = getattr(ResolveMode, resolve_mode)
+
+        roll_options = kwargs.pop(
+            "roll_options",
+            api.auto_roller.Options(
                 remote=remote,
                 dry_run=dry_run,
                 roller_owners=["nobody@google.com", "noreply@google.com"],
             ),
+        )
+
+        props = {
+            "project": "fuchsia",
+            "checkout_manifest": "minimal",
+            "remote": remote,
+            "lockfiles": ["manifest/toolchain=manifest/jiri.lock"],
             "allowed_package_uploaders": [],
             "cipd_refs_to_set": ["nightly"],
         }
         props.update(kwargs)
-        return api.properties(**props)
+        proto_msg = InputProperties(
+            roll_options=roll_options,
+            resolve_mode=resolve_mode,
+            **props,
+        )
+        for manifest, packages in packages_by_manifest.items():
+            proto_msg.packages_by_manifest[manifest].extend(packages)
+        return api.properties(proto_msg)
 
     def get_platforms_read(
         pkg: str, platforms: Iterable[str]
@@ -385,9 +403,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         api.buildbucket_util.test(
             "default_with_multipliers", builder="toolchain-roller"
         )
-        + properties(
-            test_multipliers=[{"name": "test1", "total_runs": 5, "os": "linux"}],
-        )
+        + properties()
         + resolved_tags(
             [
                 "git_revision:" + "a" * 40 + "," + "b" * 40,
@@ -449,7 +465,6 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                     "fuchsia/third_party/rust/host/${platform}",
                 ]
             },
-            tag="git_revision",
             resolve_mode="TOOLCHAIN_LATEST",
             dry_run=True,
         )
