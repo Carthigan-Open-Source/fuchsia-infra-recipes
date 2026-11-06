@@ -19,12 +19,14 @@ message InputProperties {
   string remote = 3;
 
   // The ref of the remote manifest repository to roll into. If empty,
-  // defaults to main.
+  // defaults to main. If set and `roll_options.upstream_ref` is unset, it's
+  // also used as `roll_options.upstream_ref`.
   string remote_ref = 4;
 
   // The default ref of the repos_to_roll to resolve and get the revision to
   // roll to if no revision or ref is specified in the build input.
-  // E.g. "refs/heads/main".
+  // E.g. "refs/heads/main". Applies to all repos_to_roll, and is also passed
+  // (minus any "refs/heads/" prefix) as the branch to the roll resolver.
   string default_ref = 5;
 
   // Repository corresponds to a <project> or <import> in a Jiri manifest that
@@ -32,15 +34,15 @@ message InputProperties {
   message Repository {
     // The Jiri name of the repo.
     string name = 1;
-    // Jiri manifest element type, either "project" (the default) or "import".
+    // Jiri manifest element type, either "project" or "import". Required;
+    // there is no default.
     string element_type = 2;
     // The path to the manifest where the repo is pinned.
     string manifest = 3;
-    // If no revision or ref is specified in the build input, resolve and roll
-    // to this ref. E.g. "refs/heads/main".
+    // Unused. The top-level `default_ref` is used for all repos instead.
     string default_ref = 4;
     // Whether to also update the corresponding submodule with the same path and
-    // remote as the Jiri project.
+    // remote as the Jiri project. Only supported if element_type is "project".
     bool update_submodule = 5;
     // Whether or not to use the commit_divider for rolls of this repo. This is
     // false by default and repos must explicitly set this to true to use the
@@ -50,7 +52,8 @@ message InputProperties {
 
   repeated Repository repos_to_roll = 6;
 
-  // Line of text to divide the commit header and body from the footers.
+  // Line of text to divide the commit header and body from the footers. Only
+  // used for repos with `use_commit_divider` set.
   string commit_divider = 7;
 
   // Whether to comment on the rolled commits once roll is complete.
