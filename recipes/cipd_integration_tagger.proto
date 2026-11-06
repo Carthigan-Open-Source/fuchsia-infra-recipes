@@ -15,18 +15,22 @@ message InputProperties {
   // Remote manifest repository.
   string remote = 2;
 
-  // List of CIPD packages to set <ref> on.
+  // List of CIPD packages to set <ref> on, as named in the jiri manifest. The
+  // version pinned in the manifest is used. Names containing "${platform}" are
+  // expanded to each platform listed for the package in the manifest.
   repeated string packages = 3;
 
-  // Ref to set on the CIPD packages.
+  // Ref to set on the CIPD packages. Defaults to "integration".
   string ref = 4;
 
-  // Whether to execute this method in dry_run mode (upload the changes and do a
-  // CQ dry run, but don't submit).
+  // Whether to run in dry-run mode (log the refs that would be set, but don't
+  // actually set them).
   bool dry_run = 5;
 
-  // Map of CIPD packages to set <ref> on. The key should be
-  // the main package, the value should be list of packages
-  // that should sets to the same ref if they share the same tags.
+  // Map of CIPD packages to set <ref> on. The key is the main package, as
+  // named in the jiri manifest (handled the same as `packages`). The value is
+  // a list of related package names (used verbatim, without "${platform}"
+  // expansion) that should have <ref> set on the same version that the
+  // manifest pins for the main package.
   map<string, google.protobuf.ListValue> package_map = 6;
 }
