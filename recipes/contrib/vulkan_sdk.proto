@@ -7,6 +7,7 @@ syntax = "proto3";
 package recipes.fuchsia.contrib.vulkan_sdk;
 
 message InputProperties {
-  // SDK version.
+  // Vulkan SDK version to download from LunarG, e.g. "1.1.92.1". Required.
+  // Also used as the "version" search tag of the uploaded CIPD packages.
   string version = 1;
 }
