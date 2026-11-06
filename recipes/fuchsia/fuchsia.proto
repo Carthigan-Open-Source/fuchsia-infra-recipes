@@ -12,10 +12,13 @@ import "recipes/fuchsia/fuchsia/spec.proto";
 
 message InputProperties {
   // The buildbucket ID of the child build. If set, will use this build instead
-  // of launching a new one.
+  // of launching a new one, as long as it succeeded; otherwise a new child
+  // build is launched.
   //
-  // This is not used in production but is useful for re-running tests from a
-  // previous build's build (see scripts/led_edit_to_reuse_subbuild.py).
+  // This is set by this recipe on the subbuild it launches to rerun tests on a
+  // previous child build during CQ retries (see
+  // skip_building_fuchsia_on_cq_retry). It is also useful for re-running tests
+  // from a previous build's build (see scripts/led_edit_to_reuse_subbuild.py).
   string child_build_id = 1;
 
   // Enable perfcompare mode: Compare performance between the "without CL" and
@@ -52,7 +55,8 @@ message InputProperties {
   // properties.
   recipes.fuchsia.fuchsia.spec.Fuchsia spec = 6;
 
-  // External testing options.
+  // External testing options. External tests run only if tap_projects,
+  // guitar_config, or piper_presubmit is set.
   recipe_modules.fuchsia.fxt.Options fxt_options = 7;
 
   // Guitar test filter expressions. See go/bqr for examples.
@@ -63,10 +67,13 @@ message InputProperties {
   repeated string guitar_test_filter_exprs = 8;
 
   // The digest of the CAS archive containing local build artifacts to use
-  // instead of checking out and building fuchsia in the builder.
+  // instead of checking out and building fuchsia in the builder. The archive
+  // must contain a shards.json file in the build dir. Mutually exclusive with
+  // build_dir_contents_cas_digest. Requires spec.build.run_tests.
   string local_build_artifacts_cas_digest = 9;
 
   // The relative path to the build dir within the CAS archive specified above.
+  // Only used if local_build_artifacts_cas_digest is set.
   string local_build_dir = 10;
 
   // Whether to compute CTF FIDL coverage.
@@ -74,47 +81,71 @@ message InputProperties {
 
   // Whether to skip building fuchsia on the first retry of this builder in CQ.
   // A retry is the same builder run on the same patchset a second time.
+  //
+  // If there is exactly one previous run on the patchset (within the last day)
+  // and its child build succeeded, tests are rerun on that child build in a
+  // subbuild while a fresh build with the latest source code runs in parallel.
+  // If the tests on the reused build pass, the fresh build is canceled;
+  // otherwise the result comes from the fresh build. Ignored if child_build_id
+  // is set or if the build was launched (not via led) with custom properties.
   bool skip_building_fuchsia_on_cq_retry = 12;
 
   // This is a temporary property to gate skipping test shards on retries.
-  // Whether to skip running previously passed test shards on the first retry of this builder in CQ.
-  // A retry is the same builder run on the same patchset a second time.
+  // Whether to skip running previously passed test shards on the first retry
+  // of this builder in CQ. A retry is the same builder run on the same
+  // patchset a second time. Only applies if skip_building_fuchsia_on_cq_retry
+  // is also set.
   bool skip_test_shards_on_cq_retry = 13;
 
-  // The previous build id when running a CQ retry.
+  // The previous build id when running a CQ retry. Set by this recipe on the
+  // subbuild it launches to rerun tests on a previous child build; used to look
+  // up which tests and shards failed in the previous build.
   string previous_build_id = 14;
 
   // This is a temporary property to gate running only previously failed tests.
   // Whether to only run previously failed tests on a CQ retry. A retry is the
-  // same builder running on the same patchset a second time.
+  // same builder running on the same patchset a second time. Only takes effect
+  // if skip_building_fuchsia_on_cq_retry and skip_test_shards_on_cq_retry are
+  // also set.
   bool only_run_previously_failed_tests = 15;
 
   // The digest of the CAS archive containing only the contents of the build
-  // directory, to be unpacked directly into the build directory.
+  // directory, to be unpacked directly into the build directory. Like
+  // local_build_artifacts_cas_digest, this skips checking out and building
+  // fuchsia; the two are mutually exclusive. Requires spec.build.run_tests.
   string build_dir_contents_cas_digest = 16;
 
-  // Specific target individual tests to execute. Overrides affected test analysis
-  // and enables high-efficiency pipelines by reusing build artifacts.
+  // Names of specific tests to run. Passed to the test_filterer tool, which
+  // filters the test shards and tasks so that only these tests run. This does
+  // not affect the child build.
   repeated string target_tests = 17;
 
-  // Use shared cache for all the VMs in the same zone.
+  // Use shared cache for all the VMs in the same zone. Passed through to the
+  // child build. Forced to false if the "swarming" cache backend is selected
+  // (see cache_backend).
   bool use_shared_cache = 18;
 
-  // Cache key used for shared cache snapshots.
+  // Cache key used for shared cache snapshots. Passed through to the child
+  // build.
   string cache_key = 19;
 
-  // Number of source disks to create for shared cache.
+  // Number of source disks to create for shared cache. Passed through to the
+  // child build.
   int32 shared_cache_source_disks = 20;
 
-  // Number of snapshots per source disk for shared cache.
+  // Number of snapshots per source disk for shared cache. Passed through to
+  // the child build.
   int32 shared_cache_snapshots_per_disk = 21;
 
   // Enable A/B experiment comparing shared cache against Swarming named cache
-  // on persistent secondary networked disks.
+  // on persistent secondary networked disks. When the Swarming named cache is
+  // selected, the child build runs on the "<builder>-subbuild-swarming"
+  // builder instead of "<builder>-subbuild". Only applies to tryjobs.
   bool enable_swarming_cache_experiment = 22;
 
   // Cache backend to force ("shared_cache" or "swarming"). If unset and
   // enable_swarming_cache_experiment is true, a 50/50 split is used for tryjobs.
+  // Takes effect for CI builds as well as tryjobs.
   string cache_backend = 23;
 
   // Seed to use for randomizing the order of tests in shards. Optional.
