@@ -787,6 +787,10 @@ def RunSteps(
                         "MemorySanitizer-Unit :: ./Msan-aarch64-with-call-Test",
                         # TODO(https://fxbug.dev/582571452): Re-enable it once the issue is resolved.
                         "ThreadSanitizer-aarch64 :: thrd_race.c",
+                        # Fail because lit checks the older sysroot glibc while running on a
+                        # newer host glibc.
+                        "MemorySanitizer-AARCH64 :: preinit_array.cpp",
+                        "ThreadSanitizer-aarch64 :: getline_nohang.cpp",
                         # Unknown
                         "SanitizerCommon-asan-aarch64-Linux :: Linux/dn_expand.cpp",
                         "SanitizerCommon-asan-aarch64-Linux :: Linux/xdrrec.cpp",
@@ -830,6 +834,11 @@ def RunSteps(
                         "MemorySanitizer-Unit :: ./Msan-x86_64-with-call-Test",
                         # TODO(https://fxbug.dev/582571452): Re-enable it once the issue is resolved.
                         "ThreadSanitizer-x86_64 :: thrd_race.c",
+                        # Fail because lit checks the older sysroot glibc while running on a
+                        # newer host glibc.
+                        "MemorySanitizer-X86_64 :: preinit_array.cpp",
+                        "MemorySanitizer-lld-X86_64 :: preinit_array.cpp",
+                        "ThreadSanitizer-x86_64 :: getline_nohang.cpp",
                         # Unknown
                         "SanitizerCommon-asan-x86_64-Linux :: Linux/dn_expand.cpp",
                         "SanitizerCommon-asan-x86_64-Linux :: Linux/xdrrec.cpp",
