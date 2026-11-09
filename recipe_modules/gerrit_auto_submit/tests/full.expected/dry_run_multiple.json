@@ -213,7 +213,8 @@
     "cmd": [],
     "name": "fuchsia.get eligible.get details for 3965",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_SUMMARY_TEXT@eligible@@@"
     ]
   },
   {
@@ -494,7 +495,8 @@
     "cmd": [],
     "name": "test.get eligible.get details for 1234",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_SUMMARY_TEXT@eligible@@@"
     ]
   },
   {

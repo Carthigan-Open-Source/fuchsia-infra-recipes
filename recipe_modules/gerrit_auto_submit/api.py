@@ -356,7 +356,9 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
 
         eligible_changes = []
         for change in changes:
-            with self.m.step.nest(f"get details for {change['_number']}"):
+            with self.m.step.nest(
+                f"get details for {change['_number']}"
+            ) as presentation:
                 cq_votes = self._cq_plus_two_votes(change)
                 if self._cq_votes_identifiable(
                     cq_votes
@@ -383,10 +385,14 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                     len(other_changes_info["changes"]) > 1
                     or other_changes_info.get("non_visible_changes", 0) != 0
                 ):
-                    self.m.step.empty("found dependent changes, not submitting")
+                    status = "found dependent changes, not submitting"
+                    self.m.step.empty(status)
+                    presentation.step_summary_text = status
                     continue
 
-                self.m.step.empty("eligible")
+                status = "eligible"
+                self.m.step.empty(status)
+                presentation.step_summary_text = status
                 eligible_changes.append(change)
         return eligible_changes
 

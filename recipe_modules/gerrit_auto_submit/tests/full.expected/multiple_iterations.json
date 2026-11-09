@@ -213,7 +213,8 @@
     "cmd": [],
     "name": "0.get eligible.get details for 3965",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_SUMMARY_TEXT@eligible@@@"
     ]
   },
   {
@@ -518,7 +519,8 @@
     "cmd": [],
     "name": "1.get eligible.get details for 3965",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@2@@@"
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_SUMMARY_TEXT@eligible@@@"
     ]
   },
   {
