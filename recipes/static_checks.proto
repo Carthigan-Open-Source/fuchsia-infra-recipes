@@ -19,8 +19,9 @@ message InputProperties {
   // Remote url to use for jiri checkout.
   string remote = 4;
 
-  // Relative paths to other projects within the checkout that contain shac.star
-  // files to run.
+  // Paths, relative to the checkout root, of other projects within the
+  // checkout that contain shac.star files to run. shac checks are always run
+  // in the checkout root in addition to these directories.
   repeated string additional_shac_project_dirs = 5;
 
   // Whether to disable rebasing the patch on HEAD during checkout.
@@ -29,6 +30,8 @@ message InputProperties {
   // Whether to run shac checks only on affected files instead of all files.
   bool affected_files_only = 7;
 
-  // Whether to emit comments to Gerrit.
+  // Whether to emit shac findings as Gerrit comments. Comments are only
+  // emitted for the project directory matching the triggering change's Gerrit
+  // project (the checkout root for the "fuchsia" project).
   bool emit_gerrit_comments = 8;
 }
