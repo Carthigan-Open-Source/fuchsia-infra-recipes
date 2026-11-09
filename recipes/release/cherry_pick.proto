@@ -84,9 +84,7 @@ message InputProperties {
     string import_in = 2;
   }
 
-  // Subimport repos which are included in the integration repo's manifests as
-  // an `import` type and contains their own manifests that projects get rolled
-  // into. Defaults to a single entry with name "fuchsia" and import_in
-  // "fuchsia/stem" if unset.
-  repeated SubimportRepo subimports = 8;
+  // Deprecated: project pins are now resolved dynamically via
+  // `api.jiri.project_pins`.
+  repeated SubimportRepo subimports = 8 [deprecated = true];
 }

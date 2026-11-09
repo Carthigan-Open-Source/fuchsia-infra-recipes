@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from typing import Any
 from urllib.parse import urlparse
 
-from recipe_engine import post_process, recipe_api, recipe_test_api
+from recipe_engine import config_types, post_process, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
     build as build_pb2,
@@ -48,7 +48,6 @@ from RECIPE_MODULES.recipe_engine import (
     buildbucket as buildbucket_module,
     context as context_module,
     json as json_module,
-    path as path_module,
     properties as properties_module,
     raw_io as raw_io_module,
     step as step_module,
@@ -64,7 +63,6 @@ class DEPS(recipe_api.RecipeScriptApi):
     git: git_module.API
     jiri: jiri_module.API
     json: json_module.API
-    path: path_module.API
     raw_result: raw_result_module.API
     release: release_module.API
     sso: sso_module.API
@@ -107,12 +105,6 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
                 summary_markdown='`target_branch` must start with "releases/"',
                 status=common_pb2.FAILURE,
             )
-
-        subimports = props.subimports
-        if not subimports:
-            subimports = [
-                InputProperties.SubimportRepo(name="fuchsia", import_in="fuchsia/stem")
-            ]
 
         repo = None
         for candidate_repo in props.integration_repo_options:
@@ -194,74 +186,43 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
             )
 
     change_details_map = {}
-    with api.step.nest("get project info"), api.context(cwd=integration_root):
-        project_list = api.jiri.project(
-            projects=[props.target_project],
-            list_remote=True,
-        ).json.output
-        # Under most circumstances, the project name is unique, so we just use
-        # the first and only element in these cases. However, it is possible for
-        # the project name to be duplicated, so we use the `target_remote`
-        # property to disambiguate.
-        project_info = None
-        for info in project_list:
-            if api.sso.sso_to_https(info["remote"]) == props.target_remote:
-                project_info = info
-                break
-        if not project_info:
-            # The target_project may have been given based on the repo name
-            # which may differ from the actual jiri project name. Search for any
-            # projects where the remote matches the target_remote and use if
-            # there's only one.
-            with api.context(cwd=checkout.root_dir):
-                all_projects = api.jiri.project(list_remote=True).json.output
-            matching_projects = []
-            for info in all_projects:
-                if api.sso.sso_to_https(info["remote"]) == props.target_remote:
-                    matching_projects.append(info)
-            if len(matching_projects) == 1:
-                project_info = matching_projects[0]
-            if not project_info:
-                return RawResult(
-                    summary_markdown=(
-                        f"invalid project input: project {props.target_project} "
-                        f"with remote {props.target_remote} is not in the checkout"
-                    ),
-                    status=common_pb2.FAILURE,
-                )
-
-        element_type = "project"
-
-        # This hack is necessary because fuchsia.git is pinned as an <import>
-        # rather than a <project> in integration.git.
-        # TODO(fxbug.dev/385378627): Remove this hack by automatically detecting
-        # when a repository is pinned as an <import>.
-        def update_project_info(
-            project_info: dict[str, Any], element_type: str
-        ) -> tuple[dict[str, Any], str]:
-            for subimport in subimports:
-                if project_info[
-                    "name"
-                ] == subimport.name and "/integration/" not in project_info.get(
-                    "manifest", ""
-                ):
-                    project_info["manifest"] = str(
-                        integration_root / subimport.import_in
-                    )
-                    element_type = "import"
-                    break
-            return project_info, element_type
-
-        project_info, element_type = update_project_info(project_info, element_type)
-        manifest_element = api.jiri.read_manifest_element(
-            project_info["manifest"], element_type, project_info["name"]
+    with api.step.nest("get project info"):
+        projects = api.jiri.project_pins(checkout.root_dir)
+        candidate = projects.get(props.target_project)
+        target_node = (
+            candidate
+            if candidate
+            and api.sso.sso_to_https(candidate.remote) == props.target_remote
+            else None
         )
-        # Fall back to computing the Gerrit host from the remote if `gerrithost`
-        # is not set, as will be the case if the element type is "import".
-        if gerrit_host := manifest_element.get("gerrithost"):
-            gerrit_host = api.gerrit.normalize_host(gerrit_host)
+        if not target_node:
+            # `target_project` may have been given based on the repo name, which
+            # may differ from the Jiri project name; fall back to a unique
+            # remote match.
+            remote_matches = [
+                p
+                for p in projects.values()
+                if api.sso.sso_to_https(p.remote) == props.target_remote
+            ]
+            if len(remote_matches) == 1:
+                target_node = remote_matches[0]
+        if not target_node:
+            return RawResult(
+                summary_markdown=(
+                    f"invalid project input: project {props.target_project} "
+                    f"with remote {props.target_remote} is not in the checkout"
+                ),
+                status=common_pb2.FAILURE,
+            )
+
+        # Fall back to computing the Gerrit host from the remote if `gerrit_host`
+        # is not set in the manifest (for example on `<import>` elements without
+        # a corresponding `<project>` `gerrithost` attribute).
+        if target_node.gerrit_host:
+            gerrit_host = api.gerrit.normalize_host(target_node.gerrit_host)
         else:
-            gerrit_host = api.gerrit.host_from_remote_url(manifest_element["remote"])
+            gerrit_host = api.gerrit.host_from_remote_url(target_node.remote)
+
         # Run integrity checks: ensure `revision` is equivalent to the current
         # revision for `change_id`.
         for change_info in props.changes:
@@ -299,25 +260,21 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
                     status=common_pb2.FAILURE,
                 )
 
-    # Repos that roll into subimport repos like fuchsia.git need to be first
-    # rolled into the subimport repo and then that commit needs to be rolled
-    # into integration. These can by distinguished by manifest paths that
-    # are under manifests/ in the subimport repo root dir.
-    project_rolls_into_subimport = False
+    @dataclass
+    class PendingPush:
+        project: str
+        path: config_types.Path
+        step_name: str
+        refs: list[str]
+        atomic: bool = True
+        infra_step: bool = True
+
+    pending_pushes: list[PendingPush] = []
 
     with (
         api.step.nest(f"apply {pluralize('cherry-pick', len(props.changes))}"),
-        api.context(cwd=api.path.cast_to_path(project_info["path"])),
+        api.context(cwd=target_node.path),
     ):
-        for subimport in subimports:
-            subimport_project_info = checkout.project(subimport.name)
-            subimport_root = api.path.cast_to_path(subimport_project_info["path"])
-            if (
-                project_info["manifest"].startswith(str(subimport_root / "manifests"))
-                and project_info["name"] != subimport.name
-            ):
-                project_rolls_into_subimport = True
-                break
         commit_msgs = []
         for change_info in props.changes:
             with api.step.nest(str(change_info.change_id)):
@@ -343,92 +300,116 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
                 commit_msgs.append(
                     api.git.get_commit_message(commit=change_info.revision)
                 )
-        try:
-            api.git.push(
-                refs=[f"HEAD:refs/heads/{props.target_branch}"],
-                dryrun=props.dryrun,
-            )
-        except api.step.StepFailure as e:
-            for change_info in props.changes:
-                if change_info.change_id in change_details_map:
-                    comment_on_failure(
-                        api,
-                        gerrit_host,
-                        change_info,
-                        change_details_map[change_info.change_id],
-                        f"Failed to submit cherry-pick: {e.reason or str(e)}",
-                    )
-            raise
         new_revision = api.git.get_hash()
+        if target_node.pin is not None:
+            pending_pushes.append(
+                PendingPush(
+                    project=target_node.name,
+                    path=target_node.path,
+                    step_name=f"push {target_node.name}",
+                    refs=[f"HEAD:refs/heads/{props.target_branch}"],
+                    atomic=False,
+                    infra_step=False,
+                )
+            )
 
-    def update_pin() -> None:
-        api.jiri.init()
-        if element_type == "project":
-            edit_manifest_kwarg = "projects"
-        elif element_type == "import":
-            edit_manifest_kwarg = "imports"
-        else:  # pragma: nocover
-            raise ValueError(f"invalid element_type {element_type!r}")
-        kwargs = {edit_manifest_kwarg: {project_info["name"]: new_revision}}
-        api.jiri.edit_manifest(
-            manifest=project_info["manifest"],
-            **kwargs,
-        )
-        short_rev = api.release.shorten_revision(new_revision)
+    def commit_pin_update(
+        child_node: jiri_module.API.Project,
+        rev: str,
+    ) -> None:
+        assert child_node.pin is not None
+        short_rev = api.release.shorten_revision(rev)
         urls = ", ".join(c.change_url for c in props.changes)
         commit_message = (
-            f"Update {props.target_project} to {short_rev} after cherry-pick {urls}"
+            f"Update {child_node.name} to {short_rev} after cherry-pick {urls}"
             + "\n\n"
             + "\n\n".join(commit_msgs)
         )
-        api.git.commit(
-            message=api.release.format_commit_message(commit_message),
-            all_tracked=True,
-        )
+        parent_node = projects[child_node.pin.parent]
+        with api.context(cwd=parent_node.path):
+            api.jiri.update_pin(child_node, rev)
+            api.git.commit(
+                message=api.release.format_commit_message(commit_message),
+                all_tracked=True,
+            )
 
-    if project_rolls_into_subimport:
+    # Prepare pin updates up intermediate parent repositories (e.g. leaf ->
+    # vendor/foo -> fuchsia) before updating the root integration repository.
+    curr = target_node
+    while curr.pin is not None and projects[curr.pin.parent].pin is not None:
+        parent_node = projects[curr.pin.parent]
         with (
-            api.context(cwd=subimport_root),
-            api.step.nest(f"update {subimport.name}") as presentation,
+            api.context(cwd=parent_node.path),
+            api.step.nest(f"update {parent_node.name}"),
         ):
-            update_pin()
+            commit_pin_update(curr, new_revision)
             with api.context(infra_steps=True):
-                api.git.push(
-                    step_name=f"push roll into {subimport.name}.git",
-                    refs=[f"HEAD:refs/heads/{props.target_branch}"],
-                    atomic=True,
-                    dryrun=props.dryrun,
-                )
-                # Update the new_revision and project info to refer to the
-                # subimport roll commit as the new commit to roll into
-                # integration.
                 new_revision = api.git.get_hash()
-                project_info = subimport_project_info
-                props.target_project = subimport.name
-                project_info, element_type = update_project_info(
-                    project_info, element_type
-                )
+        pending_pushes.append(
+            PendingPush(
+                project=parent_node.name,
+                path=parent_node.path,
+                step_name=f"push roll into {parent_node.name}",
+                refs=[f"HEAD:refs/heads/{props.target_branch}"],
+            )
+        )
+        curr = parent_node
 
-    # On successful cherry-pick, update project pin in integration.
+    # Prepare pin update and release tag in integration before pushing any repo.
     with (
         api.context(cwd=integration_root),
-        api.step.nest("update integration") as presentation,
+        api.step.nest("update integration"),
     ):
-        if props.target_project != repo.project:
-            update_pin()
+        if curr.pin is not None:
+            assert curr.pin.parent == repo.project
+            commit_pin_update(curr, new_revision)
         with api.context(infra_steps=True):
             release_revision = api.git.get_hash()
             api.git.tag(release_version.tag_name, step_name="tag release")
-            # Push commit and release version.
-            api.git.push(
+        pending_pushes.append(
+            PendingPush(
+                project=repo.project,
+                path=integration_root,
                 step_name="push release",
                 refs=[
                     f"HEAD:refs/heads/{props.target_branch}",
                     f"refs/tags/{release_version.tag_name}",
                 ],
-                atomic=True,
-                dryrun=props.dryrun,
             )
+        )
+
+    with api.step.nest("push changes") as presentation:
+        for i, pending in enumerate(pending_pushes):
+            try:
+                with api.context(cwd=pending.path, infra_steps=pending.infra_step):
+                    api.git.push(
+                        step_name=pending.step_name,
+                        refs=pending.refs,
+                        atomic=pending.atomic,
+                        dryrun=props.dryrun,
+                    )
+            except api.step.StepFailure as e:
+                reason = e.reason or str(e)
+                if i == 0:
+                    msg = f"Failed to submit cherry-pick: {reason}"
+                else:
+                    pushed = ", ".join(f"`{p.project}`" for p in pending_pushes[:i])
+                    remaining = ", ".join(f"`{p.project}`" for p in pending_pushes[i:])
+                    msg = (
+                        f"Cherry-pick landed on `{props.target_branch}` in {pushed}, "
+                        f"but `{pending.step_name}` into `{pending.project}` failed "
+                        f"(unrolled: {remaining}). Do not retry this cherry-pick; "
+                        f"the release branch needs a manual roll: {reason}"
+                    )
+                for change_info in props.changes:
+                    comment_on_failure(
+                        api,
+                        gerrit_host,
+                        change_info,
+                        change_details_map[change_info.change_id],
+                        msg,
+                    )
+                raise
         api.release.set_output_properties(
             presentation,
             release_revision,
@@ -510,14 +491,46 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         proto_kwargs = {k: v for k, v in props.items() if v is not None}
         return api.properties(InputProperties(**proto_kwargs))
 
-    project_info = api.jiri.read_manifest_element(
-        default_target_project,
-        test_output={
-            "manifest": "fuchsia/manifest",
-            "path": default_target_project,
-            "gerrithost": "https://fuchsia-review.googlesource.com",
-        },
-        nesting="get project info",
+    default_project_pins = api.jiri.project_pins(
+        [
+            {
+                "name": "bar-integration",
+                "path": "[START_DIR]/fuchsia/bar-integration",
+                "remote": "sso://fuchsia/bar-integration",
+            },
+            {
+                "name": "fuchsia",
+                "path": "[START_DIR]/fuchsia",
+                "remote": "https://fuchsia.googlesource.com/fuchsia",
+                "gerrit_host": "",
+                "pin": {
+                    "parent": "bar-integration",
+                    "manifest": "fuchsia/stem",
+                    "is_import": True,
+                },
+            },
+            {
+                "name": default_target_project,
+                "path": f"[START_DIR]/fuchsia/{default_target_project}",
+                "remote": "https://fuchsia.googlesource.com/test-project",
+                "pin": {
+                    "parent": "bar-integration",
+                    "manifest": "fuchsia/manifest",
+                    "is_import": False,
+                },
+            },
+            {
+                "name": "infra/recipes",
+                "path": "[START_DIR]/fuchsia/infra/recipes",
+                "remote": "https://fuchsia.googlesource.com/infra/recipes",
+                "pin": {
+                    "parent": "bar-integration",
+                    "manifest": "infra/recipes",
+                    "is_import": False,
+                },
+            },
+        ],
+        step_name="get project info.resolve project pins",
     )
     merge_conflict = api.step_data(
         "apply 1 cherry-pick.Ia123b.git cherry-pick", retcode=1
@@ -559,7 +572,16 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + properties()
         + branch_version
         + version_does_not_exist
-        + api.step_data("get project info.jiri project", api.jiri.project([]))
+        + api.jiri.project_pins(
+            [
+                {
+                    "name": "bar-integration",
+                    "path": "[START_DIR]/fuchsia/bar-integration",
+                    "remote": "sso://fuchsia/bar-integration",
+                }
+            ],
+            step_name="get project info.resolve project pins",
+        )
     )
 
     yield (
@@ -569,7 +591,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + branch_version
         + version_does_not_exist
-        + project_info
+        + default_project_pins
     )
 
     yield (
@@ -577,13 +599,14 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + properties(downstream_builders=["a/b/c"])
         + branch_version
         + version_does_not_exist
-        + project_info
+        + default_project_pins
     )
 
     yield (
         api.test("integration_mapping")
         + properties(
-            target_remote="https://fuchsia.googlesource.com/test-project",
+            target_project="bar-integration",
+            target_remote="https://fuchsia.googlesource.com/bar-integration",
             target_branch="releases/f123",
             integration_repo_options=[
                 {
@@ -606,10 +629,14 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + branch_version
         + version_does_not_exist
-        + project_info
+        + default_project_pins
         + api.post_process(
             post_process.MustRun,
             "using integration repo https://fuchsia.googlesource.com/bar-integration",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "update integration.jiri edit",
         )
     )
 
@@ -618,44 +645,157 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + properties()
         + branch_version
         + version_does_not_exist
-        + api.step_data("get project info.jiri project", api.jiri.project([]))
-        + api.step_data(
-            "get project info.jiri project (2)",
-            api.jiri.project(
-                [
-                    {
-                        "name": "project/test-project",
-                        "path": "[START_DIR]/test-project",
-                        "remote": "https://fuchsia.googlesource.com/test-project",
-                        "revision": "c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
-                        "manifest": "[START_DIR]/fuchsia/manifests/test-project",
-                    }
-                ]
-            ),
+        + api.jiri.project_pins(
+            [
+                {
+                    "name": "bar-integration",
+                    "path": "[START_DIR]/fuchsia/bar-integration",
+                    "remote": "sso://fuchsia/bar-integration",
+                },
+                {
+                    "name": "fuchsia",
+                    "path": "[START_DIR]/fuchsia",
+                    "remote": "https://fuchsia.googlesource.com/fuchsia",
+                    "pin": {
+                        "parent": "bar-integration",
+                        "manifest": "fuchsia/stem",
+                        "is_import": True,
+                    },
+                },
+                {
+                    "name": "project/test-project",
+                    "path": "[START_DIR]/test-project",
+                    "remote": "https://fuchsia.googlesource.com/test-project",
+                    "pin": {
+                        "parent": "fuchsia",
+                        "manifest": "manifests/test-project",
+                        "is_import": False,
+                    },
+                },
+            ],
+            step_name="get project info.resolve project pins",
         )
-        + api.jiri.read_manifest_element(
-            "project/test-project",
-            test_output={
-                "manifest": "[START_DIR]/fuchsia/manifests/test-project",
-                "path": "[START_DIR]/test-project",
-                "gerrithost": "https://fuchsia-review.googlesource.com",
-            },
-            nesting="get project info",
+        + api.post_process(
+            post_process.StepCommandContains,
+            "update fuchsia.jiri edit",
+            [
+                "-project",
+                "project/test-project=deadbeef",
+                "[START_DIR]/fuchsia/manifests/test-project",
+            ],
         )
-        + api.step_data(
-            "apply 1 cherry-pick.jiri project",
-            api.jiri.project(
-                [
-                    {
-                        "name": "fuchsia",
-                        "path": "[START_DIR]/fuchsia",
-                        "remote": "https://fuchsia.googlesource.com/fuchsia",
-                        "revision": "c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
-                        "manifest": "fuchsia/manifest",
-                    }
-                ]
-            ),
+        + api.post_process(
+            post_process.MustRun,
+            "push changes.push project/test-project",
         )
+        + api.post_process(
+            post_process.MustRun,
+            "push changes.push roll into fuchsia",
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "update integration.jiri edit",
+            [
+                "-import",
+                "fuchsia=deadbeef",
+                "[START_DIR]/fuchsia/bar-integration/fuchsia/stem",
+            ],
+        )
+    )
+
+    yield (
+        api.test("cherry_pick_second_order")
+        + properties(
+            target_project="petal/foo",
+            target_remote="https://fuchsia.googlesource.com/petal/foo",
+        )
+        + branch_version
+        + version_does_not_exist
+        + api.jiri.project_pins(
+            [
+                {
+                    "name": "bar-integration",
+                    "path": "[START_DIR]/fuchsia/bar-integration",
+                    "remote": "sso://fuchsia/bar-integration",
+                },
+                {
+                    "name": "fuchsia",
+                    "path": "[START_DIR]/fuchsia",
+                    "remote": "https://fuchsia.googlesource.com/fuchsia",
+                    "pin": {
+                        "parent": "bar-integration",
+                        "manifest": "fuchsia/stem",
+                        "is_import": True,
+                    },
+                },
+                {
+                    "name": "vendor/foo",
+                    "path": "[START_DIR]/fuchsia/vendor/foo",
+                    "remote": "sso://fuchsia/vendor/foo",
+                    "pin": {
+                        "parent": "fuchsia",
+                        "manifest": "manifests/platform",
+                        "is_import": True,
+                    },
+                },
+                {
+                    "name": "petal/foo",
+                    "path": "[START_DIR]/fuchsia/vendor/foo/third_party/foo",
+                    "remote": "sso://fuchsia/petal/foo",
+                    "gerrit_host": "https://fuchsia-review.googlesource.com",
+                    "pin": {
+                        "parent": "vendor/foo",
+                        "manifest": "manifests/third_party/all",
+                        "is_import": False,
+                    },
+                },
+            ],
+            step_name="get project info.resolve project pins",
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "update vendor/foo.jiri edit",
+            [
+                "-project",
+                "petal/foo=deadbeef",
+                "[START_DIR]/fuchsia/vendor/foo/manifests/third_party/all",
+            ],
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "update fuchsia.jiri edit",
+            [
+                "-import",
+                "vendor/foo=deadbeef",
+                "[START_DIR]/fuchsia/manifests/platform",
+            ],
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "update integration.jiri edit",
+            [
+                "-import",
+                "fuchsia=deadbeef",
+                "[START_DIR]/fuchsia/bar-integration/fuchsia/stem",
+            ],
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "push changes.push petal/foo",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "push changes.push roll into vendor/foo",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "push changes.push roll into fuchsia",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "push changes.push release",
+        )
+        + api.post_process(post_process.DropExpectation)
     )
 
     yield (
@@ -666,15 +806,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + branch_version
         + version_does_not_exist
-        + api.jiri.read_manifest_element(
-            "infra/recipes",
-            test_output={
-                "manifest": "fuchsia/manifest",
-                "path": "infra/recipes",
-                "gerrithost": "https://fuchsia-review.googlesource.com",
-            },
-            nesting="get project info",
-        )
+        + default_project_pins
     )
 
     yield (
@@ -682,7 +814,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + properties()
         + branch_version
         + version_does_not_exist
-        + project_info
+        + default_project_pins
         + merge_conflict
         + api.post_process(
             post_process.MustRun,
@@ -695,7 +827,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + properties()
         + branch_version
         + version_does_not_exist
-        + project_info
+        + default_project_pins
         + merge_conflict
         + api.step_data(
             "get project info.get change details",
@@ -730,7 +862,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + properties()
         + branch_version
         + version_does_not_exist
-        + project_info
+        + default_project_pins
         + merge_conflict
         + api.step_data(
             "apply 1 cherry-pick.Ia123b.comment on CL Ia123b failure",
@@ -743,16 +875,79 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + properties()
         + branch_version
         + version_does_not_exist
-        + project_info
-        + api.step_data("apply 1 cherry-pick.git push", retcode=1)
+        + default_project_pins
+        + api.step_data("push changes.push test-project", retcode=1)
         + api.post_process(
             post_process.MustRun,
-            "apply 1 cherry-pick.comment on CL Ia123b failure",
+            "push changes.comment on CL Ia123b failure",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "push changes.push release",
         )
     )
 
-    # TODO(fxbug.dev/385378627): Remove this when removing the special case for
-    # treating fuchsia as an <import>.
+    yield (
+        api.test("roll_push_failure", status="INFRA_FAILURE")
+        + properties()
+        + branch_version
+        + version_does_not_exist
+        + api.jiri.project_pins(
+            [
+                {
+                    "name": "bar-integration",
+                    "path": "[START_DIR]/fuchsia/bar-integration",
+                    "remote": "sso://fuchsia/bar-integration",
+                },
+                {
+                    "name": "fuchsia",
+                    "path": "[START_DIR]/fuchsia",
+                    "remote": "https://fuchsia.googlesource.com/fuchsia",
+                    "pin": {
+                        "parent": "bar-integration",
+                        "manifest": "fuchsia/stem",
+                        "is_import": True,
+                    },
+                },
+                {
+                    "name": "project/test-project",
+                    "path": "[START_DIR]/test-project",
+                    "remote": "https://fuchsia.googlesource.com/test-project",
+                    "pin": {
+                        "parent": "fuchsia",
+                        "manifest": "manifests/test-project",
+                        "is_import": False,
+                    },
+                },
+            ],
+            step_name="get project info.resolve project pins",
+        )
+        + api.step_data("push changes.push roll into fuchsia", retcode=1)
+        + api.post_process(
+            post_process.StepCommandRE,
+            "push changes.comment on CL Ia123b failure",
+            [
+                ".*",
+                "set-review",
+                "-host",
+                ".*",
+                "-input",
+                r".*Cherry-pick landed on `releases/targetbranch` in "
+                r"`project/test-project`, but `push roll into fuchsia` into "
+                r"`fuchsia` failed \(unrolled: `fuchsia`, `bar-integration`\)\. "
+                r"Do not retry this cherry-pick; the release branch needs a "
+                r"manual roll:.*",
+                "-output",
+                ".*",
+            ],
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "push changes.push release",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
     yield (
         api.test("fuchsia_dot_git")
         + properties(
@@ -761,13 +956,14 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + branch_version
         + version_does_not_exist
-        + api.jiri.read_manifest_element(
-            "fuchsia",
-            test_output={
-                "manifest": "fuchsia/manifest",
-                "path": ".",
-                "remote": "https://fuchsia.googlesource.com/fuchsia",
-            },
-            nesting="get project info",
+        + default_project_pins
+        + api.post_process(
+            post_process.StepCommandContains,
+            "update integration.jiri edit",
+            [
+                "-import",
+                "fuchsia=deadbeef",
+                "[START_DIR]/fuchsia/bar-integration/fuchsia/stem",
+            ],
         )
     )

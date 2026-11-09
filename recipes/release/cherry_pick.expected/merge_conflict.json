@@ -598,57 +598,53 @@
       "project",
       "-json-output",
       "/path/to/tmp/json",
-      "-list-remote-projects",
-      "test-project"
+      "-list-remote-projects"
     ],
-    "cwd": "[START_DIR]/fuchsia/bar-integration",
-    "name": "get project info.jiri project",
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "get project info.resolve project pins",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"branches\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"(HEAD detached at c22471f)\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    ],@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"test-project/manifest\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"gerrithost\": \"https://fuchsia-review.googlesource.com\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"import_manifest\": \"[START_DIR]/fuchsia/.jiri_manifest\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"[START_DIR]/fuchsia/bar-integration/manifests/minimal\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"bar-integration\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia/bar-integration\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"sso://fuchsia/bar-integration\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"revision\": \"bar-integration_rev\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  },@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"gerrithost\": \"\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"import_manifest\": \"[START_DIR]/fuchsia/bar-integration/fuchsia/stem\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"imported_by\": \"bar-integration\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"[START_DIR]/fuchsia/manifests/platform\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/fuchsia\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"revision\": \"fuchsia_rev\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  },@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"gerrithost\": \"https://fuchsia-review.googlesource.com\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"imported_by\": \"bar-integration\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"[START_DIR]/fuchsia/bar-integration/infra/recipes\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"infra/recipes\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia/infra/recipes\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/infra/recipes\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"revision\": \"infra/recipes_rev\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  },@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"gerrithost\": \"https://fuchsia-review.googlesource.com\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"imported_by\": \"bar-integration\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"manifest\": \"[START_DIR]/fuchsia/bar-integration/fuchsia/manifest\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"test-project\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia/bar-integration/test-project\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"test-project\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia/test-project\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/test-project\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"revision\": \"test-project_rev\"@@@",
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
-      "-vv",
-      "-time",
-      "-timefile",
-      "/path/to/tmp/",
-      "-j=8",
-      "manifest",
-      "-element",
-      "test-project",
-      "-template",
-      "{\n  \"gerrithost\": \"{{.GerritHost}}\",\n  \"githooks\": \"{{.GitHooks}}\",\n  \"historydepth\": \"{{.HistoryDepth}}\",\n  \"name\": \"{{.Name}}\",\n  \"path\": \"{{.Path}}\",\n  \"remote\": \"{{.Remote}}\",\n  \"revision\": \"{{.Revision}}\"\n}",
-      "test-project/manifest"
-    ],
-    "cwd": "[START_DIR]/fuchsia/bar-integration",
-    "name": "get project info.read manifest for test-project",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"gerrithost\": \"https://fuchsia-review.googlesource.com\",@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"manifest\": \"fuchsia/manifest\",@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"path\": \"test-project\"@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
     ]
@@ -678,7 +674,6 @@
       "RECIPE_MODULE[fuchsia::gerrit]/resources/cipd.ensure",
       "/path/to/tmp/"
     ],
-    "cwd": "[START_DIR]/fuchsia/bar-integration",
     "infra_step": true,
     "name": "get project info.ensure infra/tools/luci/gerrit/${platform}.get packages.read ensure file",
     "~followup_annotations": [
@@ -706,7 +701,6 @@
       "0o777",
       "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
-    "cwd": "[START_DIR]/fuchsia/bar-integration",
     "infra_step": true,
     "name": "get project info.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure package directory",
     "~followup_annotations": [
@@ -726,7 +720,6 @@
       "-json-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia/bar-integration",
     "infra_step": true,
     "name": "get project info.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure_installed",
     "~followup_annotations": [
@@ -755,7 +748,6 @@
       "-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia/bar-integration",
     "infra_step": true,
     "name": "get project info.get change details",
     "timeout": 600,
@@ -794,42 +786,6 @@
     ]
   },
   {
-    "cmd": [
-      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
-      "-vv",
-      "-time",
-      "-timefile",
-      "/path/to/tmp/",
-      "-j=8",
-      "project",
-      "-json-output",
-      "/path/to/tmp/json",
-      "fuchsia"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "infra_step": true,
-    "name": "apply 1 cherry-pick.jiri project",
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
-      "@@@STEP_LOG_LINE@json.output@[@@@",
-      "@@@STEP_LOG_LINE@json.output@  {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"branches\": [@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"(HEAD detached at c22471f)\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    ],@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia/fuchsia\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"fuchsia\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/fuchsia\",@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@]@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
-    ]
-  },
-  {
     "cmd": [],
     "name": "apply 1 cherry-pick.Ia123b",
     "~followup_annotations": [
@@ -843,7 +799,7 @@
       "rev-parse",
       "HEAD"
     ],
-    "cwd": "[START_DIR]/fuchsia/bar-integration/test-project",
+    "cwd": "[START_DIR]/fuchsia/test-project",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "4",
@@ -871,7 +827,7 @@
       "origin",
       "foo"
     ],
-    "cwd": "[START_DIR]/fuchsia/bar-integration/test-project",
+    "cwd": "[START_DIR]/fuchsia/test-project",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "4",
@@ -896,7 +852,7 @@
       "cherry-pick",
       "foo"
     ],
-    "cwd": "[START_DIR]/fuchsia/bar-integration/test-project",
+    "cwd": "[START_DIR]/fuchsia/test-project",
     "env": {
       "GIT_ADVICE": "0",
       "GIT_CONFIG_COUNT": "4",
@@ -927,7 +883,7 @@
       "-output",
       "/path/to/tmp/json"
     ],
-    "cwd": "[START_DIR]/fuchsia/bar-integration/test-project",
+    "cwd": "[START_DIR]/fuchsia/test-project",
     "infra_step": true,
     "name": "apply 1 cherry-pick.Ia123b.comment on CL Ia123b failure",
     "timeout": 600,
