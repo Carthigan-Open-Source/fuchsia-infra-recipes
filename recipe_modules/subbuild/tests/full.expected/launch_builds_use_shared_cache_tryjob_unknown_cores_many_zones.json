@@ -5,7 +5,7 @@
     "~followup_annotations": [
       "@@@STEP_LINK@builder-subbuild1@https://ci.chromium.org/b/8945511751514863186@@@",
       "@@@STEP_LINK@builder-subbuild2@https://ci.chromium.org/b/8945511751514863187@@@",
-      "@@@SET_BUILD_PROPERTY@shared_cache_quota_checked@{\"us-central1\": {\"available_gb\": 50000.0, \"limit_gb\": 100000.0, \"quota_healthy\": true, \"usage_gb\": 50000.0}, \"us-west1\": {\"available_gb\": 50000.0, \"limit_gb\": 100000.0, \"quota_healthy\": true, \"usage_gb\": 50000.0}}@@@",
+      "@@@SET_BUILD_PROPERTY@shared_cache_quota_checked@{\"us-central1\": {\"available_gb\": 50000.0, \"limit_gb\": 100000.0, \"quota_healthy\": true, \"usage_gb\": 50000.0}, \"us-east1\": {\"available_gb\": 50000.0, \"limit_gb\": 100000.0, \"quota_healthy\": true, \"usage_gb\": 50000.0}}@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
   },
@@ -179,7 +179,7 @@
       "-log-level",
       "info",
       "--zones",
-      "us-central1-a,us-central1-b,us-central1-c,us-east1-b,us-east1-c,us-east1-d,us-west1-a,us-west1-b,us-west1-c"
+      "us-central1-a,us-central1-b,us-central1-c,us-east1-b,us-east1-c,us-east1-d"
     ],
     "infra_step": true,
     "luci_context": {
@@ -198,8 +198,8 @@
     "timeout": 60,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@Valid zones: us-central1-a, us-central1-b, us-central1-c, us-west1-a, us-west1-b, us-west1-c@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text[stdout]@us-central1-a,us-central1-b,us-central1-c,us-west1-a,us-west1-b,us-west1-c@@@",
+      "@@@STEP_TEXT@Valid zones: us-central1-a, us-central1-b, us-central1-c, us-east1-b, us-east1-c, us-east1-d@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stdout]@us-central1-a,us-central1-b,us-central1-c,us-east1-b,us-east1-c,us-east1-d@@@",
       "@@@STEP_LOG_END@raw_io.output_text[stdout]@@@",
       "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
     ]
@@ -365,7 +365,7 @@
       "compute",
       "regions",
       "describe",
-      "us-west1",
+      "us-east1",
       "--project=fuchsia-infra",
       "--format=json"
     ],
@@ -382,7 +382,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "launch builds.check SSD quota for us-west1",
+    "name": "launch builds.check SSD quota for us-east1",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@Available SSD: 50000 GB (limit: 100000 GB, usage: 50000 GB)@@@",
@@ -436,7 +436,7 @@
       "-log-level",
       "info",
       "--zones",
-      "us-central1-a,us-central1-b,us-central1-c,us-east1-b,us-east1-c,us-east1-d,us-west1-a,us-west1-b,us-west1-c"
+      "us-central1-a,us-central1-b,us-central1-c,us-east1-b,us-east1-c,us-east1-d"
     ],
     "infra_step": true,
     "luci_context": {
@@ -455,8 +455,8 @@
     "timeout": 60,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_TEXT@Valid zones: us-central1-a, us-central1-b, us-central1-c, us-west1-a, us-west1-b, us-west1-c@@@",
-      "@@@STEP_LOG_LINE@raw_io.output_text[stdout]@us-central1-a,us-central1-b,us-central1-c,us-west1-a,us-west1-b,us-west1-c@@@",
+      "@@@STEP_TEXT@Valid zones: us-central1-a, us-central1-b, us-central1-c, us-east1-b, us-east1-c, us-east1-d@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stdout]@us-central1-a,us-central1-b,us-central1-c,us-east1-b,us-east1-c,us-east1-d@@@",
       "@@@STEP_LOG_END@raw_io.output_text[stdout]@@@",
       "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
     ]
@@ -482,7 +482,7 @@
       }
     },
     "name": "launch builds.schedule",
-    "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"try\", \"builder\": \"builder-subbuild1\", \"project\": \"fuchsia\"}, \"dimensions\": [{\"expiration\": \"120s\", \"key\": \"zone\", \"value\": \"us-central1-a|us-central1-b|us-central1-c|us-west1-a\"}], \"experimental\": \"NO\", \"experiments\": {\"luci.buildbucket.parent_tracking\": false}, \"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\", \"gerritChanges\": [{\"change\": \"123456\", \"host\": \"fuchsia-review.googlesource.com\", \"patchset\": \"7\", \"project\": \"fuchsia\"}], \"properties\": {\"integration_base_revision\": \"abc123\", \"parent_id\": \"parentid\", \"shared_cache_zone\": \"us-central1-a\", \"use_shared_cache\": \"true\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001337\", \"swarming\": {\"parentRunId\": \"fake-task-id\"}, \"tags\": [{\"key\": \"cq_experimental\", \"value\": \"false\"}, {\"key\": \"hide-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"parent_buildbucket_id\", \"value\": \"8945511751514863184\"}, {\"key\": \"skip-retry-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}, {\"scheduleBuild\": {\"builder\": {\"bucket\": \"try\", \"builder\": \"builder-subbuild2\", \"project\": \"fuchsia\"}, \"dimensions\": [{\"expiration\": \"120s\", \"key\": \"zone\", \"value\": \"us-central1-b|us-central1-c|us-west1-a|us-west1-b\"}], \"experimental\": \"NO\", \"experiments\": {\"luci.buildbucket.parent_tracking\": false}, \"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\", \"gerritChanges\": [{\"change\": \"123456\", \"host\": \"fuchsia-review.googlesource.com\", \"patchset\": \"7\", \"project\": \"fuchsia\"}], \"properties\": {\"integration_base_revision\": \"abc123\", \"parent_id\": \"parentid\", \"shared_cache_zone\": \"us-central1-b\", \"use_shared_cache\": \"true\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-00000000133a\", \"swarming\": {\"parentRunId\": \"fake-task-id\"}, \"tags\": [{\"key\": \"cq_experimental\", \"value\": \"false\"}, {\"key\": \"hide-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"parent_buildbucket_id\", \"value\": \"8945511751514863184\"}, {\"key\": \"skip-retry-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
+    "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"try\", \"builder\": \"builder-subbuild1\", \"project\": \"fuchsia\"}, \"dimensions\": [{\"expiration\": \"120s\", \"key\": \"zone\", \"value\": \"us-central1-a|us-central1-b|us-central1-c|us-east1-b\"}], \"experimental\": \"NO\", \"experiments\": {\"luci.buildbucket.parent_tracking\": false}, \"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\", \"gerritChanges\": [{\"change\": \"123456\", \"host\": \"fuchsia-review.googlesource.com\", \"patchset\": \"7\", \"project\": \"fuchsia\"}], \"properties\": {\"integration_base_revision\": \"abc123\", \"parent_id\": \"parentid\", \"shared_cache_zone\": \"us-central1-a\", \"use_shared_cache\": \"true\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001337\", \"swarming\": {\"parentRunId\": \"fake-task-id\"}, \"tags\": [{\"key\": \"cq_experimental\", \"value\": \"false\"}, {\"key\": \"hide-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"parent_buildbucket_id\", \"value\": \"8945511751514863184\"}, {\"key\": \"skip-retry-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}, {\"scheduleBuild\": {\"builder\": {\"bucket\": \"try\", \"builder\": \"builder-subbuild2\", \"project\": \"fuchsia\"}, \"dimensions\": [{\"expiration\": \"120s\", \"key\": \"zone\", \"value\": \"us-central1-b|us-central1-c|us-east1-b|us-east1-c\"}], \"experimental\": \"NO\", \"experiments\": {\"luci.buildbucket.parent_tracking\": false}, \"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\", \"gerritChanges\": [{\"change\": \"123456\", \"host\": \"fuchsia-review.googlesource.com\", \"patchset\": \"7\", \"project\": \"fuchsia\"}], \"properties\": {\"integration_base_revision\": \"abc123\", \"parent_id\": \"parentid\", \"shared_cache_zone\": \"us-central1-b\", \"use_shared_cache\": \"true\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-00000000133a\", \"swarming\": {\"parentRunId\": \"fake-task-id\"}, \"tags\": [{\"key\": \"cq_experimental\", \"value\": \"false\"}, {\"key\": \"hide-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"parent_buildbucket_id\", \"value\": \"8945511751514863184\"}, {\"key\": \"skip-retry-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -523,7 +523,7 @@
       "@@@STEP_LOG_LINE@request@          {@@@",
       "@@@STEP_LOG_LINE@request@            \"expiration\": \"120s\",@@@",
       "@@@STEP_LOG_LINE@request@            \"key\": \"zone\",@@@",
-      "@@@STEP_LOG_LINE@request@            \"value\": \"us-central1-a|us-central1-b|us-central1-c|us-west1-a\"@@@",
+      "@@@STEP_LOG_LINE@request@            \"value\": \"us-central1-a|us-central1-b|us-central1-c|us-east1-b\"@@@",
       "@@@STEP_LOG_LINE@request@          }@@@",
       "@@@STEP_LOG_LINE@request@        ],@@@",
       "@@@STEP_LOG_LINE@request@        \"experimental\": \"NO\",@@@",
@@ -584,7 +584,7 @@
       "@@@STEP_LOG_LINE@request@          {@@@",
       "@@@STEP_LOG_LINE@request@            \"expiration\": \"120s\",@@@",
       "@@@STEP_LOG_LINE@request@            \"key\": \"zone\",@@@",
-      "@@@STEP_LOG_LINE@request@            \"value\": \"us-central1-b|us-central1-c|us-west1-a|us-west1-b\"@@@",
+      "@@@STEP_LOG_LINE@request@            \"value\": \"us-central1-b|us-central1-c|us-east1-b|us-east1-c\"@@@",
       "@@@STEP_LOG_LINE@request@          }@@@",
       "@@@STEP_LOG_LINE@request@        ],@@@",
       "@@@STEP_LOG_LINE@request@        \"experimental\": \"NO\",@@@",

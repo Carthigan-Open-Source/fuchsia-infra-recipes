@@ -35,6 +35,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
 
 def RunSteps(api: DEPS) -> None:
     # Exercises main entry points
+    assert len(api.gce_disk_manager.default_snapshot_zones) == 6
     api.gce_disk_manager.mount_shared_cache(
         "test mount shared cache",
         "fake.x64-asan-subbuild",

@@ -16,6 +16,8 @@ DEFAULT_SOURCE_DISKS: int = 2
 DEFAULT_MAX_ATTEMPTS: int = 3
 
 # Candidate GCP zones where Fuchsia shared cache builders and snapshots reside.
+# Restricted to the 6 primary zones in us-central1 and us-east1 where the C3/C3D
+# shared-cache compiler fleet is deployed.
 # Scoping get-valid-snapshot-zones to these zones avoids global AggregatedList
 # RPCs across all GCP regions and allows individual zone errors to be tolerated.
 DEFAULT_SNAPSHOT_ZONES: tuple[str, ...] = (
@@ -25,9 +27,6 @@ DEFAULT_SNAPSHOT_ZONES: tuple[str, ...] = (
     "us-east1-b",
     "us-east1-c",
     "us-east1-d",
-    "us-west1-a",
-    "us-west1-b",
-    "us-west1-c",
 )
 
 # Step timeouts in seconds for GCE operations based on ~2x p99 latency rounded
@@ -75,6 +74,10 @@ class GCEDiskManager(recipe_api.RecipeApi):
     def cache_type(self) -> str | None:
         """Classification of the active cache disk."""
         return self._cache_type
+
+    @property
+    def default_snapshot_zones(self) -> tuple[str, ...]:
+        return DEFAULT_SNAPSHOT_ZONES
 
     @property
     def MOUNT_PATH(self) -> config_types.Path:

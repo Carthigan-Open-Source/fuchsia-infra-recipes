@@ -457,6 +457,8 @@ class SubbuildApi(recipe_api.RecipeApi):
                 "Cores or compiler_size dimension is required to query active zones"
             )
 
+        allowed_zones = self.m.gce_disk_manager.default_snapshot_zones
+
         if compiler_size:
             queries = [
                 (
@@ -488,7 +490,9 @@ class SubbuildApi(recipe_api.RecipeApi):
                 if bot.is_dead or bot.quarantined or not bot.dimensions:
                     continue
                 for zone in bot.dimensions.get("zone", []):
-                    if _GCE_ZONE_PATTERN.match(zone):
+                    if _GCE_ZONE_PATTERN.match(zone) and (
+                        not allowed_zones or zone in allowed_zones
+                    ):
                         zones.add(zone)
 
         result = sorted(zones)
