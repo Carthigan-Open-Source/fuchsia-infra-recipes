@@ -21,17 +21,22 @@ message InputProperties {
   string remote = 3;
 
   // The ref of the remote manifest repository to roll into. If empty,
-  // defaults to main.
+  // defaults to main. Also used as `roll_options.upstream_ref` if that is
+  // unset.
   string remote_ref = 4;
 
-  // Mapping from manifest path (relative to `project`) to list of packages that
-  // are pinned in that manifest and should be rolled.
+  // Mapping from manifest path (relative to `manifest_project`) to list of
+  // packages that are pinned in that manifest and should be rolled. Package
+  // names may contain CIPD platform variables (e.g. `${platform}`), which are
+  // expanded using the platforms specified in the manifest.
   map<string, google.protobuf.ListValue> packages_by_manifest = 5;
 
-  // The subset of packages that must have the specified ref.
+  // The subset of packages that must have `ref` set on the version being
+  // rolled to. Must be a subset of the packages in `packages_by_manifest`.
   repeated string packages_requiring_ref = 6;
 
-  // Jiri attribute to match debug symbol packages.
+  // Jiri attribute to match debug symbol packages. Only used if
+  // `preroll_debug_symbol_gcs_buckets` is set. Defaults to "debug-symbols".
   string debug_symbol_attribute = 7;
 
   // GCS buckets to upload debug symbols to prior to starting roll.
@@ -47,11 +52,12 @@ message InputProperties {
   // Line of text to divide the commit header and body from the footers.
   string commit_divider = 11;
 
-  // A CIPD tag prefix common to all $packages where a common version can be
-  // extracted.
+  // A CIPD tag name common to all packages in `packages_by_manifest` from
+  // which a common version can be extracted. Defaults to "version".
   string tag = 12;
 
-  // A common CIPD ref to resolve when rolling a set of packages.
+  // A common CIPD ref to resolve when rolling a set of packages. Defaults to
+  // "latest".
   string ref = 13;
 
   // A list of test multipliers to pass into the roll CL's MULTIPLY footer.
@@ -66,10 +72,13 @@ message InputProperties {
   // General options for creating the roll CL.
   recipe_modules.fuchsia.auto_roller.Options roll_options = 16;
 
-  // Link to a playbook or other type of document.
+  // Extra content to include in the roll commit message, e.g. a link to a
+  // playbook or other type of document.
   string extra_commit_message_content = 17;
 
-  // The allowlisted service account(s) associated with uploading to a specific package path.
+  // The allowlisted service account(s) that may have uploaded the package
+  // versions being rolled. If empty, any service account is allowed (but the
+  // uploader must still be a service account).
   repeated string allowed_package_uploaders = 18;
 
   // The name of the Jiri project in the checkout that contains the manifests to
