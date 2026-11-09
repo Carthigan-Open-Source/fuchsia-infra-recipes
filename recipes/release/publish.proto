@@ -22,11 +22,14 @@ message InputProperties {
   repeated ChannelInfo channels = 1;
 
   // Builders to compute last-known-good-revision, which will be used to derive
-  // the release version.
+  // the release version. The derived version is synthetic, of the form
+  // 0.0.0.<commit count of the LKG revision>.
+  // Must be combined with `remote`.
   // Mutually exclusive with `release_version` and `target_branch`.
   repeated string lkg_builders = 2;
 
-  // Release version to publish.
+  // Release version to publish, e.g. "1.20210101.0.1". The
+  // "refs/tags/releases/<release_version>" tag is checked out from `remote`.
   // Mutually exclusive with `lkg_builders` or `target_branch`.
   string release_version = 3;
 
@@ -37,22 +40,27 @@ message InputProperties {
   // Mutually exclusive with `lkg_builders` or `release_version`.
   string target_branch = 4;
 
-  // API host override to pass to publish tool.
+  // API host override to pass to publish tool. If unset, the tool's default
+  // host is used.
   string publish_host = 5;
 
-  // Rollout percentage from (0, 100].
+  // Rollout percentage from (0, 100]. If unset (0), the publish tool's default
+  // is used.
   int32 rollout_pct = 6;
 
   // Whether to request urgent update(s).
   bool urgent_update = 7;
 
-  // Remote integration manifest repository.
-  // Must be combined with `target_branch`.
+  // Remote integration manifest repository, checked out to resolve the
+  // release version. May be an sso:// URL.
+  // Required if `lkg_builders` or `target_branch` is set; also used to check
+  // out the release tag when `release_version` is set.
   string remote = 8;
 
-  // Whether to request to stop all updates to devices.
+  // Whether to request to stop all updates to devices. If set, a stop-rollout
+  // request is sent instead of a release proposal for each channel.
   bool stop_rollout = 9;
 
-  // Whether to use GI build or not.
+  // If true, publish a non-GI build instead of a GI build.
   bool no_gi_build = 10;
 }
