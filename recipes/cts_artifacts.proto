@@ -10,10 +10,15 @@ message InputProperties {
   // Jiri manifest to use.
   string manifest = 1;
 
-  // Remote manifest repository.
+  // Remote manifest repository. Also recorded as the source repository in the
+  // uploaded CIPD package's metadata.
   string remote = 2;
 
-  // The CIPD path to upload CTS artifacts to.
+  // The CIPD path to upload CTS artifacts to. The package is tagged with the
+  // input gitiles commit's git_revision and gets the "latest" ref, or, for
+  // builds on integration release or compat branches, a ref named after the
+  // branch (e.g. "releases/foo" -> "foo", "compat/5" -> "compat/5"). A
+  // "canary" ref also sets "latest".
   string cipd_package = 3;
 
   // A path within the checkout to a fint parameters file.
