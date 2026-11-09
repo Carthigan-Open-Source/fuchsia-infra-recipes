@@ -9,12 +9,13 @@ package recipes.fuchsia.recipes;
 import "recipe_modules/fuchsia/recipe_testing/options.proto";
 
 message InputProperties {
-  // Remote manifest repository.
+  // URL of the recipes repository to check out and test.
   string remote = 1;
 
-  // Finish after unit tests.
+  // Finish after lint and unit tests, skipping the recipe tests that launch
+  // affected builders.
   bool unittest_only = 2;
 
-  // Recipe testing parameters.
+  // Recipe testing parameters. Ignored if `unittest_only` is set.
   recipe_modules.fuchsia.recipe_testing.Options recipe_testing_options = 3;
 }
