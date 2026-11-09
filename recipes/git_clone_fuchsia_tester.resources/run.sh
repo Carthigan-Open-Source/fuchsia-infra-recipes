@@ -14,7 +14,7 @@ git clone https://fuchsia.googlesource.com/fuchsia "${tmp_dir}/fuchsia"
 cd "${tmp_dir}/fuchsia"
 
 # Check out an arbitrary old commit that supported `fx sync`.
-git checkout ca224aa28ad4b3a57f26f09220ad9e25bc295aa8
+git checkout 2d0e8f83d919b0761110f1a55a284f25108f8230
 ./scripts/fx set minimal.x64
 
 if [[ ! -d third_party/pigweed/src || ! -e third_party/pigweed/src/.git ]]; then
@@ -23,8 +23,8 @@ if [[ ! -d third_party/pigweed/src || ! -e third_party/pigweed/src/.git ]]; then
 fi
 # Ensure `fx set` fetched the correct version of pigweed.
 pigweed_rev="$(git -C third_party/pigweed/src rev-parse HEAD)"
-if [[ "${pigweed_rev}" != "312e7b9aa44745801b1ada9a29c093576a739bee" ]]; then
-  echo "ERROR: Expected third_party/pigweed/src/ at 312e7b9aa44745801b1ada9a29c093576a739bee, got ${pigweed_rev}" >&2
+if [[ "${pigweed_rev}" != "dd2d565e04eabf8aef0f8318e63cbf481f4b3826" ]]; then
+  echo "ERROR: Expected third_party/pigweed/src/ at dd2d565e04eabf8aef0f8318e63cbf481f4b3826, got ${pigweed_rev}" >&2
   exit 1
 fi
 
