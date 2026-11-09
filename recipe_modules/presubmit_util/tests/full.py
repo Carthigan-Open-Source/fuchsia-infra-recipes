@@ -6,19 +6,13 @@ from __future__ import annotations
 
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any
-
-from google.protobuf import json_format
 
 from recipe_engine import recipe_api, recipe_test_api
 
 from PB.recipe_modules.fuchsia.presubmit_util.options import DownstreamProject, Options
 from PB.recipe_modules.fuchsia.presubmit_util.tests.full import InputProperties
 
-from RECIPE_MODULES.fuchsia import (
-    auto_roller as auto_roller_module,
-    presubmit_util as presubmit_util_module,
-)
+from RECIPE_MODULES.fuchsia import presubmit_util as presubmit_util_module
 from RECIPE_MODULES.recipe_engine import (
     buildbucket as buildbucket_module,
     json as json_module,
@@ -33,7 +27,6 @@ class DEPS(recipe_api.RecipeScriptApi):
 
 @dataclass
 class TEST_DEPS(recipe_test_api.RecipeTestApi):
-    auto_roller: auto_roller_module.TEST_API
     buildbucket: buildbucket_module.TEST_API
     json: json_module.TEST_API
     presubmit_util: presubmit_util_module.TEST_API
@@ -94,28 +87,25 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         patchset_number: int | None = None,
         include_sub_invs: bool | None = None,
         labels_to_set: Mapping[str, int] | None = None,
-    ) -> dict[str, Any]:
+    ) -> DownstreamProject:
         kwargs = {}
         if labels_to_set is not None:
             kwargs["labels_to_set"] = labels_to_set
         if presubmit_trigger_label is not None:
             kwargs["presubmit_trigger_label"] = presubmit_trigger_label
-        return json_format.MessageToDict(
-            DownstreamProject(
-                name=name,
-                gerrit_host=gerrit_host,
-                gerrit_project=gerrit_project,
-                ref=ref,
-                tryjobs=tryjobs or [],
-                tryjobs_gerrit_host=tryjobs_gerrit_host,
-                presubmit_status_gerrit_label=presubmit_status_gerrit_label,
-                update_script=update_script,
-                change_number=change_number,
-                patchset_number=patchset_number,
-                include_sub_invs=include_sub_invs,
-                **kwargs,
-            ),
-            preserving_proto_field_name=True,
+        return DownstreamProject(
+            name=name,
+            gerrit_host=gerrit_host,
+            gerrit_project=gerrit_project,
+            ref=ref,
+            tryjobs=tryjobs or [],
+            tryjobs_gerrit_host=tryjobs_gerrit_host,
+            presubmit_status_gerrit_label=presubmit_status_gerrit_label,
+            update_script=update_script,
+            change_number=change_number,
+            patchset_number=patchset_number,
+            include_sub_invs=include_sub_invs,
+            **kwargs,
         )
 
     create_cl_test_data = api.presubmit_util.create_cl("foo_external_presubmit")
@@ -138,9 +128,11 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("gclient_override_with_explicit_tryjobs")
         + api.properties(
-            use_gclient_override=True,
-            use_file_edits=True,
-            downstream_projects=[downstream_project(tryjobs=tryjobs)],
+            InputProperties(
+                use_gclient_override=True,
+                use_file_edits=True,
+                downstream_projects=[downstream_project(tryjobs=tryjobs)],
+            )
         )
         + create_cl_test_data
         + api.presubmit_util.trigger_tryjobs(
@@ -155,12 +147,14 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("tryjobs_with_hardcoded_change_num_and_patchset_num")
         + api.properties(
-            use_gclient_override=True,
-            downstream_projects=[
-                downstream_project(
-                    tryjobs=tryjobs, change_number=123456, patchset_number=1
-                )
-            ],
+            InputProperties(
+                use_gclient_override=True,
+                downstream_projects=[
+                    downstream_project(
+                        tryjobs=tryjobs, change_number=123456, patchset_number=1
+                    )
+                ],
+            )
         )
         + api.presubmit_util.trigger_tryjobs(
             "foo_external_presubmit",
@@ -174,13 +168,15 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("extra_downstream_tests")
         + api.properties(
-            use_gclient_override=True,
-            extra_downstream_tests=["foo", "bar"],
-            downstream_projects=[
-                downstream_project(
-                    tryjobs=tryjobs, change_number=123456, patchset_number=1
-                )
-            ],
+            InputProperties(
+                use_gclient_override=True,
+                extra_downstream_tests=["foo", "bar"],
+                downstream_projects=[
+                    downstream_project(
+                        tryjobs=tryjobs, change_number=123456, patchset_number=1
+                    )
+                ],
+            )
         )
         + api.presubmit_util.trigger_tryjobs(
             "foo_external_presubmit",
@@ -203,8 +199,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             tryjob_msgs=passed_tryjob_msgs,
         )
         + api.properties(
-            use_package_overrides=True,
-            downstream_projects=[downstream_project(tryjobs=tryjobs)],
+            InputProperties(
+                use_package_overrides=True,
+                downstream_projects=[downstream_project(tryjobs=tryjobs)],
+            )
         )
     )
     yield (
@@ -212,16 +210,20 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + create_cl_test_data
         + api.presubmit_util.wait_for_presubmit("foo_external_presubmit")
         + api.properties(
-            use_file_edits=True,
-            use_package_overrides=True,
-            downstream_projects=[downstream_project()],
+            InputProperties(
+                use_file_edits=True,
+                use_package_overrides=True,
+                downstream_projects=[downstream_project()],
+            )
         )
     )
     yield (
         api.test("failed_presubmit", status="FAILURE")
         + api.properties(
-            use_file_edits=True,
-            downstream_projects=[downstream_project()],
+            InputProperties(
+                use_file_edits=True,
+                downstream_projects=[downstream_project()],
+            )
         )
         + create_cl_test_data
         + api.presubmit_util.wait_for_presubmit("foo_external_presubmit", success=False)
@@ -229,8 +231,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("presubmit_timeout", status="FAILURE")
         + api.properties(
-            use_file_edits=True,
-            downstream_projects=[downstream_project()],
+            InputProperties(
+                use_file_edits=True,
+                downstream_projects=[downstream_project()],
+            )
         )
         + create_cl_test_data
         + api.presubmit_util.wait_for_presubmit(
@@ -241,9 +245,11 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         api.test("failed_tryjobs", status="FAILURE")
         + create_cl_test_data
         + api.properties(
-            use_gclient_override=True,
-            use_file_edits=True,
-            downstream_projects=[downstream_project(tryjobs=tryjobs)],
+            InputProperties(
+                use_gclient_override=True,
+                use_file_edits=True,
+                downstream_projects=[downstream_project(tryjobs=tryjobs)],
+            )
         )
         + api.presubmit_util.trigger_tryjobs(
             "foo_external_presubmit",
@@ -260,24 +266,24 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.presubmit_util.wait_for_presubmit("bar_external_presubmit")
         + api.presubmit_util.wait_for_presubmit("foo_external_presubmit")
         + api.properties(
-            use_file_edits=True,
-            downstream_projects=[
-                downstream_project(),
-                downstream_project(
-                    name="bar_external_presubmit",
-                    tryjobs_gerrit_host="bar-review.googlesource.com",
-                ),
-            ],
+            InputProperties(
+                use_file_edits=True,
+                downstream_projects=[
+                    downstream_project(),
+                    downstream_project(
+                        name="bar_external_presubmit",
+                        tryjobs_gerrit_host="bar-review.googlesource.com",
+                    ),
+                ],
+            )
         )
     )
     yield (
         api.test("project_with_update_script")
         + api.properties(
-            downstream_projects=[downstream_project(update_script="update.sh")],
-            roll_options=api.auto_roller.Options(
-                remote="https://example.googlesource.com/foo", dry_run=True
-            ),
-            wait_for_presubmit=False,
+            InputProperties(
+                downstream_projects=[downstream_project(update_script="update.sh")],
+            )
         )
         + api.step_data(
             "trigger presubmits.foo_external_presubmit: run update_script.get change details",
@@ -295,16 +301,14 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("project_with_update_script_commit_queue_zero")
         + api.properties(
-            downstream_projects=[
-                downstream_project(
-                    update_script="update.sh",
-                    labels_to_set={"Commit-Queue": 0},
-                )
-            ],
-            roll_options=api.auto_roller.Options(
-                remote="https://example.googlesource.com/foo", dry_run=True
-            ),
-            wait_for_presubmit=False,
+            InputProperties(
+                downstream_projects=[
+                    downstream_project(
+                        update_script="update.sh",
+                        labels_to_set={"Commit-Queue": 0},
+                    )
+                ],
+            )
         )
         + api.step_data(
             "trigger presubmits.foo_external_presubmit: run update_script.get change details",
@@ -321,16 +325,14 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("project_with_update_script_trigger_label")
         + api.properties(
-            downstream_projects=[
-                downstream_project(
-                    update_script="update.sh",
-                    presubmit_trigger_label="Test-Trigger",
-                )
-            ],
-            roll_options=api.auto_roller.Options(
-                remote="https://example.googlesource.com/foo", dry_run=True
-            ),
-            wait_for_presubmit=False,
+            InputProperties(
+                downstream_projects=[
+                    downstream_project(
+                        update_script="update.sh",
+                        presubmit_trigger_label="Test-Trigger",
+                    )
+                ],
+            )
         )
         + api.step_data(
             "trigger presubmits.foo_external_presubmit: run update_script.get change details",
@@ -348,10 +350,14 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("downstream_try_with_sub_invs")
         + api.properties(
-            use_file_edits=True,
-            downstream_projects=[
-                downstream_project(name="foo_external_presubmit", include_sub_invs=True)
-            ],
+            InputProperties(
+                use_file_edits=True,
+                downstream_projects=[
+                    downstream_project(
+                        name="foo_external_presubmit", include_sub_invs=True
+                    )
+                ],
+            )
         )
         + api.buildbucket.try_build(
             project="fuchsia",
@@ -366,10 +372,14 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("downstream_ci_with_sub_invs")
         + api.properties(
-            use_file_edits=True,
-            downstream_projects=[
-                downstream_project(name="foo_external_presubmit", include_sub_invs=True)
-            ],
+            InputProperties(
+                use_file_edits=True,
+                downstream_projects=[
+                    downstream_project(
+                        name="foo_external_presubmit", include_sub_invs=True
+                    )
+                ],
+            )
         )
         + api.buildbucket.ci_build(
             project="fuchsia",
@@ -383,12 +393,14 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("commit_queue_zero")
         + api.properties(
-            use_file_edits=True,
-            downstream_projects=[
-                downstream_project(
-                    labels_to_set={"Commit-Queue": 0},
-                )
-            ],
+            InputProperties(
+                use_file_edits=True,
+                downstream_projects=[
+                    downstream_project(
+                        labels_to_set={"Commit-Queue": 0},
+                    )
+                ],
+            )
         )
         + create_cl_test_data
     )
