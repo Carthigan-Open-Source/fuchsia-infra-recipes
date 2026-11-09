@@ -7,12 +7,14 @@ syntax = "proto3";
 package recipes.fuchsia.contrib.buildbucket_trigger;
 
 message InputProperties {
-  // List of builders to trigger.
+  // List of builders to trigger. Builders are in the same project and bucket
+  // as the current build.
   repeated string builders = 1;
 
-  // Delay between requests when waiting.
+  // Delay in seconds between requests when waiting for the builds to end.
+  // Defaults to 60 if unset.
   int32 interval = 2;
 
-  // Time to wait for the builds to end.
+  // Time in seconds to wait for the builds to end. Defaults to 3600 if unset.
   int32 timeout = 3;
 }
