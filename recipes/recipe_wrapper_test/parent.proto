@@ -10,10 +10,13 @@ message InputProperties {
   // The repository containing the recipe_wrapper tool.
   string repo = 1;
 
-  // The Go package corresponding to the recipe_wrapper executable.
+  // The Go package corresponding to the recipe_wrapper executable. Passed to
+  // `go build` from the root of the `repo` checkout.
   string go_package = 2;
 
   // Name of the child builder. It's assumed to be in the same LUCI project
-  // and bucket as the parent.
+  // and bucket as the parent. The child build is not scheduled via
+  // Buildbucket; recipe_wrapper runs it locally as a sub-build using this
+  // builder's identity.
   string child_builder = 3;
 }
