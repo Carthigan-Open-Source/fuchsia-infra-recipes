@@ -1921,7 +1921,7 @@
       "[START_DIR]/fuchsia-infra-recipes/recipes.py",
       "lint",
       "--allowlist",
-      "^shlex$"
+      "^(graphlib|shlex)$"
     ],
     "cwd": "[START_DIR]/fuchsia-infra-recipes",
     "luci_context": {

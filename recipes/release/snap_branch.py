@@ -18,6 +18,7 @@ Options
 
 from __future__ import annotations
 
+import graphlib
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from urllib.parse import urlparse
@@ -46,7 +47,6 @@ from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.recipe_engine import (
     context as context_module,
     file as file_module,
-    path as path_module,
     properties as properties_module,
     raw_io as raw_io_module,
     step as step_module,
@@ -63,7 +63,6 @@ class DEPS(recipe_api.RecipeScriptApi):
     git_checkout: git_checkout_module.API
     jiri: jiri_module.API
     lkg: lkg_module.API
-    path: path_module.API
     raw_result: raw_result_module.API
     release: release_module.API
     sso: sso_module.API
@@ -74,37 +73,13 @@ class DEPS(recipe_api.RecipeScriptApi):
 @dataclass
 class TEST_DEPS(recipe_test_api.RecipeTestApi):
     file: file_module.TEST_API
+    jiri: jiri_module.TEST_API
     properties: properties_module.TEST_API
     raw_io: raw_io_module.TEST_API
     release: release_module.TEST_API
 
 
 PROPERTIES = InputProperties
-
-
-PROJECTS_TEST_DATA_TEMPLATE = [
-    {
-        "name": "foo",
-        "path": "{start_dir}/local/path/to/foo",
-        "remote": "https://fuchsia.googlesource.com/foo",
-        "revision": "foo_rev",
-        "manifest": "local/path/to/foo/manifest",
-    },
-    {
-        "name": "bar",
-        "path": "{start_dir}/local/path/to/bar",
-        "remote": "https://fuchsia.googlesource.com/bar",
-        "revision": "bar_rev",
-        "manifest": "local/path/to/bar/manifest",
-    },
-    {
-        "name": "fuchsia",
-        "path": "{start_dir}/local/path/to/fuchsia",
-        "remote": "https://fuchsia.googlesource.com/fuchsia",
-        "revision": "fuchsia_rev",
-        "manifest": "local/path/to/foo/manifest",
-    },
-]
 
 
 @wrap_run_steps
@@ -353,15 +328,16 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
             push=False,
         )
 
-    if props.repos_to_snap:
+    projects_to_snap = list(props.projects_to_snap) or [
+        r.name for r in props.repos_to_snap
+    ]
+    if projects_to_snap:
         with api.step.nest("snap projects"), api.context(infra_steps=True):
             snap_projects(
                 api=api,
                 target_branch=props.target_branch,
                 checkout_root=checkout.root_dir,
-                integration_project=props.project,
-                integration_root=integration_root,
-                repos_to_snap=props.repos_to_snap,
+                projects_to_snap=projects_to_snap,
                 dryrun=props.dryrun,
             )
 
@@ -412,9 +388,7 @@ def snap_projects(
     api: DEPS,
     target_branch: str,
     checkout_root: config_types.Path,
-    integration_project: str,
-    integration_root: config_types.Path,
-    repos_to_snap: Sequence[InputProperties.RepoToSnap],
+    projects_to_snap: Sequence[str],
     dryrun: bool,
 ) -> None:
     """Snap project branches to their global integration revisions, reconcile
@@ -426,49 +400,48 @@ def snap_projects(
         api: Recipe API object.
         target_branch: Branch to snap to.
         checkout_root: Path including all project checkouts.
-        integration_project: Name of the integration project.
-        integration_root: Path to the integration checkout.
-        repos_to_snap: Repos to snap, in topological order (children before
-            parents).
+        projects_to_snap: Names of Jiri projects to snap (in any order).
         dryrun: Whether to dry-run git pushes.
     """
-    with api.context(cwd=checkout_root):
-        # Format test data with start directory.
-        start_dir = api.path.start_dir
-        for project in PROJECTS_TEST_DATA_TEMPLATE:
-            project["path"] = project["path"].format(start_dir=start_dir)
-        projects = api.jiri.project(
-            projects=[r.name for r in repos_to_snap],
-            list_remote=True,
-            test_data=PROJECTS_TEST_DATA_TEMPLATE,
-        ).json.output
-    projects_by_name = {p["name"]: p for p in projects}
-    project_roots = {
-        integration_project: integration_root,
-        **{p["name"]: api.path.cast_to_path(p["path"]) for p in projects},
-    }
+    projects = api.jiri.project_pins(checkout_root)
+    to_snap = set(projects_to_snap)
+    missing = sorted(to_snap - set(projects))
+    if missing:
+        raise api.step.InfraFailure(
+            f"projects_to_snap entries not found in checkout: {', '.join(missing)}"
+        )
+
+    # Order leaves-first so children update their parent's manifest before the
+    # parent's own HEAD is read and pinned into its parent.
+    sorter: graphlib.TopologicalSorter[jiri_module.API.Project] = (
+        graphlib.TopologicalSorter()
+    )
+    for proj in sorted(projects.values(), key=lambda p: p.name):
+        sorter.add(proj)
+        if proj.pin is not None:
+            sorter.add(projects[proj.pin.parent], proj)
 
     snapped_repos = []
-    for repo in repos_to_snap:
-        project = projects_by_name[repo.name]
-        project_remote = api.sso.sso_to_https(project["remote"])
+    for node in sorter.static_order():
+        if node.pin is None or node.name not in to_snap:
+            continue
         if not api.git.get_remote_branch_head(
-            step_name=f"get {repo.name} branch HEAD",
-            url=project_remote,
+            step_name=f"get {node.name} branch HEAD",
+            url=api.sso.sso_to_https(node.remote),
             branch=target_branch,
         ):
             continue
         api.git.snap_branch(
-            step_name=f"snap {repo.name}",
-            snap_ref=project["revision"],
+            step_name=f"snap {node.name}",
+            snap_ref=node.revision,
             branch=target_branch,
             message=api.release.format_commit_message(
-                f"Snap to {api.release.shorten_revision(project['revision'])}"
+                f"Snap to {api.release.shorten_revision(node.revision)}"
             ),
-            path=project_roots[repo.name],
+            path=node.path,
             push=False,
         )
-        snapped_repos.append(repo)
+        snapped_repos.append(node)
 
     # Now that all repos have been snapped to their target trees, walk them in
     # topological order (children before parents). If a repo's HEAD changed from
@@ -476,30 +449,25 @@ def snap_projects(
     # repo's manifest and squash that edit into the parent repo's snap commit
     # before the parent repo's own HEAD is read and pinned into *its* parent.
     with api.step.nest("reconcile pins"):
-        for repo in snapped_repos:
-            with api.step.nest(repo.name):
-                project = projects_by_name[repo.name]
-                with api.context(cwd=project_roots[repo.name]):
+        for node in snapped_repos:
+            with api.step.nest(node.name):
+                with api.context(cwd=node.path):
                     new_revision = api.git.get_hash()
-                if new_revision == project["revision"]:
+                if new_revision == node.revision:
                     continue
 
-                parent_root = project_roots[repo.parent_project]
-                manifest = parent_root / repo.parent_manifest
-                with api.context(cwd=checkout_root):
-                    if repo.is_import:
-                        api.jiri.edit_manifest(
-                            manifest=manifest,
-                            imports={repo.name: new_revision},
-                        )
-                    else:
-                        api.jiri.edit_manifest(
-                            manifest=manifest,
-                            projects={repo.name: new_revision},
-                        )
-                with api.context(cwd=parent_root):
+                assert node.pin is not None
+                parent = projects[node.pin.parent]
+                if parent.pin is not None and parent not in snapped_repos:
+                    raise api.step.InfraFailure(
+                        f"parent {parent.name} of snapped repo {node.name} was "
+                        f"not snapped (missing from `projects_to_snap` or "
+                        f"missing branch {target_branch})"
+                    )
+                with api.context(cwd=parent.path):
+                    api.jiri.update_pin(node, new_revision)
                     api.git.add(
-                        step_name=f"add {repo.name} snap to {repo.parent_project}",
+                        step_name=f"add {node.name} snap to {parent.name}",
                         add_all=True,
                     )
                     # It's safe to amend HEAD because the only scenario where we
@@ -509,15 +477,15 @@ def snap_projects(
                     # before the snap, then the child must be too, since we use
                     # the pin in the parent to fetch the child!
                     api.git.commit(
-                        step_name=f"squash {repo.name} snap into {repo.parent_project}",
+                        step_name=f"squash {node.name} snap into {parent.name}",
                         amend=True,
                         no_edit=True,
                     )
 
-    for repo in snapped_repos:
-        with api.context(cwd=project_roots[repo.name]):
+    for node in snapped_repos:
+        with api.context(cwd=node.path):
             api.git.push(
-                step_name=f"push {repo.name}",
+                step_name=f"push {node.name}",
                 refs=f"HEAD:refs/heads/{target_branch}",
                 dryrun=dryrun,
             )
@@ -529,26 +497,50 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     default_manifest = "integration"
     default_remote = "sso://fuchsia/integration"
     default_branch = "releases/targetbranch"
-    default_repos_to_snap = [
-        {
-            "name": "bar",
-            "parent_project": "fuchsia",
-            "parent_manifest": "manifests/bar",
-            "is_import": False,
-        },
-        {
-            "name": "fuchsia",
-            "parent_project": "integration",
-            "parent_manifest": "fuchsia/stem",
-            "is_import": True,
-        },
-        {
-            "name": "foo",
-            "parent_project": "integration",
-            "parent_manifest": "foo/import",
-            "is_import": True,
-        },
-    ]
+    default_project_pins = api.jiri.project_pins(
+        [
+            {
+                "name": "integration",
+                "path": "[START_DIR]/fuchsia/integration",
+                "remote": "sso://fuchsia/integration",
+                "revision": "integration_rev",
+            },
+            {
+                "name": "fuchsia",
+                "path": "[START_DIR]/local/path/to/fuchsia",
+                "remote": "https://fuchsia.googlesource.com/fuchsia",
+                "revision": "fuchsia_rev",
+                "pin": {
+                    "parent": "integration",
+                    "manifest": "fuchsia/stem",
+                    "is_import": True,
+                },
+            },
+            {
+                "name": "foo",
+                "path": "[START_DIR]/local/path/to/foo",
+                "remote": "https://fuchsia.googlesource.com/foo",
+                "revision": "foo_rev",
+                "pin": {
+                    "parent": "fuchsia",
+                    "manifest": "manifests/foo",
+                    "is_import": True,
+                },
+            },
+            {
+                "name": "bar",
+                "path": "[START_DIR]/local/path/to/bar",
+                "remote": "https://fuchsia.googlesource.com/bar",
+                "revision": "bar_rev",
+                "pin": {
+                    "parent": "foo",
+                    "manifest": "manifests/bar",
+                    "is_import": False,
+                },
+            },
+        ],
+        step_name="snap projects.resolve project pins",
+    )
     empty_output = api.raw_io.stream_output_text("")
     branch_does_not_exist = api.step_data(
         "check inputs.get target branch HEAD",
@@ -693,23 +685,24 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             manifest=default_manifest,
             remote=default_remote,
             downstream_builders=["a/b/c"],
-            repos_to_snap=default_repos_to_snap,
+            projects_to_snap=["fuchsia", "foo", "bar"],
         )
         + revision_has_no_release_history
         + tip_of_target_branch_has_version
         + remote_version_tag_does_not_exist
         + no_matching_source_version
+        + default_project_pins
         + api.step_data(
             "snap projects.reconcile pins.bar.git rev-parse",
             api.raw_io.stream_output_text("bar_snapped"),
         )
         + api.step_data(
-            "snap projects.reconcile pins.fuchsia.git rev-parse",
-            api.raw_io.stream_output_text("fuchsia_snapped"),
-        )
-        + api.step_data(
             "snap projects.reconcile pins.foo.git rev-parse",
             api.raw_io.stream_output_text("foo_snapped"),
+        )
+        + api.step_data(
+            "snap projects.reconcile pins.fuchsia.git rev-parse",
+            api.raw_io.stream_output_text("fuchsia_snapped"),
         )
         + api.post_process(
             post_process.StepCommandContains,
@@ -717,12 +710,25 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             [
                 "-project",
                 "bar=bar_snapped",
-                "[START_DIR]/local/path/to/fuchsia/manifests/bar",
+                "[START_DIR]/local/path/to/foo/manifests/bar",
             ],
         )
         + api.post_process(
             post_process.MustRun,
-            "snap projects.reconcile pins.bar.squash bar snap into fuchsia",
+            "snap projects.reconcile pins.bar.squash bar snap into foo",
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "snap projects.reconcile pins.foo.jiri edit",
+            [
+                "-import",
+                "foo=foo_snapped",
+                "[START_DIR]/local/path/to/fuchsia/manifests/foo",
+            ],
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "snap projects.reconcile pins.foo.squash foo snap into fuchsia",
         )
         + api.post_process(
             post_process.StepCommandContains,
@@ -738,29 +744,16 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "snap projects.reconcile pins.fuchsia.squash fuchsia snap into integration",
         )
         + api.post_process(
-            post_process.StepCommandContains,
-            "snap projects.reconcile pins.foo.jiri edit",
-            [
-                "-import",
-                "foo=foo_snapped",
-                "[START_DIR]/fuchsia/integration/foo/import",
-            ],
-        )
-        + api.post_process(
-            post_process.MustRun,
-            "snap projects.reconcile pins.foo.squash foo snap into integration",
-        )
-        + api.post_process(
             post_process.MustRun,
             "snap projects.push bar",
         )
         + api.post_process(
             post_process.MustRun,
-            "snap projects.push fuchsia",
+            "snap projects.push foo",
         )
         + api.post_process(
             post_process.MustRun,
-            "snap projects.push foo",
+            "snap projects.push fuchsia",
         )
     )
 
@@ -773,44 +766,45 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             manifest=default_manifest,
             remote=default_remote,
             rollback=True,
-            repos_to_snap=default_repos_to_snap,
+            projects_to_snap=["fuchsia", "foo", "bar"],
         )
         + rollback_source_version
         + rollback_branch_version
         + rollback_target_version
         + remote_version_tag_does_not_exist
         + no_matching_source_version
+        + default_project_pins
         + api.step_data(
-            "snap projects.snap foo.git rev-parse",
-            api.raw_io.stream_output_text("foo_rev"),
+            "snap projects.snap bar.git rev-parse",
+            api.raw_io.stream_output_text("bar_rev"),
         )
         + api.step_data(
             "snap projects.reconcile pins.bar.git rev-parse",
-            api.raw_io.stream_output_text("bar_snapped"),
+            api.raw_io.stream_output_text("bar_rev"),
+        )
+        + api.step_data(
+            "snap projects.reconcile pins.foo.git rev-parse",
+            api.raw_io.stream_output_text("foo_snapped"),
         )
         + api.step_data(
             "snap projects.reconcile pins.fuchsia.git rev-parse",
             api.raw_io.stream_output_text("fuchsia_snapped"),
         )
-        + api.step_data(
-            "snap projects.reconcile pins.foo.git rev-parse",
-            api.raw_io.stream_output_text("foo_rev"),
+        + api.post_process(
+            post_process.DoesNotRun,
+            "snap projects.reconcile pins.bar.jiri edit",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "snap projects.reconcile pins.bar.squash bar snap into foo",
         )
         + api.post_process(
             post_process.MustRun,
-            "snap projects.reconcile pins.bar.squash bar snap into fuchsia",
+            "snap projects.reconcile pins.foo.squash foo snap into fuchsia",
         )
         + api.post_process(
             post_process.MustRun,
             "snap projects.reconcile pins.fuchsia.squash fuchsia snap into integration",
-        )
-        + api.post_process(
-            post_process.DoesNotRun,
-            "snap projects.reconcile pins.foo.jiri edit",
-        )
-        + api.post_process(
-            post_process.DoesNotRun,
-            "snap projects.reconcile pins.foo.squash foo snap into integration",
         )
     )
 
@@ -836,23 +830,24 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             project=default_project,
             manifest=default_manifest,
             remote=default_remote,
-            repos_to_snap=default_repos_to_snap,
+            projects_to_snap=["fuchsia", "foo", "bar"],
         )
         + source_version
         + source_version_is_previous_version
         + remote_version_tag_does_not_exist
         + matching_source_version
+        + default_project_pins
         + api.step_data(
             "snap projects.get bar branch HEAD",
             empty_output,
         )
         + api.step_data(
-            "snap projects.reconcile pins.fuchsia.git rev-parse",
-            api.raw_io.stream_output_text("fuchsia_snapped"),
-        )
-        + api.step_data(
             "snap projects.reconcile pins.foo.git rev-parse",
             api.raw_io.stream_output_text("foo_snapped"),
+        )
+        + api.step_data(
+            "snap projects.reconcile pins.fuchsia.git rev-parse",
+            api.raw_io.stream_output_text("fuchsia_snapped"),
         )
         + api.post_process(
             post_process.DoesNotRun,
@@ -868,11 +863,11 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + api.post_process(
             post_process.MustRun,
-            "snap projects.reconcile pins.fuchsia.squash fuchsia snap into integration",
+            "snap projects.reconcile pins.foo.squash foo snap into fuchsia",
         )
         + api.post_process(
             post_process.MustRun,
-            "snap projects.reconcile pins.foo.squash foo snap into integration",
+            "snap projects.reconcile pins.fuchsia.squash fuchsia snap into integration",
         )
     )
     yield (
@@ -899,4 +894,78 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             source_branch="releases/sourcebranch",
             target_branch=default_branch,
         )
+    )
+
+    yield (
+        api.test("legacy_repos_to_snap")
+        + api.properties(
+            revision=default_revision,
+            target_branch=default_branch,
+            project=default_project,
+            manifest=default_manifest,
+            remote=default_remote,
+            repos_to_snap=[{"name": "fuchsia"}],
+        )
+        + source_version
+        + source_version_is_previous_version
+        + remote_version_tag_does_not_exist
+        + matching_source_version
+        + default_project_pins
+        + api.step_data(
+            "snap projects.reconcile pins.fuchsia.git rev-parse",
+            api.raw_io.stream_output_text("fuchsia_snapped"),
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "snap projects.get foo branch HEAD",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "snap projects.get bar branch HEAD",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "snap projects.reconcile pins.fuchsia.squash fuchsia snap into integration",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("unknown_project_to_snap", status="INFRA_FAILURE")
+        + api.properties(
+            revision=default_revision,
+            target_branch=default_branch,
+            project=default_project,
+            manifest=default_manifest,
+            remote=default_remote,
+            projects_to_snap=["nonexistent"],
+        )
+        + source_version
+        + source_version_is_previous_version
+        + remote_version_tag_does_not_exist
+        + matching_source_version
+        + default_project_pins
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("unsnapped_parent_project", status="INFRA_FAILURE")
+        + api.properties(
+            revision=default_revision,
+            target_branch=default_branch,
+            project=default_project,
+            manifest=default_manifest,
+            remote=default_remote,
+            projects_to_snap=["fuchsia", "bar"],
+        )
+        + source_version
+        + source_version_is_previous_version
+        + remote_version_tag_does_not_exist
+        + matching_source_version
+        + default_project_pins
+        + api.step_data(
+            "snap projects.reconcile pins.bar.git rev-parse",
+            api.raw_io.stream_output_text("bar_snapped"),
+        )
+        + api.post_process(post_process.DropExpectation)
     )

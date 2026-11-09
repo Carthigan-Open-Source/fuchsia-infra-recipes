@@ -72,6 +72,13 @@ message InputProperties {
     bool is_import = 4;
   }
 
-  // Repos to snap, in topological order (children before parents).
-  repeated RepoToSnap repos_to_snap = 15;
+  // Deprecated: project pins are now resolved dynamically via
+  // `api.jiri.project_pins`; use `projects_to_snap` instead.
+  repeated RepoToSnap repos_to_snap = 15 [deprecated = true];
+
+  // Additional projects in the Jiri checkout to snap branches for.
+  // Order does not matter; projects are snapped in topological order (children
+  // before parents), and projects where `target_branch` does not exist
+  // remotely are skipped.
+  repeated string projects_to_snap = 16;
 }

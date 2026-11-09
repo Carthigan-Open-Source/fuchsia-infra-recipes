@@ -55,7 +55,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         api.defer(
             api.recipe_testing.run_lint,
             recipes_path,
-            allowlist=r"^shlex$",
+            allowlist=r"^(graphlib|shlex)$",
         )
     )
     deferred.append(api.defer(api.recipe_testing.run_unit_tests, recipes_path))
