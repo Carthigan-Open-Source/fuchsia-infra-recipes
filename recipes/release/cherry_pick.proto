@@ -74,17 +74,4 @@ message InputProperties {
   // Fully-qualified names of downstream builders to display links to, for
   // builds at the new release revision. Ignored in dryrun mode.
   repeated string downstream_builders = 7;
-
-  message SubimportRepo {
-    // The name of the import repo in the integration jiri manifest.
-    string name = 1;
-
-    // The path, relative to the integration repo root, of the integration
-    // manifest where the repo is imported in.
-    string import_in = 2;
-  }
-
-  // Deprecated: project pins are now resolved dynamically via
-  // `api.jiri.project_pins`.
-  repeated SubimportRepo subimports = 8 [deprecated = true];
 }
