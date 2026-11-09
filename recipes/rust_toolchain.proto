@@ -26,56 +26,54 @@ message InputProperties {
   // LLVM git repository URL; only used if product=rust_newllvm.
   string llvm_repository = 4;
 
-  // LLVM ref; only used if product=rust_newllvm.
-  // TODO: Remove it after all builders use llvm_revision property.
-  string llvm_ref = 5;
+  reserved "llvm_ref";
 
   // Ref to check out if the build has no input commit/change.
-  string default_ref = 6;
+  string default_ref = 5;
 
   // Mapping from platform name to list of builders to trigger (Format:
   // '<project>/<trigger name>').
-  map<string, google.protobuf.ListValue> builders = 7;
+  map<string, google.protobuf.ListValue> builders = 6;
 
   // The Rust test suites to run.
-  repeated string test_suites = 8;
+  repeated string test_suites = 7;
 
   // Whether to run tests on an emulated Fuchsia instance.
-  bool run_on_target = 9;
+  bool run_on_target = 8;
 
   // Whether the recipe is running in a local context.
-  bool local = 10;
+  bool local = 9;
 
   // Whether to upload the build results to CIPD.
-  bool upload_to_cipd = 11;
+  bool upload_to_cipd = 10;
 
   // Whether to download an upstream stage0 compiler for bootstrapping.
-  bool use_upstream_stage0 = 12;
+  bool use_upstream_stage0 = 11;
 
   // Don't fail the whole recipe if a cipd package that it attempts to upload
   // already exists
-  bool ignore_existing_package = 13;
+  bool ignore_existing_package = 12;
 
   // The LLVM revision.
-  string llvm_revision = 14;
+  string llvm_revision = 13;
 
   // The build type of the toolchain. Affects how toolchain pages is tagged.
-  BuildType build_type = 15;
+  BuildType build_type = 14;
 
   // Whether to optimize rustc with PGO.
-  bool enable_pgo = 16;
+  bool enable_pgo = 15;
 
   // Whether to use llvm_revision instead of "integration" when fetching clang
   // from CIPD
-  bool use_prod_clang = 17;
+  bool use_prod_clang = 16;
 
   // Override CIPD ref
-  string cipd_ref_override = 18;
+  string cipd_ref_override = 17;
 
   // Allow fallback to use integration toolchain as stage0 if the stage0
   // toolchain cannot be find in CIPD.
-  bool allow_fallback_stage0_to_integration = 19;
+  bool allow_fallback_stage0_to_integration = 18;
 
   // Whether to enable LLVM assertions.
-  bool llvm_assertions = 20;
+  bool llvm_assertions = 19;
 }

@@ -98,7 +98,6 @@ PackageInfo = namedtuple(
         "rust_ref",
         "llvm_revision",
         "llvm_repository",
-        "llvm_ref",
         "llvm_version",
         "rust_stage0_toolchain",
         "rust_stage0_toolchain_instance_host",
@@ -245,10 +244,12 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
 
     llvm_dir = rust_dir / "src" / "llvm-project"
     with api.step.nest("update llvm"), api.context(cwd=llvm_dir):
-        llvm_ref = "refs/heads/main"
         if force_use_llvm_head:
             llvm_repo, llvm_revision = checkout_llvm(
-                api, llvm_dir, props.llvm_repository or DEFAULT_LLVM_REPO, llvm_ref
+                api,
+                llvm_dir,
+                props.llvm_repository or DEFAULT_LLVM_REPO,
+                "refs/heads/main",
             )
             used_vanilla_llvm = True
         else:
@@ -261,7 +262,6 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
                 # LLVM properties are not explicitly defined.
                 # Do no change the llvm-project under the rust repo
                 # Only read the repo url and revision.
-                llvm_ref = None
                 llvm_repo = api.step(
                     "get LLVM repository",
                     ["git", "remote", "get-url", "origin"],
@@ -624,9 +624,6 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         ),
         rust_stage0_toolchain_instance_host=stage0_host_instance,
         rust_stage0_toolchain_instance_target=stage0_target_instance,
-        # TODO: Consider remove llvm_ref property if it is not used
-        # by other tools.
-        llvm_ref=llvm_ref,
         llvm_version=llvm_version,
         cipd_ref_override=props.cipd_ref_override,
     )
