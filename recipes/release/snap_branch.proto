@@ -56,29 +56,9 @@ message InputProperties {
   // {major}.{date}.{release}.{candidate}
   int32 release_version_initialization = 14;
 
-  message RepoToSnap {
-    // Name of the project in Jiri.
-    string name = 1;
-
-    // Name of the parent Jiri project whose manifest pins this repo.
-    string parent_project = 2;
-
-    // Path to the manifest file (relative to the parent project's root) that
-    // pins this repo.
-    string parent_manifest = 3;
-
-    // Whether this repo is pinned as an <import> (true) or <project> (false) in
-    // `parent_manifest`.
-    bool is_import = 4;
-  }
-
-  // Deprecated: project pins are now resolved dynamically via
-  // `api.jiri.project_pins`; use `projects_to_snap` instead.
-  repeated RepoToSnap repos_to_snap = 15 [deprecated = true];
-
   // Additional projects in the Jiri checkout to snap branches for.
   // Order does not matter; projects are snapped in topological order (children
   // before parents), and projects where `target_branch` does not exist
   // remotely are skipped.
-  repeated string projects_to_snap = 16;
+  repeated string projects_to_snap = 15;
 }

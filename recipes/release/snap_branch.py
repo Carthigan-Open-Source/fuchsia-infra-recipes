@@ -328,16 +328,13 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
             push=False,
         )
 
-    projects_to_snap = list(props.projects_to_snap) or [
-        r.name for r in props.repos_to_snap
-    ]
-    if projects_to_snap:
+    if props.projects_to_snap:
         with api.step.nest("snap projects"), api.context(infra_steps=True):
             snap_projects(
                 api=api,
                 target_branch=props.target_branch,
                 checkout_root=checkout.root_dir,
-                projects_to_snap=projects_to_snap,
+                projects_to_snap=props.projects_to_snap,
                 dryrun=props.dryrun,
             )
 
@@ -897,14 +894,14 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     )
 
     yield (
-        api.test("legacy_repos_to_snap")
+        api.test("subset_projects_to_snap")
         + api.properties(
             revision=default_revision,
             target_branch=default_branch,
             project=default_project,
             manifest=default_manifest,
             remote=default_remote,
-            repos_to_snap=[{"name": "fuchsia"}],
+            projects_to_snap=["fuchsia"],
         )
         + source_version
         + source_version_is_previous_version
