@@ -7,16 +7,19 @@ syntax = "proto3";
 package recipes.fuchsia.contrib.firebase_docs;
 
 message InputProperties {
-  // Whether to upload docs to firebase.
+  // If true, don't deploy docs to firebase; upload them to CAS instead.
   bool dry_run = 1;
 
-  // Packages to build.
+  // Doc generators to run. Supported values are "clang-doc" and "rustdoc";
+  // other values are ignored. Defaults to both if unset.
   repeated string generators = 2;
 
   // Jiri manifest to use.
   string manifest = 3;
 
-  // Name of top-level output reference-docs directory.
+  // Name of the docs output. Docs are only deployed to firebase if this is
+  // "all" (and dry_run is false), to avoid deploying partial docs; otherwise
+  // they're uploaded to CAS.
   string output_name = 4;
 
   // Remote manifest repository.
@@ -25,6 +28,6 @@ message InputProperties {
   // Path to a fint params file.
   string fint_params_path = 6;
 
-  // The build timeout in seconds.
+  // The build timeout in seconds. Defaults to 90 minutes if unset.
   int32 build_timeout_secs = 7;
 }
