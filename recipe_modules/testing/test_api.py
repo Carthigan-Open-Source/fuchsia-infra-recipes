@@ -120,6 +120,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
         run_count_per_test: int = 1,
         step_name_prefix: str = "",
         extra_output_files: Sequence[str] = (),
+        exoneration_error: str | None = None,
     ) -> recipe_test_api.TestData:
         """Returns mock step data for test results.
 
@@ -159,6 +160,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
                 tests=tests,
                 run_count_per_test=run_count_per_test,
                 extra_output_files=extra_output_files,
+                exoneration_error=exoneration_error,
             )
         steps = self.step_data(
             extract_step_name, self.m.file.listdir(output_dir_contents.keys())
@@ -179,6 +181,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
         tests: Sequence[str] | Mapping[str, TestSpec] | None,
         run_count_per_test: int,
         extra_output_files: Sequence[str] = (),
+        exoneration_error: str | None = None,
     ) -> dict[str, str]:
         """Returns mock data for the test results directory.
 
@@ -226,7 +229,11 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
             # lack of a better option.
             output_dir_contents[output_file] = name
 
-        output_dir_contents["summary.json"] = self.m.json.dumps(
-            {"tests": summary_tests, "outputs": {"goodbye-txt": "goodbye.txt"}}
-        )
+        summary_dict: dict[str, Any] = {
+            "tests": summary_tests,
+            "outputs": {"goodbye-txt": "goodbye.txt"},
+        }
+        if exoneration_error:
+            summary_dict["exoneration_error"] = exoneration_error
+        output_dir_contents["summary.json"] = self.m.json.dumps(summary_dict)
         return output_dir_contents

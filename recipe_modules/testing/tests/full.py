@@ -1783,3 +1783,113 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + api.post_process(post_process.DropExpectation)
     )
+
+    yield (
+        api.buildbucket_util.test("exoneration_skipped_for_release_branch", tryjob=True)
+        + api.properties(
+            InputProperties(
+                resultdb_sources={
+                    "gitiles_commit": {
+                        "host": "fuchsia.googlesource.com",
+                        "project": "integration",
+                        "ref": "refs/heads/releases/f33",
+                        "commit_hash": "abc123",
+                        "position": 100,
+                    },
+                    "changelists": sample_resultdb_sources["changelists"],
+                }
+            ),
+            **{
+                "$fuchsia/testing": {
+                    "exoneration_mode": "DRY_RUN",
+                },
+            },
+        )
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000",
+                    dimensions=dict(device_type="QEMU"),
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="610",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+        )
+        + api.testing.test_step_data(shard_name="fuchsia-0000", iteration=0)
+        + api.post_process(
+            post_process.DoesNotRun,
+            "launch/collect.0.process results.fuchsia-0000.write tefmocheck exoneration config",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "record exoneration metrics",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "exoneration_error_warning", tryjob=True, status="FAILURE"
+        )
+        + api.properties(
+            InputProperties(resultdb_sources=sample_resultdb_sources),
+            **{
+                "$fuchsia/testing": {
+                    "exoneration_mode": "DRY_RUN",
+                },
+            },
+        )
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000",
+                    dimensions=dict(device_type="QEMU"),
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="610",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=0,
+            failure=True,
+            tests=["my_failed_test"],
+            exoneration_error="running rdb rpc: exit status 1",
+        )
+        + api.post_process(
+            post_process.StepWarning,
+            "record exoneration metrics",
+        )
+        + api.post_process(
+            post_process.PropertyEquals,
+            "exoneration_summary",
+            {
+                "mode": "dry_run",
+                "candidate_tests": [],
+                "candidate_count": 0,
+                "cap_exceeded": False,
+                "aborted_early": False,
+                "would_exonerate_build": False,
+                "error_shards": ["fuchsia-0000"],
+            },
+        )
+        + api.post_process(post_process.DropExpectation)
+    )

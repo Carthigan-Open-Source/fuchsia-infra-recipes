@@ -239,6 +239,11 @@ class FuchsiaTestResults:
         ]
 
     @property
+    def exoneration_error(self) -> str | None:
+        """Error message if tefmocheck stability exoneration failed to run."""
+        return self.summary.get("exoneration_error")
+
+    @property
     def flaked_tests(self) -> list[dict[str, Any]]:
         """All entries in |self._outputs| for tests that flaked."""
         self._separate_tests_by_result()
@@ -1027,6 +1032,8 @@ class TestingApi(recipe_api.RecipeApi):
             not self.m.buildbucket_util.is_tryjob
             or not self._resultdb_sources
             or not self._resultdb_sources.HasField("gitiles_commit")
+            or self._resultdb_sources.gitiles_commit.ref
+            not in ("refs/heads/main", "refs/heads/master")
         ):
             return ExonerationMode.OFF
         return self._configured_exoneration_mode
@@ -1201,6 +1208,7 @@ class TestingApi(recipe_api.RecipeApi):
         exonerated_results = []
         exoneration_mode = self._exoneration_mode()
         exoneration_candidates = []
+        exoneration_errors: dict[str, str] = {}
         all_failures_exonerated = True
         aborted_early = False
         task_ids = []
@@ -1272,6 +1280,10 @@ class TestingApi(recipe_api.RecipeApi):
                 all_failures_exonerated = False
             for attempt in task.attempts:
                 task_ids.append(attempt.task_id)
+                if attempt.test_results and attempt.test_results.exoneration_error:
+                    exoneration_errors[task.name] = (
+                        attempt.test_results.exoneration_error
+                    )
                 if attempt.success:
                     assert attempt.test_results, (
                         f"no results for task {attempt.task_id}"
@@ -1303,7 +1315,7 @@ class TestingApi(recipe_api.RecipeApi):
                                 )
             mode_name = ExonerationMode.Name(exoneration_mode).lower()
             step = self.m.step.empty("record exoneration metrics")
-            step.presentation.properties[EXONERATION_SUMMARY_PROPERTY] = {
+            summary_prop: dict[str, Any] = {
                 "mode": mode_name,
                 "candidate_tests": candidate_names,
                 "candidate_count": len(candidate_names),
@@ -1315,6 +1327,13 @@ class TestingApi(recipe_api.RecipeApi):
                     and not cap_exceeded
                 ),
             }
+            if exoneration_errors:
+                step.presentation.status = self.m.step.WARNING
+                step.presentation.logs["exoneration_errors"] = self.m.json.dumps(
+                    exoneration_errors, indent=2
+                )
+                summary_prop["error_shards"] = sorted(exoneration_errors.keys())
+            step.presentation.properties[EXONERATION_SUMMARY_PROPERTY] = summary_prop
 
         return TestingMetrics(
             task_ids=task_ids,
