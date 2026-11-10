@@ -106,6 +106,7 @@ message InputProperties {
     string catapult_dashboard_master = 16;
     string catapult_dashboard_bot = 17;
     bool perf_publish_multi_device_builder = 18;
+    string host_device_type = 19;
 }
 """
 
@@ -183,6 +184,10 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         perf_publish_multi_device_builder=props.perf_publish_multi_device_builder,
     )
 
+    bot_dimensions = {"pool": props.pool}
+    if props.host_device_type:
+        bot_dimensions["host_device_type"] = props.host_device_type
+
     shards = (
         api.testsharder.Shard(
             "NAME",
@@ -214,7 +219,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
                     "subdir": "edk2",
                 },
             ],
-            bot_dimensions={"pool": props.pool},
+            bot_dimensions=bot_dimensions,
             experiment_specs=list(props.experiments),
             enabled_experiments=list(props.experiments),
             relative_cwd="out/not-default",
@@ -352,7 +357,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         variants=["coverage-rust"],
     )
 
-    yield api.buildbucket_util.test("crosvm") + api.properties(device_type="crosvm")
+    yield api.buildbucket_util.test("crosvm") + api.properties(
+        device_type="crosvm", host_device_type="GCE"
+    )
 
     yield api.buildbucket_util.test("gce_not_enabled") + api.properties(
         device_type="GCE", pool="fuchsia.dev.tests"

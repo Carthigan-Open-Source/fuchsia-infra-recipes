@@ -559,6 +559,9 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             "buildbucket_builder": buildbucket_build.builder.builder,
             "product": build_results.set_metadata.product,
             "role": "tester",
+            # Populate spec_name so LUCI Swarming's TaskResultSummary.MetricFields
+            # sets the spec_name field on state_change_scheduling_latencies.
+            "spec_name": shard.bot_dimensions.get("host_device_type"),
             "task_name": self._task_name(shard, buildbucket_build),
             # Create unique hash for every test shard within the same build.
             "test_shard_hash": hashlib.sha256(
