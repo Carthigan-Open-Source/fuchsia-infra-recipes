@@ -608,20 +608,26 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("mutually_exclusive_rev_input", status="FAILURE")
         + api.properties(
-            revision=default_revision,
-            lkg_builders=["project/bucket/builder"],
+            InputProperties(
+                revision=default_revision,
+                lkg_builders=["project/bucket/builder"],
+            )
         )
     )
     yield api.test("missing_rev_input", status="FAILURE")
 
     yield (
         api.test("invalid_target_branch_input", status="FAILURE")
-        + api.properties(revision=default_revision, target_branch="invalidbranch")
+        + api.properties(
+            InputProperties(revision=default_revision, target_branch="invalidbranch")
+        )
     )
 
     yield (
         api.test("branch_does_not_exist", status="FAILURE")
-        + api.properties(revision=default_revision, target_branch=default_branch)
+        + api.properties(
+            InputProperties(revision=default_revision, target_branch=default_branch)
+        )
         + branch_does_not_exist
     )
 
@@ -629,11 +635,13 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("release_version_conflict", status="FAILURE")
         + api.properties(
-            revision=default_revision,
-            project=default_project,
-            manifest=default_manifest,
-            remote=default_remote,
-            target_branch=default_branch,
+            InputProperties(
+                revision=default_revision,
+                project=default_project,
+                manifest=default_manifest,
+                remote=default_remote,
+                target_branch=default_branch,
+            )
         )
         + revision_has_no_release_history
     )
@@ -642,11 +650,13 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("target_branch_tip_has_no_release", status="INFRA_FAILURE")
         + api.properties(
-            revision=default_revision,
-            project=default_project,
-            manifest=default_manifest,
-            remote=default_remote,
-            target_branch=default_branch,
+            InputProperties(
+                revision=default_revision,
+                project=default_project,
+                manifest=default_manifest,
+                remote=default_remote,
+                target_branch=default_branch,
+            )
         )
         + revision_has_no_release_history
         + tip_of_target_branch_has_no_version
@@ -661,11 +671,13 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             status="INFRA_FAILURE",
         )
         + api.properties(
-            revision=default_revision,
-            project=default_project,
-            manifest=default_manifest,
-            remote=default_remote,
-            target_branch=default_branch,
+            InputProperties(
+                revision=default_revision,
+                project=default_project,
+                manifest=default_manifest,
+                remote=default_remote,
+                target_branch=default_branch,
+            )
         )
         + revision_has_no_release_history
         + tip_of_target_branch_has_version
@@ -676,13 +688,15 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("revision_from_main")
         + api.properties(
-            revision=default_revision,
-            target_branch=default_branch,
-            project=default_project,
-            manifest=default_manifest,
-            remote=default_remote,
-            downstream_builders=["a/b/c"],
-            projects_to_snap=["fuchsia", "foo", "bar"],
+            InputProperties(
+                revision=default_revision,
+                target_branch=default_branch,
+                project=default_project,
+                manifest=default_manifest,
+                remote=default_remote,
+                downstream_builders=["a/b/c"],
+                projects_to_snap=["fuchsia", "foo", "bar"],
+            )
         )
         + revision_has_no_release_history
         + tip_of_target_branch_has_version
@@ -757,13 +771,15 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("rollback")
         + api.properties(
-            revision=default_revision,
-            target_branch=default_branch,
-            project=default_project,
-            manifest=default_manifest,
-            remote=default_remote,
-            rollback=True,
-            projects_to_snap=["fuchsia", "foo", "bar"],
+            InputProperties(
+                revision=default_revision,
+                target_branch=default_branch,
+                project=default_project,
+                manifest=default_manifest,
+                remote=default_remote,
+                rollback=True,
+                projects_to_snap=["fuchsia", "foo", "bar"],
+            )
         )
         + rollback_source_version
         + rollback_branch_version
@@ -808,12 +824,14 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("invalid_rollback", status="FAILURE")
         + api.properties(
-            revision=default_revision,
-            target_branch=default_branch,
-            project=default_project,
-            manifest=default_manifest,
-            remote=default_remote,
-            rollback=True,
+            InputProperties(
+                revision=default_revision,
+                target_branch=default_branch,
+                project=default_project,
+                manifest=default_manifest,
+                remote=default_remote,
+                rollback=True,
+            )
         )
         + rollback_source_version
         + invalid_rollback_branch_version
@@ -822,12 +840,14 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("version_to_version")
         + api.properties(
-            revision=default_revision,
-            target_branch=default_branch,
-            project=default_project,
-            manifest=default_manifest,
-            remote=default_remote,
-            projects_to_snap=["fuchsia", "foo", "bar"],
+            InputProperties(
+                revision=default_revision,
+                target_branch=default_branch,
+                project=default_project,
+                manifest=default_manifest,
+                remote=default_remote,
+                projects_to_snap=["fuchsia", "foo", "bar"],
+            )
         )
         + source_version
         + source_version_is_previous_version
@@ -870,12 +890,14 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("mismatched_milestones")
         + api.properties(
-            lkg_builders=["project/bucket/builder"],
-            target_branch=default_branch,
-            project=default_project,
-            manifest=default_manifest,
-            remote=default_remote,
-            must_match_milestone=True,
+            InputProperties(
+                lkg_builders=["project/bucket/builder"],
+                target_branch=default_branch,
+                project=default_project,
+                manifest=default_manifest,
+                remote=default_remote,
+                must_match_milestone=True,
+            )
         )
         + revision_has_no_release_history
         + remote_version_tag_does_not_exist
@@ -888,20 +910,24 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("noop_snap", status="FAILURE")
         + api.properties(
-            source_branch="releases/sourcebranch",
-            target_branch=default_branch,
+            InputProperties(
+                source_branch="releases/sourcebranch",
+                target_branch=default_branch,
+            )
         )
     )
 
     yield (
         api.test("subset_projects_to_snap")
         + api.properties(
-            revision=default_revision,
-            target_branch=default_branch,
-            project=default_project,
-            manifest=default_manifest,
-            remote=default_remote,
-            projects_to_snap=["fuchsia"],
+            InputProperties(
+                revision=default_revision,
+                target_branch=default_branch,
+                project=default_project,
+                manifest=default_manifest,
+                remote=default_remote,
+                projects_to_snap=["fuchsia"],
+            )
         )
         + source_version
         + source_version_is_previous_version
@@ -930,12 +956,14 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("unknown_project_to_snap", status="INFRA_FAILURE")
         + api.properties(
-            revision=default_revision,
-            target_branch=default_branch,
-            project=default_project,
-            manifest=default_manifest,
-            remote=default_remote,
-            projects_to_snap=["nonexistent"],
+            InputProperties(
+                revision=default_revision,
+                target_branch=default_branch,
+                project=default_project,
+                manifest=default_manifest,
+                remote=default_remote,
+                projects_to_snap=["nonexistent"],
+            )
         )
         + source_version
         + source_version_is_previous_version
@@ -948,12 +976,14 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("unsnapped_parent_project", status="INFRA_FAILURE")
         + api.properties(
-            revision=default_revision,
-            target_branch=default_branch,
-            project=default_project,
-            manifest=default_manifest,
-            remote=default_remote,
-            projects_to_snap=["fuchsia", "bar"],
+            InputProperties(
+                revision=default_revision,
+                target_branch=default_branch,
+                project=default_project,
+                manifest=default_manifest,
+                remote=default_remote,
+                projects_to_snap=["fuchsia", "bar"],
+            )
         )
         + source_version
         + source_version_is_previous_version

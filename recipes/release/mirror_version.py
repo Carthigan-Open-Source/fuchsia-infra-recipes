@@ -110,8 +110,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("basic")
         + api.properties(
-            src_remote="https://fuchsia.googlesource.com/src",
-            dest_remote="https://fuchsia.googlesource.com/dest",
+            InputProperties(
+                src_remote="https://fuchsia.googlesource.com/src",
+                dest_remote="https://fuchsia.googlesource.com/dest",
+            )
         )
         + api.step_data(
             "get commit msg",
@@ -134,8 +136,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("not_a_mirrored_commit")
         + api.properties(
-            src_remote="https://fuchsia.googlesource.com/src",
-            dest_remote="https://fuchsia.googlesource.com/dest",
+            InputProperties(
+                src_remote="https://fuchsia.googlesource.com/src",
+                dest_remote="https://fuchsia.googlesource.com/dest",
+            )
         )
         + api.step_data(
             "get commit msg",
@@ -145,8 +149,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("not_a_release_version")
         + api.properties(
-            src_remote="https://fuchsia.googlesource.com/src",
-            dest_remote="https://fuchsia.googlesource.com/dest",
+            InputProperties(
+                src_remote="https://fuchsia.googlesource.com/src",
+                dest_remote="https://fuchsia.googlesource.com/dest",
+            )
         )
         + api.step_data(
             "get commit msg",

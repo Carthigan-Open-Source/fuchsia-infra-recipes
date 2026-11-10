@@ -156,16 +156,18 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     default_props = api.properties(
-        project="integration",
-        manifest="minimal",
-        remote="https://fuchsia.googlesource.com/integration",
-        branch_prefix="f",
-        branch_presubmit_script_path="config/setup_branch_cq.sh",
-        milestone_branches_path="config/milestone_branches.json",
-        config_generator_path="config/generator.sh",
-        roll_options=api.auto_roller.Options(
+        InputProperties(
+            project="integration",
+            manifest="minimal",
             remote="https://fuchsia.googlesource.com/integration",
-        ),
+            branch_prefix="f",
+            branch_presubmit_script_path="config/setup_branch_cq.sh",
+            milestone_branches_path="config/milestone_branches.json",
+            config_generator_path="config/generator.sh",
+            roll_options=api.auto_roller.Options(
+                remote="https://fuchsia.googlesource.com/integration",
+            ),
+        )
     )
     yield api.test("no_branches", status="FAILURE") + default_props
 

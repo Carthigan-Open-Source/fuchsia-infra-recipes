@@ -108,16 +108,18 @@ def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     default_props = api.properties(
-        project="integration",
-        manifest="minimal",
-        remote="https://fuchsia.googlesource.com/integration",
-        platform_version_path="config/version_history.json",
-        config_generator_path="config/generator.sh",
-        ctf_manifest_generator_path="fuchsia/ctf/ctf_generate_manifest.py",
-        update_lockfiles_path="update-lockfiles.sh",
-        roll_options=api.auto_roller.Options(
+        InputProperties(
+            project="integration",
+            manifest="minimal",
             remote="https://fuchsia.googlesource.com/integration",
-        ),
+            platform_version_path="config/version_history.json",
+            config_generator_path="config/generator.sh",
+            ctf_manifest_generator_path="fuchsia/ctf/ctf_generate_manifest.py",
+            update_lockfiles_path="update-lockfiles.sh",
+            roll_options=api.auto_roller.Options(
+                remote="https://fuchsia.googlesource.com/integration",
+            ),
+        )
     )
 
     default_platform_version = {

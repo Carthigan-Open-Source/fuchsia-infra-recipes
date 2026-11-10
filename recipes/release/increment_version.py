@@ -169,23 +169,29 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("missing_bug_input", status="FAILURE")
         + api.properties(
-            remote=default_remote,
+            InputProperties(
+                remote=default_remote,
+            )
         )
     )
     yield (
         api.test("invalid_branch_input", status="FAILURE")
         + api.properties(
-            target_branch="invalidbranch",
-            remote=default_remote,
-            bug=default_bug,
+            InputProperties(
+                target_branch="invalidbranch",
+                remote=default_remote,
+                bug=default_bug,
+            )
         )
     )
     yield (
         api.test("branch_does_not_exist", status="FAILURE")
         + api.properties(
-            target_branch=default_branch,
-            remote=default_remote,
-            bug=default_bug,
+            InputProperties(
+                target_branch=default_branch,
+                remote=default_remote,
+                bug=default_bug,
+            )
         )
         + api.step_data(
             "check inputs.get target branch HEAD",
@@ -195,9 +201,11 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("release_version_conflict", status="FAILURE")
         + api.properties(
-            target_branch=default_branch,
-            remote=default_remote,
-            bug=default_bug,
+            InputProperties(
+                target_branch=default_branch,
+                remote=default_remote,
+                bug=default_bug,
+            )
         )
         + api.release.ref_to_release_version(
             "releases/0.20200102.0.1",
@@ -207,10 +215,12 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("increment_version")
         + api.properties(
-            target_branch=default_branch,
-            remote=default_remote,
-            bug=default_bug,
-            downstream_builders=["a/b/c"],
+            InputProperties(
+                target_branch=default_branch,
+                remote=default_remote,
+                bug=default_bug,
+                downstream_builders=["a/b/c"],
+            )
         )
         + api.release.ref_to_release_version(
             "releases/0.20200102.0.1",

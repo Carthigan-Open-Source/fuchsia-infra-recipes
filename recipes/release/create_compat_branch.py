@@ -243,10 +243,12 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         dry_run: bool = False, projects_to_initialize: Sequence[str] | None = None
     ) -> recipe_test_api.TestData:
         return api.properties(
-            remote="sso://fuchsia/integration",
-            manifest="integration",
-            dry_run=dry_run,
-            projects_to_initialize=projects_to_initialize,
+            InputProperties(
+                remote="sso://fuchsia/integration",
+                manifest="integration",
+                dry_run=dry_run,
+                projects_to_initialize=projects_to_initialize,
+            )
         )
 
     def mock_ls_remote(

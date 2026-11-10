@@ -110,7 +110,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.gerrit_auto_submit.changes_query_test_data()
         + api.gerrit_auto_submit.changes_submitted_together_test_data()
         + api.properties(
-            gerrit_hosts=["fuchsia-review.googlesource.com"],
-            submission_builder="auto-submit-cherry-pick",
+            InputProperties(
+                gerrit_hosts=["fuchsia-review.googlesource.com"],
+                submission_builder="auto-submit-cherry-pick",
+            )
         )
     )

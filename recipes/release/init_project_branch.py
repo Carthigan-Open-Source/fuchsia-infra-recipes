@@ -137,7 +137,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             projects=["foo", "bar"],
         )
         props.update(kwargs)
-        return api.properties(**props)
+        return api.properties(InputProperties(**props))
 
     yield api.test("success") + properties()
 

@@ -207,30 +207,38 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("invalid_version_input", status="FAILURE")
         + api.properties(
-            channels=[{"product_shortname": "product", "channel": "channel"}],
+            InputProperties(
+                channels=[{"product_shortname": "product", "channel": "channel"}],
+            )
         )
     )
     yield (
         api.test("missing_remote_input", status="FAILURE")
         + api.properties(
-            channels=[{"product_shortname": "product", "channel": "channel"}],
-            target_branch="releases/branch",
+            InputProperties(
+                channels=[{"product_shortname": "product", "channel": "channel"}],
+                target_branch="releases/branch",
+            )
         )
     )
     yield (
         api.test("invalid_target_branch", status="FAILURE")
         + api.properties(
-            channels=[{"product_shortname": "product", "channel": "channel"}],
-            target_branch="invalid_branch",
-            remote="sso://fuchsia/integration",
+            InputProperties(
+                channels=[{"product_shortname": "product", "channel": "channel"}],
+                target_branch="invalid_branch",
+                remote="sso://fuchsia/integration",
+            )
         )
     )
     yield (
         api.test("invalid_target_branch_state", status="FAILURE")
         + api.properties(
-            channels=[{"product_shortname": "product", "channel": "channel"}],
-            target_branch="releases/branch",
-            remote="sso://fuchsia/integration",
+            InputProperties(
+                channels=[{"product_shortname": "product", "channel": "channel"}],
+                target_branch="releases/branch",
+                remote="sso://fuchsia/integration",
+            )
         )
         + api.release.ref_to_release_version(
             "",
@@ -241,17 +249,21 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("invalid_target_version", status="FAILURE")
         + api.properties(
-            release_version="1.0.0",
-            remote="sso://fuchsia/integration",
+            InputProperties(
+                release_version="1.0.0",
+                remote="sso://fuchsia/integration",
+            )
         )
     )
     yield (
         api.test("publish_from_target_branch")
         + api.properties(
-            channels=[{"product_shortname": "product", "channel": "channel"}],
-            rollout_pct=100,
-            target_branch="releases/branch",
-            remote="sso://fuchsia/integration",
+            InputProperties(
+                channels=[{"product_shortname": "product", "channel": "channel"}],
+                rollout_pct=100,
+                target_branch="releases/branch",
+                remote="sso://fuchsia/integration",
+            )
         )
         + api.release.ref_to_release_version(
             "releases/1.20210101.0.1",
@@ -265,14 +277,16 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("publish_from_lkg")
         + api.properties(
-            channels=[
-                {
-                    "product_shortname": "product",
-                    "channel": "channel",
-                }
-            ],
-            lkg_builders=["project/bucket/builder"],
-            remote="sso://fuchsia/integration",
+            InputProperties(
+                channels=[
+                    {
+                        "product_shortname": "product",
+                        "channel": "channel",
+                    }
+                ],
+                lkg_builders=["project/bucket/builder"],
+                remote="sso://fuchsia/integration",
+            )
         )
         + api.step_data(
             "resolve release version.git rev-list --count",
@@ -286,16 +300,18 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("publish_from_release_version")
         + api.properties(
-            channels=[
-                {
-                    "product_shortname": "product",
-                    "channel": "channel",
-                    "switch_channel": "switch-channel",
-                }
-            ],
-            release_version="1.20210101.0.1",
-            publish_host="publish.googleapis.com",
-            urgent_update=True,
+            InputProperties(
+                channels=[
+                    {
+                        "product_shortname": "product",
+                        "channel": "channel",
+                        "switch_channel": "switch-channel",
+                    }
+                ],
+                release_version="1.20210101.0.1",
+                publish_host="publish.googleapis.com",
+                urgent_update=True,
+            )
         )
         + api.step_data(
             "propose release for product GI build 1.20210101.0.1 to channel",
@@ -305,10 +321,12 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("stop_rollout")
         + api.properties(
-            channels=[{"product_shortname": "product", "channel": "channel"}],
-            release_version="1.20210101.0.1",
-            publish_host="publish.googleapis.com",
-            stop_rollout=True,
+            InputProperties(
+                channels=[{"product_shortname": "product", "channel": "channel"}],
+                release_version="1.20210101.0.1",
+                publish_host="publish.googleapis.com",
+                stop_rollout=True,
+            )
         )
         + api.step_data(
             "stop rollout for product GI build 1.20210101.0.1 to channel",
@@ -318,10 +336,12 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("non_gi_build")
         + api.properties(
-            channels=[{"product_shortname": "product", "channel": "channel"}],
-            release_version="1.20210101.0.1",
-            publish_host="publish.googleapis.com",
-            no_gi_build=True,
+            InputProperties(
+                channels=[{"product_shortname": "product", "channel": "channel"}],
+                release_version="1.20210101.0.1",
+                publish_host="publish.googleapis.com",
+                no_gi_build=True,
+            )
         )
         + api.step_data(
             "propose release for product non GI build 1.20210101.0.1 to channel",
@@ -331,11 +351,13 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("failed_publish", status="FAILURE")
         + api.properties(
-            channels=[
-                {"product_shortname": "product", "channel": "old-channel"},
-                {"product_shortname": "product", "channel": "new-channel"},
-            ],
-            release_version="1.20210101.0.1",
+            InputProperties(
+                channels=[
+                    {"product_shortname": "product", "channel": "old-channel"},
+                    {"product_shortname": "product", "channel": "new-channel"},
+                ],
+                release_version="1.20210101.0.1",
+            )
         )
         + api.step_data(
             "propose release for product GI build 1.20210101.0.1 to old-channel",

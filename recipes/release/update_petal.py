@@ -274,7 +274,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "reviewer": "foo@google.com",
         }
         props.update(kwargs)
-        return api.properties(**props)
+        return api.properties(InputProperties(**props))
 
     def package_info(package_names: Iterable[str]) -> recipe_test_api.TestData:
         return api.step_data(
