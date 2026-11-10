@@ -1373,6 +1373,48 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
     )
 
+    # The repo group would allow this circular dependency, but
+    # disable_atomic_commits takes precedence.
+    yield (
+        api.test("test_atomic_changes_disabled")
+        + options(
+            disable_atomic_commits=True,
+            atomic_commit_repo_groups=[
+                gds_options.Options.AtomicCommitRepoGroup(
+                    remotes=[
+                        "https://fuchsia.googlesource.com/myProject",
+                        "https://other.googlesource.com/myProject",
+                    ]
+                )
+            ],
+        )
+        + change_query_test_data(
+            "other", depends_on=["fuchsia: I12345"], auto_submit=True
+        )
+        + get_dependency_status_test_data(
+            "other",
+            "I12345",
+            "myProject~3965",
+            dep_host="fuchsia",
+            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
+            submitted=False,
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "other.change myProject~3965.send atomic commits disabled comment",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "other.change myProject~3965.set Dependencies-Satisfied +1",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "other.change myProject~3965.send not supported remote comments",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
     yield (
         api.test("already_commented_missing_dependency")
         + options()

@@ -95,4 +95,10 @@ message Options {
   // themselves. Depends-on footers may reference a pass-through change on a
   // host that isn't otherwise watched.
   repeated PassThroughProject pass_through_projects = 7;
+
+  // Never submit changes with circular dependencies together. Changes in a
+  // circular dependency get a comment asking to make the dependency one-way
+  // and are never marked as satisfied. If set, atomic_commit_repo_groups is
+  // ignored.
+  bool disable_atomic_commits = 8;
 }
