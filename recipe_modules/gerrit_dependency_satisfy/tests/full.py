@@ -661,6 +661,21 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + send_comments("other", "myProject~3965")
     )
 
+    # A Change-Id with characters that would break the Gerrit query is
+    # rejected before querying.
+    yield (
+        api.test("depends_on_footer_query_syntax")
+        + options()
+        + change_query_test_data("other", depends_on=["I12345)"])
+        + send_comments("other", "myProject~3965")
+        + api.post_process(
+            post_process.StepTextContains,
+            "other.change myProject~3965",
+            ["is not a valid Depends-on format"],
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
     yield (
         api.test("depends_on_footer_disallowed_host")
         + options()
@@ -1547,6 +1562,55 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "other.change myProject~3965.set Dependencies-Satisfied +1",
         )
         + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # A host that can't be queried is skipped, and other hosts are still
+    # processed.
+    yield (
+        api.test("inaccessible_host_skipped")
+        + options()
+        + api.step_data("fuchsia.get changes", retcode=2)
+        + change_query_test_data("other", depends_on=["Iabcdef"])
+        + get_dependency_status_test_data(
+            "other", "Iabcdef", "myProject~3965", dep_host="other"
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "fuchsia",
+            "failed to query fuchsia-review.googlesource.com; "
+            "skipping host for this iteration",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "other.change myProject~3965.set Dependencies-Satisfied +1",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # A change whose dependency is on a host that can't be queried is skipped.
+    # The host is then skipped for the rest of the iteration without querying
+    # it again.
+    yield (
+        api.test("inaccessible_dependency_host_skipped")
+        + options()
+        + change_query_test_data("fuchsia", depends_on=["other:I12345"])
+        + api.step_data(
+            "fuchsia.change myProject~3965.get dependency status for other:I12345",
+            retcode=2,
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "fuchsia.change myProject~3965",
+            "failed to query other-review.googlesource.com; "
+            "skipping change for this iteration",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "fuchsia.change myProject~3965.set Dependencies-Satisfied +1",
+        )
+        # The test seed processes fuchsia before other.
+        + api.post_process(post_process.DoesNotRun, "other.get changes")
         + api.post_process(post_process.DropExpectation)
     )
 

@@ -10,13 +10,14 @@ import dataclasses
 import datetime
 import functools
 import itertools
+import re
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any, NoReturn
 from urllib.parse import urlparse
 
 from google.protobuf import json_format
 
-from recipe_engine import recipe_api
+from recipe_engine import recipe_api, step_data
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.cv.api.v0 import run as run_pb
@@ -92,6 +93,11 @@ DEFAULT_QUERY_PARAMS = [
 
 ACCEPTED_FOOTER_SPELLINGS = ("Depends-on", "Depends-On")
 
+# Matches Change-Ids that are safe to put in a Gerrit query. Anything else could
+# cause a query syntax error, which would look like the host is unavailable.
+# Truncated Change-Ids match so they can get a more specific error later.
+CHANGE_ID_RE = re.compile(r"I[0-9a-zA-Z]+")
+
 
 # The return type of api.gerrit.change.change_details().
 ChangeDetails = dict[str, Any]
@@ -110,6 +116,14 @@ class BadDependOnException(Exception):
 
 class MissingRevisionException(Exception):
     """Exception raised when a change is missing revision details, typically due to indexing lag."""
+
+
+class GerritHostUnavailableException(Exception):
+    """Exception raised when a Gerrit host can't be queried, e.g. due to ACLs."""
+
+    def __init__(self, host: str) -> None:
+        self.host = host
+        super().__init__(f"failed to query {host}")
 
 
 @dataclasses.dataclass
@@ -151,6 +165,11 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         self._pass_through_projects: set[tuple[str, str]] = set()
         # Hosts of all pass-through projects.
         self._pass_through_hosts: set[str] = set()
+        # Hosts that failed a query during the current iteration. They're
+        # skipped for the rest of the iteration and retried in the next one.
+        self._unavailable_hosts: set[str] = set()
+        # Hosts that failed a query during any iteration.
+        self._failed_hosts: set[str] = set()
 
     def __call__(self, opts: options.Options, dry_run: bool) -> result_pb2.RawResult:
         self._find_reachable_dests.cache_clear()
@@ -159,6 +178,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         self._auto_submit_labels = self._build_auto_submit_labels(opts)
         self._pass_through_projects = self._build_pass_through_projects(opts)
         self._pass_through_hosts = {host for host, _ in self._pass_through_projects}
+        self._failed_hosts = set()
         results: dict[str, list[str]] = collections.defaultdict(list)
 
         finish_time = self.m.time.time() + opts.repeat_duration_seconds
@@ -183,8 +203,21 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                 # requests.
                 self.m.time.sleep(30)
 
+        summary = self._summary(opts, results)
+        if self._failed_hosts:
+            # Changes on other hosts were still processed, but fail the build
+            # so that inaccessible hosts get noticed.
+            return result_pb2.RawResult(
+                summary_markdown="\n\n".join(
+                    [
+                        f"Failed to query {', '.join(sorted(self._failed_hosts))}",
+                        summary,
+                    ]
+                ),
+                status=common_pb2.INFRA_FAILURE,
+            )
         return result_pb2.RawResult(
-            summary_markdown=self._summary(opts, results),
+            summary_markdown=summary,
             status=common_pb2.SUCCESS,
         )
 
@@ -194,17 +227,25 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         self._get_roll_change_details.cache_clear()
         self._get_roll_build_changes.cache_clear()
         self._query_dependency_changes.cache_clear()
+        self._unavailable_hosts = set()
 
-        # Process hosts in a random order so if there's a problem with ACLs for one of
-        # them we won't starve the other hosts.
+        # Process hosts in a random order so that a slow host (e.g. one whose
+        # queries time out and get retried) doesn't always delay the others.
         gerrit_hosts = list(self._auto_submit_labels)
         self.m.random.shuffle(gerrit_hosts)
 
         visited_changes: set[Change] = set()
         labeled_changes = []
         for gerrit_host in gerrit_hosts:
-            with self.m.step.nest(gerrit_host.split("-review")[0]):
-                for change in self._get_eligible_changes(gerrit_host):
+            with self.m.step.nest(gerrit_host.split("-review")[0]) as host_presentation:
+                try:
+                    changes = self._get_eligible_changes(gerrit_host)
+                except GerritHostUnavailableException as e:
+                    host_presentation.step_text = (
+                        f"{e}; skipping host for this iteration"
+                    )
+                    continue
+                for change in changes:
                     change_info = Change(gerrit_host, change)
                     if change_info in visited_changes:
                         continue
@@ -276,7 +317,9 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
 
     def _lookup_pass_through_change(self, host: str, change_id: str) -> Change | None:
         """Returns the followable pass-through change with this Change-Id, if any."""
-        if host not in self._pass_through_hosts or not change_id.startswith("I"):
+        if host not in self._pass_through_hosts or not CHANGE_ID_RE.fullmatch(
+            change_id
+        ):
             return None
         matches = [
             Change(host, details)
@@ -314,15 +357,42 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                 "-age:30d",
             ]
         )
-        return self.m.gerrit.change_query(
+        return self._change_query(
+            gerrit_host,
             name="get changes",
             query_string=raw_query,
-            host=gerrit_host,
-            max_attempts=3,
-            query_params=DEFAULT_QUERY_PARAMS,
-            timeout=GERRIT_TIMEOUT,
             test_data=self.m.json.test_api.output([]),
-        ).json.output
+        )
+
+    def _change_query(
+        self,
+        host: str,
+        name: str,
+        query_string: str,
+        test_data: step_data.StepData,
+    ) -> list[ChangeDetails]:
+        """Queries a Gerrit host for changes.
+
+        Raises:
+            GerritHostUnavailableException: If the query fails, or another
+                query to the same host already failed during this iteration.
+        """
+        if host in self._unavailable_hosts:
+            raise GerritHostUnavailableException(host)
+        try:
+            return self.m.gerrit.change_query(
+                name=name,
+                query_string=query_string,
+                host=host,
+                max_attempts=3,
+                query_params=DEFAULT_QUERY_PARAMS,
+                timeout=GERRIT_TIMEOUT,
+                test_data=test_data,
+            ).json.output
+        except self.m.step.StepFailure as e:
+            self._unavailable_hosts.add(host)
+            self._failed_hosts.add(host)
+            raise GerritHostUnavailableException(host) from e
 
     def _set_dependency_satisfied(self, change: Change, dry_run: bool) -> None:
         if dry_run:
@@ -753,7 +823,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         except BadDependOnException as e:
             presentation.step_text = str(e)
             return []
-        except MissingRevisionException as e:
+        except (MissingRevisionException, GerritHostUnavailableException) as e:
             presentation.step_text = f"{e}; skipping change for this iteration"
             return []
 
@@ -1142,15 +1212,12 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         self, dep_host: str, dep_change_id: str
     ) -> list[ChangeDetails]:
         host_id = self.m.gerrit.host_basename(dep_host)
-        return self.m.gerrit.change_query(
-            f"get dependency status for {host_id}:{dep_change_id}",
-            f"change:{dep_change_id}",
-            host=dep_host,
-            query_params=DEFAULT_QUERY_PARAMS,
-            max_attempts=3,
-            timeout=GERRIT_TIMEOUT,
+        return self._change_query(
+            dep_host,
+            name=f"get dependency status for {host_id}:{dep_change_id}",
+            query_string=f"change:{dep_change_id}",
             test_data=self.m.json.test_api.output([{"status": "MERGED"}]),
-        ).json.output
+        )
 
     def _collect_dependency_of_one_change(
         self,
@@ -1266,8 +1333,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             return change_lookup_dict[lookup_key]
 
         # Fail early if the change_id is malformed
-        if not dep_change_id.startswith("I"):
-            # The given change_id is malformed
+        if not CHANGE_ID_RE.fullmatch(dep_change_id):
             error("is not a valid Depends-on format.")
 
         # Pass-through changes may be on hosts that aren't otherwise watched.
