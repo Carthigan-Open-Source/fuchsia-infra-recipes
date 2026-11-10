@@ -13,27 +13,30 @@ message InputProperties {
   // Names of the Milo consoles to check.
   repeated string console_names = 2;
 
-  // Don't close the tree if the last status change was more recent than this
-  // many seconds ago.
+  // Don't close the tree if it was manually (i.e. not automatically) opened
+  // more recently than this many seconds ago. Defaults to 2 hours if unset.
   int32 grace_period_seconds = 3;
 
-  // Conditions under which to close the tree during working hours.
+  // Conditions under which to close the tree during working hours (9 AM to 5
+  // PM Pacific time, Monday-Friday). The tree is closed if any rule matches.
   repeated Rule rules = 4;
 
   message Rule {
     // Only count builds that have a failed step whose name matches this regex.
+    // If unset, all failed builds count.
     string failed_step_regexp = 1;
 
-    // Close the tree if this many builders in the console are failing at the
-    // same time.
+    // Close the tree if at least this many builders across all the consoles
+    // are failing at the same time. Ignored if unset.
     int32 concurrent_failures = 2;
 
-    // Close the tree if more than this percentage of builders in the console
-    // are failing at the same time. Must be between 0 and 100.
+    // Close the tree if at least this percentage of builders across all the
+    // consoles are failing at the same time. Must be between 0 and 100.
+    // Ignored if unset.
     float concurrent_failure_percent = 3;
 
-    // Close the tree if any builder in the console has failed this many times
-    // in a row.
+    // Close the tree if any builder in the consoles has failed this many times
+    // in a row. Ignored if unset.
     int32 consecutive_failures = 4;
   }
 
@@ -41,8 +44,10 @@ message InputProperties {
   // checking tree closure rules.
   repeated string summary_regexp_ignore = 5;
 
-  // Dates on which the tree closer should not run, used to disable the tree
-  // closer on holidays. Each date should be of the form "YYYY-MM-DD".
+  // Dates (in Pacific time) on which the tree closer should not close the
+  // tree, used to disable the tree closer on holidays. The tree may still be
+  // automatically reopened on these dates. Each date should be of the form
+  // "YYYY-MM-DD".
   // TODO(fxbug.dev/89629): Automatically skip closing the tree on holidays.
   repeated string disable_on_dates = 6;
 
