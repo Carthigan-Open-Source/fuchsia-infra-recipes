@@ -212,6 +212,44 @@ class TaskTracker:
     def failed(self) -> bool:
         return not self.success and not self.in_progress
 
+    @property
+    def is_infra_failure(self) -> bool:
+        """Returns whether infrastructure failures prevented this task from passing.
+
+        Each attempt with has_infra_failures=True consumed an execution slot
+        without giving the task a healthy run:
+        - When `task.retry_to_deflake` is False (the default, where in-task
+          retries already handle test flakes and task retries only recover from
+          transient infra/system glitches, or where multiple runs are required
+          without deflaking), a single healthy non-infra failure
+          (`non_infra_failures_needed = 1`) is sufficient to report FAILURE.
+        - When `task.retry_to_deflake` is True (such as boot tests or
+          whole-shard perf retries where in-task testrunner retries are
+          disabled), the task needs `max_attempts` healthy failures to confirm a
+          true failure (`non_infra_failures_needed = max_attempts`). If infra
+          failures consumed retry slots before reaching `max_attempts` healthy
+          failures, the task reports INFRA_FAILURE. For multi-run workloads
+          (`runs_per_shard > 1`, e.g. perfcompare), every attempt executes the
+          same shard, so `max_attempts` healthy failures across all parallel or
+          sequential attempts confirm that the shard is broken without being
+          distorted by "no futile retries" stopping early when initial attempts
+          fail.
+        """
+        infra_failures = sum(
+            1 for a in self._attempts if not a.success and a.has_infra_failures
+        )
+        non_infra_failures = sum(
+            1 for a in self._attempts if not a.success and not a.has_infra_failures
+        )
+        non_infra_failures_needed = (
+            self._task.max_attempts if self._task.retry_to_deflake else 1
+        )
+        return (
+            self.failed
+            and infra_failures > 0
+            and non_infra_failures < non_infra_failures_needed
+        )
+
     def failed_after_max_attempts(self) -> bool:
         state, _ = self._get_state()
         return state == self._OVERALL_FAILURE
@@ -260,19 +298,14 @@ class TaskTracker:
           None
         """
         with self._api.step.nest(self.name) as task_step_presentation:
-            infra_failures = 0
             for attempt in self._attempts:
                 self._task.present_attempt(task_step_presentation, attempt, **kwargs)
-                if attempt.has_infra_failures:
-                    infra_failures += 1
 
             # Show incomplete tasks in green so as not to be confused with
             # actual failures.
             if self.success or self.in_progress:
                 task_step_presentation.status = self._api.step.SUCCESS
-            # Show tasks in purple if all attempts in task failed with
-            # infra failures.
-            elif infra_failures == len(self._attempts) and infra_failures > 0:
+            elif self.is_infra_failure:
                 task_step_presentation.status = self._api.step.INFRA_FAILURE
             else:
                 task_step_presentation.status = self._api.step.FAILURE
@@ -303,6 +336,7 @@ class Task:
         self.name = name
         self.max_attempts = None
         self.abort_early_if_failed = False
+        self.retry_to_deflake = False
 
     def process_result(self, attempt: Attempt) -> None:
         """Examine the result in the given attempt for failures.

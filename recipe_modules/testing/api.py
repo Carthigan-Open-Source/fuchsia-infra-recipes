@@ -286,14 +286,18 @@ class FuchsiaTestResults:
         return files
 
     @property
-    def has_only_infra_failures(self) -> bool:
-        """Returns true if all failed tests are infra failures."""
-        infra_failures = 0
-        failed_tests = self.failed_tests
-        for failed_test in failed_tests:
-            if failed_test["result"] == self._TEST_RESULT_INFRA_FAIL:
-                infra_failures += 1
-        return infra_failures == len(failed_tests) and infra_failures > 0
+    def has_infra_failures(self) -> bool:
+        """Returns whether any failure on this attempt was an infrastructure failure.
+
+        Within a single Swarming attempt, a host or environment failure (such as
+        a mid-run package server or transport drop) can directly cause running
+        tests on the same bot to fail, so infra failures take causal precedence
+        for coloring the attempt.
+        """
+        return any(
+            failed_test["result"] == self._TEST_RESULT_INFRA_FAIL
+            for failed_test in self.failed_tests
+        )
 
     def _separate_tests_by_result(self) -> None:
         """Separates entries in |self._outputs| into maps based on test result.
@@ -586,8 +590,14 @@ class Task(swarming_retry_api.TriggeredTask):
         self._debug_symbol_url = debug_symbol_url
         self._gcs_bucket = gcs_bucket
         self._upload_to_catapult = upload_to_catapult
-        self._retry_task_on_test_failure = retry_task_on_test_failure
         self._skip_exoneration = skip_exoneration
+        tags = dict(tag.split(":", 1) for tag in request.tags)
+        # Task-level retries act as the workload's flake-retry budget when
+        # in-task testrunner retries are disabled (whole-shard perf/isolated
+        # retries or boot tests).
+        self.retry_to_deflake = (
+            retry_task_on_test_failure or tags.get("is_boot_test", "false") == "true"
+        )
         # Abort on test failures that are likely due to the change being tested
         # to decrease true rejection time.
         self.abort_early_if_failed = abort_early_if_failed
@@ -801,7 +811,7 @@ class Task(swarming_retry_api.TriggeredTask):
             resultdb_artifacts=[log.name for log in to_process],
         )
         attempt.test_results = test_results
-        attempt.has_infra_failures = test_results.has_only_infra_failures
+        attempt.has_infra_failures = test_results.has_infra_failures
         attempt.exonerated = (
             len(test_results.failed_tests) == 0
             and len(test_results.exonerated_tests) > 0
@@ -830,9 +840,8 @@ class Task(swarming_retry_api.TriggeredTask):
                 should_retry = (
                     all(t.get("is_testing_failure_mode") for t in failed_tests)
                     or len(set(t["name"] for t in failed_tests)) > 5
-                    or tags.get("is_boot_test", "false") == "true"
                 )
-                if not self._retry_task_on_test_failure and not should_retry:
+                if not self.retry_to_deflake and not should_retry:
                     self.max_attempts = 1
         if not attempt.success or attempt.has_flakes:
             attempt.logs[TEST_SUMMARY_JSON] = self._api.json.dumps(summary, indent=2)
@@ -994,7 +1003,7 @@ class TestingMetrics:
     task_ids: list[str] = field(default_factory=list)
     failed_tests: list[str] = field(default_factory=list)
     failed_tests_no_tefmo: list[str] = field(default_factory=list)
-    failed_infra_tests: list[str] = field(default_factory=list)
+    has_infra_failures: bool = False
     shard_to_failed_tests: dict[str, list[str]] = field(default_factory=dict)
     successful_results: list[FuchsiaTestResults] = field(default_factory=list)
     exonerated_results: list[FuchsiaTestResults] = field(default_factory=list)
@@ -1011,7 +1020,6 @@ class TestingApi(recipe_api.RecipeApi):
 
     TEST_SUMMARY_JSON = TEST_SUMMARY_JSON
     TEST_CATEGORY_CAS_DIGEST_PROPERTY = TEST_CATEGORY_CAS_DIGEST_PROPERTY
-    _TEST_RESULT_INFRA_FAILURE = "INFRA_FAIL"
 
     def __init__(self, props: InputProperties, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
@@ -1202,7 +1210,15 @@ class TestingApi(recipe_api.RecipeApi):
         """Aggregates test outcomes across all shards and records exoneration metrics."""
         failed_tests = []
         failed_tests_no_tefmo = []
-        failed_infra_tests = []
+        failed_tasks = [t for t in tasks if t.failed]
+        # Across independent shards on separate bots, an infra failure on one
+        # shard cannot have caused a confirmed test regression on another shard.
+        # Mark the overall build as INFRA_FAILURE only when every failed shard is
+        # an infra failure so LUCI CV does not waste full build retries on builds
+        # that already have a confirmed test failure.
+        has_infra_failures = bool(failed_tasks) and all(
+            t.is_infra_failure for t in failed_tasks
+        )
         shard_to_failed_tests = {}
         successful_results = []
         exonerated_results = []
@@ -1226,8 +1242,19 @@ class TestingApi(recipe_api.RecipeApi):
                     )
             if task.failed:
                 shard_to_failed_tests[task.name] = []
-                # Report the test failures from the last failed attempt.
-                last_failed_attempt = [a for a in task.attempts if not a.success][-1]
+                # Select the last attempt matching the shard's overall failure
+                # classification so an earlier infra or non-infra failure aligns
+                # with TaskTracker.is_infra_failure regardless of attempt order.
+                last_failed_attempt = [
+                    a
+                    for a in task.attempts
+                    if not a.success
+                    and (
+                        a.has_infra_failures
+                        if task.is_infra_failure
+                        else not a.has_infra_failures
+                    )
+                ][-1]
                 # Even if tefmocheck tagged every test in summary.json as a
                 # dry-run candidate, a task-level Swarming failure (where
                 # result.success is False, e.g. a non-zero harness exit or
@@ -1244,7 +1271,7 @@ class TestingApi(recipe_api.RecipeApi):
                 if not attempt_would_exonerate:
                     all_failures_exonerated = False
                 if last_failed_attempt.test_results:
-                    # Only record tefmocheck failures from the last failed
+                    # Only record tefmocheck failures from the primary failed
                     # attempt of a failed task, and check `failed_tests` rather
                     # than raw `summary.tests` so that in-task tefmocheck flakes
                     # (a "FAIL" followed by a "PASS" of the same check) and
@@ -1267,11 +1294,6 @@ class TestingApi(recipe_api.RecipeApi):
                         set(shard_failed_tests_no_tefmo)
                     )
                     failed_tests_no_tefmo.extend(shard_failed_tests_no_tefmo)
-                    failed_infra_tests.extend(
-                        t["name"]
-                        for t in last_failed_attempt.test_results.failed_tests
-                        if t.get("result") == self._TEST_RESULT_INFRA_FAILURE
-                    )
             elif not task.success:
                 # Tasks still in progress when the build aborts early never
                 # finished running, so we cannot know whether the full build
@@ -1339,7 +1361,7 @@ class TestingApi(recipe_api.RecipeApi):
             task_ids=task_ids,
             failed_tests=failed_tests,
             failed_tests_no_tefmo=failed_tests_no_tefmo,
-            failed_infra_tests=failed_infra_tests,
+            has_infra_failures=has_infra_failures,
             shard_to_failed_tests=shard_to_failed_tests,
             successful_results=successful_results,
             exonerated_results=exonerated_results,
@@ -1428,9 +1450,7 @@ class TestingApi(recipe_api.RecipeApi):
                 ["", exoneration_cap_msg] if error_lines else [exoneration_cap_msg]
             )
 
-        # Raise InfraFuilure to turn build purple if at least one test
-        # failure was a result of infrastructure issues.
-        if testing_metrics.failed_infra_tests:
+        if testing_metrics.has_infra_failures:
             raise self.m.step.InfraFailure("\n".join(error_lines))
 
         raise self.m.step.StepFailure("\n".join(error_lines))

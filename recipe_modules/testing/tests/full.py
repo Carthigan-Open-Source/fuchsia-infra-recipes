@@ -917,9 +917,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
     )
 
-    # A single shard with both a test failure ("FAIL") and an infra failure
-    # ("INFRA_FAIL") skips retries and marks the shard step as a failure, but
-    # fails the overall build with INFRA_FAILURE.
+    # Within a single attempt, an infra failure ("INFRA_FAIL") takes causal
+    # precedence over a same-attempt test failure ("FAIL") for coloring the
+    # attempt, shard, and overall build as INFRA_FAILURE.
     yield (
         api.buildbucket_util.test(
             "mixed_test_and_infra_failure_single_shard",
@@ -958,7 +958,11 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             },
         )
         + api.post_process(post_process.DoesNotRun, "launch/collect.1")
-        + api.post_process(post_process.StepFailure, "failures.fuchsia-0000")
+        + api.post_process(post_process.StepException, "failures.fuchsia-0000")
+        + api.post_process(
+            post_process.StepException,
+            "failures.fuchsia-0000.attempt 0 (fail)",
+        )
         + api.post_process(
             post_process.StepFailure,
             "failures.fuchsia-0000.attempt 0 (fail).failed: hello",
@@ -974,12 +978,13 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.post_process(post_process.DropExpectation)
     )
 
-    # One shard failing with a test failure and another failing with an infra
-    # failure results in an overall INFRA_FAILURE build status.
+    # Across independent shards, a confirmed test failure on one shard takes
+    # precedence over an infra failure on another shard so the overall build
+    # fails with FAILURE rather than wasting a full build retry.
     yield (
         api.buildbucket_util.test(
             "multi_shard_test_and_infra_failure",
-            status="INFRA_FAILURE",
+            status="FAILURE",
         )
         + api.testsharder.execute(
             "load test shards",
@@ -1057,9 +1062,8 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 ],
             )
         )
-        last_mode = ""
         for i, tefmo_result in enumerate(attempt_tefmocheck_results):
-            last_mode = (
+            mode = (
                 "testing_failure_mode/teardown_infra"
                 if tefmo_result == "INFRA_FAIL"
                 else "testing_failure_mode/task_failure"
@@ -1085,7 +1089,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                     shard_name="fuchsia-0000",
                     iteration=i,
                     tests={
-                        last_mode: api.testing.TestSpec(
+                        mode: api.testing.TestSpec(
                             status=tefmo_result,
                             is_testing_failure_mode=True,
                         ),
@@ -1096,20 +1100,27 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                     f"failures.fuchsia-0000.attempt {i} (fail)",
                 )
             )
+        failing_test_case = (
+            "testing_failure_mode/teardown_infra"
+            if expected_build_status == "INFRA_FAILURE"
+            else "testing_failure_mode/task_failure"
+        )
         return (
             test
             + api.post_process(expected_shard_check, "failures.fuchsia-0000")
             + api.post_process(
                 post_process.SummaryMarkdown,
-                f"1 test failed: `{last_mode}`",
+                f"1 test failed: `{failing_test_case}`",
             )
             + api.post_process(post_process.DropExpectation)
         )
 
-    # When botanist exits non-zero (`failure=True`) across retries, each attempt
-    # step reflects its tefmocheck result, the shard step is INFRA_FAILURE
-    # (StepException) only if all attempts were infra failures, and the overall
-    # build status reflects the last failed attempt.
+    # For standard shards (`retry_to_deflake=False`), in-task `testrunner`
+    # retries handle test flakes while task-level `max_attempts > 1` only
+    # recovers from transient infra/system glitches. A single non-infra failure
+    # (`non_infra_failures_needed=1`) is therefore sufficient to report FAILURE
+    # regardless of attempt order, so both `["FAIL", "INFRA_FAIL"]` and
+    # `["INFRA_FAIL", "FAIL"]` resolve to FAILURE.
     yield botanist_retry_test(
         "botanist_nonzero_exit_both_fail",
         attempt_tefmocheck_results=["FAIL", "FAIL"],
@@ -1126,13 +1137,379 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         "botanist_nonzero_exit_fail_then_infra_fail",
         attempt_tefmocheck_results=["FAIL", "INFRA_FAIL"],
         expected_shard_check=post_process.StepFailure,
-        expected_build_status="INFRA_FAILURE",
+        expected_build_status="FAILURE",
     )
     yield botanist_retry_test(
         "botanist_nonzero_exit_infra_fail_then_fail",
         attempt_tefmocheck_results=["INFRA_FAIL", "FAIL"],
         expected_shard_check=post_process.StepFailure,
         expected_build_status="FAILURE",
+    )
+
+    # By contrast, when task-level retries act as the workload's flake-retry
+    # budget (`retry_to_deflake=True`, e.g. `is_boot_test=True` or
+    # `retry_task_on_test_failure=True` where in-task retries are disabled),
+    # `[INFRA_FAIL, test FAIL]` only gave the test 1 healthy run out of
+    # `max_attempts=2` (`non_infra_failures_needed=2`), so both shard and build
+    # report INFRA_FAILURE.
+    yield (
+        api.buildbucket_util.test(
+            "boot_test_infra_fail_then_test_fail",
+            status="INFRA_FAILURE",
+        )
+        + api.properties(InputProperties(max_attempts=2))
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000",
+                    dimensions=dict(device_type="QEMU"),
+                    env_name="QEMU-x64",
+                    is_boot_test=True,
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="610",
+                    name="fuchsia-0000",
+                    failure=True,
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=0,
+            tests={
+                "testing_failure_mode/teardown_infra": api.testing.TestSpec(
+                    status="INFRA_FAIL",
+                    is_testing_failure_mode=True,
+                ),
+            },
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="611",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=1,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=1,
+            tests={"hello": api.testing.TestSpec(status="FAIL")},
+        )
+        + api.post_process(
+            post_process.StepException,
+            "failures.fuchsia-0000.attempt 0 (fail)",
+        )
+        + api.post_process(
+            post_process.StepFailure,
+            "failures.fuchsia-0000.attempt 1 (fail)",
+        )
+        + api.post_process(post_process.StepException, "failures.fuchsia-0000")
+        + api.post_process(
+            post_process.SummaryMarkdown,
+            "1 test failed: `testing_failure_mode/teardown_infra`",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # For runs_per_shard > 1 with `retry_to_deflake=True`,
+    # `non_infra_failures_needed = max_attempts` verifies that the shard had
+    # `max_attempts` healthy failures before reporting FAILURE:
+    # - With 1 PASS + 1 INFRA_FAIL + 2 FAIL (needed=2), the shard already failed
+    #   2 healthy runs, reporting FAILURE.
+    # - With 1 PASS + 2 INFRA_FAIL + 1 FAIL (needed=2), the shard only got 1
+    #   healthy run, reporting INFRA_FAILURE.
+    yield (
+        api.buildbucket_util.test(
+            "runs_per_shard_partial_pass_missing_slot_exhausted",
+            status="FAILURE",
+        )
+        + api.properties(InputProperties(runs_per_shard=2, max_attempts=2))
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000",
+                    dimensions=dict(device_type="QEMU"),
+                    env_name="QEMU-x64",
+                    is_boot_test=True,
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="610",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+            attempt=0,
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="611",
+                    name="fuchsia-0000",
+                    failure=True,
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+            collect_iteration=1,
+            attempt=1,
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="612",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=2,
+            attempt=2,
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="613",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=3,
+            attempt=3,
+        )
+        + api.testing.test_step_data(shard_name="fuchsia-0000", iteration=0)
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=1,
+            tests={
+                "testing_failure_mode/teardown_infra": api.testing.TestSpec(
+                    status="INFRA_FAIL",
+                    is_testing_failure_mode=True,
+                ),
+            },
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=2,
+            tests={"hello": api.testing.TestSpec(status="FAIL")},
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=3,
+            tests={"hello": api.testing.TestSpec(status="FAIL")},
+        )
+        + api.post_process(post_process.StepFailure, "failures.fuchsia-0000")
+        + api.post_process(
+            post_process.SummaryMarkdown,
+            "1 test failed: `hello`",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "runs_per_shard_partial_pass_with_infra_fail",
+            status="INFRA_FAILURE",
+        )
+        + api.properties(InputProperties(runs_per_shard=2, max_attempts=2))
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000",
+                    dimensions=dict(device_type="QEMU"),
+                    env_name="QEMU-x64",
+                    is_boot_test=True,
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="610",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+            attempt=0,
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="611",
+                    name="fuchsia-0000",
+                    failure=True,
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+            collect_iteration=1,
+            attempt=1,
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="612",
+                    name="fuchsia-0000",
+                    failure=True,
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=2,
+            attempt=2,
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="613",
+                    name="fuchsia-0000",
+                    failure=True,
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=3,
+            attempt=3,
+        )
+        + api.testing.test_step_data(shard_name="fuchsia-0000", iteration=0)
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=1,
+            tests={
+                "testing_failure_mode/teardown_infra": api.testing.TestSpec(
+                    status="INFRA_FAIL",
+                    is_testing_failure_mode=True,
+                ),
+            },
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=2,
+            tests={
+                "testing_failure_mode/teardown_infra": api.testing.TestSpec(
+                    status="INFRA_FAIL",
+                    is_testing_failure_mode=True,
+                ),
+            },
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=3,
+            tests={
+                "testing_failure_mode/task_failure": api.testing.TestSpec(
+                    status="FAIL",
+                    is_testing_failure_mode=True,
+                ),
+            },
+        )
+        + api.post_process(post_process.StepException, "failures.fuchsia-0000")
+        + api.post_process(
+            post_process.SummaryMarkdown,
+            "1 test failed: `testing_failure_mode/teardown_infra`",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # When all initial attempts of a multi-run shard fail with 0 passes, "no
+    # futile retries" halts the task immediately. If max_attempts or more
+    # healthy failures ran (e.g. 1 INFRA_FAIL + 2 FAIL with runs_per_shard=3,
+    # max_attempts=2), those independent healthy failures confirm that the shard
+    # is broken, reporting FAILURE rather than being distorted by missing passes.
+    yield (
+        api.buildbucket_util.test(
+            "runs_per_shard_no_futile_retries_confirmed_failure",
+            status="FAILURE",
+        )
+        + api.properties(InputProperties(runs_per_shard=3, max_attempts=2))
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000",
+                    dimensions=dict(device_type="QEMU"),
+                    env_name="QEMU-x64",
+                    is_boot_test=True,
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="610",
+                    name="fuchsia-0000",
+                    failure=True,
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+            attempt=0,
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="611",
+                    name="fuchsia-0000",
+                    failure=True,
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+            collect_iteration=1,
+            attempt=1,
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="612",
+                    name="fuchsia-0000",
+                    failure=True,
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+            collect_iteration=2,
+            attempt=2,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=0,
+            tests={
+                "testing_failure_mode/teardown_infra": api.testing.TestSpec(
+                    status="INFRA_FAIL",
+                    is_testing_failure_mode=True,
+                ),
+            },
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=1,
+            tests={"hello": api.testing.TestSpec(status="FAIL")},
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=2,
+            tests={"hello": api.testing.TestSpec(status="FAIL")},
+        )
+        + api.post_process(post_process.StepFailure, "failures.fuchsia-0000")
+        + api.post_process(
+            post_process.SummaryMarkdown,
+            "1 test failed: `hello`",
+        )
+        + api.post_process(post_process.DropExpectation)
     )
 
     def display_performance_results_test(
