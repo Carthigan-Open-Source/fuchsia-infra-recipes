@@ -11,18 +11,22 @@ import "recipes/fuchsia/fuchsia/spec.proto";
 
 message InputProperties {
   // Parent build's buildbucket or led id. This needs to be a string because led
-  // IDs are not integers.
+  // IDs are not integers. Required if spec.build.run_tests is set.
   string parent_id = 1;
 
   // Enable perfcompare mode: Compare performance between the "without CL" and
   // "with CL" revisions. This involves building and testing both of those
-  // revisions.
+  // revisions. Only supported for CQ (requires Gerrit changes). Disables
+  // affected tests handling so each test runs a predictable number of times.
   bool perfcompare = 2;
 
-  // Whether to add comments for multipliers on led tasks.
+  // Whether to add Gerrit comments for multipliers when the parent is a led
+  // task (i.e. parent_id is not a buildbucket ID). Has no effect when the
+  // parent is a buildbucket build.
   bool comment_led = 3;
 
-  // Whether to only run affected tests.
+  // Whether to only run affected tests. Has no effect if the build found no
+  // affected tests.
   bool affected_tests_only = 4;
 
   // The type of coverage collection this build should do.
@@ -51,44 +55,54 @@ message InputProperties {
     string update_ref = 2;
   }
 
-  // Branch and ref settings for the CIPD uploads.
+  // Branch and ref settings for the CIPD uploads. Only used if
+  // spec.checkout.is_release_version is set. Settings are checked in order and
+  // the first whose branch contains the release version determines the CIPD
+  // ref to update.
   repeated RefSetting ref_settings = 8;
 
-  // The GCS namespace to upload artifacts to.
+  // The GCS namespace to upload artifacts to. Defaults to the build ID.
   string upload_namespace = 9;
 
-  // Use shared cache for all the VMs in the same zone.
+  // Use shared cache for all the VMs in the same zone. Equivalent to setting
+  // cache_backend to "shared_cache"; ignored if cache_backend is "swarming".
   bool use_shared_cache = 10;
 
-  // Use gce disks for the shared cache.
-  bool use_gce_disks = 11;
+  reserved "use_gce_disks", "use_gcs_buckets";
 
-  // Use gcs buckets for the shared cache.
-  bool use_gcs_buckets = 12;
+  // Cache key to use for shared cache lookup and creation. For the
+  // "swarming" cache backend, defaults to the builder name. For the
+  // "shared_cache" backend, if unset, the cache is keyed only by builder name.
+  string cache_key = 11;
 
-  // Cache key to use for shared cache lookup and creation.
-  string cache_key = 13;
+  // Number of source disks to create for shared cache. Only used by CI builds,
+  // when saving the shared cache after a successful build.
+  int32 shared_cache_source_disks = 12;
 
-  // Number of source disks to create for shared cache.
-  int32 shared_cache_source_disks = 14;
-
-  // Number of snapshots per source disk for shared cache.
-  int32 shared_cache_snapshots_per_disk = 15;
+  // Number of snapshots per source disk for shared cache. Only used by CI
+  // builds, when saving the shared cache after a successful build.
+  int32 shared_cache_snapshots_per_disk = 13;
 
   // Cache backend to use for incremental builds ("shared_cache" or "swarming").
-  string cache_backend = 16;
+  // If unset, defaults to "shared_cache" if use_shared_cache is set, otherwise
+  // no special cache backend is used.
+  string cache_backend = 14;
 
-  // Directory for networked disk (e.g. /mnt/networked-disk or /tmp/test-networked-disk).
-  string networked_disk_dir = 17;
+  // Directory for networked disk (e.g. /mnt/networked-disk or
+  // /tmp/test-networked-disk). Only used if cache_backend is "swarming".
+  // Defaults to /mnt/networked-disk.
+  string networked_disk_dir = 15;
 
   // Whether to report this task and the artifacts it uploads to GCS to the
   // local BCID provenance server, so that provenance can be generated for them
   // (see go/bcid-for-luci). Best-effort: a bot without a provenance server
   // builds and uploads exactly as before.
-  bool bcid_provenance = 18;
+  bool bcid_provenance = 16;
 
   // Seed to use for randomizing the order of tests in shards. Optional.
   // This is not usually passed in to builds, but it may be passed in to
-  // reproduce a previously-used ordering.
-  optional int32 random_test_order_in_shards_seed = 19;
+  // reproduce a previously-used ordering. If unset, the recipe may choose a
+  // random seed. A value of 0 disables randomization. The seed used is reported
+  // in an output property of the same name.
+  optional int32 random_test_order_in_shards_seed = 17;
 }
