@@ -141,6 +141,7 @@ class FuchsiaTestResults:
     _TEST_RESULT_SKIP = "SKIP"
     _TEST_RESULT_INFRA_FAIL = "INFRA_FAIL"
     _TEST_RESULT_EXONERATED = "EXONERATED"
+    _TEST_RESULT_PRECLUDED = "PRECLUDED"
 
     @classmethod
     def from_skipped_shard(cls, api: Any, shard: Shard) -> FuchsiaTestResults:
@@ -206,8 +207,7 @@ class FuchsiaTestResults:
         self._separate_tests_by_result()
         failed_tests = []
         for name, tests in self._fail_name_to_tests.items():
-            # If the last run of the test did not pass, consider this a failed
-            # test.
+            # Only terminal non-failing results (PASS, SKIP, EXONERATED) clear an earlier failure.
             if self._all_name_to_tests[name][-1]["result"] not in [
                 self._TEST_RESULT_PASS,
                 self._TEST_RESULT_SKIP,
@@ -302,8 +302,9 @@ class FuchsiaTestResults:
     def _separate_tests_by_result(self) -> None:
         """Separates entries in |self._outputs| into maps based on test result.
 
-        Passed tests will be stored in self._pass_name_to_tests and failed
-        tests will be stored in self._fail_name_to_tests.
+        Passed tests will be stored in self._pass_name_to_tests, exonerated
+        tests in self._exonerated_name_to_tests, and failed tests in
+        self._fail_name_to_tests.
         """
         if (
             not self._pass_name_to_tests
@@ -320,7 +321,7 @@ class FuchsiaTestResults:
                     self._pass_name_to_tests[test["name"]].append(test)
                 elif test["result"] == self._TEST_RESULT_EXONERATED:
                     self._exonerated_name_to_tests[test["name"]].append(test)
-                else:
+                elif test["result"] != self._TEST_RESULT_SKIP:
                     self._fail_name_to_tests[test["name"]].append(test)
 
     def present_tests(self, show_failures_in_red: bool) -> None:
@@ -348,8 +349,11 @@ class FuchsiaTestResults:
 
         for test in tests_to_present:
             infra_failure = False
+            is_precluded = test["result"] == self._TEST_RESULT_PRECLUDED
             if test["result"] == self._TEST_RESULT_TIMEOUT:
                 status = "timed out"
+            elif is_precluded:
+                status = "precluded"
             else:
                 if test["result"] == self._TEST_RESULT_INFRA_FAIL:
                     infra_failure = True
@@ -375,7 +379,10 @@ class FuchsiaTestResults:
             label = test.get("source_label")
             if label:
                 summary_text = f"{label}\n\n"
-            step.presentation.step_summary_text = f"{summary_text}See extra test artifacts (if available) in Test Results tab."
+            if is_precluded:
+                step.presentation.step_summary_text = f"{summary_text}Test suite was not executed because the shard stopped early or hit a prior failure/timeout."
+            else:
+                step.presentation.step_summary_text = f"{summary_text}See extra test artifacts (if available) in Test Results tab."
 
             if infra_failure:
                 step.presentation.status = self._api.step.INFRA_FAILURE

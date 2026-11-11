@@ -2270,3 +2270,113 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + api.post_process(post_process.DropExpectation)
     )
+
+    yield (
+        api.buildbucket_util.test(
+            "precluded_tests_not_marked_as_failed",
+            status="FAILURE",
+        )
+        + api.properties(InputProperties())
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000",
+                    dimensions=dict(device_type="QEMU"),
+                    env_name="QEMU-x64",
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="610",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=0,
+            tests={
+                "failed_test": api.testing.TestSpec(status="FAIL"),
+                "precluded_test": api.testing.TestSpec(status="PRECLUDED"),
+            },
+        )
+        + api.post_process(
+            post_process.StepFailure,
+            "failures.fuchsia-0000.attempt 0 (fail).precluded: precluded_test",
+        )
+        + api.post_process(
+            post_process.StepSummaryEquals,
+            "failures.fuchsia-0000.attempt 0 (fail).precluded: precluded_test",
+            (
+                "//path/to/precluded_test:precluded_test\n\n"
+                "Test suite was not executed because the shard stopped early or hit a prior failure/timeout."
+            ),
+        )
+        + api.post_process(
+            post_process.SummaryMarkdown,
+            "2 tests failed:\n\n- `failed_test`\n- `precluded_test`",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "precluded_retry_preserves_failed_test",
+            status="FAILURE",
+        )
+        + api.properties(InputProperties())
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000",
+                    dimensions=dict(device_type="QEMU"),
+                    env_name="QEMU-x64",
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="610",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=0,
+            run_count_per_test=2,
+            tests={
+                "flaky_or_failed_test": api.testing.TestSpec(status="PRECLUDED"),
+            },
+        )
+        + api.post_process(
+            post_process.StepFailure,
+            "failures.fuchsia-0000.attempt 0 (fail).failed: flaky_or_failed_test",
+        )
+        + api.post_process(
+            post_process.StepFailure,
+            "failures.fuchsia-0000.attempt 0 (fail).precluded: flaky_or_failed_test",
+        )
+        + api.post_process(
+            post_process.StepSummaryEquals,
+            "failures.fuchsia-0000.attempt 0 (fail).precluded: flaky_or_failed_test",
+            (
+                "//path/to/flaky_or_failed_test:flaky_or_failed_test\n\n"
+                "Test suite was not executed because the shard stopped early or hit a prior failure/timeout."
+            ),
+        )
+        + api.post_process(
+            post_process.SummaryMarkdown,
+            "1 test failed: `flaky_or_failed_test` (2 failures)",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
