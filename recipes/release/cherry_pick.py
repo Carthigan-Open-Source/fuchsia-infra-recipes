@@ -186,7 +186,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
             )
 
     change_details_map = {}
-    with api.step.nest("get project info"):
+    with api.step.nest("get project info") as presentation:
         projects = api.jiri.project_pins(checkout.root_dir)
         candidate = projects.get(props.target_project)
         target_node = (
@@ -195,6 +195,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
             and api.sso.sso_to_https(candidate.remote) == props.target_remote
             else None
         )
+        remote_matches = []
         if not target_node:
             # `target_project` may have been given based on the repo name, which
             # may differ from the Jiri project name; fall back to a unique
@@ -207,6 +208,32 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
             if len(remote_matches) == 1:
                 target_node = remote_matches[0]
         if not target_node:
+            if not remote_matches:
+                # The change was uploaded to a repository that the release
+                # branch doesn't use, e.g. the public mirror of a repository
+                # that the branch pins to an internal copy of. Retrying won't
+                # help, so tell the author and let `auto_submit` know to stop
+                # retrying. Only set the property once the comment is posted,
+                # so a failure to comment still fails `auto_submit`.
+                change_host = api.gerrit.host_from_remote_url(props.target_remote)
+                for change_info in props.changes:
+                    api.gerrit.ensure_patchset_comment(
+                        f"comment on CL {change_info.change_id}",
+                        get_change_details(api, change_host, change_info.change_id),
+                        change_host,
+                        # Only mention the change's own repository, since the
+                        # comment may be public and the release branch's
+                        # repositories may not be.
+                        f"This change can't be cherry-picked onto "
+                        f"{props.target_branch} because that release branch "
+                        f"doesn't use {props.target_remote}. Upload the change "
+                        f"to the repository that the release branch uses "
+                        f"instead.\n\nSee build: "
+                        f"https://ci.chromium.org/b/{api.buildbucket.build.id}",
+                        api.release.CHERRY_PICK_WRONG_REPO_TAG,
+                        dry_run=props.dryrun,
+                    )
+                presentation.properties[api.release.USER_ERROR_PROPERTY] = True
             return RawResult(
                 summary_markdown=(
                     f"invalid project input: project {props.target_project} "
@@ -226,25 +253,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
         # Run integrity checks: ensure `revision` is equivalent to the current
         # revision for `change_id`.
         for change_info in props.changes:
-            change_details = api.gerrit.change_details(
-                name="get change details",
-                change_id=change_info.change_id,
-                host=gerrit_host,
-                query_params=["CURRENT_REVISION", "MESSAGES"],
-                test_data=api.json.test_api.output(
-                    {
-                        "id": "myProject~3965",
-                        "current_revision": "foo",
-                        "current_revision_number": 1,
-                        "revisions": {
-                            "foo": {
-                                "_number": 1,
-                            },
-                        },
-                        "messages": [],
-                    }
-                ),
-            ).json.output
+            change_details = get_change_details(api, gerrit_host, change_info.change_id)
             change_details_map[change_info.change_id] = change_details
             change_revision = change_details["current_revision"]
             change_info.change_url = f"https://{gerrit_host}/c/{props.target_project}/+/{change_info.change_id}"
@@ -440,6 +449,28 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
         )
 
 
+def get_change_details(api: DEPS, gerrit_host: str, change_id: str) -> dict[str, Any]:
+    return api.gerrit.change_details(
+        name="get change details",
+        change_id=change_id,
+        host=gerrit_host,
+        query_params=["CURRENT_REVISION", "MESSAGES"],
+        test_data=api.json.test_api.output(
+            {
+                "id": "myProject~3965",
+                "current_revision": "foo",
+                "current_revision_number": 1,
+                "revisions": {
+                    "foo": {
+                        "_number": 1,
+                    },
+                },
+                "messages": [],
+            }
+        ),
+    ).json.output
+
+
 def comment_on_failure(
     api: DEPS,
     gerrit_host: str,
@@ -597,6 +628,30 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             ],
             step_name="get project info.resolve project pins",
         )
+    )
+
+    # Multiple projects with the target remote isn't the change author's fault,
+    # so don't blame them.
+    yield (
+        api.test("ambiguous_project_input", status="FAILURE")
+        + properties(target_project="does-not-exist")
+        + branch_version
+        + version_does_not_exist
+        + api.jiri.project_pins(
+            [
+                {
+                    "name": name,
+                    "path": f"[START_DIR]/fuchsia/{name}",
+                    "remote": "https://fuchsia.googlesource.com/test-project",
+                }
+                for name in ("a", "b")
+            ],
+            step_name="get project info.resolve project pins",
+        )
+        + api.post_process(
+            post_process.DoesNotRun, "get project info.comment on CL Ia123b"
+        )
+        + api.post_process(post_process.DropExpectation)
     )
 
     yield (
