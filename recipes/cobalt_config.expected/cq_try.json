@@ -3892,9 +3892,9 @@
   {
     "cmd": [
       "[START_DIR]/fuchsia/out/not-default/linux_x64/config_change_validator",
-      "--old_config",
+      "--old_registry",
       "[START_DIR]/fuchsia/old_config",
-      "--new_config",
+      "--new_registry",
       "[START_DIR]/fuchsia/new_config",
       "--commit_msg",
       ""

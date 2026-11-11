@@ -144,9 +144,9 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
             "validate change",
             [
                 build_results.tool("config_change_validator"),
-                "--old_config",
+                "--old_registry",
                 checkout.root_dir / "old_config",
-                "--new_config",
+                "--new_registry",
                 checkout.root_dir / "new_config",
                 "--commit_msg",
                 commit_msg,
