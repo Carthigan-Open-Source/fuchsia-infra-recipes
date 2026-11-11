@@ -301,17 +301,23 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
                     api.git.get_commit_message(commit=change_info.revision)
                 )
         new_revision = api.git.get_hash()
-        if target_node.pin is not None:
-            pending_pushes.append(
-                PendingPush(
-                    project=target_node.name,
-                    path=target_node.path,
-                    step_name=f"push {target_node.name}",
-                    refs=[f"HEAD:refs/heads/{props.target_branch}"],
-                    atomic=False,
-                    infra_step=False,
-                )
+        # Push the cherry-pick on its own even if the target is the integration
+        # repo itself, rather than folding it into the release push. The
+        # release builder lacks "Forge Author" permission on release tags, so
+        # Gerrit rejects a tag pointing to a new commit authored by someone
+        # else. In build 8665502989695051201 Gerrit still accepted the branch
+        # update despite the push being atomic, leaving an untagged release
+        # branch HEAD that broke all subsequent cherry-picks.
+        pending_pushes.append(
+            PendingPush(
+                project=target_node.name,
+                path=target_node.path,
+                step_name=f"push {target_node.name}",
+                refs=[f"HEAD:refs/heads/{props.target_branch}"],
+                atomic=False,
+                infra_step=False,
             )
+        )
 
     def commit_pin_update(
         child_node: jiri_module.API.Project,
@@ -392,6 +398,15 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
                 reason = e.reason or str(e)
                 if i == 0:
                     msg = f"Failed to submit cherry-pick: {reason}"
+                elif target_node.pin is None:
+                    # The only push left after the cherry-pick is the release
+                    # tag, so there's nothing to roll.
+                    msg = (
+                        f"Cherry-pick landed on `{props.target_branch}`, but "
+                        f"pushing release tag `{release_version.tag_name}` "
+                        f"failed. Do not retry this cherry-pick; the tag needs "
+                        f"to be created manually: {reason}"
+                    )
                 else:
                     pushed = ", ".join(f"`{p.project}`" for p in pending_pushes[:i])
                     remaining = ", ".join(f"`{p.project}`" for p in pending_pushes[i:])
@@ -637,6 +652,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.post_process(
             post_process.DoesNotRun,
             "update integration.jiri edit",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "push changes.push bar-integration",
         )
     )
 
@@ -944,6 +963,38 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.post_process(
             post_process.DoesNotRun,
             "push changes.push release",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Cherry-picking a CL in the integration repo itself lands it on the
+    # branch before the release tag push, which then fails.
+    yield (
+        api.test("integration_tag_push_failure", status="INFRA_FAILURE")
+        + properties(
+            target_project="bar-integration",
+            target_remote="https://fuchsia.googlesource.com/bar-integration",
+        )
+        + branch_version
+        + version_does_not_exist
+        + default_project_pins
+        + api.step_data("push changes.push release", retcode=1)
+        + api.post_process(
+            post_process.StepCommandRE,
+            "push changes.comment on CL Ia123b failure",
+            [
+                ".*",
+                "set-review",
+                "-host",
+                ".*",
+                "-input",
+                r".*Cherry-pick landed on `releases/targetbranch`, but pushing "
+                r"release tag `releases/0\.20200101\.0\.2` failed\. Do not "
+                r"retry this cherry-pick; the tag needs to be created "
+                r"manually:.*",
+                "-output",
+                ".*",
+            ],
         )
         + api.post_process(post_process.DropExpectation)
     )
