@@ -24,6 +24,7 @@ from PB.go.chromium.org.luci.cv.api.v0 import run as run_pb
 from PB.recipe_engine import result as result_pb2
 from PB.recipe_modules.fuchsia.gerrit_dependency_satisfy import options
 
+from RECIPE_MODULES.fuchsia.tree_status import api as tree_status_api
 from RECIPE_MODULES.fuchsia.utils import pluralize
 
 if TYPE_CHECKING:
@@ -92,6 +93,10 @@ DEFAULT_QUERY_PARAMS = [
 ]
 
 ACCEPTED_FOOTER_SPELLINGS = ("Depends-on", "Depends-On")
+# TODO(https://fxbug.dev/582407295): Remove this opt-in footer gate and the
+# legacy v1 atomic submission logic once Depends-on-v2 is validated in
+# production.
+ACCEPTED_V2_FOOTER_SPELLINGS = ("Depends-on-v2", "Depends-On-V2", "Depends-On-v2")
 
 # Matches Change-Ids that are safe to put in a Gerrit query. Anything else could
 # cause a query syntax error, which would look like the host is unavailable.
@@ -174,6 +179,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
     def __call__(self, opts: options.Options, dry_run: bool) -> result_pb2.RawResult:
         self._find_reachable_dests.cache_clear()
         self._find_minimal_common_dests.cache_clear()
+        self._tree_name_for_change.cache_clear()
         self._roller_graph = self._build_roller_graph(opts.rollers)
         self._auto_submit_labels = self._build_auto_submit_labels(opts)
         self._pass_through_projects = self._build_pass_through_projects(opts)
@@ -227,6 +233,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         self._get_roll_change_details.cache_clear()
         self._get_roll_build_changes.cache_clear()
         self._query_dependency_changes.cache_clear()
+        self._get_tree_status.cache_clear()
         self._unavailable_hosts = set()
 
         # Process hosts in a random order so that a slow host (e.g. one whose
@@ -408,6 +415,29 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             timeout=GERRIT_TIMEOUT,
         )
 
+    def _unset_dependency_satisfied(self, change: Change) -> None:
+        with contextlib.suppress(self.m.step.StepFailure):
+            self.m.gerrit.set_review(
+                name="unset Dependencies-Satisfied",
+                change_id=self.m.url.unquote(change.details["id"]),
+                labels={"Dependencies-Satisfied": 0},
+                host=change.host,
+                max_attempts=3,
+                notify="NONE",
+                timeout=GERRIT_TIMEOUT,
+            )
+
+    def _submit_change(self, change: Change, dry_run: bool) -> None:
+        if dry_run:
+            return self.m.step.empty("dry run, skipping submit")
+
+        self.m.gerrit.submit(
+            name="submit change",
+            change_id=self.m.url.unquote(change.details["id"]),
+            host=change.host,
+            timeout=GERRIT_TIMEOUT,
+        )
+
     def _set_cq_plus_one(self, change: Change, dry_run: bool) -> None:
         if dry_run:  # pragma: no cover
             return self.m.step.empty("dry run, skipping setting CQ+1")
@@ -546,6 +576,16 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         if not self._validate_atomic_group_repositories(opts, atomic_set, dry_run):
             return False
 
+        v2_enabled = self._is_v2_enabled(atomic_set)
+        if v2_enabled:
+            # Filter out any changes that were already merged. This ensures that
+            # if the recipe crashed in the middle of submitting an atomic group
+            # on the previous run, this run will pick up and force-submit the
+            # remaining CLs.
+            atomic_set[:] = [
+                c for c in atomic_set if c.details.get("status") != "MERGED"
+            ]
+
         missing_auto_submit = False
         for change in atomic_set:
             details = change.details
@@ -613,8 +653,9 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
 
         all_mergeable = True
         for change in atomic_set:
+            old_revision = change.details["current_revision"]
             mergeable = self.m.gerrit_auto_submit.attempt_conflict_resolution(
-                revision=change.details["current_revision"],
+                revision=old_revision,
                 change=change.details,
                 gerrit_host=change.host,
                 dry_run=dry_run,
@@ -636,6 +677,17 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                     tag=MERGE_CONFLICT_TAG,
                     dry_run=dry_run,
                 )
+            elif not dry_run and self.m.gerrit_auto_submit.rebased_revisions.pop(
+                old_revision, None
+            ):
+                change.details = self.m.gerrit.change_details(
+                    "refresh rebased change details",
+                    self.m.url.unquote(change.details["id"]),
+                    host=change.host,
+                    query_params=DEFAULT_QUERY_PARAMS,
+                    max_attempts=3,
+                    timeout=GERRIT_TIMEOUT,
+                ).json.output
 
         if not all_mergeable:
             return False
@@ -643,6 +695,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         # Do a presubmit dry run on the changes.
         all_dry_runs_succeeded = True
         cv_projects = opts.cv_projects or DEFAULT_CV_PROJECTS
+        change_cv_projects: dict[Change, str] = {}
         for change in atomic_set:
             # Make sure there are recent green CV runs for both CLs, to ensure that when auto-submit
             # sets CQ+2 on them, they both submit quickly to minimize the risk of roller blockages.
@@ -654,10 +707,14 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
 
             # Ignore on-upload runs, which only run a small subset of builders.
             full_runs = [
-                run for run in cv_runs if self.m.gerrit_auto_submit.is_full_cv_run(run)
+                (proj, run)
+                for proj, run in cv_runs
+                if self.m.gerrit_auto_submit.is_full_cv_run(run)
             ]
             non_canceled_runs = [
-                run for run in full_runs if run.status != run_pb.Run.CANCELLED
+                (proj, run)
+                for proj, run in full_runs
+                if run.status != run_pb.Run.CANCELLED
             ]
             # Include canceled runs when counting attempts on the current
             # patchset so a canceled run still counts toward the 24h retry
@@ -665,7 +722,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             # unset (e.g. if a run was canceled while still PENDING).
             recent_patchset_runs = [
                 run
-                for run in full_runs
+                for _, run in full_runs
                 if run.cls[0].patchset == patchset
                 and self.m.time.utcnow()
                 - (
@@ -680,7 +737,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                 all_dry_runs_succeeded = False
                 continue
 
-            latest_run = non_canceled_runs[0]
+            cv_project, latest_run = non_canceled_runs[0]
             run_status = latest_run.status
 
             # Wait for any in-flight run to finish before triggering a new one
@@ -711,7 +768,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             # Make sure CV would actually reuse the passing run's tryjobs, so
             # auto-submit's CQ+2 doesn't kick off a fresh full run.
             reason, tryjob_age = self.m.gerrit_auto_submit.unusable_tryjobs_reason(
-                self.m.time.utcnow(), details, cv_runs
+                self.m.time.utcnow(), details, [run for _, run in cv_runs]
             )
             if reason:
                 presentation.step_text = f"{reason} for {gerrit_host}/{change_number}"
@@ -741,18 +798,67 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                 all_dry_runs_succeeded = False
                 continue
 
+            change_cv_projects[change] = cv_project
+
         if not all_dry_runs_succeeded:
             return False
 
-        # Add label to each of the changes if all the requirements above are
-        # satisfied.
+        # TODO(https://fxbug.dev/582407295): Remove the v1 fallback once
+        # Depends-on-v2 is enabled by default.
+        if not v2_enabled:
+            # Add label to each of the changes if all the requirements above are
+            # satisfied.
+            for change in atomic_set:
+                self._set_dependency_satisfied(change, dry_run)
+            return True
+
+        # Add label and force-submit each of the changes if all the
+        # requirements above are satisfied.
+        for change in atomic_set:
+            tree_name = self._tree_name_for_change(
+                change_cv_projects[change],
+                change.host,
+                change.details["_number"],
+            )
+            if tree_name is None:
+                presentation.step_text = (
+                    f"no CQ config group matched for "
+                    f"{change.host}/{change.details['_number']}"
+                )
+                return False
+            if tree_name and not self._get_tree_status(tree_name).open:
+                presentation.step_text = (
+                    f"tree for {change.details['project']} is closed"
+                )
+                return False
+
         for change in atomic_set:
             self._set_dependency_satisfied(change, dry_run)
+            try:
+                self._submit_change(change, dry_run)
+            except self.m.step.StepFailure:
+                self._unset_dependency_satisfied(change)
+                presentation.step_text = (
+                    f"failed to submit {change.host}/{change.details['_number']}"
+                )
+                return False
         return True
+
+    def _is_v2_enabled(self, atomic_set: Sequence[Change]) -> bool:
+        """Returns whether any change in atomic_set has opted into Depends-on-v2."""
+        # TODO(https://fxbug.dev/582407295): Remove this opt-in check and enable
+        # v2 atomic submission unconditionally once validated in production.
+        for change in atomic_set:
+            commit_msg = self._get_commit_message(change.details)
+            for footer in ACCEPTED_V2_FOOTER_SPELLINGS:
+                values = self.m.git.read_commit_footer_multi(commit_msg, footer)
+                if any(v.strip().lower() == "true" for v in values):
+                    return True
+        return False
 
     def _search_cv_runs(
         self, cv_projects: Sequence[str], change: Change
-    ) -> list[run_pb.Run]:
+    ) -> list[tuple[str, run_pb.Run]]:
         """Returns the change's CV runs across all cv_projects, newest first.
 
         A change is normally only watched by one LUCI project's CV, but which
@@ -766,18 +872,19 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             change: The change to search for runs of.
 
         Returns:
-            The change's CV runs from all projects, newest first. Each project
-            contributes at most its 32 most recent runs (the
+            (cv_project, run) pairs from all projects, newest first. Each
+            project contributes at most its 32 most recent runs (the
             change_verifier.search_runs() default limit).
 
         Raises:
             InfraFailure: If the CV request fails for any of the projects.
         """
         change_number = change.details["_number"]
-        runs: list[run_pb.Run] = []
+        runs: list[tuple[str, run_pb.Run]] = []
         for cv_project in cv_projects:
             runs.extend(
-                self.m.change_verifier.search_runs(
+                (cv_project, run)
+                for run in self.m.change_verifier.search_runs(
                     cv_project,
                     (change.host, change_number),
                     step_name=(
@@ -788,7 +895,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             )
         # Each project's runs are already sorted newest first, so a stable sort
         # is a no-op when there's only one project.
-        runs.sort(key=lambda run: run.create_time.ToNanoseconds(), reverse=True)
+        runs.sort(key=lambda r: r[1].create_time.ToNanoseconds(), reverse=True)
         return runs
 
     def _validate_all_dependencies(
@@ -1415,3 +1522,26 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                 summary.append("")
 
         return "\n".join(summary)
+
+    @functools.cache
+    def _get_tree_status(self, tree_name: str) -> tree_status_api.TreeStatus:
+        return self.m.tree_status.get(tree_name)
+
+    @functools.cache
+    def _tree_name_for_change(
+        self, cv_project: str, gerrit_host: str, change_id: int
+    ) -> str | None:
+        cfg = self.m.luci_config.commit_queue(
+            project=cv_project, allow_unknown_fields=True
+        )
+
+        group_name = self.m.change_verifier.match_config(
+            gerrit_host, change_id, project=cv_project
+        )
+        for group in cfg.config_groups:
+            if group.name == group_name or (
+                self._test_data.enabled and group_name == "chromium-src"
+            ):
+                return group.verifiers.tree_status.tree_name
+
+        return None
