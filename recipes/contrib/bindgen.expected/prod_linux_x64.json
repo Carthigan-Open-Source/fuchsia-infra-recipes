@@ -1261,28 +1261,6 @@
   },
   {
     "cmd": [
-      "git",
-      "apply",
-      "RECIPE[fuchsia::contrib/bindgen].resources/union.patch"
-    ],
-    "cwd": "[START_DIR]/fuchsia-third_party-github.com-rust-lang-rust-bindgen",
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
-      "GIT_CONFIG_KEY_1": "gc.auto",
-      "GIT_CONFIG_KEY_2": "gc.autoDetach",
-      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "1",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "0"
-    },
-    "name": "apply patch",
-    "timeout": 300.0
-  },
-  {
-    "cmd": [
       "vpython3",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",

@@ -17,7 +17,6 @@ from RECIPE_MODULES.fuchsia import (
     cas_util as cas_util_module,
     cipd_util as cipd_util_module,
     cmake as cmake_module,
-    git as git_module,
     git_checkout as git_checkout_module,
     macos_sdk as macos_sdk_module,
     ninja as ninja_module,
@@ -46,7 +45,6 @@ class DEPS(recipe_api.RecipeScriptApi):
     cmake: cmake_module.API
     context: context_module.API
     file: file_module.API
-    git: git_module.API
     git_checkout: git_checkout_module.API
     macos_sdk: macos_sdk_module.API
     ninja: ninja_module.API
@@ -125,10 +123,6 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
     bindgen_dir, bindgen_revision = api.git_checkout(
         props.remote, fallback_ref=props.revision, step_name="checkout bindgen"
     )
-
-    # TODO(fxbug.dev/538623500): Remove this after this is addressed in upstream.
-    with api.context(cwd=bindgen_dir):
-        api.git.apply_patchfile(api.resource("union.patch"))
 
     with api.macos_sdk(kind="ios"):
         linux_sysroot = cipd_dir / "linux"
