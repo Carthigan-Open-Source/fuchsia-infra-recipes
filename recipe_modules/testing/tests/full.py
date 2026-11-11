@@ -2406,3 +2406,253 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + api.post_process(post_process.DropExpectation)
     )
+    yield (
+        api.buildbucket_util.test(
+            "precluded_then_pass_not_flaky",
+            status="SUCCESS",
+        )
+        + api.properties(InputProperties(log_passed_test_msg=True))
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000",
+                    dimensions=dict(device_type="QEMU"),
+                    env_name="QEMU-x64",
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="610",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=0,
+            run_count_per_test=2,
+            tests={
+                "precluded_then_pass_test": api.testing.TestSpec(
+                    status="PASS", initial_status="PRECLUDED"
+                ),
+            },
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "passed_test_msg output",
+            "1 test passed.",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+    yield (
+        api.buildbucket_util.test(
+            "precluded_then_pass_across_attempts_not_flaky",
+            status="SUCCESS",
+        )
+        + api.properties(InputProperties(log_passed_test_msg=True, max_attempts=2))
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000",
+                    dimensions=dict(device_type="QEMU"),
+                    env_name="QEMU-x64",
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="610",
+                    name="fuchsia-0000",
+                    failure=True,
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=0,
+            tests={
+                "failed_test": api.testing.TestSpec(status="FAIL"),
+                "precluded_test": api.testing.TestSpec(
+                    status="PRECLUDED", output_dir=""
+                ),
+            },
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="611",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=1,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=1,
+            tests={
+                "failed_test": api.testing.TestSpec(status="PASS"),
+                "precluded_test": api.testing.TestSpec(status="PASS", output_dir=""),
+            },
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "passed_test_msg output",
+            "2 tests passed, 1 test flaked.",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+    yield (
+        api.buildbucket_util.test(
+            "precluded_and_failed_in_shard_combinations",
+            status="SUCCESS",
+        )
+        + api.properties(InputProperties(log_passed_test_msg=True))
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000",
+                    dimensions=dict(device_type="QEMU"),
+                    env_name="QEMU-x64",
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="610",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=0,
+            run_count_per_test=3,
+            tests={
+                "precluded_then_fail_then_pass": api.testing.TestSpec(
+                    status="PASS",
+                    statuses=("PRECLUDED", "FAIL", "PASS"),
+                ),
+                "fail_then_precluded_then_pass": api.testing.TestSpec(
+                    status="PASS",
+                    statuses=("FAIL", "PRECLUDED", "PASS"),
+                ),
+                "only_precluded_then_pass": api.testing.TestSpec(
+                    status="PASS",
+                    statuses=("PRECLUDED", "PRECLUDED", "PASS"),
+                ),
+            },
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "passed_test_msg output",
+            "3 tests passed, 2 tests flaked.",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+    yield (
+        api.buildbucket_util.test(
+            "precluded_and_failed_across_attempts_combinations",
+            status="SUCCESS",
+        )
+        + api.properties(InputProperties(log_passed_test_msg=True, max_attempts=3))
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000",
+                    dimensions=dict(device_type="QEMU"),
+                    env_name="QEMU-x64",
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="610",
+                    name="fuchsia-0000",
+                    failure=True,
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=0,
+            tests={
+                "precluded_then_fail_then_pass": api.testing.TestSpec(
+                    status="PRECLUDED", output_dir=""
+                ),
+                "fail_then_precluded_then_pass": api.testing.TestSpec(status="FAIL"),
+                "only_precluded_then_pass": api.testing.TestSpec(
+                    status="PRECLUDED", output_dir=""
+                ),
+            },
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="611",
+                    name="fuchsia-0000",
+                    failure=True,
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=1,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=1,
+            tests={
+                "precluded_then_fail_then_pass": api.testing.TestSpec(status="FAIL"),
+                "fail_then_precluded_then_pass": api.testing.TestSpec(
+                    status="PRECLUDED", output_dir=""
+                ),
+                "only_precluded_then_pass": api.testing.TestSpec(
+                    status="PRECLUDED", output_dir=""
+                ),
+            },
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="612",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=2,
+            attempt=2,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=2,
+            tests={
+                "precluded_then_fail_then_pass": api.testing.TestSpec(status="PASS"),
+                "fail_then_precluded_then_pass": api.testing.TestSpec(status="PASS"),
+                "only_precluded_then_pass": api.testing.TestSpec(
+                    status="PASS", output_dir=""
+                ),
+            },
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "passed_test_msg output",
+            "3 tests passed, 2 tests flaked.",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )

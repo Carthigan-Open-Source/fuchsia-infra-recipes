@@ -268,15 +268,21 @@ class FuchsiaTestResults:
         """Error message if tefmocheck stability exoneration failed to run."""
         return self.summary.get("exoneration_error")
 
+    def _all_precluded(self, tests: Iterable[Mapping[str, Any]]) -> bool:
+        """Returns True if every test in tests has result PRECLUDED."""
+        return all(t.get("result") == self._TEST_RESULT_PRECLUDED for t in tests)
+
     @property
     def flaked_tests(self) -> list[dict[str, Any]]:
         """All entries in |self._outputs| for tests that flaked."""
         self._separate_tests_by_result()
         flaked_tests = []
         for name, tests in self._fail_name_to_tests.items():
-            # If the last run passed, consider this a flake.
+            # If the last run passed, consider this a flake unless all previous
+            # failures were precluded.
             if self._all_name_to_tests[name][-1]["result"] == self._TEST_RESULT_PASS:
-                flaked_tests.extend(tests)
+                if not self._all_precluded(tests):
+                    flaked_tests.extend(tests)
         return flaked_tests
 
     @property
@@ -1505,13 +1511,17 @@ class TestingApi(recipe_api.RecipeApi):
                         t["name"] for t in attempt.test_results.flaked_tests
                     )
                     # When a task succeeds overall, any failures in prior attempts
-                    # represent tests that flaked across attempts.
+                    # represent tests that flaked across attempts, unless all
+                    # previous failures for that test were precluded.
                     if task_succeeded_or_exonerated and not (
                         attempt.success or attempt.exonerated
                     ):
-                        flaked_test_names.update(
-                            t["name"] for t in attempt.test_results.failed_tests
-                        )
+                        failed_tests_by_name = collections.defaultdict(list)
+                        for t in attempt.test_results.failed_tests:
+                            failed_tests_by_name[t["name"]].append(t)
+                        for name, tests in failed_tests_by_name.items():
+                            if not attempt.test_results._all_precluded(tests):
+                                flaked_test_names.add(name)
         flaked_count = len(flaked_test_names)
         flakes_msg = ""
 

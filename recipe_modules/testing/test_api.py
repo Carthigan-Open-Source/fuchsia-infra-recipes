@@ -19,6 +19,8 @@ class TestSpec:
     is_testing_failure_mode: bool = False
     tags: Sequence[Mapping[str, str]] = ()
     output_dir: str | None = None
+    initial_status: str | None = None
+    statuses: Sequence[str] = ()
 
 
 class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
@@ -213,9 +215,14 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
             out_dir = spec.output_dir if spec.output_dir is not None else name
             output_file = f"{out_dir}/stdio.txt" if out_dir else "stdio.txt"
             for attempt_index in range(run_count_per_test):
+                result = spec.status
+                if spec.statuses:
+                    result = spec.statuses[attempt_index]
+                elif attempt_index + 1 < run_count_per_test:
+                    result = spec.initial_status or "FAIL"
                 summary_test = {
                     "name": name,
-                    "result": spec.status,
+                    "result": result,
                     "output_files": ["syslog.txt", "stdio.txt", *extra_output_files],
                     "is_testing_failure_mode": spec.is_testing_failure_mode,
                     "duration_milliseconds": 1000,
@@ -225,8 +232,6 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
                     summary_test["output_dir"] = out_dir
                 if spec.tags:
                     summary_test["tags"] = list(spec.tags)
-                if attempt_index + 1 < run_count_per_test:
-                    summary_test["result"] = "FAIL"
                 summary_tests.append(summary_test)
             # Use the test name as the mocked contents of the test's output file, for
             # lack of a better option.
