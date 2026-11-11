@@ -8,7 +8,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Any
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from RECIPE_MODULES.fuchsia import (
     buildbucket_util as buildbucket_util_module,
@@ -74,4 +74,23 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         test("basic")
         + api.gitiles.log("log foobar1", "A", add_change_id=True)
         + api.gitiles.log("log foobar2", "A", add_change_id=True)
+    )
+
+    yield (
+        test("single_commit")
+        + api.gitiles.log("log foobar1", "A", n=1, add_change_id=True)
+        + api.gitiles.log("log foobar2", "A", n=2, add_change_id=True)
+        + api.post_check(
+            lambda check, steps: check(
+                "foobar1 83a7614..3e30158 (1 commit)"
+                in steps["commit message"].logs["commit message"]
+            )
+        )
+        + api.post_check(
+            lambda check, steps: check(
+                "foobar2 8675a52..3e30158 (2 commits)"
+                in steps["commit message"].logs["commit message"]
+            )
+        )
+        + api.post_process(post_process.DropExpectation)
     )

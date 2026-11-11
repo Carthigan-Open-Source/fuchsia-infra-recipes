@@ -30,7 +30,7 @@ COMMIT_MESSAGE = """{prefix} {header}
 
 {comment_footers}"""
 
-COMMIT_HEADER = """{project} {old}..{new} ({count} commits)"""
+COMMIT_HEADER = """{project} {old}..{new} ({commits})"""
 SINGLE_COMMIT_HEADER = """{project} {original_header}"""
 SINGLE_COMMIT_BODY = """{original_body}
 Original-Revision: {original_revision}"""
@@ -194,7 +194,7 @@ class Roll(roll_commit_message_api.BaseRoll):
                 project=self.repo_short_name,
                 old=self.old_revision[:7],
                 new=self.new_revision[:7],
-                count=len(self.commits),
+                commits=pluralize("commit", len(self.commits)),
             )
 
         return SINGLE_COMMIT_HEADER.format(
