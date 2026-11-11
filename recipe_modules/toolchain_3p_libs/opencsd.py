@@ -12,7 +12,7 @@ from recipe_engine.config_types import Path
 from .common import ExternalProject
 
 REPOSITORY = "https://llvm.googlesource.com/third_party/OpenCSD/"
-REVISION = "refs/tags/v1.8.3"
+REVISION = "refs/tags/v1.8.4"
 
 
 class OpenCSD(ExternalProject):
