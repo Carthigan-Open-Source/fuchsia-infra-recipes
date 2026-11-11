@@ -2326,7 +2326,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             iteration=0,
             tests={
                 "failed_test": api.testing.TestSpec(status="FAIL"),
-                "precluded_test": api.testing.TestSpec(status="PRECLUDED"),
+                "precluded_test": api.testing.TestSpec(
+                    status="PRECLUDED", output_dir=""
+                ),
             },
         )
         + api.post_process(

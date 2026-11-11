@@ -69,6 +69,15 @@ CQ_RETRY_TESTS_TO_RERUN_COUNT = "TEST_ALLOWLIST_LENGTH"
 CQ_RETRY_TESTS_TO_RERUN_KEY = "TEST_ALLOWLIST_INDEX_{}"
 
 
+def _entry_output_files(entry: Mapping[str, Any]) -> Sequence[str]:
+    """Returns all output_files for an entry, prefixed with output_dir if present."""
+    out_dir = entry.get("output_dir", "")
+    files = entry.get("output_files") or ()
+    if out_dir:
+        return [f"{out_dir}/{f}" for f in files]
+    return files
+
+
 @dataclasses.dataclass
 class FuchsiaTestResults:
     """Represents the result of testing of a Fuchsia build.
@@ -143,6 +152,14 @@ class FuchsiaTestResults:
     _TEST_RESULT_EXONERATED = "EXONERATED"
     _TEST_RESULT_PRECLUDED = "PRECLUDED"
 
+    _NON_FAILURE_TEST_RESULTS = frozenset(
+        {
+            _TEST_RESULT_PASS,
+            _TEST_RESULT_SKIP,
+            _TEST_RESULT_EXONERATED,
+        }
+    )
+
     @classmethod
     def from_skipped_shard(cls, api: Any, shard: Shard) -> FuchsiaTestResults:
         """Generate a FuchsiaTestResults from a skipped test shard.
@@ -208,13 +225,21 @@ class FuchsiaTestResults:
         failed_tests = []
         for name, tests in self._fail_name_to_tests.items():
             # Only terminal non-failing results (PASS, SKIP, EXONERATED) clear an earlier failure.
-            if self._all_name_to_tests[name][-1]["result"] not in [
-                self._TEST_RESULT_PASS,
-                self._TEST_RESULT_SKIP,
-                self._TEST_RESULT_EXONERATED,
-            ]:
+            if (
+                self._all_name_to_tests[name][-1]["result"]
+                not in self._NON_FAILURE_TEST_RESULTS
+            ):
                 failed_tests.extend(tests)
         return failed_tests
+
+    @property
+    def real_failed_tests(self) -> list[dict[str, Any]]:
+        """All failed runnable tests, excluding synthetic tefmocheck failure modes."""
+        return [
+            test
+            for test in self.failed_tests
+            if not test.get("is_testing_failure_mode")
+        ]
 
     @property
     def exonerated_tests(self) -> list[dict[str, Any]]:
@@ -325,6 +350,21 @@ class FuchsiaTestResults:
                     self._fail_name_to_tests[test["name"]].append(test)
 
     def present_tests(self, show_failures_in_red: bool) -> None:
+        def _attach_step_logs(
+            step: step_data.StepData,
+            output_files: Iterable[str],
+        ) -> None:
+            for output_file in output_files:
+                log_name = self._api.path.basename(output_file)
+                if log_name not in self.logs_to_present:
+                    continue
+                # This will hit the cache and not run any steps.
+                if output_file in self.outputs:
+                    output = self.outputs[output_file]
+                    if not output.strip():
+                        log_name += " (empty)"
+                    step.presentation.logs[log_name] = output.splitlines()
+
         task_failed_test_count = 0
         omitted_count = 0
         limit_reason = ""
@@ -360,19 +400,10 @@ class FuchsiaTestResults:
                 status = "failed"
 
             step = self._api.step.empty(f"{status}: {test['name']}")
-            for output_file in test["output_files"]:
-                test_output_dir = test.get("output_dir", "")
-                if test_output_dir != "":
-                    output_file = f"{test_output_dir}/{output_file}"
-                log_name = self._api.path.basename(output_file)
-                if log_name not in self.logs_to_present:
-                    continue
-                # This will hit the cache and not run any steps.
-                if output_file in self.outputs:
-                    output = self.outputs[output_file]
-                    if not output.strip():
-                        log_name += " (empty)"
-                    step.presentation.logs[log_name] = output.splitlines()
+            _attach_step_logs(
+                step,
+                _entry_output_files(test),
+            )
 
             # If present, show the build label to aid debugging.
             summary_text = ""
@@ -825,6 +856,7 @@ class Task(swarming_retry_api.TriggeredTask):
         )
         flaked_tests = test_results.flaked_tests
         failed_tests = test_results.failed_tests
+        real_failed_tests = test_results.real_failed_tests
         if not result.success:
             if result.state == self._api.swarming.TaskState.COMPLETED:
                 # The task will have state COMPLETED even if it had a non-zero
@@ -845,8 +877,8 @@ class Task(swarming_retry_api.TriggeredTask):
                 # that of the mass_test_failure_check here:
                 # https://fuchsia.googlesource.com/fuchsia/+/e2f3065a52c5bd69090d0c2dcd8cbc76a75d601c/tools/testing/tefmocheck/cmd/main.go#125
                 should_retry = (
-                    all(t.get("is_testing_failure_mode") for t in failed_tests)
-                    or len(set(t["name"] for t in failed_tests)) > 5
+                    not real_failed_tests
+                    or len(set(t["name"] for t in real_failed_tests)) > 5
                 )
                 if not self.retry_to_deflake and not should_retry:
                     self.max_attempts = 1
@@ -874,10 +906,7 @@ class Task(swarming_retry_api.TriggeredTask):
             is_presented = test["result"] != test_results._TEST_RESULT_EXONERATED
             if is_presented:
                 task_failed_test_count += 1
-            for output_file in test["output_files"]:
-                test_output_dir = test.get("output_dir", "")
-                if test_output_dir != "":
-                    output_file = f"{test_output_dir}/{output_file}"
+            for output_file in _entry_output_files(test):
                 if self._api.path.basename(output_file) in test_results.logs_to_present:
                     if (
                         self._api.path.basename(output_file)
@@ -1294,8 +1323,7 @@ class TestingApi(recipe_api.RecipeApi):
                     )
                     shard_failed_tests_no_tefmo = [
                         t["name"]
-                        for t in last_failed_attempt.test_results.failed_tests
-                        if not t.get("is_testing_failure_mode")
+                        for t in last_failed_attempt.test_results.real_failed_tests
                     ]
                     shard_to_failed_tests[task.name] = sorted(
                         set(shard_failed_tests_no_tefmo)
@@ -1413,44 +1441,35 @@ class TestingApi(recipe_api.RecipeApi):
                 )
             return
 
-        def _test_description(test: str, failure_count: int) -> str:
-            count_info = ""
-            if failure_count > 1:
-                count_info = f" ({int(failure_count)} failures)"
-            return f"`{test}`{count_info}"
+        def _test_description(test_name: str, count: int) -> str:
+            return f"`{test_name}`" + (f" ({count} failures)" if count > 1 else "")
+
+        def _format_counted_items(header: str, counts: Mapping[str, int]) -> list[str]:
+            if len(counts) == 1:
+                name, count = next(iter(counts.items()))
+                return [f"{header} {_test_description(name, count)}"]
+            lines = [header, ""]
+            items_to_present = (
+                max_tests_to_present - min_tests_to_hide
+                if len(counts) > max_tests_to_present
+                else len(counts)
+            )
+            for name, count in sorted(counts.items())[:items_to_present]:
+                lines.append(f"- {_test_description(name, count)}")
+            hidden = len(counts) - items_to_present
+            if hidden > 0:
+                lines.append(f"- ({int(hidden)} more)")
+            return lines
 
         error_lines: list[str] = []
         if testing_metrics.failed_tests:
             failure_counts = collections.Counter(testing_metrics.failed_tests)
-            header = f"{pluralize('test', failure_counts)} failed:"
-
-            # Emit a one-line summary if only one test failed, instead of using a
-            # bulleted list, so the summary will not be collapsed in the LUCI UI.
-            if len(failure_counts) == 1:
-                test, failure_count = failure_counts.popitem()
-                error_lines.append(f"{header} {_test_description(test, failure_count)}")
-            else:
-                error_lines.extend(
-                    [
-                        header,
-                        # Milo's markdown renderer requires a blank line before the
-                        # start of a bulleted list. Otherwise the list lines will all
-                        # be rendered on one hyphen-separated line.
-                        "",
-                    ]
+            error_lines.extend(
+                _format_counted_items(
+                    f"{pluralize('test', failure_counts)} failed:",
+                    failure_counts,
                 )
-                if len(failure_counts) > max_tests_to_present:
-                    tests_to_present = max_tests_to_present - min_tests_to_hide
-                else:
-                    tests_to_present = len(failure_counts)
-
-                counts_to_present = sorted(failure_counts.items())[:tests_to_present]
-                for test, failure_count in counts_to_present:
-                    error_lines.append(f"- {_test_description(test, failure_count)}")
-
-                hidden_tests = len(failure_counts) - tests_to_present
-                if hidden_tests > 0:
-                    error_lines.append(f"- ({int(hidden_tests)} more)")
+            )
 
         if exoneration_cap_msg:
             error_lines.extend(
