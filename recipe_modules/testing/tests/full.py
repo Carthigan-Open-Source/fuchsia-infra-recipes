@@ -490,6 +490,13 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             shard_name="fuchsia-0004",
             iteration=1,
         )
+        + api.post_process(post_process.StepFailure, "failures.fuchsia-0001")
+        + api.post_process(post_process.StepFailure, "failures.fuchsia-0002")
+        + api.post_process(
+            post_process.SummaryMarkdown,
+            "2 tests failed:\n\n- `goodbye`\n- `hello`",
+        )
+        + api.post_process(post_process.DropExpectation)
     )
 
     multiplied_tests = ["test0"] * 5
@@ -793,6 +800,17 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             tefmocheck_failure=True,
             tests=tests,
         )
+        + api.post_process(post_process.StepException, "failures.fuchsia-0000")
+        + api.post_process(
+            post_process.StepSummaryEquals,
+            "failures.fuchsia-0000.attempt 0 (fail).and 1 more failing test runs (task limit of 20 reached)",
+            "Omitted presenting logs for 1 failing test runs to prevent exceeding build step limits.",
+        )
+        + api.post_process(
+            post_process.SummaryMarkdown,
+            "20 tests failed:\n\n- `test00` (2 failures)\n- `test01`\n- `test02`\n- `test03`\n- `test04`\n- `test05`\n- `test06`\n- `test07`\n- `test08`\n- `test09`\n- (10 more)",
+        )
+        + api.post_process(post_process.DropExpectation)
     )
 
     yield (
@@ -825,6 +843,12 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             tefmocheck_failure=True,
             tests=multiplied_tests,
         )
+        + api.post_process(post_process.StepException, "failures.fuchsia-0000")
+        + api.post_process(
+            post_process.SummaryMarkdown,
+            "1 test failed: `test0` (5 failures)",
+        )
+        + api.post_process(post_process.DropExpectation)
     )
 
     yield (
