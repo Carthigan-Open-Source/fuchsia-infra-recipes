@@ -23,7 +23,6 @@ from RECIPE_MODULES.fuchsia import (
     macos_sdk as macos_sdk_module,
     ninja as ninja_module,
     platform_util as platform_util_module,
-    python3 as python3_module,
     raw_result as raw_result_module,
     toolchain as toolchain_module,
     toolchain_3p_libs as toolchain_3p_libs_module,
@@ -55,7 +54,6 @@ class DEPS(recipe_api.RecipeScriptApi):
     path: path_module.API
     platform: platform_module.API
     platform_util: platform_util_module.API
-    python3: python3_module.API
     raw_result: raw_result_module.API
     step: step_module.API
     toolchain: toolchain_module.API
@@ -153,11 +151,6 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         zlib_install_dir = host_dep_libs.zlib.build(host_platform.triple)
         zstd_install_dir = host_dep_libs.zstd.build(host_platform.triple)
         absl_install_dir = host_dep_libs.absl.build(host_platform.triple)
-        protobuf_install_dir = host_dep_libs.protobuf.build(
-            host_platform.triple,
-            absl_install_dir=absl_install_dir,
-            zlib_install_dir=zlib_install_dir,
-        )
 
         staging_dir = api.path.start_dir
         llvm_build_dir = staging_dir / "llvm_build"
@@ -223,18 +216,6 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
                 build_dir=llvm_build_dir,
             )
 
-        proto_gen_dir = staging_dir / "proto_gen"
-        protoc_bin = protobuf_install_dir / "bin" / "protoc"
-        api.python3(
-            "generate proto headers",
-            [
-                crubit_dir / "cargo" / "build" / "generate_proto_headers.py",
-                f"--protoc={protoc_bin}",
-                f"--out_dir={proto_gen_dir}",
-                f"--repo_root={crubit_dir}",
-            ],
-        )
-
         install_dir = staging_dir / "install"
         api.file.ensure_directory("ensure install directory", install_dir)
         api.file.ensure_directory("ensure bin directory", install_dir / "bin")
@@ -282,10 +263,6 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
             llvm_build_dir / "tools" / "clang" / "include",
             llvm_build_dir / "include",
         ]
-        protobuf_include_paths = [
-            proto_gen_dir,
-            protobuf_install_dir / "include",
-        ]
 
         cargo_env = {
             "ABSL_INCLUDE_PATH": str(absl_install_dir / "include"),
@@ -298,9 +275,6 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
             "CLANG_LIB_STATIC_PATH": str(llvm_build_dir / "lib"),
             "CXX": cipd_dir / "bin" / "clang++",
             "CXXFLAGS": " ".join(cxxflags),
-            "PROTOBUF_INCLUDE_PATH": ",".join(str(p) for p in protobuf_include_paths),
-            "PROTOBUF_LIB_STATIC_PATH": str(protobuf_install_dir / "lib"),
-            "PROTOC": protoc_bin,
             "RANLIB": cipd_dir / "bin" / "llvm-ranlib",
             "RUSTC": cipd_dir / "bin" / "rustc",
         }
