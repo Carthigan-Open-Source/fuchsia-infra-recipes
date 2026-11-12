@@ -2,13 +2,13 @@
 # Do not modify manually. All changes will be overwritten.
 
 fuchsia/tools/jiri/linux-amd64
-	git_revision:a483c768081210ea487597d20f168a4e7a5e2f4c
-	jCDfAKyjEg0eoGWSFHeOQCt8y92vNxTtpLRHLeOMZOgC
+	git_revision:1b4a7dc8c78204a02a06b68486697ec04e4e2e7d
+	wi_WPBqJoIkLPbqrGJh6NWKqngxUuryFfVl6pJa59IsC
 
 fuchsia/tools/jiri/mac-amd64
-	git_revision:a483c768081210ea487597d20f168a4e7a5e2f4c
-	dqKKmyquvhp9lI2Qbauv2UNTn7wyfg72QaTKGfd0MAgC
+	git_revision:1b4a7dc8c78204a02a06b68486697ec04e4e2e7d
+	85GRrbnYsUmye__G5-Em2dAwUmCRJhFhoLOJxcZ59FIC
 
 fuchsia/tools/jiri/mac-arm64
-	git_revision:a483c768081210ea487597d20f168a4e7a5e2f4c
-	sZS39EZhsHIPlC_JGZjkorn6k37FCL_wfMGHmRtKYlUC
+	git_revision:1b4a7dc8c78204a02a06b68486697ec04e4e2e7d
+	3oc0hxEAqT7TXB4X5ZLPcEuxKDoD1pW_p0WLD6wkA2QC
