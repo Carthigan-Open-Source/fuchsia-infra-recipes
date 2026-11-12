@@ -24,4 +24,10 @@ message InputProperties {
 
   // Codebase config name (default "rvos/fuchsia").
   string config_name = 5;
+
+  // If true, check out only the repository under review with plain git
+  // (derived from the triggering Gerrit change) instead of a jiri checkout of
+  // `manifest`/`remote`. Use this for standalone repositories that are not in
+  // a jiri manifest, such as infra/infra.
+  bool use_git_checkout = 6;
 }
