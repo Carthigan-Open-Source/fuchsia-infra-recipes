@@ -48,6 +48,10 @@ message InputProperties {
     // false by default and repos must explicitly set this to true to use the
     // commit_divider.
     bool use_commit_divider = 6;
+    // Whether to redact rolled commit subjects, bodies, Gerrit links, and
+    // internal footers from roll commit messages that include this repo (e.g.
+    // when rolling a private repo into a public repo).
+    bool redact_commit_messages = 7;
   }
 
   repeated Repository repos_to_roll = 6;

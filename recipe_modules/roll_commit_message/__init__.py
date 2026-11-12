@@ -8,6 +8,7 @@ from dataclasses import dataclass
 
 from recipe_engine import recipe_api
 
+from RECIPE_MODULES.fuchsia import utils as utils_module
 from RECIPE_MODULES.recipe_engine import (
     buildbucket as buildbucket_module,
     cipd as cipd_module,
@@ -21,6 +22,7 @@ from .test_api import RollCommitMessageTestApi as TEST_API
 class DEPS(recipe_api.RecipeScriptApi):
     buildbucket: buildbucket_module.API
     cipd: cipd_module.API
+    utils: utils_module.API
 
 
 __all__ = ["API", "DEPS", "TEST_API"]

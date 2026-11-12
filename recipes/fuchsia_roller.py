@@ -338,15 +338,24 @@ def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
                     )
 
         author_override = api.git_roll_util.get_author_override(*group)
-        commit_message = api.roll_commit_message.format(
-            *group,
-            commit_divider=props.commit_divider,
-            repos_using_commit_divider={
-                roll.short_name(): repos_by_remote[roll.repo_url].use_commit_divider
-                for roll in group
-            },
-            send_comment=props.send_comment,
-        )
+        # Redact the entire roll commit message if any repo in the group
+        # requests redaction. If that becomes inconvenient for multi-repo
+        # rollers, we can refactor this to redact only the individual repos.
+        if any(repos_by_remote[roll.repo_url].redact_commit_messages for roll in group):
+            commit_message = api.roll_commit_message.format_redacted(
+                *group,
+                send_comment=props.send_comment,
+            )
+        else:
+            commit_message = api.roll_commit_message.format(
+                *group,
+                commit_divider=props.commit_divider,
+                repos_using_commit_divider={
+                    roll.short_name(): repos_by_remote[roll.repo_url].use_commit_divider
+                    for roll in group
+                },
+                send_comment=props.send_comment,
+            )
         return commit_message, author_override
 
     if props.remote_ref and not props.roll_options.upstream_ref:
@@ -1194,6 +1203,63 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             ]
         )
         + api.auto_roller.success()
+    )
+
+    # Test a successful single-commit roll with commit-message redaction enabled.
+    yield (
+        test("redact_commit_messages")
+        + properties(
+            repos_to_roll=[
+                {
+                    "name": "fuchsia",
+                    "manifest": "stem",
+                    "element_type": "project",
+                    "redact_commit_messages": True,
+                }
+            ],
+        )
+        + read_manifest_element(
+            {
+                "remote": "sso://fuchsia/fuchsia",
+                "revision": "123abc",
+                "path": "path",
+            },
+        )
+        + resolve_roll_data(
+            [
+                {
+                    "https://fuchsia.googlesource.com/fuchsia": api.gitiles.log_data(
+                        "A",
+                        n=1,
+                        add_change_id=True,
+                        extra_footers={
+                            "Bug": "99999",
+                            "Reviewed-on": "https://fuchsia-review.googlesource.com/c/fuchsia/+/54321",
+                        },
+                    )
+                }
+            ]
+        )
+        + api.auto_roller.success()
+        + api.post_process(
+            post_process.StepCommandContains,
+            "git commit",
+            [
+                "-m",
+                "[roll] Roll fuchsia 83a7614..3e30158 (1 commit)\n\n"
+                "Rolled-Repo: https://fuchsia.googlesource.com/fuchsia\n"
+                "Rolled-Commits: 83a7614b3b6095..3e30158f2a7cac\n"
+                "Roller-URL: https://cr-buildbucket.appspot.com/build/8945511751514863184\n"
+                "Roller-Owners: nobody@google.com, noreply@google.com\n"
+                "CQ-Do-Not-Cancel-Tryjobs: true\n"
+                "Change-Id: I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c",
+                "-a",
+                "--no-verify",
+                "--author",
+                "Fake A <fake_A@fuchsia.infra.roller.fake_0.email.com>",
+            ],
+        )
+        + api.post_process(post_process.DropExpectation)
     )
 
     # The roller should not break if the committer email is invalid.

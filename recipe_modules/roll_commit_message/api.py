@@ -12,6 +12,8 @@ from typing import TYPE_CHECKING, Any
 
 from recipe_engine import recipe_api
 
+from RECIPE_MODULES.fuchsia.utils import pluralize
+
 if TYPE_CHECKING:
     from . import DEPS
 
@@ -134,6 +136,39 @@ class RollCommitMessageApi(recipe_api.RecipeApi):
         ).strip()
 
         return re.sub(r"\n\n\n+", "\n\n", raw_commit_message)
+
+    def format_redacted(self, *rolls: Any, send_comment: bool) -> str:
+        """Format a redacted roll commit message for git_roll_util.Roll objects.
+
+        Reads only repo_short_name, repo_url, old_revision, new_revision, and
+        len(commits) so internal commit messages, footers, and Gerrit CL details
+        cannot leak.
+        """
+        summaries = [
+            f"{roll.repo_short_name} {roll.old_revision[:7]}..{roll.new_revision[:7]} "
+            f"({pluralize('commit', len(roll.commits))})"
+            for roll in rolls
+        ]
+        if len(rolls) == 1:
+            paragraphs = [f"[roll] Roll {summaries[0]}"]
+        else:
+            names = ", ".join(dict.fromkeys(roll.repo_short_name for roll in rolls))
+            paragraphs = [f"[roll] Roll {names}", "\n".join(summaries)]
+
+        if send_comment:
+            # 14-char hashes avoid gitiles ambiguity in large repos (b/148289050).
+            paragraphs.append(
+                "\n".join(
+                    f"Rolled-Repo: {roll.repo_url}\n"
+                    f"Rolled-Commits: {roll.old_revision[:14]}..{roll.new_revision[:14]}"
+                    for roll in rolls
+                )
+            )
+        elif len(rolls) > 1:
+            # Trailing newline keeps auto_roller's footers in a separate
+            # paragraph when commit_message spans multiple lines.
+            return "\n\n".join(paragraphs) + "\n"
+        return "\n\n".join(paragraphs)
 
     def multi_packages(
         self,

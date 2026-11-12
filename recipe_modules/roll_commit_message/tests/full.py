@@ -7,17 +7,23 @@ from __future__ import annotations
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from RECIPE_MODULES.fuchsia import (
     buildbucket_util as buildbucket_util_module,
+    git_roll_util as git_roll_util_module,
     roll_commit_message as roll_commit_message_module,
 )
-from RECIPE_MODULES.recipe_engine import step as step_module
+from RECIPE_MODULES.recipe_engine import (
+    properties as properties_module,
+    step as step_module,
+)
 
 
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
+    git_roll_util: git_roll_util_module.API
+    properties: properties_module.API
     roll_commit_message: roll_commit_message_module.API
     step: step_module.API
 
@@ -25,9 +31,46 @@ class DEPS(recipe_api.RecipeScriptApi):
 @dataclass
 class TEST_DEPS(recipe_test_api.RecipeTestApi):
     buildbucket_util: buildbucket_util_module.TEST_API
+    properties: properties_module.TEST_API
 
 
 def RunSteps(api: DEPS) -> None:
+    if api.properties.get("redact"):
+        cmt = api.git_roll_util.Commit(
+            _api=api,
+            hash="2222222222222222",
+            message="secret subject\n\nsecret body\nBug: 99999",
+        )
+        r1 = api.git_roll_util.Roll(
+            repo_short_name="repo1",
+            repo_url="https://example.com/repo1",
+            old_revision="1111111111111111",
+            new_revision="2222222222222222",
+            commits=[cmt],
+        )
+        r2 = api.git_roll_util.Roll(
+            repo_short_name="repo2",
+            repo_url="https://example.com/repo2",
+            old_revision="3333333333333333",
+            new_revision="4444444444444444",
+            commits=[cmt, cmt],
+        )
+        pres = api.step.empty("redacted messages").presentation
+        pres.logs["single"] = api.roll_commit_message.format_redacted(
+            r1, send_comment=True
+        )
+        pres.logs["multi"] = api.roll_commit_message.format_redacted(
+            r1, r2, send_comment=True
+        )
+        assert api.roll_commit_message.format_redacted(r1, send_comment=False) == (
+            "[roll] Roll repo1 1111111..2222222 (1 commit)"
+        )
+        assert api.roll_commit_message.format_redacted(r1, r2, send_comment=False) == (
+            "[roll] Roll repo1, repo2\n\n"
+            "repo1 1111111..2222222 (1 commit)\n"
+            "repo2 3333333..4444444 (2 commits)\n"
+        )
+        return
     api.roll_commit_message.package(
         ["foo", "bar"],
         "version:2",
@@ -134,3 +177,29 @@ def RunSteps(api: DEPS) -> None:
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield api.buildbucket_util.test("basic")
+
+    yield (
+        api.buildbucket_util.test("redacted")
+        + api.properties(redact=True)
+        + api.post_process(
+            post_process.LogEquals,
+            "redacted messages",
+            "single",
+            "[roll] Roll repo1 1111111..2222222 (1 commit)\n\n"
+            "Rolled-Repo: https://example.com/repo1\n"
+            "Rolled-Commits: 11111111111111..22222222222222",
+        )
+        + api.post_process(
+            post_process.LogEquals,
+            "redacted messages",
+            "multi",
+            "[roll] Roll repo1, repo2\n\n"
+            "repo1 1111111..2222222 (1 commit)\n"
+            "repo2 3333333..4444444 (2 commits)\n\n"
+            "Rolled-Repo: https://example.com/repo1\n"
+            "Rolled-Commits: 11111111111111..22222222222222\n"
+            "Rolled-Repo: https://example.com/repo2\n"
+            "Rolled-Commits: 33333333333333..44444444444444",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
