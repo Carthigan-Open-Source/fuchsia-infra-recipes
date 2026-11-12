@@ -22,6 +22,7 @@ from RECIPE_MODULES.fuchsia import (
     cipd_util as cipd_util_module,
     git as git_module,
     git_checkout as git_checkout_module,
+    gitiles as gitiles_module,
     macos_sdk as macos_sdk_module,
     platform_util as platform_util_module,
     python3 as python3_module,
@@ -58,6 +59,7 @@ class DEPS(recipe_api.RecipeScriptApi):
     file: file_module.API
     git: git_module.API
     git_checkout: git_checkout_module.API
+    gitiles: gitiles_module.API
     json: json_module.API
     macos_sdk: macos_sdk_module.API
     path: path_module.API
@@ -169,6 +171,11 @@ RUST_EXCLUDED_SUBMODULES = [
     # TODO(haowei): Fix the edition-guide ACL and add it back.
     "src/doc/edition-guide",
 ]
+
+FUCHSIA_REPO = "fuchsia.googlesource.com"
+FUCHSIA_PROJECT = "fuchsia"
+FUCHSIA_REF = "refs/heads/main"
+FUCHSIA_TEST_RUNNER_PATH = "scripts/clang/fuchsia_test_runner.py"
 
 
 @wrap_run_steps
@@ -293,6 +300,9 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
     # on beta. might have to wait for it to reach stable depending on whether a
     # beta-backport is approved
     api.file.ensure_directory("create sysconf_dir", pkg_dir / "etc")
+
+    # TODO(fxbug.dev/136400): Replace it with Fuchsia SDK module.
+    (fuchsia_test_dir, fuchsia_test_runner) = fetch_fuchsia_test_runner_script(api)
 
     with api.macos_sdk(), api.windows_sdk():
         if api.platform.name == "linux":
@@ -581,6 +591,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
                 props.run_on_target,
                 host_sysroot,
                 use_upstream_stage0,
+                fuchsia_test_runner,
             )
 
     if not props.local:
@@ -848,6 +859,27 @@ def profile_rustc(api: DEPS, profile_args: ProfileArgs) -> None:
             f"Profiling rustc hello world for {profile_args.target} {profile_args.opt_name}",
             command,
         )
+
+
+def fetch_fuchsia_test_runner_script(
+    api: DEPS,
+) -> tuple[config_types.Path, config_types.Path]:
+    fuchsia_test_dir = api.path.start_dir / "fuchsia_test"
+    api.file.ensure_directory("create fuchsia test directory", fuchsia_test_dir)
+
+    fuchsia_test_runner = fuchsia_test_dir / "fuchsia_test_runner.py"
+    script_data = api.gitiles.fetch(
+        host=FUCHSIA_REPO,
+        project=FUCHSIA_PROJECT,
+        path=FUCHSIA_TEST_RUNNER_PATH,
+        ref=FUCHSIA_REF,
+        step_name="fetch fuchsia test runner script",
+        test_data=b"",
+    )
+    api.file.write_raw(
+        "write fuchsia test runner script", fuchsia_test_runner, script_data
+    )
+    return (fuchsia_test_dir, fuchsia_test_runner)
 
 
 def fetch_cipd_packages(
@@ -1339,13 +1371,10 @@ def run_tests(
     run_on_target: bool,
     host_sysroot: config_types.Path,
     use_upstream_stage0: bool,
+    fuchsia_test_runner_script: config_types.Path,
 ) -> None:
     # Run host tests. These are just the compile-only "ui" tests for
     # fuchsia targets.
-
-    test_toolchain_script = rust_dir.joinpath(
-        "src", "ci", "docker", "scripts", "fuchsia-test-runner.py"
-    )
 
     for target, host_arch in [
         ("aarch64-unknown-fuchsia", "arm"),
@@ -1360,7 +1389,7 @@ def run_tests(
             api.python3(
                 "start test environment",
                 [
-                    test_toolchain_script,
+                    fuchsia_test_runner_script,
                     "start",
                     "--rust-build",
                     build_dir / "fuchsia-build",
@@ -1421,7 +1450,7 @@ def run_tests(
 
             extra_test_flags += [
                 "--remote-test-client",
-                str(test_toolchain_script),
+                str(fuchsia_test_runner_script),
             ]
         else:
             cmd += ["--run=never"]
@@ -1451,7 +1480,7 @@ def run_tests(
                 api.python3(
                     "stop test environment",
                     [
-                        test_toolchain_script,
+                        fuchsia_test_runner_script,
                         "stop",
                     ],
                 )
