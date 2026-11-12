@@ -48,6 +48,13 @@ def RunSteps(api: DEPS) -> None:
         "core.x64",
         "x64",
     )
+    api.gce.prepare_uefi_disk(
+        api.path.start_dir / "host_x64/make-fuchsia-vol",
+        api.path.start_dir,
+        product_bundles,
+        "fuchsia.x64",
+        "x64",
+    )
     api.gce.create_image(
         "http://gce-endpoint",
         "cloud-project",

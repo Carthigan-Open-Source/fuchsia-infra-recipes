@@ -86,11 +86,10 @@ class GCEApi(recipe_api.RecipeApi):
             product_bundle_name (string): Name of the target product bundle.
             arch (string): Target CPU architecture (e.g. "x64", "arm64").
         """
-        target_pb = None
-        for pb in product_bundles:
-            if pb.get("name") == product_bundle_name:
-                target_pb = pb
-                break
+        bundles_by_name = {pb.get("name"): pb for pb in product_bundles}
+        target_pb = bundles_by_name.get(product_bundle_name) or bundles_by_name.get(
+            f"core.{arch}"
+        )
         if target_pb is None:  # pragma: no cover
             return
 

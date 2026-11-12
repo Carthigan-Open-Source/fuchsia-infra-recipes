@@ -66,6 +66,72 @@
     ]
   },
   {
+    "cmd": [
+      "[START_DIR]/host_x64/make-fuchsia-vol",
+      "[START_DIR]/obj/products/core/product_bundle.x64/disk.raw",
+      "--arch",
+      "x64",
+      "--fuchsia-build-dir",
+      "[START_DIR]",
+      "--product-bundle",
+      "[START_DIR]/obj/products/core/product_bundle.x64",
+      "--resize",
+      "12000000000"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": ":"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "create UEFI disk image (2)"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[\n  {\n    \"name\": \"unbuilt.x64\",\n    \"path\": \"obj/products/unbuilt/product_bundle.x64\",\n    \"uefi_disk_path\": \"obj/products/unbuilt/product_bundle.x64/disk.raw\"\n  },\n  {\n    \"name\": \"core.x64\",\n    \"path\": \"obj/products/core/product_bundle.x64\",\n    \"uefi_disk_path\": \"obj/products/core/product_bundle.x64/disk.raw\"\n  }\n]",
+      "[START_DIR]/product_bundles.json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": ":"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "update product_bundles.json with uefi_disk_path (2)",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@product_bundles.json@[@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@  {@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@    \"name\": \"unbuilt.x64\",@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@    \"path\": \"obj/products/unbuilt/product_bundle.x64\",@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@    \"uefi_disk_path\": \"obj/products/unbuilt/product_bundle.x64/disk.raw\"@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@  },@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@  {@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@    \"name\": \"core.x64\",@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@    \"path\": \"obj/products/core/product_bundle.x64\",@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@    \"uefi_disk_path\": \"obj/products/core/product_bundle.x64/disk.raw\"@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@  }@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@]@@@",
+      "@@@STEP_LOG_END@product_bundles.json@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "install fuchsia/gce_mediator/client/gcem_client"
   },
