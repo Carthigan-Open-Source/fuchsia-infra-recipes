@@ -7,24 +7,9 @@
       "@@@STEP_LOG_END@fint_params@@@",
       "@@@STEP_LOG_LINE@tests.json diff versus cached@--- cached tests.json@@@",
       "@@@STEP_LOG_LINE@tests.json diff versus cached@+++ updated tests.json@@@",
-      "@@@STEP_LOG_LINE@tests.json diff versus cached@@@ -1,7 +1,16 @@@@@",
-      "@@@STEP_LOG_LINE@tests.json diff versus cached@ [@@@",
-      "@@@STEP_LOG_LINE@tests.json diff versus cached@   {@@@",
-      "@@@STEP_LOG_LINE@tests.json diff versus cached@+    \"environments\": [@@@",
-      "@@@STEP_LOG_LINE@tests.json diff versus cached@+      {@@@",
-      "@@@STEP_LOG_LINE@tests.json diff versus cached@+        \"device_type\": \"AEMU\",@@@",
-      "@@@STEP_LOG_LINE@tests.json diff versus cached@+        \"tags\": [@@@",
-      "@@@STEP_LOG_LINE@tests.json diff versus cached@+          \"tag1\",@@@",
-      "@@@STEP_LOG_LINE@tests.json diff versus cached@+          \"tag2\"@@@",
-      "@@@STEP_LOG_LINE@tests.json diff versus cached@+        ]@@@",
-      "@@@STEP_LOG_LINE@tests.json diff versus cached@+      }@@@",
-      "@@@STEP_LOG_LINE@tests.json diff versus cached@+    ],@@@",
-      "@@@STEP_LOG_LINE@tests.json diff versus cached@     \"test\": {@@@",
-      "@@@STEP_LOG_LINE@tests.json diff versus cached@-      \"name\": \"cached_test\"@@@",
-      "@@@STEP_LOG_LINE@tests.json diff versus cached@+      \"name\": \"test\"@@@",
-      "@@@STEP_LOG_LINE@tests.json diff versus cached@     }@@@",
-      "@@@STEP_LOG_LINE@tests.json diff versus cached@   }@@@",
-      "@@@STEP_LOG_LINE@tests.json diff versus cached@ ]@@@",
+      "@@@STEP_LOG_LINE@tests.json diff versus cached@@@ -1 +1 @@@@@",
+      "@@@STEP_LOG_LINE@tests.json diff versus cached@-cached_test@@@",
+      "@@@STEP_LOG_LINE@tests.json diff versus cached@+test@@@",
       "@@@STEP_LOG_END@tests.json diff versus cached@@@",
       "@@@STEP_LOG_END@some_cmd_stdout@@@",
       "@@@STEP_LINK@resultstore invocations@http://go/fxbtx/?q=BUILDBUCKET_ID:8945511751514863184@@@",
@@ -98,15 +83,7 @@
     },
     "name": "build.read cached tests.json",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tests.json@[@@@",
-      "@@@STEP_LOG_LINE@tests.json@  {@@@",
-      "@@@STEP_LOG_LINE@tests.json@    \"test\": {@@@",
-      "@@@STEP_LOG_LINE@tests.json@      \"name\": \"cached_test\"@@@",
-      "@@@STEP_LOG_LINE@tests.json@    }@@@",
-      "@@@STEP_LOG_LINE@tests.json@  }@@@",
-      "@@@STEP_LOG_LINE@tests.json@]@@@",
-      "@@@STEP_LOG_END@tests.json@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
@@ -991,6 +968,31 @@
   },
   {
     "cmd": [
+      "cat",
+      "[START_DIR]/fuchsia/out/not-default/tests.json"
+    ],
+    "env": {
+      "GCE_METADATA_HOST": "127.0.0.1:8080"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.dump tests.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "vpython3",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -1018,24 +1020,7 @@
     },
     "name": "build.read tests.json",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tests.json@[@@@",
-      "@@@STEP_LOG_LINE@tests.json@  {@@@",
-      "@@@STEP_LOG_LINE@tests.json@    \"environments\": [@@@",
-      "@@@STEP_LOG_LINE@tests.json@      {@@@",
-      "@@@STEP_LOG_LINE@tests.json@        \"device_type\": \"AEMU\",@@@",
-      "@@@STEP_LOG_LINE@tests.json@        \"tags\": [@@@",
-      "@@@STEP_LOG_LINE@tests.json@          \"tag1\",@@@",
-      "@@@STEP_LOG_LINE@tests.json@          \"tag2\"@@@",
-      "@@@STEP_LOG_LINE@tests.json@        ]@@@",
-      "@@@STEP_LOG_LINE@tests.json@      }@@@",
-      "@@@STEP_LOG_LINE@tests.json@    ],@@@",
-      "@@@STEP_LOG_LINE@tests.json@    \"test\": {@@@",
-      "@@@STEP_LOG_LINE@tests.json@      \"name\": \"test\"@@@",
-      "@@@STEP_LOG_LINE@tests.json@    }@@@",
-      "@@@STEP_LOG_LINE@tests.json@  }@@@",
-      "@@@STEP_LOG_LINE@tests.json@]@@@",
-      "@@@STEP_LOG_END@tests.json@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {

@@ -1206,7 +1206,9 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             presentation.properties[self.FINT_PARAMS_PATH_PROPERTY] = fint_params_path
 
             # Make a best-effort attempt at reading the cached tests.json file
-            # for doing an informational diff later on.
+            # for doing an informational diff later on. include_log=False avoids
+            # emitting massive log dumps (e.g. ~155,000 lines) to LogDog (streamed
+            # via `cat` below).
             cached_tests_json_path = (
                 build_dir or checkout.root_dir / "out/not-default"
             ) / "tests.json"
@@ -1217,6 +1219,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                         "read cached tests.json",
                         cached_tests_json_path,
                         test_data=[{"test": {"name": "cached_test"}}],
+                        include_log=False,
                     )
                 except (self.m.step.StepFailure, ValueError):  # pragma: no cover
                     pass
@@ -1245,7 +1248,13 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 gn_results.build_dir / RBE_SETTINGS_JSON,
             )
 
-            # Upload tests.json to Logdog so it's available to aid in debugging.
+            # Stream tests.json to LogDog for debugging via kernel pipe (~50 ms)
+            # rather than logging large JSON payloads (e.g. ~155,000 lines) through
+            # read_json.
+            self.m.step(
+                "dump tests.json",
+                ["cat", gn_results.build_dir / "tests.json"],
+            )
             tests = self.m.file.read_json(
                 "read tests.json",
                 gn_results.build_dir / "tests.json",
@@ -1257,6 +1266,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                         "test": {"name": "test"},
                     }
                 ],
+                include_log=False,
             )
 
             # Provide a diff of the updated tests.json file compared to the
@@ -1266,23 +1276,31 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             # cache will generally be several commits older than the current
             # version, but it's helpful for getting a sense of the impact of a
             # change.
+            #
+            # Diff sorted test names instead of full JSON to drastically reduce
+            # diff inputs (e.g. from ~155,000 lines down to ~7,000 test names),
+            # eliminating a 10-minute difflib comparison stall caused by
+            # accumulated test config changes.
             if cached_tests is not None:
 
-                def formatted(tests_json: Sequence[Mapping[str, Any]]) -> list[str]:
-                    return self.m.json.dumps(
-                        sorted(tests_json, key=lambda t: t.get("test", {}).get("name")),
-                        indent=2,
-                    ).splitlines()
+                def test_names(tests_json: Sequence[Mapping[str, Any]]) -> list[str]:
+                    return sorted(
+                        t["test"]["name"]
+                        for t in tests_json
+                        if t.get("test", {}).get("name")
+                    )
 
-                presentation.logs["tests.json diff versus cached"] = list(
+                diff = list(
                     difflib.unified_diff(
-                        formatted(cached_tests),
-                        formatted(tests),
+                        test_names(cached_tests),
+                        test_names(tests),
                         fromfile="cached tests.json",
                         tofile="updated tests.json",
                         lineterm="",
                     )
                 )
+                if diff:
+                    presentation.logs["tests.json diff versus cached"] = diff
 
             if testsharder_params_path:
                 testsharder_params = self.m.file.read_text(

@@ -2796,6 +2796,28 @@
   },
   {
     "cmd": [
+      "cat",
+      "[START_DIR]/fuchsia/out/not-default/tests.json"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build.dump tests.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
       "vpython3",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
@@ -2820,24 +2842,7 @@
     },
     "name": "build.read tests.json",
     "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@tests.json@[@@@",
-      "@@@STEP_LOG_LINE@tests.json@  {@@@",
-      "@@@STEP_LOG_LINE@tests.json@    \"environments\": [@@@",
-      "@@@STEP_LOG_LINE@tests.json@      {@@@",
-      "@@@STEP_LOG_LINE@tests.json@        \"device_type\": \"AEMU\",@@@",
-      "@@@STEP_LOG_LINE@tests.json@        \"tags\": [@@@",
-      "@@@STEP_LOG_LINE@tests.json@          \"tag1\",@@@",
-      "@@@STEP_LOG_LINE@tests.json@          \"tag2\"@@@",
-      "@@@STEP_LOG_LINE@tests.json@        ]@@@",
-      "@@@STEP_LOG_LINE@tests.json@      }@@@",
-      "@@@STEP_LOG_LINE@tests.json@    ],@@@",
-      "@@@STEP_LOG_LINE@tests.json@    \"test\": {@@@",
-      "@@@STEP_LOG_LINE@tests.json@      \"name\": \"test\"@@@",
-      "@@@STEP_LOG_LINE@tests.json@    }@@@",
-      "@@@STEP_LOG_LINE@tests.json@  }@@@",
-      "@@@STEP_LOG_LINE@tests.json@]@@@",
-      "@@@STEP_LOG_END@tests.json@@@"
+      "@@@STEP_NEST_LEVEL@1@@@"
     ]
   },
   {
