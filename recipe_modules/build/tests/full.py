@@ -642,6 +642,11 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             api.json.output(
                 [
                     {
+                        "name": "bes",
+                        "socket_file_name": "bes.sock",
+                        "socket_path_env_var": "BES_PROXY_SOCKET",
+                    },
+                    {
                         "name": "rsclient",
                         "socket_file_name": "rsclient.sock",
                         "socket_path_env_var": "RESULTSTORE_PROXY_SOCKET",
@@ -674,6 +679,11 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             api.json.output(
                 [
                     {
+                        "name": "bes",
+                        "socket_file_name": "bes.sock",
+                        "socket_path_env_var": "BES_PROXY_SOCKET",
+                    },
+                    {
                         "name": "RBE",
                         "socket_file_name": "rbe.sock",
                         "socket_path_env_var": "RBE_PROXY_SOCKET",
@@ -691,6 +701,11 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "build.render buildproxywrap config",
             api.json.output(
                 [
+                    {
+                        "name": "bes",
+                        "socket_file_name": "bes.sock",
+                        "socket_path_env_var": "BES_PROXY_SOCKET",
+                    },
                     {
                         "name": "rsclient",
                         "socket_file_name": "rsclient.sock",
@@ -720,6 +735,11 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "build.render buildproxywrap config",
             api.json.output(
                 [
+                    {
+                        "name": "bes",
+                        "socket_file_name": "bes.sock",
+                        "socket_path_env_var": "BES_PROXY_SOCKET",
+                    },
                     {
                         "name": "rsclient",
                         "socket_file_name": "rsclient.sock",

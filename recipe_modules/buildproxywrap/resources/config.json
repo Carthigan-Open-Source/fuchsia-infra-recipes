@@ -1,9 +1,9 @@
 [
   {
-    "name": "sponge",
-    "socket_file_name": "sponge.sock",
-    "socket_path_env_var": "BAZEL_sponge_socket_path",
-    "server_address": "buildeventservice-pa.googleapis.com:443"
+    "name": "bes",
+    "socket_file_name": "bes.sock",
+    "socket_path_env_var": "BES_PROXY_SOCKET",
+    "server_address": "buildeventservice.googleapis.com:443"
   },
   {
     "name": "rsclient",

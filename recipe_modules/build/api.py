@@ -2157,9 +2157,12 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
             rs_socket = proxy_env.get("RESULTSTORE_PROXY_SOCKET")
             rbe_socket = proxy_env.get("RBE_PROXY_SOCKET")
+            bes_socket = proxy_env.get("BES_PROXY_SOCKET")
 
             if enable_resultstore and rs_socket:
                 main_build_cmd += ["--resultstore-proxy-socket", str(rs_socket)]
+            if enable_resultstore and bes_socket:
+                main_build_cmd += ["--bes-proxy-socket", str(bes_socket)]
             # When ResultStore is enabled, rsproxy uses the CAS socket to upload
             # action logs/artifacts. Even if RBE is disabled for compilation, rsproxy
             # requires a valid CAS connection to prevent deadlocks in its file-upload pipeline.
