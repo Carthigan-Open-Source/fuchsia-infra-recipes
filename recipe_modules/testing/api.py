@@ -68,6 +68,18 @@ EXONERATION_SUMMARY_PROPERTY = "exoneration_summary"
 CQ_RETRY_TESTS_TO_RERUN_COUNT = "TEST_ALLOWLIST_LENGTH"
 CQ_RETRY_TESTS_TO_RERUN_KEY = "TEST_ALLOWLIST_INDEX_{}"
 
+# Category keys for fatal task and harness failure modes.
+FAILURE_MODE_CATEGORY_INFRA = "infra"
+FAILURE_MODE_CATEGORY_TASK_OR_SYSTEM = "task_or_system"
+
+# Names of log files that are presented in the step logs and ResultDB.
+LOGS_TO_PRESENT = (
+    "stdout-and-stderr.txt",
+    "serial_log.txt",
+    "syslog.txt",
+    "debug.txt",
+)
+
 
 def _entry_output_files(entry: Mapping[str, Any]) -> Sequence[str]:
     """Returns all output_files for an entry, prefixed with output_dir if present."""
@@ -112,9 +124,9 @@ class FuchsiaTestResults:
     shard_name: str
     summary: bytes
     _api: recipe_api.RecipeApi
-    # A list of files to upload to resultdb as invocation-level artifacts.
+    # Files to upload to resultdb as invocation-level artifacts.
     # These should be relative paths to the results_dir.
-    resultdb_artifacts: list[str]
+    resultdb_artifacts: dict[str, None]
 
     # A mapping of relative paths to files in the results_dir containing
     # stdout+stderr data to strings containing those contents.
@@ -187,7 +199,7 @@ class FuchsiaTestResults:
             _api=api,
             skipped=True,
             summary=shard.summary_if_skipped,
-            resultdb_artifacts=[],
+            resultdb_artifacts={},
         )
 
     @property
@@ -195,9 +207,7 @@ class FuchsiaTestResults:
         """The logs to present in the step logs."""
         return [
             self._api.testing_requests.TEST_TASK_OUTPUT_FILE,
-            "stdout-and-stderr.txt",
-            "serial_log.txt",
-            "syslog.txt",
+            *LOGS_TO_PRESENT,
         ]
 
     @property
@@ -316,6 +326,69 @@ class FuchsiaTestResults:
                         )
         return files
 
+    def _is_effective_infra_failure(self, failure: Mapping[str, Any]) -> bool:
+        """Returns whether a failure mode dict or entry represents an effective infra failure."""
+        category = failure.get("category", "")
+        return category == "infra" or (
+            category == "infra_or_system" and not self._api.buildbucket_util.is_tryjob
+        )
+
+    @property
+    def failure_mode(self) -> dict[str, Any]:
+        """Returns the failure_mode summary for this attempt from summary.json."""
+        return (self.summary or {}).get("failure_mode") or {}
+
+    @property
+    def failure_mode_failures(self) -> list[dict[str, Any]]:
+        """Returns the list of failure mode entries from summary.json."""
+        return self.failure_mode.get("failures") or []
+
+    @property
+    def fatal_failure_modes(self) -> dict[str, list[str]]:
+        """Returns fatal failure mode check names grouped by category ('infra' or 'task_or_system')."""
+        modes: dict[str, list[str]] = collections.defaultdict(list)
+        for entry in self.failure_mode_failures:
+            if entry.get("result") == "FAIL":
+                category = (
+                    FAILURE_MODE_CATEGORY_INFRA
+                    if self._is_effective_infra_failure(entry)
+                    else FAILURE_MODE_CATEGORY_TASK_OR_SYSTEM
+                )
+                modes[category].append(entry["name"])
+        # We never expect to need this fallback because tefmocheck sets both
+        # failure_mode["result"] and failures to equivalent states:
+        # failure_mode["result"] == "FAIL" if and only if failures contains at
+        # least one entry with result == "FAIL". However, we fall back to the
+        # top-level failure_mode defensively so fatal_failure_modes is guaranteed
+        # non-empty whenever a fatal failure mode occurred, preventing an
+        # unclassified builder failure if failures is empty or missing.
+        if not modes and self.failure_mode.get("result") == "FAIL":
+            category = (
+                FAILURE_MODE_CATEGORY_INFRA
+                if self._is_effective_infra_failure(self.failure_mode)
+                else FAILURE_MODE_CATEGORY_TASK_OR_SYSTEM
+            )
+            name = self.failure_mode.get("name") or "unknown"
+            modes[category].append(name)
+        return dict(modes)
+
+    @property
+    def has_fatal_failure_mode(self) -> bool:
+        """Returns whether a fatal failure mode occurred on this attempt."""
+        return bool(self.fatal_failure_modes)
+
+    @property
+    def has_flaky_failure_mode(self) -> bool:
+        """Returns whether a flaky failure mode occurred on this attempt."""
+        return self.failure_mode.get("result") == "FLAKY" or any(
+            f.get("result") == "FLAKY" for f in self.failure_mode_failures
+        )
+
+    @property
+    def has_flakes(self) -> bool:
+        """Returns whether this attempt had flaky tests or flaky failure modes."""
+        return bool(self.flaked_tests) or self.has_flaky_failure_mode
+
     @property
     def has_infra_failures(self) -> bool:
         """Returns whether any failure on this attempt was an infrastructure failure.
@@ -325,7 +398,7 @@ class FuchsiaTestResults:
         tests on the same bot to fail, so infra failures take causal precedence
         for coloring the attempt.
         """
-        return any(
+        return bool(self.fatal_failure_modes.get(FAILURE_MODE_CATEGORY_INFRA)) or any(
             failed_test["result"] == self._TEST_RESULT_INFRA_FAIL
             for failed_test in self.failed_tests
         )
@@ -346,8 +419,15 @@ class FuchsiaTestResults:
             self._exonerated_name_to_tests = collections.defaultdict(list)
             self._fail_name_to_tests = collections.defaultdict(list)
             self._all_name_to_tests = collections.defaultdict(list)
+            failure_names = {f["name"] for f in self.failure_mode_failures}
             for test in self.summary.get("tests") or ():
-                self._all_name_to_tests[test["name"]].append(test)
+                name = test["name"]
+                if (
+                    name in failure_names
+                    or name.removeprefix("testing_failure_mode/") in failure_names
+                ):
+                    continue
+                self._all_name_to_tests[name].append(test)
                 if test["result"] == self._TEST_RESULT_PASS:
                     self._pass_name_to_tests[test["name"]].append(test)
                 elif test["result"] == self._TEST_RESULT_EXONERATED:
@@ -360,7 +440,7 @@ class FuchsiaTestResults:
             step: step_data.StepData,
             output_files: Iterable[str],
         ) -> None:
-            for output_file in output_files:
+            for output_file in dict.fromkeys(output_files):
                 log_name = self._api.path.basename(output_file)
                 if log_name not in self.logs_to_present:
                     continue
@@ -370,6 +450,21 @@ class FuchsiaTestResults:
                     if not output.strip():
                         log_name += " (empty)"
                     step.presentation.logs[log_name] = output.splitlines()
+
+        # Present task/harness failure modes before individual failed tests so a
+        # root-cause failure mode and its debug.txt log are never crowded out if
+        # more than MAX_FAILING_TESTS_PER_TASK tests also failed.
+        for entry in self.failure_mode_failures:
+            step_name, summary_text = self._failure_mode_step_details(entry)
+            step = self._api.step.empty(step_name)
+            _attach_step_logs(step, _entry_output_files(entry))
+            step.presentation.step_summary_text = summary_text
+            if show_failures_in_red and entry.get("result") == "FAIL":
+                step.presentation.status = (
+                    self._api.step.INFRA_FAILURE
+                    if self._is_effective_infra_failure(entry)
+                    else self._api.step.FAILURE
+                )
 
         task_failed_test_count = 0
         omitted_count = 0
@@ -468,6 +563,22 @@ class FuchsiaTestResults:
         # Start with a newline to prevent the first test from showing up on
         # the same line as the step name.
         return "".join("\n" + l for l in lines)
+
+    @staticmethod
+    def _failure_mode_step_details(
+        entry: Mapping[str, Any],
+    ) -> tuple[str, str]:
+        """Returns (step_name, summary_text) for a failure mode entry."""
+        name = entry["name"]
+        category = entry.get("category")
+        label = f"{category}: {name}" if category else name
+        if entry.get("result") == "FLAKY":
+            step_name = f"failure mode: {label} (flaky)"
+        else:
+            step_name = f"failure mode: {label}"
+        failure_msg = entry.get("failure_message")
+        summary_text = f"`{name}`: {failure_msg}" if failure_msg else f"`{name}`"
+        return step_name, summary_text
 
     def get_output(self, output_path: str) -> str:
         """Returns the contents of the file at output_path.
@@ -595,7 +706,7 @@ class FuchsiaTestResults:
                 + ["--data", snapshot_dir]
             )
             output_file = "triage_output"
-            self.resultdb_artifacts.append(output_file)
+            self.resultdb_artifacts[output_file] = None
             return self._api.step(
                 "triage",
                 cmd,
@@ -852,42 +963,84 @@ class Task(swarming_retry_api.TriggeredTask):
             task_output_link=result.cas_outputs.url if result.cas_outputs else "",
             controller_logs_link=attempt.controller_logs_link,
             summary=summary,
-            resultdb_artifacts=[log.name for log in to_process],
+            resultdb_artifacts={log.name: None for log in to_process},
         )
+
+        failure_mode_logs: dict[str, None] = {}
+        for entry in test_results.failure_mode_failures:
+            for output_file in _entry_output_files(entry):
+                if self._api.path.basename(output_file) in LOGS_TO_PRESENT:
+                    failure_mode_logs[output_file] = None
+        test_results.resultdb_artifacts.update(failure_mode_logs)
         attempt.test_results = test_results
         attempt.has_infra_failures = test_results.has_infra_failures
         attempt.exonerated = (
             len(test_results.failed_tests) == 0
             and len(test_results.exonerated_tests) > 0
+            and not test_results.has_fatal_failure_mode
         )
         flaked_tests = test_results.flaked_tests
         failed_tests = test_results.failed_tests
         real_failed_tests = test_results.real_failed_tests
+        if test_results.has_flakes:
+            attempt.has_flakes = True
+
+        # Start with fatal infrastructure failure modes from summary.json.
+        infra_names = list(
+            test_results.fatal_failure_modes.get(FAILURE_MODE_CATEGORY_INFRA, ())
+        )
+        # Append any individual tests that experienced an infrastructure failure.
+        for test in failed_tests:
+            if test["result"] == test_results._TEST_RESULT_INFRA_FAIL:
+                infra_names.append(test["name"])
+
+        task_or_system_failure_modes = test_results.fatal_failure_modes.get(
+            FAILURE_MODE_CATEGORY_TASK_OR_SYSTEM, ()
+        )
+
+        failure_mode_desc = ""
+        if infra_names:
+            failure_mode_desc = f"infra failure: {', '.join(sorted(set(infra_names)))}"
+        elif task_or_system_failure_modes:
+            failure_mode_desc = (
+                f"failure mode: {', '.join(sorted(set(task_or_system_failure_modes)))}"
+            )
+
         if not result.success:
             if result.state == self._api.swarming.TaskState.COMPLETED:
                 # The task will have state COMPLETED even if it had a non-zero
                 # exit code, so show a more helpful message than "completed".
-                attempt.failure_reason = "task failed"
+                base_status = "task failed"
             else:
                 # "BOT_DIED" -> "bot died"
-                attempt.failure_reason = result.state.name.lower().replace("_", " ")
+                base_status = result.state.name.lower().replace("_", " ")
+            attempt.failure_reason = (
+                f"{base_status} ({failure_mode_desc})"
+                if failure_mode_desc
+                else base_status
+            )
         else:
-            if flaked_tests:
-                attempt.has_flakes = True
+            parts = []
+            if failure_mode_desc:
+                parts.append(failure_mode_desc)
             if failed_tests:
-                attempt.failure_reason = f"{pluralize('test', failed_tests)} failed"
-                # Only retry if all the failures are testing_failure_mode checks.
-                # Sometimes, a problem can occur in the system that causes all tests
-                # to fail after that point, in which case we should also retry.
-                # The number of failed tests to check for in this case should match
-                # that of the mass_test_failure_check here:
-                # https://fuchsia.googlesource.com/fuchsia/+/e2f3065a52c5bd69090d0c2dcd8cbc76a75d601c/tools/testing/tefmocheck/cmd/main.go#125
-                should_retry = (
-                    not real_failed_tests
-                    or len(set(t["name"] for t in real_failed_tests)) > 5
-                )
-                if not self.retry_to_deflake and not should_retry:
-                    self.max_attempts = 1
+                parts.append(f"{pluralize('test', failed_tests)} failed")
+            if parts:
+                attempt.failure_reason = ", ".join(parts)
+
+        if result.success and failed_tests:
+            # Only retry if all the failures are testing_failure_mode checks.
+            # Sometimes, a problem can occur in the system that causes all tests
+            # to fail after that point, in which case we should retry.
+            # The number of failed tests to check for in this case should match
+            # that of the mass_test_failure_check here:
+            # https://fuchsia.googlesource.com/fuchsia/+/e2f3065a52c5bd69090d0c2dcd8cbc76a75d601c/tools/testing/tefmocheck/cmd/main.go#125
+            should_retry = (
+                not real_failed_tests
+                or len(set(t["name"] for t in real_failed_tests)) > 5
+            )
+            if not self.retry_to_deflake and not should_retry:
+                self.max_attempts = 1
         if not attempt.success or attempt.has_flakes:
             attempt.logs[TEST_SUMMARY_JSON] = self._api.json.dumps(summary, indent=2)
             for log in to_process:
@@ -903,8 +1056,17 @@ class Task(swarming_retry_api.TriggeredTask):
                 "outputs", {}
             ).items():
                 attempt.logs[output_name] = test_results.get_output(output_path)
-        test_logs_to_symbolize = []
-        logs_to_read = []
+        already_symbolized = {log.name for log in to_process}
+        test_logs_to_symbolize: dict[Path, None] = {
+            test_results.results_dir / log: None
+            for log in failure_mode_logs
+            if (
+                log not in already_symbolized
+                and self._api.path.basename(log)
+                != self._api.testing_requests.TEST_TASK_OUTPUT_FILE
+            )
+        }
+        logs_to_read: dict[str, None] = dict(failure_mode_logs)
         task_failed_test_count = 0
         # Exonerated test logs are symbolized in place for ResultDB upload, while
         # step-level log presentation only reads unexonerated failures and flakes.
@@ -913,28 +1075,30 @@ class Task(swarming_retry_api.TriggeredTask):
             if is_presented:
                 task_failed_test_count += 1
             for output_file in _entry_output_files(test):
-                if self._api.path.basename(output_file) in test_results.logs_to_present:
+                log_basename = self._api.path.basename(output_file)
+                if log_basename in test_results.logs_to_present:
                     if (
-                        self._api.path.basename(output_file)
+                        output_file not in already_symbolized
+                        and log_basename
                         != self._api.testing_requests.TEST_TASK_OUTPUT_FILE
                     ):
-                        # Symbolize logs to present except for the test task
-                        # output file since that comes from the task output file
-                        # for the entire task which was already symbolized along
-                        # with other invocation-level logs.
-                        test_logs_to_symbolize.append(
+                        # Symbolize logs to present except for invocation-level
+                        # logs (such as the task output file, syslog, or serial
+                        # log) which were already symbolized along with other
+                        # invocation-level logs.
+                        test_logs_to_symbolize[
                             test_results.results_dir / output_file
-                        )
+                        ] = None
                     if (
                         is_presented
                         and task_failed_test_count <= MAX_FAILING_TESTS_PER_TASK
                     ):
-                        logs_to_read.append(output_file)
+                        logs_to_read[output_file] = None
 
         if test_logs_to_symbolize and (targets_fuchsia or targets_linux):
             self._api.symbolize.in_place(
                 symbolizer_tool=self._orchestration_inputs.symbolizer_tool,
-                paths=test_logs_to_symbolize,
+                paths=list(test_logs_to_symbolize),
                 name="symbolize test failure logs",
                 debug_symbol_url=self._debug_symbol_url,
             )
@@ -1045,6 +1209,7 @@ class TestingMetrics:
     task_ids: list[str] = field(default_factory=list)
     failed_tests: list[str] = field(default_factory=list)
     failed_tests_no_tefmo: list[str] = field(default_factory=list)
+    fatal_failure_modes: dict[str, list[str]] = field(default_factory=dict)
     has_infra_failures: bool = False
     shard_to_failed_tests: dict[str, list[str]] = field(default_factory=dict)
     successful_results: list[FuchsiaTestResults] = field(default_factory=list)
@@ -1252,6 +1417,7 @@ class TestingApi(recipe_api.RecipeApi):
         """Aggregates test outcomes across all shards and records exoneration metrics."""
         failed_tests = []
         failed_tests_no_tefmo = []
+        fatal_failure_modes: dict[str, list[str]] = collections.defaultdict(list)
         failed_tasks = [t for t in tasks if t.failed]
         # Across independent shards on separate bots, an infra failure on one
         # shard cannot have caused a confirmed test regression on another shard.
@@ -1300,12 +1466,14 @@ class TestingApi(recipe_api.RecipeApi):
                 # Even if tefmocheck tagged every test in summary.json as a
                 # dry-run candidate, a task-level Swarming failure (where
                 # result.success is False, e.g. a non-zero harness exit or
-                # timeout) would still fail the build in active mode.
+                # timeout) or a fatal failure_mode would still fail the build in
+                # active mode.
                 attempt_would_exonerate = (
                     exoneration_mode == ExonerationMode.DRY_RUN
                     and last_failed_attempt.result
                     and last_failed_attempt.result.success
                     and last_failed_attempt.test_results
+                    and not last_failed_attempt.test_results.has_fatal_failure_mode
                     and last_failed_attempt.test_results.failed_tests
                     and len(last_failed_attempt.test_results.dry_run_exonerated_tests)
                     == len(last_failed_attempt.test_results.failed_tests)
@@ -1313,15 +1481,17 @@ class TestingApi(recipe_api.RecipeApi):
                 if not attempt_would_exonerate:
                     all_failures_exonerated = False
                 if last_failed_attempt.test_results:
-                    # Only record tefmocheck failures from the primary failed
-                    # attempt of a failed task, and check `failed_tests` rather
-                    # than raw `summary.tests` so that in-task tefmocheck flakes
-                    # (a "FAIL" followed by a "PASS" of the same check) and
-                    # failures from earlier attempts that recovered on retry are
-                    # ignored.
-                    if any(
+                    # Only record tefmocheck failure modes from the primary
+                    # failed attempt of a failed task so that in-task flakes
+                    # (result == "FLAKY") and failures from earlier attempts
+                    # that recovered on retry are ignored.
+                    has_legacy_tefmo = any(
                         t.get("is_testing_failure_mode")
                         for t in last_failed_attempt.test_results.failed_tests
+                    )
+                    if (
+                        last_failed_attempt.test_results.fatal_failure_modes
+                        or has_legacy_tefmo
                     ):
                         shards_with_tefmocheck_failures.add(task.name)
                     failed_tests.extend(
@@ -1335,6 +1505,12 @@ class TestingApi(recipe_api.RecipeApi):
                         set(shard_failed_tests_no_tefmo)
                     )
                     failed_tests_no_tefmo.extend(shard_failed_tests_no_tefmo)
+
+                    for (
+                        category,
+                        names,
+                    ) in last_failed_attempt.test_results.fatal_failure_modes.items():
+                        fatal_failure_modes[category].extend(names)
             elif not task.success:
                 # Tasks still in progress when the build aborts early never
                 # finished running, so we cannot know whether the full build
@@ -1402,6 +1578,7 @@ class TestingApi(recipe_api.RecipeApi):
             task_ids=task_ids,
             failed_tests=failed_tests,
             failed_tests_no_tefmo=failed_tests_no_tefmo,
+            fatal_failure_modes=dict(fatal_failure_modes),
             has_infra_failures=has_infra_failures,
             shard_to_failed_tests=shard_to_failed_tests,
             successful_results=successful_results,
@@ -1412,9 +1589,9 @@ class TestingApi(recipe_api.RecipeApi):
 
     def raise_failures(self, testing_metrics: TestingMetrics) -> None:
         """Raises StepFailure or InfraFailure if tests failed or exceeded exoneration limits."""
-        # Present up to 10 tests and show a count of the rest. But if there are
-        # 11-15 failed tests, still show all of the tests because it's not
-        # worth saving lines by hiding only a couple tests.
+        # Present up to 10 items per section and show a count of the rest. But
+        # if there are 11-15 items, still show all of them because it's not
+        # worth saving lines by hiding only a couple items.
         max_tests_to_present = 15
         min_tests_to_hide = 5
 
@@ -1440,7 +1617,11 @@ class TestingApi(recipe_api.RecipeApi):
                 f"{formatted_tests}"
             )
 
-        if not testing_metrics.failed_tests and not exoneration_cap_msg:
+        if (
+            not testing_metrics.failed_tests
+            and not testing_metrics.fatal_failure_modes
+            and not exoneration_cap_msg
+        ):
             if testing_metrics.shard_to_failed_tests:
                 raise self.m.step.StepFailure(
                     f"failed to process test results for {pluralize('task', len(testing_metrics.shard_to_failed_tests))}: {', '.join(sorted(testing_metrics.shard_to_failed_tests.keys()))}"
@@ -1468,14 +1649,33 @@ class TestingApi(recipe_api.RecipeApi):
             return lines
 
         error_lines: list[str] = []
-        if testing_metrics.failed_tests:
-            failure_counts = collections.Counter(testing_metrics.failed_tests)
-            error_lines.extend(
-                _format_counted_items(
-                    f"{pluralize('test', failure_counts)} failed:",
-                    failure_counts,
-                )
-            )
+
+        def _append_section(
+            singular: str, items: Sequence[str], suffix: str = ":"
+        ) -> None:
+            if not items:
+                return
+            if error_lines:
+                error_lines.append("")
+            counts = collections.Counter(items)
+            header = f"{pluralize(singular, counts)}{suffix}"
+            error_lines.extend(_format_counted_items(header, counts))
+
+        _append_section(
+            "infrastructure failure",
+            testing_metrics.fatal_failure_modes.get(FAILURE_MODE_CATEGORY_INFRA, ()),
+        )
+        _append_section(
+            "task or system failure",
+            testing_metrics.fatal_failure_modes.get(
+                FAILURE_MODE_CATEGORY_TASK_OR_SYSTEM, ()
+            ),
+        )
+        _append_section(
+            "test",
+            testing_metrics.failed_tests,
+            suffix=" failed:",
+        )
 
         if exoneration_cap_msg:
             error_lines.extend(

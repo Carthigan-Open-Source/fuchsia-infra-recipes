@@ -28,6 +28,7 @@ from RECIPE_MODULES.fuchsia import (
 )
 from RECIPE_MODULES.recipe_engine import (
     buildbucket as buildbucket_module,
+    file as file_module,
     path as path_module,
     properties as properties_module,
     step as step_module,
@@ -51,6 +52,7 @@ class DEPS(recipe_api.RecipeScriptApi):
 @dataclass
 class TEST_DEPS(recipe_test_api.RecipeTestApi):
     buildbucket_util: buildbucket_util_module.TEST_API
+    file: file_module.TEST_API
     properties: properties_module.TEST_API
     swarming: swarming_module.TEST_API
     testing: testing_module.TEST_API
@@ -973,6 +975,17 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.testing.test_step_data(
             shard_name="fuchsia-0000",
             iteration=0,
+            failure_mode={
+                "category": "infra",
+                "result": "FAIL",
+                "failures": [
+                    {
+                        "name": "teardown_infra",
+                        "result": "FAIL",
+                        "category": "infra",
+                    }
+                ],
+            },
             tests={
                 "hello": api.testing.TestSpec(status="FAIL"),
                 "testing_failure_mode/teardown_infra": api.testing.TestSpec(
@@ -988,16 +1001,21 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "failures.fuchsia-0000.attempt 0 (fail)",
         )
         + api.post_process(
+            post_process.StepSummaryEquals,
+            "failures.fuchsia-0000.attempt 0 (fail)",
+            "infra failure: teardown_infra, 1 test failed",
+        )
+        + api.post_process(
             post_process.StepFailure,
             "failures.fuchsia-0000.attempt 0 (fail).failed: hello",
         )
         + api.post_process(
             post_process.StepException,
-            "failures.fuchsia-0000.attempt 0 (fail).failed: testing_failure_mode/teardown_infra",
+            "failures.fuchsia-0000.attempt 0 (fail).failure mode: infra: teardown_infra",
         )
         + api.post_process(
             post_process.SummaryMarkdown,
-            "2 tests failed:\n\n- `hello`\n- `testing_failure_mode/teardown_infra`",
+            "1 infrastructure failure: `teardown_infra`\n\n1 test failed: `hello`",
         )
         + api.post_process(post_process.DropExpectation)
     )
@@ -1048,6 +1066,17 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.testing.test_step_data(
             shard_name="fuchsia-0001",
             iteration=0,
+            failure_mode={
+                "category": "infra",
+                "result": "FAIL",
+                "failures": [
+                    {
+                        "name": "teardown_infra",
+                        "result": "FAIL",
+                        "category": "infra",
+                    }
+                ],
+            },
             tests={
                 "testing_failure_mode/teardown_infra": api.testing.TestSpec(
                     status="INFRA_FAIL",
@@ -1059,7 +1088,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.post_process(post_process.StepException, "failures.fuchsia-0001")
         + api.post_process(
             post_process.SummaryMarkdown,
-            "2 tests failed:\n\n- `hello`\n- `testing_failure_mode/teardown_infra`",
+            "1 infrastructure failure: `teardown_infra`\n\n1 test failed: `hello`",
         )
         + api.post_process(post_process.DropExpectation)
     )
@@ -2653,6 +2682,463 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             post_process.StepTextEquals,
             "passed_test_msg output",
             "3 tests passed, 2 tests flaked.",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    def single_qemu_shard_test(
+        name: str,
+        *,
+        status: str = "SUCCESS",
+        tryjob: bool = False,
+        task_failure: bool = False,
+        properties: InputProperties | None = None,
+        extra_properties: dict[str, Any] | None = None,
+    ) -> recipe_test_api.TestData:
+        return (
+            api.buildbucket_util.test(name, status=status, tryjob=tryjob)
+            + api.properties(
+                properties or InputProperties(), **(extra_properties or {})
+            )
+            + api.testsharder.execute(
+                "load test shards",
+                shards=[
+                    api.testsharder.shard(
+                        name="fuchsia-0000",
+                        dimensions=dict(device_type="QEMU"),
+                        env_name="QEMU-x64",
+                    ),
+                ],
+            )
+            + api.testing.task_retry_step_data(
+                [
+                    api.swarming.task_result(
+                        id="610",
+                        name="fuchsia-0000",
+                        failure=task_failure,
+                        outputs=test_task_outputs,
+                    ),
+                ],
+                iteration=0,
+            )
+        )
+
+    def make_failure_mode(
+        name: str,
+        *,
+        category: str = "infra",
+        result: str = "FAIL",
+        failure_message: str | None = None,
+        output_files: Sequence[str] | None = None,
+        infra: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        entry: dict[str, Any] = {
+            "name": name,
+            "result": result,
+            "category": category,
+        }
+        if failure_message:
+            entry["failure_message"] = failure_message
+        if output_files:
+            entry["output_files"] = list(output_files)
+        mode: dict[str, Any] = {
+            "category": category,
+            "result": result,
+            "failures": [entry],
+        }
+        if infra:
+            mode["infra"] = dict(infra)
+        return mode
+
+    pkg_srv_check = "string_in_log/infra_and_test_std_and_klog.txt/pkg_srv"
+    pkg_srv_debug = f"testing_failure_mode/{pkg_srv_check}/debug.txt"
+    yield (
+        single_qemu_shard_test(
+            "failure_mode_infra_dual_write_and_debug_log",
+            status="INFRA_FAILURE",
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=0,
+            tests={
+                "hello": api.testing.TestSpec(status="PASS"),
+                f"testing_failure_mode/{pkg_srv_check}": api.testing.TestSpec(
+                    status="INFRA_FAIL",
+                    is_testing_failure_mode=True,
+                ),
+            },
+            failure_mode=make_failure_mode(
+                pkg_srv_check,
+                category="infra",
+                failure_message="[package server] failed to serve",
+                output_files=[
+                    pkg_srv_debug,
+                    "infra_and_test_std_and_klog.txt",
+                ],
+                infra={"domain": "environment"},
+            ),
+        )
+        + api.step_data(
+            f"launch/collect.0.process results.fuchsia-0000.read test logs.read {pkg_srv_debug}",
+            api.file.read_text("symbolized debug output"),
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"failures.fuchsia-0000.attempt 0 (fail).failed: testing_failure_mode/{pkg_srv_check}",
+        )
+        + api.post_process(
+            post_process.StepException,
+            f"failures.fuchsia-0000.attempt 0 (fail).failure mode: infra: {pkg_srv_check}",
+        )
+        + api.post_process(
+            post_process.StepSummaryEquals,
+            "failures.fuchsia-0000.attempt 0 (fail)",
+            f"infra failure: {pkg_srv_check}",
+        )
+        + api.post_process(
+            post_process.StepSummaryEquals,
+            f"failures.fuchsia-0000.attempt 0 (fail).failure mode: infra: {pkg_srv_check}",
+            f"`{pkg_srv_check}`: [package server] failed to serve",
+        )
+        + api.post_process(
+            post_process.LogEquals,
+            f"failures.fuchsia-0000.attempt 0 (fail).failure mode: infra: {pkg_srv_check}",
+            "debug.txt",
+            "symbolized debug output",
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "launch/collect.0.process results.fuchsia-0000.upload to resultdb",
+            ["--invocation-artifact", pkg_srv_debug],
+        )
+        + api.post_process(
+            post_process.SummaryMarkdown,
+            f"1 infrastructure failure: `{pkg_srv_check}`",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    ssh_timeout_failure_mode = make_failure_mode(
+        "ssh_timeout",
+        category="infra_or_system",
+        failure_message="botanist ERROR: timed out",
+    )
+
+    yield (
+        single_qemu_shard_test(
+            "failure_mode_infra_or_system_ci",
+            status="INFRA_FAILURE",
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=0,
+            tests={"hello": api.testing.TestSpec(status="PASS")},
+            failure_mode=ssh_timeout_failure_mode,
+        )
+        + api.post_process(
+            post_process.StepException,
+            "failures.fuchsia-0000.attempt 0 (fail).failure mode: infra_or_system: ssh_timeout",
+        )
+        + api.post_process(
+            post_process.StepSummaryEquals,
+            "failures.fuchsia-0000.attempt 0 (fail)",
+            "infra failure: ssh_timeout",
+        )
+        + api.post_process(
+            post_process.SummaryMarkdown,
+            "1 infrastructure failure: `ssh_timeout`",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        single_qemu_shard_test(
+            "failure_mode_infra_or_system_tryjob_blocks_exoneration",
+            tryjob=True,
+            status="FAILURE",
+            properties=InputProperties(resultdb_sources=sample_resultdb_sources),
+            extra_properties={
+                "$fuchsia/testing": {
+                    "exoneration_mode": "ACTIVE",
+                },
+            },
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=0,
+            tests={"flaky_test": api.testing.TestSpec(status="EXONERATED")},
+            failure_mode=ssh_timeout_failure_mode,
+        )
+        + api.post_process(
+            post_process.StepFailure,
+            "failures.fuchsia-0000.attempt 0 (fail).failure mode: infra_or_system: ssh_timeout",
+        )
+        + api.post_process(
+            post_process.StepSummaryEquals,
+            "failures.fuchsia-0000.attempt 0 (fail)",
+            "failure mode: ssh_timeout",
+        )
+        + api.post_process(
+            post_process.SummaryMarkdown,
+            "1 task or system failure: `ssh_timeout`",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        single_qemu_shard_test(
+            "failure_mode_retry_and_flaky_mode",
+            properties=InputProperties(max_attempts=2, log_passed_test_msg=True),
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=0,
+            tests={
+                "testing_failure_mode/transient_tool_error": api.testing.TestSpec(
+                    status="INFRA_FAIL",
+                    is_testing_failure_mode=True,
+                ),
+            },
+            failure_mode=make_failure_mode(
+                "transient_tool_error",
+                category="infra",
+                infra={"domain": "tools"},
+            ),
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="611",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=1,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=1,
+            tests={"hello": api.testing.TestSpec(status="PASS")},
+            failure_mode=make_failure_mode(
+                "flake_check",
+                category="infra",
+                result="FLAKY",
+                output_files=[
+                    "testing_failure_mode/flake_check/debug.txt",
+                    "testing_failure_mode/flake_check/unpresented.txt",
+                ],
+            ),
+        )
+        + api.post_process(
+            post_process.StepSuccess,
+            "flakes.fuchsia-0000.attempt 1 (flake).failure mode: infra: flake_check (flaky)",
+        )
+        + api.post_process(
+            post_process.LogEquals,
+            "flakes.fuchsia-0000.attempt 1 (flake).failure mode: infra: flake_check (flaky)",
+            "debug.txt (empty)",
+            "",
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "passed_test_msg output",
+            "1 test passed.",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        single_qemu_shard_test(
+            "runnable_test_infra_fail",
+            status="INFRA_FAILURE",
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=0,
+            tests={
+                "my_test": api.testing.TestSpec(status="INFRA_FAIL"),
+            },
+        )
+        + api.post_process(
+            post_process.StepException,
+            "failures.fuchsia-0000.attempt 0 (fail).failed: my_test",
+        )
+        + api.post_process(
+            post_process.SummaryMarkdown,
+            "1 test failed: `my_test`",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        single_qemu_shard_test(
+            "legacy_older_branch_infra_failure",
+            status="INFRA_FAILURE",
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=0,
+            failure_mode={},
+            tests={
+                "testing_failure_mode/fuchsia_unresponsive": api.testing.TestSpec(
+                    status="INFRA_FAIL",
+                    is_testing_failure_mode=True,
+                ),
+            },
+        )
+        + api.post_process(
+            post_process.StepException,
+            "failures.fuchsia-0000.attempt 0 (fail).failed: testing_failure_mode/fuchsia_unresponsive",
+        )
+        + api.post_process(
+            post_process.SummaryMarkdown,
+            "1 test failed: `testing_failure_mode/fuchsia_unresponsive`",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        single_qemu_shard_test(
+            "synthetic_test_noted_as_failure",
+            status="FAILURE",
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=0,
+            failure_mode={"result": "PASS"},
+            tests={
+                "hello": api.testing.TestSpec(status="FAIL"),
+                "synthetic_check": api.testing.TestSpec(
+                    status="FAIL",
+                    is_testing_failure_mode=True,
+                ),
+            },
+        )
+        + api.post_process(
+            post_process.StepFailure,
+            "failures.fuchsia-0000.attempt 0 (fail).failed: hello",
+        )
+        + api.post_process(
+            post_process.StepFailure,
+            "failures.fuchsia-0000.attempt 0 (fail).failed: synthetic_check",
+        )
+        + api.post_process(
+            post_process.SummaryMarkdown,
+            "2 tests failed:\n\n- `hello`\n- `synthetic_check`",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        single_qemu_shard_test(
+            "failure_mode_with_null_failures_field",
+            status="FAILURE",
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=0,
+            failure_mode={"result": "PASS", "failures": None},
+            tests={"hello": api.testing.TestSpec(status="FAIL")},
+        )
+        + api.post_process(
+            post_process.StepFailure,
+            "failures.fuchsia-0000.attempt 0 (fail).failed: hello",
+        )
+        + api.post_process(
+            post_process.SummaryMarkdown,
+            "1 test failed: `hello`",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        single_qemu_shard_test(
+            "failure_mode_fail_with_null_failures_field",
+            status="FAILURE",
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=0,
+            failure_mode={"result": "FAIL", "failures": None},
+            tests={"hello": api.testing.TestSpec(status="FAIL")},
+        )
+        + api.post_process(
+            post_process.StepFailure,
+            "failures.fuchsia-0000.attempt 0 (fail).failed: hello",
+        )
+        + api.post_process(
+            post_process.StepFailure,
+            "failures.fuchsia-0000.attempt 0 (fail)",
+        )
+        + api.post_process(
+            post_process.SummaryMarkdown,
+            "1 task or system failure: `unknown`\n\n1 test failed: `hello`",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        single_qemu_shard_test(
+            "non_zero_task_exit_uses_failure_mode_for_attempt_failure_reason",
+            status="INFRA_FAILURE",
+            task_failure=True,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=0,
+            failure_mode=make_failure_mode("teardown_infra", category="infra"),
+            tests={
+                "hello": api.testing.TestSpec(status="FAIL"),
+            },
+        )
+        + api.post_process(post_process.StepException, "failures.fuchsia-0000")
+        + api.post_process(
+            post_process.StepException,
+            "failures.fuchsia-0000.attempt 0 (fail)",
+        )
+        + api.post_process(
+            post_process.StepSummaryEquals,
+            "failures.fuchsia-0000.attempt 0 (fail)",
+            "task failed (infra failure: teardown_infra)",
+        )
+        + api.post_process(
+            post_process.StepFailure,
+            "failures.fuchsia-0000.attempt 0 (fail).failed: hello",
+        )
+        + api.post_process(
+            post_process.StepException,
+            "failures.fuchsia-0000.attempt 0 (fail).failure mode: infra: teardown_infra",
+        )
+        + api.post_process(
+            post_process.SummaryMarkdown,
+            "1 infrastructure failure: `teardown_infra`\n\n1 test failed: `hello`",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        single_qemu_shard_test(
+            "non_zero_task_exit_without_failure_mode_sets_task_failed",
+            status="FAILURE",
+            task_failure=True,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=0,
+            failure_mode={},
+            tests={
+                "hello": api.testing.TestSpec(status="PASS"),
+            },
+        )
+        + api.post_process(post_process.StepFailure, "failures.fuchsia-0000")
+        + api.post_process(
+            post_process.StepFailure,
+            "failures.fuchsia-0000.attempt 0 (fail)",
+        )
+        + api.post_process(
+            post_process.StepSummaryEquals,
+            "failures.fuchsia-0000.attempt 0 (fail)",
+            "task failed",
         )
         + api.post_process(post_process.DropExpectation)
     )
