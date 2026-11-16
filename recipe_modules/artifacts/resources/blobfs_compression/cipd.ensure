@@ -5,11 +5,9 @@
 # Syntax: https://godoc.org/go.chromium.org/luci/cipd/client/cipd/ensure
 
 $VerifiedPlatform linux-amd64
-$VerifiedPlatform mac-amd64
-$VerifiedPlatform mac-arm64
 
 $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-fuchsia/tools/blobfs-compression/${platform} git_revision:f8f6d41a793a98999456ac35158cb0ccd77fa0f1
+fuchsia/tools/blobfs-compression/${platform} git_revision:a35c6983b49016d3edd19bcd8680decfe990731d
