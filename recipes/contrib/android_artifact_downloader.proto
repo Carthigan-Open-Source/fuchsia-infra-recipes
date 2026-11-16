@@ -45,9 +45,6 @@ message SourceSpec {
 // This can be used to generate metadata files e.g. README or LICENSE if there
 // is none available from Android build artifacts or source. Prefer to use one
 // of the other specs to copy existing files from Android whenever possible.
-//
-// `AndroidBuildArtifactSpec` using this spec should omit `target` and
-// `file_path` fields.
 message ContentsSpec {
   // The destination at which to install the file in the CIPD package.
   string destination = 1;
@@ -58,13 +55,15 @@ message ContentsSpec {
 
 // Specifications of which artifacts to download and any transformations.
 message AndroidBuildArtifactSpec {
-  // The target to download the artifact from.
+  // The target to download the artifact from. Must be unset for `contents`
+  // artifacts.
   string target = 1;
 
   // The filepath for the artifact. If the artifact includes the bid this can
   // be represented as {bid} and will be replaced at target resolution. In the
   // case of a source artifact, this path is not one in the target artifact
-  // directory but rather the associated git repository.
+  // directory but rather the associated git repository. Must be unset for
+  // `contents` artifacts.
   string file_path = 2;
 
   // Which CIPD path to upload this artifact to.
@@ -87,14 +86,17 @@ message InputProperties {
   // and upload to CIPD.
   repeated AndroidBuildArtifactSpec artifact_specs = 2;
 
-  // If dry_run is enabled, the recipe will force a build but not upload to
-  // CIPD.
+  // If dry_run is enabled, the recipe will force a build (skipping the check
+  // for existing CIPD packages) and upload the packages to CAS instead of CIPD.
+  // Version history is not reported and artifact registration is only
+  // preflighted.
   bool dry_run = 3;
 
-  // A patch version to append to the `bid` tag of uploaded CIPD packages. This
-  // version should be incremented whenever making a change to the
-  // `artifact_specs` that should take effect even when the published artifacts
-  // haven't changed.
+  // A patch version to add to the `bid` tag of uploaded CIPD packages, in the
+  // form `bid:<patch_version>@<bid>`. If unset or 0, the tag is just
+  // `bid:<bid>`. This version should be incremented whenever making a change to
+  // the `artifact_specs` that should take effect even when the published
+  // artifacts haven't changed.
   int64 patch_version = 4;
 
   // If provided, the recipe pulls artifacts from this specific build ID rather
