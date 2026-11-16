@@ -81,6 +81,7 @@ def schedule_collect_display(
                 project=project,
                 bucket=bucket,
                 can_outlive_parent=False,
+                tags=api.buildbucket.tags(**{"skip-retry-in-gerrit": "subbuild"}),
             )
         )
     scheduled_builds = api.buildbucket.schedule(
