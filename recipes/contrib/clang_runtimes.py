@@ -638,21 +638,23 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + api.platform.name("linux")
         + api.properties(
-            targets=[
-                "aarch64-unknown-linux-gnu",
-                "armv7-unknown-linux-gnueabihf",
-                "i386-unknown-linux-gnu",
-                "riscv64-unknown-linux-gnu",
-                "x86_64-unknown-linux-gnu",
-                "i386-unknown-fuchsia",
-                "x86_64-fuchsia",
-                "riscv64-unknown-fuchsia",
-                "aarch64-unknown-fuchsia",
-                "armv6m-unknown-eabi",
-                "riscv32-unknown-elf",
-            ],
-            cas_digest="a" * 40,
-            enable_fuchsia_multilib=True,
-            upload_package=True,
+            InputProperties(
+                targets=[
+                    "aarch64-unknown-linux-gnu",
+                    "armv7-unknown-linux-gnueabihf",
+                    "i386-unknown-linux-gnu",
+                    "riscv64-unknown-linux-gnu",
+                    "x86_64-unknown-linux-gnu",
+                    "i386-unknown-fuchsia",
+                    "x86_64-fuchsia",
+                    "riscv64-unknown-fuchsia",
+                    "aarch64-unknown-fuchsia",
+                    "armv6m-unknown-eabi",
+                    "riscv32-unknown-elf",
+                ],
+                cas_digest="a" * 40,
+                enable_fuchsia_multilib=True,
+                upload_package=True,
+            )
         )
     )

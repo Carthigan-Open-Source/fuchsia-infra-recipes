@@ -56,7 +56,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + api.platform.name("linux")
         + api.properties(
-            remote="https://mingw.googlesource.com/",
-            revision="a" * 40,
+            InputProperties(
+                remote="https://mingw.googlesource.com/",
+                revision="a" * 40,
+            )
         )
     )

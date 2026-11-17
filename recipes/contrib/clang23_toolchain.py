@@ -10,6 +10,8 @@ from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from google.protobuf import json_format
+
 from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
@@ -1142,6 +1144,9 @@ def generate_clang_runtime_json(
 
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def properties(**kwargs: Any) -> recipe_test_api.TestData:
+        return api.properties(json_format.ParseDict(kwargs, InputProperties()))
+
     builders = {
         "linux-amd64": ["fuchsia/linux-x64-builder"],
         "mac-amd64": ["fuchsia/mac-x64-builder"],
@@ -1165,7 +1170,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 revision="a" * 40,
             )
             + api.platform.name(os)
-            + api.properties(
+            + properties(
                 platform=os + "-amd64",
                 enable_assertions=True,
                 enable_backtraces=True,
@@ -1186,7 +1191,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 revision="a" * 40,
             )
             + api.platform.name(os)
-            + api.properties(
+            + properties(
                 platform=os + "-amd64",
                 builders=builders,
                 tot_builders=tot_builders,
@@ -1204,7 +1209,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             revision="a" * 40,
         )
         + api.platform.name("win")
-        + api.properties(
+        + properties(
             platform="windows-amd64",
             do_2stage=True,
             builders=builders,
@@ -1221,7 +1226,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             revision="a" * 40,
         )
         + api.platform("linux", arch="arm", bits=64)
-        + api.properties(
+        + properties(
             platform="linux-arm64",
             do_2stage=True,
             builders=builders,
@@ -1241,7 +1246,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + api.platform.name("mac")
         + api.platform.bits(64)
-        + api.properties(
+        + properties(
             platform="mac-arm64",
             do_2stage=True,
             upload_package=False,
@@ -1259,7 +1264,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             revision="a" * 40,
         )
         + api.platform.name("mac")
-        + api.properties(
+        + properties(
             platform="mac-amd64",
             enable_lld=True,
             builders=builders,
@@ -1276,7 +1281,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             revision="a" * 40,
         )
         + api.platform.name("linux")
-        + api.properties(
+        + properties(
             platform="linux-amd64",
             lto_mode=LTOMode.FULL,
             builders=builders,
@@ -1293,7 +1298,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             revision="a" * 40,
         )
         + api.platform.name("linux")
-        + api.properties(
+        + properties(
             platform="linux-amd64",
             lto_mode=LTOMode.THIN,
             builders=builders,
@@ -1310,7 +1315,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             revision="a" * 40,
         )
         + api.platform.name("linux")
-        + api.properties(
+        + properties(
             platform="linux-amd64",
             builders=builders,
             tot_builders=tot_builders,
@@ -1327,7 +1332,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             revision="a" * 40,
         )
         + api.platform.name("linux")
-        + api.properties(
+        + properties(
             platform="linux-amd64",
             lto_mode=LTOMode.THIN,
             builders=builders,
@@ -1345,7 +1350,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             revision="a" * 40,
         )
         + api.platform.name("linux")
-        + api.properties(
+        + properties(
             platform="linux-amd64",
             enable_assertions=True,
             enable_backtraces=True,

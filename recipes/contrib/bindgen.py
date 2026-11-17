@@ -304,23 +304,29 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         api.test("ci_linux_x64")
         + api.platform.name("linux")
         + api.properties(
-            cipd_package=test_cipd,
-            dry_run=True,
+            InputProperties(
+                cipd_package=test_cipd,
+                dry_run=True,
+            )
         )
     )
     yield (
         api.test("prod_linux_x64")
         + api.platform.name("linux")
         + api.properties(
-            cipd_package=test_cipd,
-            dry_run=False,
+            InputProperties(
+                cipd_package=test_cipd,
+                dry_run=False,
+            )
         )
     )
     yield (
         api.test("prod_mac_x64")
         + api.platform.name("mac")
         + api.properties(
-            cipd_package=test_cipd,
-            dry_run=False,
+            InputProperties(
+                cipd_package=test_cipd,
+                dry_run=False,
+            )
         )
     )

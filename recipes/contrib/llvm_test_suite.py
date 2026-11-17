@@ -127,18 +127,22 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.buildbucket_util.test("cipd", repo=repo)
         + api.properties(
-            clang_toolchain={
-                "type": "cipd",
-                "instance": api.cipd.make_resolved_version(None),
-            }
+            InputProperties(
+                clang_toolchain={
+                    "type": "cipd",
+                    "instance": api.cipd.make_resolved_version(None),
+                }
+            )
         )
     )
     yield (
         api.buildbucket_util.test("isolate", repo=repo)
         + api.properties(
-            clang_toolchain={
-                "type": "isolated",
-                "instance": "abc123",
-            },
+            InputProperties(
+                clang_toolchain={
+                    "type": "isolated",
+                    "instance": "abc123",
+                },
+            )
         )
     )

@@ -399,15 +399,19 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
 
     default_properties = api.properties(
-        triggers=["rust-stage0-linux-x64"],
+        InputProperties(
+            triggers=["rust-stage0-linux-x64"],
+        )
     )
     shadow_properties = api.properties(
-        triggers=["rust-stage0-linux-x64"],
-        bucket="toolchain.ci.shadow",
-        next_stage_builders_bucket="prod",
-        next_stage_builders=[
-            "rust-stage0-prod-trigger",
-        ],
+        InputProperties(
+            triggers=["rust-stage0-linux-x64"],
+            bucket="toolchain.ci.shadow",
+            next_stage_builders_bucket="prod",
+            next_stage_builders=[
+                "rust-stage0-prod-trigger",
+            ],
+        )
     )
     yield (
         api.buildbucket_util.test("default")
@@ -520,8 +524,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     )
 
     regular_mode_stop_if_in_cipd_properties = api.properties(
-        triggers=["rust-stage0-linux-x64"],
-        triggering_mode="REGULAR_MODE_STOP_IF_ALREADY_IN_CIPD",
+        InputProperties(
+            triggers=["rust-stage0-linux-x64"],
+            triggering_mode=TriggeringMode.REGULAR_MODE_STOP_IF_ALREADY_IN_CIPD,
+        )
     )
     yield (
         api.buildbucket_util.test("regular_cipd")
@@ -545,8 +551,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     )
 
     bootstrap_mode_from_file_properties = api.properties(
-        triggers=["rust-stage0-linux-x64"],
-        triggering_mode="BOOTSTRAP_MODE_FROM_STAGE0_FILE",
+        InputProperties(
+            triggers=["rust-stage0-linux-x64"],
+            triggering_mode=TriggeringMode.BOOTSTRAP_MODE_FROM_STAGE0_FILE,
+        )
     )
     yield (
         api.buildbucket_util.test("bootstrap_mode_file")
@@ -932,12 +940,14 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     )
 
     bootstrap_mode_chain_properties = api.properties(
-        triggers=["rust-stage0-linux-x64"],
-        triggering_mode="BOOTSTRAP_MODE_CHAIN",
-        bootstrap_chain=[
-            "1dea2",
-            "1dea3",
-        ],
+        InputProperties(
+            triggers=["rust-stage0-linux-x64"],
+            triggering_mode=TriggeringMode.BOOTSTRAP_MODE_CHAIN,
+            bootstrap_chain=[
+                "1dea2",
+                "1dea3",
+            ],
+        )
     )
     yield (
         api.buildbucket_util.test("bootstrap_mode_chain")

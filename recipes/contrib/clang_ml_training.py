@@ -710,49 +710,57 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.buildbucket_util.test("default", bucket="prod")
         + api.properties(
-            manifest="fuchsia",
-            remote="https://fuchsia.googlesource.com/fuchsia",
-            fint_params_paths={
-                "arm64": "specs/clang-ml-training-arm64.fint.textproto",
-                "x64": "specs/clang-ml-training-x64.fint.textproto",
-            },
+            InputProperties(
+                manifest="fuchsia",
+                remote="https://fuchsia.googlesource.com/fuchsia",
+                fint_params_paths={
+                    "arm64": "specs/clang-ml-training-arm64.fint.textproto",
+                    "x64": "specs/clang-ml-training-x64.fint.textproto",
+                },
+            )
         )
     )
     yield (
         api.buildbucket_util.test("with_existing_corpus", bucket="prod")
         + api.properties(
-            manifest="fuchsia",
-            remote="https://fuchsia.googlesource.com/fuchsia",
-            fint_params_paths={
-                "arm64": "specs/clang-ml-training-arm64.fint.textproto",
-                "x64": "specs/clang-ml-training-x64.fint.textproto",
-            },
-            cas_corpus="a" * 40,
+            InputProperties(
+                manifest="fuchsia",
+                remote="https://fuchsia.googlesource.com/fuchsia",
+                fint_params_paths={
+                    "arm64": "specs/clang-ml-training-arm64.fint.textproto",
+                    "x64": "specs/clang-ml-training-x64.fint.textproto",
+                },
+                cas_corpus="a" * 40,
+            )
         )
     )
     yield (
         api.buildbucket_util.test("num_iterations", bucket="prod")
         + api.properties(
-            manifest="fuchsia",
-            remote="https://fuchsia.googlesource.com/fuchsia",
-            fint_params_paths={
-                "arm64": "specs/clang-ml-training-arm64.fint.textproto",
-                "x64": "specs/clang-ml-training-x64.fint.textproto",
-            },
-            num_iterations=5000,
+            InputProperties(
+                manifest="fuchsia",
+                remote="https://fuchsia.googlesource.com/fuchsia",
+                fint_params_paths={
+                    "arm64": "specs/clang-ml-training-arm64.fint.textproto",
+                    "x64": "specs/clang-ml-training-x64.fint.textproto",
+                },
+                num_iterations=5000,
+            )
         )
     )
     yield (
         api.buildbucket_util.test("num_iterations_es", bucket="prod")
         + api.properties(
-            manifest="fuchsia",
-            remote="https://fuchsia.googlesource.com/fuchsia",
-            fint_params_paths={
-                "arm64": "specs/clang-ml-training-arm64.fint.textproto",
-                "x64": "specs/clang-ml-training-x64.fint.textproto",
-            },
-            num_iterations=50,
-            clang_revision="62adc83c918b1b55f70e4ee33c727b040da2a9ed",
-            training_mode="ES",
+            InputProperties(
+                manifest="fuchsia",
+                remote="https://fuchsia.googlesource.com/fuchsia",
+                fint_params_paths={
+                    "arm64": "specs/clang-ml-training-arm64.fint.textproto",
+                    "x64": "specs/clang-ml-training-x64.fint.textproto",
+                },
+                num_iterations=50,
+                clang_revision="62adc83c918b1b55f70e4ee33c727b040da2a9ed",
+                training_mode="ES",
+            )
         )
     )

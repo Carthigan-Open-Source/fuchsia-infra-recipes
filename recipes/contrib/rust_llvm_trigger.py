@@ -345,7 +345,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "timeout_secs": 3600,
         }
         props.update(kwargs)
-        return api.properties(**props)
+        return api.properties(InputProperties(**props))
 
     gitiles_json_test_data = [
         {"id": "6" * 40},
@@ -429,20 +429,22 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.buildbucket_util.test("integration_llvm")
         + api.properties(
-            input_rust_builders=[
-                "rust-linux-arm64",
-                "rust-linux-x64",
-                "rust-mac-x64",
-                "rust-windows-x64",
-            ],
-            input_rust_builder_bucket="toolchain.ci",
-            llvm_revision="integration",
-            triggers=["rust-prod-trigger"],
-            bucket="prod",
-            rust_repo="https://rust.googlesource.com/rust-lang/rust",
-            start_time_delta_days=0,
-            timeout_secs=3600,
-            build_set_mode=BuildSetMode.RUST,
+            InputProperties(
+                input_rust_builders=[
+                    "rust-linux-arm64",
+                    "rust-linux-x64",
+                    "rust-mac-x64",
+                    "rust-windows-x64",
+                ],
+                input_rust_builder_bucket="toolchain.ci",
+                llvm_revision="integration",
+                triggers=["rust-prod-trigger"],
+                bucket="prod",
+                rust_repo="https://rust.googlesource.com/rust-lang/rust",
+                start_time_delta_days=0,
+                timeout_secs=3600,
+                build_set_mode=BuildSetMode.RUST,
+            )
         )
         + mock_search_data_rust
     )
@@ -465,20 +467,22 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.buildbucket_util.test("integration_rust")
         + api.properties(
-            input_llvm_builders=[
-                "clang-linux-arm64",
-                "clang-linux-x64",
-                "clang-mac-x64",
-                "clang-windows-x64",
-            ],
-            input_llvm_builder_bucket="toolchain.ci",
-            rust_revision="integration",
-            triggers=["rust-prod-trigger"],
-            bucket="prod",
-            rust_repo="https://rust.googlesource.com/rust-lang/rust",
-            start_time_delta_days=0,
-            timeout_secs=3600,
-            build_set_mode=BuildSetMode.LLVM,
+            InputProperties(
+                input_llvm_builders=[
+                    "clang-linux-arm64",
+                    "clang-linux-x64",
+                    "clang-mac-x64",
+                    "clang-windows-x64",
+                ],
+                input_llvm_builder_bucket="toolchain.ci",
+                rust_revision="integration",
+                triggers=["rust-prod-trigger"],
+                bucket="prod",
+                rust_repo="https://rust.googlesource.com/rust-lang/rust",
+                start_time_delta_days=0,
+                timeout_secs=3600,
+                build_set_mode=BuildSetMode.LLVM,
+            )
         )
         + gitiles_step_data
         + mock_search_data_llvm_rust_integration

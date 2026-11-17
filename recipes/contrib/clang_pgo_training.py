@@ -280,11 +280,13 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.buildbucket_util.test("bootstrap", bucket="prod")
         + api.properties(
-            manifest="fuchsia",
-            remote="https://fuchsia.googlesource.com/fuchsia",
-            fint_params_paths={
-                "arm64": "specs/clang-ml-training-arm64.fint.textproto",
-                "x64": "specs/clang-ml-training-x64.fint.textproto",
-            },
+            InputProperties(
+                manifest="fuchsia",
+                remote="https://fuchsia.googlesource.com/fuchsia",
+                fint_params_paths={
+                    "arm64": "specs/clang-ml-training-arm64.fint.textproto",
+                    "x64": "specs/clang-ml-training-x64.fint.textproto",
+                },
+            )
         )
     )

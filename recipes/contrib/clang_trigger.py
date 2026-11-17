@@ -226,43 +226,49 @@ def gen_build_message(
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     default_properties = api.properties(
-        input_builders=[
-            "clang-linux-arm64",
-            "clang-linux-x64",
-            "clang-mac-x64",
-            "clang-windows-x64",
-        ],
-        input_builder_bucket="toolchain.ci",
-        triggers=["clang-prod-trigger"],
-        bucket="prod",
-        timeout_secs=3600,
+        InputProperties(
+            input_builders=[
+                "clang-linux-arm64",
+                "clang-linux-x64",
+                "clang-mac-x64",
+                "clang-windows-x64",
+            ],
+            input_builder_bucket="toolchain.ci",
+            triggers=["clang-prod-trigger"],
+            bucket="prod",
+            timeout_secs=3600,
+        )
     )
     retrigger_on_failures_properties = api.properties(
-        input_builders=[
-            "clang-linux-arm64",
-            "clang-linux-x64",
-            "clang-mac-x64",
-            "clang-windows-x64",
-        ],
-        input_builder_bucket="toolchain.ci",
-        triggers=["clang-prod-trigger"],
-        bucket="prod",
-        timeout_secs=3600,
-        retrigger_on_failures=True,
+        InputProperties(
+            input_builders=[
+                "clang-linux-arm64",
+                "clang-linux-x64",
+                "clang-mac-x64",
+                "clang-windows-x64",
+            ],
+            input_builder_bucket="toolchain.ci",
+            triggers=["clang-prod-trigger"],
+            bucket="prod",
+            timeout_secs=3600,
+            retrigger_on_failures=True,
+        )
     )
     exact_match_properties = api.properties(
-        input_builders=[
-            "clang-linux-arm64",
-            "clang-linux-x64",
-            "clang-mac-x64",
-            "clang-windows-x64",
-        ],
-        exact_match=True,
-        start_time_delta_days=30,
-        input_builder_bucket="toolchain.ci",
-        triggers=["clang-prod-trigger"],
-        bucket="prod",
-        timeout_secs=3600,
+        InputProperties(
+            input_builders=[
+                "clang-linux-arm64",
+                "clang-linux-x64",
+                "clang-mac-x64",
+                "clang-windows-x64",
+            ],
+            exact_match=True,
+            start_time_delta_days=30,
+            input_builder_bucket="toolchain.ci",
+            triggers=["clang-prod-trigger"],
+            bucket="prod",
+            timeout_secs=3600,
+        )
     )
     gitiles_json_test_data = [
         {"id": "6" * 40},

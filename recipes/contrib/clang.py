@@ -8,6 +8,9 @@ from __future__ import annotations
 import contextlib
 from collections.abc import Iterator
 from dataclasses import dataclass
+from typing import Any
+
+from google.protobuf import json_format
 
 from recipe_engine import config_types, recipe_api, recipe_test_api
 
@@ -383,6 +386,9 @@ def ensure_llvm_deps_prebuilts(
 
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def properties(**kwargs: Any) -> recipe_test_api.TestData:
+        return api.properties(json_format.ParseDict(kwargs, InputProperties()))
+
     yield (
         api.test("ci_linux_x64")
         + api.buildbucket.ci_build(
@@ -392,7 +398,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             revision="a" * 40,
         )
         + api.platform.name("linux")
-        + api.properties(runtime_builders={"linux-amd64": ["clang-runtimes-linux-x64"]})
+        + properties(runtime_builders={"linux-amd64": ["clang-runtimes-linux-x64"]})
     )
     yield (
         api.test("ci_shadow_linux_x64")
@@ -403,7 +409,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             revision="a" * 40,
         )
         + api.platform.name("linux")
-        + api.properties(runtime_builders={"linux-amd64": ["clang-runtimes-linux-x64"]})
+        + properties(runtime_builders={"linux-amd64": ["clang-runtimes-linux-x64"]})
     )
     yield (
         api.test("ci_win_x64")

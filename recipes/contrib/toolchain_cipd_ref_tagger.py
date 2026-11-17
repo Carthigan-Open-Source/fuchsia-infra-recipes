@@ -194,7 +194,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "dry_run": False,
         }
         props.update(kwargs)
-        return api.properties(**props)
+        return api.properties(InputProperties(**props))
 
     def cipd_describe(package: str, ref: str) -> recipe_test_api.TestData:
         return api.step_data(

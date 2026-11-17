@@ -116,10 +116,12 @@ def retrieve_revision(api: DEPS, results: Iterable[build_pb2.Build]) -> str | No
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     default_properties = api.properties(
-        builders=["clang-linux-x64", "clang-mac-x64"],
-        nonblocking_builders=["clang-windows-x64"],
-        triggers=["clang-trigger"],
-        enforce_output=True,
+        InputProperties(
+            builders=["clang-linux-x64", "clang-mac-x64"],
+            nonblocking_builders=["clang-windows-x64"],
+            triggers=["clang-trigger"],
+            enforce_output=True,
+        )
     )
 
     test_build = api.buildbucket.ci_build_message(
@@ -210,9 +212,11 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     )
 
     no_output_properties = api.properties(
-        builders=["clang-linux-x64", "clang-mac-x64"],
-        triggers=["clang-trigger"],
-        enforce_output=False,
+        InputProperties(
+            builders=["clang-linux-x64", "clang-mac-x64"],
+            triggers=["clang-trigger"],
+            enforce_output=False,
+        )
     )
     yield (
         (api.buildbucket_util.test("no_output", repo="example", revision="a" * 40))
