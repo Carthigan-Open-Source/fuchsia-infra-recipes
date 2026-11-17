@@ -95,6 +95,8 @@ message InputProperties {
     luci.resultdb.v1.Sources resultdb_sources = 11;
 
     int32 runs_per_shard = 12;
+
+    string target_arch = 13;
 }
 """
 
@@ -118,13 +120,15 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         base_manifest_revision="abc123",
     )
     build_dir = checkout_root.joinpath("out", "not-default")
+    metadata = dict(
+        board="boards/x64.gni",
+        product="products/core.gni",
+        target_arch=props.target_arch or "x64",
+    )
     gn_results = api.build.gn_results(
         build_dir,
         fint_set_artifacts=fint_set_artifacts_pb2.SetArtifacts(
-            metadata=dict(
-                board="boards/x64.gni",
-                product="products/core.gni",
-            ),
+            metadata=metadata,
         ),
     )
 
@@ -3140,4 +3144,89 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "task failed",
         )
         + api.post_process(post_process.DropExpectation)
+    )
+
+    def variants_test(
+        name: str,
+        *,
+        shard_name: str,
+        dimensions: dict[str, str],
+        host_cpu: str,
+        env_name: str,
+        target_arch: str,
+        expected_os: str,
+        expected_cpu: str,
+    ) -> recipe_test_api.TestData:
+        return (
+            api.buildbucket_util.test(name, tryjob=True)
+            + api.properties(
+                InputProperties(
+                    target_arch=target_arch,
+                    resultdb_sources=sample_resultdb_sources,
+                ),
+                **{
+                    "$fuchsia/testing": {
+                        "exoneration_mode": "DRY_RUN",
+                    },
+                },
+            )
+            + api.testsharder.execute(
+                "load test shards",
+                shards=[
+                    api.testsharder.shard(
+                        name=shard_name,
+                        dimensions=dimensions,
+                        host_cpu=host_cpu,
+                        env_name=env_name,
+                    ),
+                ],
+            )
+            + api.testing.task_retry_step_data(
+                [
+                    api.swarming.task_result(
+                        id="610",
+                        name=shard_name,
+                        outputs=test_task_outputs,
+                    ),
+                ],
+                iteration=0,
+            )
+            + api.testing.test_step_data(shard_name=shard_name, iteration=0)
+            + api.post_process(
+                post_process.StepCommandContains,
+                f"launch/collect.0.process results.{shard_name}.upload to resultdb",
+                ["-var", f"cpu:{expected_cpu}", "-var", f"os:{expected_os}"],
+            )
+            + api.post_process(
+                post_process.StepCommandContains,
+                f"launch/collect.0.process results.{shard_name}.write tefmocheck exoneration config",
+                [
+                    re.compile(
+                        rf'"variant": \{{[^}}]*"cpu": "{expected_cpu}"[^}}]*"os": "{expected_os}"'
+                    )
+                ],
+            )
+            + api.post_process(post_process.DropExpectation)
+        )
+
+    yield variants_test(
+        "resultdb_variants_target_shard",
+        shard_name="fuchsia-0000",
+        dimensions={"device_type": "Nelson"},
+        host_cpu="x64",
+        env_name="Nelson-arm64",
+        target_arch="arm64",
+        expected_os="fuchsia",
+        expected_cpu="arm64",
+    )
+
+    yield variants_test(
+        "resultdb_variants_host_shard",
+        shard_name="Linux",
+        dimensions={"os": "Linux"},
+        host_cpu="arm64",
+        env_name="Linux-x64",
+        target_arch="x64",
+        expected_os="linux",
+        expected_cpu="arm64",
     )

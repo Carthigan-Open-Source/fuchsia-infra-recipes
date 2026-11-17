@@ -1176,14 +1176,34 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         task_request_jsonish = api.testing.task_request_jsonish(
             name=_TESTING_SHARD_NAME
         )
-        return api.testing.task_requests_step_data(
-            [task_request_jsonish],
-            step_name_prefix
-            + "build.download test orchestration inputs.load task requests",
-        ) + api.step_data(
-            step_name_prefix
-            + "build.download test orchestration inputs.load triage sources",
-            api.file.read_json(["triage/config.triage", "other/triage/config.triage"]),
+        return (
+            api.testing.task_requests_step_data(
+                [task_request_jsonish],
+                step_name_prefix
+                + "build.download test orchestration inputs.load task requests",
+            )
+            + api.step_data(
+                step_name_prefix
+                + "build.download test orchestration inputs.load shards",
+                api.file.read_json(
+                    [
+                        api.testsharder.shard_to_dict(
+                            api.testsharder.shard(
+                                name=_TESTING_SHARD_NAME,
+                                dimensions=dict(device_type="QEMU", cpu="x64"),
+                                env_name="QEMU-x64",
+                            )
+                        )
+                    ]
+                ),
+            )
+            + api.step_data(
+                step_name_prefix
+                + "build.download test orchestration inputs.load triage sources",
+                api.file.read_json(
+                    ["triage/config.triage", "other/triage/config.triage"]
+                ),
+            )
         )
 
     def test_step_data(
@@ -1619,7 +1639,6 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             ],
             "build.download test orchestration inputs.load task requests",
         )
-        + api.build.load_shards(nesting="build")
     )
 
     # Simulate a parent build that triggers a subbuild where previous build artifacts
@@ -1677,7 +1696,35 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             ],
             "build.download test orchestration inputs.load task requests",
         )
-        + api.build.load_shards(nesting="build")
+        + api.build.load_shards(
+            nesting="build",
+            shards=[
+                api.testsharder.shard_to_dict(
+                    api.testsharder.shard(
+                        name=_TESTING_SHARD_NAME,
+                        dimensions=dict(device_type="QEMU", cpu="x64"),
+                        env_name="QEMU-x64",
+                    )
+                ),
+                {
+                    "name": "unaffected:NUC",
+                    "skippable": True,
+                    "env_name": "NUC-x64",
+                    "environment": {"dimensions": {"device_type": "NUC", "cpu": "x64"}},
+                    "host_cpu": "x64",
+                    "summary_if_skipped": {
+                        "tests": [
+                            {"name": "test1", "result": "SKIP"},
+                            {"name": "test2", "result": "SKIP"},
+                        ],
+                    },
+                    "tests": [
+                        {"name": "test1", "result": "SKIP"},
+                        {"name": "test2", "result": "SKIP"},
+                    ],
+                },
+            ],
+        )
         + api.test_filterer.mock_generate_filtered_files(
             nesting="",
             skipped_shards=[
@@ -1862,7 +1909,6 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             step_name="check if building fuchsia can be skipped.buildbucket.get",
         )
         + api.subbuild.child_build_steps(builds=[child_build])
-        + api.build.load_shards(nesting="build")
         + test_step_data()
     )
 
@@ -1912,7 +1958,6 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             step_name="check if building fuchsia can be skipped.buildbucket.search",
         )
         + api.subbuild.child_build_steps(builds=[child_build])
-        + api.build.load_shards(nesting="build")
         + test_step_data()
     )
 
@@ -1924,7 +1969,6 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             mock_generate_filtered_files=True,
         )
         + api.subbuild.child_build_steps(builds=[child_build])
-        + api.build.load_shards(nesting="build")
         + test_step_data()
     )
 
@@ -1956,7 +2000,6 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             },
         )
         + api.subbuild.child_build_steps(builds=[child_build])
-        + api.build.load_shards(nesting="build")
         + test_step_data()
     )
 
@@ -1975,7 +2018,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 [
                     api.testsharder.shard_to_dict(
                         api.testsharder.shard(
-                            name="QEMU", dimensions=dict(device_type="QEMU")
+                            name="QEMU",
+                            dimensions=dict(device_type="QEMU"),
+                            build_metadata=dict(target_arch="x64"),
                         )
                     ),
                 ]
@@ -1998,7 +2043,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 [
                     api.testsharder.shard_to_dict(
                         api.testsharder.shard(
-                            name="QEMU", dimensions=dict(device_type="QEMU")
+                            name="QEMU",
+                            dimensions=dict(device_type="QEMU"),
+                            build_metadata=dict(target_arch="x64"),
                         )
                     ),
                 ]
@@ -2075,6 +2122,40 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     # retries of another shard that fails.
     def test_stopping_after_max_attempts() -> recipe_test_api.TestData:
         outputs = ["out/path/to/output/file"]
+        shards = [
+            {
+                "name": "Shard1",
+                "env_name": "QEMU-x64",
+                "environment": {
+                    "dimensions": {
+                        "os": "Debian",
+                    }
+                },
+                "host_cpu": "x64",
+                "skippable": False,
+                "tests": [
+                    {
+                        "name": "test1",
+                    },
+                ],
+            },
+            {
+                "name": "Shard2",
+                "env_name": "QEMU-x64",
+                "environment": {
+                    "dimensions": {
+                        "os": "Debian",
+                    }
+                },
+                "host_cpu": "x64",
+                "skippable": False,
+                "tests": [
+                    {
+                        "name": "test2",
+                    },
+                ],
+            },
+        ]
         return (
             api.buildbucket_util.test("stop_after_max_attempts", status="FAILURE")
             + properties(
@@ -2085,40 +2166,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 retry_task_on_test_failure=True,
             )
             + api.test_filterer.mock_generate_filtered_files(
-                skipped_shards=[
-                    {
-                        "name": "Shard1",
-                        "env_name": "QEMU-x64",
-                        "environment": {
-                            "dimensions": {
-                                "os": "Debian",
-                            }
-                        },
-                        "host_cpu": "x64",
-                        "skippable": False,
-                        "tests": [
-                            {
-                                "name": "test1",
-                            },
-                        ],
-                    },
-                    {
-                        "name": "Shard2",
-                        "env_name": "QEMU-x64",
-                        "environment": {
-                            "dimensions": {
-                                "os": "Debian",
-                            }
-                        },
-                        "host_cpu": "x64",
-                        "skippable": False,
-                        "tests": [
-                            {
-                                "name": "test2",
-                            },
-                        ],
-                    },
-                ],
+                skipped_shards=shards,
                 filtered_task_requests=[
                     {
                         "name": "Shard1",
@@ -2160,6 +2208,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                     api.testing.task_request_jsonish(name="Shard2"),
                 ],
                 "build.download test orchestration inputs.load task requests",
+            )
+            + api.step_data(
+                "build.download test orchestration inputs.load shards",
+                api.file.read_json(shards),
             )
             + api.step_data(
                 "build.download test orchestration inputs.load triage sources",
@@ -2206,6 +2258,40 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     def test_stopping_after_failed_affected() -> recipe_test_api.TestData:
         outputs = ["out/path/to/output/file"]
+        shards = [
+            {
+                "name": "affected:Shard1",
+                "env_name": "QEMU-x64",
+                "environment": {
+                    "dimensions": {
+                        "os": "Debian",
+                    }
+                },
+                "host_cpu": "x64",
+                "skippable": False,
+                "tests": [
+                    {
+                        "name": "test1",
+                    },
+                ],
+            },
+            {
+                "name": "Shard2",
+                "env_name": "QEMU-x64",
+                "environment": {
+                    "dimensions": {
+                        "os": "Debian",
+                    }
+                },
+                "host_cpu": "x64",
+                "skippable": False,
+                "tests": [
+                    {
+                        "name": "test2",
+                    },
+                ],
+            },
+        ]
         return (
             api.buildbucket_util.test("stop_after_failed_affected", status="FAILURE")
             + properties(
@@ -2223,46 +2309,17 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 "build.download test orchestration inputs.load task requests",
             )
             + api.step_data(
+                "build.download test orchestration inputs.load shards",
+                api.file.read_json(shards),
+            )
+            + api.step_data(
                 "build.download test orchestration inputs.load triage sources",
                 api.file.read_json(
                     ["triage/config.triage", "other/triage/config.triage"]
                 ),
             )
             + api.test_filterer.mock_generate_filtered_files(
-                skipped_shards=[
-                    {
-                        "name": "affected:Shard1",
-                        "env_name": "QEMU-x64",
-                        "environment": {
-                            "dimensions": {
-                                "os": "Debian",
-                            }
-                        },
-                        "host_cpu": "x64",
-                        "skippable": False,
-                        "tests": [
-                            {
-                                "name": "test1",
-                            },
-                        ],
-                    },
-                    {
-                        "name": "Shard2",
-                        "env_name": "QEMU-x64",
-                        "environment": {
-                            "dimensions": {
-                                "os": "Debian",
-                            }
-                        },
-                        "host_cpu": "x64",
-                        "skippable": False,
-                        "tests": [
-                            {
-                                "name": "test2",
-                            },
-                        ],
-                    },
-                ],
+                skipped_shards=shards,
                 filtered_task_requests=[
                     {
                         "name": "affected:Shard1",
@@ -2388,6 +2445,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         rename_step(
             "build.download test orchestration inputs.load task requests",
             "build.download test orchestration inputs (2).load task requests",
+        )
+        rename_step(
+            "build.download test orchestration inputs.load shards",
+            "build.download test orchestration inputs (2).load shards",
         )
         rename_step(
             "build.download test orchestration inputs.load triage sources",
@@ -2922,7 +2983,6 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             mock_generate_filtered_files=True,
         )
         + api.subbuild.child_build_steps(builds=[swarming_child_build])
-        + api.build.load_shards(nesting="build")
         + test_step_data()
         + api.post_process(
             post_process.PropertyEquals,
@@ -2944,7 +3004,6 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             mock_generate_filtered_files=True,
         )
         + api.subbuild.child_build_steps(builds=[child_build])
-        + api.build.load_shards(nesting="build")
         + test_step_data()
         + api.post_process(
             post_process.PropertyEquals,
@@ -2966,7 +3025,6 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             mock_generate_filtered_files=True,
         )
         + api.subbuild.child_build_steps(builds=[swarming_child_build])
-        + api.build.load_shards(nesting="build")
         + test_step_data()
         + api.post_process(
             post_process.PropertyEquals,
@@ -2988,7 +3046,6 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             mock_generate_filtered_files=True,
         )
         + api.subbuild.child_build_steps(builds=[child_build])
-        + api.build.load_shards(nesting="build")
         + test_step_data()
         + api.post_process(
             post_process.PropertyEquals,
@@ -3010,7 +3067,6 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             mock_generate_filtered_files=True,
         )
         + api.subbuild.child_build_steps(builds=[child_build])
-        + api.build.load_shards(nesting="build")
         + test_step_data()
         + api.post_process(
             post_process.PropertyEquals,
@@ -3050,7 +3106,6 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 )
             ]
         )
-        + api.build.load_shards(nesting="build")
         + test_step_data()
         + api.post_process(
             post_process.PropertyEquals,

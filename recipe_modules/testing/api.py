@@ -601,7 +601,9 @@ class FuchsiaTestResults:
         if not self.summary or not self._api.resultdb.enabled or not oi.resultdb:
             return
 
-        variants = self._api.testing._resultdb_variants(oi, self.env_name)
+        variants = self._api.testing._resultdb_variants(
+            oi, self.shard_name, self.env_name
+        )
         tags = {
             "shard_name": self.shard_name,
             "bucket": self._api.buildbucket.build.builder.bucket,
@@ -910,6 +912,7 @@ class Task(swarming_retry_api.TriggeredTask):
             if not self._skip_exoneration and (
                 exoneration_config := self._api.testing._exoneration_config(
                     self._orchestration_inputs,
+                    self._api.testing.shard_name_from_task(result.name),
                     env_name,
                 )
             ):
@@ -1841,15 +1844,30 @@ class TestingApi(recipe_api.RecipeApi):
         )
 
     def _resultdb_variants(
-        self, oi: TestOrchestrationInputs, env_name: str
+        self, oi: TestOrchestrationInputs, shard_name: str, env_name: str
     ) -> dict[str, str]:
         """Builds the ResultDB variant key-value map for a test shard."""
+        shard = next((s for s in oi.shards if s.name == shard_name), None)
+        assert shard is not None, (
+            f"shard {shard_name!r} not found in orchestration inputs"
+        )
+        if shard.targets_fuchsia:
+            os_name = "fuchsia"
+            cpu = oi.fint_set_metadata.target_arch
+        else:
+            assert shard.os is not None
+            os_name = shard.os.lower()
+            cpu = shard.host_cpu
+        assert os_name, f"empty os for shard {shard_name!r}"
+        assert cpu, f"empty cpu for shard {shard_name!r}"
         variants = {
             "builder": self.m.buildbucket.build.builder.builder,
             "build_type": oi.fint_set_metadata.compilation_mode,
             "board": oi.fint_set_metadata.board,
             "product": oi.fint_set_metadata.product,
             "test_environment": env_name,
+            "cpu": cpu,
+            "os": os_name,
         }
         if self.m.buildbucket_util.is_dev_environment:
             variants["dev_builder"] = "true"
@@ -1858,6 +1876,7 @@ class TestingApi(recipe_api.RecipeApi):
     def _exoneration_config(
         self,
         oi: TestOrchestrationInputs,
+        shard_name: str,
         env_name: str,
     ) -> dict[str, Any] | None:
         """Builds the JSON config for tefmocheck stability exoneration, or None if disabled."""
@@ -1872,7 +1891,7 @@ class TestingApi(recipe_api.RecipeApi):
             "max_exonerated_tests": self._max_exonerated_tests,
             "project": self.m.buildbucket.build.builder.project,
             "luci_analysis_host": LUCI_ANALYSIS_HOST,
-            "variant": self._resultdb_variants(oi, env_name),
+            "variant": self._resultdb_variants(oi, shard_name, env_name),
             "gitiles_commit": {
                 "host": gc.host,
                 "project": gc.project,
