@@ -57,7 +57,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield api.test("closed") + api.tree_status.get(state="CLOSED", tree_name=TREE_NAME)
     yield (
         api.test("collision", status="FAILURE")
-        + api.properties(check_for_collisions=True)
+        + api.properties(InputProperties(check_for_collisions=True))
         + api.tree_status.get(key=123, tree_name=TREE_NAME)
         + api.tree_status.get(
             key=124, tree_name=TREE_NAME, step_name="check for tree status collision"

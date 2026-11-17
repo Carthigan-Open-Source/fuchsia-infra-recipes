@@ -62,16 +62,16 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield api.test("successful_tests") + api.fxt.orchestrate_fxt_tests()
     yield (
         api.test("failed_tests_sdk_mode", status="FAILURE")
-        + api.properties(sdk_mode=True)
+        + api.properties(InputProperties(sdk_mode=True))
         + api.fxt.orchestrate_fxt_tests(success=False)
     )
     yield (
         api.test("piper_presubmit_success")
-        + api.properties(sdk_mode=True, piper_presubmit=True)
+        + api.properties(InputProperties(sdk_mode=True, piper_presubmit=True))
         + api.fxt.orchestrate_fxt_tests(piper_presubmit=True)
     )
     yield (
         api.test("piper_presubmit_failure", status="FAILURE")
-        + api.properties(sdk_mode=True, piper_presubmit=True)
+        + api.properties(InputProperties(sdk_mode=True, piper_presubmit=True))
         + api.fxt.orchestrate_fxt_tests(piper_presubmit=True, success=False)
     )

@@ -74,7 +74,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     def props(*args: Any, **kwargs: Any) -> recipe_test_api.TestData:
         extra_hosts = kwargs.pop("extra_hosts", [])
         return api.properties(
-            extra_hosts=extra_hosts, **api.sso.properties(*args, **kwargs)
+            InputProperties(extra_hosts=extra_hosts)
+        ) + api.properties(
+            **{"$fuchsia/sso": api.sso.properties(*args, **kwargs)["$fuchsia/sso"]}
         )
 
     yield api.test("basic") + props()

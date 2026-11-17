@@ -95,12 +95,14 @@ def set_review_for_change(
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     def options(**kwargs: Any) -> recipe_test_api.TestData:
         return api.properties(
-            gerrit_dependency_satisfy_options=gds_options.Options(
-                gerrit_hosts=[
-                    "fuchsia-review.googlesource.com",
-                    "other-review.googlesource.com",
-                ],
-                **kwargs,
+            InputProperties(
+                gerrit_dependency_satisfy_options=gds_options.Options(
+                    gerrit_hosts=[
+                        "fuchsia-review.googlesource.com",
+                        "other-review.googlesource.com",
+                    ],
+                    **kwargs,
+                )
             )
         )
 
@@ -108,18 +110,20 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         other_auto_submit_label: str = "Other-Auto-Submit", **kwargs: Any
     ) -> recipe_test_api.TestData:
         return api.properties(
-            gerrit_dependency_satisfy_options=gds_options.Options(
-                gerrit_host_configs=[
-                    gds_options.Options.GerritHostConfig(
-                        name="fuchsia-review.googlesource.com",
-                        auto_submit_label="Fuchsia-Auto-Submit",
-                    ),
-                    gds_options.Options.GerritHostConfig(
-                        name="other-review.googlesource.com",
-                        auto_submit_label=other_auto_submit_label,
-                    ),
-                ],
-                **kwargs,
+            InputProperties(
+                gerrit_dependency_satisfy_options=gds_options.Options(
+                    gerrit_host_configs=[
+                        gds_options.Options.GerritHostConfig(
+                            name="fuchsia-review.googlesource.com",
+                            auto_submit_label="Fuchsia-Auto-Submit",
+                        ),
+                        gds_options.Options.GerritHostConfig(
+                            name="other-review.googlesource.com",
+                            auto_submit_label=other_auto_submit_label,
+                        ),
+                    ],
+                    **kwargs,
+                )
             )
         )
 
@@ -581,7 +585,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("dry_run_multiple")
         + options()
-        + api.properties(dry_run=True)
+        + api.properties(InputProperties(dry_run=True))
         + change_query_test_data("fuchsia", depends_on=["Iabcdef", "I67890"])
         + get_dependency_status_test_data(
             "fuchsia",
@@ -880,7 +884,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.test("test_atomic_changes_processing_with_merge_conflict")
-        + api.properties(dry_run=True)
+        + api.properties(InputProperties(dry_run=True))
         + options()
         + change_query_test_data(
             "other", depends_on=["fuchsia: I12345"], auto_submit=True
@@ -901,7 +905,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     # result isn't reused.
     yield (
         api.test("test_atomic_changes_merge_conflict_after_mergeable")
-        + api.properties(dry_run=True)
+        + api.properties(InputProperties(dry_run=True))
         + options(repeat_duration_seconds=3)
         + change_query_test_data(
             "other", depends_on=["fuchsia: I12345"], auto_submit=True, iteration=0
@@ -947,7 +951,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.test("test_atomic_changes_mergeable_after_merge_conflict")
-        + api.properties(dry_run=True)
+        + api.properties(InputProperties(dry_run=True))
         + options(repeat_duration_seconds=3)
         + change_query_test_data(
             "other", depends_on=["fuchsia: I12345"], auto_submit=True, iteration=0
@@ -1156,7 +1160,7 @@ config_groups {
                 )
             ]
         )
-        + api.properties(dry_run=True)
+        + api.properties(InputProperties(dry_run=True))
         + change_query_test_data(
             "other",
             depends_on=["fuchsia: I12345"],
@@ -1781,7 +1785,7 @@ config_groups {
     yield (
         api.test("test_atomic_changes_processing_change_id_error_dryrun")
         + options()
-        + api.properties(dry_run=True)
+        + api.properties(InputProperties(dry_run=True))
         + change_query_test_data(
             "other", depends_on=["fuchsia: 12345"], auto_submit=True
         )
@@ -2494,23 +2498,25 @@ config_groups {
     yield (
         api.test("host_configs_override_gerrit_hosts")
         + api.properties(
-            gerrit_dependency_satisfy_options=gds_options.Options(
-                gerrit_hosts=[
-                    "fuchsia-review.googlesource.com",
-                    "other-review.googlesource.com",
-                ],
-                gerrit_host_configs=[
-                    gds_options.Options.GerritHostConfig(
-                        name="other-review.googlesource.com",
-                        auto_submit_label="Other-Auto-Submit",
-                    ),
-                ],
-                rollers=[
-                    gds_options.Options.Roller(
-                        source_repo="https://other.googlesource.com/myProject",
-                        dest_repo="https://other.googlesource.com/destA",
-                    ),
-                ],
+            InputProperties(
+                gerrit_dependency_satisfy_options=gds_options.Options(
+                    gerrit_hosts=[
+                        "fuchsia-review.googlesource.com",
+                        "other-review.googlesource.com",
+                    ],
+                    gerrit_host_configs=[
+                        gds_options.Options.GerritHostConfig(
+                            name="other-review.googlesource.com",
+                            auto_submit_label="Other-Auto-Submit",
+                        ),
+                    ],
+                    rollers=[
+                        gds_options.Options.Roller(
+                            source_repo="https://other.googlesource.com/myProject",
+                            dest_repo="https://other.googlesource.com/destA",
+                        ),
+                    ],
+                )
             )
         )
         + change_query_test_data(

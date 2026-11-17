@@ -188,7 +188,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     ]
     yield (
         api.test("basic")
-        + api.properties(date="20191019", ref="foo")
+        + api.properties(InputProperties(date="20191019", ref="foo"))
         + api.release.ref_to_release_version("releases/0.20191019.1.1")
         + api.release.get_branches(["main", "releases/foo", "releases/bar"])
         + api.release.ref_to_release_version(
@@ -215,6 +215,6 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     )
     yield (
         api.test("not_a_release_version", status="FAILURE")
-        + api.properties(date="20191019", ref="foo")
+        + api.properties(InputProperties(date="20191019", ref="foo"))
         + api.release.ref_to_release_version("not_a_release_version")
     )

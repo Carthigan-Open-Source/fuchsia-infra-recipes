@@ -62,7 +62,7 @@ def GenTests(
         *args: Any, status: str = "SUCCESS", **kwargs: Any
     ) -> recipe_test_api.TestData:
         return api.test(*args, status=status, **kwargs) + api.properties(
-            success=(status == "SUCCESS")
+            InputProperties(success=(status == "SUCCESS"))
         )
 
     def launched_by_bisector() -> recipe_test_api.TestData:

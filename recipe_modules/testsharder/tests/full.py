@@ -279,7 +279,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 )
             )
         return api.testsharder.execute(step_name=name, shards=shards) + api.properties(
-            **properties
+            InputProperties(**properties)
         )
 
     yield (api.test("basic") + shards_data())
@@ -300,7 +300,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("shard_with_multiplied_tests")
         + shards_data(multiply=True)
-        + api.properties(random_order_in_shards_seed=12345)
+        + api.properties(InputProperties(random_order_in_shards_seed=12345))
     )
 
     yield api.test("no_tests", status="FAILURE") + shards_data(no_tests=True)

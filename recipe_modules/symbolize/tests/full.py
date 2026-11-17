@@ -58,20 +58,22 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield api.test("debug_symbol_url") + api.properties(
-        debug_symbol_url="gs://artifacts/debug"
+        InputProperties(debug_symbol_url="gs://artifacts/debug")
     )
 
-    yield api.test("build_id_dirs") + api.properties(build_id_dirs=list("abcde"))
+    yield api.test("build_id_dirs") + api.properties(
+        InputProperties(build_id_dirs=list("abcde"))
+    )
 
     yield (
         api.test("in_place_failure", status="INFRA_FAILURE")
-        + api.properties(debug_symbol_url="gs://artifacts/debug")
+        + api.properties(InputProperties(debug_symbol_url="gs://artifacts/debug"))
         + api.step_data("nest.symbolize logs", retcode=1)
     )
 
     yield (
         api.test("in_place_timeout")
-        + api.properties(debug_symbol_url="gs://artifacts/debug")
+        + api.properties(InputProperties(debug_symbol_url="gs://artifacts/debug"))
         + api.step_data(
             "nest.symbolize logs", times_out_after=SYMBOLIZER_TIMEOUT_SECS + 5 + 1
         )

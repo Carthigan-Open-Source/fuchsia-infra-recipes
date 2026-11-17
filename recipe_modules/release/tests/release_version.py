@@ -81,7 +81,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     ) -> recipe_test_api.TestData:
         res = api.test(name, status="INFRA_FAILURE" if fail else "SUCCESS")
         res += api.properties(
-            major=major, date=date, release=release, candidate=candidate
+            InputProperties(
+                major=major, date=date, release=release, candidate=candidate
+            )
         )
         if fail:
             res += api.expect_exception("AssertionError")

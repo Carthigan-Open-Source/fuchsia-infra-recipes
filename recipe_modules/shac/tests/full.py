@@ -74,7 +74,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.buildbucket_util.test("tests_pass")
-        + api.properties(run_tests=True)
+        + api.properties(InputProperties(run_tests=True))
         + api.step_data(
             "shac test",
             api.json.output(
@@ -85,7 +85,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.buildbucket_util.test("tests_fail", status="FAILURE")
-        + api.properties(run_tests=True)
+        + api.properties(InputProperties(run_tests=True))
         + api.step_data(
             "shac test",
             api.json.output(
@@ -108,7 +108,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.buildbucket_util.test("tests_fail_single", status="FAILURE")
-        + api.properties(run_tests=True)
+        + api.properties(InputProperties(run_tests=True))
         + api.step_data(
             "shac test",
             api.json.output(
@@ -127,11 +127,14 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.buildbucket_util.test("tests_fail_no_output", status="FAILURE")
-        + api.properties(run_tests=True)
+        + api.properties(InputProperties(run_tests=True))
         + api.step_data("shac test", api.json.output(None), retcode=1)
     )
 
-    yield (api.buildbucket_util.test("affected_only") + api.properties(no_all=True))
+    yield (
+        api.buildbucket_util.test("affected_only")
+        + api.properties(InputProperties(no_all=True))
+    )
 
     yield api.buildbucket_util.test(
         "change_in_different_repo", repo="other_repo", tryjob=True

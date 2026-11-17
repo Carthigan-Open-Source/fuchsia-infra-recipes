@@ -2693,13 +2693,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         tryjob: bool = False,
         task_failure: bool = False,
         properties: InputProperties | None = None,
-        extra_properties: dict[str, Any] | None = None,
     ) -> recipe_test_api.TestData:
         return (
             api.buildbucket_util.test(name, status=status, tryjob=tryjob)
-            + api.properties(
-                properties or InputProperties(), **(extra_properties or {})
-            )
+            + api.properties(properties or InputProperties())
             + api.testsharder.execute(
                 "load test shards",
                 shards=[
@@ -2857,11 +2854,13 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             tryjob=True,
             status="FAILURE",
             properties=InputProperties(resultdb_sources=sample_resultdb_sources),
-            extra_properties={
+        )
+        + api.properties(
+            **{
                 "$fuchsia/testing": {
                     "exoneration_mode": "ACTIVE",
                 },
-            },
+            }
         )
         + api.testing.test_step_data(
             shard_name="fuchsia-0000",

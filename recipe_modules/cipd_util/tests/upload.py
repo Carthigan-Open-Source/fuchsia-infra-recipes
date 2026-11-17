@@ -108,7 +108,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             api.cipd.example_search(pkg),
         )
         + api.properties(
-            fail_if_exists=True,
+            InputProperties(
+                fail_if_exists=True,
+            )
         )
         + api.post_process(
             post_process.DoesNotRun,
@@ -125,7 +127,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             api.cipd.example_search(pkg),
         )
         + api.properties(
-            fail_if_exists=True,
+            InputProperties(
+                fail_if_exists=True,
+            )
         )
         + api.post_process(
             post_process.MustRun,
@@ -158,7 +162,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.buildbucket_util.test("single_tag_existing")
-        + api.properties(single_search_tag=True)
+        + api.properties(InputProperties(single_search_tag=True))
         + api.step_data(
             f"cipd.cipd search {pkg} git_revision:{revision_git}",
             api.cipd.example_search(pkg),
@@ -172,7 +176,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         api.buildbucket_util.test(
             "single_tag_existing_fail_if_exists", status="FAILURE"
         )
-        + api.properties(single_search_tag=True, fail_if_exists=True)
+        + api.properties(InputProperties(single_search_tag=True, fail_if_exists=True))
         + api.step_data(
             f"cipd.cipd search {pkg} git_revision:{revision_git}",
             api.cipd.example_search(pkg),

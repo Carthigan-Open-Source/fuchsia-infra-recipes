@@ -262,7 +262,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     def properties(**kwargs: Any) -> recipe_test_api.TestData:
         return (
-            api.properties(bisector_options=api.bisector.options(**kwargs))
+            api.properties(
+                InputProperties(bisector_options=api.bisector.options(**kwargs))
+            )
             + api.bisector.in_bisection()
         )
 

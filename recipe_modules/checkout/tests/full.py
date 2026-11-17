@@ -388,8 +388,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             git_ref="refs/heads/releases/foo",
         )
         + api.properties(
-            is_release_version=True,
-            attributes=["attr1", "attr2"],
+            InputProperties(
+                is_release_version=True,
+                attributes=["attr1", "attr2"],
+            )
         )
         + api.release.ref_to_release_version(
             "releases/0.20190603.0.1",
@@ -404,7 +406,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             repo="integration",
             git_ref="refs/heads/NOT-A-RELEASE-BRANCH",
         )
-        + api.properties(is_release_version=True)
+        + api.properties(InputProperties(is_release_version=True))
         + api.release.ref_to_release_version(
             "releases/0.20190603.0.1",
             nesting="checkout.resolve release version",
@@ -420,7 +422,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             repo="integration",
             git_ref="refs/tags/1.2.3.4",
         )
-        + api.properties(is_release_version=True)
+        + api.properties(InputProperties(is_release_version=True))
         + api.git.branch(
             "checkout.resolve release branch.list branches containing commit",
             # Only release branches are counted.
@@ -435,7 +437,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             repo="integration",
             git_ref="refs/tags/1.2.3.4",
         )
-        + api.properties(is_release_version=True)
+        + api.properties(InputProperties(is_release_version=True))
         + api.git.branch(
             "checkout.resolve release branch.list branches containing commit",
             # Cover the codepath where the commit is not on a branch.
@@ -450,7 +452,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             repo="integration",
             git_ref="refs/tags/1.2.3.4",
         )
-        + api.properties(is_release_version=True)
+        + api.properties(InputProperties(is_release_version=True))
         + api.git.branch(
             "checkout.resolve release branch.list branches containing commit",
             # Cover the codepath where the commit is on multiple branches.
@@ -475,7 +477,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             tryjob=False,
             repo="not-fuchsia",
         )
-        + api.properties(base_manifest_revision="base_revision")
+        + api.properties(InputProperties(base_manifest_revision="base_revision"))
         + api.step_data(
             "checkout.get commit msg",
             api.raw_io.stream_output_text(
@@ -517,7 +519,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.buildbucket_util.test("sso_manifest_remote", repo="not-fuchsia")
-        + api.properties(remote="sso://manifest-host/manifest")
+        + api.properties(InputProperties(remote="sso://manifest-host/manifest"))
     )
 
     yield (
@@ -539,12 +541,12 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.buildbucket_util.test("use_incremental_cache", tryjob=False)
-        + api.properties(use_incremental_cache=True)
+        + api.properties(InputProperties(use_incremental_cache=True))
     )
 
     yield (
         api.buildbucket_util.test("use_incremental_cache_miss", tryjob=False)
-        + api.properties(use_incremental_cache=True)
+        + api.properties(InputProperties(use_incremental_cache=True))
         + api.step_data(
             "checkout.get cached revision", api.raw_io.stream_output_text("")
         )
@@ -800,8 +802,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             repo="integration",
         )
         + api.properties(
-            use_incremental_cache=True,
-            base_manifest_revision="foobar",
+            InputProperties(
+                use_incremental_cache=True,
+                base_manifest_revision="foobar",
+            )
         )
         + api.post_process(post_process.DropExpectation)
     )
@@ -813,8 +817,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             repo="integration",
         )
         + api.properties(
-            use_incremental_cache=True,
-            base_manifest_revision="other_rev",
+            InputProperties(
+                use_incremental_cache=True,
+                base_manifest_revision="other_rev",
+            )
         )
         + api.step_data("checkout.get cache commit distance", retcode=1)
         + api.post_process(post_process.DropExpectation)
@@ -827,8 +833,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             repo="integration",
         )
         + api.properties(
-            use_incremental_cache=True,
-            cache_type="snapshot_cold_mount",
+            InputProperties(
+                use_incremental_cache=True,
+                cache_type="snapshot_cold_mount",
+            )
         )
         + api.post_process(post_process.DropExpectation)
     )

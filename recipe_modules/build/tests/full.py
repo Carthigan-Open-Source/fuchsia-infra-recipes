@@ -226,7 +226,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         test("default_cq", tryjob=True)
         + api.build.create_shards(with_multipliers=True)
         + api.properties(
-            size_diff_ci_bucket="ci", product_bundle_override="other_product.board"
+            InputProperties(
+                size_diff_ci_bucket="ci", product_bundle_override="other_product.board"
+            )
         )
         + api.step_data(
             "check size creep.diff ci",
@@ -267,7 +269,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         test("size_creep_label_not_approved", tryjob=True, status="FAILURE")
-        + api.properties(size_diff_ci_bucket="ci")
+        + api.properties(InputProperties(size_diff_ci_bucket="ci"))
         + api.step_data(
             "check size creep.diff ci",
             api.json.output(
@@ -298,7 +300,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         test("empty_assembly_manifests", tryjob=True)
         + api.build.create_shards()
-        + api.properties(size_diff_ci_bucket="ci")
+        + api.properties(InputProperties(size_diff_ci_bucket="ci"))
         + api.step_data(
             "build.read assembly_manifests.json",
             api.file.read_json([]),
@@ -359,7 +361,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         test("generate_skipped_shards")
-        + api.properties(extract_artifacts=True)
+        + api.properties(InputProperties(extract_artifacts=True))
         + api.build.create_shards(with_skipped=True)
         + api.build.load_shards()
     )
@@ -367,7 +369,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         test("mac__release_version")
         + api.platform.name("mac")
-        + api.properties(is_release_version=True)
+        + api.properties(InputProperties(is_release_version=True))
         + api.build.create_shards()
         + api.release.ref_to_release_version(
             "releases/0.19700101.0.77",
@@ -462,7 +464,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         test("extract_artifacts")
-        + api.properties(extract_artifacts=True)
+        + api.properties(InputProperties(extract_artifacts=True))
         + api.testing_requests.task_requests_step_data(
             [api.swarming.example_task_request_jsonish()],
             "download test orchestration inputs.load task requests",
@@ -476,7 +478,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         test("build_profile_disk_fallback")
-        + api.properties(extract_artifacts=True)
+        + api.properties(InputProperties(extract_artifacts=True))
         + api.step_data(
             "build.read build metadata json",
             api.file.read_json(
@@ -529,7 +531,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         test("incremental_build", status="FAILURE")
-        + api.properties(incremental=True)
+        + api.properties(InputProperties(incremental=True))
         # The incremental cache should be cleared if the build fails.
         + api.step_data("build.ninja", retcode=1)
     )
@@ -567,7 +569,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         test("tefmocheck_internal_run", project="turquoise", builder="internal-release")
-        + api.properties(extract_artifacts=True)
+        + api.properties(InputProperties(extract_artifacts=True))
         + api.step_data(
             "read tefmocheck_rules_manifest",
             api.file.read_json(
@@ -587,7 +589,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             project="fuchsia",
             builder="fuchsia-x64",
         )
-        + api.properties(extract_artifacts=True)
+        + api.properties(InputProperties(extract_artifacts=True))
         + api.step_data(
             "read tefmocheck_rules_manifest",
             api.file.read_json(["../../tools/testing/tefmocheck/check-configs.yaml"]),
@@ -597,7 +599,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         test("tefmocheck_empty_manifest_fallback")
-        + api.properties(extract_artifacts=True)
+        + api.properties(InputProperties(extract_artifacts=True))
         + api.step_data(
             "read tefmocheck_rules_manifest",
             api.file.read_json([]),
@@ -626,7 +628,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         test("resultstore_with_sockets")
         + api.properties(
-            extract_artifacts=True,
+            InputProperties(extract_artifacts=True),
             **{
                 "$fuchsia/rbe": {
                     "instance": "projects/fake-instance/instances/default_instance"
@@ -720,7 +722,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         test("resultstore_no_rbe_with_cas_socket")
         + api.properties(
-            extract_artifacts=True,
+            InputProperties(extract_artifacts=True),
             **{
                 "$fuchsia/rbe": {
                     "instance": "projects/fake-instance/instances/default_instance"

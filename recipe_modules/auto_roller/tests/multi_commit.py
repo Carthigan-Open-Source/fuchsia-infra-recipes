@@ -75,12 +75,14 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.auto_roller.test("basic")
         + api.properties(
-            remote=remote,
-            roll_options=api.auto_roller.Options(
+            InputProperties(
                 remote=remote,
-                commit_untracked=True,
-                force_submit=True,
-            ),
+                roll_options=api.auto_roller.Options(
+                    remote=remote,
+                    commit_untracked=True,
+                    force_submit=True,
+                ),
+            )
         )
         + api.post_check(post_process.MustRun, "git commit (10)")
         + api.post_check(post_process.DoesNotRun, "git commit (11)", "git push (2)")

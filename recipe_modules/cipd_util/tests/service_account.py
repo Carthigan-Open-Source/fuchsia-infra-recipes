@@ -64,7 +64,11 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         allowed_uploader: str = _AUTHORIZED_UPLOADER,
         package: str = _PACKAGE,
     ) -> recipe_test_api.TestData:
-        return api.properties(allowed_uploader=allowed_uploader, package=package)
+        return api.properties(
+            ServiceAccountInputProperties(
+                allowed_uploader=allowed_uploader, package=package
+            )
+        )
 
     def describe_step_name(package: str = _PACKAGE) -> str:
         return f"check package uploader.{package}.cipd describe {package}"

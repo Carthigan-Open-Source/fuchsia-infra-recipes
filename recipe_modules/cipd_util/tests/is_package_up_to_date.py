@@ -67,9 +67,11 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.buildbucket_util.test("existing_package")
         + api.properties(
-            expect_up_to_date=True,
-            package_name=_PACKAGE,
-            tags=search_tags,
+            InputProperties(
+                expect_up_to_date=True,
+                package_name=_PACKAGE,
+                tags=search_tags,
+            )
         )
         + api.step_data(
             f"check package up-to-date.cipd search {_PACKAGE} {tag}",
@@ -86,7 +88,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.buildbucket_util.test("missing_package")
         + api.properties(
-            expect_up_to_date=False, package_name=_PACKAGE, tags=search_tags
+            InputProperties(
+                expect_up_to_date=False, package_name=_PACKAGE, tags=search_tags
+            )
         )
         + api.post_process(post_process.DropExpectation)
     )
@@ -94,7 +98,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.buildbucket_util.test("tryjob_pure_query", tryjob=True)
         + api.properties(
-            expect_up_to_date=True, package_name=_PACKAGE, tags=search_tags
+            InputProperties(
+                expect_up_to_date=True, package_name=_PACKAGE, tags=search_tags
+            )
         )
         + api.step_data(
             f"check package up-to-date.cipd search {_PACKAGE} {tag}",
@@ -110,7 +116,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.buildbucket_util.test("empty_pkg_name")
-        + api.properties(package_name="", tags=search_tags)
+        + api.properties(InputProperties(package_name="", tags=search_tags))
         + api.post_process(post_process.DropExpectation)
     )
 
@@ -119,7 +125,11 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     tag2 = f"{tag_key_2}:{tag_value_2}"
     yield (
         api.buildbucket_util.test("multiple_tags_all_found")
-        + api.properties(expect_up_to_date=True, package_name=_PACKAGE, tags=multi_tags)
+        + api.properties(
+            InputProperties(
+                expect_up_to_date=True, package_name=_PACKAGE, tags=multi_tags
+            )
+        )
         + api.step_data(
             f"check package up-to-date.cipd search {_PACKAGE} {tag}",
             api.cipd.example_search(_PACKAGE),
@@ -134,7 +144,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.buildbucket_util.test("multiple_tags_missing_second")
         + api.properties(
-            expect_up_to_date=False, package_name=_PACKAGE, tags=multi_tags
+            InputProperties(
+                expect_up_to_date=False, package_name=_PACKAGE, tags=multi_tags
+            )
         )
         + api.step_data(
             f"check package up-to-date.cipd search {_PACKAGE} {tag}",
@@ -146,7 +158,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.buildbucket_util.test("multiple_tags_different_instances")
         + api.properties(
-            expect_up_to_date=False, package_name=_PACKAGE, tags=multi_tags
+            InputProperties(
+                expect_up_to_date=False, package_name=_PACKAGE, tags=multi_tags
+            )
         )
         + api.step_data(
             f"check package up-to-date.cipd search {_PACKAGE} {tag}",

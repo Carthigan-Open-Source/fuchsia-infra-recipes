@@ -437,7 +437,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             ),
             max_attempts=4,
         )
-        + api.properties(dry_run=True)
+        + api.properties(InputProperties(dry_run=True))
         + api.gerrit_auto_submit.changes_query_test_data(gerrit_host="fuchsia")
         + api.gerrit_auto_submit.mergeable_test_data(gerrit_host="fuchsia")
         + api.gerrit_auto_submit.changes_submitted_together_test_data(

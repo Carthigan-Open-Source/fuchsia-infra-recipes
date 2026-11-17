@@ -102,8 +102,12 @@ submodule.src/doc/reference.shallow=true
     )
     yield api.buildbucket_util.test("ci", git_repo=REMOTE) + gitmodule_test_data
     yield api.buildbucket_util.test("try", git_repo=REMOTE, tryjob=True)
-    yield api.test("no_build_input") + api.properties(no_packfiles=True)
-    yield api.test("ignore_build_input") + api.properties(ignore_build_input=True)
+    yield api.test("no_build_input") + api.properties(
+        InputProperties(no_packfiles=True)
+    )
+    yield api.test("ignore_build_input") + api.properties(
+        InputProperties(ignore_build_input=True)
+    )
 
     # Test cache unshallowing (shallow cache file exists)
     yield (

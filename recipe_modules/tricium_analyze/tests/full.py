@@ -261,7 +261,8 @@ go: extracting golang.org/x/text v0.3.2
     yield (
         api.test("clang_tidy")
         + try_build
-        + api.properties(enabled_analyzers=["CLANGTIdY"])  # check case-insensitivity
+        # check case-insensitivity
+        + api.properties(InputProperties(enabled_analyzers=["CLANGTIdY"]))
         + api.step_data(
             "check commit tags.get change details", api.json.output(valid_commit_tag)
         )
@@ -274,7 +275,7 @@ go: extracting golang.org/x/text v0.3.2
     yield (
         api.test("clang_tidy_error")
         + try_build
-        + api.properties(enabled_analyzers=["ClangTidy"])
+        + api.properties(InputProperties(enabled_analyzers=["ClangTidy"]))
         + api.step_data(
             "check commit tags.get change details", api.json.output(valid_commit_tag)
         )
@@ -287,7 +288,7 @@ go: extracting golang.org/x/text v0.3.2
     yield (
         api.test("clang_tidy_bad_offset")
         + try_build
-        + api.properties(enabled_analyzers=["ClangTidy"])
+        + api.properties(InputProperties(enabled_analyzers=["ClangTidy"]))
         + api.step_data(
             "check commit tags.get change details", api.json.output(valid_commit_tag)
         )
@@ -300,7 +301,7 @@ go: extracting golang.org/x/text v0.3.2
     yield (
         api.test("go_vet")
         + try_build
-        + api.properties(enabled_analyzers=["GoVet"])
+        + api.properties(InputProperties(enabled_analyzers=["GoVet"]))
         + api.step_data(
             "check commit tags.get change details", api.json.output(valid_commit_tag)
         )
@@ -313,7 +314,7 @@ go: extracting golang.org/x/text v0.3.2
     yield (
         api.test("go_vet_build_fails")
         + try_build
-        + api.properties(enabled_analyzers=["GoVet"])
+        + api.properties(InputProperties(enabled_analyzers=["GoVet"]))
         + api.step_data(
             "check commit tags.get change details", api.json.output(valid_commit_tag)
         )
@@ -323,7 +324,7 @@ go: extracting golang.org/x/text v0.3.2
     yield (
         api.test("go_vet_no_warnings")
         + try_build
-        + api.properties(enabled_analyzers=["GoVet"])
+        + api.properties(InputProperties(enabled_analyzers=["GoVet"]))
         + api.step_data(
             "check commit tags.get change details", api.json.output(valid_commit_tag)
         )
@@ -336,7 +337,7 @@ go: extracting golang.org/x/text v0.3.2
     yield (
         api.test("clang_format")
         + try_build
-        + api.properties(enabled_analyzers=["ClangFormat"])
+        + api.properties(InputProperties(enabled_analyzers=["ClangFormat"]))
         + api.step_data(
             "check commit tags.get change details", api.json.output(valid_commit_tag)
         )
@@ -347,7 +348,7 @@ go: extracting golang.org/x/text v0.3.2
     yield (
         api.test("gofmt")
         + try_build
-        + api.properties(enabled_analyzers=["GoFmt"])
+        + api.properties(InputProperties(enabled_analyzers=["GoFmt"]))
         + api.step_data(
             "check commit tags.get change details", api.json.output(valid_commit_tag)
         )
@@ -358,7 +359,7 @@ go: extracting golang.org/x/text v0.3.2
     yield (
         api.test("no_commit_tag")
         + try_build
-        + api.properties(enabled_analyzers=["CommitTag"])
+        + api.properties(InputProperties(enabled_analyzers=["CommitTag"]))
         + api.step_data(
             "check commit tags.get change details", api.json.output(no_commit_tag)
         )

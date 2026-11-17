@@ -86,9 +86,11 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.platform.arch("intel")
         + api.platform.bits(64)
         + api.properties(
-            min_baking_delay_days=0,
-            expect_should_build=True,
-            expect_commit="a" * 40,
+            InputProperties(
+                min_baking_delay_days=0,
+                expect_should_build=True,
+                expect_commit="a" * 40,
+            )
         )
         + api.post_process(post_process.DropExpectation)
     )
@@ -99,9 +101,11 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.platform.arch("intel")
         + api.platform.bits(64)
         + api.properties(
-            min_baking_delay_days=14,
-            expect_should_build=True,
-            expect_commit="b" * 40,
+            InputProperties(
+                min_baking_delay_days=14,
+                expect_should_build=True,
+                expect_commit="b" * 40,
+            )
         )
         + api.git.get_baked_commit(
             "prepare uploader checkout.get baked commit",
@@ -116,9 +120,11 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.platform.arch("intel")
         + api.platform.bits(64)
         + api.properties(
-            min_baking_delay_days=14,
-            expect_should_build=False,
-            expect_commit="b" * 40,
+            InputProperties(
+                min_baking_delay_days=14,
+                expect_should_build=False,
+                expect_commit="b" * 40,
+            )
         )
         + api.git.get_baked_commit(
             "prepare uploader checkout.get baked commit",
@@ -137,10 +143,12 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.platform.arch("intel")
         + api.platform.bits(64)
         + api.properties(
-            min_baking_delay_days=14,
-            search_tag_suffix=",1",
-            expect_should_build=False,
-            expect_commit="b" * 40,
+            InputProperties(
+                min_baking_delay_days=14,
+                search_tag_suffix=",1",
+                expect_should_build=False,
+                expect_commit="b" * 40,
+            )
         )
         + api.git.get_baked_commit(
             "prepare uploader checkout.get baked commit",
@@ -159,10 +167,12 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.platform.arch("intel")
         + api.platform.bits(64)
         + api.properties(
-            min_baking_delay_days=14,
-            search_tag_suffix=",1",
-            expect_should_build=True,
-            expect_commit="b" * 40,
+            InputProperties(
+                min_baking_delay_days=14,
+                search_tag_suffix=",1",
+                expect_should_build=True,
+                expect_commit="b" * 40,
+            )
         )
         + api.git.get_baked_commit(
             "prepare uploader checkout.get baked commit",
@@ -177,9 +187,11 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.platform.arch("intel")
         + api.platform.bits(64)
         + api.properties(
-            min_baking_delay_days=14,
-            expect_should_build=False,
-            expect_commit="",
+            InputProperties(
+                min_baking_delay_days=14,
+                expect_should_build=False,
+                expect_commit="",
+            )
         )
         + api.git.get_baked_commit(
             "prepare uploader checkout.get baked commit",
@@ -192,9 +204,11 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.buildbucket_util.test("tryjob_always_build", tryjob=True)
         + api.properties(
-            min_baking_delay_days=14,
-            expect_should_build=True,
-            expect_commit="b" * 40,
+            InputProperties(
+                min_baking_delay_days=14,
+                expect_should_build=True,
+                expect_commit="b" * 40,
+            )
         )
         + api.git.get_baked_commit(
             "prepare uploader checkout.get baked commit",
@@ -206,10 +220,12 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.buildbucket_util.test("force_build_override")
         + api.properties(
-            min_baking_delay_days=14,
-            force_build=True,
-            expect_should_build=True,
-            expect_commit="b" * 40,
+            InputProperties(
+                min_baking_delay_days=14,
+                force_build=True,
+                expect_should_build=True,
+                expect_commit="b" * 40,
+            )
         )
         + api.git.get_baked_commit(
             "prepare uploader checkout.get baked commit",
@@ -223,11 +239,13 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "force_build_override_with_upload_package_false_no_check"
         )
         + api.properties(
-            min_baking_delay_days=14,
-            force_build=True,
-            upload_package=False,
-            expect_should_build=True,
-            expect_commit="b" * 40,
+            InputProperties(
+                min_baking_delay_days=14,
+                force_build=True,
+                upload_package=False,
+                expect_should_build=True,
+                expect_commit="b" * 40,
+            )
         )
         + api.git.get_baked_commit(
             "prepare uploader checkout.get baked commit",
@@ -241,11 +259,13 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "force_build_false_with_upload_package_false_no_check"
         )
         + api.properties(
-            min_baking_delay_days=14,
-            force_build=False,
-            upload_package=False,
-            expect_should_build=True,
-            expect_commit="b" * 40,
+            InputProperties(
+                min_baking_delay_days=14,
+                force_build=False,
+                upload_package=False,
+                expect_should_build=True,
+                expect_commit="b" * 40,
+            )
         )
         + api.git.get_baked_commit(
             "prepare uploader checkout.get baked commit",

@@ -105,8 +105,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     ) -> recipe_test_api.TestData:
         _ = api.builder_status.canceled()
         return api.properties(
-            include_incomplete=include_incomplete,
-            include_canceled=include_canceled,
+            InputProperties(
+                include_incomplete=include_incomplete,
+                include_canceled=include_canceled,
+            )
         )
 
     def assert_exists() -> recipe_test_api.TestData:

@@ -137,7 +137,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             experiments=experiments,
         )
         props.update(**kwargs)
-        return api.properties(**props)
+        return api.properties(InputProperties(**props))
 
     # Use different sets of options for different cases so we get coverage of
     # the logic to split the builder name without adding more tests.
@@ -170,12 +170,12 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.buildbucket_util.test("launch_builds_with_led_ci")
-        + ci_properties(
+        + ci_properties(experiments=["experiment1"])
+        + api.properties(
             **{
                 "$recipe_engine/led": LedInputProperties(
                     led_run_id="led/user_example.com/abc123",
                 ),
-                "experiments": ["experiment1"],
             }
         )
         + api.subbuild.child_build_steps(
@@ -187,7 +187,8 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.buildbucket_util.test("launch_builds_with_led_cq", tryjob=True)
-        + try_properties(
+        + try_properties()
+        + api.properties(
             **{
                 "$recipe_engine/led": LedInputProperties(
                     led_run_id="led/user_example.com/abc123",

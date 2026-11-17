@@ -333,46 +333,63 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         [api.swarming.example_task_request_jsonish()], ""
     )
 
-    yield api.buildbucket_util.test("not_emu_pave") + api.properties(
-        device_type="DEVICE TYPE",
-        task_timeout_secs=50,  # Should override testsharder's computed shard timeout.
-        variants=["host-asan", "asan"],
+    yield (
+        api.buildbucket_util.test("not_emu_pave")
+        + api.properties(
+            InputProperties(
+                device_type="DEVICE TYPE",
+                # Should override testsharder's computed shard timeout.
+                task_timeout_secs=50,
+                variants=["host-asan", "asan"],
+            )
+        )
     )
 
     yield api.buildbucket_util.test("not_emu_netboot") + api.properties(
-        device_type="DEVICE TYPE",
-        product="products/bringup.gni",
-        no_pave=True,
-        variants=["host-asan", "asan"],
+        InputProperties(
+            device_type="DEVICE TYPE",
+            product="products/bringup.gni",
+            no_pave=True,
+            variants=["host-asan", "asan"],
+        )
     )
 
     yield api.buildbucket_util.test("aemu_ffx") + api.properties(
-        device_type="AEMU",
-        use_product_bundle=True,
-        variants=["coverage"],
+        InputProperties(
+            device_type="AEMU",
+            use_product_bundle=True,
+            variants=["coverage"],
+        )
     )
     yield api.buildbucket_util.test("device_ffx_test") + api.properties(
-        device_type="DEVICE TYPE",
-        experiments=["use_ffx_test:50", "use_ffx_strict:75"],
-        variants=["coverage-rust"],
+        InputProperties(
+            device_type="DEVICE TYPE",
+            experiments=["use_ffx_test:50", "use_ffx_strict:75"],
+            variants=["coverage-rust"],
+        )
     )
 
     yield api.buildbucket_util.test("crosvm") + api.properties(
-        device_type="crosvm", host_device_type="GCE"
+        InputProperties(
+            device_type="crosvm",
+            host_device_type="GCE",
+        )
     )
 
     yield api.buildbucket_util.test("gce_not_enabled") + api.properties(
-        device_type="GCE", pool="fuchsia.dev.tests"
+        InputProperties(device_type="GCE", pool="fuchsia.dev.tests")
     )
 
     yield api.buildbucket_util.test("gce_dev") + api.properties(
-        test_on_gce=True,
-        device_type="GCE",
-        pool="fuchsia.dev.tests",
+        InputProperties(
+            test_on_gce=True,
+            device_type="GCE",
+            pool="fuchsia.dev.tests",
+        )
     )
 
     yield api.buildbucket_util.test("use_tcg_enabled") + api.properties(
-        target_arch="riscv64", use_tcg=True
+        InputProperties(target_arch="riscv64", use_tcg=True)
     )
 
     sample_public_commit_message = """[roll] Roll fuchsia [test] This is a test commit
@@ -389,7 +406,9 @@ Change-Id: I1c8bba9e37aac395db3c83988ec27d8567ab5c89
             "try_job_commit_id_public",
             tryjob=True,
         )
-        + api.properties(remote="https://fuchsia.googlesource.com/integration")
+        + api.properties(
+            InputProperties(remote="https://fuchsia.googlesource.com/integration")
+        )
         + api.git.get_commit_message(
             "shard NAME.get commit msg", sample_public_commit_message
         )
@@ -397,7 +416,9 @@ Change-Id: I1c8bba9e37aac395db3c83988ec27d8567ab5c89
 
     yield (
         api.buildbucket_util.test("ci_commit_id_smart_integration", tryjob=False)
-        + api.properties(remote="sso://turquoise-internal/smart-integration")
+        + api.properties(
+            InputProperties(remote="sso://turquoise-internal/smart-integration")
+        )
         + api.git.get_commit_message(
             "shard NAME.get commit msg", sample_public_commit_message
         )
@@ -406,8 +427,10 @@ Change-Id: I1c8bba9e37aac395db3c83988ec27d8567ab5c89
     yield (
         api.buildbucket_util.test("perf_publish_parameters", tryjob=False)
         + api.properties(
-            catapult_dashboard_master="example.fuchsia.global.ci",
-            catapult_dashboard_bot="example-core.x64-nuc",
-            perf_publish_multi_device_builder=True,
+            InputProperties(
+                catapult_dashboard_master="example.fuchsia.global.ci",
+                catapult_dashboard_bot="example-core.x64-nuc",
+                perf_publish_multi_device_builder=True,
+            )
         )
     )

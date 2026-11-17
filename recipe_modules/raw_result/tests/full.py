@@ -91,7 +91,8 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         return (
             api.test(name, *args, **kwargs)
             + api.properties(
-                result=result, **{"$fuchsia/bisector": {"enabled": bisector}}
+                InputProperties(result=result),
+                **{"$fuchsia/bisector": {"enabled": bisector}},
             )
             + api.post_process(post_process.DoesNotRun, "should never get here")
             + api.post_process(post_process.DropExpectation)

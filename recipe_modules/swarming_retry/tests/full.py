@@ -177,7 +177,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.test("full_test", status="FAILURE")
-        + api.properties(full=True)
+        + api.properties(InputProperties(full=True))
         + test_api.collect_data(
             [
                 test_api.passed_task("pass", 100),
@@ -209,28 +209,28 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.test("timeout_then_pass")
-        + api.properties(full=False)
+        + api.properties(InputProperties(full=False))
         + test_api.collect_data([test_api.timed_out_task("task", 100)])
         + test_api.collect_data([test_api.passed_task("task", 101)], iteration=1)
     )
 
     yield (
         api.test("internal_failure", status="FAILURE")
-        + api.properties(full=False, task_type="internal_failure")
+        + api.properties(InputProperties(full=False, task_type="internal_failure"))
         + test_api.collect_data([test_api.passed_task("task", 100)], iteration=0)
         + test_api.collect_data([test_api.passed_task("task", 101)], iteration=1)
     )
 
     yield (
         api.test("raising_process_results", status="FAILURE")
-        + api.properties(full=False, task_type="raising")
+        + api.properties(InputProperties(full=False, task_type="raising"))
         + test_api.collect_data([test_api.passed_task("task", 100)], iteration=0)
         + test_api.collect_data([test_api.passed_task("task", 101)], iteration=1)
     )
 
     yield (
         api.test("triggered_task")
-        + api.properties(full=False, task_type="triggered")
+        + api.properties(InputProperties(full=False, task_type="triggered"))
         + api.swarming_retry.trigger_data("task", 1, iteration=0)
         + test_api.collect_data([test_api.failed_task("task", 1)], iteration=0)
         + api.swarming_retry.trigger_data("task", 2, iteration=1)
@@ -239,7 +239,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.test("max_attempts_three", status="FAILURE")
-        + api.properties(full=False, task_type="raising", max_attempts=3)
+        + api.properties(
+            InputProperties(full=False, task_type="raising", max_attempts=3)
+        )
         + test_api.collect_data([test_api.passed_task("task", 100)], iteration=0)
         + test_api.collect_data([test_api.passed_task("task", 101)], iteration=1)
         + test_api.collect_data([test_api.passed_task("task", 102)], iteration=2)
@@ -248,7 +250,12 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("last_task_max_attempts_low", status="FAILURE")
         + api.properties(
-            full=False, task_type="raising", max_attempts=3, last_task_max_attempts=1
+            InputProperties(
+                full=False,
+                task_type="raising",
+                max_attempts=3,
+                last_task_max_attempts=1,
+            )
         )
         + test_api.collect_data([test_api.passed_task("task", 100)], iteration=0)
     )
@@ -256,7 +263,12 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("last_task_max_attempts_high", status="FAILURE")
         + api.properties(
-            full=False, task_type="raising", max_attempts=3, last_task_max_attempts=5
+            InputProperties(
+                full=False,
+                task_type="raising",
+                max_attempts=3,
+                last_task_max_attempts=5,
+            )
         )
         + test_api.collect_data([test_api.passed_task("task", 100)], iteration=0)
         + test_api.collect_data([test_api.passed_task("task", 101)], iteration=1)
@@ -268,7 +280,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     # Test the simple case where there are no failures of the task.
     yield (
         api.test("multirun_without_failures", status="SUCCESS")
-        + api.properties(run_count=2, task_type="triggered")
+        + api.properties(InputProperties(run_count=2, task_type="triggered"))
         # Enforce that both of these task attempt are launched in the first
         # iteration.  (This requires using task_type="triggered".)
         + api.swarming_retry.trigger_data("task", 100, iteration=0, attempt=0)
@@ -281,7 +293,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     # eventually passes.
     yield (
         api.test("multirun_retry_overall_pass", status="SUCCESS")
-        + api.properties(run_count=2, task_type="triggered")
+        + api.properties(InputProperties(run_count=2, task_type="triggered"))
         + api.swarming_retry.trigger_data("task", 100, iteration=0, attempt=0)
         + api.swarming_retry.trigger_data("task", 101, iteration=0, attempt=1)
         + test_api.collect_data([test_api.passed_task("task", 100)], iteration=0)
@@ -296,7 +308,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     # enough passes within the max_attempts retry limit.
     yield (
         api.test("multirun_retry_overall_fail", status="FAILURE")
-        + api.properties(run_count=2, task_type="triggered")
+        + api.properties(InputProperties(run_count=2, task_type="triggered"))
         + api.swarming_retry.trigger_data("task", 100, iteration=0, attempt=0)
         + api.swarming_retry.trigger_data("task", 101, iteration=0, attempt=1)
         + test_api.collect_data([test_api.passed_task("task", 100)], iteration=0)
@@ -315,7 +327,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     # finished.
     yield (
         api.test("multirun_fail_pass", status="FAILURE")
-        + api.properties(run_count=2, max_attempts=1, task_type="triggered")
+        + api.properties(
+            InputProperties(run_count=2, max_attempts=1, task_type="triggered")
+        )
         + api.swarming_retry.trigger_data("task", 100, iteration=0, attempt=0)
         + api.swarming_retry.trigger_data("task", 101, iteration=0, attempt=1)
         # The second attempt passes first.
@@ -327,7 +341,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     # attempts in the first batch fail, there should be no retries.
     yield (
         api.test("multirun_no_futile_retries", status="FAILURE")
-        + api.properties(run_count=2, task_type="triggered")
+        + api.properties(InputProperties(run_count=2, task_type="triggered"))
         + api.swarming_retry.trigger_data("task", 100, iteration=0, attempt=0)
         + api.swarming_retry.trigger_data("task", 101, iteration=0, attempt=1)
         + test_api.collect_data([test_api.failed_task("task", 100)], iteration=0)
@@ -336,7 +350,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.test("no_collect_after_failed_abort_early_task", status="FAILURE")
-        + api.properties(full=True, abort_early=True, task_type="flake_task")
+        + api.properties(
+            InputProperties(full=True, abort_early=True, task_type="flake_task")
+        )
         + test_api.collect_data(
             [
                 test_api.failed_task("abort_early_task", 700),
@@ -354,7 +370,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.test("infra_failure", status="FAILURE")
-        + api.properties(full=False, task_type="infra_failure")
+        + api.properties(InputProperties(full=False, task_type="infra_failure"))
         + test_api.collect_data([test_api.failed_task("infra_fail", 100)], iteration=0)
         + test_api.collect_data([test_api.failed_task("infra_fail", 101)], iteration=1)
     )

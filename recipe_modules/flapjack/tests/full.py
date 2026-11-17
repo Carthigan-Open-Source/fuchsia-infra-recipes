@@ -63,9 +63,11 @@ def RunSteps(api: DEPS, props: InputProperties) -> result_pb.RawResult:
 def GenTests(api: TEST_DEPS) -> Any:
     def properties(**kwargs: Any) -> recipe_test_api.TestData:
         return api.properties(
-            manifest="flower",
-            remote="https://fuchsia.googlesource.com/integration",
-            **kwargs,
+            InputProperties(
+                manifest="flower",
+                remote="https://fuchsia.googlesource.com/integration",
+                **kwargs,
+            )
         )
 
     report_content = "Vulnerability report content\nFile: src/main.cc\nLine: 12"

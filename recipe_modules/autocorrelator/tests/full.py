@@ -87,13 +87,15 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.buildbucket_util.test("skip_ci", tryjob=True, status="INFRA_FAILURE")
-        + api.properties(step_status="EXCEPTION")  # Cover infra failure path.
+        # Cover infra failure path.
+        + api.properties(InputProperties(step_status="EXCEPTION"))
         + api.autocorrelator.check_try(check_try_test_data)
     )
 
     yield (
         api.buildbucket_util.test("warning_step", tryjob=True, status="FAILURE")
-        + api.properties(step_status="WARNING")  # Cover warning path.
+        # Cover warning path.
+        + api.properties(InputProperties(step_status="WARNING"))
         + api.autocorrelator.check_try(check_try_test_data)
     )
 
