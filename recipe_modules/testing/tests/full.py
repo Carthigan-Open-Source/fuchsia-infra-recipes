@@ -2327,6 +2327,154 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + api.post_process(post_process.DropExpectation)
     )
+    yield (
+        api.buildbucket_util.test(
+            "exoneration_dry_run_trailing_infra_retry",
+            tryjob=True,
+            status="FAILURE",
+        )
+        + api.properties(
+            InputProperties(
+                resultdb_sources=sample_resultdb_sources,
+                max_attempts=2,
+            ),
+            **{
+                "$fuchsia/testing": {
+                    "exoneration_mode": "DRY_RUN",
+                },
+            },
+        )
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000",
+                    dimensions=dict(device_type="QEMU"),
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="610",
+                    name="fuchsia-0000",
+                    failure=True,
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=0,
+            tests={
+                "my_flaky_test": api.testing.TestSpec(
+                    status="FAIL",
+                    tags=[{"key": "luci_exoneration_v2_dry_run", "value": "true"}],
+                ),
+            },
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="611",
+                    name="fuchsia-0000",
+                    failure=True,
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=1,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=1,
+            tests={
+                "testing_failure_mode/teardown_infra": api.testing.TestSpec(
+                    status="INFRA_FAIL",
+                    is_testing_failure_mode=True,
+                ),
+            },
+        )
+        + api.post_process(
+            post_process.PropertyEquals,
+            "exoneration_summary",
+            {
+                "mode": "dry_run",
+                "candidate_tests": ["my_flaky_test"],
+                "candidate_count": 1,
+                "cap_exceeded": False,
+                "aborted_early": False,
+                "would_exonerate_build": False,
+            },
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+    yield (
+        api.buildbucket_util.test(
+            "exoneration_active_duplicate_across_shards",
+            tryjob=True,
+        )
+        + api.properties(
+            InputProperties(
+                resultdb_sources=sample_resultdb_sources,
+                log_passed_test_msg=True,
+            ),
+            **{
+                "$fuchsia/testing": {
+                    "exoneration_mode": "ACTIVE",
+                    "max_exonerated_tests": 2,
+                },
+            },
+        )
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000",
+                    dimensions=dict(device_type="QEMU"),
+                ),
+                api.testsharder.shard(
+                    name="fuchsia-0001",
+                    dimensions=dict(device_type="QEMU"),
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="610",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+                api.swarming.task_result(
+                    id="611",
+                    name="fuchsia-0001",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=0,
+            tests={
+                "pass_test": api.testing.TestSpec(status="PASS"),
+                "shared_flaky_test": api.testing.TestSpec(status="EXONERATED"),
+            },
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0001",
+            iteration=0,
+            test_status="EXONERATED",
+            tests=["shared_flaky_test"],
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "passed_test_msg output",
+            "1 test passed, 1 test exonerated (shared_flaky_test).",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
 
     yield (
         api.buildbucket_util.test(

@@ -1471,23 +1471,16 @@ class TestingApi(recipe_api.RecipeApi):
         aborted_early = False
         task_ids = []
         shards_with_tefmocheck_failures = set()
+        shard_primary_results: dict[str, FuchsiaTestResults] = {}
         for task in tasks:
-            if task.attempts and task.attempts[-1].test_results:
-                final_test_results = task.attempts[-1].test_results
-                if exoneration_mode == ExonerationMode.DRY_RUN:
-                    exoneration_candidates.extend(
-                        t["name"] for t in final_test_results.dry_run_exonerated_tests
-                    )
-                elif exoneration_mode == ExonerationMode.ACTIVE:
-                    exoneration_candidates.extend(
-                        t["name"] for t in final_test_results.exonerated_tests
-                    )
+            primary_attempt = task.attempts[-1] if task.attempts else None
             if task.failed:
                 shard_to_failed_tests[task.name] = []
                 # Select the last attempt matching the shard's overall failure
                 # classification so an earlier infra or non-infra failure aligns
                 # with TaskTracker.is_infra_failure regardless of attempt order.
                 last_failed_attempt = _primary_failed_attempt(task)
+                primary_attempt = last_failed_attempt
                 # Even if tefmocheck tagged every test in summary.json as a
                 # dry-run candidate, a task-level Swarming failure (where
                 # result.success is False, e.g. a non-zero harness exit or
@@ -1542,6 +1535,17 @@ class TestingApi(recipe_api.RecipeApi):
                 # would have passed with exoneration.
                 aborted_early = True
                 all_failures_exonerated = False
+            if primary_attempt and primary_attempt.test_results:
+                shard_primary_results[task.name] = primary_attempt.test_results
+                if exoneration_mode == ExonerationMode.DRY_RUN:
+                    exoneration_candidates.extend(
+                        t["name"]
+                        for t in primary_attempt.test_results.dry_run_exonerated_tests
+                    )
+                elif exoneration_mode == ExonerationMode.ACTIVE:
+                    exoneration_candidates.extend(
+                        t["name"] for t in primary_attempt.test_results.exonerated_tests
+                    )
             for attempt in task.attempts:
                 task_ids.append(attempt.task_id)
                 if attempt.test_results and attempt.test_results.exoneration_error:
@@ -1566,17 +1570,13 @@ class TestingApi(recipe_api.RecipeApi):
             if exoneration_mode == ExonerationMode.ACTIVE:
                 exonerated_tests = candidate_names
                 if cap_exceeded:
-                    for task in tasks:
-                        if task.attempts and task.attempts[-1].test_results:
-                            shard_exonerated = [
-                                t["name"]
-                                for t in task.attempts[-1].test_results.exonerated_tests
-                            ]
-                            if shard_exonerated:
-                                shard_to_failed_tests[task.name] = sorted(
-                                    set(shard_to_failed_tests.get(task.name, []))
-                                    | set(shard_exonerated)
-                                )
+                    for task_name, results in shard_primary_results.items():
+                        shard_exonerated = [t["name"] for t in results.exonerated_tests]
+                        if shard_exonerated:
+                            shard_to_failed_tests[task_name] = sorted(
+                                set(shard_to_failed_tests.get(task.name, []))
+                                | set(shard_exonerated)
+                            )
             mode_name = ExonerationMode.Name(exoneration_mode).lower()
             step = self.m.step.empty("record exoneration metrics")
             summary_prop: dict[str, Any] = {
@@ -1766,8 +1766,11 @@ class TestingApi(recipe_api.RecipeApi):
         if skipped_count > 0:
             skipped_msg = f", {pluralize('test', skipped_count)} skipped"
         if exonerated_names:
-            exonerated_msg = f", {pluralize('test', len(exonerated_names))} exonerated"
-            exonerated_msg += f" ({', '.join(sorted(set(exonerated_names)))})"
+            unique_exonerated = sorted(set(exonerated_names))
+            exonerated_msg = (
+                f", {pluralize('test', len(unique_exonerated))} exonerated"
+                f" ({', '.join(unique_exonerated)})"
+            )
         return f"{pluralize('test', passed_count)} passed{flakes_msg}{skipped_msg}{exonerated_msg}."
 
     def test_results_from_skipped_shards(
