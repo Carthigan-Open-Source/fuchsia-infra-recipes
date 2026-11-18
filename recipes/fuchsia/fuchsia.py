@@ -157,6 +157,7 @@ RERAN_TEST_COUNT_PROPERTY = "reran_test_count"
 SHARD_TO_FAILED_TESTS_PROPERTY = "shard_to_failed_tests"
 FAILED_TESTS_PROPERTY = "failed_test_names"
 SHARDS_WITH_TEFMOCHECK_FAILURES_PROPERTY = "shards_with_tefmocheck_failures"
+FAILURE_MODES_PROPERTY = "failure_modes"
 RANDOM_TEST_ORDER_IN_SHARDS_SEED_PROPERTY = "random_test_order_in_shards_seed"
 RANDOM_TEST_ORDER_IN_SHARDS_FRACTION_PROPERTY = "random_test_order_in_shards_fraction"
 
@@ -1035,6 +1036,10 @@ def run_test_steps(
         if testing_metrics.shard_to_failed_tests:
             presentation.properties[SHARD_TO_FAILED_TESTS_PROPERTY] = (
                 testing_metrics.shard_to_failed_tests
+            )
+        if testing_metrics.failure_modes:
+            presentation.properties[FAILURE_MODES_PROPERTY] = (
+                testing_metrics.failure_modes
             )
         if previous_failed_test_shards:
             passed_shards_skipped = [
@@ -2859,6 +2864,15 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                     is_testing_failure_mode=True,
                 ),
             },
+            failure_mode={
+                "result": "FLAKY",
+                "failures": [
+                    {
+                        "name": "string_in_log",
+                        "result": "FLAKY",
+                    }
+                ],
+            },
         )
         + api.subbuild.child_build_steps(builds=[child_build])
         # A flaked tefmocheck check on a passing shard is not recorded in
@@ -2867,6 +2881,23 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             post_process.PropertyEquals,
             SHARDS_WITH_TEFMOCHECK_FAILURES_PROPERTY,
             [],
+        )
+        + api.post_process(
+            post_process.PropertyEquals,
+            FAILURE_MODES_PROPERTY,
+            {
+                "flakes": {
+                    "string_in_log": {
+                        "occurrences": [
+                            {
+                                "attempt": 0,
+                                "shard": _TESTING_SHARD_NAME,
+                                "shard_failed": False,
+                            }
+                        ]
+                    }
+                }
+            },
         )
         + api.post_process(post_process.DropExpectation)
     )
@@ -2939,6 +2970,19 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             failure=True,
             tefmocheck_failure=True,
             iteration=0,
+            failure_mode={
+                "result": "FAIL",
+                "failures": [
+                    {
+                        "name": "goodbye",
+                        "result": "FAIL",
+                    },
+                    {
+                        "name": "hello",
+                        "result": "FAIL",
+                    },
+                ],
+            },
         )
         # Swarming attempt 1 recovers and passes cleanly (["PASS"] with
         # is_testing_failure_mode=False).
@@ -2967,6 +3011,100 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             post_process.PropertyEquals,
             SHARDS_WITH_TEFMOCHECK_FAILURES_PROPERTY,
             [],
+        )
+        + api.post_process(
+            post_process.PropertyEquals,
+            FAILURE_MODES_PROPERTY,
+            {
+                "failures": {
+                    "goodbye": {
+                        "occurrences": [
+                            {
+                                "attempt": 0,
+                                "primary": False,
+                                "shard": _TESTING_SHARD_NAME,
+                                "shard_failed": False,
+                            }
+                        ]
+                    },
+                    "hello": {
+                        "occurrences": [
+                            {
+                                "attempt": 0,
+                                "primary": False,
+                                "shard": _TESTING_SHARD_NAME,
+                                "shard_failed": False,
+                            }
+                        ]
+                    },
+                },
+            },
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "failure_modes_output_property_failed_and_truncated",
+            status="INFRA_FAILURE",
+        )
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            max_attempts=1,
+            mock_generate_filtered_files=True,
+        )
+        + download_step_data()
+        + api.swarming_retry.trigger_data(_TESTING_SHARD_NAME, "610", attempt=0)
+        + api.swarming_retry.collect_data(
+            [
+                api.swarming.task_result(
+                    id="610",
+                    name=_TESTING_SHARD_NAME,
+                    outputs=["out/path/to/output/file"],
+                )
+            ],
+            iteration=0,
+        )
+        + api.testing.test_step_data(
+            shard_name=_TESTING_SHARD_NAME,
+            iteration=0,
+            tests={"hello": api.testing.TestSpec(status="PASS")},
+            failure_mode={
+                "category": "infra",
+                "result": "FAIL",
+                "infra": {"domain": "environment"},
+                "failures": [
+                    {
+                        "name": "pkg_srv_error",
+                        "result": "FAIL",
+                        "category": "infra",
+                        "infra": {"domain": "environment"},
+                        "failure_message": "x" * 255 + "🔥",
+                    }
+                ],
+            },
+        )
+        + api.subbuild.child_build_steps(builds=[child_build])
+        + api.post_process(
+            post_process.PropertyEquals,
+            FAILURE_MODES_PROPERTY,
+            {
+                "failures": {
+                    "pkg_srv_error": {
+                        "category": "infra",
+                        "infra": {"domain": "environment"},
+                        "sample_failure_message": "x" * 255,
+                        "occurrences": [
+                            {
+                                "attempt": 0,
+                                "primary": True,
+                                "shard": _TESTING_SHARD_NAME,
+                                "shard_failed": True,
+                            }
+                        ],
+                    },
+                },
+            },
         )
         + api.post_process(post_process.DropExpectation)
     )

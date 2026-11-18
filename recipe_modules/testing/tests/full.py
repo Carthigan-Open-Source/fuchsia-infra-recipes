@@ -2748,6 +2748,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "failures": [entry],
         }
         if infra:
+            entry["infra"] = dict(infra)
             mode["infra"] = dict(infra)
         return mode
 

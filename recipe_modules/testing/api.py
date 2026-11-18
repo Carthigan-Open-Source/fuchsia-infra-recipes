@@ -39,6 +39,10 @@ TEST_SUMMARY_JSON = "summary.json"
 MAX_FAILING_TESTS_PER_TASK = 20
 MAX_FAILING_TESTS_PER_BUILD = 100
 
+# Maximum UTF-8 byte length for sample_failure_message in the builder-level
+# failure_modes output property so fleet-wide outages stay compact.
+MAX_SAMPLE_FAILURE_MESSAGE_BYTES = 256
+
 # Timeouts for per-shard result-processing steps, which otherwise have no
 # bound and can hang until the build's execution timeout (e.g. during a
 # ResultDB slowdown). Measured over 5 days (n~=50k each), `upload to resultdb`
@@ -88,6 +92,24 @@ def _entry_output_files(entry: Mapping[str, Any]) -> Sequence[str]:
     if out_dir:
         return [f"{out_dir}/{f}" for f in files]
     return files
+
+
+def _primary_failed_attempt(
+    task: swarming_retry_api.TaskTracker,
+) -> swarming_retry_api.Attempt:
+    """Returns the latest failed attempt whose failure type (infra vs. non-infra)
+    matches the task's overall failure classification (task.is_infra_failure).
+
+    Requires task.failed to be True.
+    """
+    return [
+        a
+        for a in task.attempts
+        if not a.success
+        and (
+            a.has_infra_failures if task.is_infra_failure else not a.has_infra_failures
+        )
+    ][-1]
 
 
 @dataclasses.dataclass
@@ -344,17 +366,17 @@ class FuchsiaTestResults:
         return self.failure_mode.get("failures") or []
 
     @property
-    def fatal_failure_modes(self) -> dict[str, list[str]]:
-        """Returns fatal failure mode check names grouped by category ('infra' or 'task_or_system')."""
-        modes: dict[str, list[str]] = collections.defaultdict(list)
-        for entry in self.failure_mode_failures:
-            if entry.get("result") == "FAIL":
-                category = (
-                    FAILURE_MODE_CATEGORY_INFRA
-                    if self._is_effective_infra_failure(entry)
-                    else FAILURE_MODE_CATEGORY_TASK_OR_SYSTEM
-                )
-                modes[category].append(entry["name"])
+    def fatal_failure_mode_entries(self) -> list[dict[str, Any]]:
+        """Returns fatal failure mode entries from summary.json.
+
+        Falls back to the top-level failure_mode defensively if failures is empty
+        or missing when result == 'FAIL'.
+        """
+        entries = [
+            entry
+            for entry in self.failure_mode_failures
+            if entry.get("result") == "FAIL"
+        ]
         # We never expect to need this fallback because tefmocheck sets both
         # failure_mode["result"] and failures to equivalent states:
         # failure_mode["result"] == "FAIL" if and only if failures contains at
@@ -362,13 +384,21 @@ class FuchsiaTestResults:
         # top-level failure_mode defensively so fatal_failure_modes is guaranteed
         # non-empty whenever a fatal failure mode occurred, preventing an
         # unclassified builder failure if failures is empty or missing.
-        if not modes and self.failure_mode.get("result") == "FAIL":
+        if not entries and self.failure_mode.get("result") == "FAIL":
+            return [self.failure_mode]
+        return entries
+
+    @property
+    def fatal_failure_modes(self) -> dict[str, list[str]]:
+        """Returns fatal failure mode check names grouped by category ('infra' or 'task_or_system')."""
+        modes: dict[str, list[str]] = collections.defaultdict(list)
+        for entry in self.fatal_failure_mode_entries:
             category = (
                 FAILURE_MODE_CATEGORY_INFRA
-                if self._is_effective_infra_failure(self.failure_mode)
+                if self._is_effective_infra_failure(entry)
                 else FAILURE_MODE_CATEGORY_TASK_OR_SYSTEM
             )
-            name = self.failure_mode.get("name") or "unknown"
+            name = entry.get("name") or "unknown"
             modes[category].append(name)
         return dict(modes)
 
@@ -1213,6 +1243,7 @@ class TestingMetrics:
     failed_tests: list[str] = field(default_factory=list)
     failed_tests_no_tefmo: list[str] = field(default_factory=list)
     fatal_failure_modes: dict[str, list[str]] = field(default_factory=dict)
+    failure_modes: dict[str, Any] = field(default_factory=dict)
     has_infra_failures: bool = False
     shard_to_failed_tests: dict[str, list[str]] = field(default_factory=dict)
     successful_results: list[FuchsiaTestResults] = field(default_factory=list)
@@ -1456,16 +1487,7 @@ class TestingApi(recipe_api.RecipeApi):
                 # Select the last attempt matching the shard's overall failure
                 # classification so an earlier infra or non-infra failure aligns
                 # with TaskTracker.is_infra_failure regardless of attempt order.
-                last_failed_attempt = [
-                    a
-                    for a in task.attempts
-                    if not a.success
-                    and (
-                        a.has_infra_failures
-                        if task.is_infra_failure
-                        else not a.has_infra_failures
-                    )
-                ][-1]
+                last_failed_attempt = _primary_failed_attempt(task)
                 # Even if tefmocheck tagged every test in summary.json as a
                 # dry-run candidate, a task-level Swarming failure (where
                 # result.success is False, e.g. a non-zero harness exit or
@@ -1582,6 +1604,7 @@ class TestingApi(recipe_api.RecipeApi):
             failed_tests=failed_tests,
             failed_tests_no_tefmo=failed_tests_no_tefmo,
             fatal_failure_modes=dict(fatal_failure_modes),
+            failure_modes=self._aggregate_failure_modes(tasks),
             has_infra_failures=has_infra_failures,
             shard_to_failed_tests=shard_to_failed_tests,
             successful_results=successful_results,
@@ -1842,6 +1865,108 @@ class TestingApi(recipe_api.RecipeApi):
             + sample_size_arg_list
             + dirs_to_display,
         )
+
+    def _aggregate_failure_modes(
+        self, tasks: Sequence[swarming_retry_api.TaskTracker]
+    ) -> dict[str, Any]:
+        """Aggregates check failures and flakes across all tasks and attempts."""
+
+        @dataclass
+        class _CheckAggregation:
+            occurrences: list[dict[str, Any]] = field(default_factory=list)
+            category: str = ""
+            infra: dict[str, Any] | None = None
+            sample_failure_message: str = ""
+
+            def to_dict(self) -> dict[str, Any]:
+                result: dict[str, Any] = {
+                    "occurrences": sorted(
+                        self.occurrences,
+                        key=lambda o: (o["shard"], o["attempt"]),
+                    )
+                }
+                if self.category:
+                    result["category"] = self.category
+                if self.infra is not None:
+                    result["infra"] = self.infra
+                if self.sample_failure_message:
+                    result["sample_failure_message"] = self.sample_failure_message
+                return result
+
+        failures: dict[str, _CheckAggregation] = collections.defaultdict(
+            _CheckAggregation
+        )
+        flakes: dict[str, _CheckAggregation] = collections.defaultdict(
+            _CheckAggregation
+        )
+
+        def _record_check(
+            agg_map: dict[str, _CheckAggregation],
+            entry: Mapping[str, Any],
+            shard_name: str,
+            attempt_idx: int,
+            shard_failed: bool,
+            primary: bool | None = None,
+        ) -> None:
+            name = (entry.get("name") or "unknown").removeprefix(
+                "testing_failure_mode/"
+            )
+            agg = agg_map[name]
+            occurrence: dict[str, Any] = {
+                "shard": shard_name,
+                "attempt": attempt_idx,
+                "shard_failed": shard_failed,
+            }
+            if primary is not None:
+                occurrence["primary"] = primary
+            agg.occurrences.append(occurrence)
+            if not agg.category and (cat := entry.get("category")):
+                agg.category = cat
+            if (
+                agg.infra is None
+                and agg.category == "infra"
+                and (infra := entry.get("infra"))
+            ):
+                agg.infra = dict(infra)
+            if not agg.sample_failure_message and (msg := entry.get("failure_message")):
+                agg.sample_failure_message = msg.encode("utf-8")[
+                    :MAX_SAMPLE_FAILURE_MESSAGE_BYTES
+                ].decode("utf-8", errors="ignore")
+
+        for task in tasks:
+            primary_attempt = _primary_failed_attempt(task) if task.failed else None
+            for attempt_idx, attempt in enumerate(task.attempts):
+                if not attempt.test_results:
+                    continue
+                is_primary = attempt is primary_attempt
+                for entry in attempt.test_results.fatal_failure_mode_entries:
+                    _record_check(
+                        failures,
+                        entry,
+                        task.name,
+                        attempt_idx,
+                        shard_failed=task.failed,
+                        primary=is_primary,
+                    )
+                for entry in attempt.test_results.failure_mode_failures:
+                    if entry.get("result") == "FLAKY":
+                        _record_check(
+                            flakes,
+                            entry,
+                            task.name,
+                            attempt_idx,
+                            shard_failed=task.failed,
+                        )
+
+        result: dict[str, Any] = {}
+        if failures:
+            result["failures"] = {
+                name: failures[name].to_dict() for name in sorted(failures)
+            }
+        if flakes:
+            result["flakes"] = {name: flakes[name].to_dict() for name in sorted(flakes)}
+
+        return result
 
     def _resultdb_variants(
         self, oi: TestOrchestrationInputs, shard_name: str, env_name: str
