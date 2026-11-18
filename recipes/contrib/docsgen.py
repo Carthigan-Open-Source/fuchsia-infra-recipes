@@ -179,7 +179,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "manifest": "flower",
         }
         props.update(kwargs)
-        return api.properties(**props)
+        return api.properties(InputProperties(**props))
 
     json_contents = [
         {

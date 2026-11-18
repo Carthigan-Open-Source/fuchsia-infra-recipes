@@ -80,15 +80,19 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     default_properties = api.properties(
-        dry_run=False,
-        registry_url="us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo",
-        revision="main",
-        remote="https://fuchsia.googlesource.com/example",
+        InputProperties(
+            dry_run=False,
+            registry_url="us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo",
+            revision="main",
+            remote="https://fuchsia.googlesource.com/example",
+        )
     )
     buildset_properties = api.properties(
-        dry_run=False,
-        registry_url="us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo",
-        remote="https://fuchsia.googlesource.com/fuchsia",
+        InputProperties(
+            dry_run=False,
+            registry_url="us-central1-docker.pkg.dev/fuchsia-artifacts/fuchsia-clang-mlgo",
+            remote="https://fuchsia.googlesource.com/fuchsia",
+        )
     )
 
     yield api.test("default") + default_properties

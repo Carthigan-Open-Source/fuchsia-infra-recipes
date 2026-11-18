@@ -251,31 +251,33 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     def properties() -> recipe_test_api.TestData:
         return api.properties(
-            manifest="third_party/ffmpeg",
-            remote="https://fuchsia.googlesource.com/integration",
-            builds=[
-                {
-                    "profile": "default",
-                    "target": "arm64",
-                    "fint_params_path": "fint_params/ffmpeg-arm64.textproto",
-                },
-                {
-                    "profile": "max",
-                    "target": "arm64",
-                    "fint_params_path": "fint_params/ffmpeg-arm64.textproto",
-                },
-                {
-                    "profile": "default",
-                    "target": "x64",
-                    "fint_params_path": "fint_params/ffmpeg-x64.textproto",
-                },
-                {
-                    "profile": "max",
-                    "target": "x64",
-                    "fint_params_path": "fint_params/ffmpeg-x64.textproto",
-                },
-            ],
-            artifact_gcs_bucket="fuchsia-artifacts",
+            InputProperties(
+                manifest="third_party/ffmpeg",
+                remote="https://fuchsia.googlesource.com/integration",
+                builds=[
+                    {
+                        "profile": "default",
+                        "target": "arm64",
+                        "fint_params_path": "fint_params/ffmpeg-arm64.textproto",
+                    },
+                    {
+                        "profile": "max",
+                        "target": "arm64",
+                        "fint_params_path": "fint_params/ffmpeg-arm64.textproto",
+                    },
+                    {
+                        "profile": "default",
+                        "target": "x64",
+                        "fint_params_path": "fint_params/ffmpeg-x64.textproto",
+                    },
+                    {
+                        "profile": "max",
+                        "target": "x64",
+                        "fint_params_path": "fint_params/ffmpeg-x64.textproto",
+                    },
+                ],
+                artifact_gcs_bucket="fuchsia-artifacts",
+            )
         )
 
     yield (

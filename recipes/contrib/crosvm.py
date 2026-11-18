@@ -309,12 +309,14 @@ def build_libminijail(
 
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
-    yield (api.test("no-upload") + api.properties(upload_package=False))
-    yield (api.test("upload") + api.properties(upload_package=True))
+    yield (
+        api.test("no-upload") + api.properties(InputProperties(upload_package=False))
+    )
+    yield (api.test("upload") + api.properties(InputProperties(upload_package=True)))
 
     yield (
         api.test("baking_delay_up_to_date")
-        + api.properties(min_baking_delay_days=14, upload_package=True)
+        + api.properties(InputProperties(min_baking_delay_days=14, upload_package=True))
         + api.git.get_baked_commit(
             "prepare uploader checkout.get baked commit",
             "b" * 40,
@@ -334,7 +336,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.test("baking_delay_build_needed")
-        + api.properties(min_baking_delay_days=14, upload_package=True)
+        + api.properties(InputProperties(min_baking_delay_days=14, upload_package=True))
         + api.git.get_baked_commit(
             "prepare uploader checkout.get baked commit",
             "b" * 40,
@@ -350,7 +352,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.test("baking_delay_immature_repo")
-        + api.properties(min_baking_delay_days=14)
+        + api.properties(InputProperties(min_baking_delay_days=14))
         + api.git.get_baked_commit(
             "prepare uploader checkout.get baked commit",
             "",
@@ -367,7 +369,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.test("baking_delay_no_upload")
-        + api.properties(min_baking_delay_days=14, upload_package=False)
+        + api.properties(
+            InputProperties(min_baking_delay_days=14, upload_package=False)
+        )
         + api.git.get_baked_commit(
             "prepare uploader checkout.get baked commit",
             "b" * 40,

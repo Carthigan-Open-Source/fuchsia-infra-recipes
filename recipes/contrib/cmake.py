@@ -269,7 +269,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "cross", bucket="prod", git_repo=GIT_URL, revision="a" * 40
         )
         + api.platform.name("mac")
-        + api.properties(platform="mac-arm64")
+        + api.properties(InputProperties(platform="mac-arm64"))
     )
 
     yield (
@@ -280,7 +280,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             revision="a" * 40,
         )
         + api.platform.name("linux")
-        + api.properties(min_baking_delay_days=14)
+        + api.properties(InputProperties(min_baking_delay_days=14))
         + api.git.get_baked_commit(
             "prepare uploader checkout.get baked commit",
             "b" * 40,
@@ -306,7 +306,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             revision="a" * 40,
         )
         + api.platform.name("linux")
-        + api.properties(min_baking_delay_days=14)
+        + api.properties(InputProperties(min_baking_delay_days=14))
         + api.git.get_baked_commit(
             "prepare uploader checkout.get baked commit",
             "b" * 40,
@@ -328,7 +328,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             revision="a" * 40,
         )
         + api.platform.name("linux")
-        + api.properties(min_baking_delay_days=14)
+        + api.properties(InputProperties(min_baking_delay_days=14))
         + api.git.get_baked_commit(
             "prepare uploader checkout.get baked commit",
             "",
@@ -351,7 +351,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             revision="a" * 40,
         )
         + api.platform.name("linux")
-        + api.properties(min_baking_delay_days=14, force_build=True)
+        + api.properties(InputProperties(min_baking_delay_days=14, force_build=True))
         + api.git.get_baked_commit(
             "prepare uploader checkout.get baked commit",
             "b" * 40,
@@ -378,7 +378,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             tryjob=True,
         )
         + api.platform.name("linux")
-        + api.properties(min_baking_delay_days=14)
+        + api.properties(InputProperties(min_baking_delay_days=14))
         + api.git.get_baked_commit(
             "prepare uploader checkout.get baked commit",
             "b" * 40,

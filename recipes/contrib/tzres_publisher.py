@@ -181,7 +181,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "endianness": "le",
         }
         props.update(**kwargs)
-        return api.properties(**props)
+        return api.properties(InputProperties(**props))
 
     yield (
         api.test("package_up_to_date")

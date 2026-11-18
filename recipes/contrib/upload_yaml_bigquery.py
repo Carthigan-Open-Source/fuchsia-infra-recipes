@@ -93,10 +93,12 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.buildbucket_util.test("success", git_repo=repo)
         + api.properties(
-            repo=repo,
-            yaml_path=yaml_path,
-            bq_project=bq_project,
-            bq_dataset=bq_dataset,
-            bq_table=bq_table,
+            InputProperties(
+                repo=repo,
+                yaml_path=yaml_path,
+                bq_project=bq_project,
+                bq_dataset=bq_dataset,
+                bq_table=bq_table,
+            )
         )
     )

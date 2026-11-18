@@ -220,21 +220,25 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         api.test("ci")
         + api.platform.name("linux")
         + api.properties(
-            remote=test_remote,
-            bin_name=test_bin,
-            cipd_package=test_cipd,
-            dry_run=True,
+            InputProperties(
+                remote=test_remote,
+                bin_name=test_bin,
+                cipd_package=test_cipd,
+                dry_run=True,
+            )
         )
     )
     yield (
         api.test("prod")
         + api.platform.name("mac")
         + api.properties(
-            remote=test_remote,
-            bin_name=test_bin,
-            cipd_package=test_cipd,
-            dry_run=False,
-            features=["bogus-feature-for-testing", "second-fake-feature"],
-            env={"CFG_RELEASE": "true"},
+            InputProperties(
+                remote=test_remote,
+                bin_name=test_bin,
+                cipd_package=test_cipd,
+                dry_run=False,
+                features=["bogus-feature-for-testing", "second-fake-feature"],
+                env={"CFG_RELEASE": "true"},
+            )
         )
     )

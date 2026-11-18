@@ -106,7 +106,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "fint_params_path": "specs/kythe.textproto",
         }
         props.update(kwargs)
-        return api.properties(**props)
+        return api.properties(InputProperties(**props))
 
     yield api.buildbucket_util.test("basic") + properties() + api.kythe.valid()
 

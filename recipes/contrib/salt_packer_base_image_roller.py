@@ -123,7 +123,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     repo = "https://fuchsia.googlesource.com/infra/salt"
     yield (
         api.buildbucket_util.test("update", git_repo=repo)
-        + api.properties(repo=repo)
+        + api.properties(InputProperties(repo=repo))
         + api.step_data(
             "load packer source image json",
             api.file.read_json(
@@ -140,7 +140,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.buildbucket_util.test("get_latest_failure", status="FAILURE", git_repo=repo)
-        + api.properties(repo=repo)
+        + api.properties(InputProperties(repo=repo))
         + api.step_data(
             "load packer source image json",
             api.file.read_json(

@@ -93,8 +93,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("roll")
         + api.properties(
-            remote=repo,
-            dry_run=False,
+            Options(
+                remote=repo,
+                dry_run=False,
+            )
         )
         + api.auto_roller.success()
     )

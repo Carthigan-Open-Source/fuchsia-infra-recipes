@@ -240,7 +240,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.platform.name("linux")
         + api.platform.arch("intel")
         + api.platform.bits(64)
-        + api.properties(boot_bazel="/path/to/custom/bazel")
+        + api.properties(InputProperties(boot_bazel="/path/to/custom/bazel"))
     )
 
     yield (
@@ -253,7 +253,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.platform.name("linux")
         + api.platform.arch("intel")
         + api.platform.bits(64)
-        + api.properties(min_baking_delay_days=14, upload_to_cipd=True)
+        + api.properties(InputProperties(min_baking_delay_days=14, upload_to_cipd=True))
         + api.git.get_baked_commit(
             "prepare uploader checkout.get baked commit",
             "b" * 40,
@@ -281,7 +281,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.platform.name("linux")
         + api.platform.arch("intel")
         + api.platform.bits(64)
-        + api.properties(min_baking_delay_days=14, upload_to_cipd=True)
+        + api.properties(InputProperties(min_baking_delay_days=14, upload_to_cipd=True))
         + api.git.get_baked_commit(
             "prepare uploader checkout.get baked commit",
             "b" * 40,
@@ -305,7 +305,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.platform.name("linux")
         + api.platform.arch("intel")
         + api.platform.bits(64)
-        + api.properties(min_baking_delay_days=14)
+        + api.properties(InputProperties(min_baking_delay_days=14))
         + api.git.get_baked_commit(
             "prepare uploader checkout.get baked commit",
             "",
@@ -330,7 +330,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.platform.name("linux")
         + api.platform.arch("intel")
         + api.platform.bits(64)
-        + api.properties(min_baking_delay_days=14, force_build=True)
+        + api.properties(InputProperties(min_baking_delay_days=14, force_build=True))
         + api.git.get_baked_commit(
             "prepare uploader checkout.get baked commit",
             "b" * 40,
@@ -359,7 +359,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.platform.name("linux")
         + api.platform.arch("intel")
         + api.platform.bits(64)
-        + api.properties(min_baking_delay_days=14)
+        + api.properties(InputProperties(min_baking_delay_days=14))
         + api.git.get_baked_commit(
             "prepare uploader checkout.get baked commit",
             "b" * 40,
@@ -401,7 +401,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.platform.name("linux")
         + api.platform.arch("intel")
         + api.platform.bits(64)
-        + api.properties(platform="linux-arm64")
+        + api.properties(InputProperties(platform="linux-arm64"))
         + api.post_process(post_process.StatusFailure)
         + api.post_process(post_process.DropExpectation)
     )

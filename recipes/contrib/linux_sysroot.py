@@ -85,8 +85,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.buildbucket_util.test("basic")
         + api.properties(
-            manifest="minimal",
-            remote="https://fuchsia.googlesource.com/fuchsia",
-            fint_params_path="specs/linux-sysroot.textproto",
+            InputProperties(
+                manifest="minimal",
+                remote="https://fuchsia.googlesource.com/fuchsia",
+                fint_params_path="specs/linux-sysroot.textproto",
+            )
         )
     )

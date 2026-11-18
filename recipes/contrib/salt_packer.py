@@ -200,7 +200,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     repo = "https://fuchsia.googlesource.com/infra/salt"
     yield (
         api.buildbucket_util.test("ci_failure", status="FAILURE", git_repo=repo)
-        + api.properties(repo=repo, dry_run=False)
+        + api.properties(InputProperties(repo=repo, dry_run=False))
         + api.step_data(
             "find packer templates",
             api.file.glob_paths(
@@ -220,7 +220,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.buildbucket_util.test("ci_success", git_repo=repo)
-        + api.properties(repo=repo, dry_run=False)
+        + api.properties(InputProperties(repo=repo, dry_run=False))
         + api.step_data(
             "find packer templates",
             api.file.glob_paths(
@@ -234,7 +234,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.buildbucket_util.test("try_failure", status="FAILURE", git_repo=repo)
-        + api.properties(repo=repo, dry_run=True)
+        + api.properties(InputProperties(repo=repo, dry_run=True))
         + api.step_data(
             "find packer templates",
             api.file.glob_paths(
@@ -254,7 +254,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.buildbucket_util.test("try_success", tryjob=True, git_repo=repo)
-        + api.properties(repo=repo, dry_run=True)
+        + api.properties(InputProperties(repo=repo, dry_run=True))
         + api.step_data(
             "find packer templates",
             api.file.glob_paths(

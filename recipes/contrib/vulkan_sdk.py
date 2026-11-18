@@ -79,4 +79,4 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
 
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
-    yield api.test("basic") + api.properties(version="1.1.92.1")
+    yield api.test("basic") + api.properties(InputProperties(version="1.1.92.1"))

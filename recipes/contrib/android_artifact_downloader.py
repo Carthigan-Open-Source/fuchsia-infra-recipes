@@ -629,7 +629,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 },
             ],
         }
-        return api.properties(**{**defaults, **kwargs})
+        return api.properties(InputProperties(**{**defaults, **kwargs}))
 
     yield (
         api.buildbucket_util.test("basic")

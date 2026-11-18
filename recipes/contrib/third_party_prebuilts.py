@@ -120,12 +120,14 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     properties = api.properties(
-        project="third_party/prebuilts",
-        manifest="third_party/prebuilts",
-        remote="https://fuchsia.googlesource.com/manifest",
-        packing_script="generate.sh",
-        cipd_pkg_name="fuchsia/third_party/foo",
-        content_manifest="contents.json",
+        InputProperties(
+            project="third_party/prebuilts",
+            manifest="third_party/prebuilts",
+            remote="https://fuchsia.googlesource.com/manifest",
+            packing_script="generate.sh",
+            cipd_pkg_name="fuchsia/third_party/foo",
+            content_manifest="contents.json",
+        )
     )
 
     yield api.buildbucket_util.test("try", tryjob=True) + properties

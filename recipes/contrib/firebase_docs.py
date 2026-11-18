@@ -341,11 +341,13 @@ def gen_clang_doc(
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     def properties(dry_run: bool) -> recipe_test_api.TestData:
         return api.properties(
-            dry_run=dry_run,
-            remote="https://fuchsia.googlesource.com/integration",
-            fint_params_path="specs/firebase-docs.textproto",
-            manifest="flower",
-            output_name="all",
+            InputProperties(
+                dry_run=dry_run,
+                remote="https://fuchsia.googlesource.com/integration",
+                fint_params_path="specs/firebase-docs.textproto",
+                manifest="flower",
+                output_name="all",
+            )
         )
 
     yield (api.buildbucket_util.test("firebase_docs") + properties(dry_run=False))

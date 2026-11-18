@@ -207,7 +207,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "import_in": "fuchsia/third_party/flower",
         }
         props.update(kwargs)
-        return api.properties(**props)
+        return api.properties(InputProperties(**props))
 
     project_names = {
         "crashpad": CRASHPAD_PROJECT_NAME,

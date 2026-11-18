@@ -717,7 +717,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + api.platform.name("linux")
         + api.properties(
-            cas_digest="a" * 40,
+            InputProperties(
+                cas_digest="a" * 40,
+            )
         )
     )
     yield (
@@ -730,8 +732,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + api.platform(name="linux", bits=64, arch="arm")
         + api.properties(
-            upload_package=True,
-            lto_mode="FULL",
+            InputProperties(
+                upload_package=True,
+                lto_mode="FULL",
+            )
         )
     )
     yield (
@@ -744,7 +748,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + api.platform.name("linux")
         + api.properties(
-            upload_package=True,
+            InputProperties(
+                upload_package=True,
+            )
         )
     )
     yield (

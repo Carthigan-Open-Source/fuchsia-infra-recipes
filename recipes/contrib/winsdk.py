@@ -148,11 +148,15 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     default_properties = api.properties(
-        dry_run=False,
-        cipd_path="fuchsia/test/winsdk",
+        InputProperties(
+            dry_run=False,
+            cipd_path="fuchsia/test/winsdk",
+        )
     )
     dryrun_properties = api.properties(
-        dry_run=True,
+        InputProperties(
+            dry_run=True,
+        )
     )
     yield api.test("default", status="INFRA_FAILURE") + default_properties
     yield api.test("win_x64") + default_properties + api.platform.name("win")

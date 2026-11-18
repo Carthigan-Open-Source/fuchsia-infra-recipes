@@ -55,4 +55,6 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
 
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
-    yield api.buildbucket_util.test("default") + api.properties(builders=["builder"])
+    yield api.buildbucket_util.test("default") + api.properties(
+        InputProperties(builders=["builder"])
+    )

@@ -323,7 +323,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "icu_manifest": "fuchsia/third_party/icu",
         }
         props.update(**kwargs)
-        return api.properties(**props)
+        return api.properties(InputProperties(**props))
 
     def fuchsia_icu_commit_id(commit_id: str) -> dict[str, str]:
         """Returns a part of the JIRI response relevant for our decision-making."""
