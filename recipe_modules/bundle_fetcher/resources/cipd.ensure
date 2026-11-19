@@ -10,4 +10,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-fuchsia/tools/bundle_fetcher/${platform} git_revision:3d0531cf54c809a1a65f48046e4a61d7f896d5dc
+fuchsia/tools/bundle_fetcher/${platform} git_revision:bc740d991a51a7ba22e91573ef5e45d84aa2528a
