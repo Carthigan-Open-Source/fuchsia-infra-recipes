@@ -8,6 +8,8 @@ from __future__ import annotations
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 
+from google.protobuf import json_format
+
 from recipe_engine import (
     config_types,
     post_process,
@@ -1303,12 +1305,13 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         prod: bool = True,
         builders: Mapping[str, Sequence[str]] | None = None,
     ) -> recipe_test_api.TestData:
-        return api.properties(
-            remote="https://fuchsia.googlesource.com/third_party/qemu",
-            platform=platform,
-            prod=prod,
-            builders=builders,
-        )
+        props = {
+            "remote": "https://fuchsia.googlesource.com/third_party/qemu",
+            "platform": platform,
+            "prod": prod,
+            "builders": builders,
+        }
+        return api.properties(json_format.ParseDict(props, InputProperties()))
 
     yield (
         api.test("linux-amd64")
@@ -1341,7 +1344,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         api.test("baking_delay_up_to_date")
         + api.platform.name("linux")
         + properties("linux-amd64")
-        + api.properties(min_baking_delay_days=14)
+        + api.properties(InputProperties(min_baking_delay_days=14))
         + api.git.get_baked_commit(
             "prepare uploader checkout.get baked commit",
             "b" * 40,
@@ -1364,7 +1367,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         api.test("baking_delay_build_needed")
         + api.platform.name("linux")
         + properties("linux-amd64")
-        + api.properties(min_baking_delay_days=14)
+        + api.properties(InputProperties(min_baking_delay_days=14))
         + api.git.get_baked_commit(
             "prepare uploader checkout.get baked commit",
             "b" * 40,
@@ -1383,7 +1386,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         api.test("baking_delay_immature_repo")
         + api.platform.name("linux")
         + properties("linux-amd64")
-        + api.properties(min_baking_delay_days=14)
+        + api.properties(InputProperties(min_baking_delay_days=14))
         + api.git.get_baked_commit(
             "prepare uploader checkout.get baked commit",
             "",

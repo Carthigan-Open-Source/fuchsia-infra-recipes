@@ -92,9 +92,11 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("basic")
         + api.properties(
-            remote="https://fuchsia.googlesource.com/fuchsia",
-            manifest="minimal",
-            fint_params_path="specs/nuc11-images.textproto",
+            InputProperties(
+                remote="https://fuchsia.googlesource.com/fuchsia",
+                manifest="minimal",
+                fint_params_path="specs/nuc11-images.textproto",
+            )
         )
         + api.step_data(
             "read fastboot images paths json",

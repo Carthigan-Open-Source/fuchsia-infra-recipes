@@ -128,7 +128,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             ],
         }
         props.update(kwargs)
-        return api.properties(**props)
+        return api.properties(InputProperties(**props))
 
     yield api.test("basic") + properties()
     yield api.test("dry_run") + properties(dry_run=True)

@@ -12,6 +12,8 @@ from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from google.protobuf import json_format
+
 from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.rust_toolchain import BuildType, InputProperties
@@ -1588,7 +1590,9 @@ endif()"""
             "use_upstream_stage0": True,
             "test_suites": ["tests/ui"],
         }
-        return api.properties(**{**default_props, **kwargs})
+        return api.properties(
+            json_format.ParseDict({**default_props, **kwargs}, InputProperties())
+        )
 
     for plat in ("linux", "mac", "win"):
         for arch in ("intel", "arm") if plat == "linux" else ("intel",):

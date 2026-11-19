@@ -125,7 +125,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     # For this test, check that there are no fx lsc comments added.
     yield (
         api.test("empty")
-        + api.properties(gerrit_host="fuchsia-review.googlesource.com", query="test")
+        + api.properties(
+            InputProperties(gerrit_host="fuchsia-review.googlesource.com", query="test")
+        )
         + api.step_data("get eligible changes", api.json.output([]))
     )
     # For this test, check that only change 1000, 1001 and 1002 got
@@ -134,7 +136,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("default")
         + api.properties(
-            gerrit_host="fuchsia-review.googlesource.com", query="directory:foo"
+            InputProperties(
+                gerrit_host="fuchsia-review.googlesource.com", query="directory:foo"
+            )
         )
         + api.step_data(
             "get eligible changes",

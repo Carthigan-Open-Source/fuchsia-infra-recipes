@@ -258,8 +258,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         api.test("basic_test")
         + build(api)
         + api.properties(
-            device_type="Iris",
-            service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
+            InputProperties(
+                device_type="Iris",
+                service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
+            )
         )
         + api.buildbucket.simulated_multi_predicates_search_results(
             # The current build shows up in the results, but shouldn't count
@@ -276,8 +278,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         api.test("too_many_concurrent_leases", status="FAILURE")
         + build(api)
         + api.properties(
-            device_type="Iris",
-            service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
+            InputProperties(
+                device_type="Iris",
+                service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
+            )
         )
         + api.buildbucket.simulated_multi_predicates_search_results(
             [
@@ -294,8 +298,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         api.test("invalid_created_by", status="FAILURE")
         + build(api, created_by="project:fuchsia")
         + api.properties(
-            device_type="Iris",
-            service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
+            InputProperties(
+                device_type="Iris",
+                service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
+            )
         )
         + api.post_check(post_process.SummaryMarkdownRE, "expected a user identity")
         + api.post_check(post_process.DoesNotRun, "check concurrent leases")
@@ -305,8 +311,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         api.test("lease_task_failure", status="FAILURE")
         + build(api)
         + api.properties(
-            device_type="Iris",
-            service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
+            InputProperties(
+                device_type="Iris",
+                service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
+            )
         )
         + api.step_data(
             "launch/collect.leased Iris",
@@ -326,8 +334,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         api.test("lease_task_infra_failure", status="INFRA_FAILURE")
         + build(api)
         + api.properties(
-            device_type="Iris",
-            service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
+            InputProperties(
+                device_type="Iris",
+                service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
+            )
         )
         + api.step_data(
             "launch/collect.leased Iris",
@@ -347,16 +357,20 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         api.test("invalid_service_account", status="FAILURE")
         + build(api)
         + api.properties(
-            device_type="Iris",
-            service_account="user@google.com",
+            InputProperties(
+                device_type="Iris",
+                service_account="user@google.com",
+            )
         )
     )
     yield (
         api.test("disallowed_device_type", status="FAILURE")
         + build(api)
         + api.properties(
-            device_type="unsupported",
-            service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
+            InputProperties(
+                device_type="unsupported",
+                service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
+            )
         )
     )
 
@@ -364,9 +378,11 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         api.test("custom_bot_id")
         + build(api)
         + api.properties(
-            device_type="Iris",
-            target_bot_id="fuchsia-iris-bot-001",
-            service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
+            InputProperties(
+                device_type="Iris",
+                target_bot_id="fuchsia-iris-bot-001",
+                service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
+            )
         )
     )
 
@@ -374,9 +390,11 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         api.test("exceed_max_lease_duration", status="FAILURE")
         + build(api)
         + api.properties(
-            device_type="Iris",
-            lease_duration_minutes=MAX_LEASE_DURATION_MINUTES + 1,
-            service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
+            InputProperties(
+                device_type="Iris",
+                lease_duration_minutes=MAX_LEASE_DURATION_MINUTES + 1,
+                service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
+            )
         )
     )
 
@@ -384,8 +402,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         api.test("negative_lease_duration", status="FAILURE")
         + build(api)
         + api.properties(
-            device_type="Iris",
-            lease_duration_minutes=-1,
-            service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
+            InputProperties(
+                device_type="Iris",
+                lease_duration_minutes=-1,
+                service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
+            )
         )
     )

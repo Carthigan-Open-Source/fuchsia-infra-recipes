@@ -432,7 +432,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             ],
         )
         props.update(**kwargs)
-        return api.properties(**props)
+        return api.properties(InputProperties(**props))
 
     def test(name: str, **kwargs: Any) -> recipe_test_api.TestData:
         kwargs.setdefault("revision", DEFAULT_NEW_REV)

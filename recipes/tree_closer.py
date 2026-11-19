@@ -656,12 +656,14 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             project=project,
             builder=builder_name,
         ) + api.properties(
-            console_names=["global_ci", "another_ci"],
-            rules=rules,
-            summary_regexp_ignore=list(summary_regexp_ignore),
-            bug_component_id=bug_component_id,
-            disable_on_dates=list(disable_on_dates),
-            tree_name=tree_name,
+            InputProperties(
+                console_names=["global_ci", "another_ci"],
+                rules=rules,
+                summary_regexp_ignore=list(summary_regexp_ignore),
+                bug_component_id=bug_component_id,
+                disable_on_dates=list(disable_on_dates),
+                tree_name=tree_name,
+            )
         )
 
         if not should_check_tree:

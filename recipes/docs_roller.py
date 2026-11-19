@@ -150,12 +150,14 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.buildbucket_util.test("basic")
         + api.properties(
-            manifest="fuchsia",
-            remote="https://fuchsia.googlesource.com/fuchsia",
-            fint_params_paths={
-                "arm64": "fint_params/docs-roller-arm64.textproto",
-                "x64": "fint_params/docs-roller-x64.textproto",
-            },
+            InputProperties(
+                manifest="fuchsia",
+                remote="https://fuchsia.googlesource.com/fuchsia",
+                fint_params_paths={
+                    "arm64": "fint_params/docs-roller-arm64.textproto",
+                    "x64": "fint_params/docs-roller-x64.textproto",
+                },
+            )
         )
         + api.auto_roller.success()
     )

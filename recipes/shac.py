@@ -89,7 +89,9 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     def properties(**kwargs: Any) -> recipe_test_api.TestData:
-        return api.properties(remote="https://foo.googlesource.com/bar", **kwargs)
+        return api.properties(
+            InputProperties(remote="https://foo.googlesource.com/bar", **kwargs)
+        )
 
     yield api.buildbucket_util.test("basic") + properties()
 

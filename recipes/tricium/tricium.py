@@ -224,7 +224,7 @@ index e684c1e..a76a10e 100644
         else:
             defaults.update(fint_params_path="fint_params/tricium.textproto")
         defaults.update(kwargs)
-        return api.properties(**defaults)
+        return api.properties(InputProperties(**defaults))
 
     yield (
         api.buildbucket_util.test("default", tryjob=True)

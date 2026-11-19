@@ -256,7 +256,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             owners=["nobody@google.com", "noreply@google.com"],
         )
         props.update(**kwargs)
-        return api.properties(**props)
+        return api.properties(InputProperties(**props))
 
     def ls_remote(
         greatest_release_revision: str = "123abd",

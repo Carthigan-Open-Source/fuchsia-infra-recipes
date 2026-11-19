@@ -588,7 +588,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "cipd_root": "fuchsia",
         }
         props.update(kwargs)
-        return api.properties(**props)
+        return api.properties(InputProperties(**props))
 
     def sdk_subbuild(
         output_key: str,

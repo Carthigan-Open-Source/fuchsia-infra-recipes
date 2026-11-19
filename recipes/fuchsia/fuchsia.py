@@ -1275,19 +1275,21 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             kwargs["guitar_test_filter_exprs"] = ["deps(//foo)"]
 
         res = api.properties(
-            spec=Fuchsia(
-                checkout=Fuchsia.Checkout(
-                    manifest="manifest",
-                    remote="remote",
-                    do_not_rebase_patch=do_not_rebase_patch,
+            InputProperties(
+                spec=Fuchsia(
+                    checkout=Fuchsia.Checkout(
+                        manifest="manifest",
+                        remote="remote",
+                        do_not_rebase_patch=do_not_rebase_patch,
+                    ),
+                    build=Fuchsia.Build(
+                        run_tests=run_tests,
+                    ),
+                    test=test_spec,
+                    artifact_gcs_bucket=artifact_gcs_bucket,
                 ),
-                build=Fuchsia.Build(
-                    run_tests=run_tests,
-                ),
-                test=test_spec,
-                artifact_gcs_bucket=artifact_gcs_bucket,
-            ),
-            **kwargs,
+                **kwargs,
+            )
         )
         if mock_generate_filtered_files:
             res += api.test_filterer.mock_generate_filtered_files(
@@ -2000,10 +2002,8 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             artifact_gcs_bucket="gcs-bucket",
             upload_to_catapult=True,
             mock_generate_filtered_files=True,
-            **{
-                "$fuchsia/bisector": {"enabled": True},
-            },
         )
+        + api.properties(**{"$fuchsia/bisector": {"enabled": True}})
         + api.subbuild.child_build_steps(builds=[child_build])
         + test_step_data()
     )
@@ -2085,7 +2085,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             do_not_rebase_patch=True,
             upload_to_catapult=True,
             mock_generate_filtered_files=True,
-            **{"$fuchsia/autocorrelator": {"ci_bucket": "ci", "ci_builder": "builder"}},
+        )
+        + api.properties(
+            **{"$fuchsia/autocorrelator": {"ci_bucket": "ci", "ci_builder": "builder"}}
         )
         + api.subbuild.child_build_steps(builds=[child_build])
         # Pass max_attempts=1 because it keeps the test expectations
@@ -2114,7 +2116,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             max_attempts=1,
             coverage_collection="SELECTIVE",
             mock_generate_filtered_files=True,
-            **{"$fuchsia/autocorrelator": {"ci_bucket": "ci", "ci_builder": "builder"}},
+        )
+        + api.properties(
+            **{"$fuchsia/autocorrelator": {"ci_bucket": "ci", "ci_builder": "builder"}}
         )
         + api.subbuild.child_build_steps(builds=[child_build])
         # Pass max_attempts=1 because it keeps the test expectations
@@ -2656,7 +2660,8 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.buildbucket_util.test("build_with_led", status="FAILURE")
-        + properties(
+        + properties()
+        + api.properties(
             **{
                 "$recipe_engine/led": LedInputProperties(
                     led_run_id="led/user_example.com/abc123",
@@ -2670,7 +2675,8 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         api.buildbucket_util.test(
             "build_with_led_tryjob", tryjob=True, status="FAILURE"
         )
-        + properties(
+        + properties()
+        + api.properties(
             **{
                 "$recipe_engine/led": LedInputProperties(
                     led_run_id="led/user_example.com/abc123",

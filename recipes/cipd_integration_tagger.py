@@ -10,6 +10,8 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Any
 
+from google.protobuf import json_format
+
 from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
@@ -195,7 +197,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "manifest": "flower",
         }
         props.update(kwargs)
-        return api.properties(**props)
+        return api.properties(json_format.ParseDict(props, InputProperties()))
 
     def properties_with_map(**kwargs: Any) -> recipe_test_api.TestData:
         props = {
@@ -210,7 +212,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "manifest": "flower",
         }
         props.update(kwargs)
-        return api.properties(**props)
+        return api.properties(json_format.ParseDict(props, InputProperties()))
 
     def cipd_describe(package: str, ref: str) -> recipe_test_api.TestData:
         return api.step_data(

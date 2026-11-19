@@ -90,10 +90,12 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     default_properties = api.properties(
-        project="integration",
-        manifest="minimal",
-        remote="https://fuchsia.googlesource.com/integration",
-        lockfile_scripts=["foo/update-lockfiles.sh", "bar/update-lockfiles.sh"],
+        InputProperties(
+            project="integration",
+            manifest="minimal",
+            remote="https://fuchsia.googlesource.com/integration",
+            lockfile_scripts=["foo/update-lockfiles.sh", "bar/update-lockfiles.sh"],
+        )
     )
 
     yield (

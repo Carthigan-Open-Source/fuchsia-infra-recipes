@@ -46,14 +46,18 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("basic")
         + api.properties(
-            projects=["project-a", "project-b"],
-            zones=["zone-a", "zone-b"],
+            InputProperties(
+                projects=["project-a", "project-b"],
+                zones=["zone-a", "zone-b"],
+            )
         )
     )
 
     yield (
         api.test("only_projects")
         + api.properties(
-            projects=["project-a", "project-b"],
+            InputProperties(
+                projects=["project-a", "project-b"],
+            )
         )
     )

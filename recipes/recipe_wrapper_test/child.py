@@ -56,6 +56,8 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
 
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
-    yield api.test("basic") + api.properties(recipe_wrapper_enabled=True)
+    yield api.test("basic") + api.properties(
+        InputProperties(recipe_wrapper_enabled=True)
+    )
 
     yield api.test("properties_missing", status="FAILURE")

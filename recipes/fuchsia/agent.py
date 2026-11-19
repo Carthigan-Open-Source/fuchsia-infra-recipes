@@ -100,13 +100,15 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         **kwargs: Any,
     ) -> recipe_test_api.TestData:
         return api.properties(
-            manifest=manifest,
-            remote=remote,
-            script="foo.sh",
-            checkout_attributes=checkout_attributes or [],
-            model=model,
-            tags=tags,
-            **kwargs,
+            InputProperties(
+                manifest=manifest,
+                remote=remote,
+                script="foo.sh",
+                checkout_attributes=checkout_attributes or [],
+                model=model,
+                tags=tags,
+                **kwargs,
+            )
         )
 
     yield (api.test("basic") + properties())

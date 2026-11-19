@@ -155,7 +155,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             },
         }
         props.update(kwargs)
-        return api.properties(**props)
+        return api.properties(InputProperties(**props))
 
     yield (
         api.buildbucket_util.test("roll", builder="submodule-roller")

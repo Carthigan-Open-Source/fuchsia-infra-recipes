@@ -232,7 +232,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "max_attempts": 3,
             "gerrit_host_allowlist": ["https://foo-review.googlesource.com"],
         }
-        return api.properties(**{**defaults, **kwargs})
+        return api.properties(InputProperties(**{**defaults, **kwargs}))
 
     remote = "https://foo.googlesource.com/bar-project"
     gerrit_project = "https://foo-review.googlesource.com/c/bar-project"

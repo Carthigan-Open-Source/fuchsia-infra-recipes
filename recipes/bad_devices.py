@@ -161,12 +161,14 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         dest_bigquery_table: str = "",
     ) -> recipe_test_api.TestData:
         return api.properties(
-            dest_bigquery_project=dest_bigquery_project,
-            lookback_days=lookback_days,
-            alpha=alpha,
-            dry_run=dry_run,
-            dest_bigquery_dataset=dest_bigquery_dataset,
-            dest_bigquery_table=dest_bigquery_table,
+            InputProperties(
+                dest_bigquery_project=dest_bigquery_project,
+                lookback_days=lookback_days,
+                alpha=alpha,
+                dry_run=dry_run,
+                dest_bigquery_dataset=dest_bigquery_dataset,
+                dest_bigquery_table=dest_bigquery_table,
+            )
         )
 
     # Mock BQ query data

@@ -10,6 +10,8 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
+from google.protobuf import json_format
+
 from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.hardware_validator import InputProperties
@@ -372,6 +374,9 @@ def trigger_tasks_with_previous_state(
 
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
+    def properties(**kwargs: Any) -> recipe_test_api.TestData:
+        return api.properties(json_format.ParseDict(kwargs, InputProperties()))
+
     task_fail = api.swarming.task_result(
         id="0",
         name="memory_validation",
@@ -390,7 +395,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     )
     yield (
         api.test("no_available_capacity")
-        + api.properties(
+        + properties(
             device_type="Intel NUC Kit NUC11TNHv5",
             pool="fuchsia.dev.tests",
             min_capacity="2.5",
@@ -403,7 +408,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     )
     yield (
         api.test("basic")
-        + api.properties(
+        + properties(
             device_type="Intel NUC Kit NUC11TNHv5",
             pool="fuchsia.dev.tests",
             min_capacity="0.3",
@@ -448,7 +453,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     )
     yield (
         api.test("no_capacity")
-        + api.properties(
+        + properties(
             device_type="Intel NUC Kit NUC11TNHv5",
             pool="fuchsia.dev.tests",
             min_capacity="1",
@@ -498,7 +503,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     )
     yield (
         api.test("no_triggered")
-        + api.properties(
+        + properties(
             device_type="Intel NUC Kit NUC11TNHv5",
             pool="fuchsia.dev.tests",
             min_capacity="0",
@@ -548,7 +553,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     )
     yield (
         api.test("custom_validation_type")
-        + api.properties(
+        + properties(
             device_type="Intel NUC Kit NUC11TNHv5",
             pool="fuchsia.dev.tests",
             min_capacity="0.3",
@@ -588,7 +593,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     )
     yield (
         api.test("swarm_task_failure", status="FAILURE")
-        + api.properties(
+        + properties(
             device_type="Intel NUC Kit NUC11TNHv5",
             pool="fuchsia.dev.tests",
             min_capacity="0.3",
@@ -606,7 +611,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     )
     yield (
         api.test("swarm_task_failure_infra", status="INFRA_FAILURE")
-        + api.properties(
+        + properties(
             device_type="Intel NUC Kit NUC11TNHv5",
             pool="fuchsia.dev.tests",
             min_capacity="0.3",

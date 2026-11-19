@@ -125,14 +125,18 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             revision="c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
         )
         + api.properties(
-            remote="https://fuchsia.googlesource.com/jiri",
-            publish=True,
+            InputProperties(
+                remote="https://fuchsia.googlesource.com/jiri",
+                publish=True,
+            )
         )
     )
     yield (
         api.test("cq")
         + api.buildbucket.try_build(git_repo="https://fuchsia.googlesource.com/jiri")
         + api.properties(
-            remote="https://fuchsia.googlesource.com/jiri",
+            InputProperties(
+                remote="https://fuchsia.googlesource.com/jiri",
+            )
         )
     )

@@ -901,7 +901,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "artifact_gcs_bucket": "fuchsia-infra-artifacts",
         }
         props.update(kwargs)
-        return api.properties(**props)
+        return api.properties(json_format.ParseDict(props, InputProperties()))
 
     coverage_build = api.subbuild.ci_build_message(
         build_id=8945511751514863184,
@@ -1041,11 +1041,12 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.buildbucket_util.test("default_led", tryjob=True)
-        + properties(
+        + properties()
+        + api.properties(
             **{
                 "$recipe_engine/led": LedInputProperties(
                     led_run_id="led/user_example.com/abc123",
-                )
+                ),
             }
         )
         + collect_steps
@@ -1060,11 +1061,13 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         api.buildbucket_util.test("led_with_child_build_ids", tryjob=True)
         + properties(
             child_build_ids=["8945511751514863184", "8945511751514863185"],
+        )
+        + api.properties(
             **{
                 "$recipe_engine/led": LedInputProperties(
                     led_run_id="led/user_example.com/abc123",
-                )
-            },
+                ),
+            }
         )
         + collect_steps
         + api.buildbucket.simulated_collect_output(

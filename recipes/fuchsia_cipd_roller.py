@@ -10,6 +10,8 @@ from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from google.protobuf import struct_pb2
+
 from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
@@ -369,6 +371,11 @@ def get_platform_specific_packages(api: DEPS, manifest: str, package: str) -> li
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     default_packages = ["pkgA", "pkgB", "pkgC"]
 
+    def to_list_value(val: Sequence[str]) -> struct_pb2.ListValue:
+        lv = struct_pb2.ListValue()
+        lv.extend(val)
+        return lv
+
     def properties(dry_run: bool = False, **kwargs: Any) -> recipe_test_api.TestData:
         remote = "https://fuchsia.googlesource.com/integration"
         props = {
@@ -388,7 +395,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "partial_checkout": True,
         }
         props.update(kwargs)
-        return api.properties(**props)
+        props["packages_by_manifest"] = {
+            k: to_list_value(v) for k, v in props["packages_by_manifest"].items()
+        }
+        return api.properties(InputProperties(**props))
 
     def check_current_version(pkg: str, version: str) -> recipe_test_api.TestData:
         return api.jiri.read_manifest_element(

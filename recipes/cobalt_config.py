@@ -157,9 +157,11 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     def properties() -> recipe_test_api.TestData:
         return api.properties(
-            remote="https://fuchsia.googlesource.com/manifest",
-            manifest="config.manifest",
-            fint_params_path="foo/cobalt_config.textproto",
+            InputProperties(
+                remote="https://fuchsia.googlesource.com/manifest",
+                manifest="config.manifest",
+                fint_params_path="foo/cobalt_config.textproto",
+            )
         )
 
     yield api.buildbucket_util.test("ci", repo="cobalt-registry") + properties()

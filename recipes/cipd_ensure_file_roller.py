@@ -9,6 +9,8 @@ from __future__ import annotations
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 
+from google.protobuf import struct_pb2
+
 from recipe_engine import recipe_api, recipe_test_api
 
 from PB.recipe_engine import result as result_pb2
@@ -116,15 +118,19 @@ def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     ensure_file = "foo.ensure"
     packages = ["fuchsia/foo/${platform}", "fuchsia/bar/${platform}"]
+    packages_lv = struct_pb2.ListValue()
+    packages_lv.extend(packages)
     default_props = api.properties(
-        packages_by_ensure_file={ensure_file: packages},
-        remote="https://fuchsia.googlesource.com/integration",
-        roll_options=api.auto_roller.Options(
+        InputProperties(
+            packages_by_ensure_file={ensure_file: packages_lv},
             remote="https://fuchsia.googlesource.com/integration",
-        ),
-        allowed_package_uploaders=[
-            "service@fuchsia-service-accounts.iam.gserviceaccount.com"
-        ],
+            roll_options=api.auto_roller.Options(
+                remote="https://fuchsia.googlesource.com/integration",
+            ),
+            allowed_package_uploaders=[
+                "service@fuchsia-service-accounts.iam.gserviceaccount.com"
+            ],
+        )
     )
 
     def resolved_tags(tags: Sequence[str]) -> recipe_test_api.TestData:

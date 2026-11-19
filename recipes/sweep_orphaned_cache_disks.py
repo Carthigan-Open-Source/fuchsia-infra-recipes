@@ -47,9 +47,14 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("basic")
         + api.properties(
-            projects=["fuchsia-infra"],
-            zones=["us-central1-a", "us-central1-b"],
-            orphan_grace_period="2h",
+            InputProperties(
+                projects=["fuchsia-infra"],
+                zones=["us-central1-a", "us-central1-b"],
+                orphan_grace_period="2h",
+            )
         )
     )
-    yield (api.test("only_projects") + api.properties(projects=["fuchsia-infra"]))
+    yield (
+        api.test("only_projects")
+        + api.properties(InputProperties(projects=["fuchsia-infra"]))
+    )

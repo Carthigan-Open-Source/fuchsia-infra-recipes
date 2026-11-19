@@ -266,15 +266,17 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("ci_with_jiri")
         + api.properties(
-            script_configs=[
-                {
-                    "script": "run-tests.sh",
-                    "upload_to_cipd": True,
-                }
-            ],
-            remote=remote,
-            jiri_manifest="manifest.xml",
-            jiri_project="manifest",
+            InputProperties(
+                script_configs=[
+                    {
+                        "script": "run-tests.sh",
+                        "upload_to_cipd": True,
+                    }
+                ],
+                remote=remote,
+                jiri_manifest="manifest.xml",
+                jiri_project="manifest",
+            )
         )
         + api.buildbucket.ci_build(git_repo=remote)
     )
@@ -282,16 +284,18 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("ci_with_repo")
         + api.properties(
-            script_configs=[
-                {
-                    "script": "run-tests.sh",
-                    "upload_to_cipd": True,
-                }
-            ],
-            remote=remote,
-            checkout_with_repo=True,
-            set_repo_tags=True,
-            extra_downstream_tests=["foo", "bar"],
+            InputProperties(
+                script_configs=[
+                    {
+                        "script": "run-tests.sh",
+                        "upload_to_cipd": True,
+                    }
+                ],
+                remote=remote,
+                checkout_with_repo=True,
+                set_repo_tags=True,
+                extra_downstream_tests=["foo", "bar"],
+            )
         )
         + api.buildbucket.ci_build(git_repo=remote)
         + api.repo.snapshot("repo snapshot", ["project/a", "project/b"])
@@ -300,22 +304,24 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("sso")
         + api.properties(
-            script_configs=[
-                {
-                    "script": "run-tests.py",
-                    "script_args": ["-flag", "val"],
-                    "upload_to_cipd": False,
-                },
-                {
-                    "script": "run-tests2.py",
-                    "script_args": ["-flag", "val"],
-                    "upload_to_cipd": True,
-                },
-            ],
-            remote=sso_remote,
-            checkout_with_repo=True,
-            attempt_roll=True,
-            roll_options=api.auto_roller.Options(remote=sso_remote),
+            InputProperties(
+                script_configs=[
+                    {
+                        "script": "run-tests.py",
+                        "script_args": ["-flag", "val"],
+                        "upload_to_cipd": False,
+                    },
+                    {
+                        "script": "run-tests2.py",
+                        "script_args": ["-flag", "val"],
+                        "upload_to_cipd": True,
+                    },
+                ],
+                remote=sso_remote,
+                checkout_with_repo=True,
+                attempt_roll=True,
+                roll_options=api.auto_roller.Options(remote=sso_remote),
+            )
         )
         + api.buildbucket.ci_build(git_repo=remote)
         + api.auto_roller.success()
@@ -324,14 +330,16 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("use_json_cipd_manifest")
         + api.properties(
-            script_configs=[
-                {
-                    "script": "build-pkg.sh",
-                    "upload_to_cipd": True,
-                }
-            ],
-            remote=remote,
-            use_json_cipd_yaml_manifest=True,
+            InputProperties(
+                script_configs=[
+                    {
+                        "script": "build-pkg.sh",
+                        "upload_to_cipd": True,
+                    }
+                ],
+                remote=remote,
+                use_json_cipd_yaml_manifest=True,
+            )
         )
         + api.buildbucket.ci_build(git_repo=remote)
     )
@@ -339,15 +347,17 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("attempt_roll")
         + api.properties(
-            script_configs=[
-                {
-                    "script": "update.sh",
-                }
-            ],
-            remote=remote,
-            attempt_roll=True,
-            roll_dir="foo/bar",
-            roll_options=api.auto_roller.Options(remote=remote),
+            InputProperties(
+                script_configs=[
+                    {
+                        "script": "update.sh",
+                    }
+                ],
+                remote=remote,
+                attempt_roll=True,
+                roll_dir="foo/bar",
+                roll_options=api.auto_roller.Options(remote=remote),
+            )
         )
         + api.auto_roller.success()
         + api.step_data("read commit message file", api.file.read_text("New commit."))
@@ -356,15 +366,17 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("ci_with_fuchsia_build")
         + api.properties(
-            script_configs=[
-                {
-                    "script": "run-tests.sh",
-                }
-            ],
-            remote=remote,
-            jiri_manifest="manifest.xml",
-            jiri_project="manifest",
-            fint_params_path="fint_params",
+            InputProperties(
+                script_configs=[
+                    {
+                        "script": "run-tests.sh",
+                    }
+                ],
+                remote=remote,
+                jiri_manifest="manifest.xml",
+                jiri_project="manifest",
+                fint_params_path="fint_params",
+            )
         )
         + api.buildbucket.ci_build(git_repo=remote)
     )

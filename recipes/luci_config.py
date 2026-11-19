@@ -47,6 +47,8 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield api.test("basic") + api.properties(
-        remote="https://fuchsia.googlesource.com/integration",
-        validate_lucicfg_options=api.validate_lucicfg.options(),
+        InputProperties(
+            remote="https://fuchsia.googlesource.com/integration",
+            validate_lucicfg_options=api.validate_lucicfg.options(),
+        )
     )

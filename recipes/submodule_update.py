@@ -177,7 +177,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 remote="https://fuchsia.googlesource.com/superproject",
             ),
         }
-        return api.properties(**props)
+        return api.properties(InputProperties(**props))
 
     yield api.buildbucket_util.test("basic", repo="fuchsia") + properties()
 

@@ -222,7 +222,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.test("basic_dry_run", status="FAILURE")
-        + api.properties(dry_run=True)
+        + api.properties(InputProperties(dry_run=True))
         + api.step_data(
             "Read Dev-vs-Prod SQL Query",
             api.file.read_text(MOCK_SQL),
@@ -240,11 +240,13 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.test("upload_anomalies", status="FAILURE")
         + api.properties(
-            dry_run=False,
-            dest_bigquery_project="fuchsia-infra-monitoring-prod",
-            dest_bigquery_dataset="failure_anomalies",
-            dest_bigquery_table="dev_prod_anomalies",
-            lookback_hours=48,
+            InputProperties(
+                dry_run=False,
+                dest_bigquery_project="fuchsia-infra-monitoring-prod",
+                dest_bigquery_dataset="failure_anomalies",
+                dest_bigquery_table="dev_prod_anomalies",
+                lookback_hours=48,
+            )
         )
         + api.step_data(
             "Read Dev-vs-Prod SQL Query",
@@ -262,7 +264,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.test("clean_pass")
-        + api.properties(dry_run=True)
+        + api.properties(InputProperties(dry_run=True))
         + api.step_data(
             "Read Dev-vs-Prod SQL Query",
             api.file.read_text(MOCK_SQL),

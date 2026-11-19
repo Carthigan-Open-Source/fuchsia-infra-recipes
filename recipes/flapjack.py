@@ -97,7 +97,7 @@ def GenTests(api: TEST_DEPS) -> Any:
             tryjob=True,
             git_repo="https://fuchsia.googlesource.com/infra/infra",
         )
-        + api.properties(use_git_checkout=True)
+        + api.properties(InputProperties(use_git_checkout=True))
         + api.post_check(post_process.MustRun, "checkout")
         + api.post_check(post_process.DoesNotRun, "checkout.jiri init")
         + api.post_process(post_process.DropExpectation)
@@ -108,7 +108,7 @@ def GenTests(api: TEST_DEPS) -> Any:
             tryjob=False,
             status="FAILURE",
         )
-        + api.properties(use_git_checkout=True)
+        + api.properties(InputProperties(use_git_checkout=True))
         + api.post_check(
             post_process.SummaryMarkdownRE,
             "use_git_checkout requires a tryjob",

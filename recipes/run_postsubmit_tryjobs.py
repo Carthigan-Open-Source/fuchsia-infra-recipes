@@ -23,7 +23,6 @@ from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.recipe_engine import (
     buildbucket as buildbucket_module,
     json as json_module,
-    properties as properties_module,
 )
 
 
@@ -39,7 +38,6 @@ class DEPS(recipe_api.RecipeScriptApi):
 class TEST_DEPS(recipe_test_api.RecipeTestApi):
     buildbucket_util: buildbucket_util_module.TEST_API
     json: json_module.TEST_API
-    properties: properties_module.TEST_API
 
 
 PROPERTIES = InputProperties
@@ -104,14 +102,8 @@ def schedule_collect_display(
 
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
-    def properties() -> recipe_test_api.TestData:
-        return api.properties(
-            trigger_all_presubmit=False,
-        )
-
     yield (
         api.buildbucket_util.test("basic", tryjob=True)
-        + properties()
         + api.step_data(
             "fetch required postsubmit builders",
             api.json.output(

@@ -15,6 +15,8 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Any
 
+from google.protobuf import json_format
+
 from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.tools import InputProperties
@@ -212,7 +214,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "cipd_root": "fuchsia/tools",
         }
         props.update(kwargs)
-        return api.properties(**props)
+        return api.properties(json_format.ParseDict(props, InputProperties()))
 
     yield api.buildbucket_util.test("default") + properties()
 

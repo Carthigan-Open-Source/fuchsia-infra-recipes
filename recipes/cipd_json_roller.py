@@ -174,22 +174,24 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.buildbucket_util.test("successful_roll")
         + api.properties(
-            remote="https://example.googlesource.com/foo",
-            commit_message="[roll] Update pinned packages",
-            ensure_file_globs=[
-                "subdir1/**/cipd.ensure",
-                "subdir2/**/cipd.ensure",
-            ],
-            postprocess_commands=[
-                {
-                    "path": "scripts/foo.sh",
-                    "args": ["-a", "bar"],
-                }
-            ],
-            roll_options=api.auto_roller.Options(
+            InputProperties(
                 remote="https://example.googlesource.com/foo",
-            ),
-            allowed_package_uploaders=[],
+                commit_message="[roll] Update pinned packages",
+                ensure_file_globs=[
+                    "subdir1/**/cipd.ensure",
+                    "subdir2/**/cipd.ensure",
+                ],
+                postprocess_commands=[
+                    {
+                        "path": "scripts/foo.sh",
+                        "args": ["-a", "bar"],
+                    }
+                ],
+                roll_options=api.auto_roller.Options(
+                    remote="https://example.googlesource.com/foo",
+                ),
+                allowed_package_uploaders=[],
+            )
         )
         + api.step_data(
             "search for ensure files.glob `subdir1/**/cipd.ensure`",

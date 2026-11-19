@@ -148,8 +148,10 @@ def mock_output_build(
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     def properties() -> recipe_test_api.TestData:
         return api.properties(
-            repo="https://host.googlesource.com/infra",
-            child_builder="child-builder",
+            InputProperties(
+                repo="https://host.googlesource.com/infra",
+                child_builder="child-builder",
+            )
         )
 
     yield api.buildbucket_util.test("basic", tryjob=True) + properties()
