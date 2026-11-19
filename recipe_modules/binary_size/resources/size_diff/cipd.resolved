@@ -2,13 +2,13 @@
 # Do not modify manually. All changes will be overwritten.
 
 fuchsia/infra/size_diff/linux-amd64
-	git_revision:7dbf35e4d7e26871c152c466bdb36fb0f57a7308
-	9ErBkHZ4o-Y1dO_LyF79lFfy5ML6ZBpQHQyE8Oam71QC
+	git_revision:bbc413d93a51228144134ea0fe3af2d3313a13c3
+	vHAZro7z3kXJGbCN6W67_WLGRvytMsAwKfhS_gBC_sEC
 
 fuchsia/infra/size_diff/mac-amd64
-	git_revision:7dbf35e4d7e26871c152c466bdb36fb0f57a7308
+	git_revision:bbc413d93a51228144134ea0fe3af2d3313a13c3
 	0x9uOKMvNmEruVec4rqyOLrrj2feapQuZi1pEfbAK60C
 
 fuchsia/infra/size_diff/mac-arm64
-	git_revision:7dbf35e4d7e26871c152c466bdb36fb0f57a7308
+	git_revision:bbc413d93a51228144134ea0fe3af2d3313a13c3
 	k5lxniNct3vc5G3eQSzqBFL-k1fsH0xXR1eD_XWnBPwC
