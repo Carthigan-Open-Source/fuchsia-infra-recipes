@@ -22,6 +22,7 @@ from RECIPE_MODULES.fuchsia import (
     buildbucket_util as buildbucket_util_module,
     cas_util as cas_util_module,
     cipd_util as cipd_util_module,
+    cmake as cmake_module,
     git as git_module,
     git_checkout as git_checkout_module,
     gitiles as gitiles_module,
@@ -57,6 +58,7 @@ class DEPS(recipe_api.RecipeScriptApi):
     cas_util: cas_util_module.API
     cipd: cipd_module.API
     cipd_util: cipd_util_module.API
+    cmake: cmake_module.API
     context: context_module.API
     file: file_module.API
     git: git_module.API
@@ -489,7 +491,14 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         version = api.file.read_text(
             "Read version", rust_dir.joinpath("src", "version"), test_data="1.75.0"
         ).strip()
-        env_prefixes = {"PATH": [cipd_dir, cipd_dir / "bin", tool_symlink_dir]}
+        env_prefixes = {
+            "PATH": [
+                api.cmake.path / "bin",
+                cipd_dir,
+                cipd_dir / "bin",
+                tool_symlink_dir,
+            ]
+        }
         with api.context(cwd=build_dir, env=env, env_prefixes=env_prefixes):
             # TODO(https://fxbug.dev/395627619): Profile on mac hosts.
             if not props.enable_pgo or "win" in host_platform or "mac" in host_platform:
@@ -902,7 +911,6 @@ def fetch_cipd_packages(
                 )
             else:
                 pkgs.add_package("fuchsia/third_party/clang/${platform}", "integration")
-            pkgs.add_package("fuchsia/third_party/cmake/${platform}", "integration")
             pkgs.add_package("fuchsia/third_party/ninja/${platform}", "integration")
 
             if not api.platform.is_win:

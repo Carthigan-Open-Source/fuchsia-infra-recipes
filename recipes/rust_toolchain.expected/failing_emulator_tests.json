@@ -939,7 +939,7 @@
       "-root",
       "[START_DIR]/cipd",
       "-ensure-file",
-      "fuchsia/third_party/clang/${platform} integration\nfuchsia/third_party/cmake/${platform} integration\nfuchsia/third_party/ninja/${platform} integration\nfuchsia/third_party/make/${platform} version:4.3\n@Subdir breakpad\nfuchsia/tools/breakpad/${platform} integration\n@Subdir linux\nfuchsia/third_party/sysroot/linux git_revision:db18eec0b4f14b6b16174aa2b91e016663157376\n@Subdir sdk\nfuchsia/sdk/core/linux-amd64 latest\n@Subdir ubuntu20.04\nfuchsia/third_party/sysroot/focal latest",
+      "fuchsia/third_party/clang/${platform} integration\nfuchsia/third_party/ninja/${platform} integration\nfuchsia/third_party/make/${platform} version:4.3\n@Subdir breakpad\nfuchsia/tools/breakpad/${platform} integration\n@Subdir linux\nfuchsia/third_party/sysroot/linux git_revision:db18eec0b4f14b6b16174aa2b91e016663157376\n@Subdir sdk\nfuchsia/sdk/core/linux-amd64 latest\n@Subdir ubuntu20.04\nfuchsia/third_party/sysroot/focal latest",
       "-max-threads",
       "0",
       "-json-output",
@@ -967,10 +967,6 @@
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-integration-----\",@@@",
       "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/clang/resolved-platform\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      },@@@",
-      "@@@STEP_LOG_LINE@json.output@      {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-integration-----\",@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/cmake/resolved-platform\"@@@",
       "@@@STEP_LOG_LINE@json.output@      },@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
       "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:4.3-----\",@@@",
@@ -4141,6 +4137,7 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin",
         "[START_DIR]/cipd",
         "[START_DIR]/cipd/bin",
         "[CLEANUP]/tmp_tmp_1"
@@ -4188,6 +4185,7 @@
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/rust/bin",
+        "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin",
         "[START_DIR]/cipd",
         "[START_DIR]/cipd/bin",
         "[CLEANUP]/tmp_tmp_1"
@@ -4234,6 +4232,7 @@
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/rust/bin",
+        "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin",
         "[START_DIR]/cipd",
         "[START_DIR]/cipd/bin",
         "[CLEANUP]/tmp_tmp_1"
@@ -4280,6 +4279,7 @@
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/rust/bin",
+        "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin",
         "[START_DIR]/cipd",
         "[START_DIR]/cipd/bin",
         "[CLEANUP]/tmp_tmp_1"
@@ -4326,6 +4326,7 @@
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/rust/bin",
+        "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin",
         "[START_DIR]/cipd",
         "[START_DIR]/cipd/bin",
         "[CLEANUP]/tmp_tmp_1"
@@ -4372,6 +4373,7 @@
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/rust/bin",
+        "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin",
         "[START_DIR]/cipd",
         "[START_DIR]/cipd/bin",
         "[CLEANUP]/tmp_tmp_1"
@@ -4418,6 +4420,7 @@
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/rust/bin",
+        "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin",
         "[START_DIR]/cipd",
         "[START_DIR]/cipd/bin",
         "[CLEANUP]/tmp_tmp_1"
@@ -4464,6 +4467,7 @@
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/rust/bin",
+        "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin",
         "[START_DIR]/cipd",
         "[START_DIR]/cipd/bin",
         "[CLEANUP]/tmp_tmp_1"
@@ -4510,6 +4514,7 @@
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/rust/bin",
+        "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin",
         "[START_DIR]/cipd",
         "[START_DIR]/cipd/bin",
         "[CLEANUP]/tmp_tmp_1"
@@ -4556,6 +4561,7 @@
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/rust/bin",
+        "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin",
         "[START_DIR]/cipd",
         "[START_DIR]/cipd/bin",
         "[CLEANUP]/tmp_tmp_1"
@@ -4601,6 +4607,7 @@
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/rust/bin",
+        "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin",
         "[START_DIR]/cipd",
         "[START_DIR]/cipd/bin",
         "[CLEANUP]/tmp_tmp_1"
@@ -4646,6 +4653,7 @@
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/rust/bin",
+        "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin",
         "[START_DIR]/cipd",
         "[START_DIR]/cipd/bin",
         "[CLEANUP]/tmp_tmp_1"
@@ -4691,6 +4699,7 @@
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/rust/bin",
+        "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin",
         "[START_DIR]/cipd",
         "[START_DIR]/cipd/bin",
         "[CLEANUP]/tmp_tmp_1"
@@ -4736,6 +4745,7 @@
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/rust/bin",
+        "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin",
         "[START_DIR]/cipd",
         "[START_DIR]/cipd/bin",
         "[CLEANUP]/tmp_tmp_1"
@@ -4781,6 +4791,7 @@
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/rust/bin",
+        "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin",
         "[START_DIR]/cipd",
         "[START_DIR]/cipd/bin",
         "[CLEANUP]/tmp_tmp_1"
@@ -4826,6 +4837,7 @@
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/rust/bin",
+        "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin",
         "[START_DIR]/cipd",
         "[START_DIR]/cipd/bin",
         "[CLEANUP]/tmp_tmp_1"
@@ -4871,6 +4883,7 @@
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/rust/bin",
+        "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin",
         "[START_DIR]/cipd",
         "[START_DIR]/cipd/bin",
         "[CLEANUP]/tmp_tmp_1"
@@ -4916,6 +4929,7 @@
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/rust/bin",
+        "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin",
         "[START_DIR]/cipd",
         "[START_DIR]/cipd/bin",
         "[CLEANUP]/tmp_tmp_1"
@@ -4961,6 +4975,7 @@
     "env_prefixes": {
       "PATH": [
         "[START_DIR]/staging/rust/bin",
+        "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin",
         "[START_DIR]/cipd",
         "[START_DIR]/cipd/bin",
         "[CLEANUP]/tmp_tmp_1"
@@ -5005,6 +5020,7 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin",
         "[START_DIR]/cipd",
         "[START_DIR]/cipd/bin",
         "[CLEANUP]/tmp_tmp_1"
@@ -5060,6 +5076,7 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin",
         "[START_DIR]/cipd",
         "[START_DIR]/cipd/bin",
         "[CLEANUP]/tmp_tmp_1"
@@ -5114,6 +5131,7 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin",
         "[START_DIR]/cipd",
         "[START_DIR]/cipd/bin",
         "[CLEANUP]/tmp_tmp_1"
@@ -5169,6 +5187,7 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin",
         "[START_DIR]/cipd",
         "[START_DIR]/cipd/bin",
         "[CLEANUP]/tmp_tmp_1"
@@ -5225,6 +5244,7 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin",
         "[START_DIR]/cipd",
         "[START_DIR]/cipd/bin",
         "[CLEANUP]/tmp_tmp_1"
@@ -5560,6 +5580,7 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin",
         "[START_DIR]/cipd",
         "[START_DIR]/cipd/bin",
         "[CLEANUP]/tmp_tmp_1"
@@ -5608,6 +5629,7 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin",
         "[START_DIR]/cipd",
         "[START_DIR]/cipd/bin",
         "[CLEANUP]/tmp_tmp_1"
@@ -5683,6 +5705,7 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin",
         "[START_DIR]/cipd",
         "[START_DIR]/cipd/bin",
         "[CLEANUP]/tmp_tmp_1"
@@ -5725,6 +5748,7 @@
     },
     "env_prefixes": {
       "PATH": [
+        "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin",
         "[START_DIR]/cipd",
         "[START_DIR]/cipd/bin",
         "[CLEANUP]/tmp_tmp_1"
