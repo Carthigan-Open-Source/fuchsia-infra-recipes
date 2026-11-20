@@ -608,15 +608,29 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
     )
 
+    non_critical_run = run_pb.Run(
+        status=run_pb.Run.SUCCEEDED,
+        tryjob_invocations=[
+            api.gerrit_auto_submit.tryjob_invocation(critical=False),
+        ],
+    )
+    non_critical_run.create_time.FromDatetime(now - datetime.timedelta(hours=2))
     yield (
         test("verified_tryjob_no_critical_tryjobs")
-        + verified_tryjob_data(tryjob_critical=False)
+        + verified_tryjob_data(
+            runs=[run_pb.Run(status=run_pb.Run.PENDING), non_critical_run],
+            builds=(),
+        )
+        + api.gerrit_auto_submit.cq_vote("unset CQ+2 for user@google.com")
+        + api.gerrit_auto_submit.cq_success()
         + api.post_process(
             post_process.StepTextEquals,
             "cq.3965",
-            "could not date Presubmit-Verified tryjobs, skipping",
+            "waiting on quota with Presubmit-Verified, taking over as bot",
         )
-        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+        + api.post_process(post_process.DoesNotRun, "cq.3965.get tryjobs for 3965")
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
     )
 
     yield (
@@ -932,17 +946,43 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
     )
 
-    # Attack: SUCCEEDED run has tryjob_invocations=[] (no tryjobs at all).
+    # SUCCEEDED run has tryjob_invocations=[] (e.g. a No-Try: true revert).
+    # With no critical tryjobs to expire, takeover proceeds.
+    empty_invocations_run = run_pb.Run(
+        status=run_pb.Run.SUCCEEDED,
+        tryjob_invocations=[],
+    )
+    empty_invocations_run.create_time.FromDatetime(now - datetime.timedelta(hours=2))
     yield (
         test("verified_tryjob_succeeded_run_empty_invocations")
         + verified_tryjob_data(
             runs=[
                 run_pb.Run(status=run_pb.Run.PENDING),
-                run_pb.Run(
-                    status=run_pb.Run.SUCCEEDED,
-                    tryjob_invocations=[],
-                ),
+                empty_invocations_run,
             ],
+            builds=(),
+        )
+        + api.gerrit_auto_submit.cq_vote("unset CQ+2 for user@google.com")
+        + api.gerrit_auto_submit.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "waiting on quota with Presubmit-Verified, taking over as bot",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.get tryjobs for 3965")
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Without create_time, even a 0-critical-tryjob run fails closed.
+    yield (
+        test("verified_tryjob_empty_invocations_undated")
+        + verified_tryjob_data(
+            runs=[
+                run_pb.Run(status=run_pb.Run.PENDING),
+                run_pb.Run(status=run_pb.Run.SUCCEEDED, tryjob_invocations=[]),
+            ],
+            builds=(),
         )
         + api.post_process(
             post_process.StepTextEquals,
@@ -951,6 +991,26 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + api.post_process(post_process.DoesNotRun, "cq.3965.get tryjobs for 3965")
         + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Even with no critical tryjobs, a >23h old passing run still expires.
+    old_run = run_pb.Run(status=run_pb.Run.SUCCEEDED, tryjob_invocations=[])
+    old_run.create_time.FromDatetime(now - datetime.timedelta(hours=30))
+    yield (
+        test("verified_tryjob_empty_invocations_too_old")
+        + verified_tryjob_data(
+            runs=[run_pb.Run(status=run_pb.Run.PENDING), old_run],
+            builds=(),
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "Presubmit-Verified tryjobs too old to reuse, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.get tryjobs for 3965")
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
     )
 
     # Attack: CV returns runs interleaved with FAILED and CANCELLED runs before

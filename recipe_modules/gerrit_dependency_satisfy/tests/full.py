@@ -1543,6 +1543,50 @@ config_groups {
         "for fuchsia-review.googlesource.com/13532",
     )
 
+    # A passing run with 0 critical tryjobs (e.g. a No-Try: true revert) has
+    # no builds to expire, so atomic submission proceeds.
+    no_critical_run = run_pb.Run(
+        id="projects/prj/runs/3",
+        cls=[run_pb.GerritChange(patchset=2)],
+        status=run_pb.Run.SUCCEEDED,
+        start_time=timestamp_pb2.Timestamp(seconds=4063228218),
+        tryjob_invocations=[],
+    )
+    no_critical_run.create_time.FromDatetime(TEST_NOW - datetime.timedelta(minutes=5))
+    yield (
+        api.test("test_atomic_changes_no_critical_tryjobs")
+        + options()
+        + change_query_test_data(
+            "other", depends_on=["fuchsia: I12345"], auto_submit=True
+        )
+        + get_dependency_status_test_data(
+            "other",
+            "I12345",
+            "myProject~3965",
+            dep_host="fuchsia",
+            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
+            submitted=False,
+        )
+        + fetch_cv_run_test_data(
+            "other",
+            "13532",
+            "myProject~3965",
+            extra_leading_runs=[no_critical_run],
+            expect_tryjob_lookup=False,
+        )
+        + fetch_cv_run_test_data("other", "3965", "myProject~3965", dep_host="other")
+        + api.post_process(
+            post_process.DoesNotRun,
+            "other.change myProject~3965.get tryjobs for 13532",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "other.change myProject~3965.set Dependencies-Satisfied +1",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
     yield atomic_tryjob_test(
         "test_atomic_changes_tryjob_lookup_failure", tryjob_lookup_error=True
     ) + api.post_process(

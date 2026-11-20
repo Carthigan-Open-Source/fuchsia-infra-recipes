@@ -565,12 +565,17 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         """
         if passing_run is None:
             return None
+        critical = [inv for inv in passing_run.tryjob_invocations if inv.critical]
+        if not critical:
+            # CV skips launching critical tryjobs on e.g. No-Try: true reverts,
+            # so there are no critical builds that could expire in Buildbucket.
+            if not passing_run.HasField("create_time"):
+                return None
+            return now - passing_run.create_time.ToDatetime()
         # Only critical tryjobs decide whether a run passes. The first attempt
         # is the latest, and for a reused attempt it names the reused build.
         build_ids = [
-            inv.attempts[0].result.buildbucket.id
-            for inv in passing_run.tryjob_invocations
-            if inv.critical and inv.attempts
+            inv.attempts[0].result.buildbucket.id for inv in critical if inv.attempts
         ]
         if not build_ids:
             return None
