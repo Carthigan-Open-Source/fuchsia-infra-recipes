@@ -173,6 +173,7 @@
       "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@      \"variant_hash\": \"variant-hash\"@@@",
       "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@    }@@@",
       "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@  ],@@@",
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@  \"shared_failure_tests\": 0,@@@",
       "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@  \"summary_html\": \"<h4>Dev vs Prod Statistically Significant Regressions (1)</h4>\"@@@",
       "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@}@@@",
       "@@@STEP_LOG_END@anomalies_detected.json_tmp_1@@@"

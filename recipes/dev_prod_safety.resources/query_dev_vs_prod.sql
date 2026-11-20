@@ -130,7 +130,11 @@ dev_agg AS (
       IGNORE NULLS
       ORDER BY partition_time DESC
       LIMIT 1
-    )[SAFE_OFFSET(0)] AS latest_failed_dev_build_id
+    )[SAFE_OFFSET(0)] AS latest_failed_dev_build_id,
+    -- The Dev builder that ran this test. The variant holds the builder name,
+    -- so one row has one builder. The report uses it to group the tests that
+    -- failed together in the same Dev builds.
+    ANY_VALUE(builder) AS dev_builder
   FROM joined_results
   WHERE bucket = 'global.dev.ci'
   GROUP BY test_id, variant_key, device_type
@@ -179,7 +183,8 @@ SELECT
   CAST(NULL AS INT64) AS prod_runs,
   CAST(NULL AS INT64) AS dev_runs,
   d.latest_failed_dev_build_id,
-  p.latest_passed_prod_build_id
+  p.latest_passed_prod_build_id,
+  d.dev_builder
 FROM prod_agg AS p
 INNER JOIN dev_agg AS d
   USING (test_id, variant_key, device_type)
@@ -206,5 +211,6 @@ SELECT
   prod_runs,
   dev_runs,
   CAST(NULL AS STRING) AS latest_failed_dev_build_id,
-  CAST(NULL AS STRING) AS latest_passed_prod_build_id
+  CAST(NULL AS STRING) AS latest_passed_prod_build_id,
+  CAST(NULL AS STRING) AS dev_builder
 FROM coverage_agg;

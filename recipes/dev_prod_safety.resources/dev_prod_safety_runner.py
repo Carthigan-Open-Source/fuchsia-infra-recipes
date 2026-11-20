@@ -22,7 +22,9 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import html
 import json
+import urllib.parse
 from collections.abc import Callable, Sequence
 
 import numpy as np
@@ -59,6 +61,11 @@ COVERAGE_GATE_EXEMPT_DEVICE_TYPES = frozenset({"Astro-arm64"})
 # Milo resolves a raw build id to its build page. bad_devices_runner.py builds
 # its builder links the same way.
 BUILD_URL_PREFIX = "https://ci.chromium.org/ui/b/"
+
+# Milo test history page of a test. The project is turquoise because every
+# reported row has a Dev failure, and the Dev shard (global.dev.ci) runs only
+# in the turquoise project. The page lists the Dev and the Prod variants.
+TEST_HISTORY_URL_PREFIX = "https://ci.chromium.org/ui/test/turquoise/"
 
 
 def utc_now_isoformat() -> str:
@@ -194,13 +201,187 @@ def analyze_dev_vs_prod(
     return anomalies
 
 
-def format_summary_html(anomalies: list[dict]) -> str:
-    """Format detected Dev vs Prod regressions as an HTML summary table."""
+# Rows that agree on all of these failed in the same Dev builds. The number of
+# passing Dev builds is not part of the key: a test that ran in one more
+# passing build still failed in the same builds as the others.
+SHARED_FAILURE_KEY = [
+    "device_type",
+    "dev_builder",
+    "fail_dev",
+    "latest_failed_dev_build_id",
+]
+
+# The fields that identify one anomaly.
+ANOMALY_KEY = ("test_id", "variant_hash", "device_type")
+
+# A group needs at least two tests: one test is just a table row.
+MIN_SHARED_FAILURE_TESTS = 2
+
+
+def group_shared_failures(detail: pd.DataFrame, anomalies: list[dict]) -> list[dict]:
+    """Group the anomalies that failed together in the same Dev builds.
+
+    One Dev problem, such as a bad shard, can fail a whole block of tests in
+    the same builds. Each of those tests is a separate anomaly, so a flat
+    table shows one problem as many rows. Rows with the same device type, Dev
+    builder, number of failing Dev builds and newest failing Dev build almost
+    certainly failed in the same builds. Return one record for each such group
+    of at least MIN_SHARED_FAILURE_TESTS rows, the largest group first. Each
+    record lists its anomalies, sorted by test ID.
+
+    The failure count and the builder come from the query rows. They are not
+    in the anomaly records, because those records match the destination table.
+    """
     if not anomalies:
+        return []
+    rows = pd.DataFrame(anomalies).merge(
+        detail[[*ANOMALY_KEY, "fail_dev", "dev_builder"]],
+        on=list(ANOMALY_KEY),
+        validate="one_to_one",
+    )
+    by_key = {tuple(a[k] for k in ANOMALY_KEY): a for a in anomalies}
+    groups = []
+    for _, g in rows.groupby(SHARED_FAILURE_KEY, dropna=False, sort=False):
+        if len(g) < MIN_SHARED_FAILURE_TESTS:
+            continue
+        first = g.iloc[0]
+        members = sorted(
+            (by_key[tuple(r[k] for k in ANOMALY_KEY)] for _, r in g.iterrows()),
+            key=lambda a: a["test_id"],
+        )
+        # The coverage rows leave fail_dev empty, so pandas reads the column
+        # as float. int() turns 12.0 back into 12 for the report.
+        groups.append(
+            {
+                "device_type": first["device_type"],
+                "dev_builder": first["dev_builder"],
+                "fail_dev": int(first["fail_dev"]),
+                "latest_failed_dev_build_id": first["latest_failed_dev_build_id"],
+                "test_count": len(members),
+                "min_dev_rate": min(a["observed_rate"] for a in members),
+                "max_dev_rate": max(a["observed_rate"] for a in members),
+                "max_peer_rate": max(a["peer_rate"] for a in members),
+                "max_q_value": max(a["q_value"] for a in members),
+                "anomalies": members,
+            }
+        )
+    groups.sort(key=lambda g: (-g["test_count"], g["device_type"]))
+    return groups
+
+
+def ungrouped_anomalies(anomalies: list[dict], groups: list[dict]) -> list[dict]:
+    """Return the anomalies that are in no shared failure group, in order."""
+    grouped = {tuple(a[k] for k in ANOMALY_KEY) for g in groups for a in g["anomalies"]}
+    return [a for a in anomalies if tuple(a[k] for k in ANOMALY_KEY) not in grouped]
+
+
+def history_link_html(test_id: str) -> str:
+    """Link a test ID to its Milo test history page.
+
+    Every value from the query goes into the report through html.escape. A
+    test ID, a device type or a builder name comes from test results, which
+    anyone who lands code can shape, and Milo renders the report as HTML.
+    The URL path is percent-encoded, so it holds no quote or angle bracket.
+    """
+    test_url = TEST_HISTORY_URL_PREFIX + urllib.parse.quote(test_id, safe="")
+    return (
+        f"<a href='{test_url}' target='_blank'><code>{html.escape(test_id)}</code></a>"
+    )
+
+
+def format_shared_failures_html(groups: list[dict]) -> str:
+    """Summarize each group of anomalies that failed in the same Dev builds.
+
+    Each group is one line. Its tests are in a collapsed list under the line,
+    and they are not repeated in the regression table.
+    """
+    if not groups:
+        return ""
+    html_parts = [
+        f"<h4>Shared Dev Failures ({len(groups)})</h4>",
+        "<p>The tests in each group failed in the same Dev builds, so they "
+        "likely share one cause.</p>",
+        "<ul>",
+    ]
+    for g in groups:
+        dev_rate = f"{g['min_dev_rate']:.1%}"
+        if g["max_dev_rate"] != g["min_dev_rate"]:
+            dev_rate += f" to {g['max_dev_rate']:.1%}"
+        dev_build = html.escape(g["latest_failed_dev_build_id"])
+        html_parts.append(
+            f"<li><b>{g['test_count']} tests</b> on "
+            f"{html.escape(g['device_type'])} failed together in the same "
+            f"{g['fail_dev']} Dev builds of "
+            f"<code>{html.escape(g['dev_builder'])}</code> (Dev fail rate {dev_rate}, "
+            f"Prod fail rate at most {g['max_peer_rate']:.2%}, q-value at most "
+            f"{g['max_q_value']:.4f}). Latest Dev failure: "
+            f"<a href='{BUILD_URL_PREFIX}{dev_build}' target='_blank'>"
+            f"{dev_build}</a>."
+            f"<details><summary>Show the {g['test_count']} tests</summary><ul>"
+        )
+        html_parts.extend(
+            f"<li>{history_link_html(a['test_id'])}</li>" for a in g["anomalies"]
+        )
+        html_parts.append("</ul></details></li>")
+    html_parts.append("</ul>")
+    # See format_summary_html for why the parts carry no newline.
+    return "".join(html_parts)
+
+
+def regression_row_html(a: dict) -> str:
+    """Format one regression as a row of the summary table."""
+    # A reported row turns this builder red, and a red build blocks the push
+    # from Dev to Prod. So the person who sees the red build must decide if
+    # each row is a real regression. These two links are the evidence: the
+    # Dev build shows the failure, and the Prod build shows the same test
+    # passing. The query guarantees both ids on a reported row, so neither
+    # link needs a guard.
+    dev_url = BUILD_URL_PREFIX + html.escape(a["latest_failed_dev_build_id"])
+    prod_url = BUILD_URL_PREFIX + html.escape(a["latest_passed_prod_build_id"])
+    return (
+        "<tr>"
+        f"<td>{html.escape(a['device_type'])}</td>"
+        # A test ID is long and has no spaces, so without a width cap its
+        # column would push the other columns out of the Milo step summary.
+        "<td style='max-width: 400px; word-break: break-all;'>"
+        f"{history_link_html(a['test_id'])}</td>"
+        f"<td><code>{html.escape(a['variant_hash'])}</code></td>"
+        f"<td>{a['observed_rate']:.1%}</td>"
+        f"<td>{a['peer_rate']:.2%}</td>"
+        f"<td>{a['q_value']:.4f}</td>"
+        f"<td><a href='{dev_url}' target='_blank'>dev fail</a>"
+        f" | <a href='{prod_url}' target='_blank'>prod pass</a></td>"
+        "</tr>"
+    )
+
+
+def format_summary_html(anomalies: list[dict], alpha: float, shared_tests: int) -> str:
+    """Format detected Dev vs Prod regressions as an HTML summary table.
+
+    alpha is the q-value threshold of this run. The note above the table
+    states it, so the reader knows why each row is listed.
+
+    shared_tests is the number of anomalies that the shared failure section
+    already lists. Those are not in anomalies. When it is not zero, the table
+    holds only the other regressions, and says so in its title.
+    """
+    if not anomalies:
+        if shared_tests:
+            return ""
         return "No statistically significant Dev vs Prod regressions detected."
 
+    title = (
+        "Other Dev vs Prod Regressions"
+        if shared_tests
+        else ("Dev vs Prod Statistically Significant Regressions")
+    )
     html_parts = [
-        f"<h4>Dev vs Prod Statistically Significant Regressions ({len(anomalies)})</h4>",
+        f"<h4>{title} ({len(anomalies)})</h4>",
+        "<p><b>Variant Hash:</b> the Prod builder configuration of the test. "
+        "<b>Dev / Prod Fail Rate:</b> the share of builds in which the test "
+        "failed at least once (flakes count). <b>FDR q-value:</b> how likely "
+        "the gap between Dev and Prod is to be chance, corrected for testing "
+        f"many tests. A row is listed when q &le; {alpha:g}.</p>",
         "<table border='1' cellpadding='4' cellspacing='0' style='border-collapse: collapse;'>",
         "<tr>"
         "<th>Device Type</th>"
@@ -212,27 +393,7 @@ def format_summary_html(anomalies: list[dict]) -> str:
         "<th>Evidence</th>"
         "</tr>",
     ]
-    for a in anomalies:
-        # A reported row turns this builder red, and a red build blocks the
-        # push from Dev to Prod. So the person who sees the red build must
-        # decide if each row is a real regression. These two links are the
-        # evidence: the Dev build shows the failure, and the Prod build shows
-        # the same test passing. The query guarantees both ids on a reported
-        # row, so neither link needs a guard.
-        dev_url = f"{BUILD_URL_PREFIX}{a['latest_failed_dev_build_id']}"
-        prod_url = f"{BUILD_URL_PREFIX}{a['latest_passed_prod_build_id']}"
-        html_parts.append(
-            "<tr>"
-            f"<td>{a['device_type']}</td>"
-            f"<td><code>{a['test_id']}</code></td>"
-            f"<td><code>{a['variant_hash']}</code></td>"
-            f"<td>{a['observed_rate']:.1%}</td>"
-            f"<td>{a['peer_rate']:.2%}</td>"
-            f"<td>{a['q_value']:.4f}</td>"
-            f"<td><a href='{dev_url}' target='_blank'>dev fail</a>"
-            f" | <a href='{prod_url}' target='_blank'>prod pass</a></td>"
-            "</tr>"
-        )
+    html_parts.extend(regression_row_html(a) for a in anomalies)
     html_parts.append("</table>")
     # Do not put newlines between the parts. Milo converts each newline in
     # step_text to a <br/>. A <br/> is not legal between </tr> and <tr>, so the
@@ -266,7 +427,11 @@ def format_coverage_html(coverage: pd.DataFrame) -> str:
         "<h4>Dev shard coverage of the Prod workload "
         f"({total_dev_runs / total_prod_runs:.1%})</h4>",
         "<p>This check can only compare a device type whose Dev shard runs at "
-        f"least {MIN_COVERAGE_RATIO:.0%} of its Prod runs.</p>",
+        f"least {MIN_COVERAGE_RATIO:.0%} of its Prod runs."
+        " <b>Runs:</b> builds in which each test ran, added up over all tests. "
+        "<b>Test groups:</b> one test in one builder configuration. "
+        "<b>Also Run in Dev:</b> test groups that ran at least once on Dev; only "
+        "these can be compared.</p>",
         "<table border='1' cellpadding='4' cellspacing='0' "
         "style='border-collapse: collapse;'>",
         "<tr>"
@@ -296,7 +461,7 @@ def format_coverage_html(coverage: pd.DataFrame) -> str:
 
         html_parts.append(
             "<tr>"
-            f"<td>{device_type}</td>"
+            f"<td>{html.escape(device_type)}</td>"
             f"<td>{prod_runs}</td>"
             f"<td>{dev_runs}</td>"
             f"<td>{dev_runs / prod_runs:.1%}</td>"
@@ -310,6 +475,75 @@ def format_coverage_html(coverage: pd.DataFrame) -> str:
     # newline below sits outside both tables, so it is a single wanted break
     # between the anomaly section and this one.
     return "\n" + "".join(html_parts)
+
+
+# The columns of the query result, in the order the query returns them.
+QUERY_COLUMNS = [
+    "row_kind",
+    "test_id",
+    "variant_hash",
+    "device_type",
+    "pass_prod",
+    "fail_prod",
+    "pass_dev",
+    "fail_dev",
+    "prod_groups",
+    "covered_groups",
+    "prod_runs",
+    "dev_runs",
+    "latest_failed_dev_build_id",
+    "latest_passed_prod_build_id",
+    "dev_builder",
+]
+
+
+def read_query_rows(path: str) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Read the query result, and return its detail rows and coverage rows."""
+    with open(path) as f:
+        data = json.load(f)
+    df = pd.DataFrame(data, columns=QUERY_COLUMNS)
+
+    # The query returns two kinds of row in one result, to keep the cost of a
+    # single scan. The query is a resource of this recipe, so it always ships
+    # at the same version as this script, and an unknown row_kind is a bug.
+    # Reading such a row as a DETAIL row would drop every coverage row and
+    # switch the coverage gate off without a word.
+    # This is sorted because the order in which a set prints is not stable
+    # across runs, and the unit test asserts this message. This uses str() to
+    # cast each kind because a row that omits row_kind gives NaN, and sorting
+    # a NaN next to a string raises.
+    unexpected = sorted(
+        str(kind) for kind in set(df["row_kind"].unique()) - {"DETAIL", "COVERAGE"}
+    )
+    assert not unexpected, f"unexpected row_kind: {unexpected}"
+
+    is_coverage = df["row_kind"] == "COVERAGE"
+    return df[~is_coverage], df[is_coverage]
+
+
+def build_output(
+    detail: pd.DataFrame,
+    coverage: pd.DataFrame,
+    alpha: float,
+    detected_timestamp: str,
+) -> dict:
+    """Run the check, and build the output that the recipe reads."""
+    anomalies = analyze_dev_vs_prod(detail, coverage, alpha, detected_timestamp)
+    groups = group_shared_failures(detail, anomalies)
+    shared_tests = sum(g["test_count"] for g in groups)
+    return {
+        "anomalies": anomalies,
+        # The recipe puts this count in the build summary, so a red build
+        # says how many of its regressions are one shared Dev failure.
+        "shared_failure_tests": shared_tests,
+        "summary_html": (
+            format_shared_failures_html(groups)
+            + format_summary_html(
+                ungrouped_anomalies(anomalies, groups), alpha, shared_tests
+            )
+            + format_coverage_html(coverage)
+        ),
+    }
 
 
 def main(
@@ -337,50 +571,8 @@ def main(
     )
     parsed = parser.parse_args(args)
 
-    with open(parsed.input_json) as f:
-        data = json.load(f)
-
-    columns = [
-        "row_kind",
-        "test_id",
-        "variant_hash",
-        "device_type",
-        "pass_prod",
-        "fail_prod",
-        "pass_dev",
-        "fail_dev",
-        "prod_groups",
-        "covered_groups",
-        "prod_runs",
-        "dev_runs",
-        "latest_failed_dev_build_id",
-        "latest_passed_prod_build_id",
-    ]
-    df = pd.DataFrame(data, columns=columns)
-
-    # The query returns two kinds of row in one result, to keep the cost of a
-    # single scan. The query is a resource of this recipe, so it always ships
-    # at the same version as this script, and an unknown row_kind is a bug.
-    # Reading such a row as a DETAIL row would drop every coverage row and
-    # switch the coverage gate off without a word.
-    # This is sorted because the order in which a set prints is not stable
-    # across runs, and the unit test asserts this message. This uses str() to
-    # cast each kind because a row that omits row_kind gives NaN, and sorting
-    # a NaN next to a string raises.
-    unexpected = sorted(
-        str(kind) for kind in set(df["row_kind"].unique()) - {"DETAIL", "COVERAGE"}
-    )
-    assert not unexpected, f"unexpected row_kind: {unexpected}"
-
-    is_coverage = df["row_kind"] == "COVERAGE"
-    detail = df[~is_coverage]
-    coverage = df[is_coverage]
-
-    anomalies = analyze_dev_vs_prod(detail, coverage, parsed.alpha, now())
-    output = {
-        "anomalies": anomalies,
-        "summary_html": format_summary_html(anomalies) + format_coverage_html(coverage),
-    }
+    detail, coverage = read_query_rows(parsed.input_json)
+    output = build_output(detail, coverage, parsed.alpha, now())
 
     with open(parsed.output_json, "w") as f:
         json.dump(output, f, indent=2)

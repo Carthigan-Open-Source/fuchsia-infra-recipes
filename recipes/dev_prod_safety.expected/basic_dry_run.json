@@ -173,6 +173,7 @@
       "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@      \"variant_hash\": \"variant-hash\"@@@",
       "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@    }@@@",
       "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@  ],@@@",
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@  \"shared_failure_tests\": 0,@@@",
       "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@  \"summary_html\": \"<h4>Dev vs Prod Statistically Significant Regressions (1)</h4>\"@@@",
       "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@}@@@",
       "@@@STEP_LOG_END@anomalies_detected.json_tmp_1@@@"
@@ -198,14 +199,11 @@
       "@@@STEP_LOG_LINE@anomalies.json@  }@@@",
       "@@@STEP_LOG_LINE@anomalies.json@]@@@",
       "@@@STEP_LOG_END@anomalies.json@@@",
-      "@@@SET_BUILD_PROPERTY@anomalies@[{\"detected_timestamp\": \"2026-09-18T00:00:00+00:00\", \"device_type\": \"Astro-arm64\", \"latest_failed_dev_build_id\": \"8700000000000000001\", \"latest_passed_prod_build_id\": \"8700000000000000002\", \"observed_rate\": 0.1, \"p_value\": 0.001, \"peer_rate\": 0.002, \"q_value\": 0.001, \"test_id\": \"test-A\", \"variant_hash\": \"variant-hash\"}]@@@"
+      "@@@SET_BUILD_PROPERTY@anomalies@[{\"detected_timestamp\": \"2026-09-18T00:00:00+00:00\", \"device_type\": \"Astro-arm64\", \"latest_failed_dev_build_id\": \"8700000000000000001\", \"latest_passed_prod_build_id\": \"8700000000000000002\", \"observed_rate\": 0.1, \"p_value\": 0.001, \"peer_rate\": 0.002, \"q_value\": 0.001, \"test_id\": \"test-A\", \"variant_hash\": \"variant-hash\"}]@@@",
+      "@@@STEP_WARNINGS@@@"
     ]
   },
   {
-    "failure": {
-      "failure": {},
-      "humanReason": "Dev-vs-Prod safety checks detected 1 regressions."
-    },
     "name": "$result"
   }
 ]

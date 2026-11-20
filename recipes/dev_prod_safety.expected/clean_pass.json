@@ -160,6 +160,7 @@
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@{@@@",
       "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@  \"anomalies\": [],@@@",
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@  \"shared_failure_tests\": 0,@@@",
       "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@  \"summary_html\": \"No statistically significant Dev vs Prod regressions detected.\"@@@",
       "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@}@@@",
       "@@@STEP_LOG_END@anomalies_detected.json_tmp_1@@@"

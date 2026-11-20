@@ -9,7 +9,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import config_types, recipe_api, recipe_test_api, step_data
 
 from PB.recipes.fuchsia.dev_prod_safety import InputProperties
 
@@ -54,19 +54,8 @@ PROPERTIES = InputProperties
 @wrap_run_steps
 def RunSteps(api: DEPS, props: InputProperties) -> None:
     # 1. Run unit tests to verify statistical engine.
-    runner_test_py = api.resource("dev_prod_safety_runner_test.py")
     runner_spec = api.resource("dev_prod_safety_runner.vpython3")
-
-    api.step(
-        "Run Dev-vs-Prod unit tests",
-        [
-            "vpython3",
-            "-vpython-spec",
-            runner_spec,
-            runner_test_py,
-            "-v",
-        ],
-    )
+    run_unit_tests(api, runner_spec)
 
     # A run that is meant to upload must not skip the upload silently because
     # a destination property is missing. Check before the query runs.
@@ -87,27 +76,9 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
     # the builder runs on a Monday.
     lookback_hours = props.lookback_hours or 72
 
-    # 2. Load the SQL query from resource directory.
-    sql_path = api.resource("query_dev_vs_prod.sql")
-    sql_query = api.file.read_text("Read Dev-vs-Prod SQL Query", sql_path)
-
-    # The bigquery module has no query parameter support, so the window is
-    # substituted here. Fail loudly if the placeholder is gone, rather than
-    # run a query with the wrong window.
-    placeholder = "@lookback_hours"
-    assert placeholder in sql_query, f"{placeholder} missing from the SQL query"
-    sql_query = sql_query.replace(placeholder, str(lookback_hours))
-
-    # BigQuery query jobs must execute under fuchsia-infra where builder service
-    # accounts have IAM job permissions.
-    api.bigquery.project = "fuchsia-infra"
-
-    # Allocate temporary paths.
-    raw_data_path = api.path.mkstemp("bq_raw_data.json")
+    # 2-3. Load the SQL query, and fetch Dev-vs-Prod data from BigQuery.
+    raw_data_path = run_query(api, lookback_hours)
     results_out_path = api.path.mkstemp("anomalies_detected.json")
-
-    # 3. Fetch Dev-vs-Prod data from BigQuery.
-    api.bigquery.query("Query Dev-vs-Prod telemetry", sql_query, raw_data_path)
 
     # 4. Run the Fisher exact safety check using vpython3.
     runner_py = api.resource("dev_prod_safety_runner.py")
@@ -130,15 +101,67 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
 
     # 5. Read output results and present summary.
     results = api.file.read_json("Read detected anomalies", results_out_path)
-    anomalies = results["anomalies"]
-    summary_html = results["summary_html"]
+    summary_step = present_summary(api, results)
 
+    # 6-7. Upload the anomalies, and fail the builder if there are any.
+    report_anomalies(api, props, results, summary_step)
+
+
+def run_unit_tests(api: DEPS, runner_spec: config_types.Path) -> None:
+    """Run the runner's unit tests, so a broken runner fails before the query."""
+    api.step(
+        "Run Dev-vs-Prod unit tests",
+        [
+            "vpython3",
+            "-vpython-spec",
+            runner_spec,
+            api.resource("dev_prod_safety_runner_test.py"),
+            "-v",
+        ],
+    )
+
+
+def run_query(api: DEPS, lookback_hours: int) -> config_types.Path:
+    """Run the Dev vs Prod query, and return the path of its result."""
+    sql_path = api.resource("query_dev_vs_prod.sql")
+    sql_query = api.file.read_text("Read Dev-vs-Prod SQL Query", sql_path)
+
+    # The bigquery module has no query parameter support, so the window is
+    # substituted here. Fail loudly if the placeholder is gone, rather than
+    # run a query with the wrong window.
+    placeholder = "@lookback_hours"
+    assert placeholder in sql_query, f"{placeholder} missing from the SQL query"
+    sql_query = sql_query.replace(placeholder, str(lookback_hours))
+
+    # BigQuery query jobs must execute under fuchsia-infra where builder service
+    # accounts have IAM job permissions.
+    api.bigquery.project = "fuchsia-infra"
+
+    raw_data_path = api.path.mkstemp("bq_raw_data.json")
+    api.bigquery.query("Query Dev-vs-Prod telemetry", sql_query, raw_data_path)
+    return raw_data_path
+
+
+def present_summary(api: DEPS, results: dict) -> step_data.StepData:
+    """Show the runner's report and anomalies on a summary step."""
+    anomalies = results["anomalies"]
     summary_step = api.step.empty("Dev-vs-Prod Safety Summary")
     summary_step.presentation.properties["anomalies"] = anomalies
     summary_step.presentation.logs["anomalies.json"] = api.json.dumps(
         anomalies, indent=2
     )
-    summary_step.presentation.step_text = summary_html
+    summary_step.presentation.step_text = results["summary_html"]
+    return summary_step
+
+
+def report_anomalies(
+    api: DEPS,
+    props: InputProperties,
+    results: dict,
+    summary_step: step_data.StepData,
+) -> None:
+    """Upload the anomalies, and fail the builder if there are any."""
+    anomalies = results["anomalies"]
 
     # 6. Upload detected anomalies to the BigQuery destination table.
     if not props.dry_run and anomalies:
@@ -150,11 +173,22 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
             rows=anomalies,
         )
 
-    # 7. Fail the builder if any regressions were detected.
-    if anomalies:
-        raise api.step.StepFailure(
-            f"Dev-vs-Prod safety checks detected {len(anomalies)} regressions."
-        )
+    # 7. Fail the builder if any regressions were detected. A dry run is the
+    # CQ tryjob, which only has to prove that the recipe runs. It marks the
+    # summary as a warning instead, so a real Dev regression does not block
+    # an unrelated recipe CL.
+    if anomalies and props.dry_run:
+        summary_step.presentation.status = api.step.WARNING
+    elif anomalies:
+        message = f"Dev-vs-Prod safety checks detected {len(anomalies)} regressions."
+        # One Dev problem can fail many tests in the same builds. Say so, so
+        # that a large count does not read as many separate regressions.
+        if results["shared_failure_tests"]:
+            message += (
+                f" {results['shared_failure_tests']} of them failed together "
+                "in the same Dev builds; see the summary."
+            )
+        raise api.step.StepFailure(message)
 
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
@@ -208,6 +242,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     mock_results = {
         "anomalies": mock_anomalies,
+        "shared_failure_tests": 0,
         "summary_html": (
             "<h4>Dev vs Prod Statistically Significant Regressions (1)</h4>"
         ),
@@ -215,26 +250,40 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     mock_clean_results = {
         "anomalies": [],
+        "shared_failure_tests": 0,
         "summary_html": (
             "No statistically significant Dev vs Prod regressions detected."
         ),
     }
 
+    def mocked_steps(results: dict) -> recipe_test_api.TestData:
+        """Mock the query, the query data and the runner output."""
+        return (
+            api.step_data(
+                "Read Dev-vs-Prod SQL Query",
+                api.file.read_text(MOCK_SQL),
+            )
+            + api.step_data(
+                "Query Dev-vs-Prod telemetry",
+                stdout=api.raw_io.output_text(api.json.dumps(mock_bq_data)),
+            )
+            + api.step_data(
+                "Read detected anomalies",
+                api.file.read_json(results),
+            )
+        )
+
+    upload_props = InputProperties(
+        dry_run=False,
+        dest_bigquery_project="fuchsia-infra-monitoring-prod",
+        dest_bigquery_dataset="failure_anomalies",
+        dest_bigquery_table="dev_prod_anomalies",
+    )
+
     yield (
-        api.test("basic_dry_run", status="FAILURE")
+        api.test("basic_dry_run")
         + api.properties(InputProperties(dry_run=True))
-        + api.step_data(
-            "Read Dev-vs-Prod SQL Query",
-            api.file.read_text(MOCK_SQL),
-        )
-        + api.step_data(
-            "Query Dev-vs-Prod telemetry",
-            stdout=api.raw_io.output_text(api.json.dumps(mock_bq_data)),
-        )
-        + api.step_data(
-            "Read detected anomalies",
-            api.file.read_json(mock_results),
-        )
+        + mocked_steps(mock_results)
     )
 
     yield (
@@ -248,33 +297,26 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 lookback_hours=48,
             )
         )
-        + api.step_data(
-            "Read Dev-vs-Prod SQL Query",
-            api.file.read_text(MOCK_SQL),
-        )
-        + api.step_data(
-            "Query Dev-vs-Prod telemetry",
-            stdout=api.raw_io.output_text(api.json.dumps(mock_bq_data)),
-        )
-        + api.step_data(
-            "Read detected anomalies",
-            api.file.read_json(mock_results),
-        )
+        + mocked_steps(mock_results)
+    )
+
+    # Two tests that failed in the same Dev builds. The build summary says so.
+    mock_shared_results = {
+        "anomalies": [
+            mock_anomalies[0],
+            {**mock_anomalies[0], "test_id": "test-B"},
+        ],
+        "shared_failure_tests": 2,
+        "summary_html": "<h4>Shared Dev Failures (1)</h4>",
+    }
+    yield (
+        api.test("shared_failures", status="FAILURE")
+        + api.properties(upload_props)
+        + mocked_steps(mock_shared_results)
     )
 
     yield (
         api.test("clean_pass")
         + api.properties(InputProperties(dry_run=True))
-        + api.step_data(
-            "Read Dev-vs-Prod SQL Query",
-            api.file.read_text(MOCK_SQL),
-        )
-        + api.step_data(
-            "Query Dev-vs-Prod telemetry",
-            stdout=api.raw_io.output_text(api.json.dumps(mock_bq_data)),
-        )
-        + api.step_data(
-            "Read detected anomalies",
-            api.file.read_json(mock_clean_results),
-        )
+        + mocked_steps(mock_clean_results)
     )
