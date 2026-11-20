@@ -84,6 +84,7 @@ class SubbuildResult:
     build_id: str
     url: str | None = None
     build_proto: build_pb2.Build | None = None
+    bot_died_pre_bbagent: bool = False
 
     def __post_init__(self) -> None:
         self.build_id = str(self.build_id)
@@ -647,15 +648,25 @@ class SubbuildApi(recipe_api.RecipeApi):
                 f"wait for {pluralize('task', failed_build_tasks_ids)} to complete",
                 failed_build_tasks_ids,
             )
-        builds = {
-            str(build.id): SubbuildResult(
-                builder=build.builder.builder, build_id=build.id, build_proto=build
+        subbuilds = {}
+        for build in builds.values():
+            if not (build.status & common_pb2.ENDED_MASK):
+                continue
+            is_pre_bbagent_bot_died = (
+                build.status == common_pb2.INFRA_FAILURE
+                and "Task bot died" in build.summary_markdown
+                and not build.HasField("start_time")
             )
-            for build in builds.values()
-            if build.status & common_pb2.ENDED_MASK
-        }
+            if is_pre_bbagent_bot_died:
+                build.summary_markdown = f"{build.summary_markdown.strip()} (before bbagent started; 0 steps executed)"
+            subbuilds[str(build.id)] = SubbuildResult(
+                builder=build.builder.builder,
+                build_id=build.id,
+                build_proto=build,
+                bot_died_pre_bbagent=is_pre_bbagent_bot_died,
+            )
         return collections.OrderedDict(
-            sorted(builds.items(), key=lambda item: (item[1].builder, item[0]))
+            sorted(subbuilds.items(), key=lambda item: (item[1].builder, item[0]))
         )
 
     def get_property(self, build_proto: build_pb2.Build, property_name: str) -> Any:

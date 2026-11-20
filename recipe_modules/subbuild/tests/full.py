@@ -8,7 +8,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Any
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.recipe_modules.fuchsia.subbuild.tests.full import InputProperties
@@ -70,8 +70,13 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
     with api.step.nest("collect builds", status="last") as presentation:
         builds = api.subbuild.collect([build.build_id for build in builds.values()])
         for build in builds.values():
+            if build.bot_died_pre_bbagent:
+                presentation.properties["subbuild_bot_died_pre_bbagent"] = True
             if build.build_proto.status != common_pb2.SUCCESS:
-                raise api.step.StepFailure(f"build {build.build_id} failed")
+                msg = f"build {build.build_id} failed"
+                if build.build_proto.summary_markdown:
+                    msg += f": {build.build_proto.summary_markdown}"
+                raise api.step.StepFailure(msg)
             assert api.subbuild.get_property(
                 build.build_proto, "test_orchestration_inputs_hash"
             )
@@ -1385,4 +1390,64 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             launch_step="launch builds",
             collect_step="collect builds",
         )
+    )
+
+    bot_died_subbuild = api.subbuild.ci_build_message(
+        build_id=8945511751514863189,
+        builder="builder-subbuild1",
+        status="INFRA_FAILURE",
+    )
+    bot_died_subbuild.summary_markdown = "Task bot died."
+
+    unended_subbuild = api.subbuild.ci_build_message(
+        build_id=8945511751514863190,
+        builder="builder-subbuild2",
+        status="STARTED",
+    )
+
+    yield (
+        api.buildbucket_util.test("collect_bot_died_pre_bbagent", status="FAILURE")
+        + properties()
+        + api.subbuild.child_build_steps(
+            builds=[bot_died_subbuild, unended_subbuild],
+            launch_step="launch builds",
+            collect_step="collect builds",
+        )
+        + api.post_process(
+            post_process.PropertyEquals,
+            "subbuild_bot_died_pre_bbagent",
+            True,
+        )
+        + api.post_process(
+            post_process.SummaryMarkdownRE,
+            r"Task bot died\. \(before bbagent started; 0 steps executed\)",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    bot_died_post_bbagent_subbuild = api.subbuild.ci_build_message(
+        build_id=8945511751514863191,
+        builder="builder-subbuild1",
+        status="INFRA_FAILURE",
+        start_time=1527292218,
+        summary_markdown="Task bot died.",
+    )
+
+    yield (
+        api.buildbucket_util.test("collect_bot_died_post_bbagent", status="FAILURE")
+        + properties(builder_names=["builder-subbuild1"])
+        + api.subbuild.child_build_steps(
+            builds=[bot_died_post_bbagent_subbuild],
+            launch_step="launch builds",
+            collect_step="collect builds",
+        )
+        + api.post_process(
+            post_process.PropertiesDoNotContain,
+            "subbuild_bot_died_pre_bbagent",
+        )
+        + api.post_process(
+            post_process.SummaryMarkdown,
+            "build 8945511751514863191 failed: Task bot died.",
+        )
+        + api.post_process(post_process.DropExpectation)
     )

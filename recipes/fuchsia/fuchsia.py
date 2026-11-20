@@ -738,7 +738,10 @@ def run_build_steps(
             # (http://go/tq-culprit-finder).
             presentation.properties["child_build_id"] = str(build_id)
         builds = api.subbuild.collect([build_id], extra_fields=extra_fields)
-        output_build = builds[build_id].build_proto
+        subbuild_result = builds[build_id]
+        output_build = subbuild_result.build_proto
+        if subbuild_result.bot_died_pre_bbagent:
+            presentation.properties["subbuild_bot_died_pre_bbagent"] = True
 
     # Copy various output properties from the child build to the parent so that
     # tools don't need to look up the child build in order to get these values.
@@ -2656,6 +2659,54 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         api.buildbucket_util.test("build_infra_failure", status="INFRA_FAILURE")
         + properties(artifact_gcs_bucket="gcs-bucket")
         + api.subbuild.child_build_steps(builds=[infra_failure_child_build])
+    )
+
+    bot_died_pre_bbagent_child_build = api.subbuild.ci_build_message(
+        builder="builder-subbuild",
+        status="INFRA_FAILURE",
+    )
+    bot_died_pre_bbagent_child_build.summary_markdown = "Task bot died."
+
+    yield (
+        api.buildbucket_util.test(
+            "build_infra_failure_bot_died_pre_bbagent", status="INFRA_FAILURE"
+        )
+        + properties(artifact_gcs_bucket="gcs-bucket")
+        + api.subbuild.child_build_steps(builds=[bot_died_pre_bbagent_child_build])
+        + api.post_process(
+            post_process.PropertyEquals,
+            "subbuild_bot_died_pre_bbagent",
+            True,
+        )
+        + api.post_process(
+            post_process.SummaryMarkdownRE,
+            r"Task bot died\. \(before bbagent started; 0 steps executed\)",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    bot_died_post_bbagent_child_build = api.subbuild.ci_build_message(
+        builder="builder-subbuild",
+        status="INFRA_FAILURE",
+        start_time=1527292218,
+        summary_markdown="Task bot died.",
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "build_infra_failure_bot_died_post_bbagent", status="INFRA_FAILURE"
+        )
+        + properties(artifact_gcs_bucket="gcs-bucket")
+        + api.subbuild.child_build_steps(builds=[bot_died_post_bbagent_child_build])
+        + api.post_process(
+            post_process.PropertiesDoNotContain,
+            "subbuild_bot_died_pre_bbagent",
+        )
+        + api.post_process(
+            post_process.SummaryMarkdownRE,
+            r"raised infra failure: Task bot died\.$",
+        )
+        + api.post_process(post_process.DropExpectation)
     )
 
     yield (
