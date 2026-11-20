@@ -107,6 +107,10 @@ message InputProperties {
     string catapult_dashboard_bot = 17;
     bool perf_publish_multi_device_builder = 18;
     string host_device_type = 19;
+
+    // Whether the first shard contains only tests that produce performance
+    // results.
+    bool is_perf = 20;
 }
 """
 
@@ -207,6 +211,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
             service_account="foo@bar.com",
             timeout_secs=props.task_timeout_secs or 1800,
             is_boot_test=props.use_product_bundle,
+            is_perf=props.is_perf,
             cipd_packages=[
                 {
                     "name": "emu_package",
@@ -431,6 +436,7 @@ Change-Id: I1c8bba9e37aac395db3c83988ec27d8567ab5c89
                 catapult_dashboard_master="example.fuchsia.global.ci",
                 catapult_dashboard_bot="example-core.x64-nuc",
                 perf_publish_multi_device_builder=True,
+                is_perf=True,
             )
         )
     )

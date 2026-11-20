@@ -783,7 +783,9 @@ class Task(swarming_retry_api.TriggeredTask):
         # in-task testrunner retries are disabled (whole-shard perf/isolated
         # retries or boot tests).
         self.retry_to_deflake = (
-            retry_task_on_test_failure or tags.get("is_boot_test", "false") == "true"
+            retry_task_on_test_failure
+            or tags.get("is_boot_test", "false") == "true"
+            or tags.get("is_perf", "false") == "true"
         )
         # Abort on test failures that are likely due to the change being tested
         # to decrease true rejection time.

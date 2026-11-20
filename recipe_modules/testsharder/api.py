@@ -64,6 +64,10 @@ class Shard:
     # Whether the test is a boot test.
     is_boot_test: bool = False
 
+    # Whether this shard contains only tests that produce performance results.
+    # Test failures in these shards are retried by re-running the whole shard.
+    is_perf: bool = False
+
     # A summary containing the test results of this shard.
     summary_if_skipped: dict = dataclasses.field(default_factory=dict)
 
@@ -115,6 +119,7 @@ class Shard:
             timeout_secs=jsond.get("timeout_secs", 0),
             expects_ssh=jsond.get("expects_ssh", False),
             is_boot_test=jsond.get("is_boot_test", False),
+            is_perf=jsond.get("is_perf", False),
             summary_if_skipped=jsond.get("summary_if_skipped", {}),
             cipd_packages=jsond.get("cipd_packages", ()),
             bot_dimensions=jsond.get("bot_dimensions", {}),

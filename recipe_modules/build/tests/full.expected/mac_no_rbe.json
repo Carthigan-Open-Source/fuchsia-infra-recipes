@@ -2834,6 +2834,7 @@
       "@@@STEP_LOG_LINE@json.output@    \"experiment_specs\": [],@@@",
       "@@@STEP_LOG_LINE@json.output@    \"host_cpu\": \"x64\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"is_boot_test\": false,@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"is_perf\": false,@@@",
       "@@@STEP_LOG_LINE@json.output@    \"name\": \"Vim2\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"relative_cwd\": \"out/not-default\",@@@",
       "@@@STEP_LOG_LINE@json.output@    \"skippable\": false,@@@",

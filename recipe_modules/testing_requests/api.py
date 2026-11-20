@@ -574,6 +574,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             self.TEST_ENVIRONMENT_TAG_NAME: shard.env_name,
             "variants": build_results.set_metadata.variants,
             "is_boot_test": "true" if shard.is_boot_test else "false",
+            "is_perf": "true" if shard.is_perf else "false",
         }
 
         formatted_tags = {}

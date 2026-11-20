@@ -368,6 +368,8 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     # fuchsia-0001 has tests that always fail.
     # fuchsia-0002 always times out.
     # fuchsia-0003 has tests that fail the first time but pass the second time.
+    # fuchsia-0004 (a boot test) and perf:fuchsia-0005 (a perf shard) have
+    # regular test failures the first time, and are retried as whole shards.
     yield (
         api.buildbucket_util.test("mixed_failure", status="FAILURE")
         + api.properties(InputProperties(max_attempts=2))
@@ -400,6 +402,12 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                     is_boot_test=True,
                     env_name="NUC-x64",
                 ),
+                api.testsharder.shard(
+                    name="perf:fuchsia-0005",
+                    dimensions=dict(device_type="NUC"),
+                    is_perf=True,
+                    env_name="NUC-x64",
+                ),
             ],
         )
         + api.testing.task_retry_step_data(
@@ -430,6 +438,11 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                     name="fuchsia-0004",
                     outputs=test_task_outputs,
                 ),
+                api.swarming.task_result(
+                    id="1110",
+                    name="perf:fuchsia-0005",
+                    outputs=test_task_outputs,
+                ),
             ],
             iteration=0,
         )
@@ -454,6 +467,11 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 api.swarming.task_result(
                     id="1011",
                     name="fuchsia-0004",
+                    outputs=test_task_outputs,
+                ),
+                api.swarming.task_result(
+                    id="1111",
+                    name="perf:fuchsia-0005",
                     outputs=test_task_outputs,
                 ),
             ],
@@ -496,8 +514,23 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             shard_name="fuchsia-0004",
             iteration=1,
         )
+        + api.testing.test_step_data(
+            shard_name="perf:fuchsia-0005",
+            failure=True,
+            iteration=0,
+        )
+        + api.testing.test_step_data(
+            shard_name="perf:fuchsia-0005",
+            iteration=1,
+        )
         + api.post_process(post_process.StepFailure, "failures.fuchsia-0001")
         + api.post_process(post_process.StepFailure, "failures.fuchsia-0002")
+        # The perf shard is retried after a regular test failure, and passes.
+        + api.post_process(
+            post_process.MustRun,
+            "launch/collect.1.launch.perf:fuchsia-0005 (attempt 1).trigger",
+        )
+        + api.post_process(post_process.DoesNotRun, "failures.perf:fuchsia-0005")
         + api.post_process(
             post_process.SummaryMarkdown,
             "2 tests failed:\n\n- `goodbye`\n- `hello`",
