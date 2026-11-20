@@ -247,48 +247,51 @@ class TestRunPipeline(unittest.TestCase):
         self.assertLessEqual(anomaly["q_value"], 0.05)
 
     def test_detects_bad_bot_with_compressed_healthy_peers(self) -> None:
-        """Assert that single-row summary records for zero-failure healthy bots are correctly processed."""
+        """Assert that healthy bots given as summary rows plus a daily pool are processed.
+
+        Like query_bad_devices.sql, each zero-failure bot has one undated
+        summary row (used by the chi-squared test), and their daily runs are
+        summed into healthy pool rows with no bot_id (used as same-date peers).
+        """
+        base = {
+            "test_id": "test-compressed-peers",
+            "variant_hash": "v1",
+            "project": "turquoise",
+            "builder": "ci-builder",
+            "test_environment": "Nelson",
+        }
         records = [
-            # Compressed single-row healthy peers
             {
-                "bot_id": "bot-1",
-                "test_id": "test-compressed-peers",
-                "variant_hash": "v1",
-                "project": "turquoise",
-                "builder": "ci-builder",
-                "test_environment": "Nelson",
-                "run_date": "2026-08-20",
+                **base,
+                "bot_id": bot_id,
+                "run_date": None,
                 "passes": 1000,
                 "failures": 0,
                 "total_tasks": 1000,
-                "latest_failed_task_id": "",
-                "latest_failed_build_id": "",
-            },
-            {
-                "bot_id": "bot-2",
-                "test_id": "test-compressed-peers",
-                "variant_hash": "v1",
-                "project": "turquoise",
-                "builder": "ci-builder",
-                "test_environment": "Nelson",
-                "run_date": "2026-08-20",
-                "passes": 1000,
-                "failures": 0,
-                "total_tasks": 1000,
-                "latest_failed_task_id": "",
-                "latest_failed_build_id": "",
-            },
+                "latest_failed_task_id": None,
+                "latest_failed_build_id": None,
+            }
+            for bot_id in ["bot-1", "bot-2"]
         ]
-        # Failing bot with full daily timeline
         for i in range(1, 11):
+            # Healthy pool: bot-1 and bot-2 together pass 200 runs a day.
             records.append(
                 {
+                    **base,
+                    "bot_id": None,
+                    "run_date": f"2026-08-{i:02d}",
+                    "passes": 200,
+                    "failures": 0,
+                    "total_tasks": 200,
+                    "latest_failed_task_id": None,
+                    "latest_failed_build_id": None,
+                }
+            )
+            # Failing bot with full daily timeline.
+            records.append(
+                {
+                    **base,
                     "bot_id": "bot-failing",
-                    "test_id": "test-compressed-peers",
-                    "variant_hash": "v1",
-                    "project": "turquoise",
-                    "builder": "ci-builder",
-                    "test_environment": "Nelson",
                     "run_date": f"2026-08-{i:02d}",
                     "passes": 20,
                     "failures": 80,
@@ -302,10 +305,123 @@ class TestRunPipeline(unittest.TestCase):
         anomalies = bad_devices_runner.run_pipeline(df, alpha=0.05)
         self.assertEqual(len(anomalies), 1)
         anomaly = anomalies[0]
-        self.assertEqual(anomaly["bot_id"], "bot-failing")
-        self.assertEqual(anomaly["status"], "FAILING")
-        self.assertEqual(anomaly["latest_failed_task_id"], "task-10")
-        self.assertEqual(anomaly["latest_failed_build_id"], "build-10")
+        anomaly.pop("detected_timestamp")
+        self.assertEqual(
+            anomaly,
+            {
+                "bot_id": "bot-failing",
+                "test_id": "test-compressed-peers",
+                "variant_hash": "v1",
+                "test_environment": "Nelson",
+                "builder": "ci-builder",
+                "project": "turquoise",
+                "observed_rate": 0.8,
+                # 800 failures out of 3000 runs (bot-failing plus the pool).
+                "peer_rate": 800 / 3000,
+                "statistical_residual": anomaly["statistical_residual"],
+                "q_value": 0.0,
+                "stable_window_days": 10,
+                "latest_failed_task_id": "task-10",
+                "latest_failed_build_id": "build-10",
+                "status": "FAILING",
+            },
+        )
+        self.assertAlmostEqual(anomaly["statistical_residual"], 46.70993665)
+
+    def test_fleet_wide_break_not_flagged(self) -> None:
+        """A test that breaks on every bot does not flag the bot with a clean history.
+
+        bot-clean never failed before day 22, so BOCD cuts its window at the
+        break (7 days of 100% failures). The flaky bots failed now and then
+        before the break, so BOCD keeps their whole 28 days. Comparing those
+        windows directly gives bot-clean 100% vs about 31% for its peers, even
+        though every bot fails 100% since day 22. On the same dates, bot-clean
+        is no worse than its peers.
+        """
+        records = []
+        for day in range(1, 29):
+            broken = day >= 22
+            runs = {"bot-clean": (0, 2) if broken else (2, 0)}
+            for bot_id in ["bot-flaky-1", "bot-flaky-2", "bot-flaky-3"]:
+                if broken:
+                    runs[bot_id] = (0, 1)
+                elif day % 4 == 0:
+                    runs[bot_id] = (1, 1)
+                else:
+                    runs[bot_id] = (2, 0)
+            for bot_id, (passes, failures) in runs.items():
+                records.append(
+                    {
+                        "bot_id": bot_id,
+                        "test_id": "test-revive",
+                        "variant_hash": "v1",
+                        "project": "turquoise",
+                        "builder": "ci-builder",
+                        "test_environment": "Sorrel",
+                        "run_date": f"2026-09-{day:02d}",
+                        "passes": passes,
+                        "failures": failures,
+                        "total_tasks": passes + failures,
+                        "latest_failed_task_id": f"task-{day}" if failures else "",
+                        "latest_failed_build_id": f"build-{day}" if failures else "",
+                    }
+                )
+
+        df = pd.DataFrame(records)
+        windows = {
+            bot_id: bad_devices_runner.run_forward_bocd(group.sort_values("run_date"))
+            for bot_id, group in df.groupby("bot_id")
+        }
+        self.assertEqual(
+            windows,
+            {"bot-clean": 7, "bot-flaky-1": 28, "bot-flaky-2": 28, "bot-flaky-3": 28},
+        )
+        self.assertEqual(bad_devices_runner.run_pipeline(df, alpha=0.05), [])
+
+    def test_same_date_peer_counts(self) -> None:
+        peer_rows = pd.DataFrame(
+            [
+                {
+                    "bot_id": "bot-a",
+                    "run_date": "2026-09-01",
+                    "passes": 5,
+                    "failures": 0,
+                },
+                {
+                    "bot_id": "bot-a",
+                    "run_date": "2026-09-03",
+                    "passes": 0,
+                    "failures": 2,
+                },
+                {
+                    "bot_id": "bot-b",
+                    "run_date": "2026-09-02",
+                    "passes": 3,
+                    "failures": 1,
+                },
+                {
+                    "bot_id": "bot-b",
+                    "run_date": "2026-09-03",
+                    "passes": 1,
+                    "failures": 4,
+                },
+                # Healthy pool row.
+                {"bot_id": None, "run_date": "2026-09-03", "passes": 7, "failures": 0},
+            ]
+        )
+        # bot-a's own runs and runs before its window are not counted.
+        self.assertEqual(
+            bad_devices_runner.same_date_peer_counts(peer_rows, "bot-a", "2026-09-02"),
+            (3 + 1 + 7, 1 + 4),
+        )
+        # Nullable StringDtype (pd.NA) must still include the healthy pool row.
+        nullable_rows = peer_rows.astype({"bot_id": "string"})
+        self.assertEqual(
+            bad_devices_runner.same_date_peer_counts(
+                nullable_rows, "bot-a", "2026-09-02"
+            ),
+            (3 + 1 + 7, 1 + 4),
+        )
 
     def test_detects_recovering_bot_status(self) -> None:
         # bot-bad experiences a 10% failure rate on Days 1-9, but on Day 10 has

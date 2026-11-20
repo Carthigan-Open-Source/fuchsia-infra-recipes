@@ -10,7 +10,8 @@ This module implements a two-stage statistical anomaly detection pipeline:
    identify the most recent stable window of performance.
 2. Two-dimensional Chi-Squared contingency table analysis with Benjamini-
    Hochberg False Discovery Rate (FDR) control to identify bots whose failure
-   rates significantly exceed their peer baseline.
+   rates significantly exceed their peer baseline. Each bot is compared with
+   its peers' runs on the same dates as the bot's stable window.
 
 References:
 - Design Document:
@@ -151,172 +152,211 @@ def _get_latest_id(slice_df: pd.DataFrame, field_name: str) -> str:
     return str(items[-1]) if items else ""
 
 
-def run_pipeline(df: pd.DataFrame, alpha: float) -> list[dict]:
-    """Execute the Forward BOCD + Peer Chi-Squared/Fisher anomaly detection pipeline."""
-    group_results = []
+def same_date_peer_counts(
+    peer_rows: pd.DataFrame, bot_id: str, window_start: str
+) -> tuple[int, int]:
+    """Sum the peers' passes and failures on the dates of a bot's stable window.
 
-    # For each test/variant, find bots whose behaviour on that test deviates significantly from the peer norm.
-    for (test_id, variant_hash), group in df.groupby(["test_id", "variant_hash"]):
-        n_bots = len(group["bot_id"].unique())
-        if n_bots < 2:
-            continue
+    Each bot has its own BOCD window. Comparing a bot's window with its peers'
+    own windows mixes time periods: if a test breaks on every bot, a bot whose
+    window starts at the break looks worse than peers whose windows still hold
+    passes from before the break. Comparing on the same dates avoids this.
+    """
+    peers = peer_rows[
+        (peer_rows["bot_id"].isna() | (peer_rows["bot_id"] != bot_id))
+        & (peer_rows["run_date"] >= window_start)
+    ]
+    return int(peers["passes"].sum()), int(peers["failures"].sum())
 
-        bot_stable_data = {}
 
-        for bot_id, bot_group in group.groupby("bot_id"):
-            bot_group_sorted = bot_group.sort_values("run_date").copy()
-            r_max = run_forward_bocd(bot_group_sorted)
-            stable_slice = bot_group_sorted.iloc[-r_max:]
+def _compute_bot_stable_data(group: pd.DataFrame) -> dict[str, dict]:
+    """Run Forward BOCD on each bot in a test/variant group to get stable window stats."""
+    bot_stable_data = {}
+    for bot_id, bot_group in group.groupby("bot_id"):
+        bot_group_sorted = bot_group.sort_values("run_date").copy()
+        r_max = run_forward_bocd(bot_group_sorted)
+        stable_slice = bot_group_sorted.iloc[-r_max:]
 
-            # In LUCI, variant_hash is a deterministic hash of variant dimensions,
-            # so all rows with the same variant_hash share identical builder and environment.
-            last_row = bot_group_sorted.iloc[-1]
-            passes = stable_slice["passes"].sum()
-            failures = stable_slice["failures"].sum()
-            total_runs = passes + failures
-            # A bot is considered "RECOVERING" if its most recent active day had 0 failures,
-            # indicating that recent tests are passing while the historical changepoint window
-            # still contains failures from the earlier outage.
-            recent_fails = last_row["failures"]
-            status = "RECOVERING" if recent_fails == 0 else "FAILING"
+        # In LUCI, variant_hash is a deterministic hash of variant dimensions,
+        # so all rows with the same variant_hash share identical builder and environment.
+        last_row = bot_group_sorted.iloc[-1]
+        passes = stable_slice["passes"].sum()
+        failures = stable_slice["failures"].sum()
+        # A bot is considered "RECOVERING" if its most recent active day had 0 failures,
+        # indicating that recent tests are passing while the historical changepoint window
+        # still contains failures from the earlier outage.
+        status = "RECOVERING" if last_row["failures"] == 0 else "FAILING"
 
-            latest_task_id = _get_latest_id(stable_slice, "latest_failed_task_id")
-            latest_build_id = _get_latest_id(stable_slice, "latest_failed_build_id")
+        bot_stable_data[bot_id] = {
+            "passes": passes,
+            "failures": failures,
+            "total": passes + failures,
+            "project": last_row["project"],
+            "builder": last_row["builder"],
+            "test_environment": last_row["test_environment"],
+            "stable_window_days": r_max,
+            "window_start": stable_slice["run_date"].iloc[0],
+            "status": status,
+            "latest_failed_task_id": _get_latest_id(
+                stable_slice, "latest_failed_task_id"
+            ),
+            "latest_failed_build_id": _get_latest_id(
+                stable_slice, "latest_failed_build_id"
+            ),
+        }
+    return bot_stable_data
 
-            bot_stable_data[bot_id] = {
-                "passes": passes,
-                "failures": failures,
-                "total": total_runs,
-                "project": last_row["project"],
-                "builder": last_row["builder"],
-                "test_environment": last_row["test_environment"],
-                "stable_window_days": r_max,
-                "status": status,
-                "latest_failed_task_id": latest_task_id,
-                "latest_failed_build_id": latest_build_id,
-            }
 
-        # We need at least two active bots to perform a peer comparison.
-        bot_ids = list(bot_stable_data.keys())
-        if len(bot_ids) < 2:
-            continue
+def _evaluate_test_group(
+    test_id: str,
+    variant_hash: str,
+    group: pd.DataFrame,
+    pool: pd.DataFrame,
+) -> dict | None:
+    """Run Step 1 Fisher/Chi-squared homogeneity test for one test/variant group."""
+    if len(group["bot_id"].unique()) < 2:
+        return None
 
-        table = np.array(
-            [
-                [bot_stable_data[bid]["passes"], bot_stable_data[bid]["failures"]]
-                for bid in bot_ids
-            ]
-        )
+    bot_stable_data = _compute_bot_stable_data(group)
+    # We need at least two active bots to perform a peer comparison.
+    bot_ids = list(bot_stable_data.keys())
+    if len(bot_ids) < 2:
+        return None
 
-        # If all compared devices had 100% success or 100% failure, or if any marginal sum is 0,
-        # there is zero variance across peers.
-        if np.any(table.sum(axis=0) == 0) or np.any(table.sum(axis=1) == 0):
-            continue
+    table = np.array(
+        [
+            [bot_stable_data[bid]["passes"], bot_stable_data[bid]["failures"]]
+            for bid in bot_ids
+        ]
+    )
+    # If all compared devices had 100% success or 100% failure, or if any marginal sum is 0,
+    # there is zero variance across peers.
+    if np.any(table.sum(axis=0) == 0) or np.any(table.sum(axis=1) == 0):
+        return None
 
-        try:
-            if len(bot_ids) == 2:
-                # Use Fisher's exact test for 2x2 contingency tables.
-                _, p_val = stats.fisher_exact(table)
-            else:
-                _, p_val, _, _ = stats.chi2_contingency(table, correction=False)
-        except ValueError:
-            continue
+    try:
+        if len(bot_ids) == 2:
+            # Use Fisher's exact test for 2x2 contingency tables.
+            _, p_val = stats.fisher_exact(table)
+        else:
+            _, p_val, _, _ = stats.chi2_contingency(table, correction=False)
+    except ValueError:
+        return None
 
-        # Expected cell frequencies under row/column independence:
-        row_sums = table.sum(axis=1)
-        col_sums = table.sum(axis=0)
-        total = table.sum()
-        assert total > 0
-        expected = np.outer(row_sums, col_sums) / total
+    # Dated runs that Step 2 can restrict to a bot's window: daily rows of
+    # bots with failures, plus the daily healthy pool.
+    peer_rows = pd.concat([group[group["run_date"].notna()], pool])
+    return {
+        "test_id": test_id,
+        "variant_hash": variant_hash,
+        "p_value": p_val,
+        "bot_stable_data": bot_stable_data,
+        "peer_rows": peer_rows,
+    }
 
-        group_results.append(
-            {
-                "test_id": test_id,
-                "variant_hash": variant_hash,
-                "p_value": p_val,
-                "bot_ids": bot_ids,
-                "table": table,
-                "expected": expected,
-                "bot_stable_data": bot_stable_data,
-            }
-        )
 
-    # Step 1: Apply Benjamini-Hochberg FDR correction across all test-variant groups
-    # to control false positive rates from multiple comparisons.
-    # Reference: https://en.wikipedia.org/wiki/False_discovery_rate#Benjamini%E2%80%93Hochberg_procedure
+def _apply_fdr_correction(group_results: list[dict], alpha: float) -> pd.DataFrame:
+    """Apply Benjamini-Hochberg FDR correction and return significant test groups.
+
+    Reference: https://en.wikipedia.org/wiki/False_discovery_rate#Benjamini%E2%80%93Hochberg_procedure
+    """
     g_df = pd.DataFrame(
         group_results,
         columns=[
             "test_id",
             "variant_hash",
             "p_value",
-            "bot_ids",
-            "table",
-            "expected",
             "bot_stable_data",
+            "peer_rows",
         ],
-    )
-    g_df = g_df.sort_values("p_value")
+    ).sort_values("p_value")
     m = len(g_df)
     g_df["rank"] = np.arange(1, m + 1)
     g_df["p_adj"] = g_df["p_value"] * m / g_df["rank"]
     g_df["q_value"] = g_df["p_adj"].iloc[::-1].cummin().iloc[::-1]
+    return g_df[g_df["q_value"] <= alpha]
 
-    sig_groups = g_df[g_df["q_value"] <= alpha]
 
-    # Step 2: For tests identified as having divergent behaviour across bots,
-    # evaluate individual bot standardized residuals to isolate which specific bots
-    # are experiencing elevated failure rates.
+def _find_group_anomalies(row: pd.Series, detected_timestamp: str) -> list[dict]:
+    """Run Step 2 standardized Pearson residual checks for one significant group."""
+    anomalies = []
+    q_val = row["q_value"]
+    for bot_id, bot_info in row["bot_stable_data"].items():
+        observed_fails = bot_info["failures"]
+        # A bot with no failures in its window cannot fail more often than
+        # its peers.
+        if observed_fails == 0:
+            continue
+
+        peer_passes, peer_fails = same_date_peer_counts(
+            row["peer_rows"], bot_id, bot_info["window_start"]
+        )
+        row_total = bot_info["total"]
+        col_total_fails = observed_fails + peer_fails
+        grand_total = row_total + peer_passes + peer_fails
+        expected_fails = row_total * col_total_fails / grand_total
+
+        residual = compute_pearson_residual(
+            observed_fails,
+            expected_fails,
+            row_total,
+            col_total_fails,
+            grand_total,
+        )
+
+        # Standardized Pearson residuals asymptotically follow N(0, 1) (Haberman, 1973:
+        # https://www.jstor.org/stable/2529686). Z = +1.96 corresponds to a two-tailed
+        # 95% confidence critical threshold (https://en.wikipedia.org/wiki/1.96).
+        if residual > 1.96:
+            anomalies.append(
+                {
+                    "bot_id": bot_id,
+                    "test_id": row["test_id"],
+                    "variant_hash": row["variant_hash"],
+                    "test_environment": bot_info["test_environment"],
+                    "builder": bot_info["builder"],
+                    "project": bot_info["project"],
+                    "observed_rate": observed_fails / row_total,
+                    "peer_rate": expected_fails / row_total,
+                    "statistical_residual": residual,
+                    "q_value": q_val,
+                    "stable_window_days": bot_info["stable_window_days"],
+                    "latest_failed_task_id": bot_info["latest_failed_task_id"],
+                    "latest_failed_build_id": bot_info["latest_failed_build_id"],
+                    "status": bot_info["status"],
+                    "detected_timestamp": detected_timestamp,
+                }
+            )
+    return anomalies
+
+
+def run_pipeline(df: pd.DataFrame, alpha: float) -> list[dict]:
+    """Execute the Forward BOCD + Peer Chi-Squared/Fisher anomaly detection pipeline."""
+    # Rows without a bot_id are the "healthy pool": for each test, variant and
+    # day, the summed runs of all bots with 0 failures in the lookback window
+    # (see query_bad_devices.sql). They are only used as same-date peers in
+    # Step 2. Those bots also have one undated 30-day summary row each, which
+    # Step 1 uses.
+    is_pool = df["bot_id"].isna()
+    # iter() is needed: dict() on a GroupBy would use its keys attribute.
+    pool_by_test = dict(iter(df[is_pool].groupby(["test_id", "variant_hash"])))
+    df = df[~is_pool]
+
+    # Step 1: Identify test/variant groups with divergent behaviour across bots.
+    group_results = []
+    for (test_id, variant_hash), group in df.groupby(["test_id", "variant_hash"]):
+        pool = pool_by_test.get((test_id, variant_hash), group.iloc[:0])
+        result = _evaluate_test_group(test_id, variant_hash, group, pool)
+        if result is not None:
+            group_results.append(result)
+
+    sig_groups = _apply_fdr_correction(group_results, alpha)
+
+    # Step 2: Evaluate individual bot standardized residuals within significant groups.
     anomalies = []
     detected_timestamp = datetime.datetime.now(datetime.UTC).isoformat()
-
     for _, row in sig_groups.iterrows():
-        bot_ids = row["bot_ids"]
-        table = row["table"]
-        expected = row["expected"]
-        q_val = row["q_value"]
-        bot_stable_data = row["bot_stable_data"]
-
-        grand_total = np.sum(table)
-        col_total_fails = np.sum(table[:, 1])
-
-        for i, bot_id in enumerate(bot_ids):
-            observed_fails = table[i, 1]
-            expected_fails = expected[i, 1]
-            row_total = table[i, 0] + table[i, 1]
-
-            residual = compute_pearson_residual(
-                observed_fails,
-                expected_fails,
-                row_total,
-                col_total_fails,
-                grand_total,
-            )
-
-            # Standardized Pearson residuals asymptotically follow N(0, 1) (Haberman, 1973:
-            # https://www.jstor.org/stable/2529686). Z = +1.96 corresponds to a two-tailed
-            # 95% confidence critical threshold (https://en.wikipedia.org/wiki/1.96).
-            if residual > 1.96:
-                bot_info = bot_stable_data[bot_id]
-                anomalies.append(
-                    {
-                        "bot_id": bot_id,
-                        "test_id": row["test_id"],
-                        "variant_hash": row["variant_hash"],
-                        "test_environment": bot_info["test_environment"],
-                        "builder": bot_info["builder"],
-                        "project": bot_info["project"],
-                        "observed_rate": bot_info["failures"] / bot_info["total"],
-                        "peer_rate": expected_fails / bot_info["total"],
-                        "statistical_residual": residual,
-                        "q_value": q_val,
-                        "stable_window_days": bot_info["stable_window_days"],
-                        "latest_failed_task_id": bot_info["latest_failed_task_id"],
-                        "latest_failed_build_id": bot_info["latest_failed_build_id"],
-                        "status": bot_info["status"],
-                        "detected_timestamp": detected_timestamp,
-                    }
-                )
+        anomalies.extend(_find_group_anomalies(row, detected_timestamp))
 
     return anomalies
 

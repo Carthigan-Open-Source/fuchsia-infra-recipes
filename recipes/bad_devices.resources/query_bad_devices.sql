@@ -90,6 +90,7 @@ bot_totals AS (
 -- peer bot across hundreds of tests produces an output payload that is too large
 -- for BigQuery data transfer. Since BOCD only needs daily granularity for bots with
 -- changepoints/failures, healthy peer bots can be represented by their 30-day totals.
+-- The summary rows have no run_date because they cover the whole lookback window.
 SELECT
   d.bot_id,
   d.test_id,
@@ -117,7 +118,7 @@ SELECT
   b.project,
   b.builder,
   b.test_environment,
-  CAST(CURRENT_DATE() AS STRING) AS run_date,
+  CAST(NULL AS STRING) AS run_date,
   b.total_passes AS passes,
   0 AS failures,
   b.total_tasks,
@@ -125,3 +126,29 @@ SELECT
   NULL AS latest_failed_build_id
 FROM bot_totals AS b
 WHERE b.total_failures = 0
+
+UNION ALL
+
+-- Step 4: Emit the daily "healthy pool": for each test, variant and day, the
+-- summed runs of all healthy peer bots, with no bot_id. The runner compares each
+-- bot with its peers on the same dates as the bot's stable window, so it needs
+-- the healthy peers' runs per day. One row per test and day is much smaller than
+-- one row per healthy bot and day.
+SELECT
+  CAST(NULL AS STRING) AS bot_id,
+  d.test_id,
+  d.variant_hash,
+  ANY_VALUE(b.project) AS project,
+  ANY_VALUE(b.builder) AS builder,
+  ANY_VALUE(b.test_environment) AS test_environment,
+  CAST(d.run_date AS STRING) AS run_date,
+  SUM(d.passes) AS passes,
+  0 AS failures,
+  SUM(d.total_tasks) AS total_tasks,
+  NULL AS latest_failed_task_id,
+  NULL AS latest_failed_build_id
+FROM daily_agg AS d
+INNER JOIN bot_totals AS b
+  USING (bot_id, test_id, variant_hash)
+WHERE b.total_failures = 0
+GROUP BY d.test_id, d.variant_hash, d.run_date
