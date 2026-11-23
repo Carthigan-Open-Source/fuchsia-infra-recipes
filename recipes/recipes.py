@@ -9,30 +9,38 @@ from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from PB.recipe_modules.fuchsia.recipe_testing import options as options_pb2
 from PB.recipes.fuchsia.recipes import InputProperties
 
 from RECIPE_MODULES.fuchsia import (
+    cipd_ensure as cipd_ensure_module,
     git_checkout as git_checkout_module,
+    python3 as python3_module,
     raw_result as raw_result_module,
     recipe_testing as recipe_testing_module,
 )
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.recipe_engine import (
     buildbucket as buildbucket_module,
+    context as context_module,
     defer as defer_module,
     properties as properties_module,
+    step as step_module,
 )
 
 
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
+    cipd_ensure: cipd_ensure_module.API
+    context: context_module.API
     defer: defer_module.API
     git_checkout: git_checkout_module.API
+    python3: python3_module.API
     raw_result: raw_result_module.API
     recipe_testing: recipe_testing_module.API
+    step: step_module.API
 
 
 @dataclass
@@ -59,10 +67,26 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         )
     )
     deferred.append(api.defer(api.recipe_testing.run_unit_tests, recipes_path))
+    deferred.append(api.defer(run_script_tests, api, recipes_path))
     api.defer.collect(deferred)
 
     if not props.unittest_only:
         api.recipe_testing.run_tests(recipes_path, opts=props.recipe_testing_options)
+
+
+def run_script_tests(api: DEPS, recipes_path: config_types.Path) -> None:
+    """Run Python unit tests for helper scripts."""
+    with api.step.nest("script unit tests"):
+        # cleanup_deps_test's TestRoundTrip shells out to ruff via shutil.which("ruff").
+        ruff_path = api.cipd_ensure(
+            recipes_path / "shac.ensure",
+            "fuchsia/third_party/ruff/${platform}",
+        )
+        with api.context(cwd=recipes_path, env_prefixes={"PATH": [ruff_path.parent]}):
+            api.python3(
+                "unittest",
+                ["-m", "unittest", "discover", "-s", "scripts", "-p", "*_test.py"],
+            )
 
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
