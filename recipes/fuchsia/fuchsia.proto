@@ -152,4 +152,9 @@ message InputProperties {
   // This is not usually passed in to builds, but it may be passed in to
   // reproduce a previously-used ordering.
   optional int32 random_test_order_in_shards_seed = 24;
+
+  // Whether to only run the test shards that contain tests that produce
+  // performance results. This is always enabled in perfcompare mode. If
+  // the build has no perf shards, all shards are run.
+  bool perf_tests_only = 25;
 }

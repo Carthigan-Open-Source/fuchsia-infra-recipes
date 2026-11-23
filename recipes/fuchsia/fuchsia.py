@@ -84,6 +84,7 @@ from RECIPE_MODULES.fuchsia.build.orchestration_inputs import TestOrchestrationI
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.fuchsia.swarming_retry.api import TaskTracker
 from RECIPE_MODULES.fuchsia.testing.api import FuchsiaTestResults
+from RECIPE_MODULES.fuchsia.testsharder.api import Shard
 from RECIPE_MODULES.recipe_engine import (
     buildbucket as buildbucket_module,
     file as file_module,
@@ -98,6 +99,7 @@ from RECIPE_MODULES.recipe_engine import (
     swarming as swarming_module,
     time as time_module,
 )
+from RECIPE_MODULES.recipe_engine.swarming.api import TaskRequest
 
 
 @dataclass
@@ -124,6 +126,7 @@ class DEPS(recipe_api.RecipeScriptApi):
     resultdb: resultdb_module.API
     step: step_module.API
     subbuild: subbuild_module.API
+    swarming: swarming_module.API
     swarming_retry: swarming_retry_module.API
     test_filterer: test_filterer_module.API
     testing: testing_module.API
@@ -891,6 +894,40 @@ def run_with_prebuilt_artifacts(
     )
 
 
+def filter_perf_tasks(
+    api: DEPS, shards: list[Shard], tasks: list[TaskRequest]
+) -> list[TaskRequest]:
+    """Returns the tasks for perf shards.
+
+    If the build has no perf shards, for example because testsharder doesn't
+    put perf tests in separate shards for this builder, all the tasks are
+    returned.
+    """
+    perf_shard_names = {shard.name for shard in shards if shard.is_perf}
+    # TODO(b/576280298): Remove this fallback once testsharder's
+    # `disable_separate_perf_shards` option is removed and every build puts
+    # perf tests in separate shards.
+    if not perf_shard_names:
+        api.step.empty(
+            "filter perf tests", step_text="no perf shards, running all tasks"
+        )
+        return tasks
+    kept_tasks = []
+    skipped_task_names = []
+    for task in tasks:
+        if api.testing.shard_name_from_task(task.name) in perf_shard_names:
+            kept_tasks.append(task)
+        else:
+            skipped_task_names.append(task.name)
+    api.step.empty(
+        "filter perf tests",
+        step_text=f"running {len(kept_tasks)} of {len(tasks)} tasks",
+        log_text=skipped_task_names,
+        log_name="skipped tasks",
+    )
+    return kept_tasks
+
+
 def run_test_steps(
     api: DEPS,
     props: InputProperties,
@@ -975,6 +1012,10 @@ def run_test_steps(
             )
             for task in filtered_tasks
         ]
+    if props.perfcompare or props.perf_tests_only:
+        filtered_tasks = filter_perf_tasks(
+            api, orchestration_inputs.shards, filtered_tasks
+        )
     orchestration_inputs.task_requests = filtered_tasks
     skipped_results = get_skipped_results_from_skipped_shards(
         api,
@@ -2480,6 +2521,49 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             rename_step(name, f"test without CL.{name}")
         return test
 
+    def perf_shards_step_data(step_suffix: str = "") -> recipe_test_api.TestData:
+        """Returns step data for loading shards that include a perf shard."""
+        return api.step_data(
+            f"build.download test orchestration inputs{step_suffix}.load shards",
+            api.file.read_json(
+                [
+                    {
+                        "name": "QEMU",
+                        "skippable": False,
+                        "env_name": "QEMU-x64",
+                        "environment": {
+                            "dimensions": {"device_type": "QEMU", "cpu": "x64"}
+                        },
+                        "host_cpu": "x64",
+                        "is_perf": True,
+                        "tests": [{"name": "test1"}],
+                    }
+                ]
+            ),
+        )
+
+    def task_request(name: str, tags: list[str]) -> dict[str, Any]:
+        return {
+            "name": name,
+            "tags": tags,
+            "task_slices": [
+                {
+                    "properties": {
+                        "dimensions": [
+                            {"key": "pool", "value": "fuchsia.tests"},
+                        ],
+                    },
+                }
+            ],
+        }
+
+    # The QEMU shard contains perf tests. The Linux shard doesn't, so it isn't
+    # run in perfcompare mode.
+    perfcompare_filtered_task_requests = [
+        task_request("QEMU", ["test_environment_name:QEMU-x64"]),
+        task_request("Linux", ["test_environment_name:Linux-x64"]),
+    ]
+
     yield (
         api.buildbucket_util.test("successful_build_and_test_perfcompare")
         # Pass a smaller value for runs_per_shard than the default for
@@ -2534,23 +2618,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                     ],
                 }
             ],
-            filtered_task_requests=[
-                {
-                    "name": "QEMU",
-                    "tags": [
-                        "test_environment_name:QEMU-x64",
-                    ],
-                    "task_slices": [
-                        {
-                            "properties": {
-                                "dimensions": [
-                                    {"key": "pool", "value": "fuchsia.tests"},
-                                ],
-                            },
-                        }
-                    ],
-                },
-            ],
+            filtered_task_requests=perfcompare_filtered_task_requests,
         )
         + api.test_filterer.mock_generate_filtered_files(
             nesting="test without CL",
@@ -2582,26 +2650,20 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                     ],
                 }
             ],
-            filtered_task_requests=[
-                {
-                    "name": "QEMU",
-                    "tags": [
-                        "test_environment_name:QEMU-x64",
-                    ],
-                    "task_slices": [
-                        {
-                            "properties": {
-                                "dimensions": [
-                                    {"key": "pool", "value": "fuchsia.tests"},
-                                ],
-                            },
-                        }
-                    ],
-                },
-            ],
+            filtered_task_requests=perfcompare_filtered_task_requests,
         )
         + test_step_data_perfcompare(task_id_base=9900100)
         + test_step_data_perfcompare_without_cl(task_id_base=9900200)
+        + perf_shards_step_data()
+        + perf_shards_step_data(" (2)")
+        + api.post_process(
+            post_process.StepTextEquals, "filter perf tests", "running 1 of 2 tasks"
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "test without CL.filter perf tests",
+            "running 1 of 2 tasks",
+        )
     )
 
     yield (
@@ -2870,6 +2932,46 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 ]
             ),
         )
+    )
+
+    # With perf_tests_only, all shards are run if none of them contain perf
+    # tests.
+    yield (
+        api.buildbucket_util.test("perf_tests_only_without_perf_shards")
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            perf_tests_only=True,
+            mock_generate_filtered_files=True,
+        )
+        + test_step_data(id="610", shard_name="QEMU")
+        + api.subbuild.child_build_steps(builds=[child_build])
+        + api.post_process(
+            post_process.StepTextEquals,
+            "filter perf tests",
+            "no perf shards, running all tasks",
+        )
+        + api.post_process(post_process.MustRun, "launch/collect.0.collect")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # If the build has perf shards but they were all filtered out (e.g. by
+    # target_tests), the other shards are not run.
+    yield (
+        api.buildbucket_util.test("perf_tests_only_no_perf_tasks_left")
+        + properties(artifact_gcs_bucket="gcs-bucket", perf_tests_only=True)
+        + api.subbuild.child_build_steps(builds=[child_build])
+        + perf_shards_step_data()
+        + api.test_filterer.mock_generate_filtered_files(
+            skipped_shards=[],
+            filtered_task_requests=[
+                task_request("Linux", ["test_environment_name:Linux-x64"]),
+            ],
+        )
+        + api.post_process(
+            post_process.StepTextEquals, "filter perf tests", "running 0 of 1 tasks"
+        )
+        + api.post_process(post_process.DoesNotRun, "launch/collect.0.collect")
+        + api.post_process(post_process.DropExpectation)
     )
 
     yield (
