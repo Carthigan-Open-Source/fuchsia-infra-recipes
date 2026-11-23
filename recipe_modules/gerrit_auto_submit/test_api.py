@@ -84,21 +84,6 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
             retcode=1,
         )
 
-    def cq_vote(
-        self,
-        step: str,
-        gerrit_host: str | None = None,
-        iteration: int | None = None,
-        change_num: int = 3965,
-        retcode: int = 0,
-    ) -> recipe_test_api.TestData:
-        """Mocks any Commit-Queue `set-review` step by its step name."""
-        return self.step_data(
-            f"{_step_name_prefix(gerrit_host, iteration)}cq.{change_num}.{step}",
-            self.m.json.output({}),
-            retcode=retcode,
-        )
-
     def tryjob_attempt(
         self,
         build_id: int = TRYJOB_BUILD_ID,
@@ -252,7 +237,7 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
         if runs is None:
             runs_list = []
             if has_runs:
-                runs_list.append(run_pb.Run(status=status))
+                runs_list.append(run_pb.Run(status=status, mode="FULL_RUN"))
                 if verified_run:
                     runs_list.append(
                         run_pb.Run(
@@ -275,7 +260,11 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
             )
         else:
             runs_list = list(runs)
-            is_pending = bool(runs_list) and runs_list[0].status == run_pb.Run.PENDING
+            is_pending = (
+                bool(runs_list)
+                and runs_list[0].status == run_pb.Run.PENDING
+                and runs_list[0].mode == "FULL_RUN"
+            )
             succeeded_run = (
                 next((r for r in runs_list if r.status == run_pb.Run.SUCCEEDED), None)
                 if is_pending

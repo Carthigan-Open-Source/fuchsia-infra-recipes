@@ -15,8 +15,8 @@ message HostConfig {
 
   // Label indicating presubmit verification. Defaults to "Presubmit-Verified".
   // Changes with a user's Commit-Queue+2 and a recent +1 on this label whose CV
-  // run is waiting on the user's quota are taken over and re-voted CQ+2 by the
-  // auto-submit bot.
+  // run is waiting on the user's quota are also voted CQ+2 by the auto-submit
+  // bot so CV can bill the bot's quota.
   string presubmit_verified_label = 3;
 }
 
