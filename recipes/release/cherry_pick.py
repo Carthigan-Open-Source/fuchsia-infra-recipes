@@ -81,6 +81,10 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
 
 PROPERTIES = InputProperties
 
+# TODO(https://fxbug.dev/580949836): Remove temporary third_party/luci-go
+# override once commit-message redaction has been verified in fuchsia.git.
+TEST_REDACT_PROJECTS = frozenset({"third_party/luci-go"})
+
 
 @wrap_run_steps
 def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
@@ -328,19 +332,37 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
             )
         )
 
+    target_host = urlparse(api.sso.sso_to_https(target_node.remote)).hostname
+
+    def should_redact(parent_node: jiri_module.API.Project) -> bool:
+        if not props.public_hosts and not props.internal_hosts:
+            return False
+        parent_host = urlparse(api.sso.sso_to_https(parent_node.remote)).hostname
+        if parent_host in props.internal_hosts:
+            return False
+        return (
+            target_host not in props.public_hosts
+            or target_node.name in TEST_REDACT_PROJECTS
+        )
+
     def commit_pin_update(
         child_node: jiri_module.API.Project,
         rev: str,
     ) -> None:
         assert child_node.pin is not None
-        short_rev = api.release.shorten_revision(rev)
-        urls = ", ".join(c.change_url for c in props.changes)
-        commit_message = (
-            f"Update {child_node.name} to {short_rev} after cherry-pick {urls}"
-            + "\n\n"
-            + "\n\n".join(commit_msgs)
-        )
         parent_node = projects[child_node.pin.parent]
+        short_rev = api.release.shorten_revision(rev)
+        if should_redact(parent_node):
+            commit_message = (
+                f"Update {child_node.name} to {short_rev} after cherry-pick"
+            )
+        else:
+            urls = ", ".join(c.change_url for c in props.changes)
+            commit_message = (
+                f"Update {child_node.name} to {short_rev} after cherry-pick {urls}"
+                + "\n\n"
+                + "\n\n".join(commit_msgs)
+            )
         with api.context(cwd=parent_node.path):
             api.jiri.update_pin(child_node, rev)
             api.git.commit(
@@ -781,16 +803,22 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         api.test("cherry_pick_second_order")
         + properties(
             target_project="petal/foo",
-            target_remote="https://fuchsia.googlesource.com/petal/foo",
+            target_remote="https://internal.googlesource.com/petal/foo",
+            public_hosts=["fuchsia.googlesource.com"],
+            internal_hosts=["internal.googlesource.com"],
         )
         + branch_version
         + version_does_not_exist
+        + api.step_data(
+            "apply 1 cherry-pick.Ia123b.get commit msg",
+            api.raw_io.stream_output_text("secret petal message"),
+        )
         + api.jiri.project_pins(
             [
                 {
                     "name": "bar-integration",
                     "path": "[START_DIR]/fuchsia/bar-integration",
-                    "remote": "sso://fuchsia/bar-integration",
+                    "remote": "sso://internal/bar-integration",
                 },
                 {
                     "name": "fuchsia",
@@ -805,7 +833,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 {
                     "name": "vendor/foo",
                     "path": "[START_DIR]/fuchsia/vendor/foo",
-                    "remote": "sso://fuchsia/vendor/foo",
+                    "remote": "sso://internal/vendor/foo",
                     "pin": {
                         "parent": "fuchsia",
                         "manifest": "manifests/platform",
@@ -815,8 +843,8 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 {
                     "name": "petal/foo",
                     "path": "[START_DIR]/fuchsia/vendor/foo/third_party/foo",
-                    "remote": "sso://fuchsia/petal/foo",
-                    "gerrit_host": "https://fuchsia-review.googlesource.com",
+                    "remote": "sso://internal/petal/foo",
+                    "gerrit_host": "https://internal-review.googlesource.com",
                     "pin": {
                         "parent": "vendor/foo",
                         "manifest": "manifests/third_party/all",
@@ -837,6 +865,17 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + api.post_process(
             post_process.StepCommandContains,
+            "update vendor/foo.git commit",
+            [
+                "-m",
+                "[release] Update petal/foo to deadbeef after cherry-pick "
+                "https://internal-review.googlesource.com/c/petal/foo/+/Ia123b\n\n"
+                "secret petal message\n\n"
+                "Release-Operation-Build: https://cr-buildbucket.appspot.com/build/0",
+            ],
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
             "update fuchsia.jiri edit",
             [
                 "-import",
@@ -846,11 +885,31 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + api.post_process(
             post_process.StepCommandContains,
+            "update fuchsia.git commit",
+            [
+                "-m",
+                "[release] Update vendor/foo to deadbeef after cherry-pick\n\n"
+                "Release-Operation-Build: https://cr-buildbucket.appspot.com/build/0",
+            ],
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
             "update integration.jiri edit",
             [
                 "-import",
                 "fuchsia=deadbeef",
                 "[START_DIR]/fuchsia/bar-integration/fuchsia/stem",
+            ],
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "update integration.git commit",
+            [
+                "-m",
+                "[release] Update fuchsia to deadbeef after cherry-pick "
+                "https://internal-review.googlesource.com/c/petal/foo/+/Ia123b\n\n"
+                "secret petal message\n\n"
+                "Release-Operation-Build: https://cr-buildbucket.appspot.com/build/0",
             ],
         )
         + api.post_process(
@@ -868,6 +927,73 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.post_process(
             post_process.MustRun,
             "push changes.push release",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("cherry_pick_luci_go_redacted")
+        + properties(
+            target_project="third_party/luci-go",
+            target_remote="https://fuchsia.googlesource.com/third_party/luci-go",
+            public_hosts=["fuchsia.googlesource.com"],
+            internal_hosts=["internal.googlesource.com"],
+        )
+        + branch_version
+        + version_does_not_exist
+        + api.step_data(
+            "apply 1 cherry-pick.Ia123b.get commit msg",
+            api.raw_io.stream_output_text("luci-go commit message"),
+        )
+        + api.jiri.project_pins(
+            [
+                {
+                    "name": "bar-integration",
+                    "path": "[START_DIR]/fuchsia/bar-integration",
+                    "remote": "sso://internal/bar-integration",
+                },
+                {
+                    "name": "fuchsia",
+                    "path": "[START_DIR]/fuchsia",
+                    "remote": "https://fuchsia.googlesource.com/fuchsia",
+                    "pin": {
+                        "parent": "bar-integration",
+                        "manifest": "fuchsia/stem",
+                        "is_import": True,
+                    },
+                },
+                {
+                    "name": "third_party/luci-go",
+                    "path": "[START_DIR]/fuchsia/third_party/luci-go",
+                    "remote": "https://fuchsia.googlesource.com/third_party/luci-go",
+                    "pin": {
+                        "parent": "fuchsia",
+                        "manifest": "manifests/third_party/all",
+                        "is_import": False,
+                    },
+                },
+            ],
+            step_name="get project info.resolve project pins",
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "update fuchsia.git commit",
+            [
+                "-m",
+                "[release] Update third_party/luci-go to deadbeef after cherry-pick\n\n"
+                "Release-Operation-Build: https://cr-buildbucket.appspot.com/build/0",
+            ],
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "update integration.git commit",
+            [
+                "-m",
+                "[release] Update fuchsia to deadbeef after cherry-pick "
+                "https://fuchsia-review.googlesource.com/c/third_party/luci-go/+/Ia123b\n\n"
+                "luci-go commit message\n\n"
+                "Release-Operation-Build: https://cr-buildbucket.appspot.com/build/0",
+            ],
         )
         + api.post_process(post_process.DropExpectation)
     )
@@ -963,7 +1089,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         api.test("roll_push_failure", status="INFRA_FAILURE")
-        + properties()
+        + properties(public_hosts=["fuchsia.googlesource.com"])
         + branch_version
         + version_does_not_exist
         + api.jiri.project_pins(

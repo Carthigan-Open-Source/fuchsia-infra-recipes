@@ -74,4 +74,16 @@ message InputProperties {
   // Fully-qualified names of downstream builders to display links to, for
   // builds at the new release revision. Ignored in dryrun mode.
   repeated string downstream_builders = 7;
+
+  // Gitiles hostnames (e.g. "fuchsia.googlesource.com") whose repositories are
+  // world-public. Pin-update commits for changes from hosts not in this list
+  // are redacted unless the parent repository's host is in `internal_hosts`.
+  // Redaction is disabled when both `public_hosts` and `internal_hosts` are
+  // empty.
+  repeated string public_hosts = 8;
+
+  // Gitiles hostnames whose repositories are internal-only and may receive
+  // unredacted pin-update commit messages regardless of the cherry-picked
+  // change's source host.
+  repeated string internal_hosts = 9;
 }
