@@ -7,7 +7,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.recipe_modules.fuchsia.git_checkout.tests.full import InputProperties
 
@@ -44,6 +44,8 @@ INLINE_PROPERTIES_PROTO = """
 message InputProperties {
     bool ignore_build_input = 1;
     bool no_packfiles = 2;
+    int32 depth = 3;
+    string fallback_ref = 4;
 }
 """
 
@@ -52,10 +54,14 @@ PROPERTIES = InputProperties
 
 def RunSteps(api: DEPS, props: InputProperties) -> None:
     use_packfiles = not props.no_packfiles
+    depth = props.depth or None
+    fallback_ref = props.fallback_ref or None
     api.git_checkout(
         REMOTE,
+        fallback_ref=fallback_ref,
         ignore_build_input=props.ignore_build_input,
         use_packfiles=use_packfiles,
+        depth=depth,
         recursive=True,
         submodules=True,
         submodule_force=True,
@@ -69,6 +75,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         REMOTE,
         ignore_build_input=props.ignore_build_input,
         use_packfiles=use_packfiles,
+        depth=depth,
         recursive=True,
         submodules=True,
         submodule_force=True,
@@ -102,11 +109,48 @@ submodule.src/doc/reference.shallow=true
     )
     yield api.buildbucket_util.test("ci", git_repo=REMOTE) + gitmodule_test_data
     yield api.buildbucket_util.test("try", git_repo=REMOTE, tryjob=True)
+    # b/587075866: a shallow CL checkout updates the cache once, then fetches
+    # the base branch and the CL into the checkout and rebases onto the base.
+    yield (
+        api.buildbucket_util.test("try_shallow", git_repo=REMOTE, tryjob=True)
+        + api.properties(InputProperties(depth=1))
+        + api.git.rev_parse("checkout.fetch refs/heads/main.git rev-parse", "b" * 40)
+        + api.post_check(
+            post_process.MustRunRE, r"checkout\..*cache.*\.git fetch", at_most=1
+        )
+        + api.post_check(
+            post_process.StepCommandContains,
+            "checkout.fetch refs/heads/main.git fetch",
+            ["main", "--depth", "1"],
+        )
+        + api.post_check(
+            post_process.MustRunInOrder,
+            "checkout.fetch refs/heads/main.git rev-parse",
+            "checkout.git fetch",
+            "checkout.git rebase",
+        )
+        + api.post_check(
+            post_process.StepCommandContains, "checkout.git rebase", ["b" * 40]
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
     yield api.test("no_build_input") + api.properties(
         InputProperties(no_packfiles=True)
     )
     yield api.test("ignore_build_input") + api.properties(
         InputProperties(ignore_build_input=True)
+    )
+    # The CL path no longer sends refs/heads/... through _checkout's ref
+    # handling, so cover the prefix stripping directly.
+    yield (
+        api.test("fallback_ref_heads")
+        + api.properties(InputProperties(fallback_ref="refs/heads/foo"))
+        + api.post_check(
+            post_process.StepCommandContains,
+            "checkout.git fetch",
+            ["origin", "foo"],
+        )
+        + api.post_process(post_process.DropExpectation)
     )
 
     # Test cache unshallowing (shallow cache file exists)

@@ -127,7 +127,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
         path: recipe_api.Path,
         **kwargs: Any,
     ) -> tuple[recipe_api.Path, str]:
-        """Checkout a CL specified by a GerritChange and rebase it onto ref."""
+        """Checkout a CL specified by a GerritChange, rebased onto its target branch."""
         change_details = self.m.gerrit.change_details(
             name="get change details",
             change_id=f"{gerrit_change.project}~{gerrit_change.change}",
@@ -136,23 +136,20 @@ class GitCheckoutApi(recipe_api.RecipeApi):
         ).json.output
         base_ref = f"refs/heads/{change_details['branch']}"
         remote, change_ref = self.m.gerrit.resolve_change(gerrit_change)
-        with self.m.step.nest(f"fetch {base_ref}"):
-            path, base_revision = self._checkout(
-                remote, path=path, ref=base_ref, **kwargs
-            )
-        # TODO(olivernewman): This probably doesn't need to be a full separate
-        # `_checkout` call since we don't care about repeating most of the
-        # operations.
-        checkout_result = self._checkout(remote, path=path, ref=change_ref, **kwargs)
-        with self.m.context(cwd=path):
-            self.m.git.rebase(base_revision, rebase_merges=True)
-        return checkout_result
+        return self._checkout(
+            remote,
+            path=path,
+            ref=change_ref,
+            rebase_onto_ref=base_ref,
+            **kwargs,
+        )
 
     def _checkout(
         self,
         url: str,
         path: recipe_api.Path | None = None,
         ref: str | None = None,
+        rebase_onto_ref: str | None = None,
         recursive: bool = False,
         submodules: bool = True,
         submodule_force: bool = False,
@@ -177,6 +174,8 @@ class GitCheckoutApi(recipe_api.RecipeApi):
             url (str): URL of remote repo to use as upstream.
             path (Path): Directory to clone into.
             ref (str): Ref to fetch and checkout.
+            rebase_onto_ref (str or None): If set, fetch this ref before
+                fetching `ref` and rebase the checked-out commit onto it.
             recursive (bool): Whether to recursively fetch submodules.
             submodules (bool): Whether to sync and update submodules.
             submodule_force (bool): Whether to update submodules with --force.
@@ -255,6 +254,33 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                         f"{objects_path}\n".encode(),
                     )
 
+            def fetch(refspec: str, recurse_submodules: bool | None = None) -> None:
+                self.m.utils.retry(
+                    lambda: self.m.git.fetch(
+                        repository=remote or "origin",
+                        refspec=refspec,
+                        tags=tags,
+                        recurse_submodules=recurse_submodules,
+                        depth=depth,
+                        filters=filters,
+                        max_jobs=max_fetch_jobs,
+                        **kwargs,
+                    ),
+                    max_attempts=max_attempts,
+                )
+
+            if rebase_onto_ref:
+                base_fetch_ref = rebase_onto_ref.removeprefix("refs/heads/")
+                with self.m.step.nest(f"fetch {rebase_onto_ref}"):
+                    fetch(base_fetch_ref)
+                    # Capture FETCH_HEAD before the next fetch overwrites it.
+                    base_revision = self.m.git.rev_parse(
+                        "FETCH_HEAD",
+                        step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
+                            "deadbeef"
+                        ),
+                    )
+
             if not ref:
                 fetch_ref = "main"
                 checkout_ref = "FETCH_HEAD"
@@ -269,19 +295,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                 checkout_ref = "FETCH_HEAD"
             # Download objects and refs to the checkout, implicitly using the
             # cache directory if enabled.
-            self.m.utils.retry(
-                lambda: self.m.git.fetch(
-                    repository=remote or "origin",
-                    refspec=fetch_ref,
-                    tags=tags,
-                    recurse_submodules=recursive or None,
-                    depth=depth,
-                    filters=filters,
-                    max_jobs=max_fetch_jobs,
-                    **kwargs,
-                ),
-                max_attempts=max_attempts,
-            )
+            fetch(fetch_ref, recurse_submodules=recursive or None)
             self.m.git.raw_checkout(ref=checkout_ref, force=True, **kwargs)
             step_test_data = kwargs.pop(
                 "step_test_data",
@@ -289,6 +303,8 @@ class GitCheckoutApi(recipe_api.RecipeApi):
             )
             sha = self.m.git.rev_parse("HEAD", step_test_data=step_test_data)
             self.m.git.clean(force=True, recursive=True, ignore_rules=True, **kwargs)
+            if rebase_onto_ref:
+                self.m.git.rebase(base_revision, rebase_merges=True)
             if submodules:
                 with self.m.step.nest("submodule"):
                     if use_submodule_cache:
