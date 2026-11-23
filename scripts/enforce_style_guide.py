@@ -10,6 +10,7 @@ import ast
 import dataclasses
 import json
 import os
+from collections.abc import Iterator
 
 
 @dataclasses.dataclass
@@ -37,6 +38,15 @@ def main():
         findings.extend(check_recipe_function_naming(tree))
         findings.extend(check_recipe_function_ordering(tree))
         findings.extend(check_test_call_args(tree))
+        # All production recipes tests must pass typed protobuf messages
+        # (or $-prefixed module dicts) to api.properties(), while
+        # recipe_modules/*/(tests|examples)/ files without a PROPERTIES
+        # declaration may pass ad-hoc test-harness flags read via
+        # api.properties.get().
+        if args.filename.split(os.sep)[0] == "recipes" or _has_properties_declaration(
+            tree
+        ):
+            findings.extend(check_test_properties_args(tree))
         # Only production recipes must use wrap_run_steps, test recipes don't
         # need to.
         if args.filename.split(os.sep)[0] == "recipes":
@@ -61,6 +71,18 @@ def is_recipe_file(path):
         return True
     if path_parts[0] == "recipe_modules" and path_parts[-2] in ("tests", "examples"):
         return True
+    return False
+
+
+def _has_properties_declaration(tree: ast.Module) -> bool:
+    for stmt in tree.body:
+        if isinstance(stmt, ast.Assign):
+            for target in stmt.targets:
+                if isinstance(target, ast.Name) and target.id == "PROPERTIES":
+                    return True
+        elif isinstance(stmt, ast.AnnAssign):
+            if isinstance(stmt.target, ast.Name) and stmt.target.id == "PROPERTIES":
+                return True
     return False
 
 
@@ -170,6 +192,53 @@ def check_test_call_args(tree: ast.AST):
                     col=call.col_offset + 1,
                     end_col=call.end_col_offset + 1,
                 )
+
+
+def check_test_properties_args(tree: ast.AST) -> Iterator[Finding]:
+    """Check that api.properties() only receives positional protobuf messages.
+
+    Passing arbitrary keyword arguments or dictionary unpacks to
+    api.properties() bypasses protobuf type checking and can lead to silent
+    attribute errors or properties leaking into child builds. Keyword arguments
+    are only permitted for '$'-prefixed module property dictionaries unpacked
+    via literal **{"$module": ...}.
+    """
+    for node in ast.walk(tree):
+        if not (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "properties"
+            and isinstance(node.func.value, ast.Name)
+            and node.func.value.id == "api"
+        ):
+            continue
+
+        for kw in node.keywords:
+            is_allowed = (
+                kw.arg is None
+                and isinstance(kw.value, ast.Dict)
+                and len(kw.value.keys) > 0
+                and all(
+                    isinstance(k, ast.Constant)
+                    and isinstance(k.value, str)
+                    and k.value.startswith("$")
+                    for k in kw.value.keys
+                )
+            )
+            if not is_allowed:
+                yield Finding(
+                    message=(
+                        "pass a protobuf message instance positionally to api.properties() "
+                        "(e.g. api.properties(InputProperties(...))) instead of keyword "
+                        "arguments; only '$'-prefixed module properties may be unpacked via "
+                        '**{"$module": ...}'
+                    ),
+                    line=node.lineno,
+                    end_line=node.end_lineno,
+                    col=node.col_offset + 1,
+                    end_col=node.end_col_offset + 1,
+                )
+                break
 
 
 def check_wrap_run_steps(tree: ast.AST):
