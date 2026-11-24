@@ -874,7 +874,7 @@
     "cmd": [],
     "name": "bazel version",
     "~followup_annotations": [
-      "@@@STEP_TEXT@8.5.1@@@"
+      "@@@STEP_TEXT@8.9.0@@@"
     ]
   },
   {
@@ -1000,7 +1000,7 @@
       "RECIPE[fuchsia::contrib/bazel].resources/build-bazel.sh",
       "--install-dir=[CLEANUP]/bazel_tmp_1/install",
       "--bazel-src-dir=[START_DIR]/fuchsia-third_party-github.com-bazelbuild-bazel",
-      "--bazel-version=8.5.1",
+      "--bazel-version=8.9.0",
       "--build-dir=[CLEANUP]/bazel_tmp_1/build",
       "--clang-bindir=[START_DIR]/cipd/bin",
       "--sysroot-dir=[START_DIR]/cipd/sysroot",

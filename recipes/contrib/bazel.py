@@ -85,7 +85,7 @@ JDK_CIPD_VERSION = "version:2@jdk-21.0.5+11.8fb6cd615f.cr4"
 BAZEL_GIT_URL = (
     "https://fuchsia.googlesource.com/third_party/github.com/bazelbuild/bazel"
 )
-BAZEL_VERSION = "8.5.1"
+BAZEL_VERSION = "8.9.0"
 BAZEL_GIT_BRANCH = f"refs/heads/upstream/release-{BAZEL_VERSION}"
 
 
