@@ -10,7 +10,7 @@ import datetime
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-from recipe_engine import config_types, recipe_api, recipe_test_api
+from recipe_engine import config_types, post_process, recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.contrib.crubit import InputProperties
 
@@ -81,8 +81,6 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         props.llvm_remote = "https://llvm.googlesource.com/llvm-project"
     if not props.llvm_version:
         props.llvm_version = "integration"
-    if not props.rust_version:
-        props.rust_version = "integration"
 
     ninja_jobs = api.platform.cpu_count
 
@@ -90,22 +88,40 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
     if not (host_platform.is_linux or host_platform.is_mac):  # pragma: no cover
         raise api.step.StepFailure("Only Linux and macOS are supported")
 
-    rust_pkg = f"fuchsia/third_party/rust/host/{host_platform.platform}"
-    instance = api.cipd.describe(
-        rust_pkg,
-        props.rust_version,
-        test_data_tags=[f"git_revisions:{'a' * 40},{'b' * 40}"],
-    )
-    for tag in instance.tags:
-        if tag.tag.startswith("git_revisions:"):
-            rust_revision, llvm_revision = tag.tag.removeprefix("git_revisions:").split(
-                ",", 2
-            )
-            break
-    else:
+    if bool(props.rust_revision) != bool(props.llvm_revision):
         raise api.step.StepFailure(
-            f"No git_revisions tag found on {rust_pkg}@{props.rust_version}"
-        )  # pragma: no cover
+            "rust_revision and llvm_revision must be set together"
+        )
+    if props.rust_cas_digest and not props.rust_revision:
+        raise api.step.StepFailure(
+            "rust_revision and llvm_revision must be set when rust_cas_digest is set"
+        )
+    if props.rust_revision and props.rust_version:
+        raise api.step.StepFailure(
+            "rust_version must not be set together with rust_revision"
+        )
+
+    if props.rust_revision:
+        rust_revision = props.rust_revision
+        llvm_revision = props.llvm_revision
+    else:
+        rust_version = props.rust_version or "integration"
+        rust_pkg = f"fuchsia/third_party/rust/host/{host_platform.platform}"
+        instance = api.cipd.describe(
+            rust_pkg,
+            rust_version,
+            test_data_tags=[f"git_revisions:{'a' * 40},{'b' * 40}"],
+        )
+        for tag in instance.tags:
+            if tag.tag.startswith("git_revisions:"):
+                rust_revision, llvm_revision = tag.tag.removeprefix(
+                    "git_revisions:"
+                ).split(",", 2)
+                break
+        else:
+            raise api.step.StepFailure(
+                f"No git_revisions tag found on {rust_pkg}@{rust_version}"
+            )  # pragma: no cover
 
     # Rust's host CIPD packages use a different convention than the target
     # packages. Host uses `linux-amd64` but target uses
@@ -119,10 +135,12 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         cipd_host_triple,
         f"git_revisions:{rust_revision},{llvm_revision}",
         props.llvm_version,
+        rust_cas_digest=props.rust_cas_digest,
+        rust_cas_instance=props.rust_cas_instance,
     )
 
     llvm_dir, _llvm_rev = api.git_checkout(
-        props.llvm_remote, fallback_ref=llvm_revision, step_name="checkout llvm"
+        props.llvm_remote, revision=llvm_revision, step_name="checkout llvm"
     )
     with api.context(cwd=llvm_dir):
         llvm_timestamp = api.git.get_timestamp(step_name="get llvm commit timestamp")
@@ -328,30 +346,68 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
             props.cipd_package,
             install_dir,
             search_tag={"git_revisions": revisions},
+            # Lets the toolchain roller find the Crubit packages built against
+            # a given Rust toolchain.
+            tags={"rust_revisions": f"{rust_revision},{llvm_revision}"},
         )
 
 
 def ensure_prebuilts(
-    api: DEPS, host_triple: str, rust_version: str, llvm_version: str
+    api: DEPS,
+    host_triple: str,
+    rust_version: str,
+    llvm_version: str,
+    rust_cas_digest: str = "",
+    rust_cas_instance: str = "",
 ) -> config_types.Path:
     with api.context(infra_steps=True):
         cipd_dir = api.path.start_dir / "cipd"
         pkgs = api.cipd.EnsureFile()
         pkgs.add_package("fuchsia/third_party/clang/${platform}", llvm_version)
-        pkgs.add_package("fuchsia/third_party/rust/host/${platform}", rust_version)
-        pkgs.add_package("fuchsia/third_party/rustc-dev/${platform}", rust_version)
-        pkgs.add_package(f"fuchsia/third_party/rust/target/{host_triple}", rust_version)
+        if not rust_cas_digest:
+            pkgs.add_package("fuchsia/third_party/rust/host/${platform}", rust_version)
+            pkgs.add_package("fuchsia/third_party/rustc-dev/${platform}", rust_version)
+            pkgs.add_package(
+                f"fuchsia/third_party/rust/target/{host_triple}", rust_version
+            )
         if api.platform.is_linux:
             pkgs.add_package(
                 "fuchsia/third_party/sysroot/linux", "integration", "linux"
             )
         api.cipd.ensure(cipd_dir, pkgs)
+        if rust_cas_digest:
+            api.cas_util.download(
+                digest=rust_cas_digest,
+                output_dir=cipd_dir,
+                step_name="download rust toolchain from cas",
+                cas_instance=rust_cas_instance or None,
+            )
 
         return cipd_dir
 
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     test_cipd = "fuchsia/third_party/crubit/${platform}"
+    test_cas_digest = (
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0"
+    )
+    rust_cipd_version = f"git_revisions:{'a' * 40},{'b' * 40}"
+
+    def rust_from_cipd(version: str) -> recipe_test_api.TestData:
+        return api.post_process(
+            post_process.StepCommandContains,
+            "ensure_installed",
+            [
+                "-ensure-file",
+                f"fuchsia/third_party/clang/${{platform}} integration\n"
+                f"fuchsia/third_party/rust/host/${{platform}} {version}\n"
+                f"fuchsia/third_party/rustc-dev/${{platform}} {version}\n"
+                f"fuchsia/third_party/rust/target/x86_64-unknown-linux-gnu {version}\n"
+                "@Subdir linux\n"
+                "fuchsia/third_party/sysroot/linux integration",
+            ],
+        )
+
     yield (
         api.test("ci_linux_x64")
         + api.platform.name("linux")
@@ -363,14 +419,110 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
     )
     yield (
+        api.test("ci_linux_x64_cas_rust")
+        + api.platform.name("linux")
+        + api.properties(
+            InputProperties(
+                cipd_package=test_cipd,
+                dry_run=True,
+                rust_cas_digest=test_cas_digest,
+                rust_cas_instance="projects/example/instances/default_instance",
+                rust_revision="a" * 40,
+                llvm_revision="b" * 40,
+            )
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "download rust toolchain from cas",
+            ["-digest", test_cas_digest],
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "cipd describe fuchsia/third_party/rust/host/linux-amd64",
+        )
+        # Only Clang and the sysroot are fetched from CIPD.
+        + api.post_process(
+            post_process.StepCommandContains,
+            "ensure_installed",
+            [
+                "-ensure-file",
+                "fuchsia/third_party/clang/${platform} integration\n"
+                "@Subdir linux\n"
+                "fuchsia/third_party/sysroot/linux integration",
+            ],
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+    yield (
+        api.test("ci_linux_x64_cas_rust_missing_revisions", status="FAILURE")
+        + api.platform.name("linux")
+        + api.properties(
+            InputProperties(
+                cipd_package=test_cipd,
+                dry_run=True,
+                rust_cas_digest=test_cas_digest,
+            )
+        )
+        + api.post_process(
+            post_process.SummaryMarkdownRE,
+            "rust_revision and llvm_revision must be set when rust_cas_digest is set",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+    yield (
+        api.test("missing_llvm_revision", status="FAILURE")
+        + api.platform.name("linux")
+        + api.properties(
+            InputProperties(
+                cipd_package=test_cipd,
+                rust_revision="a" * 40,
+            )
+        )
+        + api.post_process(
+            post_process.SummaryMarkdownRE,
+            "rust_revision and llvm_revision must be set together",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+    yield (
+        api.test("rust_version_and_revision", status="FAILURE")
+        + api.platform.name("linux")
+        + api.properties(
+            InputProperties(
+                cipd_package=test_cipd,
+                rust_version="latest",
+                rust_revision="a" * 40,
+                llvm_revision="b" * 40,
+            )
+        )
+        + api.post_process(
+            post_process.SummaryMarkdownRE,
+            "rust_version must not be set together with rust_revision",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+    yield (
         api.test("prod_linux_x64")
         + api.platform.name("linux")
         + api.properties(
             InputProperties(
                 cipd_package=test_cipd,
                 dry_run=False,
+                rust_revision="a" * 40,
+                llvm_revision="b" * 40,
             )
         )
+        + api.post_process(
+            post_process.StepCommandContains,
+            f"cipd.register {test_cipd}",
+            ["-tag", f"rust_revisions:{'a' * 40},{'b' * 40}"],
+        )
+        # The Rust toolchain is fetched from CIPD at the given revisions.
+        + api.post_process(
+            post_process.DoesNotRun,
+            "cipd describe fuchsia/third_party/rust/host/linux-amd64",
+        )
+        + rust_from_cipd(rust_cipd_version)
     )
     yield (
         api.test("prod_mac_x64")
