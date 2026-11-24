@@ -12470,7 +12470,7 @@
       "[START_DIR]/llvm_build",
       "-j8",
       "-k0",
-      "check-lldb"
+      "check-lldb-api"
     ],
     "env": {
       "CLANG": "[START_DIR]/cipd/clang/bin/clang",

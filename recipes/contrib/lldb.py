@@ -9,7 +9,7 @@ import contextlib
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-from recipe_engine import config_types, recipe_api, recipe_test_api
+from recipe_engine import config_types, post_process, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 from PB.recipes.fuchsia.contrib.lldb import InputProperties, LTOMode
@@ -444,13 +444,12 @@ def RunSteps(
                 ]
             )
 
-        # LLDB test is OOMing on linux-arm64 during linking with LTO.
-        # Reduce the link job parallelism to 1 to mitigate that.
+        # LLDB test is OOMing on linux-arm64 and macOS during linking with Full
+        # LTO. Cap link job parallelism to mitigate that.
         if (
-            host_platform.is_linux
+            (host_platform.is_linux or host_platform.is_mac)
             and host_platform.arch == "arm64"
-            and props.lto_mode == LTOMode.FULL
-        ):
+        ) and props.lto_mode == LTOMode.FULL:
             options.append("-DLLVM_PARALLEL_LINK_JOBS=4")
 
         with api.step.nest("build and install lldb"), api.context(env=env):
@@ -551,8 +550,13 @@ def RunSteps(
                 # Missing python deps _ssl
                 "symstore/TestSymStore.py",
             ]
+            check_target = "check-lldb"
             if api.platform.is_mac:
                 # Just run a smoke test. See http://fxbug.dev/319159788.
+                # Only build/run the API testsuite since LIT_FILTER restricts
+                # execution to lldb-api expression tests and skips all
+                # unit/shell tests.
+                check_target = "check-lldb-api"
                 filter_regexps.append("commands/expression")
                 # TODO(fxbug.dev/472513402): Disable a few tests that only fail on mac.
                 # These test failures are not related to upstream changes.
@@ -607,7 +611,7 @@ def RunSteps(
                             "check lldb",
                             [
                                 "-k0",
-                                "check-lldb",
+                                check_target,
                             ],
                             build_dir=build_dir,
                             ninja_jobs=ninja_jobs,
@@ -763,6 +767,32 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + api.platform.name("mac")
         + api.properties()
+    )
+    yield (
+        api.test("prod_mac_arm")
+        + api.buildbucket.ci_build(
+            project="fuchsia",
+            bucket="prod",
+            git_repo="https://fuchsia.googlesource.com/third_party/llvm-project",
+            revision="a" * 40,
+        )
+        + api.platform(name="mac", bits=64, arch="arm")
+        + api.properties(
+            InputProperties(
+                upload_package=True,
+                lto_mode=LTOMode.FULL,
+            )
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "build and install lldb.configure",
+            ["-DLLVM_PARALLEL_LINK_JOBS=4"],
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "test lldb.check lldb",
+            ["-k0", "check-lldb-api"],
+        )
     )
     yield (
         api.test("ci_win_x64")
