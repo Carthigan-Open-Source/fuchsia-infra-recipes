@@ -460,6 +460,14 @@ def build(
                 commit_msg and api.testsharder.should_run_all_tests(commit_msg)
             )
             presentation.properties["run_all_tests"] = run_all_tests
+            no_test_exoneration_footer = api.git.read_commit_footer(
+                commit_msg, "No-Test-Exoneration"
+            )
+            if (
+                bool(no_test_exoneration_footer)
+                and no_test_exoneration_footer.lower() == "true"
+            ):
+                presentation.properties["no_test_exoneration"] = True
         # Don't skip unaffected tests if collecting absolute coverage or if the
         # commit message says to run all tests.
         if props.coverage_collection == CoverageCollectionType.FULL or run_all_tests:
@@ -2234,6 +2242,20 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.build.fint_build_artifacts()
         + api.post_process(post_process.PropertyEquals, "build_only", True)
         + api.post_process(post_process.PropertyEquals, "run_all_tests", False)
+    )
+
+    yield (
+        test(
+            "no_test_exoneration_true",
+            tryjob=True,
+            commit_msg='Revert "Foo"\n\nNo-Test-Exoneration: true',
+            project="integration",
+            git_repo=integration_remote,
+        )
+        + properties(run_tests=False)
+        + api.build.fint_build_artifacts()
+        + api.post_process(post_process.PropertyEquals, "no_test_exoneration", True)
+        + api.post_process(post_process.DropExpectation)
     )
 
     # Test the case where randomizing shard order gets enabled.

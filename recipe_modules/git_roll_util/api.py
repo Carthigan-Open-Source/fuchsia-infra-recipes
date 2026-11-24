@@ -77,6 +77,7 @@ FILTER_TAGS = [
     "Lint:",
     "No-Equivalent-Builders:",
     "No-Presubmit:",
+    "No-Test-Exoneration:",
     "No-Tree-Checks: true",
     "No-Try: true",
     "Override-Tryjobs-For-Automation:",

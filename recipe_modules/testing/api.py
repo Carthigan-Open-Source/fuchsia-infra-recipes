@@ -1270,6 +1270,7 @@ class TestingApi(recipe_api.RecipeApi):
         # can avoid presenting more than MAX_FAILING_TESTS_PER_BUILD tests.
         self._build_failed_test_count = 0
         self._configured_exoneration_mode = props.exoneration_mode
+        self._enable_exoneration = True
         self._resultdb_sources: resultdb_common_pb2.Sources | None = None
         self._max_exonerated_tests = (
             props.max_exonerated_tests
@@ -1281,6 +1282,7 @@ class TestingApi(recipe_api.RecipeApi):
         """Returns the effective exoneration mode for the current build."""
         if (
             not self.m.buildbucket_util.is_tryjob
+            or not self._enable_exoneration
             or not self._resultdb_sources
             or not self._resultdb_sources.HasField("gitiles_commit")
             or self._resultdb_sources.gitiles_commit.ref
@@ -1369,6 +1371,7 @@ class TestingApi(recipe_api.RecipeApi):
         retry_task_on_test_failure: bool = False,
         abort_early_if_failed: bool = True,
         resultdb_sources: resultdb_common_pb2.Sources | None = None,
+        enable_exoneration: bool = True,
     ) -> list[swarming_retry_api.TaskTracker]:
         """Tests a Fuchsia build by sharding.
 
@@ -1392,12 +1395,15 @@ class TestingApi(recipe_api.RecipeApi):
             abort_early_if_failed (bool): Abort early if affected shards fail.
             resultdb_sources (resultdb_common_pb2.Sources | None): ResultDB
                 commit and changelist sources for test stability exoneration.
+            enable_exoneration (bool): Whether presubmit test exoneration is
+                allowed for this test run.
 
         Returns:
             A list of swarming_retry.TaskTrackers representing the test tasks.
         """
 
         self._resultdb_sources = resultdb_sources
+        self._enable_exoneration = enable_exoneration
         # If no shards have been provided, then we have successfully run the empty
         # set of tests.
         if not orchestration_inputs.task_requests:

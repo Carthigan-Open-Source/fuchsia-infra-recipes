@@ -577,6 +577,7 @@ def build_and_run_tests_impl(
 
     build_only = bool(child_props.get("build_only", False))
     run_all_tests = bool(child_props.get("run_all_tests", False))
+    no_test_exoneration = bool(child_props.get("no_test_exoneration", False))
 
     if build_only:
         return RawResult(
@@ -604,6 +605,7 @@ def build_and_run_tests_impl(
                     runs_per_shard,
                     run_all_tests=run_all_tests,
                     resultdb_sources=sources_pb,
+                    enable_exoneration=not no_test_exoneration,
                 )
         except api.step.StepFailure as exc:
             if (
@@ -936,6 +938,7 @@ def run_test_steps(
     runs_per_shard: int,
     run_all_tests: bool = False,
     resultdb_sources: resultdb_common_pb2.Sources | None = None,
+    enable_exoneration: bool = True,
 ) -> tuple[list[FuchsiaTestResults], list[TaskTracker]]:
     tryjob = api.buildbucket_util.is_tryjob
 
@@ -1065,6 +1068,7 @@ def run_test_steps(
         gcs_bucket=None if use_local_build else spec.artifact_gcs_bucket,
         upload_to_catapult=upload_to_catapult,
         resultdb_sources=resultdb_sources,
+        enable_exoneration=enable_exoneration,
     )
 
     testing_metrics = api.testing.testing_metrics(testing_tasks)
@@ -3414,4 +3418,60 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             RANDOM_TEST_ORDER_IN_SHARDS_FRACTION_PROPERTY,
             0.5,
         )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "no_test_exoneration_disables_exoneration",
+            tryjob=True,
+        )
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            mock_generate_filtered_files=True,
+        )
+        + api.properties(
+            **{"$fuchsia/testing": {"exoneration_mode": "ACTIVE"}},
+        )
+        + api.subbuild.child_build_steps(
+            builds=[
+                api.subbuild.try_build_message(
+                    builder="builder-subbuild",
+                    input_props={"parent_id": "123123"},
+                    output_props={
+                        "integration-revision-count": 1,
+                        "test_orchestration_inputs_digest": "abc",
+                        "got_revision": "abcdef",
+                        "no_test_exoneration": True,
+                        "resultdb_sources": {
+                            "gitiles_commit": {
+                                "host": "foo.googlesource.com",
+                                "project": "bar",
+                                "commit_hash": "abc123",
+                                "ref": "refs/heads/main",
+                                "position": 2134,
+                            },
+                            "changelists": [
+                                {
+                                    "host": "foo-review.googlesource.com",
+                                    "project": "bar",
+                                    "change": 12345,
+                                    "patchset": 1,
+                                }
+                            ],
+                        },
+                    },
+                    status="SUCCESS",
+                )
+            ]
+        )
+        + test_step_data()
+        + api.post_process(
+            post_process.DoesNotRunRE,
+            r".*write tefmocheck exoneration config.*",
+        )
+        + api.post_process(
+            post_process.PropertiesDoNotContain,
+            "exoneration_summary",
+        )
+        + api.post_process(post_process.DropExpectation)
     )
