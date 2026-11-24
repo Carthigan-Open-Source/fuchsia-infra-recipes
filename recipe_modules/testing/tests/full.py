@@ -97,6 +97,9 @@ message InputProperties {
     int32 runs_per_shard = 12;
 
     string target_arch = 13;
+
+    // Property used within this test only, not in the software-under-test.
+    bool record_shard_to_failed_tests = 14;
 }
 """
 
@@ -200,7 +203,13 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
             results_with_cl=final_results,
             runs_per_shard=1,
         )
-    api.testing.raise_failures(api.testing.testing_metrics(testing_tasks))
+    metrics = api.testing.testing_metrics(testing_tasks)
+    if props.record_shard_to_failed_tests:
+        step = api.step.empty("record shard_to_failed_tests")
+        step.presentation.properties["shard_to_failed_tests"] = (
+            metrics.shard_to_failed_tests
+        )
+    api.testing.raise_failures(metrics)
 
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
@@ -1812,7 +1821,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.buildbucket_util.test("exoneration_active_within_cap", tryjob=True)
         + api.properties(
-            InputProperties(resultdb_sources=sample_resultdb_sources),
+            InputProperties(
+                resultdb_sources=sample_resultdb_sources,
+                record_shard_to_failed_tests=True,
+            ),
             **{
                 "$fuchsia/testing": {
                     "exoneration_mode": "ACTIVE",
@@ -1871,6 +1883,94 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 "would_exonerate_build": True,
             },
         )
+        + api.post_process(
+            post_process.PropertyEquals,
+            "shard_to_failed_tests",
+            {},
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "exoneration_active_within_cap_retains_failed_tests",
+            tryjob=True,
+            status="FAILURE",
+        )
+        + api.properties(
+            InputProperties(
+                resultdb_sources=sample_resultdb_sources,
+                record_shard_to_failed_tests=True,
+            ),
+            **{
+                "$fuchsia/testing": {
+                    "exoneration_mode": "ACTIVE",
+                    "max_exonerated_tests": 2,
+                },
+            },
+        )
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000",
+                    dimensions=dict(device_type="QEMU"),
+                ),
+                api.testsharder.shard(
+                    name="fuchsia-0001",
+                    dimensions=dict(device_type="QEMU"),
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="610",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+                api.swarming.task_result(
+                    id="611",
+                    name="fuchsia-0001",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=0,
+            tests={
+                "real_fail_0": api.testing.TestSpec(status="FAIL"),
+                "flaky_1": api.testing.TestSpec(status="EXONERATED"),
+            },
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0001",
+            iteration=0,
+            tests={
+                "flaky_2": api.testing.TestSpec(status="EXONERATED"),
+            },
+        )
+        + api.post_process(
+            post_process.PropertyEquals,
+            "exoneration_summary",
+            {
+                "mode": "active",
+                "candidate_tests": ["flaky_1", "flaky_2"],
+                "candidate_count": 2,
+                "cap_exceeded": False,
+                "aborted_early": False,
+                "would_exonerate_build": False,
+            },
+        )
+        + api.post_process(
+            post_process.PropertyEquals,
+            "shard_to_failed_tests",
+            {
+                "fuchsia-0000": ["real_fail_0"],
+            },
+        )
         + api.post_process(post_process.DropExpectation)
     )
 
@@ -1879,7 +1979,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "exoneration_active_exceeds_cap", tryjob=True, status="FAILURE"
         )
         + api.properties(
-            InputProperties(resultdb_sources=sample_resultdb_sources),
+            InputProperties(
+                resultdb_sources=sample_resultdb_sources,
+                record_shard_to_failed_tests=True,
+            ),
             **{
                 "$fuchsia/testing": {
                     "exoneration_mode": "ACTIVE",
@@ -1940,8 +2043,107 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             },
         )
         + api.post_process(
+            post_process.PropertyEquals,
+            "shard_to_failed_tests",
+            {
+                "fuchsia-0000": ["test1", "test2"],
+                "fuchsia-0001": ["test3"],
+            },
+        )
+        + api.post_process(
             post_process.SummaryMarkdownRE,
             r"3 tests exonerated in ResultDB \(exceeds max_exonerated_tests=2\)",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "exoneration_active_exceeds_cap_preserves_per_shard_failed_tests",
+            tryjob=True,
+            status="FAILURE",
+        )
+        + api.properties(
+            InputProperties(
+                resultdb_sources=sample_resultdb_sources,
+                record_shard_to_failed_tests=True,
+            ),
+            **{
+                "$fuchsia/testing": {
+                    "exoneration_mode": "ACTIVE",
+                    "max_exonerated_tests": 2,
+                },
+            },
+        )
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000",
+                    dimensions=dict(device_type="QEMU"),
+                ),
+                api.testsharder.shard(
+                    name="fuchsia-0001",
+                    dimensions=dict(device_type="QEMU"),
+                ),
+                api.testsharder.shard(
+                    name="fuchsia-0002",
+                    dimensions=dict(device_type="QEMU"),
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="610",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+                api.swarming.task_result(
+                    id="611",
+                    name="fuchsia-0001",
+                    outputs=test_task_outputs,
+                ),
+                api.swarming.task_result(
+                    id="612",
+                    name="fuchsia-0002",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0000",
+            iteration=0,
+            tests={
+                "real_fail_0": api.testing.TestSpec(status="FAIL"),
+                "flaky_1": api.testing.TestSpec(status="EXONERATED"),
+                "flaky_2": api.testing.TestSpec(status="EXONERATED"),
+            },
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0001",
+            iteration=0,
+            tests={
+                "real_fail_1": api.testing.TestSpec(status="FAIL"),
+                "flaky_3": api.testing.TestSpec(status="EXONERATED"),
+            },
+        )
+        + api.testing.test_step_data(
+            shard_name="fuchsia-0002",
+            iteration=0,
+            tests={
+                "real_fail_2": api.testing.TestSpec(status="FAIL"),
+            },
+        )
+        + api.post_process(
+            post_process.PropertyEquals,
+            "shard_to_failed_tests",
+            {
+                "fuchsia-0000": ["flaky_1", "flaky_2", "real_fail_0"],
+                "fuchsia-0001": ["flaky_3", "real_fail_1"],
+                "fuchsia-0002": ["real_fail_2"],
+            },
         )
         + api.post_process(post_process.DropExpectation)
     )

@@ -1576,7 +1576,7 @@ class TestingApi(recipe_api.RecipeApi):
                         shard_exonerated = [t["name"] for t in results.exonerated_tests]
                         if shard_exonerated:
                             shard_to_failed_tests[task_name] = sorted(
-                                set(shard_to_failed_tests.get(task.name, []))
+                                set(shard_to_failed_tests.get(task_name, []))
                                 | set(shard_exonerated)
                             )
             mode_name = ExonerationMode.Name(exoneration_mode).lower()
