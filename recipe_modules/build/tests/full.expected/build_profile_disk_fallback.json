@@ -3991,6 +3991,7 @@
       "builds/namespace",
       "-upload-manifest-json-output",
       "/path/to/tmp/json",
+      "-upload-clusterfuzz",
       "[START_DIR]/fuchsia/out/not-default"
     ],
     "luci_context": {

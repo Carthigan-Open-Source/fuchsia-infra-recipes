@@ -699,8 +699,10 @@ class FuchsiaBuildResults:
                 self._api.artifacts.build_path(),
                 "-upload-manifest-json-output",
                 self._api.json.output(),
-                self.build_dir,
             ]
+            if not self._api.buildbucket_util.is_tryjob:
+                cmd.append("-upload-clusterfuzz")
+            cmd.append(self.build_dir)
             upload_manifest = self._api.step(
                 "emit artifactory manifest",
                 cmd,
