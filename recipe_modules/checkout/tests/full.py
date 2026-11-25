@@ -840,3 +840,127 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + api.post_process(post_process.DropExpectation)
     )
+
+    # A change on another host depends on a chain of two fuchsia changes. Each
+    # patch must be fetched from its own remote and ref, and the workaround
+    # branch must be created only once per project.
+    first_fuchsia_dep_id = "I0000000000000000000000000000000000000201"
+    second_fuchsia_dep_id = "I0000000000000000000000000000000000000202"
+    yield (
+        api.buildbucket_util.test(
+            "cherry_pick_patches_with_dependencies",
+            tryjob=True,
+            git_repo="https://other.googlesource.com/other-project",
+        )
+        + api.properties(
+            **{
+                "$fuchsia/checkout": {
+                    "cherry_pick_patches": True,
+                }
+            },
+        )
+        + api.step_data(
+            "checkout.get change details",
+            api.json.output(
+                {
+                    "_number": 300,
+                    "branch": "main",
+                    "change_id": "Idc82d1483b4be8480aaa87bb48af8d03cfa45858",
+                    "project": "other-project",
+                    "current_revision": "d4e5f6",
+                    "revisions": {
+                        "d4e5f6": {
+                            "_number": 7,
+                            "ref": "refs/changes/00/300/7",
+                            "commit": {
+                                "message": (
+                                    f"Test message\n\nDepends-on: fuchsia:{first_fuchsia_dep_id}\n"
+                                    "Change-Id: Idc82d1483b4be8480aaa87bb48af8d03cfa45858\n"
+                                )
+                            },
+                        },
+                    },
+                }
+            ),
+        )
+        + api.step_data(
+            f"checkout.get dependency status for fuchsia:{first_fuchsia_dep_id}",
+            api.json.output(
+                [
+                    {
+                        "_number": 201,
+                        "branch": "main",
+                        "change_id": first_fuchsia_dep_id,
+                        "project": "fuchsia",
+                        "current_revision": "a1b2c3",
+                        "revisions": {
+                            "a1b2c3": {
+                                "_number": 3,
+                                "ref": "refs/changes/01/201/3",
+                                "commit": {
+                                    "message": (
+                                        f"Dep 1\n\nDepends-on: {second_fuchsia_dep_id}\n"
+                                        f"Change-Id: {first_fuchsia_dep_id}"
+                                    )
+                                },
+                                "uploader": {"email": "nobody@google.com"},
+                            },
+                        },
+                    }
+                ]
+            ),
+        )
+        + api.step_data(
+            f"checkout.get dependency status for fuchsia:{second_fuchsia_dep_id}",
+            api.json.output(
+                [
+                    {
+                        "_number": 202,
+                        "branch": "main",
+                        "change_id": second_fuchsia_dep_id,
+                        "project": "fuchsia",
+                        "current_revision": "e4f5a6",
+                        "revisions": {
+                            "e4f5a6": {
+                                "_number": 5,
+                                "ref": "refs/changes/02/202/5",
+                                "commit": {
+                                    "message": f"Dep 2\n\nChange-Id: {second_fuchsia_dep_id}"
+                                },
+                                "uploader": {"email": "nobody@google.com"},
+                            },
+                        },
+                    }
+                ]
+            ),
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "checkout.git fetch",
+            [
+                "https://fuchsia.googlesource.com/fuchsia",
+                "refs/changes/02/202/5",
+            ],
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "checkout.git fetch (2)",
+            [
+                "https://fuchsia.googlesource.com/fuchsia",
+                "refs/changes/01/201/3",
+            ],
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "checkout.git fetch (3)",
+            [
+                "https://other.googlesource.com/other-project",
+                "refs/changes/00/300/7",
+            ],
+        )
+        # Workaround branch is created once for `fuchsia` (across two cherry-picks)
+        # and once for `other-project`.
+        + api.post_process(post_process.MustRun, "checkout.git checkout (2)")
+        + api.post_process(post_process.DoesNotRun, "checkout.git checkout (3)")
+        + api.post_process(post_process.DropExpectation)
+    )

@@ -975,8 +975,8 @@ class CheckoutApi(recipe_api.RecipeApi):
                         p["ref"],
                         p["project"],
                         p["host"],
-                        gerrit_change,
                         rebase=rebase_patch,
+                        already_patched_projects=all_patched_projects,
                     )
                 except self.m.jiri.NoSuchProjectError as e:
                     if (
@@ -1187,10 +1187,10 @@ class CheckoutApi(recipe_api.RecipeApi):
         patch_ref: str,
         patch_project: str,
         patch_host: str,
-        gerrit_change: common_pb2.GerritChange,
         rebase: bool,
+        *,
+        already_patched_projects: Container[str],
     ) -> tuple[str, str]:
-        change_remote, change_ref = self.m.gerrit.resolve_change(gerrit_change)
         patch_project_info = self.project(patch_project)
         project_dir = self.m.path.cast_to_path(patch_project_info["path"])
 
@@ -1210,23 +1210,25 @@ class CheckoutApi(recipe_api.RecipeApi):
             )
 
         if self._cherry_pick_patches:
+            change_remote = f"{patch_host.replace('-review', '')}/{patch_project}"
             with self.m.context(cwd=project_dir):
-                self.m.git.fetch(change_remote, change_ref)
+                self.m.git.fetch(change_remote, patch_ref)
                 self.m.git.cherry_pick("FETCH_HEAD").presentation.links[
                     cl_link_name
                 ] = cl_url
-                # The repo would normally be in a detached head state after the
-                # cherry-pick, which would cause a subsequent `jiri update` (if
-                # `is_manifest_patch`) to throw away the cherry-pick. To prevent
-                # that, switch to a branch.
+                # After `jiri update` the checkout is in a detached HEAD state,
+                # so the follow-up `jiri update` (which runs whenever any
+                # project is patched) would discard the cherry-picks unless we
+                # switch to a branch once per project.
                 #
-                # The actual branch name doesn't matter, but we want to make
-                # sure that this doesn't fail due to the branch already
-                # existing, as a result of this being run twice on the same CL
-                # across different Buildbucket builds.
-                self.m.git.raw_checkout(
-                    branch=f"jiri_workaround_branch_{self.m.buildbucket.build.id}"
-                )
+                # The actual branch name doesn't matter, but it must be unique
+                # across builds (in case a cached checkout runs twice on the
+                # same CL) and created only once per project (in case multiple
+                # Depends-on patches target the same project in one build).
+                if patch_project_info["name"] not in already_patched_projects:
+                    self.m.git.raw_checkout(
+                        branch=f"jiri_workaround_branch_{self.m.buildbucket.build.id}"
+                    )
         else:
             self.m.jiri.patch(
                 patch_ref,

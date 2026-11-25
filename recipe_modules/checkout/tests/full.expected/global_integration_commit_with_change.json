@@ -888,8 +888,8 @@
       "fetch",
       "--jobs",
       "4",
-      "https://fuchsia.googlesource.com/integration",
-      "refs/changes/56/123456/7"
+      "https://fuchsia.googlesource.com/fuchsia",
+      "refs/changes/00/100/7"
     ],
     "cwd": "[START_DIR]/fuchsia/fuchsia",
     "env": {
