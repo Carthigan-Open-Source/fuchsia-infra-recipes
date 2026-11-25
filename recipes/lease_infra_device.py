@@ -19,6 +19,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
     builds_service as builds_service_pb2,
     common as common_pb2,
 )
+from PB.recipe_engine.result import RawResult
 from PB.recipes.fuchsia.lease_infra_device import InputProperties
 
 from RECIPE_MODULES.fuchsia import raw_result as raw_result_module
@@ -79,7 +80,7 @@ CREATED_BY_RE = re.compile(r"^user:(?P<ldap>[\w.+-]+)@[\w-]+(\.[\w-]+)+$")
 
 
 @wrap_run_steps
-def RunSteps(api: DEPS, props: InputProperties) -> None:
+def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
     assert props.device_type, "device_type is required."
     assert props.service_account, "service_account is required."
 
@@ -169,16 +170,67 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         )
         collected_task = api.swarming.collect("leased " + device_type, triggered_task)
 
+    canceled_reason: str | None = None
     with api.step.nest("leases"):
         for task in collected_task:
-            leased_device_id = task.bot_id or device_type
+            leased_device_id = task.bot_id or props.target_bot_id or device_type
             step = api.step.empty(leased_device_id)
             if not task.success:
+                if task.state in (
+                    api.swarming.TaskState.KILLED,
+                    api.swarming.TaskState.CANCELED,
+                ):
+                    step.presentation.status = "CANCELED"
+                    canceled_reason = (
+                        f"Lease task on {leased_device_id} was "
+                        f"{task.state.name.lower()}."
+                    )
+                    continue
                 if task.state == api.swarming.TaskState.COMPLETED:
                     step.presentation.status = api.step.FAILURE
                     raise api.step.StepFailure(f"Lease failed on {leased_device_id}.")
+                if task.state == api.swarming.TaskState.NO_RESOURCE:
+                    if props.target_bot_id:
+                        step.presentation.status = api.step.FAILURE
+                        raise api.step.StepFailure(
+                            f"No matching bot found for target_bot_id "
+                            f"'{props.target_bot_id}' in pool '{LEASE_POOL}'. "
+                            "Verify the full Swarming bot ID and that the bot "
+                            "is alive and in the lease pool."
+                        )
+                    step.presentation.status = api.step.INFRA_FAILURE
+                    raise api.step.InfraFailure(
+                        f"No available {device_type} bots found in pool "
+                        f"'{LEASE_POOL}' (NO_RESOURCE)."
+                    )
+                if task.state == api.swarming.TaskState.EXPIRED:
+                    step.presentation.status = api.step.FAILURE
+                    raise api.step.StepFailure(
+                        f"Timed out waiting for {leased_device_id} in pool "
+                        f"'{LEASE_POOL}' to become available (EXPIRED)."
+                    )
                 step.presentation.status = api.step.INFRA_FAILURE
-                raise api.step.InfraFailure(f"Infra failure on {leased_device_id}.")
+                state_desc = task.state.name if task.state else "UNKNOWN"
+                raise api.step.InfraFailure(
+                    f"Infra failure on {leased_device_id} ({state_desc})."
+                )
+
+    if canceled_reason:
+        # Buildbucket only preserves a CANCELED output status when CancelTime is
+        # set via CancelBuild; otherwise it converts CANCELED to INFRA_FAILURE.
+        # Calling cancel_build here is idempotent if the client already called
+        # CancelBuild, and prevents a purple INFRA_FAILURE when CancelTask wins
+        # the race or a task is canceled directly in Swarming.
+        api.buildbucket.cancel_build(
+            api.buildbucket.build.id,
+            reason=canceled_reason,
+            step_name="cancel build",
+        )
+        return RawResult(
+            summary_markdown=canceled_reason,
+            status=common_pb2.CANCELED,
+        )
+    return None
 
 
 def triggering_user_ldap(api: DEPS) -> str:
@@ -253,6 +305,11 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         request = json.loads(cmd[cmd.index("-json-input") + 1])["requests"][0]
         check(request["name"] == f"lease_infra_device-{ldap}")
         check(f"leased_by:{ldap}" in request["tags"])
+
+    def cancels_current_build(check, steps, expected_reason):
+        req = json.loads(steps["cancel build"].stdin)["requests"][0]["cancelBuild"]
+        check(req["id"] == "8945511751514863184")
+        check(req["summaryMarkdown"] == expected_reason)
 
     yield (
         api.test("basic_test")
@@ -352,6 +409,161 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 ]
             ),
         )
+    )
+    yield (
+        api.test("lease_task_killed", status="CANCELED")
+        + build(api)
+        + api.properties(
+            InputProperties(
+                device_type="Iris",
+                service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
+            )
+        )
+        + api.step_data(
+            "launch/collect.leased Iris",
+            api.swarming.collect(
+                [
+                    api.swarming.task_result(
+                        id="0",
+                        name="lease_infra_device-someone",
+                        state=api.swarming.TaskState.KILLED,
+                        bot_id="fuchsia-iris-bot-001",
+                    )
+                ]
+            ),
+        )
+        + api.post_check(post_process.StepCanceled, "leases.fuchsia-iris-bot-001")
+        + api.post_check(
+            cancels_current_build,
+            "Lease task on fuchsia-iris-bot-001 was killed.",
+        )
+        + api.post_check(
+            post_process.SummaryMarkdownRE,
+            "Lease task on fuchsia-iris-bot-001 was killed",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+    yield (
+        api.test("lease_task_canceled", status="CANCELED")
+        + build(api)
+        + api.properties(
+            InputProperties(
+                device_type="Iris",
+                service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
+            )
+        )
+        + api.step_data(
+            "launch/collect.leased Iris",
+            api.swarming.collect(
+                [
+                    api.swarming.task_result(
+                        id="0",
+                        name="lease_infra_device-someone",
+                        state=api.swarming.TaskState.CANCELED,
+                        bot_id="",
+                    )
+                ]
+            ),
+        )
+        + api.post_check(post_process.StepCanceled, "leases.Iris")
+        + api.post_check(
+            cancels_current_build,
+            "Lease task on Iris was canceled.",
+        )
+        + api.post_check(
+            post_process.SummaryMarkdownRE,
+            "Lease task on Iris was canceled",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+    yield (
+        api.test("lease_task_no_resource_target_bot", status="FAILURE")
+        + build(api)
+        + api.properties(
+            InputProperties(
+                device_type="Iris",
+                target_bot_id="fuchsia-iris-bot-001",
+                service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
+            )
+        )
+        + api.step_data(
+            "launch/collect.leased Iris",
+            api.swarming.collect(
+                [
+                    api.swarming.task_result(
+                        id="0",
+                        name="lease_infra_device-someone",
+                        state=api.swarming.TaskState.NO_RESOURCE,
+                        bot_id="",
+                    )
+                ]
+            ),
+        )
+        + api.post_check(post_process.StepFailure, "leases.fuchsia-iris-bot-001")
+        + api.post_check(
+            post_process.SummaryMarkdownRE,
+            "No matching bot found for target_bot_id 'fuchsia-iris-bot-001'",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+    yield (
+        api.test("lease_task_expired", status="FAILURE")
+        + build(api)
+        + api.properties(
+            InputProperties(
+                device_type="Iris",
+                target_bot_id="fuchsia-iris-bot-001",
+                service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
+            )
+        )
+        + api.step_data(
+            "launch/collect.leased Iris",
+            api.swarming.collect(
+                [
+                    api.swarming.task_result(
+                        id="0",
+                        name="lease_infra_device-someone",
+                        state=api.swarming.TaskState.EXPIRED,
+                        bot_id="",
+                    )
+                ]
+            ),
+        )
+        + api.post_check(post_process.StepFailure, "leases.fuchsia-iris-bot-001")
+        + api.post_check(
+            post_process.SummaryMarkdownRE,
+            "Timed out waiting for fuchsia-iris-bot-001 .*EXPIRED",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+    yield (
+        api.test("lease_task_bot_died", status="INFRA_FAILURE")
+        + build(api)
+        + api.properties(
+            InputProperties(
+                device_type="Iris",
+                service_account="my-service-account@fuchsia-infra.iam.gserviceaccount.com",
+            )
+        )
+        + api.step_data(
+            "launch/collect.leased Iris",
+            api.swarming.collect(
+                [
+                    api.swarming.task_result(
+                        id="0",
+                        name="lease_infra_device-someone",
+                        state=api.swarming.TaskState.BOT_DIED,
+                        bot_id="fuchsia-iris-bot-001",
+                    )
+                ]
+            ),
+        )
+        + api.post_check(post_process.StepException, "leases.fuchsia-iris-bot-001")
+        + api.post_check(
+            post_process.SummaryMarkdownRE,
+            r"Infra failure on fuchsia-iris-bot-001 \(BOT_DIED\)",
+        )
+        + api.post_process(post_process.DropExpectation)
     )
     yield (
         api.test("invalid_service_account", status="FAILURE")

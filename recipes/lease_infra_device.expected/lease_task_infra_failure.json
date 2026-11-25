@@ -317,7 +317,7 @@
   },
   {
     "failure": {
-      "humanReason": "Infra failure on vm-123."
+      "humanReason": "No available Iris bots found in pool 'fuchsia.tests.lease' (NO_RESOURCE)."
     },
     "name": "$result"
   }
