@@ -575,13 +575,6 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             f"{get_step_prefix(gerrit_host, iteration)}.change {parent_change_id}.send comments",
         )
 
-    def send_no_auto_submit_comments(
-        gerrit_host: str, parent_change_id: str, iteration: int | None = None
-    ) -> recipe_test_api.TestData:
-        return api.step_data(
-            f"{get_step_prefix(gerrit_host, iteration)}.change {parent_change_id}.send no auto-submit comments",
-        )
-
     yield (
         api.test("dry_run_multiple")
         + options()
@@ -2416,7 +2409,7 @@ config_groups {
             ]
         )
         + change_query_test_data(
-            "other", depends_on=["fuchsia: I12345"], auto_submit=False
+            "other", depends_on=["fuchsia: I12345"], auto_submit=True
         )
         + get_dependency_status_test_data(
             "other", "I12345", "myProject~3965", dep_host="fuchsia"
@@ -2424,43 +2417,6 @@ config_groups {
         + set_satisfied("other", "myProject~3965")
         + api.post_process(
             post_process.MustRun,
-            "other.change myProject~3965.set Dependencies-Satisfied +1",
-        )
-        + api.post_process(
-            post_process.DoesNotRun,
-            "other.change myProject~3965.send no auto-submit comments",
-        )
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        api.test("test_no_common_dest_remove_auto_submit")
-        + options(
-            rollers=[
-                gds_options.Options.Roller(
-                    source_repo="https://other.googlesource.com/myProject",
-                    dest_repo="https://other.googlesource.com/destA",
-                ),
-                gds_options.Options.Roller(
-                    source_repo="https://fuchsia.googlesource.com/myProject",
-                    dest_repo="https://fuchsia.googlesource.com/destB",
-                ),
-            ]
-        )
-        + change_query_test_data(
-            "other", depends_on=["fuchsia: I12345"], auto_submit=True
-        )
-        + get_dependency_status_test_data(
-            "other", "I12345", "myProject~3965", dep_host="fuchsia"
-        )
-        + send_no_auto_submit_comments("other", "myProject~3965")
-        + api.post_process(
-            post_process.MustRun,
-            "other.change myProject~3965.send no auto-submit comments",
-        )
-        + api.post_process(
-            post_process.DoesNotRun,
             "other.change myProject~3965.set Dependencies-Satisfied +1",
         )
         + api.post_process(post_process.StatusSuccess)
@@ -2506,37 +2462,6 @@ config_groups {
         + api.post_process(post_process.DropExpectation)
     )
 
-    yield (
-        api.test("host_configs_no_common_dest_remove_auto_submit")
-        + host_configs_options(
-            rollers=[
-                gds_options.Options.Roller(
-                    source_repo="https://other.googlesource.com/myProject",
-                    dest_repo="https://other.googlesource.com/destA",
-                ),
-            ]
-        )
-        + change_query_test_data(
-            "other",
-            depends_on=["fuchsia: I12345"],
-            auto_submit=True,
-            auto_submit_label="Other-Auto-Submit",
-        )
-        + get_dependency_status_test_data(
-            "other", "I12345", "myProject~3965", dep_host="fuchsia"
-        )
-        + api.post_process(
-            post_process.MustRun,
-            "other.change myProject~3965.send no auto-submit comments",
-        )
-        + api.post_process(
-            post_process.DoesNotRun,
-            "other.change myProject~3965.set Dependencies-Satisfied +1",
-        )
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
-    )
-
     # A host listed in both gerrit_hosts and gerrit_host_configs uses the label
     # from gerrit_host_configs rather than the legacy "Fuchsia-Auto-Submit".
     yield (
@@ -2554,12 +2479,6 @@ config_groups {
                             auto_submit_label="Other-Auto-Submit",
                         ),
                     ],
-                    rollers=[
-                        gds_options.Options.Roller(
-                            source_repo="https://other.googlesource.com/myProject",
-                            dest_repo="https://other.googlesource.com/destA",
-                        ),
-                    ],
                 )
             )
         )
@@ -2570,15 +2489,24 @@ config_groups {
             auto_submit_label="Other-Auto-Submit",
         )
         + get_dependency_status_test_data(
-            "other", "I12345", "myProject~3965", dep_host="fuchsia"
+            "other",
+            "I12345",
+            "myProject~3965",
+            dep_host="fuchsia",
+            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
+            submitted=False,
+            auto_submit=False,
         )
+        # Only the dependency is asked to enable Auto-Submit; the "other"
+        # change would be too if its host still used "Fuchsia-Auto-Submit".
         + api.post_process(
-            post_process.MustRun,
-            "other.change myProject~3965.send no auto-submit comments",
+            set_review_for_change,
+            "other.change myProject~3965.send auto-submit comments",
+            "I12345",
         )
         + api.post_process(
             post_process.DoesNotRun,
-            "other.change myProject~3965.set Dependencies-Satisfied +1",
+            "other.change myProject~3965.send auto-submit comments (2)",
         )
         + api.post_process(post_process.StatusSuccess)
         + api.post_process(post_process.DropExpectation)
@@ -2591,35 +2519,6 @@ config_groups {
             post_process.SummaryMarkdownRE,
             "missing auto_submit_label",
         )
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        api.test("test_no_rollers_configured")
-        + options(
-            rollers=[
-                gds_options.Options.Roller(
-                    source_repo="https://other.googlesource.com/unrelated",
-                    dest_repo="https://fuchsia.googlesource.com/unrelated",
-                ),
-            ]
-        )
-        + change_query_test_data(
-            "other", depends_on=["fuchsia: I12345"], auto_submit=True
-        )
-        + get_dependency_status_test_data(
-            "other", "I12345", "myProject~3965", dep_host="fuchsia"
-        )
-        + send_no_auto_submit_comments("other", "myProject~3965")
-        + api.post_process(
-            post_process.MustRun,
-            "other.change myProject~3965.send no auto-submit comments",
-        )
-        + api.post_process(
-            post_process.DoesNotRun,
-            "other.change myProject~3965.set Dependencies-Satisfied +1",
-        )
-        + api.post_process(post_process.StatusSuccess)
         + api.post_process(post_process.DropExpectation)
     )
 

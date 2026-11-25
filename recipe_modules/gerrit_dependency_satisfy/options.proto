@@ -53,8 +53,9 @@ message Options {
 
   // All rollers between repositories watched by this builder. Used to require
   // that a merged cross-repository dependency has rolled into the nearest
-  // common destination repository before setting Dependencies-Satisfied. If
-  // empty, a dependency is satisfied as soon as it's merged.
+  // common destination repository before setting Dependencies-Satisfied. A
+  // dependency is satisfied as soon as it's merged if this is empty or if the
+  // two repositories don't roll into any common destination.
   repeated Roller rollers = 4;
 
   message GerritHostConfig {
