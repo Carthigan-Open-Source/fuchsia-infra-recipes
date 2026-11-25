@@ -6,9 +6,9 @@ from __future__ import annotations
 
 import collections
 import contextlib
+import dataclasses
 import datetime
 import enum
-import functools
 import itertools
 import re
 from collections.abc import Sequence
@@ -24,6 +24,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
     builds_service as builds_service_pb2,
     common as common_pb2,
 )
+from PB.go.chromium.org.luci.cv.api.config.v2 import config as cq_config_pb2
 from PB.go.chromium.org.luci.cv.api.v0 import run as run_pb, tryjob as tryjob_pb
 from PB.recipe_engine import result as result_pb2
 from PB.recipe_modules.fuchsia.gerrit_auto_submit import (
@@ -39,6 +40,9 @@ if TYPE_CHECKING:
 
 # Timeout for Gerrit API operations.
 GERRIT_TIMEOUT = datetime.timedelta(minutes=2)
+
+# Maximum number of concurrent Gerrit requests when checking a batch of changes.
+MAX_CONCURRENT_GERRIT_REQUESTS = 10
 
 DEFAULT_MAX_ATTEMPTS = 4
 
@@ -79,10 +83,23 @@ class Change(TypedDict):
     _number: int
     id: str
     project: str
+    branch: str
     current_revision: str
 
 
 TreeStatusCache = dict[str, tree_status_api.TreeStatus]
+
+
+@dataclasses.dataclass(frozen=True)
+class CQConfigKey:
+    """Everything that determines which CQ config group a change matches."""
+
+    gerrit_host: str
+    # The change's Gerrit repo, as opposed to `project`, the LUCI project.
+    repo: str
+    branch: str
+    project: str
+    cq_config_name: str
 
 
 # How many quota takeovers one iteration may make, across all hosts, unless
@@ -124,6 +141,10 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         # Quota takeovers still allowed in the current iteration (shared across
         # all hosts). Reset by `_one_iteration`.
         self._takeovers_remaining = 0
+        self._cq_config_cache: dict[CQConfigKey, tuple[str | None, frozenset[str]]] = {}
+        # Changes whose CQ config lookup failed or matched no group, along with
+        # their change numbers.
+        self._unmatched_changes: set[tuple[CQConfigKey, int]] = set()
 
     def _get_change_url(self, gerrit_host: str, change: Change) -> str:
         return f"https://{gerrit_host}/c/{change['project']}/+/{change['_number']}"
@@ -345,36 +366,60 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             test_data=self.m.json.test_api.output([]),
         ).json.output
 
-        eligible_changes = []
-        for change in changes:
-            with self.m.step.nest(
-                f"get details for {change['_number']}"
-            ) as presentation:
-                change_id = self.m.url.unquote(change["id"])
+        # The query often returns 100+ changes, most of them in stacks, and
+        # checking each one's stack serially took over a minute per iteration.
+        sem = self.m.futures.make_bounded_semaphore(MAX_CONCURRENT_GERRIT_REQUESTS)
 
-                other_changes_info = self.m.gerrit.unsubmitted_changes_in_stack(
-                    "find dependent changes",
-                    change_id,
-                    query_params=["NON_VISIBLE_CHANGES"],
-                    host=gerrit_host,
-                    max_attempts=3,
-                    timeout=GERRIT_TIMEOUT,
-                ).json.output
+        aborted = False
 
-                if (
-                    len(other_changes_info["changes"]) > 1
-                    or other_changes_info.get("non_visible_changes", 0) != 0
-                ):
-                    status = "found dependent changes, not submitting"
-                    self.m.step.empty(status)
-                    presentation.step_summary_text = status
-                    continue
+        def has_no_unsubmitted_dependencies(change: Change) -> bool:
+            nonlocal aborted
+            with sem:
+                # One failure fails the whole iteration, but the enclosing step
+                # still waits for every spawned future. So skip the remaining
+                # checks rather than continuing to query a failing Gerrit host.
+                if aborted:
+                    return False
+                try:
+                    return self._has_no_unsubmitted_dependencies(gerrit_host, change)
+                except Exception:
+                    aborted = True
+                    raise
 
-                status = "eligible"
+        futures = [
+            self.m.futures.spawn(has_no_unsubmitted_dependencies, c) for c in changes
+        ]
+        return [c for c, f in zip(changes, futures, strict=True) if f.result()]
+
+    def _has_no_unsubmitted_dependencies(
+        self, gerrit_host: str, change: Change
+    ) -> bool:
+        """Returns whether `change` has no unsubmitted parent changes."""
+        with self.m.step.nest(f"get details for {change['_number']}") as presentation:
+            change_id = self.m.url.unquote(change["id"])
+
+            other_changes_info = self.m.gerrit.unsubmitted_changes_in_stack(
+                "find dependent changes",
+                change_id,
+                query_params=["NON_VISIBLE_CHANGES"],
+                host=gerrit_host,
+                max_attempts=3,
+                timeout=GERRIT_TIMEOUT,
+            ).json.output
+
+            if (
+                len(other_changes_info["changes"]) > 1
+                or other_changes_info.get("non_visible_changes", 0) != 0
+            ):
+                status = "found dependent changes, not submitting"
                 self.m.step.empty(status)
                 presentation.step_summary_text = status
-                eligible_changes.append(change)
-        return eligible_changes
+                return False
+
+            status = "eligible"
+            self.m.step.empty(status)
+            presentation.step_summary_text = status
+            return True
 
     def _cq_plus_two_votes(self, change: Change) -> list[dict]:
         """Returns the ApprovalInfo entries holding a Commit-Queue+2 vote."""
@@ -942,58 +987,90 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             rebase_step.presentation.step_text = "rebased, new revision unknown"
         return True
 
-    @functools.cache
     def _cq_config_for_change(
-        self, gerrit_host: str, change_id: int, project: str, cq_config_name: str, /
+        self, gerrit_host: str, change: Change, project: str, cq_config_name: str
     ) -> tuple[str | None, frozenset[str]]:
-        try:
-            group_name = self.m.change_verifier.match_config(
-                gerrit_host,
-                change_id,
-                project=project,
-                config_name=cq_config_name,
-            )
-            cfg = self.m.luci_config.commit_queue(
-                project=project,
-                config_name=cq_config_name,
-                allow_unknown_fields=True,
-            )
-        except self.m.step.StepFailure:
+        # `luci-cv match-config` validates the entire config on every call,
+        # which takes ~30s on bots for large configs. The matching config group
+        # only depends on the change's repo and branch, so share the result
+        # with all other changes on the same branch.
+        branch_key = CQConfigKey(
+            gerrit_host=gerrit_host,
+            repo=change["project"],
+            branch=change["branch"],
+            project=project,
+            cq_config_name=cq_config_name,
+        )
+        if branch_key in self._cq_config_cache:
+            return self._cq_config_cache[branch_key]
+        # Failed or unmatched lookups are remembered per change rather than per
+        # branch, so that a transient failure doesn't disable tree status
+        # checks for every change on the branch for the rest of the build.
+        # `match_config` returns None in both cases, so they can't be told
+        # apart.
+        change_key = (branch_key, change["_number"])
+        if change_key in self._unmatched_changes:
             return None, frozenset()
 
+        try:
+            group = self._match_cq_config_group(
+                gerrit_host, change["_number"], project, cq_config_name
+            )
+        except self.m.step.StepFailure:
+            group = None
+        if not group:
+            self._unmatched_changes.add(change_key)
+            return None, frozenset()
+
+        tree_name = None
+        if (
+            group.verifiers.HasField("tree_status")
+            and group.verifiers.tree_status.tree_name
+        ):
+            tree_name = group.verifiers.tree_status.tree_name
+        disable_reuse_footers = set()
+        for builder in group.verifiers.tryjob.builders:
+            disable_reuse_footers.update(builder.disable_reuse_footers)
+
+        result = (tree_name, frozenset(disable_reuse_footers))
+        self._cq_config_cache[branch_key] = result
+        return result
+
+    def _match_cq_config_group(
+        self, gerrit_host: str, change_num: int, project: str, cq_config_name: str
+    ) -> cq_config_pb2.ConfigGroup | None:
+        """Returns the CQ config group matching a change, if any."""
+        group_name = self.m.change_verifier.match_config(
+            gerrit_host,
+            change_num,
+            project=project,
+            config_name=cq_config_name,
+        )
         # TODO: b/352739671 - If group_name is None, we're not looking at the
         # right project. In that case, we shouldn't CQ+2. Let another
         # auto-submit builder running in the correct project CQ+2, where it will
         # have access to the correct commit-queue.cfg. That way we don't CQ+2 a
         # change when that change's repo has a closed tree. For now, just CQ+2
         # anyway.
+        if group_name is None:
+            return None
+        cfg = self.m.luci_config.commit_queue(
+            project=project,
+            config_name=cq_config_name,
+            allow_unknown_fields=True,
+        )
 
-        tree_name = None
-        disable_reuse_footers = set()
-
-        if cfg:
-            # In recipe tests that don't mock `match-config`, `match_config`
-            # returns its built-in default ("chromium-src"); fall back to the
-            # first group so tests don't have to mock `match-config`.
-            default = (
-                cfg.config_groups[0]
-                if self._test_data.enabled
-                and group_name == "chromium-src"
-                and cfg.config_groups
-                else None
-            )
-            if group := next(
-                (g for g in cfg.config_groups if g.name == group_name), default
-            ):
-                if (
-                    group.verifiers.HasField("tree_status")
-                    and group.verifiers.tree_status.tree_name
-                ):
-                    tree_name = group.verifiers.tree_status.tree_name
-                for builder in group.verifiers.tryjob.builders:
-                    disable_reuse_footers.update(builder.disable_reuse_footers)
-
-        return tree_name, frozenset(disable_reuse_footers)
+        # In recipe tests that don't mock `match-config`, `match_config`
+        # returns its built-in default ("chromium-src"); fall back to the
+        # first group so tests don't have to mock `match-config`.
+        default = (
+            cfg.config_groups[0]
+            if self._test_data.enabled
+            and group_name == "chromium-src"
+            and cfg.config_groups
+            else None
+        )
+        return next((g for g in cfg.config_groups if g.name == group_name), default)
 
     def _tree_status(
         self,
@@ -1091,7 +1168,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                 # the rest of this pass.
                 tree_name, disable_reuse_footers = self._cq_config_for_change(
                     gerrit_host,
-                    change["_number"],
+                    change,
                     project,
                     cq_config_name,
                 )

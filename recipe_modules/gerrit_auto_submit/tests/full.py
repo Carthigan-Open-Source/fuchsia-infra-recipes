@@ -3012,6 +3012,108 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.post_process(post_process.DropExpectation)
     )
 
+    # Once one dependency check fails, checks that haven't started yet are
+    # skipped.
+    yield (
+        test("dependency_check_failure_stops_remaining_checks", status="INFRA_FAILURE")
+        + api.gerrit_auto_submit.options()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            extra_changes=[second_change(3966, auto_submit=True)],
+        )
+        + api.step_data(
+            "get eligible.get details for 3965.find dependent changes", retcode=1
+        )
+        + api.step_data(
+            "get eligible.get details for 3965.find dependent changes (2)", retcode=1
+        )
+        + api.step_data(
+            "get eligible.get details for 3965.find dependent changes (3)", retcode=1
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "get eligible.get details for 3966.find dependent changes",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Changes on the same repo and branch share a single CQ config lookup, but
+    # changes on other branches or repos don't.
+    yield (
+        test("cq_config_shared_by_branch")
+        + api.gerrit_auto_submit.options()
+        + mock_cq_cfg()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            extra_changes=[
+                second_change(3966, auto_submit=True),
+                {**second_change(3967, auto_submit=True), "branch": "release"},
+                {**second_change(3968, auto_submit=True), "project": "otherRepo"},
+            ],
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.changes_submitted_together_test_data(change_num=3966)
+        + api.gerrit_auto_submit.changes_submitted_together_test_data(change_num=3967)
+        + api.gerrit_auto_submit.changes_submitted_together_test_data(change_num=3968)
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data(change_num=3966)
+        + api.gerrit_auto_submit.mergeable_test_data(change_num=3967)
+        + api.gerrit_auto_submit.mergeable_test_data(change_num=3968)
+        + api.gerrit_auto_submit.cq_success()
+        + api.gerrit_auto_submit.cq_success(change_num=3966)
+        + api.gerrit_auto_submit.cq_success(change_num=3967)
+        + api.gerrit_auto_submit.cq_success(change_num=3968)
+        + api.post_process(post_process.MustRun, "cq.3965.match-config")
+        + api.post_process(post_process.DoesNotRun, "cq.3966.match-config")
+        + api.post_process(post_process.MustRun, "cq.3967.match-config")
+        + api.post_process(post_process.MustRun, "cq.3968.match-config")
+        + api.post_process(post_process.MustRun, "cq.3966.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # A failed CQ config lookup for one change doesn't apply to other changes
+    # on the same branch.
+    yield (
+        test("cq_config_failure_not_shared_by_branch")
+        + api.gerrit_auto_submit.options()
+        + mock_cq_cfg()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            extra_changes=[second_change(3966, cq=True)],
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.changes_submitted_together_test_data(change_num=3966)
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data(change_num=3966)
+        + api.step_data("cq.3965.match-config", retcode=1)
+        + api.gerrit_auto_submit.cq_success()
+        + api.gerrit_auto_submit.cv_search_runs_test_data(
+            change_num=3966, status=run_pb.Run.RUNNING
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+        + api.post_process(post_process.MustRun, "cq.3966.match-config")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # A failed CQ config lookup isn't retried for the same change in later
+    # iterations, to avoid repeating a slow lookup that's likely to fail again.
+    yield (
+        test("cq_config_failure_not_retried_for_change")
+        + api.gerrit_auto_submit.options(repeat_duration_seconds=10)
+        + mock_cq_cfg("0.cq.3965")
+        + api.gerrit_auto_submit.changes_query_test_data(
+            iteration=0, user_cq=True, auto_submit=False
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data(iteration=0)
+        + api.gerrit_auto_submit.mergeable_test_data(iteration=0)
+        + api.step_data("0.cq.3965.match-config", retcode=1)
+        + api.gerrit_auto_submit.changes_query_test_data(
+            iteration=1, user_cq=True, auto_submit=False
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data(iteration=1)
+        + api.post_process(post_process.MustRun, "0.cq.3965.match-config")
+        + api.post_process(post_process.MustRun, "1.cq.3965")
+        + api.post_process(post_process.DoesNotRun, "1.cq.3965.match-config")
+        + api.post_process(post_process.DropExpectation)
+    )
+
     gas = api.gerrit_auto_submit
     passed_build_id = 8900000000000000011
     failed_build_id = 8900000000000000012

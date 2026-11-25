@@ -19,6 +19,7 @@ from RECIPE_MODULES.recipe_engine import (
     buildbucket as buildbucket_module,
     change_verifier as change_verifier_module,
     cv as cv_module,
+    futures as futures_module,
     json as json_module,
     luci_config as luci_config_module,
     properties as properties_module,
@@ -39,6 +40,7 @@ class DEPS(recipe_api.RecipeScriptApi):
     builder_state: builder_state_module.API
     change_verifier: change_verifier_module.API
     cv: cv_module.API
+    futures: futures_module.API
     gerrit: gerrit_module.API
     git: git_module.API
     json: json_module.API
