@@ -29,4 +29,9 @@ message InputProperties {
 
   // Extra arguments to pass to ctest when run_tests is enabled.
   repeated string ctest_args = 6;
+
+  // Whether to skip building the nanoda_bin and con-ron kernels. By default,
+  // they are built from the commits pinned in Lean's src/CMakeLists.txt and
+  // installed in bin/ next to leanexport, as in upstream Lean release builds.
+  bool skip_kernels = 7;
 }

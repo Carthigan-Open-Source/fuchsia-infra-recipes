@@ -72,6 +72,7 @@ class DEPS(recipe_api.RecipeScriptApi):
 @dataclass
 class TEST_DEPS(recipe_test_api.RecipeTestApi):
     buildbucket_util: buildbucket_util_module.TEST_API
+    file: file_module.TEST_API
     platform: platform_module.TEST_API
     properties: properties_module.TEST_API
 
@@ -114,6 +115,65 @@ FetchContent_Declare(
   GIT_REPOSITORY https://github.com/microsoft/mimalloc
   GIT_BRANCH dev3
   GIT_TAG v3.4.5
+)
+"""
+
+
+@dataclass(frozen=True)
+class Kernel:
+    """An external Lean kernel that upstream release builds ship in bin/."""
+
+    # Name of the ExternalProject_Add rule in Lean's src/CMakeLists.txt that
+    # pins the kernel's repository and commit.
+    project: str
+    # Name of the binary installed in bin/.
+    binary: str
+    # Extra arguments to `cargo build`.
+    cargo_args: tuple[str, ...]
+
+
+KERNELS = (
+    Kernel(
+        project="nanoda",
+        binary="nanoda_bin",
+        cargo_args=("--bin", "nanoda_bin"),
+    ),
+    # --no-default-features drops con-ron's optional mimalloc allocator, so no
+    # C code is compiled into the binary. The checker and its verdicts do not
+    # depend on the allocator.
+    Kernel(
+        project="con-ron",
+        binary="con-ron",
+        cargo_args=("-p", "con-ron", "--bin", "con-ron", "--no-default-features"),
+    ),
+)
+
+# Test data matching the kernel pins in Lean's src/CMakeLists.txt at v4.35.0.
+TEST_KERNEL_RULES = """\
+ExternalProject_Add(
+  nanoda
+  PREFIX nanoda
+  EXCLUDE_FROM_ALL ON
+  GIT_REPOSITORY https://github.com/ammkrn/nanoda_lib
+  GIT_TAG 3a2407216ee84a75f9e1aead6803d0578be06ae7
+  BUILD_COMMAND ${CARGO_BUILD_ENV} cargo build --release --locked
+)
+ExternalProject_Add(
+  con-leche
+  PREFIX con-leche
+  EXCLUDE_FROM_ALL ON
+  GIT_REPOSITORY https://github.com/leanprover/con-leche
+  GIT_TAG 67f04630d88718e81aa4d07ab64501f68f105398
+  BUILD_COMMAND lake build con-leche
+)
+ExternalProject_Add(
+  con-ron
+  PREFIX con-ron
+  EXCLUDE_FROM_ALL ON
+  GIT_REPOSITORY https://github.com/leanprover/con-ron
+  GIT_TAG dd8d8218892c871276b1e569d3decbb368bba1b6
+  GIT_SUBMODULES ""
+  BUILD_COMMAND ${CARGO_BUILD_ENV} cargo build --release --locked
 )
 """
 
@@ -175,10 +235,17 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
     deps_src_dir = api.path.start_dir / "deps" / "src"
     with api.step.nest("checkout dependencies"):
         pinned_deps = read_dependency_sources(api, lean_src_dir)
+        kernel_sources = (
+            [] if props.skip_kernels else read_kernel_sources(api, lean_src_dir)
+        )
         for dep_name, dep_url, dep_rev in (
             ("gmp", GMP_GIT_URL, GMP_REVISION),
             ("libuv", LIBUV_GIT_URL, LIBUV_REVISION),
             *pinned_deps,
+            *(
+                (kernel.project, kernel_url, kernel_rev)
+                for kernel, kernel_url, kernel_rev in kernel_sources
+            ),
         ):
             dep_dir = deps_src_dir / dep_name
             _, dep_sha = api.git_checkout(
@@ -488,6 +555,19 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
             lean_version = match.group(1)
             api.step.empty("lean version", step_text=lean_version)
 
+        if kernel_sources:
+            build_kernels(
+                api,
+                target_platform,
+                kernels=[kernel for kernel, _, _ in kernel_sources],
+                cipd_dir=cipd_dir,
+                sysroot=sysroot,
+                tools=tools,
+                deps_src_dir=deps_src_dir,
+                build_dir=api.path.start_dir / "kernels",
+                install_dir=install_dir,
+            )
+
     api.file.write_proto(
         "source manifest",
         install_dir / "source_manifest.json",
@@ -522,21 +602,9 @@ def read_dependency_sources(
         ("ExternalProject_Add", "cadical"),
         ("FetchContent_Declare", "mimalloc"),
     ):
-        rule = re.search(
-            rf"{call}\(\s*{re.escape(name)}\s((?:[^()]|\([^()]*\))*)\)",
-            cmakelists,
-        )
-        assert rule, f"Missing {call}({name}) in CMakeLists.txt"
-        repo = re.search(r"\sGIT_REPOSITORY\s+https://github\.com/(\S+)", rule.group(1))
-        tag = re.search(r'\sGIT_TAG\s+"?([^\s"]+)"?', rule.group(1))
-        assert repo and tag, f"Missing GIT_REPOSITORY/GIT_TAG for {name}"
-        sources.append(
-            (
-                name,
-                f"{FUCHSIA_GITHUB_MIRROR}/{repo.group(1).removesuffix('.git')}",
-                tag_to_revision(tag.group(1)),
-            )
-        )
+        pin = github_pin(cmakelists, call, name)
+        assert pin, f"Missing {call}({name}) GitHub pin in CMakeLists.txt"
+        sources.append((name, *pin))
 
     leantar_ver = re.search(
         r'set\(\s*LEANTAR_VERSION\s+"?([^\s")]+)"?\s*\)', cmakelists
@@ -554,6 +622,49 @@ def read_dependency_sources(
         )
     )
     return sources
+
+
+def read_kernel_sources(
+    api: DEPS,
+    lean_src_dir: config_types.Path,
+) -> list[tuple[Kernel, str, str]]:
+    """Returns (kernel, mirror_url, revision) for kernels pinned in src/CMakeLists.txt.
+
+    Reading the pins from the checked-out Lean keeps the kernels in sync with
+    the Lean revision being built.
+    """
+    cmakelists = api.file.read_text(
+        "read kernel pins",
+        lean_src_dir / "src" / "CMakeLists.txt",
+        test_data=TEST_KERNEL_RULES,
+    )
+    sources: list[tuple[Kernel, str, str]] = []
+    for kernel in KERNELS:
+        pin = github_pin(cmakelists, "ExternalProject_Add", kernel.project)
+        if not pin:
+            raise api.step.StepFailure(
+                f"Lean's src/CMakeLists.txt does not pin a GitHub commit for "
+                f"{kernel.project}; set skip_kernels to build without kernels"
+            )
+        sources.append((kernel, *pin))
+    return sources
+
+
+def github_pin(cmakelists: str, call: str, name: str) -> tuple[str, str] | None:
+    """Returns (mirror_url, revision) from a CMake call's GitHub repository and tag."""
+    rule = re.search(
+        rf"{call}\(\s*{re.escape(name)}\s((?:[^()]|\([^()]*\))*)\)",
+        cmakelists,
+    )
+    rule_body = rule.group(1) if rule else ""
+    repo = re.search(r"\sGIT_REPOSITORY\s+https://github\.com/(\S+)", rule_body)
+    tag = re.search(r'\sGIT_TAG\s+"?([^\s"]+)"?', rule_body)
+    if not (repo and tag):
+        return None
+    return (
+        f"{FUCHSIA_GITHUB_MIRROR}/{repo.group(1).removesuffix('.git')}",
+        tag_to_revision(tag.group(1)),
+    )
 
 
 def tag_to_revision(tag: str) -> str:
@@ -760,87 +871,155 @@ def build_leantar(
     install_dir: config_types.Path,
 ) -> None:
     """Builds leantar from leangz with Cargo."""
-    host_platform = api.platform_util.host
     with api.step.nest("leantar"):
-        r_triple = rust_target_triple(api, platform)
-        host_c_flags = f"--target={host_platform.triple} --sysroot={sysroot}"
-        cargo_env: dict[str, str | config_types.Path] = {
-            "HOST_AR": tools["ar"],
-            "HOST_CC": tools["cc"],
-            "HOST_CFLAGS": host_c_flags,
-            "HOST_CXX": tools["cxx"],
-            "HOST_CXXFLAGS": host_c_flags,
-            "PKG_CONFIG_LIBDIR": "",
-            "PKG_CONFIG_PATH": "",
-            "RANLIB": tools["ranlib"],
-            "RUSTC": cipd_dir / "bin" / "rustc",
-        }
-        for triple, plat in {
-            rust_target_triple(api, p): p for p in (host_platform, platform)
-        }.items():
-            u_triple = triple.replace("-", "_")
-            c_flags = f"--target={plat.triple} --sysroot={sysroot}"
-            cargo_env.update(
-                {
-                    f"AR_{u_triple}": tools["ar"],
-                    f"CC_{u_triple}": tools["cc"],
-                    f"CFLAGS_{u_triple}": c_flags,
-                    f"CXX_{u_triple}": tools["cxx"],
-                    f"CXXFLAGS_{u_triple}": c_flags,
-                }
-            )
-        host_rustflags = [
-            f"-Clink-arg=--target={host_platform.triple}",
-            f"-Clink-arg=--sysroot={sysroot}",
-            "-Cdefault-linker-libraries=yes",
-        ]
-        target_rustflags = [
-            f"-Clink-arg=--target={platform.triple}",
-            f"-Clink-arg=--sysroot={sysroot}",
-            "-Cdefault-linker-libraries=yes",
-        ]
-        # Use Cargo's host-config + target-applies-to-host so build scripts and
-        # proc macros link hermetically with clang and the SDK sysroot even when
-        # --target is passed (https://github.com/rust-lang/cargo/issues/4423).
-        cargo_cmd: list[str | config_types.Path] = [
-            cipd_dir / "bin" / "cargo",
-            "-Z",
-            "host-config",
-            "-Z",
-            "target-applies-to-host",
-            "build",
-            "--release",
-            "--locked",
-            "--bin",
-            "leantar",
-            "--target",
-            r_triple,
-            "--target-dir",
-            build_dir,
-            "--config",
-            "target-applies-to-host=false",
-            "--config",
-            f'host.linker="{tools["cc"]}"',
-            "--config",
-            f"host.rustflags={json.dumps(host_rustflags)}",
-            "--config",
-            f'target.{r_triple}.linker="{tools["cc"]}"',
-            "--config",
-            f"target.{r_triple}.rustflags={json.dumps(target_rustflags)}",
-        ]
-        with api.context(
-            cwd=src_dir,
-            env=cargo_env,
-            env_prefixes={"PATH": [cipd_dir / "bin"]},
-        ):
-            api.step("cargo build", cargo_cmd)
+        release_dir = cargo_build(
+            api,
+            platform,
+            cipd_dir=cipd_dir,
+            sysroot=sysroot,
+            tools=tools,
+            src_dir=src_dir,
+            target_dir=build_dir,
+            cargo_args=("--bin", "leantar"),
+        )
         leantar_dest = install_dir / "bin" / "leantar"
         api.file.copy(
             "install leantar binary",
-            build_dir / r_triple / "release" / "leantar",
+            release_dir / "leantar",
             leantar_dest,
         )
         api.file.chmod("chmod leantar binary", leantar_dest, "0755")
+
+
+def build_kernels(
+    api: DEPS,
+    platform: Platform,
+    *,
+    kernels: list[Kernel],
+    cipd_dir: config_types.Path,
+    sysroot: config_types.Path,
+    tools: Mapping[str, config_types.Path],
+    deps_src_dir: config_types.Path,
+    build_dir: config_types.Path,
+    install_dir: config_types.Path,
+) -> None:
+    """Builds the kernels and installs them in bin/ next to leanexport.
+
+    Anneal uses leanexport, nanoda_bin, and con-ron together, and rejects a
+    toolchain that has only some of them.
+    """
+    with api.step.nest("kernels"):
+        for kernel in kernels:
+            with api.step.nest(kernel.binary):
+                release_dir = cargo_build(
+                    api,
+                    platform,
+                    cipd_dir=cipd_dir,
+                    sysroot=sysroot,
+                    tools=tools,
+                    src_dir=deps_src_dir / kernel.project,
+                    target_dir=build_dir / kernel.binary,
+                    cargo_args=kernel.cargo_args,
+                )
+                kernel_dest = install_dir / "bin" / kernel.binary
+                api.file.copy(
+                    "install binary",
+                    release_dir / kernel.binary,
+                    kernel_dest,
+                )
+                api.file.chmod("chmod binary", kernel_dest, "0755")
+                if platform == api.platform_util.host:
+                    api.step("verify", [kernel_dest, "--help"])
+
+
+def cargo_build(
+    api: DEPS,
+    platform: Platform,
+    *,
+    cipd_dir: config_types.Path,
+    sysroot: config_types.Path,
+    tools: Mapping[str, config_types.Path],
+    src_dir: config_types.Path,
+    target_dir: config_types.Path,
+    cargo_args: tuple[str, ...],
+) -> config_types.Path:
+    """Runs `cargo build --release --locked` for platform.
+
+    Returns the directory containing the built binaries.
+    """
+    host_platform = api.platform_util.host
+    r_triple = rust_target_triple(api, platform)
+    host_c_flags = f"--target={host_platform.triple} --sysroot={sysroot}"
+    cargo_env: dict[str, str | config_types.Path] = {
+        "HOST_AR": tools["ar"],
+        "HOST_CC": tools["cc"],
+        "HOST_CFLAGS": host_c_flags,
+        "HOST_CXX": tools["cxx"],
+        "HOST_CXXFLAGS": host_c_flags,
+        "PKG_CONFIG_LIBDIR": "",
+        "PKG_CONFIG_PATH": "",
+        "RANLIB": tools["ranlib"],
+        "RUSTC": cipd_dir / "bin" / "rustc",
+    }
+    for triple, plat in {
+        rust_target_triple(api, p): p for p in (host_platform, platform)
+    }.items():
+        u_triple = triple.replace("-", "_")
+        c_flags = f"--target={plat.triple} --sysroot={sysroot}"
+        cargo_env.update(
+            {
+                f"AR_{u_triple}": tools["ar"],
+                f"CC_{u_triple}": tools["cc"],
+                f"CFLAGS_{u_triple}": c_flags,
+                f"CXX_{u_triple}": tools["cxx"],
+                f"CXXFLAGS_{u_triple}": c_flags,
+            }
+        )
+    host_rustflags = [
+        f"-Clink-arg=--target={host_platform.triple}",
+        f"-Clink-arg=--sysroot={sysroot}",
+        "-Cdefault-linker-libraries=yes",
+    ]
+    target_rustflags = [
+        f"-Clink-arg=--target={platform.triple}",
+        f"-Clink-arg=--sysroot={sysroot}",
+        "-Cdefault-linker-libraries=yes",
+    ]
+    # Use Cargo's host-config + target-applies-to-host so build scripts and
+    # proc macros link hermetically with clang and the SDK sysroot even when
+    # --target is passed (https://github.com/rust-lang/cargo/issues/4423).
+    cargo_cmd: list[str | config_types.Path] = [
+        cipd_dir / "bin" / "cargo",
+        "-Z",
+        "host-config",
+        "-Z",
+        "target-applies-to-host",
+        "build",
+        "--release",
+        "--locked",
+        *cargo_args,
+        "--target",
+        r_triple,
+        "--target-dir",
+        target_dir,
+        "--config",
+        "target-applies-to-host=false",
+        "--config",
+        f'host.linker="{tools["cc"]}"',
+        "--config",
+        f"host.rustflags={json.dumps(host_rustflags)}",
+        "--config",
+        f'target.{r_triple}.linker="{tools["cc"]}"',
+        "--config",
+        f"target.{r_triple}.rustflags={json.dumps(target_rustflags)}",
+    ]
+    with api.context(
+        cwd=src_dir,
+        env=cargo_env,
+        env_prefixes={"PATH": [cipd_dir / "bin"]},
+    ):
+        api.step("cargo build", cargo_cmd)
+    return target_dir / r_triple / "release"
 
 
 def run_lean_tests(
@@ -1040,6 +1219,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         *,
         os_name: str = "linux",
         arch_name: str = "intel",
+        status: str = "SUCCESS",
         **props: Any,
     ) -> recipe_test_api.TestData:
         return (
@@ -1047,6 +1227,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 name,
                 git_repo=DEFAULT_GIT_URL,
                 revision="a" * 40,
+                status=status,
             )
             + api.platform.name(os_name)
             + api.platform.arch(arch_name)
@@ -1227,6 +1408,21 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             )
         )
         + api.post_check(post_process.DoesNotRun, "lean.verify lean")
+        + api.post_check(
+            post_process.StepCommandContains,
+            "kernels.nanoda_bin.cargo build",
+            ["--target", "aarch64-unknown-linux-gnu"],
+        )
+        + api.post_check(
+            post_process.StepCommandContains,
+            "kernels.con-ron.cargo build",
+            [
+                "--config",
+                'target.aarch64-unknown-linux-gnu.linker="[START_DIR]/cipd/bin/clang"',
+            ],
+        )
+        + api.post_check(post_process.DoesNotRun, "kernels.nanoda_bin.verify")
+        + api.post_check(post_process.DoesNotRun, "kernels.con-ron.verify")
         + api.post_process(post_process.DropExpectation)
     )
 
@@ -1276,5 +1472,70 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             ],
         )
         + api.post_check(post_process.DoesNotRun, "lean.verify lean")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        test("kernels")
+        + api.post_check(
+            post_process.StepCommandContains,
+            "checkout dependencies.checkout nanoda.git remote",
+            [f"{FUCHSIA_GITHUB_MIRROR}/ammkrn/nanoda_lib"],
+        )
+        + api.post_check(
+            post_process.StepCommandContains,
+            "checkout dependencies.checkout nanoda.git checkout",
+            ["3a2407216ee84a75f9e1aead6803d0578be06ae7"],
+        )
+        + api.post_check(
+            post_process.StepCommandContains,
+            "checkout dependencies.checkout con-ron.git remote",
+            [f"{FUCHSIA_GITHUB_MIRROR}/leanprover/con-ron"],
+        )
+        + api.post_check(
+            post_process.StepCommandContains,
+            "checkout dependencies.checkout con-ron.git checkout",
+            ["dd8d8218892c871276b1e569d3decbb368bba1b6"],
+        )
+        + api.post_check(
+            post_process.DoesNotRun, "checkout dependencies.checkout con-leche"
+        )
+        + api.post_check(
+            post_process.StepCommandContains,
+            "kernels.nanoda_bin.cargo build",
+            ["--release", "--locked", "--bin", "nanoda_bin"],
+        )
+        + api.post_check(
+            post_process.StepCommandContains,
+            "kernels.con-ron.cargo build",
+            ["-p", "con-ron", "--bin", "con-ron", "--no-default-features"],
+        )
+        + api.post_check(
+            post_process.StepCommandContains,
+            "kernels.con-ron.cargo build",
+            ["--target", "x86_64-unknown-linux-gnu"],
+        )
+        + api.post_check(post_process.MustRun, "kernels.nanoda_bin.verify")
+        + api.post_check(post_process.MustRun, "kernels.con-ron.verify")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        test("skip_kernels", skip_kernels=True)
+        + api.post_check(
+            post_process.DoesNotRun, "checkout dependencies.read kernel pins"
+        )
+        + api.post_check(post_process.DoesNotRun, "kernels")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        test("kernel_pins_missing", status="FAILURE")
+        + api.step_data(
+            "checkout dependencies.read kernel pins",
+            api.file.read_text("add_subdirectory(kernel)\n"),
+        )
+        + api.post_check(post_process.DoesNotRun, "build dependencies for linux-amd64")
+        + api.post_process(post_process.StatusFailure)
         + api.post_process(post_process.DropExpectation)
     )
