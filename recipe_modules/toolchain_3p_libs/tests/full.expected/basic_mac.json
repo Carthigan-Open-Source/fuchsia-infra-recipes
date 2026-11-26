@@ -6666,31 +6666,6 @@
   },
   {
     "cmd": [
-      "git",
-      "apply",
-      "RECIPE_MODULE[fuchsia::toolchain_3p_libs]/resources/boringssl_cxx.patch"
-    ],
-    "cwd": "[START_DIR]/boringssl-boringssl",
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
-      "GIT_CONFIG_KEY_1": "gc.auto",
-      "GIT_CONFIG_KEY_2": "gc.autoDetach",
-      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "1",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "0"
-    },
-    "name": "boringssl (2).apply patch",
-    "timeout": 300.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
       "vpython3",
       "-u",
       "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",

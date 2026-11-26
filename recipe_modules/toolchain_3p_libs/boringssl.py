@@ -24,6 +24,7 @@ class BoringSSL(ExternalProject):
     def __init__(self, instance: Toolchain3PLibs) -> None:
         self._git_path = None
         self._nasm_bin_path = None
+        self._patched = False
         super().__init__(instance)
 
     @property
@@ -58,13 +59,14 @@ class BoringSSL(ExternalProject):
             # TODO(fxbug.dev/427289805): This is required due to a CMake limitation but
             # it is brittle and may break with future BoringSSL updates. We should look
             # into alternatives that don't require patching BoringSSL.
-            if not self._api.platform.is_win:
+            if not self._api.platform.is_win and not self._patched:
                 # This workaround is not needed on Windows as msvc driver will always
                 # include C++ libs.
                 with self._api.context(cwd=self.src_dir):
                     self._api.git.apply_patchfile(
                         self._resource_func("boringssl_cxx.patch")
                     )
+                self._patched = True
             options = super()._common_cmake_args(target_triple)
             # The sysroot pinned by the LLVM builders is missing NT_ARM_SYSTEM_CALL symbol,
             # causing build failures on aarch64. See fxbug.dev/431068065.
