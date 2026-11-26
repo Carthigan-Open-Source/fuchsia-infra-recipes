@@ -3020,18 +3020,12 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.gerrit_auto_submit.changes_query_test_data(
             extra_changes=[second_change(3966, auto_submit=True)],
         )
-        + api.step_data(
-            "get eligible.get details for 3965.find dependent changes", retcode=1
-        )
-        + api.step_data(
-            "get eligible.get details for 3965.find dependent changes (2)", retcode=1
-        )
-        + api.step_data(
-            "get eligible.get details for 3965.find dependent changes (3)", retcode=1
-        )
+        + api.step_data("get eligible.find dependent changes for 3965", retcode=1)
+        + api.step_data("get eligible.find dependent changes for 3965 (2)", retcode=1)
+        + api.step_data("get eligible.find dependent changes for 3965 (3)", retcode=1)
         + api.post_process(
             post_process.DoesNotRun,
-            "get eligible.get details for 3966.find dependent changes",
+            "get eligible.find dependent changes for 3966",
         )
         + api.post_process(post_process.DropExpectation)
     )

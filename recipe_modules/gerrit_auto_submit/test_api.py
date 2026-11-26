@@ -475,7 +475,7 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
         change_num: int = 3965,
     ) -> recipe_test_api.TestData:
         return self.step_data(
-            f"{_step_name_prefix(gerrit_host, iteration)}get eligible.get details for {change_num}.find dependent changes",
+            f"{_step_name_prefix(gerrit_host, iteration)}get eligible.find dependent changes for {change_num}",
             self.m.json.output(
                 {
                     "changes": [

@@ -395,31 +395,27 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         self, gerrit_host: str, change: Change
     ) -> bool:
         """Returns whether `change` has no unsubmitted parent changes."""
-        with self.m.step.nest(f"get details for {change['_number']}") as presentation:
-            change_id = self.m.url.unquote(change["id"])
+        # Use a single step per change, since this runs for every queried
+        # change on every iteration and Buildbucket limits the total size of a
+        # build's steps.
+        step = self.m.gerrit.unsubmitted_changes_in_stack(
+            f"find dependent changes for {change['_number']}",
+            self.m.url.unquote(change["id"]),
+            query_params=["NON_VISIBLE_CHANGES"],
+            host=gerrit_host,
+            max_attempts=3,
+            timeout=GERRIT_TIMEOUT,
+        )
+        other_changes_info = step.json.output
 
-            other_changes_info = self.m.gerrit.unsubmitted_changes_in_stack(
-                "find dependent changes",
-                change_id,
-                query_params=["NON_VISIBLE_CHANGES"],
-                host=gerrit_host,
-                max_attempts=3,
-                timeout=GERRIT_TIMEOUT,
-            ).json.output
-
-            if (
-                len(other_changes_info["changes"]) > 1
-                or other_changes_info.get("non_visible_changes", 0) != 0
-            ):
-                status = "found dependent changes, not submitting"
-                self.m.step.empty(status)
-                presentation.step_summary_text = status
-                return False
-
-            status = "eligible"
-            self.m.step.empty(status)
-            presentation.step_summary_text = status
-            return True
+        eligible = (
+            len(other_changes_info["changes"]) <= 1
+            and other_changes_info.get("non_visible_changes", 0) == 0
+        )
+        step.presentation.step_summary_text = (
+            "eligible" if eligible else "found dependent changes, not submitting"
+        )
+        return eligible
 
     def _cq_plus_two_votes(self, change: Change) -> list[dict]:
         """Returns the ApprovalInfo entries holding a Commit-Queue+2 vote."""
