@@ -86,6 +86,9 @@ DEFAULT_GIT_REF = "refs/heads/main"
 
 GMP_GIT_URL = "https://fuchsia.googlesource.com/third_party/gmp"
 GMP_REVISION = "refs/tags/v6.3.0"
+# GMP 6.3.0's top-level SUBDIRS minus `tests cxx demos tune doc`. Recheck when
+# bumping GMP_REVISION, and re-add `cxx` if `--enable-cxx` is ever enabled.
+GMP_SUBDIRS = "mpn mpz mpq mpf printf scanf rand"
 
 LIBUV_GIT_URL = f"{FUCHSIA_GITHUB_MIRROR}/libuv/libuv"
 LIBUV_REVISION = "refs/tags/v1.48.0"
@@ -705,9 +708,6 @@ def build_gmp(
                     "--enable-static",
                     "--with-pic",
                     f"M4={cipd_dir / 'bin' / 'm4'}",
-                    # Git checks out doc/gmp.texi after doc/gmp.info, and GMP's
-                    # doc/Makefile.in does not guard gmp.info with AM_MAINTAINER_MODE.
-                    "MAKEINFO=true",
                     f"CC={tools['cc']}",
                     f"CXX={tools['cxx']}",
                     f"CC_FOR_BUILD={tools['cc']} --target={host_platform.triple} --sysroot={sysroot}",
@@ -721,14 +721,16 @@ def build_gmp(
                     f"LDFLAGS=--target={platform.triple} --sysroot={sysroot}",
                 ],
             )
+            # Build and install only the library subdirs so git checkout mtimes
+            # never trigger yacc/flex/makeinfo regeneration in demos/ or doc/.
             api.make(
                 build_dir,
-                args=[f"-j{api.platform.cpu_count}"],
+                args=[f"-j{api.platform.cpu_count}", f"SUBDIRS={GMP_SUBDIRS}"],
                 step_name="build",
             )
             api.make(
                 build_dir,
-                args=["install"],
+                args=[f"SUBDIRS={GMP_SUBDIRS}", "install"],
                 step_name="install",
             )
 
@@ -775,7 +777,7 @@ def build_libuv(
     build_dir: config_types.Path,
     install_dir: config_types.Path,
 ) -> None:
-    """Builds static PIC libuv and symlinks libuv.pc -> libuv-static.pc."""
+    """Builds static PIC libuv and writes a portable libuv.pc."""
     with api.step.nest("libuv"):
         libuv_args: list[str | config_types.Path] = [
             f"-DCMAKE_MAKE_PROGRAM={api.ninja.path}",
@@ -801,10 +803,17 @@ def build_libuv(
             build_type="Release",
             extra_args=libuv_args,
         )
-        api.file.symlink(
-            "symlink libuv pkgconfig",
+        libuv_pc = api.file.read_text(
+            "read libuv pkgconfig",
             install_dir / "lib" / "pkgconfig" / "libuv-static.pc",
+            test_data="Libs: -L${libdir} -l:libuv.a -lpthread\n",
+        )
+        # libuv-static.pc uses GNU ld `-l:libuv.a`, which ld64.lld on macOS
+        # rejects; `-luv` resolves to our static libuv.a on both platforms.
+        api.file.write_text(
+            "write libuv pkgconfig",
             install_dir / "lib" / "pkgconfig" / "libuv.pc",
+            libuv_pc.replace("-l:libuv.a", "-luv"),
         )
 
 
@@ -1256,6 +1265,16 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "checkout dependencies.checkout leangz.git fetch",
             ["refs/tags/v0.1.20"],
         )
+        + api.post_check(
+            post_process.StepCommandContains,
+            "build dependencies for linux-amd64.gmp.build",
+            [f"SUBDIRS={GMP_SUBDIRS}"],
+        )
+        + api.post_check(
+            post_process.StepCommandContains,
+            "build dependencies for linux-amd64.gmp.install",
+            [f"SUBDIRS={GMP_SUBDIRS}", "install"],
+        )
         + api.post_check(post_process.MustRun, "lean.bundle libcxx")
         + api.post_check(
             post_process.StepCommandContains,
@@ -1296,6 +1315,11 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         test("native_mac", os_name="mac", arch_name="arm", run_tests=True)
         + api.post_check(post_process.MustRun, "lean.bundle libcxx")
+        + api.post_check(
+            post_process.StepCommandContains,
+            "build dependencies for mac-arm64.libuv.write libuv pkgconfig",
+            ["Libs: -L${libdir} -luv -lpthread\n"],
+        )
         + api.post_check(
             post_process.StepEnvContains,
             "build dependencies for mac-arm64.gmp.configure",
