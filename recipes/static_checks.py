@@ -10,7 +10,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Any
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.infra.metadata import Metadata
 from PB.recipes.fuchsia.static_checks import InputProperties
@@ -20,6 +20,7 @@ from RECIPE_MODULES.fuchsia import (
     build as build_module,
     buildbucket_util as buildbucket_util_module,
     checkout as checkout_module,
+    gerrit as gerrit_module,
     git as git_module,
     raw_result as raw_result_module,
     reported_step as reported_step_module,
@@ -32,7 +33,9 @@ from RECIPE_MODULES.fuchsia.utils import pluralize
 from RECIPE_MODULES.recipe_engine import (
     buildbucket as buildbucket_module,
     context as context_module,
+    cv as cv_module,
     file as file_module,
+    json as json_module,
     path as path_module,
     properties as properties_module,
     proto as proto_module,
@@ -48,7 +51,9 @@ class DEPS(recipe_api.RecipeScriptApi):
     buildbucket_util: buildbucket_util_module.API
     checkout: checkout_module.API
     context: context_module.API
+    cv: cv_module.API
     file: file_module.API
+    gerrit: gerrit_module.API
     path: path_module.API
     proto: proto_module.API
     raw_result: raw_result_module.API
@@ -61,8 +66,10 @@ class DEPS(recipe_api.RecipeScriptApi):
 @dataclass
 class TEST_DEPS(recipe_test_api.RecipeTestApi):
     buildbucket_util: buildbucket_util_module.TEST_API
+    cv: cv_module.TEST_API
     file: file_module.TEST_API
     git: git_module.TEST_API
+    json: json_module.TEST_API
     properties: properties_module.TEST_API
 
 
@@ -71,6 +78,22 @@ PROPERTIES = InputProperties
 
 @wrap_run_steps
 def RunSteps(api: DEPS, props: InputProperties) -> None:
+    if api.cv.active and (changes := api.buildbucket.build.input.gerrit_changes):
+        commit_message = api.gerrit.get_commit_message(
+            "get commit message",
+            changes[0].change,
+        )
+        # Disallow reusing earlier builds for submitting runs (FULL_RUN /
+        # CQ_MODE_MEGA_FULL_RUN) on [bazel_migration] CLs so they always run
+        # against the latest tree and catch conflicts with recently landed
+        # changes before submission (https://fxbug.dev/585393210).
+        if commit_message.startswith("[bazel_migration]"):
+            api.cv.allow_reuse_for(
+                api.cv.DRY_RUN,
+                api.cv.NEW_PATCHSET_RUN,
+                "CQ_MODE_MEGA_DRY_RUN",
+            )
+
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest,
         remote=props.remote,
@@ -189,6 +212,23 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             )
         )
 
+    def gerrit_commit_message(message: str) -> recipe_test_api.TestData:
+        return api.step_data(
+            "get commit message",
+            api.json.output(
+                {
+                    "current_revision": "abc12345",
+                    "revisions": {
+                        "abc12345": {
+                            "commit": {
+                                "message": message,
+                            }
+                        }
+                    },
+                }
+            ),
+        )
+
     yield (api.buildbucket_util.test("default_ci", tryjob=False) + props())
 
     yield (
@@ -221,4 +261,38 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "check metadata validity.read fuchsia/bar/METADATA.textproto",
             api.file.read_text("malformed proto"),
         )
+    )
+
+    yield (
+        api.buildbucket_util.test("bazel_migration_dry_run", tryjob=True)
+        + props()
+        + api.cv(run_mode=api.cv.DRY_RUN)
+        + gerrit_commit_message("[bazel_migration] Migrate foo to bazel\n")
+        + api.post_check(
+            lambda check, steps: check(
+                post_process.GetBuildProperties(steps)
+                .get("$recipe_engine/cv/output", {})
+                .get("reusability", {})
+                .get("modeAllowlist")
+                == [
+                    api.cv.DRY_RUN,
+                    api.cv.NEW_PATCHSET_RUN,
+                    "CQ_MODE_MEGA_DRY_RUN",
+                ]
+            )
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test("standard_cl_dry_run", tryjob=True)
+        + props()
+        + api.cv(run_mode=api.cv.DRY_RUN)
+        + gerrit_commit_message("Normal CL without migration tag\n")
+        + api.post_check(
+            lambda check, steps: check(
+                "$recipe_engine/cv/output" not in post_process.GetBuildProperties(steps)
+            )
+        )
+        + api.post_process(post_process.DropExpectation)
     )
