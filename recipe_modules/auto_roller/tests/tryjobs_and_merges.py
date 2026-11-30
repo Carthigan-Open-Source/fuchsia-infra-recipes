@@ -10,6 +10,9 @@ from dataclasses import dataclass
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
 
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    builds_service as builds_service_pb,
+)
 from PB.recipe_engine import result as result_pb2
 from PB.recipe_modules.fuchsia.auto_roller.tests.tryjobs_and_merges import (
     InputProperties,
@@ -315,5 +318,224 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.post_check(post_process.StepFailure, "collect tryjobs")
         + api.auto_roller.abandoned_because("dry run failed")
         + api.auto_roller.summary(r"presubmit failed")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # `force_submit` and `nonblocking_tryjobs` are incompatible.
+    yield (
+        api.auto_roller.test("force_submit_with_nonblocking_tryjobs")
+        + api.auto_roller.properties(
+            force_submit=True,
+            nonblocking_tryjobs={"luci.fuchsia.try": ["perfcompare"]},
+        )
+        + api.expect_exception("AssertionError")
+        + api.post_check(post_process.DoesNotRun, "git push")
+        + api.auto_roller.does_not_abandon()
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Trigger non-blocking tryjobs fire-and-forget on a new production roll
+    # without adding Cq-Include-Trybots or waiting for completion.
+    yield (
+        api.auto_roller.test("nonblocking_tryjobs")
+        + api.auto_roller.properties(
+            nonblocking_tryjobs={"luci.fuchsia.try": ["perfcompare"]},
+        )
+        + api.step_data(
+            "get change details",
+            api.json.output(
+                {
+                    "_number": 123456,
+                    "current_revision": "abc123",
+                    "current_revision_number": 1,
+                    "status": "NEW",
+                }
+            ),
+        )
+        + api.auto_roller.trigger_tryjobs(
+            [
+                api.buildbucket.try_build_message(
+                    project="fuchsia",
+                    bucket="try",
+                    builder="perfcompare",
+                )
+            ],
+            step_name="trigger nonblocking tryjobs",
+        )
+        + api.auto_roller.success()
+        + api.post_check(
+            post_process.StepCommandDoesNotContain,
+            "git commit",
+            ["Cq-Include-Trybots"],
+        )
+        + api.post_check(post_process.MustRun, "trigger nonblocking tryjobs")
+        + api.post_check(
+            post_process.LogContains,
+            "trigger nonblocking tryjobs.schedule",
+            "request",
+            [
+                '"builder": "perfcompare"',
+                '"bucket": "try"',
+                '"project": "fuchsia"',
+                '"canOutliveParent": "YES"',
+                '"change": "123456"',
+                '"patchset": "1"',
+                '"isExportRootOverride": true',
+            ],
+        )
+        + api.post_check(post_process.DoesNotRun, "collect tryjobs")
+        + api.auto_roller.checks_for_completion()
+        + api.auto_roller.does_not_abandon()
+        + api.auto_roller.summary(r"^Roll succeeded\.")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Do not trigger non-blocking tryjobs in dry-run mode.
+    yield (
+        api.auto_roller.test("nonblocking_tryjobs_dry_run")
+        + api.auto_roller.properties(
+            dry_run=True,
+            nonblocking_tryjobs={"luci.fuchsia.try": ["perfcompare"]},
+        )
+        + api.auto_roller.dry_run_success()
+        + api.post_check(post_process.DoesNotRun, "trigger nonblocking tryjobs")
+        + api.auto_roller.abandoned_because("dry run passed")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Do not trigger non-blocking tryjobs when no_tryjobs is set.
+    yield (
+        api.auto_roller.test("nonblocking_tryjobs_no_tryjobs")
+        + api.auto_roller.properties(
+            no_tryjobs=True,
+            nonblocking_tryjobs={"luci.fuchsia.try": ["perfcompare"]},
+        )
+        + api.auto_roller.success()
+        + api.post_check(post_process.DoesNotRun, "trigger nonblocking tryjobs")
+        + api.auto_roller.checks_for_completion()
+        + api.auto_roller.does_not_abandon()
+        + api.auto_roller.summary(r"^Roll succeeded\.")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Do not re-trigger non-blocking tryjobs when reusing an identical CL.
+    yield (
+        api.auto_roller.test("nonblocking_tryjobs_reused_cl")
+        + api.auto_roller.properties(
+            nonblocking_tryjobs={"luci.fuchsia.try": ["perfcompare"]},
+        )
+        + api.step_data(
+            "check for identical roll",
+            api.json.output(
+                [
+                    {
+                        "_number": 456,
+                        "current_revision_number": 1,
+                        "status": "ABANDONED",
+                    }
+                ]
+            ),
+        )
+        + api.auto_roller.success()
+        + api.post_check(post_process.MustRun, "restore CL from previous roll attempt")
+        + api.post_check(post_process.DoesNotRun, "trigger nonblocking tryjobs")
+        + api.auto_roller.checks_for_completion()
+        + api.auto_roller.does_not_abandon()
+        + api.auto_roller.summary(r"^Roll succeeded\.")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Failure to trigger non-blocking tryjobs warns but does not block the roll.
+    yield (
+        api.auto_roller.test("nonblocking_tryjobs_schedule_failure")
+        + api.auto_roller.properties(
+            nonblocking_tryjobs={"luci.fuchsia.try": ["perfcompare"]},
+        )
+        + api.step_data(
+            "get change details",
+            api.json.output(
+                {
+                    "_number": 123456,
+                    "current_revision": "abc123",
+                    "current_revision_number": 1,
+                    "status": "NEW",
+                }
+            ),
+        )
+        + api.buildbucket.simulated_schedule_output(
+            batch_response=builds_service_pb.BatchResponse(
+                responses=[{"error": {"code": 7, "message": "permission denied"}}]
+            ),
+            step_name="trigger nonblocking tryjobs.schedule",
+        )
+        + api.auto_roller.success()
+        + api.post_check(
+            post_process.StepWarning, "failed to trigger nonblocking tryjobs"
+        )
+        + api.auto_roller.checks_for_completion()
+        + api.auto_roller.does_not_abandon()
+        + api.auto_roller.summary(r"^Roll succeeded\.")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Combining nonblocking_tryjobs with CQ-disabled include_tryjobs only
+    # fetches change details once and triggers both sets of tryjobs.
+    yield (
+        api.auto_roller.test("nonblocking_tryjobs_with_include_tryjobs_cq_disabled")
+        + api.auto_roller.properties(
+            nonblocking_tryjobs={"luci.fuchsia.try": ["perfcompare"]},
+            include_tryjobs={"luci.fuchsia.try": ["fuchsia-coverage"]},
+            labels_to_set={"Commit-Queue": 0},
+        )
+        + api.step_data(
+            "get change details",
+            api.json.output(
+                {
+                    "_number": 123456,
+                    "current_revision": "abc123",
+                    "current_revision_number": 1,
+                    "status": "NEW",
+                }
+            ),
+        )
+        + api.auto_roller.trigger_tryjobs(
+            [
+                api.buildbucket.try_build_message(
+                    project="fuchsia",
+                    bucket="try",
+                    builder="perfcompare",
+                )
+            ],
+            step_name="trigger nonblocking tryjobs",
+        )
+        + api.auto_roller.trigger_tryjobs(
+            [
+                api.buildbucket.try_build_message(
+                    project="fuchsia",
+                    bucket="try",
+                    builder="fuchsia-coverage",
+                )
+            ],
+        )
+        + api.auto_roller.collect_tryjobs(
+            [
+                api.buildbucket.try_build_message(
+                    project="fuchsia",
+                    bucket="try",
+                    builder="fuchsia-coverage",
+                    status="SUCCESS",
+                )
+            ]
+        )
+        + api.post_check(
+            post_process.MustRun,
+            "get change details",
+            "trigger nonblocking tryjobs",
+            "trigger tryjobs",
+            "collect tryjobs",
+        )
+        + api.post_check(post_process.DoesNotRun, "get change details (2)")
+        + api.auto_roller.does_not_abandon()
+        + api.auto_roller.summary(r"^Roll succeeded\.")
         + api.post_process(post_process.DropExpectation)
     )

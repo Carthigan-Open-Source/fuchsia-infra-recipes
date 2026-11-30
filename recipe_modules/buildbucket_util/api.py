@@ -659,6 +659,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
         gerrit_change: common_pb2.GerritChange | None = None,
         properties: dict | None = None,
         include_sub_invs: bool = False,
+        can_outlive_parent: bool | None = None,
     ) -> list[str]:
         """Trigger tryjobs on Buildbucket.
 
@@ -668,6 +669,8 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
             gerrit_change: Gerrit change to associate with the builds.
             properties: Input properties for the builds.
             include_sub_invs: Whether to include sub-invocations in ResultDB.
+            can_outlive_parent: Whether the scheduled builds can outlive the
+                current build.
         """
         reqs = []
         for builder in builders:
@@ -697,6 +700,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
                 inherit_buildsets=False,
                 gitiles_commit=None,
                 priority=None,
+                can_outlive_parent=can_outlive_parent,
             )
             reqs.append(req)
 

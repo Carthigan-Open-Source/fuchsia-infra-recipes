@@ -38,7 +38,8 @@ message Options {
   // even if the tree is closed).  This is useful when rolling changes that have
   // already been validated well enough that it's considered safe to roll them
   // without further checks. In dry-run mode the CL is abandoned instead of
-  // submitted. Mutually exclusive with no_tryjobs and include_tryjobs.
+  // submitted. Mutually exclusive with no_tryjobs, include_tryjobs, and
+  // nonblocking_tryjobs.
   bool force_submit = 6;
 
   // Whether CQ should skip running tryjobs on the CL (adds a "No-Try: true"
@@ -137,4 +138,11 @@ message Options {
 
   // Footers to include at the bottom of the commit message.
   repeated string include_commit_footers = 27;
+
+  // Map of bucket to list of extra tryjob builder names to trigger directly
+  // via Buildbucket without blocking roll submission. A bucket of the form
+  // "luci.<project>.<bucket>" may be used to specify a different project.
+  // Ignored in dry-run mode, when no_tryjobs is set, and when reusing an
+  // existing CL. Mutually exclusive with force_submit.
+  map<string, google.protobuf.ListValue> nonblocking_tryjobs = 28;
 }

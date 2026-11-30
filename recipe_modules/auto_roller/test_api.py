@@ -206,12 +206,14 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
         )
 
     def trigger_tryjobs(
-        self, tryjob_msgs: Sequence[build_pb.Build]
+        self,
+        tryjob_msgs: Sequence[build_pb.Build],
+        step_name: str = "trigger tryjobs",
     ) -> recipe_test_api.TestData:
         responses = [{"schedule_build": m} for m in tryjob_msgs]
         return self.m.buildbucket.simulated_schedule_output(
             batch_response=builds_service_pb.BatchResponse(responses=responses),
-            step_name="trigger tryjobs.schedule",
+            step_name=f"{step_name}.schedule",
         )
 
     def collect_tryjobs(
@@ -241,6 +243,7 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
         include_commit_footers: Sequence[str] | None = None,
         include_sub_invs: bool = False,
         include_tryjobs: Mapping[str, Sequence[str]] | None = None,
+        nonblocking_tryjobs: Mapping[str, Sequence[str]] | None = None,
         labels_to_set: Mapping[str, int] | None = None,
         labels_to_wait_on: Sequence[str] | None = None,
         bot_commit: bool = False,
@@ -269,6 +272,7 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
                 include_commit_footers=include_commit_footers,
                 include_sub_invs=include_sub_invs,
                 include_tryjobs=include_tryjobs,
+                nonblocking_tryjobs=nonblocking_tryjobs,
                 labels_to_set=labels_to_set,
                 labels_to_wait_on=labels_to_wait_on,
                 no_tryjobs=no_tryjobs,

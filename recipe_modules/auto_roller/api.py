@@ -191,6 +191,7 @@ class GerritChange:
     number: int | None = None
     patchset: int | None = None
     presubmit_result: PresubmitResult | None = None
+    is_reused: bool = False
     _last_seen_status: str = ""
     _revision: str = dataclasses.field(default="", init=False)
     tryjob_status: TryjobStatus | None = None
@@ -267,7 +268,9 @@ class GerritChange:
 
         raise recipe_api.StepFailure("\n".join(summary))
 
-    def get_details(self, step_name: str, **kwargs: Any) -> ChangeDetails:
+    def get_details(
+        self, step_name: str, max_attempts: int = 3, **kwargs: Any
+    ) -> ChangeDetails:
         """Queries the change-details endpoint for this change.
 
         Returns:
@@ -287,7 +290,7 @@ class GerritChange:
                 # the roll.
                 "SUBMITTABLE",
             ],
-            max_attempts=3,
+            max_attempts=max_attempts,
             **kwargs,
         )
         details = step.json.output
@@ -465,10 +468,41 @@ class AutoRollerApi(recipe_api.RecipeApi):
             change.presubmit_result = PresubmitResult.LEFT_FOR_MANUAL_REVIEW
             return change
 
+        # Skip nonblocking tryjobs when reusing an existing identical CL
+        # (e.g. restored from a previous roll attempt) to avoid re-triggering
+        # duplicate builds for the same diff.
+        if (
+            opts.nonblocking_tryjobs
+            and not opts.dry_run
+            and not opts.no_tryjobs
+            and not change.is_reused
+        ):
+            try:
+                if not change.number or not change.patchset:
+                    change.get_details("get change details", max_attempts=5)
+                self._trigger_tryjobs(
+                    change,
+                    opts.nonblocking_tryjobs,
+                    step_name="trigger nonblocking tryjobs",
+                    include_sub_invs=False,
+                    can_outlive_parent=True,
+                )
+            except self.m.step.StepFailure as exc:
+                step = self.m.step.empty(
+                    "failed to trigger nonblocking tryjobs",
+                    status=self.m.step.WARNING,
+                    raise_on_failure=False,
+                )
+                step.presentation.step_summary_text = str(exc)
+
         if opts.include_tryjobs and self._cq_disabled(opts):
             if not change.number or not change.patchset:
                 change.get_details("get change details")
-            build_ids = self._trigger_tryjobs(change, opts)
+            build_ids = self._trigger_tryjobs(
+                change,
+                opts.include_tryjobs,
+                include_sub_invs=opts.include_sub_invs,
+            )
             try:
                 self._collect_tryjobs(
                     change,
@@ -585,6 +619,10 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
         assert not (opts.force_submit and opts.include_tryjobs), (
             "`force_submit` and `include_tryjobs` are mutually exclusive"
+        )
+
+        assert not (opts.force_submit and opts.nonblocking_tryjobs), (
+            "`force_submit` and `nonblocking_tryjobs` are mutually exclusive"
         )
 
         # Apply defaults.
@@ -714,6 +752,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                             id=change_id,
                             dry_run=opts.dry_run,
                             presubmit_result=self._cq_dry_run_result(dupe_details),
+                            is_reused=True,
                             number=dupe_details["_number"],
                             patchset=dupe_details["current_revision_number"],
                         )
@@ -735,7 +774,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                     # Skip hooks because we've already added a Change-Id footer.
                     no_verify=True,
                 )
-                change_ids.append(change_id)
+                change_ids.append((change_id, bool(dupe_details)))
 
             # None of the edits had any effect.
             if not change_ids:
@@ -743,7 +782,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
             push_step, upstream_ref = self._push(opts)
             # Update the branch in case the push got redirected.
-            for change_id in change_ids:
+            for change_id, _ in change_ids:
                 change_id.branch = upstream_ref
 
             changes = [
@@ -753,8 +792,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
                     upstream_ref=upstream_ref,
                     id=change_id,
                     dry_run=opts.dry_run,
+                    is_reused=is_reused,
                 )
-                for change_id in change_ids
+                for change_id, is_reused in change_ids
             ]
             # Only necessary to link the top change of the stack. Any other
             # changes in the stack will be shown in the relation chain side
@@ -1441,11 +1481,15 @@ class AutoRollerApi(recipe_api.RecipeApi):
     def _trigger_tryjobs(
         self,
         change: GerritChange,
-        opts: Options,
+        tryjobs: Mapping[str, Sequence[str]],
+        *,
+        step_name: str = "trigger tryjobs",
+        include_sub_invs: bool = False,
+        can_outlive_parent: bool | None = None,
     ) -> list[str]:
         builders = []
         default_project = self.m.buildbucket.build.builder.project
-        for bucket_key, builder_names in opts.include_tryjobs.items():
+        for bucket_key, builder_names in tryjobs.items():
             project = default_project
             bucket = bucket_key
             if bucket_key.startswith("luci."):
@@ -1472,10 +1516,11 @@ class AutoRollerApi(recipe_api.RecipeApi):
             )
 
         return self.m.buildbucket_util.trigger_tryjobs(
-            step_name="trigger tryjobs",
+            step_name=step_name,
             builders=builders,
             gerrit_change=gerrit_change,
-            include_sub_invs=opts.include_sub_invs,
+            include_sub_invs=include_sub_invs,
+            can_outlive_parent=can_outlive_parent,
         )
 
     def _collect_tryjobs(
