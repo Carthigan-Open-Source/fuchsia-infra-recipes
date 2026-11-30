@@ -178,6 +178,8 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
 
     try:
         success = False
+        build_failure = False
+        checkout_succeeded = False
         cache_key = props.cache_key if props.cache_key else None
         if cache_backend == "swarming":
             use_shared_cache = False
@@ -318,18 +320,37 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
                 path = None
 
         env = {"CIPD_CACHE_DIR": str(cipd_cache_dir)} if cipd_cache_dir else None
-        with api.context(env=env):
-            res = build(
-                api,
-                props,
-                spec,
-                path,
-                bb_input,
-                use_shared_cache=use_shared_cache,
-                cache_inside_checkout=bool(swarming_target_dir),
-            )
-            success = True
-            return res
+        try:
+            with api.context(env=env):
+                checkout = api.checkout.from_spec(
+                    spec.checkout,
+                    use_incremental_cache=spec.build.incremental,
+                    path=path,
+                    use_shared_cache=use_shared_cache,
+                    cache_inside_checkout=bool(swarming_target_dir),
+                    # If collecting coverage, we don't rebase patch on HEAD because
+                    # we want the line numbers to match those on the patchset in
+                    # gerrit.
+                    do_not_rebase_patch=bool(props.coverage_collection),
+                    cache_type=(
+                        api.gce_disk_manager.cache_type if use_shared_cache else None
+                    ),
+                )
+                checkout_succeeded = True
+                res = build(
+                    api,
+                    props,
+                    spec,
+                    checkout,
+                    bb_input,
+                )
+                success = True
+                return res
+        except api.step.InfraFailure:
+            raise
+        except api.step.StepFailure:
+            build_failure = True
+            raise
     finally:
         # Determine the target path and cache architecture for disk telemetry:
         # - shared_cache: persistent disk mounted at MOUNT_PATH (/mnt/shared-cache)
@@ -359,24 +380,22 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
             pass
 
         if use_shared_cache:
-            if success:
+            # Preserve sticky metadata on tryjobs across normal CL compile/lint
+            # failures (StepFailure) as long as checkout succeeded; infra
+            # failures, cancellations, and crashes still clear sticky metadata.
+            preserve_sticky = success or (
+                api.buildbucket_util.is_tryjob and checkout_succeeded and build_failure
+            )
+            if preserve_sticky:
                 try:
+                    # Record status="SUCCESS" so _is_metadata_fresh treats the
+                    # disk as clean for reuse even after a CL compile failure.
                     api.gce_disk_manager.record_sticky_metadata(
                         api.buildbucket.build.builder.builder,
                         cache_key=cache_key,
                         status="SUCCESS",
                     )
                 except Exception:  # pragma: no cover
-                    pass
-                try:
-                    api.gce_disk_manager.save_cache_entry(
-                        "save cache entry",
-                        api.buildbucket.build.builder.builder,
-                        cache_key=cache_key,
-                        snapshots_per_disk=props.shared_cache_snapshots_per_disk,
-                        source_disks=props.shared_cache_source_disks,
-                    )
-                except api.step.StepFailure:  # pragma: no cover
                     pass
             else:
                 try:
@@ -389,30 +408,26 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
                     )
                 except api.step.StepFailure:  # pragma: no cover
                     pass
+            if success:
+                try:
+                    api.gce_disk_manager.save_cache_entry(
+                        "save cache entry",
+                        api.buildbucket.build.builder.builder,
+                        cache_key=cache_key,
+                        snapshots_per_disk=props.shared_cache_snapshots_per_disk,
+                        source_disks=props.shared_cache_source_disks,
+                    )
+                except api.step.StepFailure:  # pragma: no cover
+                    pass
 
 
 def build(
     api: DEPS,
     props: InputProperties,
     spec: Fuchsia,
-    path: config_types.Path | None,
+    checkout: FuchsiaCheckoutResults,
     bb_input: build_pb2.Build.Input,
-    use_shared_cache: bool = False,
-    cache_inside_checkout: bool = False,
 ) -> RawResult | None:
-    checkout = api.checkout.from_spec(
-        spec.checkout,
-        use_incremental_cache=spec.build.incremental,
-        path=path,
-        use_shared_cache=use_shared_cache,
-        cache_inside_checkout=cache_inside_checkout,
-        # If collecting coverage, we don't rebase patch on HEAD because
-        # we want the line numbers to match those on the patchset in
-        # gerrit.
-        do_not_rebase_patch=bool(props.coverage_collection),
-        cache_type=api.gce_disk_manager.cache_type if use_shared_cache else None,
-    )
-
     sdk_id = props.parent_id or str(api.buildbucket.build.id)
     cipd_ref = None
     if spec.checkout.is_release_version:
@@ -1610,6 +1625,44 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             use_shared_cache=True,
         )
         + api.step_data("build.ninja", retcode=1)
+    )
+
+    yield (
+        test(
+            "use_shared_cache_tryjob_build_failure_preserves_sticky",
+            tryjob=True,
+            status="FAILURE",
+        )
+        + properties(
+            run_tests=True,
+            use_shared_cache=True,
+        )
+        + api.step_data("build.ninja", retcode=1)
+        + api.post_process(post_process.MustRun, "record sticky shared cache metadata")
+        + api.post_process(post_process.DoesNotRun, "cleanup the shared cache")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        test(
+            "use_shared_cache_tryjob_infra_failure_clears_sticky",
+            tryjob=True,
+            status="INFRA_FAILURE",
+        )
+        + properties(
+            run_tests=True,
+            use_shared_cache=True,
+        )
+        + api.step_data(
+            "build.ensure build directory exists",
+            retcode=1,
+        )
+        + api.post_process(
+            post_process.DoesNotRun, "record sticky shared cache metadata"
+        )
+        + api.post_process(post_process.MustRun, "remove disk sticky metadata")
+        + api.post_process(post_process.MustRun, "cleanup the shared cache")
+        + api.post_process(post_process.DropExpectation)
     )
 
     yield (
