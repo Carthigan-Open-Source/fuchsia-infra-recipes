@@ -108,6 +108,20 @@ submodule.src/doc/reference.shallow=true
         api.path.start_dir / "foo-foo" / ".gitmodules",
     )
     yield api.buildbucket_util.test("ci", git_repo=REMOTE) + gitmodule_test_data
+    yield (
+        api.buildbucket_util.test(
+            "ci_ref_only",
+            git_repo=REMOTE,
+            git_ref="refs/heads/foo",
+            revision="",
+        )
+        + api.post_check(
+            post_process.StepCommandContains,
+            "checkout.git fetch",
+            ["origin", "foo"],
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
     yield api.buildbucket_util.test("try", git_repo=REMOTE, tryjob=True)
     # b/587075866: a shallow CL checkout updates the cache once, then fetches
     # the base branch and the CL into the checkout and rebases onto the base.

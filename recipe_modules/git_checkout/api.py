@@ -119,7 +119,9 @@ class GitCheckoutApi(recipe_api.RecipeApi):
     ) -> tuple[recipe_api.Path, str]:
         """Checkout a commit specified by a GitilesCommit."""
         url = f"https://{gitiles_commit.host}/{gitiles_commit.project}"
-        return self._checkout(url, path=path, ref=gitiles_commit.id, **kwargs)
+        return self._checkout(
+            url, path=path, ref=gitiles_commit.id or gitiles_commit.ref, **kwargs
+        )
 
     def _checkout_gerrit_change(
         self,

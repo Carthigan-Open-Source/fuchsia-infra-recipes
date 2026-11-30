@@ -1161,6 +1161,77 @@
     ]
   },
   {
+    "cmd": [
+      "git",
+      "tag",
+      "--points-at",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]/fuchsia-third_party-github.com-bazelbuild-bazel",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "list tags at HEAD",
+    "timeout": 1200.0,
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia-third_party-github.com-bazelbuild-bazel/MODULE.bazel",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "read bazel version",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@MODULE.bazel@module(@@@",
+      "@@@STEP_LOG_LINE@MODULE.bazel@    name = \"bazel\",@@@",
+      "@@@STEP_LOG_LINE@MODULE.bazel@    version = \"8.9.0\",@@@",
+      "@@@STEP_LOG_LINE@MODULE.bazel@)@@@",
+      "@@@STEP_LOG_END@MODULE.bazel@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "bazel version",
     "~followup_annotations": [

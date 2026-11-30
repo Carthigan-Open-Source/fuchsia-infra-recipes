@@ -32,4 +32,9 @@ message InputProperties {
   // Optional path to the boot Bazel binary used to bootstrap the build. If
   // unset, uses the boot Bazel from the pinned CIPD package.
   string boot_bazel = 5;
+
+  // Git ref of the Bazel repository to check out if the Buildbucket input
+  // doesn't specify a commit or change for it. Defaults to
+  // "refs/heads/upstream/release-8.9.0".
+  string ref = 6;
 }
