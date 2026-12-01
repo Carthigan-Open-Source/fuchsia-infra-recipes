@@ -19,4 +19,7 @@ message InputProperties {
   // Path in the checkout to the fint parameter file used for the second build,
   // whose outputs are compared against those of the first build.
   string fint_params_path_2 = 4;
+
+  // The per-build timeout in seconds. Defaults to 120 minutes if unset.
+  int32 build_timeout_secs = 5;
 }

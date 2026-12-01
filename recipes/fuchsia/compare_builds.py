@@ -11,7 +11,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-from recipe_engine import config_types, recipe_api, recipe_test_api
+from recipe_engine import config_types, post_process, recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.fuchsia.compare_builds import InputProperties
 
@@ -70,17 +70,19 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
 
     output_root = checkout.root_dir / "out"
 
+    timeout_secs = props.build_timeout_secs or _DEFAULT_BUILD_TIMEOUT_SECS
+
     # Build twice to different output dirs.
     # TODO(fangism): parallelize with futures API
     with api.step.nest("build 1"):
         build_dir_1 = output_root / "build-1"
         api.file.ensure_directory("mkdir", build_dir_1)
-        run_build(api, checkout, props.fint_params_path, build_dir_1)
+        run_build(api, checkout, props.fint_params_path, build_dir_1, timeout_secs)
 
     with api.step.nest("build 2"):
         build_dir_2 = output_root / "build-2"
         api.file.ensure_directory("mkdir", build_dir_2)
-        run_build(api, checkout, props.fint_params_path_2, build_dir_2)
+        run_build(api, checkout, props.fint_params_path_2, build_dir_2, timeout_secs)
 
     compare_script = checkout.root_dir / _COMPARE_SCRIPT
     for subdir in _COMPARE_SUBDIRS:
@@ -95,6 +97,7 @@ def run_build(
     checkout: FuchsiaCheckoutResults,
     fint_params_path: str,
     build_dir: config_types.Path,
+    timeout_secs: int,
 ) -> FuchsiaBuildResults | None:
     """Performs a single build of fuchsia.
 
@@ -105,7 +108,7 @@ def run_build(
         checkout,
         fint_params_path=fint_params_path,
         build_dir=build_dir,
-        timeout_secs=_DEFAULT_BUILD_TIMEOUT_SECS,
+        timeout_secs=timeout_secs,
     )
 
 
@@ -121,6 +124,23 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.buildbucket_util.test("matching_build", tryjob=False)
         + api.properties(InputProperties(**properties))
+    )
+
+    # Test case with an explicit per-build timeout override.
+    yield (
+        api.buildbucket_util.test("custom_timeout", tryjob=False)
+        + api.properties(InputProperties(**properties, build_timeout_secs=150 * 60))
+        + api.post_process(
+            post_process.StepCommandContains,
+            "build 1.build.ninja",
+            ["--timeout", "9060s"],
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "build 2.build.ninja",
+            ["--timeout", "9060s"],
+        )
+        + api.post_process(post_process.DropExpectation)
     )
 
     # Test case where builds contain differences.
