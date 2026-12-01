@@ -5,13 +5,16 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
 
-from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb2,
+    common as common_pb2,
+)
 from PB.recipe_engine import result as result_pb2
 from PB.recipes.fuchsia.toolchain_cipd_roller import InputProperties, ResolveMode
 
@@ -143,6 +146,22 @@ def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
             f"Candidate rust package {candidate_rust_version} does not contain llvm revision"
         )  # pragma: no cover
     candidate_llvm_version = f"{CLANG_TAG}:{rust_git_version_tags[1].strip()}"
+
+    with api.context(cwd=project_path):
+        mismatch = find_pinned_integration_mismatch(
+            api,
+            resolve_mode=props.resolve_mode,
+            rust_ref=rust_ref,
+            packages_by_manifest=unresolved_packages_by_manifest,
+            candidate_rust_version=candidate_rust_version,
+            candidate_llvm_version=candidate_llvm_version,
+        )
+    if mismatch:
+        return result_pb2.RawResult(
+            status=common_pb2.SUCCESS,
+            summary_markdown=f"Nothing to roll: {mismatch}",
+        )
+
     for p in clang_packages:
         instances = api.cipd.search(package_name=p, tag=candidate_llvm_version)
         if len(instances) != 1:
@@ -250,6 +269,59 @@ def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
             else f"Rolled to {candidate_rust_version}"
         ),
     )
+
+
+def find_pinned_integration_mismatch(
+    api: DEPS,
+    resolve_mode: ResolveMode,
+    rust_ref: str,
+    packages_by_manifest: Mapping[str, Iterable[Any]],
+    candidate_rust_version: str,
+    candidate_llvm_version: str,
+) -> str | None:
+    """Returns a mismatch message if an integration roll would change its pinned tool."""
+    extract: Callable[[str], str]
+    if resolve_mode == ResolveMode.TOOLCHAIN_INTEGRATION_CLANG:
+        prefix = CLANG_CIPD_PREFIX
+        default_version = candidate_llvm_version
+        extract = lambda v: v
+    elif resolve_mode == ResolveMode.TOOLCHAIN_INTEGRATION_RUST:
+        prefix = RUST_CIPD_PREFIX
+        default_version = candidate_rust_version
+        extract = lambda v: v.split(",", 1)[0].split(":", 1)[-1].strip()
+    else:
+        return None
+
+    expected = extract(default_version)
+    pinned_packages = [
+        (manifest, pkg)
+        for manifest, pkgs in sorted(packages_by_manifest.items())
+        for pkg in pkgs
+        if pkg.startswith(prefix)
+    ]
+
+    with api.step.nest("verify pinned integration version") as presentation:
+        for manifest, pkg in pinned_packages:
+            element = api.jiri.read_manifest_element(
+                manifest,
+                name=f"current version of {pkg}",
+                element_type="package",
+                element_name=pkg,
+                step_test_data=lambda: api.json.test_api.output_stream(
+                    {"version": default_version}
+                ),
+            )
+            current_version = element["version"]
+            api.step.active_result.presentation.step_text = current_version
+            if extract(current_version) != expected:
+                mismatch = (
+                    f"Candidate {expected} from ref {rust_ref} does not match "
+                    f"pinned {current_version} for {pkg} in {manifest}."
+                )
+                presentation.status = api.step.WARNING
+                presentation.step_text = mismatch
+                return mismatch
+    return None
 
 
 def manifest_up_to_date(api: DEPS, manifest: str, packages: Mapping[str, str]) -> bool:
@@ -389,6 +461,13 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     def resolved_tags(tags: Sequence[str]) -> recipe_test_api.TestData:
         return api.step_data("resolve common tags", api.json.output(tags))
 
+    def pinned_version(pkg: str, version: str) -> recipe_test_api.TestData:
+        return api.jiri.read_manifest_element(
+            element_name=pkg,
+            test_output={"version": version},
+            step_name=f"verify pinned integration version.current version of {pkg}",
+        )
+
     def cipd_describe(package: str, version: str, ref: str) -> recipe_test_api.TestData:
         return api.step_data(
             f"Set nightly refs.cipd describe {package}",
@@ -506,5 +585,79 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.auto_roller.summary(
             r"^Rolled to git_revision:" + "a" * 40 + "," + "b" * 40 + r"\."
         )
+        + api.post_check(post_process.DoesNotRun, "verify pinned integration version")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test("integration_clang")
+        + properties(resolve_mode="TOOLCHAIN_INTEGRATION_CLANG", dry_run=True)
+        + resolved_tags(["git_revisions:" + "a" * 40 + "," + "b" * 40])
+        + pinned_version(
+            "fuchsia/third_party/clang/linux-amd64", "git_revision:" + "b" * 40
+        )
+        + api.auto_roller.dry_run_success()
+        + api.post_check(
+            post_process.StepCommandContains,
+            "resolve common tags",
+            ["-ref", "latest-integration-clang"],
+        )
+        + api.post_check(post_process.MustRun, "verify pinned integration version")
+        + api.auto_roller.summary(r"^Dry run succeeded\.")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test("integration_clang_mismatch")
+        + properties(resolve_mode="TOOLCHAIN_INTEGRATION_CLANG", dry_run=True)
+        + resolved_tags(["git_revisions:" + "a" * 40 + "," + "b" * 40])
+        + pinned_version(
+            "fuchsia/third_party/clang/linux-amd64", "git_revision:" + "f" * 40
+        )
+        + api.auto_roller.summary(
+            rf"^Nothing to roll: Candidate git_revision:{'b' * 40} from ref "
+            rf"latest-integration-clang does not match pinned git_revision:{'f' * 40}"
+        )
+        + api.post_check(post_process.StepWarning, "verify pinned integration version")
+        + api.post_check(post_process.DoesNotRun, "edit manifests")
+        + assert_no_roll()
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test("integration_rust")
+        + properties(resolve_mode="TOOLCHAIN_INTEGRATION_RUST", dry_run=True)
+        + resolved_tags(["git_revisions:" + "a" * 40 + "," + "b" * 40])
+        + pinned_version(
+            "fuchsia/third_party/rust/host/linux-amd64",
+            "git_revisions:" + "a" * 40 + "," + "f" * 40,
+        )
+        + api.auto_roller.dry_run_success()
+        + api.post_check(
+            post_process.StepCommandContains,
+            "resolve common tags",
+            ["-ref", "latest-integration-rust"],
+        )
+        + api.post_check(post_process.MustRun, "verify pinned integration version")
+        + api.auto_roller.summary(r"^Dry run succeeded\.")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test("integration_rust_mismatch")
+        + properties(resolve_mode="TOOLCHAIN_INTEGRATION_RUST", dry_run=True)
+        + resolved_tags(["git_revisions:" + "a" * 40 + "," + "b" * 40])
+        + pinned_version(
+            "fuchsia/third_party/rust/host/linux-amd64",
+            "git_revisions:" + "e" * 40 + "," + "f" * 40,
+        )
+        + api.auto_roller.summary(
+            rf"^Nothing to roll: Candidate {'a' * 40} from ref "
+            rf"latest-integration-rust does not match pinned "
+            rf"git_revisions:{'e' * 40},{'f' * 40}"
+        )
+        + api.post_check(post_process.StepWarning, "verify pinned integration version")
+        + api.post_check(post_process.DoesNotRun, "edit manifests")
+        + assert_no_roll()
         + api.post_process(post_process.DropExpectation)
     )

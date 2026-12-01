@@ -20,11 +20,14 @@ enum ResolveMode {
 
   // Resolve Rust from the `latest-integration-clang` ref, i.e. the latest Rust
   // built with the same LLVM revision as the current Clang integration, so
-  // effectively only Rust changes.
+  // effectively only Rust changes. Skips the roll if the resolved LLVM revision
+  // does not match the Clang version currently pinned in the manifest.
   TOOLCHAIN_INTEGRATION_CLANG = 1;
 
   // Resolve Rust from the `latest-integration-rust` ref, rolling Clang to the
-  // LLVM revision that the integration version of Rust was built with.
+  // LLVM revision that the integration version of Rust was built with. Skips
+  // the roll if the resolved Rust revision does not match the Rust revision
+  // currently pinned in the manifest.
   TOOLCHAIN_INTEGRATION_RUST = 2;
 }
 
