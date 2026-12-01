@@ -199,6 +199,116 @@
   },
   {
     "cmd": [],
+    "name": "resolve base manifest revision"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gerrit",
+      "change-detail",
+      "-host",
+      "https://fuchsia-review.googlesource.com",
+      "-input",
+      "{\"change_id\": \"fuchsia~123456\", \"params\": {\"o\": [\"ALL_REVISIONS\", \"ALL_COMMITS\"]}}",
+      "-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "resolve base manifest revision.get change details",
+    "timeout": 600,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"_number\": 100,@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"branch\": \"main\",@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"change_id\": \"Idc82d1483b4be8480aaa87bb48af8d03cfa45858\",@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"current_revision\": \"def456\",@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"project\": \"fuchsia\",@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"revisions\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"abc123\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"_number\": 7,@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"commit\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"message\": \"Test message\\n\\nChange-Id: Idc82d1483b4be8480aaa87bb48af8d03cfa45858\\n\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      },@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"ref\": \"refs/changes/00/100/7\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    },@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"def456\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"_number\": 8,@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"commit\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"message\": \"Test message\\n\\nChange-Id: Idc82d1483b4be8480aaa87bb48af8d03cfa45858\\n\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      },@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"ref\": \"refs/changes/00/100/8\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_LINE@json.input@{@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"fuchsia~123456\",@@@",
+      "@@@STEP_LOG_LINE@json.input@  \"params\": {@@@",
+      "@@@STEP_LOG_LINE@json.input@    \"o\": [@@@",
+      "@@@STEP_LOG_LINE@json.input@      \"ALL_REVISIONS\",@@@",
+      "@@@STEP_LOG_LINE@json.input@      \"ALL_COMMITS\"@@@",
+      "@@@STEP_LOG_LINE@json.input@    ]@@@",
+      "@@@STEP_LOG_LINE@json.input@  }@@@",
+      "@@@STEP_LOG_LINE@json.input@}@@@",
+      "@@@STEP_LOG_END@json.input@@@",
+      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/c/fuchsia/+/123456@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "ls-remote",
+      "--heads",
+      "https://fuchsia.googlesource.com/manifest",
+      "main"
+    ],
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "resolve base manifest revision.resolve head of 'main' branch",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/main@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "launch builders",
     "~followup_annotations": [
       "@@@STEP_LINK@coverage-builder@https://ci.chromium.org/b/8945511751514863184@@@",
@@ -226,7 +336,7 @@
       }
     },
     "name": "launch builders.schedule",
-    "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"try\", \"builder\": \"coverage-builder\", \"project\": \"fuchsia\"}, \"experimental\": \"NO\", \"experiments\": {\"luci.buildbucket.parent_tracking\": false}, \"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\", \"gerritChanges\": [{\"change\": \"123456\", \"host\": \"fuchsia-review.googlesource.com\", \"patchset\": \"7\", \"project\": \"fuchsia\"}], \"priority\": 30, \"properties\": {\"coverage_collection\": \"SELECTIVE\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001337\", \"swarming\": {\"parentRunId\": \"fake-task-id\"}, \"tags\": [{\"key\": \"cq_experimental\", \"value\": \"false\"}, {\"key\": \"parent_buildbucket_id\", \"value\": \"8945511751514863184\"}, {\"key\": \"skip-retry-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}, {\"scheduleBuild\": {\"builder\": {\"bucket\": \"try\", \"builder\": \"coverage-builder2\", \"project\": \"fuchsia\"}, \"experimental\": \"NO\", \"experiments\": {\"luci.buildbucket.parent_tracking\": false}, \"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\", \"gerritChanges\": [{\"change\": \"123456\", \"host\": \"fuchsia-review.googlesource.com\", \"patchset\": \"7\", \"project\": \"fuchsia\"}], \"priority\": 30, \"properties\": {\"coverage_collection\": \"SELECTIVE\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-00000000133a\", \"swarming\": {\"parentRunId\": \"fake-task-id\"}, \"tags\": [{\"key\": \"cq_experimental\", \"value\": \"false\"}, {\"key\": \"parent_buildbucket_id\", \"value\": \"8945511751514863184\"}, {\"key\": \"skip-retry-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
+    "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"try\", \"builder\": \"coverage-builder\", \"project\": \"fuchsia\"}, \"experimental\": \"NO\", \"experiments\": {\"luci.buildbucket.parent_tracking\": false}, \"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\", \"gerritChanges\": [{\"change\": \"123456\", \"host\": \"fuchsia-review.googlesource.com\", \"patchset\": \"7\", \"project\": \"fuchsia\"}], \"priority\": 30, \"properties\": {\"base_manifest_revision\": \"h3ll0\", \"coverage_collection\": \"SELECTIVE\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001337\", \"swarming\": {\"parentRunId\": \"fake-task-id\"}, \"tags\": [{\"key\": \"cq_experimental\", \"value\": \"false\"}, {\"key\": \"parent_buildbucket_id\", \"value\": \"8945511751514863184\"}, {\"key\": \"skip-retry-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}, {\"scheduleBuild\": {\"builder\": {\"bucket\": \"try\", \"builder\": \"coverage-builder2\", \"project\": \"fuchsia\"}, \"experimental\": \"NO\", \"experiments\": {\"luci.buildbucket.parent_tracking\": false}, \"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\", \"gerritChanges\": [{\"change\": \"123456\", \"host\": \"fuchsia-review.googlesource.com\", \"patchset\": \"7\", \"project\": \"fuchsia\"}], \"priority\": 30, \"properties\": {\"base_manifest_revision\": \"h3ll0\", \"coverage_collection\": \"SELECTIVE\"}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-00000000133a\", \"swarming\": {\"parentRunId\": \"fake-task-id\"}, \"tags\": [{\"key\": \"cq_experimental\", \"value\": \"false\"}, {\"key\": \"parent_buildbucket_id\", \"value\": \"8945511751514863184\"}, {\"key\": \"skip-retry-in-gerrit\", \"value\": \"subbuild\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -278,6 +388,7 @@
       "@@@STEP_LOG_LINE@request@        ],@@@",
       "@@@STEP_LOG_LINE@request@        \"priority\": 30,@@@",
       "@@@STEP_LOG_LINE@request@        \"properties\": {@@@",
+      "@@@STEP_LOG_LINE@request@          \"base_manifest_revision\": \"h3ll0\",@@@",
       "@@@STEP_LOG_LINE@request@          \"coverage_collection\": \"SELECTIVE\"@@@",
       "@@@STEP_LOG_LINE@request@        },@@@",
       "@@@STEP_LOG_LINE@request@        \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001337\",@@@",
@@ -326,6 +437,7 @@
       "@@@STEP_LOG_LINE@request@        ],@@@",
       "@@@STEP_LOG_LINE@request@        \"priority\": 30,@@@",
       "@@@STEP_LOG_LINE@request@        \"properties\": {@@@",
+      "@@@STEP_LOG_LINE@request@          \"base_manifest_revision\": \"h3ll0\",@@@",
       "@@@STEP_LOG_LINE@request@          \"coverage_collection\": \"SELECTIVE\"@@@",
       "@@@STEP_LOG_LINE@request@        },@@@",
       "@@@STEP_LOG_LINE@request@        \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-00000000133a\",@@@",
@@ -395,114 +507,6 @@
     "name": "checkout.ensure checkout dir",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gerrit",
-      "change-detail",
-      "-host",
-      "https://fuchsia-review.googlesource.com",
-      "-input",
-      "{\"change_id\": \"fuchsia~123456\", \"params\": {\"o\": [\"ALL_REVISIONS\", \"ALL_COMMITS\"]}}",
-      "-output",
-      "/path/to/tmp/json"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.get change details",
-    "timeout": 600,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@json.output@{@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"_number\": 100,@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"branch\": \"main\",@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"change_id\": \"Idc82d1483b4be8480aaa87bb48af8d03cfa45858\",@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"current_revision\": \"def456\",@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"project\": \"fuchsia\",@@@",
-      "@@@STEP_LOG_LINE@json.output@  \"revisions\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"abc123\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"_number\": 7,@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"commit\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"message\": \"Test message\\n\\nChange-Id: Idc82d1483b4be8480aaa87bb48af8d03cfa45858\\n\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      },@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"ref\": \"refs/changes/00/100/7\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    },@@@",
-      "@@@STEP_LOG_LINE@json.output@    \"def456\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"_number\": 8,@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"commit\": {@@@",
-      "@@@STEP_LOG_LINE@json.output@        \"message\": \"Test message\\n\\nChange-Id: Idc82d1483b4be8480aaa87bb48af8d03cfa45858\\n\"@@@",
-      "@@@STEP_LOG_LINE@json.output@      },@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"ref\": \"refs/changes/00/100/8\"@@@",
-      "@@@STEP_LOG_LINE@json.output@    }@@@",
-      "@@@STEP_LOG_LINE@json.output@  }@@@",
-      "@@@STEP_LOG_LINE@json.output@}@@@",
-      "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_LINE@json.input@{@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"change_id\": \"fuchsia~123456\",@@@",
-      "@@@STEP_LOG_LINE@json.input@  \"params\": {@@@",
-      "@@@STEP_LOG_LINE@json.input@    \"o\": [@@@",
-      "@@@STEP_LOG_LINE@json.input@      \"ALL_REVISIONS\",@@@",
-      "@@@STEP_LOG_LINE@json.input@      \"ALL_COMMITS\"@@@",
-      "@@@STEP_LOG_LINE@json.input@    ]@@@",
-      "@@@STEP_LOG_LINE@json.input@  }@@@",
-      "@@@STEP_LOG_LINE@json.input@}@@@",
-      "@@@STEP_LOG_END@json.input@@@",
-      "@@@STEP_LINK@gerrit link@https://fuchsia-review.googlesource.com/c/fuchsia/+/123456@@@"
-    ]
-  },
-  {
-    "cmd": [
-      "git",
-      "ls-remote",
-      "--heads",
-      "https://fuchsia.googlesource.com/manifest",
-      "main"
-    ],
-    "cwd": "[START_DIR]/fuchsia",
-    "env": {
-      "GIT_ADVICE": "0",
-      "GIT_CONFIG_COUNT": "4",
-      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
-      "GIT_CONFIG_KEY_1": "gc.auto",
-      "GIT_CONFIG_KEY_2": "gc.autoDetach",
-      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
-      "GIT_CONFIG_VALUE_0": "1",
-      "GIT_CONFIG_VALUE_1": "0",
-      "GIT_CONFIG_VALUE_2": "0",
-      "GIT_CONFIG_VALUE_3": "0"
-    },
-    "infra_step": true,
-    "luci_context": {
-      "realm": {
-        "name": "fuchsia:try"
-      },
-      "resultdb": {
-        "current_invocation": {
-          "name": "invocations/build:8945511751514863184",
-          "update_token": "token"
-        },
-        "hostname": "rdbhost"
-      }
-    },
-    "name": "checkout.resolve head of 'main' branch",
-    "timeout": 600.0,
-    "~followup_annotations": [
-      "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/main@@@",
-      "@@@STEP_LOG_END@stdout@@@"
     ]
   },
   {
@@ -1160,6 +1164,9 @@
       "fuchsia",
       "-delete=true",
       "-force=true",
+      "-rebase=true",
+      "-rebase-revision",
+      "abc123",
       "refs/changes/00/100/7"
     ],
     "cwd": "[START_DIR]/fuchsia",
@@ -3505,6 +3512,175 @@
     "name": "ensure build directory"
   },
   {
+    "cmd": [],
+    "name": "resolve coverage diff revisions"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
+      "-vv",
+      "-time",
+      "-timefile",
+      "/path/to/tmp/",
+      "-j=8",
+      "project",
+      "-json-output",
+      "/path/to/tmp/json",
+      "fuchsia"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "resolve coverage diff revisions.get patched project path",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"branches\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"(HEAD detached at c22471f)\"@@@",
+      "@@@STEP_LOG_LINE@json.output@    ],@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"current_branch\": \"\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"fuchsia\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"path\": \"[START_DIR]/fuchsia/fuchsia\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"relativePath\": \"fuchsia\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"remote\": \"https://fuchsia.googlesource.com/fuchsia\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"revision\": \"c22471f4e3f842ae18dd9adec82ed9eb78ed1127\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "[START_DIR]/fuchsia/fuchsia",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "resolve coverage diff revisions.get rebased revision",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "--jobs",
+      "4",
+      "https://fuchsia.googlesource.com/fuchsia",
+      "refs/changes/56/123456/7"
+    ],
+    "cwd": "[START_DIR]/fuchsia/fuchsia",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "resolve coverage diff revisions.fetch unrebased patchset",
+    "timeout": 1200.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "FETCH_HEAD"
+    ],
+    "cwd": "[START_DIR]/fuchsia/fuchsia",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "resolve coverage diff revisions.get unrebased revision",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
     "cmd": [
       "[CLEANUP]/test-orchestration-inputs_tmp_1/covargs",
       "-level",
@@ -3548,7 +3724,13 @@
       "-src-file",
       "[START_DIR]/fuchsia/fuchsia/foo.cc",
       "-src-file",
-      "[START_DIR]/fuchsia/fuchsia/bar.cc"
+      "[START_DIR]/fuchsia/fuchsia/bar.cc",
+      "-rebased-revision",
+      "rebased123",
+      "-unrebased-revision",
+      "unrebased456",
+      "-diff-repo",
+      "[START_DIR]/fuchsia/fuchsia"
     ],
     "cwd": "[START_DIR]/fuchsia/out/not-default",
     "luci_context": {

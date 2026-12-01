@@ -51,6 +51,7 @@ from RECIPE_MODULES.fuchsia import (
     cas_util as cas_util_module,
     checkout as checkout_module,
     gerrit as gerrit_module,
+    git as git_module,
     gsutil as gsutil_module,
     jiri as jiri_module,
     python3 as python3_module,
@@ -68,6 +69,7 @@ from RECIPE_MODULES.recipe_engine import (
     path as path_module,
     platform as platform_module,
     properties as properties_module,
+    raw_io as raw_io_module,
     step as step_module,
     swarming as swarming_module,
 )
@@ -85,11 +87,14 @@ class DEPS(recipe_api.RecipeScriptApi):
     context: context_module.API
     file: file_module.API
     gerrit: gerrit_module.API
+    git: git_module.API
     gsutil: gsutil_module.API
+    jiri: jiri_module.API
     json: json_module.API
     path: path_module.API
     platform: platform_module.API
     python3: python3_module.API
+    raw_io: raw_io_module.API
     raw_result: raw_result_module.API
     recipe_testing: recipe_testing_module.API
     step: step_module.API
@@ -157,6 +162,13 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
     # TODO(fxbug.dev/75085): Update/remove list once issues are fixed.
     malformed_tests_allowlist = []
 
+    base_manifest_revision = None
+    if api.buildbucket_util.is_tryjob and not props.child_build_ids:
+        with api.step.nest("resolve base manifest revision"):
+            base_manifest_revision = api.checkout.resolve_base_manifest_revision(
+                remote=props.remote,
+            )
+
     build_ids = list(props.child_build_ids)
     if not props.child_build_ids:
         build_ids = get_builds(
@@ -164,13 +176,14 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
             builder_names,
             affected_tests_only=props.affected_tests_only,
             collect_absolute=props.collect_absolute,
+            base_manifest_revision=base_manifest_revision,
         )
     assert build_ids, "failed to get builds"
 
     checkout = api.checkout.fuchsia_with_options(
         manifest=props.manifest,
         remote=props.remote,
-        rebase_patch=not api.buildbucket_util.is_tryjob,
+        base_manifest_revision=base_manifest_revision,
     )
 
     fuchsia_project = checkout.project("fuchsia", name="get fuchsia revision")
@@ -396,6 +409,42 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
     # unstripped binaries.
     debug_symbol_url = api.artifacts.debug_symbol_url()
 
+    rebased_revision = None
+    unrebased_revision = None
+    diff_repo = None
+    if api.buildbucket.build.input.gerrit_changes:
+        gerrit_change = api.buildbucket.build.input.gerrit_changes[0]
+        with api.step.nest("resolve coverage diff revisions"):
+            try:
+                diff_repo = checkout.project_path(
+                    gerrit_change.project,
+                    name="get patched project path",
+                )
+            except api.jiri.NoSuchProjectError:
+                diff_repo = None
+            if diff_repo:
+                with api.context(cwd=diff_repo, infra_steps=True):
+                    rebased_revision = api.git.rev_parse(
+                        "HEAD",
+                        step_name="get rebased revision",
+                        step_test_data=lambda: api.raw_io.test_api.stream_output_text(
+                            "rebased123"
+                        ),
+                    )
+                    change_remote, change_ref = api.gerrit.resolve_change(gerrit_change)
+                    api.git.fetch(
+                        change_remote,
+                        change_ref,
+                        step_name="fetch unrebased patchset",
+                    )
+                    unrebased_revision = api.git.rev_parse(
+                        "FETCH_HEAD",
+                        step_name="get unrebased revision",
+                        step_test_data=lambda: api.raw_io.test_api.stream_output_text(
+                            "unrebased456"
+                        ),
+                    )
+
     with api.context(cwd=abs_build_dir):
         try:
             process_coverage(
@@ -420,6 +469,9 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
                 fidl_api_mapping_list=fidl_api_mapping_list,
                 plasa_list=plasa_list,
                 use_authenticated_url=props.use_authenticated_url,
+                rebased_revision=rebased_revision,
+                unrebased_revision=unrebased_revision,
+                diff_repo=diff_repo,
             )
         except Exception as e:
             errors.append(str(e))
@@ -482,6 +534,7 @@ def get_builds(
     builder_names: Iterable[str],
     affected_tests_only: bool = False,
     collect_absolute: bool = False,
+    base_manifest_revision: str | None = None,
 ) -> list[str]:
     # TODO(fxb/9847): Instead of launching all builds, get existing builds
     # corresponding to same gerrit_change or gitiles_commit.
@@ -502,12 +555,15 @@ def get_builds(
                 else CoverageCollectionType.SELECTIVE
             ),
         )
+        extra_properties = json_format.MessageToDict(
+            properties, preserving_proto_field_name=True
+        )
+        if base_manifest_revision:
+            extra_properties["base_manifest_revision"] = base_manifest_revision
         builds = api.subbuild.launch(
             builders_to_launch,
             presentation,
-            extra_properties=json_format.MessageToDict(
-                properties, preserving_proto_field_name=True
-            ),
+            extra_properties=extra_properties,
             # The coverage recipe doesn't care about whether the coverage
             # builders it launched pass all their tests or not, so it will pass
             # even if the subbuilds fail. So we need to show the subbuilds in
@@ -545,6 +601,9 @@ def process_coverage(
     fidl_api_mapping_list: config_types.Path | None = None,
     plasa_list: config_types.Path | None = None,
     use_authenticated_url: bool = False,
+    rebased_revision: str | None = None,
+    unrebased_revision: str | None = None,
+    diff_repo: config_types.Path | None = None,
 ) -> None:
     output_dir = api.path.cleanup_dir / "coverage"
     report_dir = api.path.cleanup_dir / "metadata"
@@ -646,6 +705,18 @@ def process_coverage(
 
     if is_ctf_coverage:
         cmd.append("-skip-functions=false")
+
+    if rebased_revision and unrebased_revision:
+        cmd.extend(
+            [
+                "-rebased-revision",
+                rebased_revision,
+                "-unrebased-revision",
+                unrebased_revision,
+            ]
+        )
+        if diff_repo and diff_repo != checkout_root:
+            cmd.extend(["-diff-repo", diff_repo])
 
     try:
         api.step("covargs", cmd)
@@ -1176,5 +1247,37 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             builds=[coverage_build],
             launch_step="launch builders",
             collect_step="process builds.collect builds",
+        )
+        + api.step_data(
+            "resolve coverage diff revisions.get patched project path",
+            api.jiri.project(
+                [
+                    {
+                        "name": "fuchsia",
+                        "path": "[START_DIR]/fuchsia",
+                        "remote": "https://fuchsia.googlesource.com/fuchsia",
+                        "revision": "abc123",
+                    }
+                ],
+            ),
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test("tryjob_unpatched_project", tryjob=True)
+        + properties()
+        + collect_steps
+        + api.subbuild.child_build_steps(
+            builds=[coverage_build],
+            launch_step="launch builders",
+            collect_step="process builds.collect builds",
+        )
+        + api.step_data(
+            "resolve coverage diff revisions.get patched project path",
+            api.jiri.project([]),
+        )
+        + api.step_data(
+            "resolve coverage diff revisions.jiri project",
+            api.jiri.project([]),
         )
     )

@@ -708,6 +708,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         rebase_patch: bool = True,
         partial: bool = False,
         cache_type: str | None = None,
+        base_manifest_revision: str | None = None,
     ) -> CheckoutResults:
         """Initializes and populates a jiri checkout from a remote manifest.
 
@@ -764,14 +765,17 @@ class CheckoutApi(recipe_api.RecipeApi):
         # The revision of the manifest repository to import. We'll do any
         # patches on top of the checkout determined by this version of the
         # manifest repository.
-        base_manifest_revision = None
         # If the base_manifest_revision is manually provided in the properties
         # when using led to run the build, use that revision instead of trying
         # to resolve a new one. An example in which case one might want to set
         # this property is if the manifest repo differs from the gitiles commit
         # repo and you want to test at a specific manifest revision.
-        if "base_manifest_revision" in build_input.properties:
+        if (
+            not base_manifest_revision
+            and "base_manifest_revision" in build_input.properties
+        ):
             base_manifest_revision = build_input.properties["base_manifest_revision"]
+        has_explicit_base_manifest_revision = bool(base_manifest_revision)
 
         commit = None
         gerrit_change = None
@@ -805,17 +809,9 @@ class CheckoutApi(recipe_api.RecipeApi):
                 build_input.gitiles_commit.id
                 and self._respect_gitiles_commit_with_gerrit_change
             ):
-                change_branch = change_details["branch"]
-                if "recipes_integration_ref_mapping" in build_input.properties:
-                    ref_mapping = build_input.properties[
-                        "recipes_integration_ref_mapping"
-                    ]
-                    if f"refs/heads/{change_branch}" in ref_mapping:
-                        change_branch = ref_mapping[
-                            f"refs/heads/{change_branch}"
-                        ].replace("refs/heads/", "")
                 base_manifest_revision = self._resolve_branch_head(
-                    remote, branch=change_branch
+                    remote,
+                    branch=self._resolve_change_branch(build_input, change_details),
                 )
 
             patches.extend(
@@ -826,20 +822,13 @@ class CheckoutApi(recipe_api.RecipeApi):
                 )
             )
 
-        # If the Gitiles commit is in the manifest repo, use it as the base
-        # manifest revision. This takes precedence over any revision resolved in
-        # the previous section, including one from the base_manifest_revision
-        # property.
+        # If the Gitiles commit is in the manifest repo and no explicit
+        # base_manifest_revision was provided (via argument or property), use it
+        # as the base manifest revision.
         if build_input.gitiles_commit.id:
             commit = build_input.gitiles_commit
-            manifest_remote_url = urlparse(remote)
-            host = commit.host
-            # When using sso we only specify the lowest subdomain, by convention.
-            if manifest_remote_url.scheme == "sso":
-                host = host.split(".")[0]
-            commit_remote = f"{manifest_remote_url.scheme}://{host}/{commit.project}"
-            is_manifest_commit = commit_remote == remote
-            if is_manifest_commit:
+            is_manifest_commit = self._is_manifest_gitiles_commit(remote, commit)
+            if is_manifest_commit and not has_explicit_base_manifest_revision:
                 base_manifest_revision = commit.id
             # Fail noisily if someone triggers a build on a commit in a repo
             # other than the root manifest repo, since the commit would be
@@ -1130,24 +1119,24 @@ class CheckoutApi(recipe_api.RecipeApi):
             checkout_root = self.m.context.cwd
         with self.m.context(cwd=checkout_root, infra_steps=True):
             output = self.m.jiri.project(projects=[project_name], **kwargs).json.output
-        if not output:
-            # The target_project may have been given based on the repo name
-            # which may differ from the actual jiri project name. Search for any
-            # projects where the remote matches the project_name and use if
-            # there's only one.
-            all_projects = self.m.jiri.project(list_remote=True).json.output
-            matching_projects = []
-            for info in all_projects:
-                if (
-                    self.m.sso.sso_to_https(info["remote"]).split(".com/", 1)[1]
-                    == project_name
-                ):
-                    matching_projects.append(info)
-            if len(matching_projects) == 1:
-                return matching_projects[0]
-            raise self.m.jiri.NoSuchProjectError(
-                f"project {project_name!r} is not present in the checkout"
-            )
+            if not output:
+                # The target_project may have been given based on the repo name
+                # which may differ from the actual jiri project name. Search for any
+                # projects where the remote matches the project_name and use if
+                # there's only one.
+                all_projects = self.m.jiri.project(list_remote=True).json.output
+                matching_projects = []
+                for info in all_projects:
+                    if (
+                        self.m.sso.sso_to_https(info["remote"]).split(".com/", 1)[1]
+                        == project_name
+                    ):
+                        matching_projects.append(info)
+                if len(matching_projects) == 1:
+                    return matching_projects[0]
+                raise self.m.jiri.NoSuchProjectError(
+                    f"project {project_name!r} is not present in the checkout"
+                )
         return output[0]
 
     def _resolve_cached_revision(self, project: str) -> str | None:
@@ -1168,6 +1157,56 @@ class CheckoutApi(recipe_api.RecipeApi):
             # return None.
             ok_ret="any",
         )
+
+    def _is_manifest_gitiles_commit(
+        self, remote: str, commit: common_pb2.GitilesCommit
+    ) -> bool:
+        manifest_remote_url = urlparse(remote)
+        host = commit.host
+        # When using sso we only specify the lowest subdomain, by convention.
+        if manifest_remote_url.scheme == "sso":
+            host = host.split(".")[0]
+        commit_remote = f"{manifest_remote_url.scheme}://{host}/{commit.project}"
+        return commit_remote == remote
+
+    def resolve_base_manifest_revision(
+        self,
+        remote: str,
+        build_input: build_pb2.Build.Input | None = None,
+        default_ref: str | None = None,
+    ) -> str:
+        """Resolves the base manifest revision for the current build input."""
+        build_input = build_input or self.m.buildbucket.build.input
+        if (
+            "base_manifest_revision" in build_input.properties
+            and build_input.properties["base_manifest_revision"]
+        ):
+            return str(build_input.properties["base_manifest_revision"])
+        gitiles_commit = self._gitiles_commit or build_input.gitiles_commit
+        if gitiles_commit.id and self._is_manifest_gitiles_commit(
+            remote, gitiles_commit
+        ):
+            return gitiles_commit.id
+        with self.m.context(infra_steps=True):
+            branch = default_ref or "main"
+            if build_input.gerrit_changes:
+                change_details = self._get_change_details(build_input.gerrit_changes[0])
+                branch = self._resolve_change_branch(build_input, change_details)
+            return self._resolve_branch_head(remote, branch=branch)
+
+    def _resolve_change_branch(
+        self,
+        build_input: build_pb2.Build.Input,
+        change_details: dict[str, Any],
+    ) -> str:
+        change_branch = change_details["branch"]
+        if "recipes_integration_ref_mapping" in build_input.properties:
+            ref_mapping = build_input.properties["recipes_integration_ref_mapping"]
+            if f"refs/heads/{change_branch}" in ref_mapping:
+                change_branch = ref_mapping[f"refs/heads/{change_branch}"].replace(
+                    "refs/heads/", ""
+                )
+        return change_branch
 
     def _resolve_branch_head(self, remote: str, branch: str) -> str:
         """Return the hash of the commit currently at the tip of a branch.

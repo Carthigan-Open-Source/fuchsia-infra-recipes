@@ -349,10 +349,6 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
                     path=path,
                     use_shared_cache=use_shared_cache,
                     cache_inside_checkout=bool(swarming_target_dir),
-                    # If collecting coverage, we don't rebase patch on HEAD because
-                    # we want the line numbers to match those on the patchset in
-                    # gerrit.
-                    do_not_rebase_patch=bool(props.coverage_collection),
                     cache_type=(
                         api.gce_disk_manager.cache_type if use_shared_cache else None
                     ),
@@ -613,13 +609,7 @@ def build(
                 )
     except api.step.StepFailure as exc:
         if (
-            (
-                spec.checkout.do_not_rebase_patch
-                # If collecting coverage, we don't rebase patch on HEAD because
-                # we want the line numbers to match those on the patchset in
-                # gerrit.
-                or props.coverage_collection
-            )
+            spec.checkout.do_not_rebase_patch
             and api.buildbucket_util.is_tryjob
             and api.autocorrelator.AUTOCORRELATOR_HEADER not in exc.reason
         ):

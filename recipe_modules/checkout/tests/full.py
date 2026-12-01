@@ -83,6 +83,9 @@ message InputProperties {
 
     // Classification of cache disk.
     string cache_type = 10;
+
+    // Whether to call resolve_base_manifest_revision before checkout.
+    bool resolve_base_manifest_revision = 11;
 }
 """
 
@@ -108,10 +111,17 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         allow_skipping_patch=props.allow_skipping_patch,
         do_not_rebase_patch=props.do_not_rebase_patch,
     )
+    resolved_base_manifest_revision = None
+    if props.resolve_base_manifest_revision:
+        resolved_base_manifest_revision = api.checkout.resolve_base_manifest_revision(
+            remote=remote
+        )
+
     checkout = api.checkout.from_spec(
         checkout_spec,
         use_incremental_cache=props.use_incremental_cache,
         cache_type=props.cache_type or None,
+        base_manifest_revision=resolved_base_manifest_revision,
     )
 
     assert checkout.root_dir
@@ -962,5 +972,72 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         # and once for `other-project`.
         + api.post_process(post_process.MustRun, "checkout.git checkout (2)")
         + api.post_process(post_process.DoesNotRun, "checkout.git checkout (3)")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "resolve_base_manifest_revision_tryjob",
+            tryjob=True,
+        )
+        + api.properties(InputProperties(resolve_base_manifest_revision=True))
+        + api.post_process(post_process.MustRun, "resolve head of 'main' branch")
+        + api.post_process(
+            post_process.DoesNotRun, "checkout.resolve head of 'main' branch"
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "resolve_base_manifest_revision_from_property",
+            revision="gitiles_manifest_rev",
+            repo="integration",
+        )
+        + api.properties(
+            InputProperties(
+                base_manifest_revision="pinned_rev",
+                resolve_base_manifest_revision=True,
+            )
+        )
+        + api.post_process(post_process.DoesNotRun, "resolve head of 'main' branch")
+        + api.post_process(
+            post_process.StepCommandContains,
+            "checkout.jiri import",
+            ["-revision", "pinned_rev"],
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "resolve_base_manifest_revision_empty_property",
+            tryjob=True,
+            properties=jsonpb.ParseDict(
+                {"base_manifest_revision": ""},
+                struct_pb2.Struct(),
+            ),
+        )
+        + api.properties(InputProperties(resolve_base_manifest_revision=True))
+        + api.post_process(post_process.MustRun, "resolve head of 'main' branch")
+        + api.post_process(
+            post_process.DoesNotRun, "checkout.resolve head of 'main' branch"
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "resolve_base_manifest_revision_gitiles_commit",
+            revision="gitiles_manifest_rev",
+            repo="integration",
+        )
+        + api.properties(InputProperties(resolve_base_manifest_revision=True))
+        + api.post_process(post_process.DoesNotRun, "resolve head of 'main' branch")
+        + api.post_process(
+            post_process.StepCommandContains,
+            "checkout.jiri import",
+            ["-revision", "gitiles_manifest_rev"],
+        )
         + api.post_process(post_process.DropExpectation)
     )

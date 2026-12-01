@@ -609,13 +609,7 @@ def build_and_run_tests_impl(
                 )
         except api.step.StepFailure as exc:
             if (
-                (
-                    spec.checkout.do_not_rebase_patch
-                    # If collecting coverage, we don't rebase patch on HEAD because
-                    # we want the line numbers to match those on the patchset in
-                    # gerrit.
-                    or props.coverage_collection
-                )
+                spec.checkout.do_not_rebase_patch
                 and api.buildbucket_util.is_tryjob
                 and api.autocorrelator.AUTOCORRELATOR_HEADER not in exc.reason
             ):
@@ -2162,7 +2156,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + properties(
             artifact_gcs_bucket="gcs-bucket",
             max_attempts=1,
-            coverage_collection="SELECTIVE",
+            do_not_rebase_patch=True,
             mock_generate_filtered_files=True,
         )
         + api.properties(

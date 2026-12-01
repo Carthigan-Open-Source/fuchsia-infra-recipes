@@ -1187,6 +1187,7 @@
       "-list-remote-projects"
     ],
     "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
