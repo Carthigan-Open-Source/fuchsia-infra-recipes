@@ -120,7 +120,9 @@ def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
         timeout=datetime.timedelta(minutes=45),
     )
 
-    project_path = checkout.project_path(props.manifest_project or props.project)
+    dest_project_info = checkout.project(props.manifest_project or props.project)
+    project_path = api.path.cast_to_path(dest_project_info["path"])
+    dest_revision = dest_project_info["revision"]
 
     repos_by_remote = {}
     paths_by_remote = {}
@@ -167,6 +169,19 @@ def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
         "fuchsia/infra/multi-repo-roll-resolver/${platform}",
     )
 
+    raw_dest_remote = props.roll_options.remote or dest_project_info["remote"]
+    if "://" not in raw_dest_remote:
+        raw_dest_remote = f"https://{raw_dest_remote}"
+    dest_remote = (
+        api.sso.sso_to_https(raw_dest_remote)
+        .replace(".googlesource.com/a/", ".googlesource.com/")
+        .rstrip("/")
+        .removesuffix(".git")
+    )
+    dest_branch = (
+        props.roll_options.upstream_ref or props.remote_ref or "main"
+    ).removeprefix("refs/heads/")
+
     # multi-repo-roll-resolver outputs a list of "rolls", each of which contains
     # commits that must be rolled together. Each "roll" is a dictionary, and
     # each key-value pair is a remote URL and a list of commits (in the gitiles
@@ -177,6 +192,10 @@ def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
             roll_resolver,
             "-branch",
             props.default_ref.removeprefix("refs/heads/"),
+            "-dest-repo",
+            f"{dest_remote},{dest_revision}",
+            "-dest-branch",
+            dest_branch,
             "-json-output",
             api.json.output(),
             "-error-output",
@@ -1491,4 +1510,61 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 },
             ]
         )
+    )
+
+    yield (
+        test("dest_repo_normalization_and_upstream_ref")
+        + properties(
+            remote_ref="refs/heads/main",
+            roll_options=api.auto_roller.Options(
+                remote="fuchsia.googlesource.com/a/integration.git/",
+                upstream_ref="refs/heads/releases/f20",
+            ),
+        )
+        + read_manifest_element(
+            {
+                "remote": "https://fuchsia.googlesource.com/fuchsia",
+                "revision": "123abc",
+                "path": ".",
+            }
+        )
+        + resolve_roll_data([])
+        + api.post_process(
+            post_process.StepCommandContains,
+            "resolve rolls",
+            [
+                "-dest-repo",
+                "https://fuchsia.googlesource.com/integration,c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+                "-dest-branch",
+                "releases/f20",
+            ],
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        test("dest_repo_manifest_project_fallback")
+        + properties(
+            manifest_project="custom-manifest-repo",
+            roll_options=api.auto_roller.Options(remote=""),
+        )
+        + read_manifest_element(
+            {
+                "remote": "https://fuchsia.googlesource.com/fuchsia",
+                "revision": "123abc",
+                "path": ".",
+            }
+        )
+        + resolve_roll_data([])
+        + api.post_process(
+            post_process.StepCommandContains,
+            "resolve rolls",
+            [
+                "-dest-repo",
+                "https://fuchsia.googlesource.com/custom-manifest-repo,c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+                "-dest-branch",
+                "main",
+            ],
+        )
+        + api.post_process(post_process.DropExpectation)
     )
