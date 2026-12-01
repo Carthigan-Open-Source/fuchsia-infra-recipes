@@ -19,7 +19,10 @@ from RECIPE_MODULES.fuchsia import (
 )
 from RECIPE_MODULES.recipe_engine import (
     buildbucket as buildbucket_module,
+    context as context_module,
+    file as file_module,
     json as json_module,
+    path as path_module,
     step as step_module,
 )
 
@@ -30,10 +33,13 @@ from .api import GitRepoRollerApi as API
 class DEPS(recipe_api.RecipeScriptApi):
     baking_delay: baking_delay_module.API
     buildbucket: buildbucket_module.API
+    context: context_module.API
+    file: file_module.API
     gerrit: gerrit_module.API
     git: git_module.API
     gitiles: gitiles_module.API
     json: json_module.API
+    path: path_module.API
     roll_commit_message: roll_commit_message_module.API
     sso: sso_module.API
     step: step_module.API

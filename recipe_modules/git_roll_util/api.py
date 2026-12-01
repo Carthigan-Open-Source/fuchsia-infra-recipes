@@ -11,7 +11,7 @@ from collections.abc import Callable, Sequence
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urlparse
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api
 
 from RECIPE_MODULES.fuchsia.git import api as git_api
 from RECIPE_MODULES.fuchsia.roll_commit_message import api as roll_commit_message_api
@@ -536,3 +536,83 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
             "old": old_rev,
             "new": new_rev,
         }
+
+    def update_readme_fuchsia(
+        self,
+        readme_path: config_types.Path,
+        *,
+        fetch_cwd: config_types.Path,
+        roll: Roll,
+    ) -> None:
+        """Update `Revision:` in `readme_path` if the rolled commit exists upstream.
+
+        Does nothing unless `readme_path` exists and contains both `URL:` and
+        `Revision:` fields. Resolves the candidate revision from the first
+        commit's `GitOrigin-RevId` footer if present, falling back to
+        `roll.new_revision`, and checks whether it exists on `URL:` by running a
+        shallow `git fetch` in `fetch_cwd`.
+
+        If the fetch succeeds and `Revision:` changes, rewrites `readme_path`
+        and stages it with `git add` in the caller's current `context` cwd (not
+        `fetch_cwd`). The caller's cwd must be inside the git repository
+        containing `readme_path`.
+
+        Args:
+            readme_path: Path to the `README.fuchsia` file to update.
+            fetch_cwd: Path to an existing git repository directory used to run
+                the shallow `git fetch` existence check.
+            roll: The roll whose new revision (or `GitOrigin-RevId` footer)
+                should be recorded.
+        """
+        if not self.m.path.exists(readme_path):
+            return
+        content = self.m.file.read_text("read README.fuchsia", readme_path)
+        url_exists = re.search(
+            r"^URL:\s*([^\s\n]+)",
+            content,
+            re.MULTILINE | re.IGNORECASE,
+        )
+        revision_exists = re.search(
+            r"^Revision:\s*([^\s\n]+)",
+            content,
+            re.MULTILINE | re.IGNORECASE,
+        )
+        if url_exists and revision_exists:
+            roll_revision = roll.new_revision
+            if roll.commits:
+                footer = self.m.git.read_commit_footer(
+                    roll.commits[0].message, "GitOrigin-RevId"
+                )
+                if footer:
+                    roll_revision = footer
+            with self.m.context(cwd=fetch_cwd):
+                fetch_step = self.m.git.fetch(
+                    url_exists.group(1),
+                    refspec=roll_revision,
+                    depth=1,
+                    filters="tree:0",
+                    recurse_submodules=False,
+                    ok_ret="any",
+                )
+            if fetch_step.retcode == 0:
+                # If the new roll's revision is a commit hash on
+                # the upstream, replace the README.fuchsia's
+                # Revision with this commit. This protects the
+                # Revision field from being updated to a commit
+                # hash that only exists on the forked repo.
+                new_content = re.sub(
+                    r"^(Revision:\s*)[^\s\n]+",
+                    r"\g<1>" + roll_revision,
+                    content,
+                    flags=re.MULTILINE | re.IGNORECASE,
+                )
+                if content != new_content:
+                    self.m.file.write_text(
+                        "update README.fuchsia",
+                        readme_path,
+                        new_content,
+                    )
+                    self.m.git.add(
+                        "stage README.fuchsia",
+                        pathspec=str(readme_path),
+                    )

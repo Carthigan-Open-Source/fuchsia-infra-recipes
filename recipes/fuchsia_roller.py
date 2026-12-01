@@ -8,7 +8,6 @@ from __future__ import annotations
 import collections
 import datetime
 import functools
-import re
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -54,7 +53,6 @@ class DEPS(recipe_api.RecipeScriptApi):
     checkout: checkout_module.API
     cipd_ensure: cipd_ensure_module.API
     context: context_module.API
-    file: file_module.API
     git: git_module.API
     git_roll_util: git_roll_util_module.API
     jiri: jiri_module.API
@@ -296,57 +294,11 @@ def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
                     project_rel_path = paths_by_remote[roll.repo_url]
                     repo_dir = project_path.joinpath(project_rel_path)
                     readme_path = repo_dir.parent.joinpath("README.fuchsia")
-                    if api.path.exists(readme_path):
-                        content = api.file.read_text("read README.fuchsia", readme_path)
-                        url_exists = re.search(
-                            r"^URL:\s*([^\s\n]+)",
-                            content,
-                            re.MULTILINE | re.IGNORECASE,
-                        )
-                        revision_exists = re.search(
-                            r"^Revision:\s*([^\s\n]+)",
-                            content,
-                            re.MULTILINE | re.IGNORECASE,
-                        )
-                        if url_exists and revision_exists:
-                            roll_revision = roll.new_revision
-                            if roll.commits:
-                                footer = api.git.read_commit_footer(
-                                    roll.commits[0].message, "GitOrigin-RevId"
-                                )
-                                if footer:
-                                    roll_revision = footer
-                            with api.context(cwd=repo_dir):
-                                fetch_step = api.git.fetch(
-                                    url_exists.group(1),
-                                    refspec=roll_revision,
-                                    depth=1,
-                                    filters="tree:0",
-                                    recurse_submodules=False,
-                                    ok_ret="any",
-                                )
-                            if fetch_step.retcode == 0:
-                                # If the new roll's revision is a commit hash on
-                                # the upstream, replace the README.fuchsia's
-                                # Revision with this commit. This protects the
-                                # Revision field from being updated to a commit
-                                # hash that only exists on the forked repo.
-                                new_content = re.sub(
-                                    r"^(Revision:\s*)[^\s\n]+",
-                                    r"\g<1>" + roll_revision,
-                                    content,
-                                    flags=re.MULTILINE | re.IGNORECASE,
-                                )
-                                if content != new_content:
-                                    api.file.write_text(
-                                        "update README.fuchsia",
-                                        readme_path,
-                                        new_content,
-                                    )
-                                    api.git.add(
-                                        "stage README.fuchsia",
-                                        pathspec=str(readme_path),
-                                    )
+                    api.git_roll_util.update_readme_fuchsia(
+                        readme_path,
+                        fetch_cwd=repo_dir,
+                        roll=roll,
+                    )
 
                 if repo.update_submodule:
                     update_submodule(
