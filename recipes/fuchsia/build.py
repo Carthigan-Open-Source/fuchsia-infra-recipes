@@ -175,7 +175,6 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
 
     swarming_target_dir = None
     cipd_cache_dir = None
-    integration_revision = None
 
     try:
         success = False
@@ -283,30 +282,10 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
         elif use_shared_cache:
             try:
                 path = api.gce_disk_manager.PD_SSD_CACHE_DIR
-                integration_remote = (
-                    api.sso.sso_to_https(spec.checkout.remote)
-                    if spec.checkout.remote
-                    else None
-                )
-                is_manifest_commit = bool(
-                    integration_remote
-                    and bb_input.gitiles_commit.id
-                    and bb_input.gitiles_commit.host
-                    and bb_input.gitiles_commit.project
-                    and f"https://{bb_input.gitiles_commit.host}/{bb_input.gitiles_commit.project}"
-                    == integration_remote.rstrip("/")
-                )
-                integration_ref = (
-                    bb_input.gitiles_commit.id
-                    if is_manifest_commit
-                    else (bb_input.gitiles_commit.ref or "refs/heads/main")
-                )
                 is_sticky = api.gce_disk_manager.mount_shared_cache(
                     "mount shared cache",
                     api.buildbucket.build.builder.builder,
                     cache_key=cache_key,
-                    integration_remote=integration_remote,
-                    integration_ref=integration_ref,
                 )
                 if props.cache_backend:
                     active_step = api.step.empty("shared cache active")
@@ -354,7 +333,6 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
                     ),
                 )
                 checkout_succeeded = True
-                integration_revision = checkout.integration_base_revision
                 res = build(
                     api,
                     props,
@@ -412,7 +390,6 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
                         api.buildbucket.build.builder.builder,
                         cache_key=cache_key,
                         status="SUCCESS",
-                        integration_revision=integration_revision,
                     )
                 except Exception:  # pragma: no cover
                     pass

@@ -12,7 +12,6 @@ from recipe_engine import post_process, recipe_api, recipe_test_api
 from RECIPE_MODULES.fuchsia import (
     buildbucket_util as buildbucket_util_module,
     gce_disk_manager as gce_disk_manager_module,
-    gitiles as gitiles_module,
 )
 from RECIPE_MODULES.recipe_engine import (
     file as file_module,
@@ -30,7 +29,6 @@ class DEPS(recipe_api.RecipeScriptApi):
 class TEST_DEPS(recipe_test_api.RecipeTestApi):
     buildbucket_util: buildbucket_util_module.TEST_API
     file: file_module.TEST_API
-    gitiles: gitiles_module.TEST_API
     path: path_module.TEST_API
     raw_io: raw_io_module.TEST_API
 
@@ -75,14 +73,11 @@ def RunSteps(api: DEPS) -> None:
     api.gce_disk_manager.record_sticky_metadata(
         "fake.x64-asan-subbuild",
         cache_key="board=x64/product=core/variants=asan",
-        integration_revision="rev_base",
     )
     api.gce_disk_manager.mount_shared_cache(
         "test mount shared cache with key",
         "fake.x64-asan-subbuild",
         cache_key="board=x64/product=core/variants=asan",
-        integration_remote="https://fuchsia.googlesource.com/integration",
-        integration_ref="refs/heads/main",
     )
     api.gce_disk_manager.clear_sticky_metadata()
     api.gce_disk_manager.save_cache_entry(
@@ -790,208 +785,5 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + api.step_data("test cleanup shared cache", retcode=1)
         + api.post_process(post_process.StatusException)
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        api.buildbucket_util.test("sticky_cache_commit_distance_hit", tryjob=True)
-        + api.step_data(
-            "test mount shared cache with key.check sticky cache reuse.check if shared cache is mounted",
-            retcode=0,
-        )
-        + api.path.exists(
-            api.path.cast_to_path("/mnt/shared-cache/.sticky_metadata.json"),
-        )
-        + api.step_data(
-            "test mount shared cache with key.check sticky cache reuse.read sticky metadata",
-            api.file.read_text(
-                f'{{"builder": "fake.x64-asan-subbuild", '
-                f'"cache_key": "board=x64/product=core/variants=asan", '
-                f'"status": "SUCCESS", "timestamp": 1336900000, '
-                f'"mounted_at": 1336900000, '
-                f'"integration_revision": "{api.gitiles.hash("fake A hash 2")}"}}'
-            ),
-        )
-        + api.gitiles.log(
-            "test mount shared cache with key.check sticky cache reuse.check sticky cache commit distance",
-            "A",
-            n=3,
-        )
-        + api.post_process(
-            post_process.MustRun,
-            "test mount shared cache with key.check sticky cache reuse.check sticky cache commit distance",
-        )
-        + api.post_process(
-            post_process.DoesNotRun,
-            "test mount shared cache with key.mount cache directory",
-        )
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        api.buildbucket_util.test("sticky_cache_commit_distance_stale", tryjob=True)
-        + api.step_data(
-            "test mount shared cache with key.check sticky cache reuse.check if shared cache is mounted",
-            retcode=0,
-        )
-        + api.path.exists(
-            api.path.cast_to_path("/mnt/shared-cache/.sticky_metadata.json"),
-        )
-        + api.step_data(
-            "test mount shared cache with key.check sticky cache reuse.read sticky metadata",
-            api.file.read_text(
-                '{"builder": "fake.x64-asan-subbuild", '
-                '"cache_key": "board=x64/product=core/variants=asan", '
-                '"status": "SUCCESS", "timestamp": 1337000000, '
-                '"mounted_at": 1337000000, '
-                '"integration_revision": "rev_old"}'
-            ),
-        )
-        + api.gitiles.log(
-            "test mount shared cache with key.check sticky cache reuse.check sticky cache commit distance",
-            "A",
-            n=51,
-        )
-        + api.post_process(
-            post_process.MustRun,
-            "test mount shared cache with key.mount cache directory",
-        )
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        api.buildbucket_util.test(
-            "sticky_cache_commit_distance_max_lifetime_expired", tryjob=True
-        )
-        + api.step_data(
-            "test mount shared cache with key.check sticky cache reuse.check if shared cache is mounted",
-            retcode=0,
-        )
-        + api.path.exists(
-            api.path.cast_to_path("/mnt/shared-cache/.sticky_metadata.json"),
-        )
-        + api.step_data(
-            "test mount shared cache with key.check sticky cache reuse.read sticky metadata",
-            api.file.read_text(
-                f'{{"builder": "fake.x64-asan-subbuild", '
-                f'"cache_key": "board=x64/product=core/variants=asan", '
-                f'"status": "SUCCESS", "timestamp": 1337000000, '
-                f'"mounted_at": 1336000000, '
-                f'"integration_revision": "{api.gitiles.hash("fake A hash 0")}"}}'
-            ),
-        )
-        + api.post_process(
-            post_process.DoesNotRun,
-            "test mount shared cache with key.check sticky cache reuse.check sticky cache commit distance",
-        )
-        + api.post_process(
-            post_process.MustRun,
-            "test mount shared cache with key.mount cache directory",
-        )
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        api.buildbucket_util.test(
-            "sticky_cache_commit_distance_gitiles_failure_fallback", tryjob=True
-        )
-        + api.step_data(
-            "test mount shared cache with key.check sticky cache reuse.check if shared cache is mounted",
-            retcode=0,
-        )
-        + api.path.exists(
-            api.path.cast_to_path("/mnt/shared-cache/.sticky_metadata.json"),
-        )
-        + api.step_data(
-            "test mount shared cache with key.check sticky cache reuse.read sticky metadata",
-            api.file.read_text(
-                '{"builder": "fake.x64-asan-subbuild", '
-                '"cache_key": "board=x64/product=core/variants=asan", '
-                '"status": "SUCCESS", "timestamp": 1337000000, '
-                '"mounted_at": 1337000000, '
-                '"integration_revision": "rev_cached"}'
-            ),
-        )
-        + api.step_data(
-            "test mount shared cache with key.check sticky cache reuse.check sticky cache commit distance",
-            retcode=1,
-        )
-        + api.post_process(
-            post_process.MustRun,
-            "test mount shared cache with key.check sticky cache reuse.check sticky cache commit distance",
-        )
-        + api.post_process(
-            post_process.DoesNotRun,
-            "test mount shared cache with key.mount cache directory",
-        )
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        api.buildbucket_util.test(
-            "sticky_cache_commit_distance_exact_match", tryjob=True
-        )
-        + api.step_data(
-            "test mount shared cache with key.check sticky cache reuse.check if shared cache is mounted",
-            retcode=0,
-        )
-        + api.path.exists(
-            api.path.cast_to_path("/mnt/shared-cache/.sticky_metadata.json"),
-        )
-        + api.step_data(
-            "test mount shared cache with key.check sticky cache reuse.read sticky metadata",
-            api.file.read_text(
-                '{"builder": "fake.x64-asan-subbuild", '
-                '"cache_key": "board=x64/product=core/variants=asan", '
-                '"status": "SUCCESS", "timestamp": 1336900000, '
-                '"mounted_at": 1336900000, '
-                '"integration_revision": "refs/heads/main"}'
-            ),
-        )
-        + api.post_process(
-            post_process.DoesNotRun,
-            "test mount shared cache with key.check sticky cache reuse.check sticky cache commit distance",
-        )
-        + api.post_process(
-            post_process.DoesNotRun,
-            "test mount shared cache with key.mount cache directory",
-        )
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        api.buildbucket_util.test("sticky_cache_attached_disk_stale", tryjob=True)
-        + api.step_data(
-            "test mount shared cache with key.check sticky cache reuse.check if shared cache is mounted",
-            retcode=1,
-        )
-        + api.path.exists(
-            api.path.cache_dir / "shared_cache" / ".sticky_metadata.json",
-            api.path.cast_to_path("/dev/disk/by-id/google-cache-disk-asan"),
-        )
-        + api.step_data(
-            "test mount shared cache with key.check sticky cache reuse.read swarming cache marker",
-            api.file.read_text(
-                '{"builder": "fake.x64-asan-subbuild", '
-                '"cache_key": "board=x64/product=core/variants=asan", '
-                '"disk_name": "cache-disk-asan", "build_id": "222", '
-                '"status": "FAILURE", "timestamp": 1337000000, '
-                '"mounted_at": 1337000000}'
-            ),
-        )
-        + api.post_process(
-            post_process.DoesNotRun,
-            "test mount shared cache with key.check sticky cache reuse.mount attached sticky disk",
-        )
-        + api.post_process(
-            post_process.MustRun,
-            "test mount shared cache with key.mount cache directory",
-        )
-        + api.post_process(post_process.StatusSuccess)
         + api.post_process(post_process.DropExpectation)
     )

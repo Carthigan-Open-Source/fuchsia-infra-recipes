@@ -52,14 +52,6 @@ DEFAULT_SWEEP_ORPHANS_TIMEOUT_SECS: int = 300
 DEFAULT_STICKY_IDLE_TTL_SECS: int = 12 * 3600
 DEFAULT_STICKY_MAX_LIFETIME_SECS: int = 24 * 3600
 DEFAULT_MAX_ATTACHED_CACHE_DISKS: int = 5
-# Commit-distance freshness bounds when integration_revision is recorded:
-# - DEFAULT_STICKY_MAX_COMMIT_DISTANCE (50): Reuse sticky disks within 50
-#   integration commits regardless of weekend/night idle time, while refreshing
-#   sooner during heavy weekday bursts.
-# - DEFAULT_STICKY_COMMIT_DISTANCE_MAX_LIFETIME_SECS (72 hours): Loose backstop
-#   so long-lived disks still rotate periodically.
-DEFAULT_STICKY_MAX_COMMIT_DISTANCE: int = 50
-DEFAULT_STICKY_COMMIT_DISTANCE_MAX_LIFETIME_SECS: int = 72 * 3600
 
 MOUNT_DISK_BIN: str = "/usr/local/cipd/shared_cache/linux-amd64/mount_disk"
 
@@ -190,43 +182,14 @@ class GCEDiskManager(recipe_api.RecipeApi):
             f.result.presentation.status = self.m.step.WARNING
             return False
 
-    def _check_commit_distance(
-        self,
-        cached_revision: str,
-        integration_remote: str,
-        integration_ref: str,
-        max_commit_distance: int,
-    ) -> int | None:
-        """Returns commit distance from cached_revision to HEAD, or None on error."""
-        if cached_revision == integration_ref:
-            return 0
-        try:
-            commits = self.m.gitiles.log(
-                integration_remote,
-                integration_ref,
-                limit=max_commit_distance + 1,
-                step_name="check sticky cache commit distance",
-                test_data=[{"id": cached_revision}],
-            )
-        except recipe_api.StepFailure as f:
-            f.result.presentation.status = self.m.step.WARNING
-            return None
-        for idx, commit in enumerate(commits):
-            if commit.get("id") == cached_revision:
-                return idx
-        return max_commit_distance + 1
-
     def _is_metadata_fresh(
         self,
         metadata: dict[str, Any],
         now: int,
         idle_ttl_secs: int,
         max_lifetime_secs: int,
-        integration_remote: str | None = None,
-        integration_ref: str | None = None,
-        max_commit_distance: int = DEFAULT_STICKY_MAX_COMMIT_DISTANCE,
     ) -> tuple[bool, str]:
-        """Validates status, commit distance, and TTL timestamps in sticky metadata."""
+        """Validates status and TTL timestamps in sticky cache metadata."""
         actual_status = metadata.get("status")
         if actual_status != "SUCCESS":
             return (
@@ -247,38 +210,6 @@ class GCEDiskManager(recipe_api.RecipeApi):
                 False,
                 f"Invalid or missing mounted_at in sticky metadata: {mounted_at}",
             )
-
-        cached_rev = metadata.get("integration_revision")
-        if (
-            isinstance(cached_rev, str)
-            and cached_rev
-            and integration_remote
-            and integration_ref
-            and max_commit_distance >= 0
-        ):
-            lifetime_age = now - mounted_at
-            if (
-                DEFAULT_STICKY_COMMIT_DISTANCE_MAX_LIFETIME_SECS > 0
-                and lifetime_age > DEFAULT_STICKY_COMMIT_DISTANCE_MAX_LIFETIME_SECS
-            ):
-                return (
-                    False,
-                    f"Sticky cache max lifetime expired: mounted {lifetime_age}s ago "
-                    f"(max {DEFAULT_STICKY_COMMIT_DISTANCE_MAX_LIFETIME_SECS}s)",
-                )
-            dist = self._check_commit_distance(
-                cached_rev,
-                integration_remote,
-                integration_ref,
-                max_commit_distance,
-            )
-            if dist is not None:
-                if dist > max_commit_distance:
-                    return (
-                        False,
-                        f"Sticky cache commit distance exceeded (> {max_commit_distance} commits)",
-                    )
-                return True, ""
 
         if idle_ttl_secs > 0:
             idle_age = now - last_build_ts
@@ -308,7 +239,6 @@ class GCEDiskManager(recipe_api.RecipeApi):
         timestamp: int,
         mounted_at: int,
         disk_name: str | None = None,
-        integration_revision: str | None = None,
     ) -> dict[str, Any]:
         """Constructs sticky cache metadata dictionary."""
         metadata: dict[str, Any] = {
@@ -321,8 +251,6 @@ class GCEDiskManager(recipe_api.RecipeApi):
         }
         if disk_name:
             metadata["disk_name"] = disk_name
-        if integration_revision:
-            metadata["integration_revision"] = integration_revision
         return metadata
 
     def _resolve_active_disk_name(self) -> str | None:
@@ -339,9 +267,6 @@ class GCEDiskManager(recipe_api.RecipeApi):
         idle_ttl_secs: int,
         max_lifetime_secs: int,
         presentation: Any,
-        integration_remote: str | None = None,
-        integration_ref: str | None = None,
-        max_commit_distance: int = DEFAULT_STICKY_MAX_COMMIT_DISTANCE,
     ) -> bool:
         """Checks if expected_key has a warm unmounted disk attached to the VM and mounts it."""
         if not self.m.path.exists(self.swarming_cache_marker_path):
@@ -364,23 +289,15 @@ class GCEDiskManager(recipe_api.RecipeApi):
 
         target_disk = marker.get("disk_name")
         marker_key = marker.get("cache_key") or marker.get("builder")
+        is_fresh, _ = self._is_metadata_fresh(
+            marker, now, idle_ttl_secs, max_lifetime_secs
+        )
         if (
             not target_disk
             or marker_key != expected_key
+            or not is_fresh
             or not self.m.path.exists(self.get_disk_by_id_path(target_disk))
         ):
-            return False
-
-        is_fresh, _ = self._is_metadata_fresh(
-            marker,
-            now,
-            idle_ttl_secs,
-            max_lifetime_secs,
-            integration_remote=integration_remote,
-            integration_ref=integration_ref,
-            max_commit_distance=max_commit_distance,
-        )
-        if not is_fresh:
             return False
 
         if not self.mount_attached_cache_disk(
@@ -430,9 +347,6 @@ class GCEDiskManager(recipe_api.RecipeApi):
         cache_key: str | None = None,
         idle_ttl_secs: int = DEFAULT_STICKY_IDLE_TTL_SECS,
         max_lifetime_secs: int = DEFAULT_STICKY_MAX_LIFETIME_SECS,
-        integration_remote: str | None = None,
-        integration_ref: str | None = None,
-        max_commit_distance: int = DEFAULT_STICKY_MAX_COMMIT_DISTANCE,
     ) -> bool:
         """Checks if an existing shared cache disk can be reused for this build."""
         self._sticky_mounted_at = None
@@ -473,13 +387,7 @@ class GCEDiskManager(recipe_api.RecipeApi):
                             "builder"
                         )
                         is_fresh, not_fresh_reason = self._is_metadata_fresh(
-                            metadata,
-                            now,
-                            idle_ttl_secs,
-                            max_lifetime_secs,
-                            integration_remote=integration_remote,
-                            integration_ref=integration_ref,
-                            max_commit_distance=max_commit_distance,
+                            metadata, now, idle_ttl_secs, max_lifetime_secs
                         )
                         if actual_key == expected_key:
                             if not is_fresh:
@@ -540,9 +448,6 @@ class GCEDiskManager(recipe_api.RecipeApi):
                 idle_ttl_secs=idle_ttl_secs,
                 max_lifetime_secs=max_lifetime_secs,
                 presentation=presentation,
-                integration_remote=integration_remote,
-                integration_ref=integration_ref,
-                max_commit_distance=max_commit_distance,
             ):
                 return True
 
@@ -553,8 +458,8 @@ class GCEDiskManager(recipe_api.RecipeApi):
     def evict_lru_cache_disks(
         self,
         max_attached_disks: int = DEFAULT_MAX_ATTACHED_CACHE_DISKS,
-        idle_ttl_secs: int = 0,
-        max_lifetime_secs: int = DEFAULT_STICKY_COMMIT_DISTANCE_MAX_LIFETIME_SECS,
+        idle_ttl_secs: int = DEFAULT_STICKY_IDLE_TTL_SECS,
+        max_lifetime_secs: int = DEFAULT_STICKY_MAX_LIFETIME_SECS,
     ) -> None:
         """Evicts expired or least-recently-used attached cache disks before a cold mount."""
         max_retained = max(0, max_attached_disks - 1)
@@ -577,7 +482,6 @@ class GCEDiskManager(recipe_api.RecipeApi):
         builder_name: str,
         cache_key: str | None = None,
         status: str = "SUCCESS",
-        integration_revision: str | None = None,
     ) -> None:
         """Records metadata on the shared cache disk marking it clean for reuse."""
         if not self.m.buildbucket_util.is_tryjob:
@@ -594,7 +498,6 @@ class GCEDiskManager(recipe_api.RecipeApi):
                 timestamp=now,
                 mounted_at=mounted_at,
                 disk_name=disk_name,
-                integration_revision=integration_revision,
             )
             try:
                 self.m.file.write_json(
@@ -658,9 +561,6 @@ class GCEDiskManager(recipe_api.RecipeApi):
         max_retained_generations: int | None = 2,
         timeout: int | None = None,
         allow_sticky_reuse: bool | None = None,
-        integration_remote: str | None = None,
-        integration_ref: str | None = None,
-        max_commit_distance: int = DEFAULT_STICKY_MAX_COMMIT_DISTANCE,
     ) -> bool:
         if timeout is None:
             timeout = DEFAULT_MOUNT_TIMEOUT_SECS
@@ -671,11 +571,7 @@ class GCEDiskManager(recipe_api.RecipeApi):
             self.m.context(infra_steps=True),
         ):
             if allow_sticky_reuse and self.check_sticky_cache(
-                builder_name,
-                cache_key=cache_key,
-                integration_remote=integration_remote,
-                integration_ref=integration_ref,
-                max_commit_distance=max_commit_distance,
+                builder_name, cache_key=cache_key
             ):
                 presentation.step_text = "Reusing warm sticky shared cache disk"
                 presentation.properties["cache_status"] = "sticky_hit"

@@ -194,9 +194,9 @@
       "-max-disks",
       "4",
       "-idle-ttl",
-      "0s",
+      "43200s",
       "-max-lifetime",
-      "259200s"
+      "86400s"
     ],
     "infra_step": true,
     "luci_context": {
@@ -445,7 +445,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\"build_id\": \"8945511751514863184\", \"builder\": \"fake.x64-asan-subbuild\", \"cache_key\": \"board=x64/product=core/variants=asan\", \"disk_name\": \"cache-disk-test-1\", \"integration_revision\": \"rev_base\", \"mounted_at\": 1337000003, \"status\": \"SUCCESS\", \"timestamp\": 1337000004}",
+      "{\"build_id\": \"8945511751514863184\", \"builder\": \"fake.x64-asan-subbuild\", \"cache_key\": \"board=x64/product=core/variants=asan\", \"disk_name\": \"cache-disk-test-1\", \"mounted_at\": 1337000003, \"status\": \"SUCCESS\", \"timestamp\": 1337000004}",
       "/mnt/shared-cache/.sticky_metadata.json"
     ],
     "infra_step": true,
@@ -464,7 +464,7 @@
     "name": "record sticky shared cache metadata.write disk metadata",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@.sticky_metadata.json@{\"build_id\": \"8945511751514863184\", \"builder\": \"fake.x64-asan-subbuild\", \"cache_key\": \"board=x64/product=core/variants=asan\", \"disk_name\": \"cache-disk-test-1\", \"integration_revision\": \"rev_base\", \"mounted_at\": 1337000003, \"status\": \"SUCCESS\", \"timestamp\": 1337000004}@@@",
+      "@@@STEP_LOG_LINE@.sticky_metadata.json@{\"build_id\": \"8945511751514863184\", \"builder\": \"fake.x64-asan-subbuild\", \"cache_key\": \"board=x64/product=core/variants=asan\", \"disk_name\": \"cache-disk-test-1\", \"mounted_at\": 1337000003, \"status\": \"SUCCESS\", \"timestamp\": 1337000004}@@@",
       "@@@STEP_LOG_END@.sticky_metadata.json@@@"
     ]
   },
@@ -506,7 +506,7 @@
       "--json-output",
       "/path/to/tmp/json",
       "copy",
-      "{\"build_id\": \"8945511751514863184\", \"builder\": \"fake.x64-asan-subbuild\", \"cache_key\": \"board=x64/product=core/variants=asan\", \"disk_name\": \"cache-disk-test-1\", \"integration_revision\": \"rev_base\", \"mounted_at\": 1337000003, \"status\": \"SUCCESS\", \"timestamp\": 1337000004}",
+      "{\"build_id\": \"8945511751514863184\", \"builder\": \"fake.x64-asan-subbuild\", \"cache_key\": \"board=x64/product=core/variants=asan\", \"disk_name\": \"cache-disk-test-1\", \"mounted_at\": 1337000003, \"status\": \"SUCCESS\", \"timestamp\": 1337000004}",
       "[CACHE]/shared_cache/.sticky_metadata.json"
     ],
     "infra_step": true,
@@ -525,7 +525,7 @@
     "name": "record sticky shared cache metadata.write swarming cache marker",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@.sticky_metadata.json@{\"build_id\": \"8945511751514863184\", \"builder\": \"fake.x64-asan-subbuild\", \"cache_key\": \"board=x64/product=core/variants=asan\", \"disk_name\": \"cache-disk-test-1\", \"integration_revision\": \"rev_base\", \"mounted_at\": 1337000003, \"status\": \"SUCCESS\", \"timestamp\": 1337000004}@@@",
+      "@@@STEP_LOG_LINE@.sticky_metadata.json@{\"build_id\": \"8945511751514863184\", \"builder\": \"fake.x64-asan-subbuild\", \"cache_key\": \"board=x64/product=core/variants=asan\", \"disk_name\": \"cache-disk-test-1\", \"mounted_at\": 1337000003, \"status\": \"SUCCESS\", \"timestamp\": 1337000004}@@@",
       "@@@STEP_LOG_END@.sticky_metadata.json@@@"
     ]
   },
@@ -719,9 +719,9 @@
       "-max-disks",
       "4",
       "-idle-ttl",
-      "0s",
+      "43200s",
       "-max-lifetime",
-      "259200s"
+      "86400s"
     ],
     "infra_step": true,
     "luci_context": {
