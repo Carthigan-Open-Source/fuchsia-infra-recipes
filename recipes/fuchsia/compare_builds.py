@@ -56,6 +56,10 @@ _COMPARE_SUBDIRS = [
     "gen/build/bazel/workspace/bazel-out",
 ]
 
+# Local-only consistency builds (e.g. without Bazel RBE) can exceed the
+# default 90-minute per-build timeout.
+_DEFAULT_BUILD_TIMEOUT_SECS = 120 * 60
+
 
 @wrap_run_steps
 def RunSteps(api: DEPS, props: InputProperties) -> None:
@@ -101,6 +105,7 @@ def run_build(
         checkout,
         fint_params_path=fint_params_path,
         build_dir=build_dir,
+        timeout_secs=_DEFAULT_BUILD_TIMEOUT_SECS,
     )
 
 
