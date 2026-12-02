@@ -316,7 +316,7 @@ def find_pinned_integration_mismatch(
             if extract(current_version) != expected:
                 mismatch = (
                     f"Candidate {expected} from ref {rust_ref} does not match "
-                    f"pinned {current_version} for {pkg} in {manifest}."
+                    f"pinned {current_version} for {prefix} in {manifest}."
                 )
                 presentation.status = api.step.WARNING
                 presentation.step_text = mismatch
@@ -616,7 +616,8 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + api.auto_roller.summary(
             rf"^Nothing to roll: Candidate git_revision:{'b' * 40} from ref "
-            rf"latest-integration-clang does not match pinned git_revision:{'f' * 40}"
+            rf"latest-integration-clang does not match pinned git_revision:{'f' * 40} "
+            r"for fuchsia/third_party/clang in manifest/toolchain\.$"
         )
         + api.post_check(post_process.StepWarning, "verify pinned integration version")
         + api.post_check(post_process.DoesNotRun, "edit manifests")
@@ -654,7 +655,8 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.auto_roller.summary(
             rf"^Nothing to roll: Candidate {'a' * 40} from ref "
             rf"latest-integration-rust does not match pinned "
-            rf"git_revisions:{'e' * 40},{'f' * 40}"
+            rf"git_revisions:{'e' * 40},{'f' * 40} "
+            r"for fuchsia/third_party/rust in manifest/toolchain\.$"
         )
         + api.post_check(post_process.StepWarning, "verify pinned integration version")
         + api.post_check(post_process.DoesNotRun, "edit manifests")
