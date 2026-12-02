@@ -11,6 +11,7 @@ from recipe_engine import recipe_api
 from RECIPE_MODULES.fuchsia import (
     buildbucket_util as buildbucket_util_module,
     cipd_ensure as cipd_ensure_module,
+    gitiles as gitiles_module,
     utils as utils_module,
 )
 from RECIPE_MODULES.recipe_engine import (
@@ -34,6 +35,7 @@ class DEPS(recipe_api.RecipeScriptApi):
     cipd_ensure: cipd_ensure_module.API
     context: context_module.API
     file: file_module.API
+    gitiles: gitiles_module.API
     json: json_module.API
     path: path_module.API
     raw_io: raw_io_module.API
