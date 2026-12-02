@@ -60,6 +60,10 @@ DEFAULT_MAX_ATTACHED_CACHE_DISKS: int = 5
 #   so long-lived disks still rotate periodically.
 DEFAULT_STICKY_MAX_COMMIT_DISTANCE: int = 50
 DEFAULT_STICKY_COMMIT_DISTANCE_MAX_LIFETIME_SECS: int = 72 * 3600
+# Minimum free space (in GiB) required on /mnt/shared-cache after a build to
+# keep advertising a sticky disk for reuse. Prevents incremental bloat on large
+# builders (e.g., coverage) from hitting ENOSPC mid-ninja on subsequent hits.
+DEFAULT_STICKY_MIN_FREE_GB: int = 250
 
 MOUNT_DISK_BIN: str = "/usr/local/cipd/shared_cache/linux-amd64/mount_disk"
 
@@ -572,12 +576,37 @@ class GCEDiskManager(recipe_api.RecipeApi):
         except recipe_api.StepFailure as f:
             f.result.presentation.status = self.m.step.WARNING
 
+    def _get_shared_cache_free_gb(self) -> float | None:
+        """Returns available GiB on MOUNT_PATH via POSIX df, or None on failure."""
+        res = self.m.step(
+            "check shared cache free space",
+            ["df", "-P", "-k", str(self.MOUNT_PATH)],
+            ok_ret="any",
+            stdout=self.m.raw_io.output_text(add_output_log=True),
+            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
+                "Filesystem 1024-blocks Used Available Capacity Mounted on\n"
+                "/dev/sdb 1887436800 838860800 1048576000 45% /mnt/shared-cache\n"
+            ),
+        )
+        try:
+            if res.retcode != 0 or not res.stdout:
+                raise ValueError("df failed")
+            lines = [line.strip() for line in res.stdout.splitlines() if line.strip()]
+            avail_kb = int(lines[1].split()[3])
+        except (ValueError, IndexError):
+            res.presentation.status = self.m.step.WARNING
+            return None
+        free_gb = avail_kb / (1024.0 * 1024.0)
+        res.presentation.step_text = f"{free_gb:.1f} GiB free"
+        return free_gb
+
     def record_sticky_metadata(
         self,
         builder_name: str,
         cache_key: str | None = None,
         status: str = "SUCCESS",
         integration_revision: str | None = None,
+        min_free_gb: int = DEFAULT_STICKY_MIN_FREE_GB,
     ) -> None:
         """Records metadata on the shared cache disk marking it clean for reuse."""
         if not self.m.buildbucket_util.is_tryjob:
@@ -586,6 +615,15 @@ class GCEDiskManager(recipe_api.RecipeApi):
         mounted_at = self._sticky_mounted_at or now
         effective_key = cache_key or builder_name
         with self.m.step.nest("record sticky shared cache metadata") as presentation:
+            free_gb = self._get_shared_cache_free_gb()
+            if free_gb is not None and free_gb < min_free_gb:
+                presentation.status = self.m.step.WARNING
+                presentation.step_text = (
+                    f"Low free space ({free_gb:.1f} GiB < {min_free_gb} GiB); "
+                    "clearing sticky metadata so next build refreshes from CI snapshot"
+                )
+                self.clear_sticky_metadata()
+                return
             disk_name = self._resolve_active_disk_name()
             metadata = self._create_sticky_metadata(
                 builder_name=builder_name,

@@ -509,6 +509,51 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     )
 
     yield (
+        api.buildbucket_util.test("record_sticky_metadata_low_free_space", tryjob=True)
+        + api.step_data(
+            "record sticky shared cache metadata.check shared cache free space",
+            stdout=api.raw_io.output_text(
+                "Filesystem 1024-blocks Used Available Capacity Mounted on\n"
+                "/dev/sdb 1887436800 1782579200 104857600 95% /mnt/shared-cache\n"
+            ),
+        )
+        + api.post_process(
+            post_process.StepWarning,
+            "record sticky shared cache metadata",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "record sticky shared cache metadata.remove disk sticky metadata",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "record sticky shared cache metadata.clear swarming shared_cache marker",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "record sticky shared cache metadata.write disk metadata",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test("record_sticky_metadata_df_failure", tryjob=True)
+        + api.step_data(
+            "record sticky shared cache metadata.check shared cache free space",
+            retcode=1,
+        )
+        + api.post_process(
+            post_process.StepWarning,
+            "record sticky shared cache metadata.check shared cache free space",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "record sticky shared cache metadata.write disk metadata",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
         api.buildbucket_util.test("sticky_cache_hit_attached_disk", tryjob=True)
         + api.step_data(
             "test mount shared cache with key.check sticky cache reuse.check if shared cache is mounted",
