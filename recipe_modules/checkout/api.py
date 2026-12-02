@@ -5,8 +5,10 @@
 from __future__ import annotations
 
 import contextlib
+import dataclasses
 import datetime
 import functools
+import re
 from collections.abc import Callable, Container, Iterable, Sequence
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urlparse
@@ -50,6 +52,13 @@ CACHED_REVISION_PROPERTY = "cached_revision"
 # Fuchsia checkouts.
 ALLOW_SKIP_PATCH_PROJECTS = ("infra/recipes",)
 
+# ResultDB and LUCI Analysis reject Sources with more than this many
+# changelists.
+MAX_RESULTDB_CHANGELISTS = 10
+
+# Gerrit hosts that ResultDB and LUCI Analysis accept in changelists.
+_RESULTDB_GERRIT_HOST_RE = re.compile(r"^[a-z0-9][a-z0-9-]*-review\.googlesource\.com$")
+
 # Uploaders and approvers from these domains are trusted for Depends-on changes.
 _TRUSTED_DOMAINS = (
     "google.com",
@@ -63,6 +72,33 @@ _TRUSTED_DOMAINS = (
 def _is_trusted_email(email: str | None) -> bool:
     user, sep, domain = (email or "").rpartition("@")
     return bool(user and sep) and domain.lower() in _TRUSTED_DOMAINS
+
+
+@dataclasses.dataclass(frozen=True)
+class _PatchKey:
+    """Uniquely identifies a Gerrit patch across hosts."""
+
+    host: str
+    ref: str
+
+
+@dataclasses.dataclass(frozen=True)
+class _GerritChange:
+    """ResultDB changelist fields for a Gerrit change revision."""
+
+    host: str
+    project: str
+    change: int
+    patchset: int
+
+
+@dataclasses.dataclass(frozen=True)
+class _PatchGerritChanges:
+    """Gerrit changes applied to a checkout by a single patch."""
+
+    change: _GerritChange | None = None
+    unsubmitted_parents: tuple[_GerritChange, ...] = ()
+    parents_complete: bool = True
 
 
 class CheckoutResults:
@@ -84,6 +120,8 @@ class CheckoutResults:
         cache_enabled: bool = False,
         cache_type: str | None = None,
         cache_commit_distance: int | None = None,
+        patched_changes: Sequence[_GerritChange] = (),
+        patched_changes_complete: bool = True,
     ) -> None:
         self._api = api
         self._recipe_unit_testing_enabled = recipe_unit_testing_enabled
@@ -96,6 +134,12 @@ class CheckoutResults:
         self._changed_files_cache = None
         self._cache_type = cache_type
         self._cache_commit_distance = cache_commit_distance
+        # Gerrit changes applied to the checkout in addition to the triggering
+        # change, e.g. unsubmitted parent changes and `Depends-on` changes.
+        self._patched_changes = list(patched_changes)
+        # False if some applied changes couldn't be identified, e.g. parent
+        # changes that aren't visible to the build.
+        self._patched_changes_complete = patched_changes_complete
 
     @property
     def cache_type(self) -> str | None:
@@ -347,6 +391,56 @@ class FuchsiaCheckoutResults(CheckoutResults):
                 # Fallback if parsing fails
                 pass
 
+        changelists = [
+            resultdb_common_pb2.GerritChange(
+                host=c.host,
+                project=c.project,
+                change=c.change,
+                patchset=c.patchset,
+            )
+            for c in build.input.gerrit_changes
+        ]
+        # Also report the other changes applied to the checkout (unsubmitted
+        # parent changes and `Depends-on` changes). Results that test more than
+        # one changelist are then ignored by LUCI Analysis test stability
+        # analysis, and presubmit test exoneration excludes the results of
+        # every listed change, so changes in the same stack can't exonerate
+        # each other's failures.
+        seen = {
+            (self._api.gerrit.normalize_host(c.host.lower()), c.change)
+            for c in changelists
+        }
+        complete = self._patched_changes_complete
+        for change in self._patched_changes:
+            # ResultDB rejects any invalid host, which would fail the build.
+            if not _RESULTDB_GERRIT_HOST_RE.match(change.host):
+                complete = False
+                continue
+            key = (change.host, change.change)
+            if key in seen:
+                continue
+            seen.add(key)
+            changelists.append(
+                resultdb_common_pb2.GerritChange(
+                    host=change.host,
+                    project=change.project,
+                    change=change.change,
+                    patchset=change.patchset,
+                )
+            )
+        if len(changelists) > MAX_RESULTDB_CHANGELISTS:
+            complete = False
+            # Before sorting, `changelists` has the triggering CL first,
+            # followed by applied dependencies and unsubmitted parents in
+            # application order. Truncate before sorting so the triggering CL is
+            # never dropped behind lower-numbered dependencies or parents;
+            # `is_dirty=True` keeps exoneration off regardless of which excess
+            # CLs are omitted.
+            changelists = changelists[:MAX_RESULTDB_CHANGELISTS]
+        # ResultDB stores changelists in this order and rejects a retried
+        # update to finalized sources unless it matches exactly.
+        changelists.sort(key=lambda c: (c.host, c.project, c.change, c.patchset))
+
         return resultdb_common_pb2.Sources(
             gitiles_commit=resultdb_common_pb2.GitilesCommit(
                 host=url.hostname,
@@ -355,15 +449,10 @@ class FuchsiaCheckoutResults(CheckoutResults):
                 commit_hash=self.integration_base_revision,
                 position=position,
             ),
-            changelists=[
-                resultdb_common_pb2.GerritChange(
-                    host=c.host,
-                    project=c.project,
-                    change=c.change,
-                    patchset=c.patchset,
-                )
-                for c in build.input.gerrit_changes
-            ],
+            changelists=changelists,
+            # Dirty sources don't list every change applied to the checkout,
+            # which also disables presubmit test exoneration.
+            is_dirty=not complete,
         )
 
     @functools.cached_property
@@ -505,6 +594,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         self._pgo_profile_path = None
 
         self._change_details_cache = {}
+        self._patch_gerrit_changes: dict[_PatchKey, _PatchGerritChanges] = {}
 
     def FuchsiaCheckoutResults(self, **kwargs: Any) -> FuchsiaCheckoutResults:
         """Return a FuchsiaCheckoutResults object.
@@ -639,6 +729,8 @@ class CheckoutApi(recipe_api.RecipeApi):
             cache_enabled=use_incremental_cache,
             cache_type=base_checkout.cache_type,
             cache_commit_distance=base_checkout.cache_commit_distance,
+            patched_changes=base_checkout._patched_changes,
+            patched_changes_complete=base_checkout._patched_changes_complete,
         )
 
         if self.m.resultdb.enabled:
@@ -780,6 +872,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         commit = None
         gerrit_change = None
         patches = []  # Details of projects to patch (used in CQ).
+        triggering_patch_key = None
         if build_input.gerrit_changes:
             assert len(build_input.gerrit_changes) == 1, (
                 "build input contains more than one gerrit_change"
@@ -820,6 +913,16 @@ class CheckoutApi(recipe_api.RecipeApi):
                     gerrit_change.host,
                     patchset=gerrit_change.patchset,
                 )
+            )
+            # Identify the triggering change's patch by its ref rather than its
+            # position in `patches`.
+            triggering_patch_key = self._patch_key(
+                host=gerrit_change.host,
+                ref=next(
+                    rev["ref"]
+                    for rev in change_details["revisions"].values()
+                    if rev["_number"] == gerrit_change.patchset
+                ),
             )
 
         # If the Gitiles commit is in the manifest repo and no explicit
@@ -948,6 +1051,11 @@ class CheckoutApi(recipe_api.RecipeApi):
         successful_patches = []
         project_base_revisions = {}
 
+        # Gerrit changes applied to the checkout in addition to the triggering
+        # change.
+        patched_changes = []
+        patched_changes_complete = True
+
         # Reverse the patches so we apply the dependencies first.
         for p in reversed(patches):
             is_triggering_project = p["project"] == gerrit_change.project and (
@@ -994,6 +1102,22 @@ class CheckoutApi(recipe_api.RecipeApi):
                 p["base_revision"] = patch_base_revision
                 successful_patches.append(p)
                 all_patched_projects.add(jiri_patch_project)
+
+                patch_key = self._patch_key(host=p["host"], ref=p["ref"])
+                patch_changes = self._patch_gerrit_changes.get(
+                    patch_key, _PatchGerritChanges()
+                )
+                if patch_key != triggering_patch_key:
+                    if patch_changes.change:
+                        patched_changes.append(patch_changes.change)
+                    else:
+                        patched_changes_complete = False
+                # Cherry-picking applies only the change itself, whereas
+                # rebasing a change also applies its unsubmitted parents.
+                if not self._cherry_pick_patches:
+                    patched_changes.extend(patch_changes.unsubmitted_parents)
+                    if not patch_changes.parents_complete:
+                        patched_changes_complete = False
 
         # We should only emit metadata for projects that we successfully
         # patched.
@@ -1099,6 +1223,8 @@ class CheckoutApi(recipe_api.RecipeApi):
             cache_enabled=use_incremental_cache,
             cache_type=cache_type,
             cache_commit_distance=cache_commit_distance,
+            patched_changes=patched_changes,
+            patched_changes_complete=patched_changes_complete,
         )
 
     def is_integration_project(self, project: str) -> bool:
@@ -1463,6 +1589,8 @@ class CheckoutApi(recipe_api.RecipeApi):
             )
             depends_on_patches[key].extend(deps)
 
+        ancestors = []
+        parents_complete = True
         if fetch_unsubmitted_changes:
             # In addition to dependencies of current change, we also check
             # the dependencies of unsubmitted parent CLs and patch them
@@ -1484,6 +1612,10 @@ class CheckoutApi(recipe_api.RecipeApi):
             ).json.output
             rev_to_change_details = {}
             revs_to_process = [current_rev]
+            # Unsubmitted parent changes that the build can't see can't be
+            # identified.
+            if unsubmitted_changes_info.get("non_visible_changes"):
+                parents_complete = False
             for details in unsubmitted_changes_info["changes"]:
                 for revision in details["revisions"].keys():
                     rev_to_change_details[revision] = details
@@ -1500,6 +1632,13 @@ class CheckoutApi(recipe_api.RecipeApi):
                             parent["commit"]
                         ]
                         revs_to_process.append(parent_rev_details)
+                        parent_change = self._gerrit_change_record(
+                            gerrit_host, parent_change_details, parent_rev_details
+                        )
+                        if parent_change:
+                            ancestors.append(parent_change)
+                        else:
+                            parents_complete = False
                         deps = self._recursively_collect_dependencies(
                             parent_change_details,
                             gerrit_host,
@@ -1517,17 +1656,50 @@ class CheckoutApi(recipe_api.RecipeApi):
                         # patched in.
                         depends_on_patches[key].extend(deps[1:])
 
-        # Add the change itself.
-        depends_on_patches[key].insert(
-            0,
-            {
-                "host": f"https://{gerrit_host}",
-                "project": change_details["project"],
-                "ref": ref,
-            },
+        patch = {
+            "host": f"https://{gerrit_host}",
+            "project": change_details["project"],
+            "ref": ref,
+        }
+        depends_on_patches[key].insert(0, patch)
+        self._patch_gerrit_changes[self._patch_key(host=gerrit_host, ref=ref)] = (
+            _PatchGerritChanges(
+                change=self._gerrit_change_record(
+                    gerrit_host, change_details, current_rev
+                ),
+                unsubmitted_parents=tuple(ancestors),
+                parents_complete=parents_complete,
+            )
         )
 
         return depends_on_patches[key]
+
+    def _patch_key(self, host: str, ref: str) -> _PatchKey:
+        """Returns a key that uniquely identifies a patch across Gerrit hosts."""
+        return _PatchKey(host=self.m.gerrit.normalize_host(host.lower()), ref=ref)
+
+    def _gerrit_change_record(
+        self,
+        gerrit_host: str,
+        change_details: dict[str, Any],
+        rev_details: dict[str, Any],
+    ) -> _GerritChange | None:
+        """Returns the ResultDB changelist fields for a change revision.
+
+        Returns None if Gerrit didn't return the change or patchset number.
+        """
+        change = change_details.get("_number")
+        patchset = rev_details.get("_number")
+        if not change or not patchset:
+            return None
+        return _GerritChange(
+            # Gerrit hosts are case-insensitive, but ResultDB only accepts
+            # lower-case hosts.
+            host=self.m.gerrit.normalize_host(gerrit_host.lower()),
+            project=change_details["project"],
+            change=change,
+            patchset=patchset,
+        )
 
     def _is_trusted(self, change_details: dict[str, Any]) -> bool:
         """Return whether a dependency change can be trusted.

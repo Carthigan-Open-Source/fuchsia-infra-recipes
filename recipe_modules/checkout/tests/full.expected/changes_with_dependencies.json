@@ -1642,7 +1642,7 @@
       }
     },
     "name": "checkout.set resultdb sources",
-    "stdin": "{\"invocation\": {\"isSourceSpecFinal\": true, \"name\": \"invocations/build:8945511751514863184\", \"sourceSpec\": {\"sources\": {\"changelists\": [{\"change\": \"123456\", \"host\": \"fuchsia-review.googlesource.com\", \"patchset\": \"7\", \"project\": \"integration\"}], \"gitilesCommit\": {\"commitHash\": \"h3ll0\", \"host\": \"fuchsia.googlesource.com\", \"position\": \"1\", \"project\": \"integration\"}}}}, \"updateMask\": \"sourceSpec,isSourceSpecFinal\"}",
+    "stdin": "{\"invocation\": {\"isSourceSpecFinal\": true, \"name\": \"invocations/build:8945511751514863184\", \"sourceSpec\": {\"sources\": {\"changelists\": [{\"change\": \"100\", \"host\": \"fuchsia-review.googlesource.com\", \"patchset\": \"9\", \"project\": \"fuchsia\"}, {\"change\": \"123456\", \"host\": \"fuchsia-review.googlesource.com\", \"patchset\": \"7\", \"project\": \"integration\"}], \"gitilesCommit\": {\"commitHash\": \"h3ll0\", \"host\": \"fuchsia.googlesource.com\", \"position\": \"1\", \"project\": \"integration\"}}}}, \"updateMask\": \"sourceSpec,isSourceSpecFinal\"}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",
@@ -1654,6 +1654,12 @@
       "@@@STEP_LOG_LINE@json.input@    \"sourceSpec\": {@@@",
       "@@@STEP_LOG_LINE@json.input@      \"sources\": {@@@",
       "@@@STEP_LOG_LINE@json.input@        \"changelists\": [@@@",
+      "@@@STEP_LOG_LINE@json.input@          {@@@",
+      "@@@STEP_LOG_LINE@json.input@            \"change\": \"100\",@@@",
+      "@@@STEP_LOG_LINE@json.input@            \"host\": \"fuchsia-review.googlesource.com\",@@@",
+      "@@@STEP_LOG_LINE@json.input@            \"patchset\": \"9\",@@@",
+      "@@@STEP_LOG_LINE@json.input@            \"project\": \"fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@json.input@          },@@@",
       "@@@STEP_LOG_LINE@json.input@          {@@@",
       "@@@STEP_LOG_LINE@json.input@            \"change\": \"123456\",@@@",
       "@@@STEP_LOG_LINE@json.input@            \"host\": \"fuchsia-review.googlesource.com\",@@@",

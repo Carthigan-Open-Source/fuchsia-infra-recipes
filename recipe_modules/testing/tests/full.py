@@ -2380,6 +2380,51 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.post_process(post_process.DropExpectation)
     )
 
+    # Dirty sources don't list every change applied to the checkout (e.g. a
+    # stack of more than 10 changes), so exoneration must stay off.
+    yield (
+        api.buildbucket_util.test("exoneration_skipped_for_dirty_sources", tryjob=True)
+        + api.properties(
+            InputProperties(
+                resultdb_sources={**sample_resultdb_sources, "is_dirty": True}
+            ),
+            **{
+                "$fuchsia/testing": {
+                    "exoneration_mode": "ACTIVE",
+                },
+            },
+        )
+        + api.testsharder.execute(
+            "load test shards",
+            shards=[
+                api.testsharder.shard(
+                    name="fuchsia-0000",
+                    dimensions=dict(device_type="QEMU"),
+                ),
+            ],
+        )
+        + api.testing.task_retry_step_data(
+            [
+                api.swarming.task_result(
+                    id="610",
+                    name="fuchsia-0000",
+                    outputs=test_task_outputs,
+                ),
+            ],
+            iteration=0,
+        )
+        + api.testing.test_step_data(shard_name="fuchsia-0000", iteration=0)
+        + api.post_process(
+            post_process.DoesNotRun,
+            "launch/collect.0.process results.fuchsia-0000.write tefmocheck exoneration config",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "record exoneration metrics",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
     yield (
         api.buildbucket_util.test(
             "exoneration_dry_run_crashed_shard",

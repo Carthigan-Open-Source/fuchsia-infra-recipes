@@ -1287,6 +1287,9 @@ class TestingApi(recipe_api.RecipeApi):
             or not self._resultdb_sources.HasField("gitiles_commit")
             or self._resultdb_sources.gitiles_commit.ref
             not in ("refs/heads/main", "refs/heads/master")
+            # Dirty sources don't list every change applied to the checkout,
+            # so LUCI Analysis can't exclude all of their results.
+            or self._resultdb_sources.is_dirty
         ):
             return ExonerationMode.OFF
         return self._configured_exoneration_mode

@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from typing import Any
@@ -1039,5 +1040,464 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "checkout.jiri import",
             ["-revision", "gitiles_manifest_rev"],
         )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    triggering_change = 123456
+    ancestor_change_base = 1000
+
+    def ancestor_change(index: int) -> int:
+        return ancestor_change_base + index
+
+    def ancestor_changes(count: int) -> list[int]:
+        return [ancestor_change(i) for i in range(1, count + 1)]
+
+    def stacked_change_test_data(
+        num_ancestors: int,
+        depends_on_ancestor: int | None = None,
+        non_visible_changes: int = 0,
+        unnumbered_ancestor: int | None = None,
+    ) -> recipe_test_api.TestData:
+        """Simulates a triggering change with a stack of unsubmitted parents.
+
+        The triggering change is `triggering_change` (patchset 7), and each
+        unsubmitted parent `i` is `ancestor_change(i)` (patchset 1).
+        """
+
+        def change_id(i: int) -> str:
+            return f"I{i:040x}"
+
+        def change(i: int, number: int, patchset: int) -> dict[str, Any]:
+            footer = ""
+            if i == 0 and depends_on_ancestor:
+                footer = f"Depends-on: {change_id(depends_on_ancestor)}\n"
+            details = {
+                "_number": number,
+                "branch": "main",
+                "change_id": change_id(i),
+                "project": "integration",
+                "current_revision": f"rev{i}",
+                "revisions": {
+                    f"rev{i}": {
+                        "_number": patchset,
+                        "ref": f"refs/changes/{number % 100:02d}/{number}/{patchset}",
+                        "commit": {
+                            "message": f"Change {i}\n\n{footer}Change-Id: {change_id(i)}\n",
+                            "parents": [{"commit": f"rev{i + 1}"}],
+                        },
+                        "uploader": {"email": "nobody@google.com"},
+                    },
+                },
+            }
+            if i and i == unnumbered_ancestor:
+                del details["_number"]
+            return details
+
+        ancestors = [
+            change(i, ancestor_change(i), 1) for i in range(1, num_ancestors + 1)
+        ]
+        test_data = api.step_data(
+            "checkout.get change details",
+            api.json.output(change(0, triggering_change, 7)),
+        )
+        # A `Depends-on` dependency is resolved, and its own unsubmitted parents
+        # fetched, before the triggering change's unsubmitted parents.
+        parents_step = "checkout.fetch unsubmitted parent changes"
+        if depends_on_ancestor:
+            test_data += api.step_data(
+                f"checkout.get dependency status for fuchsia:{change_id(depends_on_ancestor)}",
+                api.json.output([ancestors[depends_on_ancestor - 1]]),
+            )
+            parents_step += " (2)"
+        return test_data + api.step_data(
+            parents_step,
+            api.json.output(
+                {"changes": ancestors, "non_visible_changes": non_visible_changes}
+            ),
+        )
+
+    def check_resultdb_sources(
+        check: Any,
+        steps: Mapping[str, Any],
+        changes: list[int],
+        is_dirty: bool = False,
+    ) -> None:
+        req = json.loads(steps["checkout.set resultdb sources"].stdin)
+        sources = req["invocation"]["sourceSpec"]["sources"]
+        check([int(c["change"]) for c in sources["changelists"]] == changes)
+        check(sources.get("isDirty", False) == is_dirty)
+
+    def check_resultdb_patchsets(
+        check: Any, steps: Mapping[str, Any], changes: list[tuple[int, int]]
+    ) -> None:
+        req = json.loads(steps["checkout.set resultdb sources"].stdin)
+        sources = req["invocation"]["sourceSpec"]["sources"]
+        check(
+            [(int(c["change"]), int(c["patchset"])) for c in sources["changelists"]]
+            == changes
+        )
+
+    def check_resultdb_hosts(
+        check: Any, steps: Mapping[str, Any], hosts: list[str]
+    ) -> None:
+        req = json.loads(steps["checkout.set resultdb sources"].stdin)
+        sources = req["invocation"]["sourceSpec"]["sources"]
+        check([c["host"] for c in sources["changelists"]] == hosts)
+
+    # Unsubmitted parents and `Depends-on` changes are reported in the ResultDB
+    # sources alongside the triggering change, each change only once and in
+    # ResultDB's canonical order, so LUCI Analysis ignores the results as test
+    # stability evidence and changes in the same stack can't exonerate each
+    # other.
+    yield (
+        api.buildbucket_util.test(
+            "stacked_changes_in_resultdb_sources", tryjob=True, repo="integration"
+        )
+        + stacked_change_test_data(num_ancestors=2, depends_on_ancestor=2)
+        + api.post_check(
+            check_resultdb_sources, [*ancestor_changes(2), triggering_change]
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Each reported change keeps the patchset that was actually applied: an
+    # unsubmitted parent is reported at the patchset in the triggering
+    # change's history, not at the triggering change's patchset.
+    yield (
+        api.buildbucket_util.test(
+            "stacked_change_patchsets_in_resultdb_sources",
+            tryjob=True,
+            repo="integration",
+        )
+        + stacked_change_test_data(num_ancestors=2)
+        + api.post_check(
+            check_resultdb_patchsets,
+            [
+                (ancestor_change(1), 1),
+                (ancestor_change(2), 1),
+                (triggering_change, 7),
+            ],
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Cherry-picking applies only the triggering change itself, not its
+    # unsubmitted parents, so the parents must not be reported.
+    yield (
+        api.buildbucket_util.test(
+            "stacked_changes_cherry_picked", tryjob=True, repo="integration"
+        )
+        + api.properties(**{"$fuchsia/checkout": {"cherry_pick_patches": True}})
+        + stacked_change_test_data(num_ancestors=2)
+        + api.post_check(check_resultdb_sources, [triggering_change])
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # A skipped patch (here the triggering integration change, whose project
+    # isn't in the checkout) applies nothing, so its parents aren't reported.
+    yield (
+        api.buildbucket_util.test(
+            "stacked_changes_patch_skipped", tryjob=True, repo="integration"
+        )
+        + stacked_change_test_data(num_ancestors=2)
+        + api.step_data("checkout.jiri project", api.json.output([]))
+        + api.post_process(post_process.MustRun, "checkout.skipping patch")
+        + api.post_check(check_resultdb_sources, [triggering_change])
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Exactly MAX_RESULTDB_CHANGELISTS changes fit, so the sources are clean.
+    yield (
+        api.buildbucket_util.test(
+            "max_stacked_changes_for_resultdb_sources",
+            tryjob=True,
+            repo="integration",
+        )
+        + stacked_change_test_data(num_ancestors=9)
+        + api.post_check(
+            check_resultdb_sources, [*ancestor_changes(9), triggering_change]
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # ResultDB accepts at most 10 changelists, so the sources of a taller stack
+    # are truncated and marked dirty, which disables presubmit exoneration.
+    yield (
+        api.buildbucket_util.test(
+            "too_many_stacked_changes_for_resultdb_sources",
+            tryjob=True,
+            repo="integration",
+        )
+        + stacked_change_test_data(num_ancestors=10)
+        + api.post_check(
+            check_resultdb_sources,
+            [*ancestor_changes(9), triggering_change],
+            is_dirty=True,
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Parent changes that the build can't see or identify can't be reported,
+    # so the sources are marked dirty.
+    yield (
+        api.buildbucket_util.test(
+            "non_visible_stacked_changes_for_resultdb_sources",
+            tryjob=True,
+            repo="integration",
+        )
+        + stacked_change_test_data(num_ancestors=1, non_visible_changes=1)
+        + api.post_check(
+            check_resultdb_sources,
+            [ancestor_change(1), triggering_change],
+            is_dirty=True,
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+    yield (
+        api.buildbucket_util.test(
+            "unidentified_stacked_change_for_resultdb_sources",
+            tryjob=True,
+            repo="integration",
+        )
+        + stacked_change_test_data(num_ancestors=2, unnumbered_ancestor=2)
+        + api.post_check(
+            check_resultdb_sources,
+            [ancestor_change(1), triggering_change],
+            is_dirty=True,
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    def dep_change(
+        number: int | None,
+        patchset: int | None,
+        change_id: str,
+        rev: str,
+        project: str,
+        parents: tuple[str, ...] = (),
+    ) -> dict[str, Any]:
+        ref_number = number if number is not None else 100
+        ref_patchset = patchset if patchset is not None else 3
+        rev_details: dict[str, Any] = {
+            "ref": f"refs/changes/{ref_number % 100:02d}/{ref_number}/{ref_patchset}",
+            "commit": {
+                "message": f"Dep {ref_number}\n\nChange-Id: {change_id}\n",
+                "parents": [{"commit": p} for p in parents],
+            },
+            "uploader": {"email": "nobody@google.com"},
+        }
+        if patchset is not None:
+            rev_details["_number"] = patchset
+        details: dict[str, Any] = {
+            "branch": "main",
+            "change_id": change_id,
+            "project": project,
+            "current_revision": rev,
+            "revisions": {rev: rev_details},
+        }
+        if number is not None:
+            details["_number"] = number
+        return details
+
+    def other_host_dep_test_data(prefix: str, *dep_data: Any, **kwargs: Any) -> Any:
+        dep_id = "I" + "d" * 40
+        return api.step_data(
+            "checkout.get change details",
+            api.json.output(
+                {
+                    "_number": triggering_change,
+                    "branch": "main",
+                    "change_id": "I" + "a" * 40,
+                    "project": "integration",
+                    "current_revision": "trev",
+                    "revisions": {
+                        "trev": {
+                            "_number": 7,
+                            "ref": f"refs/changes/{triggering_change % 100:02d}/{triggering_change}/7",
+                            "commit": {
+                                "message": (
+                                    f"Change\n\nDepends-on: {prefix}:{dep_id}\n"
+                                    f"Change-Id: I{'a' * 40}\n"
+                                ),
+                            },
+                        },
+                    },
+                }
+            ),
+        ) + api.step_data(
+            f"checkout.get dependency status for {prefix}:{dep_id}", *dep_data, **kwargs
+        )
+
+    # Depends-on changes on another host are reported with that (normalized)
+    # host...
+    yield (
+        api.buildbucket_util.test(
+            "depends_on_other_host_in_resultdb_sources",
+            tryjob=True,
+            repo="integration",
+        )
+        + other_host_dep_test_data("turquoise-internal")
+        + api.post_check(
+            check_resultdb_hosts,
+            [
+                "fuchsia-review.googlesource.com",
+                "turquoise-internal-review.googlesource.com",
+            ],
+        )
+        + api.post_check(check_resultdb_sources, [triggering_change, 100])
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Patches are identified by host and ref, and changes by host and change
+    # number, so a `Depends-on` change on another host that happens to have
+    # the triggering change's number (and therefore its ref) is still
+    # reported.
+    yield (
+        api.buildbucket_util.test(
+            "depends_on_same_number_other_host_in_resultdb_sources",
+            tryjob=True,
+            repo="integration",
+        )
+        + other_host_dep_test_data(
+            "turquoise-internal",
+            api.json.output(
+                [
+                    dep_change(
+                        triggering_change, 7, "I" + "d" * 40, "tqrev", "vendor/foo"
+                    )
+                ]
+            ),
+        )
+        + api.post_check(
+            check_resultdb_hosts,
+            [
+                "fuchsia-review.googlesource.com",
+                "turquoise-internal-review.googlesource.com",
+            ],
+        )
+        + api.post_check(check_resultdb_sources, [triggering_change, triggering_change])
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # A `Depends-on` change brings its own unsubmitted parents into the
+    # checkout when it's rebased, so they're reported too.
+    dep_parent_id = "I" + "e" * 40
+    yield (
+        api.buildbucket_util.test(
+            "depends_on_with_unsubmitted_parent_in_resultdb_sources",
+            tryjob=True,
+            repo="integration",
+        )
+        + other_host_dep_test_data(
+            "fuchsia",
+            api.json.output(
+                [dep_change(100, 9, "I" + "d" * 40, "drev", "fuchsia", ("darev",))]
+            ),
+        )
+        + api.step_data(
+            "checkout.fetch unsubmitted parent changes",
+            api.json.output(
+                {
+                    "changes": [
+                        dep_change(
+                            100, 9, "I" + "d" * 40, "drev", "fuchsia", ("darev",)
+                        ),
+                        dep_change(150, 2, dep_parent_id, "darev", "fuchsia"),
+                    ]
+                }
+            ),
+        )
+        + api.post_check(check_resultdb_sources, [100, 150, triggering_change])
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Changelists are sorted by host, then project, then change number, the
+    # same way ResultDB stores them, so a retried update to the finalized
+    # sources matches them exactly.
+    yield (
+        api.buildbucket_util.test(
+            "resultdb_sources_sorted_by_project_before_change",
+            tryjob=True,
+            repo="integration",
+        )
+        + other_host_dep_test_data(
+            "fuchsia",
+            api.json.output([dep_change(100, 9, "I" + "d" * 40, "drev", "vendor/foo")]),
+        )
+        + api.post_check(check_resultdb_sources, [triggering_change, 100])
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # ...unless the builder can't see them (e.g. a public builder), in which
+    # case they're neither applied nor reported.
+    yield (
+        api.buildbucket_util.test(
+            "depends_on_no_access_not_in_resultdb_sources",
+            tryjob=True,
+            repo="integration",
+        )
+        + other_host_dep_test_data("turquoise-internal", retcode=1)
+        + api.post_check(check_resultdb_hosts, ["fuchsia-review.googlesource.com"])
+        + api.post_check(check_resultdb_sources, [triggering_change])
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Gerrit hostnames are case-insensitive but ResultDB only accepts
+    # lower-case ones, so a mixed-case `Depends-on` host must be lower-cased
+    # (otherwise "set resultdb sources" fails and breaks the build).
+    yield (
+        api.buildbucket_util.test(
+            "depends_on_mixed_case_host_in_resultdb_sources",
+            tryjob=True,
+            repo="integration",
+        )
+        + other_host_dep_test_data("Fuchsia")
+        + api.post_check(
+            check_resultdb_hosts,
+            ["fuchsia-review.googlesource.com", "fuchsia-review.googlesource.com"],
+        )
+        + api.post_check(check_resultdb_sources, [100, triggering_change])
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # A host that ResultDB would reject is left out instead of failing the
+    # build, and the sources are marked dirty.
+    yield (
+        api.buildbucket_util.test(
+            "depends_on_invalid_host_not_in_resultdb_sources",
+            tryjob=True,
+            repo="integration",
+        )
+        + other_host_dep_test_data("bad.host")
+        + api.post_check(check_resultdb_sources, [triggering_change], is_dirty=True)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # An applied `Depends-on` change that Gerrit didn't identify can't be
+    # reported, so the sources are marked dirty.
+    yield (
+        api.buildbucket_util.test(
+            "unidentified_depends_on_for_resultdb_sources",
+            tryjob=True,
+            repo="integration",
+        )
+        + other_host_dep_test_data(
+            "fuchsia",
+            api.json.output([dep_change(None, 3, "I" + "d" * 40, "drev", "fuchsia")]),
+        )
+        + api.post_check(check_resultdb_sources, [triggering_change], is_dirty=True)
+        + api.post_process(post_process.DropExpectation)
+    )
+    yield (
+        api.buildbucket_util.test(
+            "unidentified_depends_on_patchset_for_resultdb_sources",
+            tryjob=True,
+            repo="integration",
+        )
+        + other_host_dep_test_data(
+            "fuchsia",
+            api.json.output([dep_change(100, None, "I" + "d" * 40, "drev", "fuchsia")]),
+        )
+        + api.post_check(check_resultdb_sources, [triggering_change], is_dirty=True)
         + api.post_process(post_process.DropExpectation)
     )
