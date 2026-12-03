@@ -46,6 +46,7 @@ message InputProperties {
     bool no_packfiles = 2;
     int32 depth = 3;
     string fallback_ref = 4;
+    bool expect_shallow_cache_error = 5;
 }
 """
 
@@ -53,6 +54,13 @@ PROPERTIES = InputProperties
 
 
 def RunSteps(api: DEPS, props: InputProperties) -> None:
+    if props.expect_shallow_cache_error:
+        # Shallow checkouts cannot be combined with caching (alternates does not
+        # share .git/shallow).
+        with api.assertions.assertRaises(ValueError):
+            api.git_checkout(REMOTE, depth=1, cache=True)
+        return
+
     use_packfiles = not props.no_packfiles
     depth = props.depth or None
     fallback_ref = props.fallback_ref or None
@@ -61,6 +69,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         fallback_ref=fallback_ref,
         ignore_build_input=props.ignore_build_input,
         use_packfiles=use_packfiles,
+        cache=depth is None,
         depth=depth,
         recursive=True,
         submodules=True,
@@ -75,6 +84,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         REMOTE,
         ignore_build_input=props.ignore_build_input,
         use_packfiles=use_packfiles,
+        cache=depth is None,
         depth=depth,
         recursive=True,
         submodules=True,
@@ -123,15 +133,13 @@ submodule.src/doc/reference.shallow=true
         + api.post_process(post_process.DropExpectation)
     )
     yield api.buildbucket_util.test("try", git_repo=REMOTE, tryjob=True)
-    # b/587075866: a shallow CL checkout updates the cache once, then fetches
-    # the base branch and the CL into the checkout and rebases onto the base.
+    # b/587075866: a shallow CL checkout disables the git cache, fetches the
+    # base branch and the CL into the checkout, and rebases onto the base.
     yield (
         api.buildbucket_util.test("try_shallow", git_repo=REMOTE, tryjob=True)
         + api.properties(InputProperties(depth=1))
         + api.git.rev_parse("checkout.fetch refs/heads/main.git rev-parse", "b" * 40)
-        + api.post_check(
-            post_process.MustRunRE, r"checkout\..*cache.*\.git fetch", at_most=1
-        )
+        + api.post_check(post_process.DoesNotRun, "checkout.cache")
         + api.post_check(
             post_process.StepCommandContains,
             "checkout.fetch refs/heads/main.git fetch",
@@ -173,4 +181,10 @@ submodule.src/doc/reference.shallow=true
         + api.path.files_exist(
             api.path.cache_dir / "git" / "foo.googlesource.com-foo" / "shallow"
         )
+    )
+    yield (
+        api.test("shallow_cache_error")
+        + api.properties(InputProperties(expect_shallow_cache_error=True))
+        + api.post_check(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
     )

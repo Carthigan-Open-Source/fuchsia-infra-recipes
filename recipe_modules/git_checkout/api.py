@@ -185,9 +185,10 @@ class GitCheckoutApi(recipe_api.RecipeApi):
             submodule_timeout (int or timedelta): Timeout for
                 'git submodule update'.
             remote (str): Name of the remote to use.
-            cache (bool): Whether to use the reference cache.
+            cache (bool): Whether to use the reference cache. Must be False when
+                `depth` is set.
             depth (int or None): Depth in history of checkout. If None, do a
-                full checkout.
+                full checkout. Cannot be combined with `cache=True`.
             filters (bool or str or seq[str]): Use git's --filter option. If
                 True, uses "blob:none".
             use_packfiles (bool): Enable downloading precomputed packfiles from
@@ -203,6 +204,10 @@ class GitCheckoutApi(recipe_api.RecipeApi):
             path = self.m.path.start_dir.joinpath(self.m.git.remote_alias(url))
         elif path == self.m.path.start_dir:
             raise ValueError("checkout must not be rooted at start_dir")
+        if cache and depth is not None:
+            raise ValueError(
+                "cache cannot be used with shallow checkouts (depth is set)"
+            )
 
         self.m.file.ensure_directory("makedirs", path)
         env = {}

@@ -184,6 +184,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                     + downstream_project.gerrit_project,
                     # Limit the depth to 1 since we only need the most recent version.
                     depth=1,
+                    cache=False,
                 )
                 with self.m.context(cwd=root_checkout_dir):
                     self.m.step(
