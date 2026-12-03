@@ -160,6 +160,7 @@ RERAN_TEST_COUNT_PROPERTY = "reran_test_count"
 SHARD_TO_FAILED_TESTS_PROPERTY = "shard_to_failed_tests"
 FAILED_TESTS_PROPERTY = "failed_test_names"
 SHARDS_WITH_TEFMOCHECK_FAILURES_PROPERTY = "shards_with_tefmocheck_failures"
+SHARDS_WITH_MASS_FAILURES_PROPERTY = "shards_with_mass_failures"
 FAILURE_MODES_PROPERTY = "failure_modes"
 RANDOM_TEST_ORDER_IN_SHARDS_SEED_PROPERTY = "random_test_order_in_shards_seed"
 RANDOM_TEST_ORDER_IN_SHARDS_FRACTION_PROPERTY = "random_test_order_in_shards_fraction"
@@ -1073,8 +1074,15 @@ def run_test_steps(
             set(testing_metrics.failed_tests_no_tefmo)
         )
         presentation.properties[SHARDS_WITH_TEFMOCHECK_FAILURES_PROPERTY] = sorted(
-            set(testing_metrics.shards_with_tefmocheck_failures)
+            set(
+                testing_metrics.shards_with_tefmocheck_failures
+                + testing_metrics.shards_with_mass_failures
+            )
         )
+        if testing_metrics.shards_with_mass_failures:
+            presentation.properties[SHARDS_WITH_MASS_FAILURES_PROPERTY] = (
+                testing_metrics.shards_with_mass_failures
+            )
         if testing_metrics.shard_to_failed_tests:
             presentation.properties[SHARD_TO_FAILED_TESTS_PROPERTY] = (
                 testing_metrics.shard_to_failed_tests
@@ -3466,6 +3474,48 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.post_process(
             post_process.PropertiesDoNotContain,
             "exoneration_summary",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "shards_with_mass_failures_included_in_tefmo_property",
+            status="FAILURE",
+        )
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            max_attempts=1,
+            mock_generate_filtered_files=True,
+        )
+        + download_step_data()
+        + api.swarming_retry.trigger_data(_TESTING_SHARD_NAME, "710", attempt=0)
+        + api.swarming_retry.collect_data(
+            [
+                api.swarming.task_result(
+                    id="710",
+                    name=_TESTING_SHARD_NAME,
+                    outputs=["out/path/to/output/file"],
+                )
+            ],
+            iteration=0,
+        )
+        + api.testing.test_step_data(
+            shard_name=_TESTING_SHARD_NAME,
+            iteration=0,
+            tests=[f"test_{i}" for i in range(6)],
+            failure=True,
+        )
+        + api.subbuild.child_build_steps(builds=[child_build])
+        + api.post_process(
+            post_process.PropertyEquals,
+            SHARDS_WITH_MASS_FAILURES_PROPERTY,
+            [_TESTING_SHARD_NAME],
+        )
+        + api.post_process(
+            post_process.PropertyEquals,
+            SHARDS_WITH_TEFMOCHECK_FAILURES_PROPERTY,
+            [_TESTING_SHARD_NAME],
         )
         + api.post_process(post_process.DropExpectation)
     )

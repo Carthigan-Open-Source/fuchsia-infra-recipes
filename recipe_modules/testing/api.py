@@ -39,6 +39,11 @@ TEST_SUMMARY_JSON = "summary.json"
 MAX_FAILING_TESTS_PER_TASK = 20
 MAX_FAILING_TESTS_PER_BUILD = 100
 
+# Shards with more than this many distinct real failed tests are treated as
+# mass failures (matching the historical tefmocheck MassTestFailureCheck
+# threshold).
+MASS_TEST_FAILURE_THRESHOLD = 5
+
 # Maximum UTF-8 byte length for sample_failure_message in the builder-level
 # failure_modes output property so fleet-wide outages stay compact.
 MAX_SAMPLE_FAILURE_MESSAGE_BYTES = 256
@@ -272,6 +277,14 @@ class FuchsiaTestResults:
             for test in self.failed_tests
             if not test.get("is_testing_failure_mode")
         ]
+
+    @property
+    def has_mass_test_failure(self) -> bool:
+        """Whether more than MASS_TEST_FAILURE_THRESHOLD distinct real tests failed."""
+        return (
+            len({t["name"] for t in self.real_failed_tests})
+            > MASS_TEST_FAILURE_THRESHOLD
+        )
 
     @property
     def exonerated_tests(self) -> list[dict[str, Any]]:
@@ -1070,10 +1083,7 @@ class Task(swarming_retry_api.TriggeredTask):
             # The number of failed tests to check for in this case should match
             # that of the mass_test_failure_check here:
             # https://fuchsia.googlesource.com/fuchsia/+/e2f3065a52c5bd69090d0c2dcd8cbc76a75d601c/tools/testing/tefmocheck/cmd/main.go#125
-            should_retry = (
-                not real_failed_tests
-                or len(set(t["name"] for t in real_failed_tests)) > 5
-            )
+            should_retry = not real_failed_tests or test_results.has_mass_test_failure
             if not self.retry_to_deflake and not should_retry:
                 self.max_attempts = 1
         if not attempt.success or attempt.has_flakes:
@@ -1252,6 +1262,7 @@ class TestingMetrics:
     exonerated_results: list[FuchsiaTestResults] = field(default_factory=list)
     exonerated_tests: list[str] = field(default_factory=list)
     shards_with_tefmocheck_failures: list[str] = field(default_factory=list)
+    shards_with_mass_failures: list[str] = field(default_factory=list)
 
 
 class TestingApi(recipe_api.RecipeApi):
@@ -1482,6 +1493,7 @@ class TestingApi(recipe_api.RecipeApi):
         aborted_early = False
         task_ids = []
         shards_with_tefmocheck_failures = set()
+        shards_with_mass_failures = set()
         shard_primary_results: dict[str, FuchsiaTestResults] = {}
         for task in tasks:
             primary_attempt = task.attempts[-1] if task.attempts else None
@@ -1533,6 +1545,8 @@ class TestingApi(recipe_api.RecipeApi):
                     shard_to_failed_tests[task.name] = sorted(
                         set(shard_failed_tests_no_tefmo)
                     )
+                    if last_failed_attempt.test_results.has_mass_test_failure:
+                        shards_with_mass_failures.add(task.name)
                     failed_tests_no_tefmo.extend(shard_failed_tests_no_tefmo)
 
                     for (
@@ -1622,6 +1636,7 @@ class TestingApi(recipe_api.RecipeApi):
             exonerated_results=exonerated_results,
             exonerated_tests=exonerated_tests,
             shards_with_tefmocheck_failures=sorted(shards_with_tefmocheck_failures),
+            shards_with_mass_failures=sorted(shards_with_mass_failures),
         )
 
     def raise_failures(self, testing_metrics: TestingMetrics) -> None:
