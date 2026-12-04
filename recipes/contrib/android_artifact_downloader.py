@@ -37,6 +37,7 @@ from RECIPE_MODULES.recipe_engine import (
     archive as archive_module,
     cipd as cipd_module,
     file as file_module,
+    futures as futures_module,
     json as json_module,
     path as path_module,
     properties as properties_module,
@@ -54,6 +55,7 @@ class DEPS(recipe_api.RecipeScriptApi):
     cipd_ensure: cipd_ensure_module.API
     cipd_util: cipd_util_module.API
     file: file_module.API
+    futures: futures_module.API
     gitiles: gitiles_module.API
     json: json_module.API
     path: path_module.API
@@ -87,6 +89,9 @@ SCOPES = [
 ]
 
 PROPERTIES = InputProperties
+
+# Cap concurrent CIPD/CAS uploads to avoid rate-limiting.
+MAX_CONCURRENT_UPLOADS = 5
 
 # Reusable test data for an Android project name
 TEST_PROJECT = "myproject"
@@ -209,22 +214,48 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
         report_version_history(api, pkg_to_path)
 
     upload_service = "cas" if props.dry_run else "cipd"
+    upload_sem = api.futures.make_bounded_semaphore(MAX_CONCURRENT_UPLOADS)
+    aborted = False
     with api.step.nest(f"upload packages to {upload_service}"):
-        for pkg, path in pkg_to_path.items():
-            if props.dry_run:
-                api.cas_util.upload(path, step_name=pkg)
-            else:
-                artifact = api.artifact_versioning.get_artifact_metadata(path)
-                search_tags = {"bid": cipd_tag}
-                if artifact:
-                    search_tags["version"] = artifact.version
-                api.cipd_util.upload_package(
-                    pkg_name=pkg,
-                    pkg_root=path,
-                    install_mode="copy",
-                    search_tag=search_tags,
-                    step_name=pkg,
-                )
+        if props.dry_run:
+            api.cas_util.ensure()
+
+        def upload_one(pkg: str, path: config_types.Path) -> None:
+            nonlocal aborted
+            with upload_sem:
+                if aborted:
+                    return
+                try:
+                    if props.dry_run:
+                        api.cas_util.upload(path, step_name=pkg)
+                    else:
+                        artifact = api.artifact_versioning.get_artifact_metadata(path)
+                        search_tags = {"bid": cipd_tag}
+                        if artifact:
+                            search_tags["version"] = artifact.version
+                        api.cipd_util.upload_package(
+                            pkg_name=pkg,
+                            pkg_root=path,
+                            install_mode="copy",
+                            search_tag=search_tags,
+                            step_name=pkg,
+                        )
+                except BaseException:
+                    aborted = True
+                    raise
+
+        upload_futures = [
+            api.futures.spawn(upload_one, pkg, path)
+            for pkg, path in pkg_to_path.items()
+        ]
+        try:
+            with api.futures.iwait(upload_futures) as done:
+                for future in done:
+                    future.result()
+        except BaseException:
+            for pending in upload_futures:
+                pending.cancel()
+            raise
 
     # Report artifacts to the upstream server after uploading all of them to CIPD.
     # This mitigates the impact of artifact name collisions.
@@ -1000,4 +1031,82 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 test_data_tags=["version:previous-artifact-version"],
             ),
         )
+    )
+
+    many_pkg_specs = [
+        {
+            "target": "",
+            "file_path": "",
+            "cipd_path": f"path/to/pkg{i}",
+            "contents": {
+                "destination": "README.md",
+                "contents": f"pkg{i}",
+            },
+        }
+        for i in range(MAX_CONCURRENT_UPLOADS + 1)
+    ]
+
+    parallel_uploads_test = (
+        api.buildbucket_util.test("parallel_uploads_over_limit")
+        + properties(artifact_specs=many_pkg_specs)
+        + api.step_data(
+            "check if CIPD packages already exist for this bid.cipd search path/to/pkg0 bid:1234567",
+            api.cipd.example_search("path/to/pkg0", []),
+        )
+    )
+    for i in range(MAX_CONCURRENT_UPLOADS + 1):
+        parallel_uploads_test += api.post_process(
+            post_process.MustRun,
+            f"upload packages to cipd.path/to/pkg{i}.register path/to/pkg{i}",
+        )
+    yield (
+        parallel_uploads_test
+        + api.post_process(post_process.MustRun, "register artifact versions")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test("upload_failure", status="INFRA_FAILURE")
+        + properties(artifact_specs=many_pkg_specs)
+        + api.step_data(
+            "check if CIPD packages already exist for this bid.cipd search path/to/pkg0 bid:1234567",
+            api.cipd.example_search("path/to/pkg0", []),
+        )
+        + api.step_data(
+            "upload packages to cipd.path/to/pkg0.build path/to/pkg0",
+            retcode=1,
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"upload packages to cipd.path/to/pkg{MAX_CONCURRENT_UPLOADS}",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "register artifact versions",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test("dry_run_upload_failure", status="INFRA_FAILURE")
+        + properties(dry_run=True, artifact_specs=many_pkg_specs)
+        + api.step_data("upload packages to cas.path/to/pkg0", retcode=1)
+        + api.step_data("upload packages to cas.path/to/pkg0 (2)", retcode=1)
+        + api.post_process(
+            post_process.MustRun,
+            "upload packages to cas.install infra/tools/luci/cas.ensure_installed",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "upload packages to cas.read infra revision (2)",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"upload packages to cas.path/to/pkg{MAX_CONCURRENT_UPLOADS}",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "register artifact versions",
+        )
+        + api.post_process(post_process.DropExpectation)
     )

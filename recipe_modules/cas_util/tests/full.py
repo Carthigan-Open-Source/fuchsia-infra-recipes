@@ -36,6 +36,7 @@ def RunSteps(api: DEPS) -> None:
         tree.root,
         tree.root / "my_file",
     ]
+    api.cas_util.ensure()
     api.cas_util.upload(tree.root)
     api.cas_util.upload(tree.root, upload_paths, output_property="digest")
     api.cas_util.download("", api.path.cleanup_dir / "output_dir")

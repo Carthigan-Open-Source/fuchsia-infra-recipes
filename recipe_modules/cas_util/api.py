@@ -19,6 +19,15 @@ class CasUtilApi(recipe_api.RecipeApi):
 
     m: DEPS
 
+    def ensure(self) -> config_types.Path:
+        """Pre-installs the cas CLI tool so concurrent calls don't race."""
+        # recipe_engine's cas._version lazily reads infra.sha1 without a lock,
+        # and cipd.ensure_tool runs in the first caller's step context/deadline.
+        return self.m.cipd.ensure_tool(
+            "infra/tools/luci/cas/${platform}",
+            self.m.cas._version,  # pylint: disable=protected-access
+        )
+
     def upload(
         self,
         staging_dir: config_types.Path,
