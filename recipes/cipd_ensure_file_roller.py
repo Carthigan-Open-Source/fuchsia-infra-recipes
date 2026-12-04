@@ -11,7 +11,7 @@ from dataclasses import dataclass
 
 from google.protobuf import struct_pb2
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.recipe_engine import result as result_pb2
 from PB.recipes.fuchsia.cipd_ensure_file_roller import InputProperties
@@ -72,15 +72,18 @@ def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
     api.git_checkout(props.remote, path=checkout_dir)
 
     all_packages = []
+    expanded_packages_by_ensure_file: dict[str, list[str]] = {}
     for ensure_file, packages in props.packages_by_ensure_file.items():
         platforms = api.cipd_ensure.get_platforms(
             f"get platforms for {ensure_file}",
             ensure_file=checkout_dir / ensure_file,
         )
-        all_packages += api.cipd_ensure.expand_packages_by_platforms(
+        expanded_packages = api.cipd_ensure.expand_packages_by_platforms(
             packages=packages,
             platforms=platforms,
         )
+        expanded_packages_by_ensure_file[ensure_file] = expanded_packages
+        all_packages += expanded_packages
 
     all_packages = sorted(all_packages)
 
@@ -92,7 +95,11 @@ def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
     version = candidate_versions[0]
 
     for ensure_file, packages in props.packages_by_ensure_file.items():
-        api.cipd_util.check_uploader(packages, version, props.allowed_package_uploaders)
+        api.cipd_util.check_uploader(
+            expanded_packages_by_ensure_file[ensure_file],
+            version,
+            props.allowed_package_uploaders,
+        )
         api.cipd_ensure.update_packages(
             f"update {ensure_file}",
             ensure_file=checkout_dir / ensure_file,
@@ -118,6 +125,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     ensure_file = "foo.ensure"
     packages = ["fuchsia/foo/${platform}", "fuchsia/bar/${platform}"]
+    allowed_uploader = "service@fuchsia-service-accounts.iam.gserviceaccount.com"
     packages_lv = struct_pb2.ListValue()
     packages_lv.extend(packages)
     default_props = api.properties(
@@ -127,37 +135,69 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             roll_options=api.auto_roller.Options(
                 remote="https://fuchsia.googlesource.com/integration",
             ),
-            allowed_package_uploaders=[
-                "service@fuchsia-service-accounts.iam.gserviceaccount.com"
-            ],
+            allowed_package_uploaders=[allowed_uploader],
         )
     )
 
     def resolved_tags(tags: Sequence[str]) -> recipe_test_api.TestData:
         return api.step_data("resolve common tags", api.json.output(tags))
 
-    yield (
+    def cipd_describe(
+        pkg: str,
+        user: str = allowed_uploader,
+    ) -> recipe_test_api.TestData:
+        return api.override_step_data(
+            f"check package uploader.{pkg}.cipd describe {pkg}",
+            api.cipd.example_describe(pkg, user=f"user:{user}"),
+        )
+
+    platforms = ["linux-amd64", "linux-arm64", "mac-amd64"]
+    expanded_packages = [
+        "fuchsia/bar/linux-amd64",
+        "fuchsia/bar/linux-arm64",
+        "fuchsia/bar/mac-amd64",
+        "fuchsia/foo/linux-amd64",
+        "fuchsia/foo/linux-arm64",
+        "fuchsia/foo/mac-amd64",
+    ]
+    test_data = (
         api.buildbucket_util.test("roll", builder="cipd-roller")
         + resolved_tags(["version:newest", "version:newer"])
         + api.cipd_ensure.get_platforms(
             f"get platforms for {ensure_file}",
-            ["linux-amd64", "linux-arm64", "mac-amd64"],
+            platforms,
         )
         + api.cipd_ensure.update_packages(f"update {ensure_file}", packages)
-        + api.override_step_data(
-            f"check package uploader.{packages[0]}.cipd describe {packages[0]}",
-            api.cipd.example_describe(
-                packages[0],
-                user="user:service@fuchsia-service-accounts.iam.gserviceaccount.com",
-            ),
-        )
-        + api.override_step_data(
-            f"check package uploader.{packages[1]}.cipd describe {packages[1]}",
-            api.cipd.example_describe(
-                packages[1],
-                user="user:service@fuchsia-service-accounts.iam.gserviceaccount.com",
-            ),
-        )
         + api.auto_roller.success()
         + default_props
     )
+    for pkg in expanded_packages:
+        test_data += cipd_describe(pkg)
+    yield test_data
+
+    unauthorized_test_data = (
+        api.buildbucket_util.test(
+            "unauthorized_non_host_uploader",
+            builder="cipd-roller",
+            status="FAILURE",
+        )
+        + resolved_tags(["version:newest", "version:newer"])
+        + api.cipd_ensure.get_platforms(
+            f"get platforms for {ensure_file}",
+            platforms,
+        )
+        + default_props
+        + api.post_process(
+            post_process.MustRun,
+            "check package uploader.fuchsia/foo/mac-amd64.not uploaded by allowlisted service account",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+    for pkg in expanded_packages:
+        user = (
+            "untrusted@example.com"
+            if pkg == "fuchsia/foo/mac-amd64"
+            else allowed_uploader
+        )
+        unauthorized_test_data += cipd_describe(pkg, user=user)
+    yield unauthorized_test_data

@@ -338,18 +338,38 @@ class CIPDUtilApi(recipe_api.RecipeApi):
             allowlisted service account.
 
         Args:
-            pkg_names: The CIPD package names.
+            pkg_names: The CIPD package names (with any platform templates
+                already expanded).
             pkg_version: The version string of the CIPD package.
             allowed_uploaders: Allowlisted service account uploaders.
 
         Raises:
-            self.m.step.StepFailure: If any of the packages: were not uploaded by an
-            allowlisted service account (if defined) or were not uploaded by a
-            service account
+            self.m.step.StepFailure: If `pkg_names` is empty, or if any of the
+            packages contain unexpanded CIPD template variables, were not
+            uploaded by an allowlisted service account (if defined), or were not
+            uploaded by a service account.
         """
         with self.m.step.nest("check package uploader"):
+            if not pkg_names:
+                msg = "No packages provided to check_uploader."
+                self.m.step.empty(
+                    "no packages to check"
+                ).presentation.step_summary_text = msg
+                raise self.m.step.StepFailure(msg)
+
             for pkg_name in pkg_names:
                 with self.m.step.nest(pkg_name):
+                    if "${" in pkg_name:
+                        msg = (
+                            f"Package {pkg_name!r} contains unexpanded template "
+                            "variables; expand platform templates before calling "
+                            "check_uploader."
+                        )
+                        self.m.step.empty(
+                            "unexpanded package template"
+                        ).presentation.step_summary_text = msg
+                        raise self.m.step.StepFailure(msg)
+
                     if pkg_name.startswith("fuchsia/infra/roller-tests/"):
                         self.m.step.empty("ignoring")
                         continue

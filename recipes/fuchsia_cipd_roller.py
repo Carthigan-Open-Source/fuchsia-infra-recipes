@@ -159,7 +159,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
                     f"packages in manifest {manifest} are stale; nothing to roll for over {props.max_stale_days} days"
                 )
             api.cipd_util.check_uploader(
-                packages, version, props.allowed_package_uploaders
+                packages_by_manifest[manifest], version, props.allowed_package_uploaders
             )
             changes = api.jiri.edit_manifest(
                 manifest,

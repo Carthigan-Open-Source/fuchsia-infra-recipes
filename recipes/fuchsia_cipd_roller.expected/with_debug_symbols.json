@@ -1132,7 +1132,7 @@
   },
   {
     "cmd": [],
-    "name": "edit manifests.check package uploader.pkgX/debug/${platform}",
+    "name": "edit manifests.check package uploader.pkgX/debug/linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -1141,7 +1141,7 @@
     "cmd": [
       "cipd",
       "describe",
-      "pkgX/debug/${platform}",
+      "pkgX/debug/linux-amd64",
       "-version",
       "version:2",
       "-json-output",
@@ -1161,14 +1161,14 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "edit manifests.check package uploader.pkgX/debug/${platform}.cipd describe pkgX/debug/${platform}",
+    "name": "edit manifests.check package uploader.pkgX/debug/linux-amd64.cipd describe pkgX/debug/linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
       "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
       "@@@STEP_LOG_LINE@json.output@    \"pin\": {@@@",
       "@@@STEP_LOG_LINE@json.output@      \"instance_id\": \"resolved-instance_id-of-version:2-------\",@@@",
-      "@@@STEP_LOG_LINE@json.output@      \"package\": \"pkgX/debug/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"package\": \"pkgX/debug/linux-amd64\"@@@",
       "@@@STEP_LOG_LINE@json.output@    },@@@",
       "@@@STEP_LOG_LINE@json.output@    \"refs\": [@@@",
       "@@@STEP_LOG_LINE@json.output@      {@@@",
@@ -1204,7 +1204,7 @@
   },
   {
     "cmd": [],
-    "name": "edit manifests.check package uploader.pkgX/debug/${platform}.allowlist empty",
+    "name": "edit manifests.check package uploader.pkgX/debug/linux-amd64.allowlist empty",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]

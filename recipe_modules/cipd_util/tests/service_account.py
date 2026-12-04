@@ -41,6 +41,7 @@ INLINE_PROPERTIES_PROTO = """
 message ServiceAccountInputProperties {
     string allowed_uploader = 1;
     string package = 2;
+    bool empty_packages = 3;
 }
 """
 
@@ -50,9 +51,9 @@ _AUTHORIZED_UPLOADER = "service@fuchsia-infra.iam.gserviceaccount.com"
 
 
 def RunSteps(api: DEPS, props: ServiceAccountInputProperties) -> None:
-    package = props.package or _PACKAGE
+    packages = [] if props.empty_packages else [props.package or _PACKAGE]
     api.cipd_util.check_uploader(
-        [package],
+        packages,
         "version_sa_authorized",
         [props.allowed_uploader] if props.allowed_uploader else [],
     )
@@ -63,10 +64,13 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         *,
         allowed_uploader: str = _AUTHORIZED_UPLOADER,
         package: str = _PACKAGE,
+        empty_packages: bool = False,
     ) -> recipe_test_api.TestData:
         return api.properties(
             ServiceAccountInputProperties(
-                allowed_uploader=allowed_uploader, package=package
+                allowed_uploader=allowed_uploader,
+                package=package,
+                empty_packages=empty_packages,
             )
         )
 
@@ -147,5 +151,27 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             describe_step_name(roller_test_package),
         )
         + must_run(roller_test_package, "ignoring")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    unexpanded_package = f"{_PACKAGE}/${{platform}}"
+    yield (
+        api.buildbucket_util.test("unexpanded_template", status="FAILURE")
+        + props(package=unexpanded_package)
+        + api.post_process(
+            post_process.DoesNotRun,
+            describe_step_name(unexpanded_package),
+        )
+        + must_run(unexpanded_package, "unexpanded package template")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test("empty_packages", status="FAILURE")
+        + props(empty_packages=True)
+        + api.post_process(
+            post_process.MustRun,
+            "check package uploader.no packages to check",
+        )
         + api.post_process(post_process.DropExpectation)
     )

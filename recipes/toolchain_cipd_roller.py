@@ -97,20 +97,16 @@ def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
 
     with api.step.nest("resolve package platforms"), api.context(cwd=project_path):
         unresolved_packages_by_manifest = props.packages_by_manifest
-        packages_by_manifest = {}
+        resolved_packages_by_manifest_pkg: dict[tuple[str, str], list[str]] = {}
 
         for manifest, packages in unresolved_packages_by_manifest.items():
-            manifest_resolved_packages = []
             for package in packages:
-                resolved_packages = get_platform_specific_packages(
-                    api, manifest, package
+                resolved_packages_by_manifest_pkg[(manifest, package)] = (
+                    get_platform_specific_packages(api, manifest, package)
                 )
-                manifest_resolved_packages.extend(resolved_packages)
-
-            packages_by_manifest[manifest] = manifest_resolved_packages
 
     all_packages = sorted(
-        p for packages in packages_by_manifest.values() for p in packages
+        p for packages in resolved_packages_by_manifest_pkg.values() for p in packages
     )
 
     clang_packages = []
@@ -182,7 +178,9 @@ def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
                     pkg_version = candidate_rust_version
                 rolled_package[p] = pkg_version
                 api.cipd_util.check_uploader(
-                    [p], pkg_version, props.allowed_package_uploaders
+                    resolved_packages_by_manifest_pkg[(manifest, p)],
+                    pkg_version,
+                    props.allowed_package_uploaders,
                 )
             if not manifest_up_to_date(api, manifest, rolled_package):
                 changes = api.jiri.edit_manifest(
@@ -191,10 +189,9 @@ def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
                     name=f"jiri edit {manifest}",
                 )
                 for c in changes["packages"]:
-                    resolved_pkgs = get_platform_specific_packages(
-                        api, manifest, c["name"]
-                    )
-                    for resolved_p in resolved_pkgs:
+                    for resolved_p in resolved_packages_by_manifest_pkg[
+                        (manifest, c["name"])
+                    ]:
                         changed_packages.append(
                             {
                                 "name": resolved_p,
@@ -435,22 +432,11 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             proto_msg.packages_by_manifest[manifest].extend(packages)
         return api.properties(proto_msg)
 
-    def get_platforms_read(
-        pkg: str, platforms: Iterable[str]
-    ) -> recipe_test_api.TestData:
+    def get_platforms(pkg: str, platforms: Iterable[str]) -> recipe_test_api.TestData:
         return api.jiri.read_manifest_element(
             element_name=pkg,
             test_output={"name": pkg, "platforms": ",".join(platforms)},
             step_name=f"resolve package platforms.read manifest for {pkg}",
-        )
-
-    def get_platforms_edit(
-        pkg: str, platforms: Iterable[str]
-    ) -> recipe_test_api.TestData:
-        return api.jiri.read_manifest_element(
-            element_name=pkg,
-            test_output={"name": pkg, "platforms": ",".join(platforms)},
-            step_name=f"edit manifests.read manifest for {pkg}",
         )
 
     # Use this to assert that no commit is made, and thus that no roll CL is
@@ -555,13 +541,11 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 ]
             ),
         )
-        + get_platforms_read("fuchsia/third_party/clang/${platform}", ["linux-amd64"])
-        + get_platforms_read(
-            "fuchsia/third_party/rust/host/${platform}", ["linux-amd64"]
+        + get_platforms(
+            "fuchsia/third_party/clang/${platform}", ["linux-amd64", "mac-amd64"]
         )
-        + get_platforms_edit("fuchsia/third_party/clang/${platform}", ["linux-amd64"])
-        + get_platforms_edit(
-            "fuchsia/third_party/rust/host/${platform}", ["linux-amd64"]
+        + get_platforms(
+            "fuchsia/third_party/rust/host/${platform}", ["linux-amd64", "mac-amd64"]
         )
         + api.auto_roller.dry_run_success()
     )
