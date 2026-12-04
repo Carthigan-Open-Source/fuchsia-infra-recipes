@@ -522,6 +522,7 @@ def build(
         checkout.upload_results(spec.artifact_gcs_bucket, namespace=upload_namespace)
 
     repo_path = None
+    project_info = None
     if props.perfcompare:
         # Do input checks to catch problems before doing the build.
         assert bb_input.gerrit_changes, (
@@ -529,7 +530,8 @@ def build(
         )
         project = bb_input.gerrit_changes[0].project
         with api.context(cwd=checkout.root_dir):
-            repo_path = api.path.cast_to_path(checkout.project(project)["path"])
+            project_info = checkout.project(project)
+            repo_path = api.path.cast_to_path(project_info["path"])
 
     # Determine whether to randomize test ordering, and if so what
     # seed value to use.
@@ -631,13 +633,34 @@ def build(
             # Unapply the topmost Git commit that was applied from Gerrit.  If
             # the CQ is testing a stack of multiple CLs from Gerrit, the other
             # CLs are left applied.
-            # TODO(mseaborn): This does not handle cases where the CL changed
-            # Jiri manifest files or had a Depends-on footer that caused
-            # multiple projects to be patched.
+            # TODO(mseaborn): This does not handle cases where the CL had a
+            # Depends-on footer that caused multiple projects to be patched.
             with api.context(cwd=repo_path):
                 api.git.raw_checkout(
                     step_name='git checkout of "without CL" revision',
+                    # Check out a branch rather than a detached HEAD when
+                    # re-syncing via Jiri so `jiri update` does not reset
+                    # the repo back to `JIRI_HEAD` if `HEAD^` differs from it
+                    # (e.g. with CL stacks or `do_not_rebase_patch`).
+                    branch=f"jiri_workaround_branch_without_cl_{api.buildbucket.build.id}",
                     ref="HEAD^",
+                )
+            with api.context(cwd=checkout.root_dir, infra_steps=True):
+                # Re-sync projects and CIPD packages against the local `HEAD^`
+                # manifests, mirroring the post-patch sync in
+                # `CheckoutApi._with_options()` in
+                # `recipe_modules/checkout/api.py`.
+                jiri_project = project_info["name"]
+                api.jiri.update(
+                    gc=True,
+                    local_manifest_projects=[jiri_project],
+                    run_hooks=False,
+                    fetch_packages=False,
+                )
+                api.jiri.run_hooks(
+                    local_manifest_projects=[jiri_project],
+                    fetch_packages=True,
+                    hook_timeout_secs=(100 * 60) / 5,
                 )
             run_build_steps(
                 api,
