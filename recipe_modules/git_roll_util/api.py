@@ -444,19 +444,22 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
         old_rev: str | None = None,
         min_baking_delay_days: int = 0,
         readonly: bool | None = None,
+        allow_gerrit_changes: bool = False,
     ) -> str:
         """Resolve the revision to roll to.
 
-        If the triggering gitiles_commit matches the repository, use that commit's
-        revision. Otherwise, fall back to rolling to the `default_ref` (often the
-        main branch), subject to `min_baking_delay_days` if `old_rev` is provided.
+        If a triggering `gitiles_commit` (or, when `allow_gerrit_changes=True`,
+        a triggering `gerrit_changes` entry) matches the repository, resolve
+        and use that revision. Otherwise, fall back to rolling to `default_ref`
+        (often the main branch), subject to `min_baking_delay_days` if
+        `old_rev` is provided.
 
         Emergency Override:
-        When an explicit `gitiles_commit` is provided in the Buildbucket input (e.g.,
-        via a human-triggered led job or tryjob targeting a specific revision for an
-        urgent CVE or critical fix), we return `input_commit.id` immediately. This
-        automatically bypasses any `min_baking_delay_days` checks without requiring
-        config edits or custom build properties.
+        When an explicit `gitiles_commit` (or matching `gerrit_changes` CL when
+        `allow_gerrit_changes=True`) is provided in the Buildbucket input (e.g.,
+        via a human-triggered led job targeting a specific revision or a roller
+        tryjob), we return that commit immediately, bypassing any
+        `min_baking_delay_days` checks.
         """
 
         if not remotes_equivalent:
@@ -469,6 +472,22 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
         # without evaluating baking delay timestamps.
         if input_commit.id and remotes_equivalent(gitiles_remote, repo):
             return input_commit.id  # pragma nocover
+
+        if allow_gerrit_changes:
+            # Only resolve Gerrit changes belonging to `repo`; tryjobs can also
+            # be triggered by CLs in other repos (e.g. config/recipe presubmits
+            # on `integration` or `infra/recipes`), in which case we fall
+            # through to `default_ref`.
+            for gerrit_change in self.m.buildbucket.build.input.gerrit_changes:
+                change_remote, change_ref = self.m.gerrit.resolve_change(gerrit_change)
+                if remotes_equivalent(change_remote, repo):
+                    return self.m.git.get_remote_ref(
+                        repo,
+                        change_ref,
+                        step_name=(
+                            f"resolve CL {gerrit_change.change}/{gerrit_change.patchset}"
+                        ),
+                    )
         assert default_ref, (
             "`default_ref` property is required when there's no input commit"
         )

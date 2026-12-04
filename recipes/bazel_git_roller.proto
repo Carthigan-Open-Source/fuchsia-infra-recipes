@@ -1,0 +1,55 @@
+// Copyright 2026 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.bazel_git_roller;
+
+import "recipe_modules/fuchsia/auto_roller/options.proto";
+
+message InputProperties {
+  // Remote repository containing `module_file`, `vendor_script`, and the
+  // vendored output directory (e.g. "https://fuchsia.googlesource.com/fuchsia").
+  string remote = 1;
+
+  // The ref of `remote` to check out and roll into. Defaults to "main". If set
+  // and `roll_options.upstream_ref` is unset, it is also used as
+  // `roll_options.upstream_ref`.
+  string remote_ref = 2;
+
+  // The `name` attribute of the `git_repository` (or
+  // `third_party.git_repository`) target in `module_file`, e.g. "luci-go".
+  string name = 3;
+
+  // Path to the MODULE.bazel file where the repo is pinned, relative to the
+  // root of `remote`. Defaults to "manifests/third_party/MODULE.bazel".
+  string module_file = 4;
+
+  // Optional path to a `README.fuchsia` file (relative to the root of `remote`)
+  // whose `Revision:` field should be updated if the rolled commit exists on
+  // its `URL:` remote. If unset, no `README.fuchsia` file is updated.
+  string readme_path = 5;
+
+  // Default ref of the upstream repository to resolve when no triggering commit
+  // or Gerrit CL for the rolled repo is present in the build input. Defaults to
+  // "refs/heads/main".
+  string default_ref = 6;
+
+  // Minimum number of days that commits must have been present on `default_ref`
+  // before they are eligible to be rolled. Automatically bypassed when
+  // triggered by a `gitiles_commit` or `gerrit_changes` CL in the rolled repo.
+  int64 min_baking_delay_days = 7;
+
+  // Whether to include `Rolled-Repo` and `Rolled-Commits` footers so
+  // `roll-commenter` comments on rolled CLs once submitted.
+  bool send_comment = 8;
+
+  // General options for creating and landing the roll CL.
+  recipe_modules.fuchsia.auto_roller.Options roll_options = 9;
+
+  // Path to the script that materializes `module_file` into the vendored
+  // output directory, relative to the root of `remote`. Defaults to
+  // "build/bazel/scripts/update_no_workspace_bazel_vendor_dir.py".
+  string vendor_script = 10;
+}

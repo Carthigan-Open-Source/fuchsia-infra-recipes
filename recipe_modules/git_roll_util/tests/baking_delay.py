@@ -55,6 +55,7 @@ def RunSteps(api: DEPS) -> None:
         old_rev="old_hash",
         min_baking_delay_days=10,
         readonly=readonly,
+        allow_gerrit_changes=api.properties.get("allow_gerrit_changes", False),
     )
     api.step.empty("result").presentation.properties["new_rev"] = res
 
@@ -203,6 +204,50 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             post_process.DoesNotRun,
             "upload sentinels for fuchsia-test_repo/main",
         )
+        + api.post_process(post_process.PropertyEquals, "new_rev", "old_hash")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Matching Gerrit CL resolves refs/changes/... directly and bypasses baking delay
+    yield (
+        api.buildbucket_util.test(
+            "matching_gerrit_change",
+            tryjob=True,
+            repo="test_repo",
+            change_number=12345,
+            patch_set=2,
+        )
+        + api.properties(allow_gerrit_changes=True)
+        + api.git.get_remote_ref("resolve CL 12345/2", "cl_hash")
+        + api.post_process(
+            post_process.StepCommandEquals,
+            "resolve CL 12345/2",
+            [
+                "git",
+                "ls-remote",
+                "https://fuchsia.googlesource.com/test_repo",
+                "refs/changes/45/12345/2",
+            ],
+        )
+        + api.post_process(post_process.DoesNotRun, "git ls-remote")
+        + api.post_process(post_process.PropertyEquals, "new_rev", "cl_hash")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Tryjob for a Gerrit CL in a different repo (e.g. config/recipe presubmit)
+    # falls through to resolving default_ref.
+    yield (
+        api.buildbucket_util.test(
+            "non_matching_gerrit_change",
+            tryjob=True,
+            repo="integration",
+            change_number=54321,
+            patch_set=1,
+        )
+        + api.properties(allow_gerrit_changes=True)
+        + api.git.get_remote_branch_head("git ls-remote", "old_hash")
+        + api.post_process(post_process.DoesNotRunRE, r"resolve CL .*")
+        + api.post_process(post_process.MustRun, "git ls-remote")
         + api.post_process(post_process.PropertyEquals, "new_rev", "old_hash")
         + api.post_process(post_process.DropExpectation)
     )

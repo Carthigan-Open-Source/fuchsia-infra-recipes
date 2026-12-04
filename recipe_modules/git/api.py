@@ -1757,6 +1757,48 @@ class GitApi(recipe_api.RecipeApi):
         # heads has a maxiumum of 1 entry since `branch` is passed in.
         return next(iter(heads.values()), "")
 
+    def get_remote_ref(
+        self,
+        url: str,
+        ref: str,
+        step_name: str = "git ls-remote",
+        step_test_data: Callable[[], recipe_test_api.StepTestData] | None = None,
+    ) -> str:
+        """Get the commit SHA1 for an arbitrary remote ref (e.g. refs/changes/...).
+
+        Unlike `get_remote_branch_head`, this does not pass `--heads`, so it
+        works for non-branch refs such as Gerrit change refs. If the ref does
+        not exist remotely, return empty string.
+
+        Args:
+            url: Remote repository URL.
+            ref: Ref name to pass to `git ls-remote`.
+            step_name: Name of the step.
+            step_test_data: Callback returning test data.
+
+        Returns:
+            Commit SHA1 if the ref exists, otherwise empty string.
+        """
+        if not step_test_data:
+            step_test_data = lambda: self.m.raw_io.test_api.stream_output_text(
+                f"h3ll0\t{ref}"
+            )
+        step = self(
+            step_name,
+            "ls-remote",
+            url,
+            ref,
+            timeout=self.REMOTE_OPERATION_TIMEOUT,
+            stdout=self.m.raw_io.output_text(),
+            step_test_data=step_test_data,
+            trace=False,
+        )
+        stdout = step.stdout.strip()
+        step.presentation.logs["stdout"] = stdout
+        if not stdout:
+            return ""
+        return stdout.split()[0]
+
     def get_remote_tag(
         self,
         url: str,

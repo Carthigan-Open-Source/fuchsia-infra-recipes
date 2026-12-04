@@ -29,6 +29,10 @@ class GitTestApi(recipe_test_api.RecipeTestApi):
     ) -> recipe_test_api.TestData:
         return self.get_all_remote_branch_heads(step_name, {"arbitrary": revision})
 
+    def get_remote_ref(self, step_name: str, revision: str) -> recipe_test_api.TestData:
+        stdout = f"{revision}\tarbitrary" if revision else ""
+        return self.step_data(step_name, stdout=self.m.raw_io.output_text(stdout))
+
     def get_changed_files(
         self, step_name: str, files: Iterable[str]
     ) -> recipe_test_api.TestData:
