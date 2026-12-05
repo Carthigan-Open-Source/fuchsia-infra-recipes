@@ -730,6 +730,42 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             ),
         )
 
+    def make_change_details(
+        number: int,
+        project: str,
+        patchset: int,
+        *,
+        parent: str | None = None,
+        message_footers: str = "",
+        uploader: str | None = None,
+        extra_revisions: Mapping[str, dict[str, Any]] | None = None,
+    ) -> dict[str, Any]:
+        change_id = f"I{number:040d}"
+        rev_id = f"rev{number}"
+        commit: dict[str, Any] = {
+            "message": f"CL {number}\n\n{message_footers}Change-Id: {change_id}\n",
+        }
+        if parent is not None:
+            commit["parents"] = [{"commit": parent}]
+        revision: dict[str, Any] = {
+            "_number": patchset,
+            "ref": f"refs/changes/{number % 100:02d}/{number}/{patchset}",
+            "commit": commit,
+        }
+        if uploader is not None:
+            revision["uploader"] = {"email": uploader}
+        revisions = {rev_id: revision}
+        if extra_revisions:
+            revisions.update(extra_revisions)
+        return {
+            "_number": number,
+            "branch": "main",
+            "change_id": change_id,
+            "project": project,
+            "current_revision": rev_id,
+            "revisions": revisions,
+        }
+
     yield (
         api.buildbucket_util.test(
             "depends_on_untrusted_uploader",
@@ -1100,17 +1136,15 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "checkout.get change details",
             api.json.output(change(0, triggering_change, 7)),
         )
-        # A `Depends-on` dependency is resolved, and its own unsubmitted parents
-        # fetched, before the triggering change's unsubmitted parents.
-        parents_step = "checkout.fetch unsubmitted parent changes"
+        # The triggering change's unsubmitted parents are fetched before its
+        # `Depends-on` dependencies are resolved.
         if depends_on_ancestor:
             test_data += api.step_data(
                 f"checkout.get dependency status for fuchsia:{change_id(depends_on_ancestor)}",
                 api.json.output([ancestors[depends_on_ancestor - 1]]),
             )
-            parents_step += " (2)"
         return test_data + api.step_data(
-            parents_step,
+            "checkout.fetch unsubmitted parent changes",
             api.json.output(
                 {"changes": ancestors, "non_visible_changes": non_visible_changes}
             ),
@@ -1181,15 +1215,17 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.post_process(post_process.DropExpectation)
     )
 
-    # Cherry-picking applies only the triggering change itself, not its
-    # unsubmitted parents, so the parents must not be reported.
+    # Cherry-picking applies visible unsubmitted parents in bottom-up order
+    # before the triggering change, so they are reported in ResultDB sources.
     yield (
         api.buildbucket_util.test(
             "stacked_changes_cherry_picked", tryjob=True, repo="integration"
         )
         + api.properties(**{"$fuchsia/checkout": {"cherry_pick_patches": True}})
         + stacked_change_test_data(num_ancestors=2)
-        + api.post_check(check_resultdb_sources, [triggering_change])
+        + api.post_check(
+            check_resultdb_sources, [*ancestor_changes(2), triggering_change]
+        )
         + api.post_process(post_process.DropExpectation)
     )
 
@@ -1395,7 +1431,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             ),
         )
         + api.step_data(
-            "checkout.fetch unsubmitted parent changes",
+            "checkout.fetch unsubmitted parent changes (2)",
             api.json.output(
                 {
                     "changes": [
@@ -1408,6 +1444,181 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             ),
         )
         + api.post_check(check_resultdb_sources, [100, 150, triggering_change])
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # When rebasing a CL that lists `Depends-on` for both a parent (150) and
+    # its child (100), 150 is recorded both as an explicit patch and in 100's
+    # unsubmitted parents, so ResultDB sources must deduplicate it.
+    yield (
+        api.buildbucket_util.test(
+            "depends_on_stacked_parent_and_child_in_resultdb_sources",
+            tryjob=True,
+            repo="integration",
+        )
+        + api.step_data(
+            "checkout.get change details",
+            api.json.output(
+                make_change_details(
+                    triggering_change,
+                    "integration",
+                    7,
+                    message_footers=(
+                        f"Depends-on: fuchsia:{dep_parent_id}\n"
+                        f"Depends-on: fuchsia:I{'d' * 40}\n"
+                    ),
+                )
+            ),
+        )
+        + api.step_data(
+            f"checkout.get dependency status for fuchsia:{dep_parent_id}",
+            api.json.output([dep_change(150, 2, dep_parent_id, "darev", "fuchsia")]),
+        )
+        + api.step_data(
+            f"checkout.get dependency status for fuchsia:I{'d' * 40}",
+            api.json.output(
+                [dep_change(100, 9, "I" + "d" * 40, "drev", "fuchsia", ("darev",))]
+            ),
+        )
+        + api.step_data(
+            "checkout.fetch unsubmitted parent changes (3)",
+            api.json.output(
+                {
+                    "changes": [
+                        dep_change(
+                            100, 9, "I" + "d" * 40, "drev", "fuchsia", ("darev",)
+                        ),
+                        dep_change(150, 2, dep_parent_id, "darev", "fuchsia"),
+                    ]
+                }
+            ),
+        )
+        + api.post_check(check_resultdb_sources, [100, 150, triggering_change])
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # When a CL lists `Depends-on` for parent 150 (latest PS3) before child 100
+    # (based on 150 PS2 atop unsubmitted grandparent 160 PS1, which itself has
+    # `Depends-on: 170`), hitting `visited` on 150 must not drop 160 from
+    # ResultDB sources, must still resolve 160's `Depends-on: 170` in both
+    # rebase and cherry-pick modes, and must still cherry-pick 160 in
+    # cherry-pick mode.
+    dep_grandparent_dep = make_change_details(
+        170, "fuchsia", 4, uploader="nobody@google.com"
+    )
+    dep_grandparent = make_change_details(
+        160,
+        "fuchsia",
+        1,
+        message_footers=f"Depends-on: fuchsia:{dep_grandparent_dep['change_id']}\n",
+    )
+    stale_stack_step_data = (
+        api.step_data(
+            "checkout.get change details",
+            api.json.output(
+                make_change_details(
+                    triggering_change,
+                    "integration",
+                    7,
+                    message_footers=(
+                        f"Depends-on: fuchsia:{dep_parent_id}\n"
+                        f"Depends-on: fuchsia:I{'d' * 40}\n"
+                    ),
+                )
+            ),
+        )
+        + api.step_data(
+            f"checkout.get dependency status for fuchsia:{dep_parent_id}",
+            api.json.output(
+                [dep_change(150, 3, dep_parent_id, "darev_ps3", "fuchsia")]
+            ),
+        )
+        + api.step_data(
+            f"checkout.get dependency status for fuchsia:I{'d' * 40}",
+            api.json.output(
+                [dep_change(100, 9, "I" + "d" * 40, "drev", "fuchsia", ("darev_ps2",))]
+            ),
+        )
+        + api.step_data(
+            "checkout.fetch unsubmitted parent changes (3)",
+            api.json.output(
+                {
+                    "changes": [
+                        dep_change(
+                            100, 9, "I" + "d" * 40, "drev", "fuchsia", ("darev_ps2",)
+                        ),
+                        dep_change(
+                            150,
+                            2,
+                            dep_parent_id,
+                            "darev_ps2",
+                            "fuchsia",
+                            ("rev160",),
+                        ),
+                        dep_grandparent,
+                    ]
+                }
+            ),
+        )
+        + api.step_data(
+            f"checkout.get dependency status for fuchsia:{dep_grandparent_dep['change_id']}",
+            api.json.output([dep_grandparent_dep]),
+        )
+    )
+    yield (
+        api.buildbucket_util.test(
+            "depends_on_stacked_parent_different_patchset_in_resultdb_sources",
+            tryjob=True,
+            repo="integration",
+        )
+        + stale_stack_step_data
+        + api.post_process(
+            post_process.StepCommandContains,
+            "checkout.jiri patch (2)",
+            ["refs/changes/70/170/4"],
+        )
+        + api.post_check(
+            check_resultdb_sources, [100, 150, 160, 170, triggering_change]
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+    yield (
+        api.buildbucket_util.test(
+            "depends_on_stacked_parent_different_patchset_cherry_picked",
+            tryjob=True,
+            repo="integration",
+        )
+        + api.properties(**{"$fuchsia/checkout": {"cherry_pick_patches": True}})
+        + stale_stack_step_data
+        + api.post_process(
+            post_process.StepCommandContains,
+            "checkout.git fetch",
+            ["refs/changes/50/150/3"],
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "checkout.git fetch (2)",
+            ["refs/changes/70/170/4"],
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "checkout.git fetch (3)",
+            ["refs/changes/60/160/1"],
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "checkout.git fetch (4)",
+            ["refs/changes/00/100/9"],
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "checkout.git fetch (5)",
+            [f"refs/changes/{triggering_change % 100:02d}/{triggering_change}/7"],
+        )
+        + api.post_process(post_process.DoesNotRun, "checkout.git fetch (6)")
+        + api.post_check(
+            check_resultdb_sources, [100, 150, 160, 170, triggering_change]
+        )
         + api.post_process(post_process.DropExpectation)
     )
 
@@ -1499,5 +1710,256 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             api.json.output([dep_change(100, None, "I" + "d" * 40, "drev", "fuchsia")]),
         )
         + api.post_check(check_resultdb_sources, [triggering_change], is_dirty=True)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # A plain stack of three unsubmitted fuchsia changes (401 <- 402 <- 400)
+    # where the bottom parent (401) depends on a change on another host (403).
+    # Cherry-picking must apply 403, 401, 402, 400 in bottom-up order and
+    # create the workaround branch only once per project.
+    cross_host_dep = make_change_details(
+        403, "other-project", 2, uploader="nobody@google.com"
+    )
+    stack_root = make_change_details(
+        401,
+        "fuchsia",
+        3,
+        parent="submitted_base",
+        message_footers=f"Depends-on: other:{cross_host_dep['change_id']}\n",
+    )
+    stack_mid = make_change_details(402, "fuchsia", 4, parent="rev401")
+    stack_top = make_change_details(400, "fuchsia", 7, parent="rev402")
+    yield (
+        api.buildbucket_util.test(
+            "cherry_pick_patches_with_unsubmitted_parents",
+            tryjob=True,
+            git_repo="https://fuchsia.googlesource.com/fuchsia",
+        )
+        + api.properties(
+            **{
+                "$fuchsia/checkout": {
+                    "cherry_pick_patches": True,
+                }
+            },
+        )
+        + api.step_data(
+            "checkout.get change details",
+            api.json.output(stack_top),
+        )
+        + api.step_data(
+            "checkout.fetch unsubmitted parent changes",
+            api.json.output({"changes": [stack_top, stack_mid, stack_root]}),
+        )
+        + api.step_data(
+            f"checkout.get dependency status for other:{cross_host_dep['change_id']}",
+            api.json.output([cross_host_dep]),
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "checkout.git fetch",
+            [
+                "https://other.googlesource.com/other-project",
+                "refs/changes/03/403/2",
+            ],
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "checkout.git fetch (2)",
+            [
+                "https://fuchsia.googlesource.com/fuchsia",
+                "refs/changes/01/401/3",
+            ],
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "checkout.git fetch (3)",
+            [
+                "https://fuchsia.googlesource.com/fuchsia",
+                "refs/changes/02/402/4",
+            ],
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "checkout.git fetch (4)",
+            [
+                "https://fuchsia.googlesource.com/fuchsia",
+                "refs/changes/00/400/7",
+            ],
+        )
+        + api.post_process(post_process.DoesNotRun, "checkout.git fetch (5)")
+        + api.post_process(post_process.MustRun, "checkout.git checkout (2)")
+        + api.post_process(post_process.DoesNotRun, "checkout.git checkout (3)")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Triggering CL (500) depends on both the top CL (503) and an intermediate
+    # parent (502) of a three-CL stack (501 <- 502 <- 503) on another host.
+    # Visiting 502 while walking 503's stack must still walk 502's ancestor
+    # 501 so the later Depends-on lookup for 502 does not duplicate 502 or
+    # cherry-pick it before 501, and without issuing extra stack-fetch RPCs.
+    dep_root = make_change_details(
+        501, "other-project", 1, parent="submitted_other_base"
+    )
+    dep_mid = make_change_details(
+        502, "other-project", 2, parent="rev501", uploader="nobody@google.com"
+    )
+    dep_top = make_change_details(
+        503, "other-project", 3, parent="rev502", uploader="nobody@google.com"
+    )
+    trigger = make_change_details(
+        500,
+        "fuchsia",
+        7,
+        message_footers=(
+            f"Depends-on: other:{dep_top['change_id']}\n"
+            f"Depends-on: other:{dep_mid['change_id']}\n"
+        ),
+    )
+    yield (
+        api.buildbucket_util.test(
+            "cherry_pick_patches_depends_on_intermediate_parent",
+            tryjob=True,
+            git_repo="https://fuchsia.googlesource.com/fuchsia",
+        )
+        + api.properties(
+            **{
+                "$fuchsia/checkout": {
+                    "cherry_pick_patches": True,
+                }
+            },
+        )
+        + api.step_data(
+            "checkout.get change details",
+            api.json.output(trigger),
+        )
+        + api.step_data(
+            f"checkout.get dependency status for other:{dep_top['change_id']}",
+            api.json.output([dep_top]),
+        )
+        + api.step_data(
+            f"checkout.get dependency status for other:{dep_mid['change_id']}",
+            api.json.output([dep_mid]),
+        )
+        + api.step_data(
+            "checkout.fetch unsubmitted parent changes (2)",
+            api.json.output({"changes": [dep_top, dep_mid, dep_root]}),
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "checkout.git fetch",
+            [
+                "https://other.googlesource.com/other-project",
+                "refs/changes/01/501/1",
+            ],
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "checkout.git fetch (2)",
+            [
+                "https://other.googlesource.com/other-project",
+                "refs/changes/02/502/2",
+            ],
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "checkout.git fetch (3)",
+            [
+                "https://other.googlesource.com/other-project",
+                "refs/changes/03/503/3",
+            ],
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "checkout.git fetch (4)",
+            [
+                "https://fuchsia.googlesource.com/fuchsia",
+                "refs/changes/00/500/7",
+            ],
+        )
+        + api.post_process(post_process.DoesNotRun, "checkout.git fetch (5)")
+        + api.post_process(
+            post_process.DoesNotRun, "checkout.fetch unsubmitted parent changes (3)"
+        )
+        + api.post_process(post_process.MustRun, "checkout.git checkout (2)")
+        + api.post_process(post_process.DoesNotRun, "checkout.git checkout (3)")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Triggering CL (600) is based on PS4 of its stacked parent (601), while
+    # 601's latest patchset is PS5, and 600 also lists `Depends-on: 601`.
+    # Walking stacked parents before Depends-on footers must cherry-pick PS4
+    # (the revision 600 is actually based on), avoid applying 601 twice, and
+    # skip an extra stack-fetch RPC for 601.
+    parent_id = f"I{601:040d}"
+    parent_ps4 = {
+        "_number": 4,
+        "ref": "refs/changes/01/601/4",
+        "commit": {
+            "message": f"CL 601\n\nChange-Id: {parent_id}\n",
+            "parents": [{"commit": "submitted_base"}],
+        },
+    }
+    parent_multi_ps = make_change_details(
+        601,
+        "fuchsia",
+        5,
+        parent="submitted_base",
+        uploader="nobody@google.com",
+        extra_revisions={"rev601_ps4": parent_ps4},
+    )
+    child_on_older_ps = make_change_details(
+        600,
+        "fuchsia",
+        7,
+        parent="rev601_ps4",
+        message_footers=f"Depends-on: {parent_id}\n",
+    )
+    yield (
+        api.buildbucket_util.test(
+            "cherry_pick_patches_prefers_stacked_parent_patchset",
+            tryjob=True,
+            git_repo="https://fuchsia.googlesource.com/fuchsia",
+        )
+        + api.properties(
+            **{
+                "$fuchsia/checkout": {
+                    "cherry_pick_patches": True,
+                }
+            },
+        )
+        + api.step_data(
+            "checkout.get change details",
+            api.json.output(child_on_older_ps),
+        )
+        + api.step_data(
+            "checkout.fetch unsubmitted parent changes",
+            api.json.output({"changes": [child_on_older_ps, parent_multi_ps]}),
+        )
+        + api.step_data(
+            f"checkout.get dependency status for fuchsia:{parent_id}",
+            api.json.output([parent_multi_ps]),
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "checkout.git fetch",
+            [
+                "https://fuchsia.googlesource.com/fuchsia",
+                "refs/changes/01/601/4",
+            ],
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "checkout.git fetch (2)",
+            [
+                "https://fuchsia.googlesource.com/fuchsia",
+                "refs/changes/00/600/7",
+            ],
+        )
+        + api.post_process(post_process.DoesNotRun, "checkout.git fetch (3)")
+        + api.post_process(
+            post_process.DoesNotRun, "checkout.fetch unsubmitted parent changes (2)"
+        )
+        + api.post_process(post_process.MustRun, "checkout.git checkout")
+        + api.post_process(post_process.DoesNotRun, "checkout.git checkout (2)")
         + api.post_process(post_process.DropExpectation)
     )

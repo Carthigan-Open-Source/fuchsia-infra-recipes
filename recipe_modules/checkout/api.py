@@ -1056,8 +1056,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         patched_changes = []
         patched_changes_complete = True
 
-        # Reverse the patches so we apply the dependencies first.
-        for p in reversed(patches):
+        for p in patches:
             is_triggering_project = p["project"] == gerrit_change.project and (
                 self.m.gerrit.normalize_host(p["host"])
                 == self.m.gerrit.normalize_host(gerrit_change.host)
@@ -1112,8 +1111,10 @@ class CheckoutApi(recipe_api.RecipeApi):
                         patched_changes.append(patch_changes.change)
                     else:
                         patched_changes_complete = False
-                # Cherry-picking applies only the change itself, whereas
-                # rebasing a change also applies its unsubmitted parents.
+                # Cherry-picking applies visible unsubmitted parents as explicit
+                # entries in `patches`, so they are recorded above as each one
+                # is applied. Rebasing pulls unsubmitted parents implicitly via
+                # `jiri patch`, so record them here instead.
                 if not self._cherry_pick_patches:
                     patched_changes.extend(patch_changes.unsubmitted_parents)
                     if not patch_changes.parents_complete:
@@ -1450,12 +1451,18 @@ class CheckoutApi(recipe_api.RecipeApi):
         change_details: dict[str, Any],
         gerrit_host: str,
         patchset: int | None = None,
-        depends_on_patches: dict[tuple[str, str], list[dict[str, Any]]] | None = None,
+        visited: set[tuple[str, str, str, str]] | None = None,
         fetch_unsubmitted_changes: bool = True,
+        include_self: bool = True,
     ) -> list[dict[str, Any]]:
-        """
-        Walk through the `Depends-on` dependency graph to collect all the
-        dependencies.
+        """Walk a CL's dependency graph to collect patches in application order.
+
+        There are two kinds of dependencies walked here:
+        1. Unsubmitted Git parent CLs in the same Gerrit stack (always walked
+           for their own `Depends-on` footers; included only when
+           `self._cherry_pick_patches` is true).
+        2. Explicit `Depends-on` footer CLs (possibly in other repos/hosts),
+           which are always included.
 
         Args:
             change_details (Dict): A change detail dictionary returned from
@@ -1467,24 +1474,39 @@ class CheckoutApi(recipe_api.RecipeApi):
                 latest patchset if unset, so the latest patchset is used for all
                 dependencies but the triggering patchset is used for the CL that
                 triggered the build.
-            depends_on_patches (Dict): A dict of (gerrit_host, change_id) ->
-                list(patches). This is used for memoization search.
+            visited (Set): A set of (gerrit_host, project, branch, change_id)
+                keys already visited during DFS traversal, used to avoid
+                duplicate patches and infinite loops on circular dependencies.
+            fetch_unsubmitted_changes (bool): Whether to fetch and walk
+                unsubmitted parent CLs in this change's Gerrit stack.
+            include_self (bool): Whether to append this change after its
+                dependencies.
 
         Returns:
-            A list of patches this change depends on.
+            A deduplicated list of patches in application order (dependencies
+            first, then the change itself if `include_self` is True).
 
         Raises:
             StepFailure: A dependency is missing, ambiguous, or not trusted.
         """
 
-        if not depends_on_patches:
-            depends_on_patches = {}
+        if visited is None:
+            visited = set()
 
-        key = (gerrit_host, change_details["change_id"])
+        key = (
+            self.m.gerrit.normalize_host(gerrit_host.lower()),
+            change_details["project"],
+            change_details["branch"],
+            change_details["change_id"],
+        )
 
-        # We have checked this change, return early
-        if key in depends_on_patches:  # pragma: no cover
-            return depends_on_patches[key]
+        # We have already visited this change, return early.
+        if key in visited:
+            return []
+
+        # Mark this CL as visited before recursing to avoid infinite loops on
+        # circular dependencies and duplicate entries on diamonds.
+        visited.add(key)
 
         # Use the current patchset if unspecified.
         if patchset is None:
@@ -1505,11 +1527,85 @@ class CheckoutApi(recipe_api.RecipeApi):
         commit_message = current_rev["commit"]["message"]
         ref = current_rev["ref"]
 
-        # This effectively marks this CL as "seen" to avoid looping infinitely
-        # when encountering circular dependencies.
-        depends_on_patches[key] = []
+        patches = []
+        ancestors = []
+        parents_complete = True
 
-        # Add their dependencies
+        # 1. Walk unsubmitted Git parent CLs in the same stack before
+        # `Depends-on` footers so a parent also listed in `Depends-on` uses the
+        # exact patchset the child is based on (and skips an extra stack RPC).
+        if fetch_unsubmitted_changes:
+            unsubmitted_changes_info = self.m.gerrit.unsubmitted_changes_in_stack(
+                "fetch unsubmitted parent changes",
+                f"{change_details['project']}~{change_details['branch']}~{change_details['change_id']}",
+                query_params=[
+                    "LABELS",
+                    "ALL_REVISIONS",
+                    "ALL_COMMITS",
+                    "MESSAGES",
+                    "SUBMIT_REQUIREMENTS",
+                    "NON_VISIBLE_CHANGES",
+                ],
+                host=gerrit_host,
+                max_attempts=3,
+                test_data=self.m.json.test_api.output({"changes": []}),
+            ).json.output
+            # Unsubmitted parent changes that the build can't see can't be
+            # identified.
+            if unsubmitted_changes_info.get("non_visible_changes"):
+                parents_complete = False
+            rev_to_change_details = {}
+            for details in unsubmitted_changes_info["changes"]:
+                for revision in details["revisions"].keys():
+                    rev_to_change_details[revision] = details
+            # Walk Git ancestry directly (decoupled from `visited`) to collect
+            # all transitive unsubmitted parents in closest-first order for
+            # ResultDB metadata, then recurse in reverse (bottom-up) order so a
+            # `visited` hit on an intermediate parent at another patchset cannot
+            # skip deeper ancestors or their `Depends-on` footers.
+            ancestor_revs = []
+            revs_to_process = [current_rev]
+            while revs_to_process:
+                rev_details = revs_to_process.pop()
+                for parent in rev_details["commit"].get("parents", []):
+                    parent_change_details = rev_to_change_details.get(parent["commit"])
+                    if parent_change_details:
+                        parent_rev_details = parent_change_details["revisions"][
+                            parent["commit"]
+                        ]
+                        revs_to_process.append(parent_rev_details)
+                        ancestor_revs.append(
+                            (parent_change_details, parent_rev_details)
+                        )
+                        parent_change = self._gerrit_change_record(
+                            gerrit_host, parent_change_details, parent_rev_details
+                        )
+                        if parent_change:
+                            ancestors.append(parent_change)
+                        else:
+                            parents_complete = False
+
+            for parent_change_details, parent_rev_details in reversed(ancestor_revs):
+                patches.extend(
+                    self._recursively_collect_dependencies(
+                        parent_change_details,
+                        gerrit_host,
+                        patchset=parent_rev_details["_number"],
+                        visited=visited,
+                        # No need to fetch unsubmitted changes since they are
+                        # already collected in `ancestor_revs`.
+                        fetch_unsubmitted_changes=False,
+                        # When cherry-picking, each commit is applied
+                        # individually, so include unsubmitted parent changes
+                        # explicitly. Otherwise, `jiri patch` pulls stacked
+                        # parent changes automatically when patching the
+                        # top-level change, so only include the parent's own
+                        # dependencies.
+                        include_self=self._cherry_pick_patches,
+                    )
+                )
+
+        # 2. Walk explicit `Depends-on` footer dependencies.
         dependencies = self.m.gerrit_dependency_satisfy.read_depends_on_footers(
             commit_message, gerrit_host
         )
@@ -1576,103 +1672,38 @@ class CheckoutApi(recipe_api.RecipeApi):
                 )
 
             self._ensure_trusted(changes[0], host)
-            deps = self._recursively_collect_dependencies(
-                changes[0],
-                host,
-                # `patchset` is intentionally left unset because there's no
-                # mechanism to specify a particular patchset in `Depends-on`
-                # footers, so we always use the latest patchset of any
-                # dependencies.
-                patchset=None,
-                depends_on_patches=depends_on_patches,
-                fetch_unsubmitted_changes=True,
+            patches.extend(
+                self._recursively_collect_dependencies(
+                    changes[0],
+                    host,
+                    # `patchset` is intentionally left unset because there's no
+                    # mechanism to specify a particular patchset in `Depends-on`
+                    # footers, so we always use the latest patchset of any
+                    # dependencies.
+                    patchset=None,
+                    visited=visited,
+                )
             )
-            depends_on_patches[key].extend(deps)
 
-        ancestors = []
-        parents_complete = True
-        if fetch_unsubmitted_changes:
-            # In addition to dependencies of current change, we also check
-            # the dependencies of unsubmitted parent CLs and patch them
-            # when running CQ.
-            unsubmitted_changes_info = self.m.gerrit.unsubmitted_changes_in_stack(
-                "fetch unsubmitted parent changes",
-                f"{change_details['project']}~{change_details['branch']}~{change_details['change_id']}",
-                query_params=[
-                    "LABELS",
-                    "ALL_REVISIONS",
-                    "ALL_COMMITS",
-                    "MESSAGES",
-                    "SUBMIT_REQUIREMENTS",
-                    "NON_VISIBLE_CHANGES",
-                ],
-                host=gerrit_host,
-                max_attempts=3,
-                test_data=self.m.json.test_api.output({"changes": []}),
-            ).json.output
-            rev_to_change_details = {}
-            revs_to_process = [current_rev]
-            # Unsubmitted parent changes that the build can't see can't be
-            # identified.
-            if unsubmitted_changes_info.get("non_visible_changes"):
-                parents_complete = False
-            for details in unsubmitted_changes_info["changes"]:
-                for revision in details["revisions"].keys():
-                    rev_to_change_details[revision] = details
-            while len(revs_to_process) > 0:
-                rev_details = revs_to_process.pop()
-                parents = rev_details["commit"].get("parents", [])
-                for parent in parents:
-                    # Get the change details for the parent commit.
-                    parent_change_details = rev_to_change_details.get(
-                        parent["commit"], None
-                    )
-                    if parent_change_details:
-                        parent_rev_details = parent_change_details["revisions"][
-                            parent["commit"]
-                        ]
-                        revs_to_process.append(parent_rev_details)
-                        parent_change = self._gerrit_change_record(
-                            gerrit_host, parent_change_details, parent_rev_details
-                        )
-                        if parent_change:
-                            ancestors.append(parent_change)
-                        else:
-                            parents_complete = False
-                        deps = self._recursively_collect_dependencies(
-                            parent_change_details,
-                            gerrit_host,
-                            patchset=parent_rev_details["_number"],
-                            depends_on_patches=depends_on_patches,
-                            # No need to fetch unsubmitted changes since they
-                            # should be a subset of the unsubmitted changes of the
-                            # current change and thus should already be accounted
-                            # for.
-                            fetch_unsubmitted_changes=False,
-                        )
-                        # Add the deps except for the first one which is the
-                        # parent change itself since stacked parent changes are
-                        # already patched in when the top-level change is
-                        # patched in.
-                        depends_on_patches[key].extend(deps[1:])
-
-        patch = {
-            "host": f"https://{gerrit_host}",
-            "project": change_details["project"],
-            "ref": ref,
-        }
-        depends_on_patches[key].insert(0, patch)
-        self._patch_gerrit_changes[self._patch_key(host=gerrit_host, ref=ref)] = (
-            _PatchGerritChanges(
-                change=self._gerrit_change_record(
-                    gerrit_host, change_details, current_rev
-                ),
-                unsubmitted_parents=tuple(ancestors),
-                parents_complete=parents_complete,
+        if include_self:
+            self._patch_gerrit_changes[self._patch_key(host=gerrit_host, ref=ref)] = (
+                _PatchGerritChanges(
+                    change=self._gerrit_change_record(
+                        gerrit_host, change_details, current_rev
+                    ),
+                    unsubmitted_parents=tuple(ancestors),
+                    parents_complete=parents_complete,
+                )
             )
-        )
+            patches.append(
+                {
+                    "host": f"https://{gerrit_host}",
+                    "project": change_details["project"],
+                    "ref": ref,
+                }
+            )
 
-        return depends_on_patches[key]
+        return patches
 
     def _patch_key(self, host: str, ref: str) -> _PatchKey:
         """Returns a key that uniquely identifies a patch across Gerrit hosts."""

@@ -39,8 +39,10 @@ message InputProperties {
   // also apply all the commits from R1 to R2 and hence reset the checkout to
   // be based on revision R2. See https://fxbug.dev/87199 for more context.
   //
-  // Note that rebasing can apply a stack of patches, whereas cherry-picking
-  // will ignore any parent patches.
+  // When a CL sits atop unsubmitted parent CLs in Gerrit, cherry-picking
+  // applies those unsubmitted parents in bottom-up order before the CL itself.
+  // Parents that have already been submitted are not applied, even if they are
+  // newer than the checked-out revision.
   bool cherry_pick_patches = 3;
 
   // A custom prebuilt to download into
