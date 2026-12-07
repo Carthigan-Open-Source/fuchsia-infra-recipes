@@ -357,6 +357,8 @@
     "cmd": [],
     "name": "shared cache mount failed, falling back to clean local build",
     "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@cache_status@\"fallback\"@@@",
+      "@@@SET_BUILD_PROPERTY@fallback_reason@\"mount_failure\"@@@",
       "@@@SET_BUILD_PROPERTY@shared_cache_mount_failed@true@@@"
     ]
   },

@@ -121,8 +121,7 @@ message InputProperties {
   repeated string target_tests = 17;
 
   // Use shared cache for all the VMs in the same zone. Passed through to the
-  // child build. Forced to false if the "swarming" cache backend is selected
-  // (see cache_backend).
+  // child build.
   bool use_shared_cache = 18;
 
   // Cache key used for shared cache snapshots. Passed through to the child
@@ -137,24 +136,13 @@ message InputProperties {
   // the child build.
   int32 shared_cache_snapshots_per_disk = 21;
 
-  // Enable A/B experiment comparing shared cache against Swarming named cache
-  // on persistent secondary networked disks. When the Swarming named cache is
-  // selected, the child build runs on the "<builder>-subbuild-swarming"
-  // builder instead of "<builder>-subbuild". Only applies to tryjobs.
-  bool enable_swarming_cache_experiment = 22;
-
-  // Cache backend to force ("shared_cache" or "swarming"). If unset and
-  // enable_swarming_cache_experiment is true, a 50/50 split is used for tryjobs.
-  // Takes effect for CI builds as well as tryjobs.
-  string cache_backend = 23;
-
   // Seed to use for randomizing the order of tests in shards. Optional.
   // This is not usually passed in to builds, but it may be passed in to
   // reproduce a previously-used ordering.
-  optional int32 random_test_order_in_shards_seed = 24;
+  optional int32 random_test_order_in_shards_seed = 22;
 
   // Whether to only run the test shards that contain tests that produce
   // performance results. This is always enabled in perfcompare mode. If
   // the build has no perf shards, all shards are run.
-  bool perf_tests_only = 25;
+  bool perf_tests_only = 23;
 }

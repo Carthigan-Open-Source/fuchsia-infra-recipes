@@ -64,15 +64,13 @@ message InputProperties {
   // The GCS namespace to upload artifacts to. Defaults to the build ID.
   string upload_namespace = 9;
 
-  // Use shared cache for all the VMs in the same zone. Equivalent to setting
-  // cache_backend to "shared_cache"; ignored if cache_backend is "swarming".
+  // Use shared cache for all the VMs in the same zone.
   bool use_shared_cache = 10;
 
   reserved "use_gce_disks", "use_gcs_buckets";
 
-  // Cache key to use for shared cache lookup and creation. For the
-  // "swarming" cache backend, defaults to the builder name. For the
-  // "shared_cache" backend, if unset, the cache is keyed only by builder name.
+  // Cache key to use for shared cache lookup and creation. If unset, the cache
+  // is keyed only by builder name.
   string cache_key = 11;
 
   // Number of source disks to create for shared cache. Only used by CI builds,
@@ -83,26 +81,16 @@ message InputProperties {
   // builds, when saving the shared cache after a successful build.
   int32 shared_cache_snapshots_per_disk = 13;
 
-  // Cache backend to use for incremental builds ("shared_cache" or "swarming").
-  // If unset, defaults to "shared_cache" if use_shared_cache is set, otherwise
-  // no special cache backend is used.
-  string cache_backend = 14;
-
-  // Directory for networked disk (e.g. /mnt/networked-disk or
-  // /tmp/test-networked-disk). Only used if cache_backend is "swarming".
-  // Defaults to /mnt/networked-disk.
-  string networked_disk_dir = 15;
-
   // Whether to report this task and the artifacts it uploads to GCS to the
   // local BCID provenance server, so that provenance can be generated for them
   // (see go/bcid-for-luci). Best-effort: a bot without a provenance server
   // builds and uploads exactly as before.
-  bool bcid_provenance = 16;
+  bool bcid_provenance = 14;
 
   // Seed to use for randomizing the order of tests in shards. Optional.
   // This is not usually passed in to builds, but it may be passed in to
   // reproduce a previously-used ordering. If unset, the recipe may choose a
   // random seed. A value of 0 disables randomization. The seed used is reported
   // in an output property of the same name.
-  optional int32 random_test_order_in_shards_seed = 17;
+  optional int32 random_test_order_in_shards_seed = 15;
 }

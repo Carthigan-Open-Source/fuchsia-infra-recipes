@@ -167,14 +167,6 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
 
     path = None
     use_shared_cache = props.use_shared_cache
-    cache_backend = props.cache_backend
-    if cache_backend == "shared_cache":
-        use_shared_cache = True
-    elif not cache_backend and use_shared_cache:
-        cache_backend = "shared_cache"
-
-    swarming_target_dir = None
-    cipd_cache_dir = None
     integration_revision = None
 
     try:
@@ -182,105 +174,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
         build_failure = False
         checkout_succeeded = False
         cache_key = props.cache_key if props.cache_key else None
-        if cache_backend == "swarming":
-            use_shared_cache = False
-            effective_cache_key = cache_key or api.buildbucket.build.builder.builder
-            disk_root = props.networked_disk_dir or "/mnt/networked-disk"
-            swarming_cache_dir = api.path.cache_dir / "incremental"
-
-            compiler_size = None
-            for dim in api.buildbucket.swarming_bot_dimensions or []:
-                if dim.key == "compiler_size":
-                    compiler_size = dim.value
-                    break
-
-            cmd = [
-                "python3",
-                "-u",
-                api.resource("setup_networked_disk.py"),
-                "--disk-root",
-                disk_root,
-                "--cache-key",
-                effective_cache_key,
-                "--swarming-cache-dir",
-                swarming_cache_dir,
-            ]
-            if compiler_size:
-                cmd.extend(["--compiler-size", compiler_size])
-
-            step_res = None
-            try:
-                step_res = api.step(
-                    "setup networked disk cache",
-                    cmd,
-                    stdout=api.json.output(),
-                    step_test_data=lambda: api.json.test_api.output_stream(
-                        {
-                            "status": "success",
-                            "cache_status": "hit",
-                            "fallback": False,
-                            "fallback_reason": None,
-                            "target_dir": f"{disk_root}/swarming_caches/{effective_cache_key}",
-                            "pruned_count": 0,
-                            "free_gb": 500.0,
-                            "required_free_gb": 200,
-                            "is_warm": True,
-                            "is_large": False,
-                        }
-                    ),
-                )
-                setup_data = step_res.stdout or {}
-            except api.step.StepFailure:
-                setup_data = {
-                    "fallback": True,
-                    "fallback_reason": "setup_script_failed",
-                }
-
-            fallback = setup_data.get("fallback", False)
-            if fallback:
-                fallback_reason = setup_data.get(
-                    "fallback_reason", "networked_disk_unavailable"
-                )
-                cache_status = "fallback"
-                if step_res:
-                    step_res.presentation.status = api.step.WARNING
-                    step_res.presentation.step_text = (
-                        f"Fallback to local SSD: {fallback_reason}"
-                    )
-                    step_res.presentation.properties["cache_backend"] = "swarming"
-                    step_res.presentation.properties["cache_status"] = cache_status
-                    step_res.presentation.properties["fallback_reason"] = (
-                        fallback_reason
-                    )
-                else:
-                    fallback_step = api.step.empty(
-                        "setup networked disk cache failed, falling back to local SSD"
-                    )
-                    fallback_step.presentation.status = api.step.WARNING
-                    fallback_step.presentation.step_text = (
-                        f"Fallback to local SSD: {fallback_reason}"
-                    )
-                    fallback_step.presentation.properties["cache_backend"] = "swarming"
-                    fallback_step.presentation.properties["cache_status"] = cache_status
-                    fallback_step.presentation.properties["fallback_reason"] = (
-                        fallback_reason
-                    )
-            else:
-                cache_status = setup_data.get("cache_status", "miss")
-                fallback_reason = None
-                if setup_data.get("target_dir"):
-                    swarming_target_dir = api.path.cast_to_path(
-                        setup_data["target_dir"]
-                    )
-                    path = swarming_target_dir
-                    cipd_cache_dir = api.path.cast_to_path(disk_root) / ".cipd_cache"
-                req_free = setup_data.get("required_free_gb")
-                req_text = f" (min {req_free} GB)" if req_free else ""
-                step_res.presentation.step_text = f"Status: {cache_status} | Free: {setup_data.get('free_gb')} GB{req_text}"
-                step_res.presentation.properties["cache_backend"] = "swarming"
-                step_res.presentation.properties["cache_status"] = cache_status
-
-        elif use_shared_cache:
+        if use_shared_cache:
             try:
                 path = api.gce_disk_manager.PD_SSD_CACHE_DIR
                 integration_remote = (
@@ -301,21 +195,13 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
                     if is_manifest_commit
                     else (bb_input.gitiles_commit.ref or "refs/heads/main")
                 )
-                is_sticky = api.gce_disk_manager.mount_shared_cache(
+                api.gce_disk_manager.mount_shared_cache(
                     "mount shared cache",
                     api.buildbucket.build.builder.builder,
                     cache_key=cache_key,
                     integration_remote=integration_remote,
                     integration_ref=integration_ref,
                 )
-                if props.cache_backend:
-                    active_step = api.step.empty("shared cache active")
-                    active_step.presentation.properties["cache_backend"] = (
-                        "shared_cache"
-                    )
-                    active_step.presentation.properties["cache_status"] = (
-                        "sticky_hit" if is_sticky else "cold_mount"
-                    )
             except api.step.StepFailure:
                 fallback_step = api.step.empty(
                     "shared cache mount failed, falling back to clean local build"
@@ -323,14 +209,10 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
                 fallback_step.presentation.properties["shared_cache_mount_failed"] = (
                     True
                 )
-                if props.cache_backend:
-                    fallback_step.presentation.properties["cache_backend"] = (
-                        "shared_cache"
-                    )
-                    fallback_step.presentation.properties["cache_status"] = "fallback"
-                    fallback_step.presentation.properties["fallback_reason"] = (
-                        "mount_failure"
-                    )
+                fallback_step.presentation.properties["cache_status"] = "fallback"
+                fallback_step.presentation.properties["fallback_reason"] = (
+                    "mount_failure"
+                )
                 try:
                     api.gce_disk_manager.cleanup_shared_cache(
                         "cleanup failed shared cache"
@@ -340,30 +222,27 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
                 use_shared_cache = False
                 path = None
 
-        env = {"CIPD_CACHE_DIR": str(cipd_cache_dir)} if cipd_cache_dir else None
         try:
-            with api.context(env=env):
-                checkout = api.checkout.from_spec(
-                    spec.checkout,
-                    use_incremental_cache=spec.build.incremental,
-                    path=path,
-                    use_shared_cache=use_shared_cache,
-                    cache_inside_checkout=bool(swarming_target_dir),
-                    cache_type=(
-                        api.gce_disk_manager.cache_type if use_shared_cache else None
-                    ),
-                )
-                checkout_succeeded = True
-                integration_revision = checkout.integration_base_revision
-                res = build(
-                    api,
-                    props,
-                    spec,
-                    checkout,
-                    bb_input,
-                )
-                success = True
-                return res
+            checkout = api.checkout.from_spec(
+                spec.checkout,
+                use_incremental_cache=spec.build.incremental,
+                path=path,
+                use_shared_cache=use_shared_cache,
+                cache_type=(
+                    api.gce_disk_manager.cache_type if use_shared_cache else None
+                ),
+            )
+            checkout_succeeded = True
+            integration_revision = checkout.integration_base_revision
+            res = build(
+                api,
+                props,
+                spec,
+                checkout,
+                bb_input,
+            )
+            success = True
+            return res
         except api.step.InfraFailure:
             raise
         except api.step.StepFailure:
@@ -372,15 +251,11 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
     finally:
         # Determine the target path and cache architecture for disk telemetry:
         # - shared_cache: persistent disk mounted at MOUNT_PATH (/mnt/shared-cache)
-        # - swarming_networked_disk: persistent disk at /mnt/networked-disk/swarming_caches/<key>
         # - swarming_cache: incremental build tree in [CACHE]/incremental
         # - clean_build: checkout and build tree in [START_DIR]/fuchsia
         if use_shared_cache:
             arch = "shared_cache"
             target_path = api.gce_disk_manager.MOUNT_PATH
-        elif swarming_target_dir:
-            arch = "swarming_networked_disk"
-            target_path = swarming_target_dir
         elif spec.build.incremental:
             arch = "swarming_cache"
             target_path = api.path.cache_dir / "incremental"
@@ -1785,192 +1660,6 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.build.create_shards()
         + api.post_process(post_process.StepWarning, "save cache entry")
         + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        test("swarming_networked_disk_cache_hit", tryjob=False)
-        + properties(
-            run_tests=True,
-            incremental=True,
-            cache_backend="swarming",
-        )
-        + api.build.create_shards()
-        + api.post_process(post_process.PropertyEquals, "cache_backend", "swarming")
-        + api.post_process(post_process.PropertyEquals, "cache_status", "hit")
-        + api.post_process(
-            post_process.StepCommandContains,
-            "checkout.jiri init",
-            ["-cache", "/mnt/networked-disk/swarming_caches/builder/.jiri_cache"],
-        )
-        + api.post_process(
-            post_process.StepCommandDoesNotContain,
-            "checkout.jiri init",
-            ["-dissociate=true"],
-        )
-        + api.post_process(
-            post_process.StepEnvContains,
-            "checkout.jiri run-hooks",
-            {"CIPD_CACHE_DIR": "/mnt/networked-disk/.cipd_cache"},
-        )
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        test(
-            "swarming_networked_disk_cache_large_tier",
-            tryjob=False,
-        )
-        + api.buildbucket.build(
-            api.buildbucket.raw_swarming_build(
-                bot_dimensions=[
-                    common_pb2.StringPair(key="compiler_size", value="large")
-                ],
-            )
-        )
-        + properties(
-            run_tests=True,
-            cache_backend="swarming",
-        )
-        + api.step_data(
-            "setup networked disk cache",
-            api.json.output_stream(
-                {
-                    "status": "success",
-                    "cache_status": "hit",
-                    "fallback": False,
-                    "fallback_reason": None,
-                    "target_dir": "/mnt/networked-disk/swarming_caches/builder",
-                    "pruned_count": 0,
-                    "free_gb": 1200.0,
-                    "required_free_gb": 200,
-                    "is_warm": True,
-                    "is_large": True,
-                }
-            ),
-        )
-        + api.build.create_shards()
-        + api.post_process(post_process.PropertyEquals, "cache_backend", "swarming")
-        + api.post_process(post_process.PropertyEquals, "cache_status", "hit")
-        + api.post_process(
-            post_process.StepCommandContains,
-            "setup networked disk cache",
-            ["--compiler-size", "large"],
-        )
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        test("swarming_networked_disk_cache_miss", tryjob=False)
-        + properties(
-            run_tests=True,
-            cache_backend="swarming",
-        )
-        + api.step_data(
-            "setup networked disk cache",
-            api.json.output_stream(
-                {
-                    "status": "success",
-                    "cache_status": "miss",
-                    "fallback": False,
-                    "fallback_reason": None,
-                    "target_dir": "/mnt/networked-disk/swarming_caches/builder",
-                    "pruned_count": 0,
-                    "free_gb": 500.0,
-                }
-            ),
-        )
-        + api.build.create_shards()
-        + api.post_process(post_process.PropertyEquals, "cache_backend", "swarming")
-        + api.post_process(post_process.PropertyEquals, "cache_status", "miss")
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        test("swarming_networked_disk_cache_fallback", tryjob=False)
-        + properties(
-            run_tests=True,
-            cache_backend="swarming",
-        )
-        + api.step_data(
-            "setup networked disk cache",
-            api.json.output_stream(
-                {
-                    "status": "fallback",
-                    "cache_status": "fallback",
-                    "fallback": True,
-                    "fallback_reason": "networked_disk_insufficient_space",
-                    "target_dir": None,
-                    "pruned_count": 2,
-                    "free_gb": 80.0,
-                }
-            ),
-        )
-        + api.build.create_shards()
-        + api.post_process(post_process.PropertyEquals, "cache_backend", "swarming")
-        + api.post_process(post_process.PropertyEquals, "cache_status", "fallback")
-        + api.post_process(
-            post_process.PropertyEquals,
-            "fallback_reason",
-            "networked_disk_insufficient_space",
-        )
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        test("swarming_networked_disk_step_failure", tryjob=False)
-        + properties(
-            run_tests=True,
-            cache_backend="swarming",
-        )
-        + api.step_data("setup networked disk cache", retcode=1)
-        + api.build.create_shards()
-        + api.post_process(post_process.PropertyEquals, "cache_backend", "swarming")
-        + api.post_process(post_process.PropertyEquals, "cache_status", "fallback")
-        + api.post_process(
-            post_process.PropertyEquals,
-            "fallback_reason",
-            "setup_script_failed",
-        )
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        test("shared_cache_backend", tryjob=False)
-        + properties(
-            run_tests=True,
-            cache_backend="shared_cache",
-        )
-        + api.path.exists(
-            api.path.cast_to_path("/mnt/shared-cache/cache/.jiri_root"),
-            api.path.cast_to_path("/mnt/shared-cache/cache/integration/.git"),
-        )
-        + api.build.create_shards()
-        + api.post_process(post_process.PropertyEquals, "cache_backend", "shared_cache")
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        test("shared_cache_backend_fallback", tryjob=False)
-        + properties(
-            run_tests=True,
-            cache_backend="shared_cache",
-        )
-        + api.step_data(
-            "mount shared cache.mount cache directory",
-            times_out_after=601,
-        )
-        + api.step_data(
-            "mount shared cache.mount clean cache directory",
-            retcode=1,
-        )
-        + api.step_data("cleanup failed shared cache", retcode=1)
-        + api.build.create_shards()
-        + api.post_process(post_process.PropertyEquals, "cache_backend", "shared_cache")
-        + api.post_process(post_process.PropertyEquals, "cache_status", "fallback")
-        + api.post_process(
-            post_process.PropertyEquals, "fallback_reason", "mount_failure"
-        )
         + api.post_process(post_process.DropExpectation)
     )
 
