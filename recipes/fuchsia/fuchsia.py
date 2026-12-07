@@ -894,21 +894,8 @@ def run_with_prebuilt_artifacts(
 def filter_perf_tasks(
     api: DEPS, shards: list[Shard], tasks: list[TaskRequest]
 ) -> list[TaskRequest]:
-    """Returns the tasks for perf shards.
-
-    If the build has no perf shards, for example because testsharder doesn't
-    put perf tests in separate shards for this builder, all the tasks are
-    returned.
-    """
+    """Returns the tasks for perf shards."""
     perf_shard_names = {shard.name for shard in shards if shard.is_perf}
-    # TODO(b/576280298): Remove this fallback once testsharder's
-    # `disable_separate_perf_shards` option is removed and every build puts
-    # perf tests in separate shards.
-    if not perf_shard_names:
-        api.step.empty(
-            "filter perf tests", step_text="no perf shards, running all tasks"
-        )
-        return tasks
     kept_tasks = []
     skipped_task_names = []
     for task in tasks:
@@ -2940,7 +2927,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
     )
 
-    # With perf_tests_only, all shards are run if none of them contain perf
+    # With perf_tests_only, no shards are run if none of them contain perf
     # tests.
     yield (
         api.buildbucket_util.test("perf_tests_only_without_perf_shards")
@@ -2949,14 +2936,30 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             perf_tests_only=True,
             mock_generate_filtered_files=True,
         )
-        + test_step_data(id="610", shard_name="QEMU")
         + api.subbuild.child_build_steps(builds=[child_build])
+        + api.step_data(
+            "build.download test orchestration inputs.load shards",
+            api.file.read_json(
+                [
+                    {
+                        "name": "QEMU",
+                        "skippable": False,
+                        "env_name": "QEMU-x64",
+                        "environment": {
+                            "dimensions": {"device_type": "QEMU", "cpu": "x64"}
+                        },
+                        "host_cpu": "x64",
+                        "tests": [{"name": "test1"}],
+                    }
+                ]
+            ),
+        )
         + api.post_process(
             post_process.StepTextEquals,
             "filter perf tests",
-            "no perf shards, running all tasks",
+            "running 0 of 1 tasks",
         )
-        + api.post_process(post_process.MustRun, "launch/collect.0.collect")
+        + api.post_process(post_process.DoesNotRun, "launch/collect.0.collect")
         + api.post_process(post_process.DropExpectation)
     )
 
