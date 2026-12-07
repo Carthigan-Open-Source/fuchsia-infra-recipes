@@ -3431,8 +3431,8 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         single_qemu_shard_test(
-            "synthetic_test_noted_as_failure",
-            status="FAILURE",
+            "synthetic_test_fails_when_failure_mode_pass",
+            status="INFRA_FAILURE",
         )
         + api.testing.test_step_data(
             shard_name="fuchsia-0000",
@@ -3446,18 +3446,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 ),
             },
         )
-        + api.post_process(
-            post_process.StepFailure,
-            "failures.fuchsia-0000.attempt 0 (fail).failed: hello",
-        )
-        + api.post_process(
-            post_process.StepFailure,
-            "failures.fuchsia-0000.attempt 0 (fail).failed: synthetic_check",
-        )
-        + api.post_process(
-            post_process.SummaryMarkdown,
-            "2 tests failed:\n\n- `hello`\n- `synthetic_check`",
-        )
+        + api.expect_exception("ValueError")
         + api.post_process(post_process.DropExpectation)
     )
 

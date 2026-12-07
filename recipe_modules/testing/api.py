@@ -462,14 +462,20 @@ class FuchsiaTestResults:
             self._exonerated_name_to_tests = collections.defaultdict(list)
             self._fail_name_to_tests = collections.defaultdict(list)
             self._all_name_to_tests = collections.defaultdict(list)
-            failure_names = {f["name"] for f in self.failure_mode_failures}
             for test in self.summary.get("tests") or ():
-                name = test["name"]
-                if (
-                    name in failure_names
-                    or name.removeprefix("testing_failure_mode/") in failure_names
-                ):
+                # Skip synthetic tefmocheck tests when failure_mode is present.
+                # TODO(b/527958327): Always skip is_testing_failure_mode once
+                # legacy tefmocheck mocks/binaries all populate failure_mode.
+                if self.failure_mode and test.get("is_testing_failure_mode"):
+                    if self.failure_mode.get("result") == "PASS" and test[
+                        "result"
+                    ] not in (self._TEST_RESULT_PASS, self._TEST_RESULT_SKIP):
+                        raise ValueError(
+                            f"tefmocheck test {test['name']!r} had result "
+                            f"{test['result']!r} despite failure_mode.result == 'PASS'"
+                        )
                     continue
+                name = test["name"]
                 self._all_name_to_tests[name].append(test)
                 if test["result"] == self._TEST_RESULT_PASS:
                     self._pass_name_to_tests[test["name"]].append(test)
