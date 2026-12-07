@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 from google.protobuf import json_format, struct_pb2
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.go.fuchsia.dev.shac_project.shac.internal.sarif import sarif as sarif_pb2
 from PB.recipe_modules.fuchsia.shac.tests.full import InputProperties
@@ -30,6 +30,7 @@ INLINE_PROPERTIES_PROTO = """
 message InputProperties {
     bool no_all = 1;
     bool run_tests = 2;
+    string diff_base = 3;
 }
 """
 
@@ -60,6 +61,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         shac_path=shac_path,
         runtime_vars={"foo": "bar", "baz": "quux"},
         all_files=not props.no_all,
+        diff_base=props.diff_base or None,
     )
     if props.run_tests:
         api.shac.test(
@@ -134,6 +136,22 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.buildbucket_util.test("affected_only")
         + api.properties(InputProperties(no_all=True))
+    )
+
+    yield (
+        api.buildbucket_util.test("affected_only_with_diff_base")
+        + api.properties(InputProperties(no_all=True, diff_base="HEAD~1"))
+        + api.post_check(
+            post_process.StepCommandContains,
+            "shac check",
+            ["--diff-base=HEAD~1"],
+        )
+        + api.post_check(
+            post_process.StepCommandDoesNotContain,
+            "shac check",
+            ["--all"],
+        )
+        + api.post_process(post_process.DropExpectation)
     )
 
     yield api.buildbucket_util.test(

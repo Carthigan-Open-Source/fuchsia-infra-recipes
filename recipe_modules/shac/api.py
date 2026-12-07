@@ -52,6 +52,7 @@ class ShacApi(recipe_api.RecipeApi):
         emit_comments: bool = True,
         test_id_prefix: str | None = None,
         all_files: bool = True,
+        diff_base: str | None = None,
     ) -> None:
         """Runs `shac check` and uploads results to ResultDB and Gerrit.
 
@@ -65,6 +66,7 @@ class ShacApi(recipe_api.RecipeApi):
             test_id_prefix (str): Optional prefix to add to ResultDB test IDs.
             all_files (bool): Whether to pass --all to run on all files instead of
               only affected files.
+            diff_base (str): Optional git revision to pass via `--diff-base`.
         """
         cmd = [
             shac_path,
@@ -89,6 +91,8 @@ class ShacApi(recipe_api.RecipeApi):
             # interfaces with, so it can't be assumed that new findings can only
             # show up in affected files.
             common_args.append("--all")
+        if diff_base:
+            common_args.append(f"--diff-base={diff_base}")
 
         cmd.extend(self._var_args(runtime_vars))
         cmd.extend(common_args)

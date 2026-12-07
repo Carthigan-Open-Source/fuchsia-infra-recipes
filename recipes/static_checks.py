@@ -129,6 +129,9 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
                     env={"FUCHSIA_DIR": checkout.root_dir}
                 ),
             ):
+                is_triggering_repo = project_dir == gerrit_project or (
+                    project_dir == "." and gerrit_project == "fuchsia"
+                )
                 api.shac.check(
                     root=checkout.root_dir / project_dir,
                     shac_path=build_results.tool("shac"),
@@ -138,16 +141,18 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
                         )
                     },
                     show_repro_cmd=False,
-                    # Only emit comments for findings in the triggering repo.
-                    emit_comments=(
-                        props.emit_gerrit_comments
-                        and (
-                            project_dir == gerrit_project
-                            or (project_dir == "." and gerrit_project == "fuchsia")
-                        )
-                    ),
+                    # Only emit comments and scope the diff base for the
+                    # triggering repo. Non-triggering repos are untouched at an
+                    # already-submitted commit (or patched via Depends-on),
+                    # where auto-detection handles them correctly while
+                    # --diff-base=HEAD~1 would check an unrelated submitted
+                    # commit.
+                    emit_comments=props.emit_gerrit_comments and is_triggering_repo,
                     test_id_prefix=(project_dir + "/" if project_dir != "." else None),
                     all_files=all_files,
+                    diff_base=(
+                        "HEAD~1" if (not all_files and is_triggering_repo) else None
+                    ),
                 )
 
 
@@ -234,15 +239,59 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.buildbucket_util.test("default_cq", tryjob=True)
         + props(additional_shac_project_dirs=["vendor/foo"])
+        + api.post_check(
+            post_process.StepCommandDoesNotContain,
+            "run shac checks.shac check",
+            ["--diff-base=HEAD~1"],
+        )
+        + api.post_check(
+            post_process.StepCommandDoesNotContain,
+            "run shac checks in vendor/foo.shac check",
+            ["--diff-base=HEAD~1"],
+        )
     )
 
     yield (
         api.buildbucket_util.test("affected_only_cq", tryjob=True)
         + props(
+            additional_shac_project_dirs=["vendor/foo"],
             do_not_rebase_patch=True,
             affected_files_only=True,
             emit_gerrit_comments=True,
         )
+        + api.post_check(
+            post_process.StepCommandContains,
+            "run shac checks.shac check",
+            ["--diff-base=HEAD~1"],
+        )
+        + api.post_check(
+            post_process.StepCommandDoesNotContain,
+            "run shac checks in vendor/foo.shac check",
+            ["--diff-base=HEAD~1"],
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "affected_only_subrepo_cq", repo="vendor/foo", tryjob=True
+        )
+        + props(
+            additional_shac_project_dirs=["vendor/foo"],
+            do_not_rebase_patch=True,
+            affected_files_only=True,
+            emit_gerrit_comments=True,
+        )
+        + api.post_check(
+            post_process.StepCommandDoesNotContain,
+            "run shac checks.shac check",
+            ["--diff-base=HEAD~1"],
+        )
+        + api.post_check(
+            post_process.StepCommandContains,
+            "run shac checks in vendor/foo.shac check",
+            ["--diff-base=HEAD~1"],
+        )
+        + api.post_process(post_process.DropExpectation)
     )
 
     yield (
