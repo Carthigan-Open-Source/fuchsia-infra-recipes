@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -100,6 +100,10 @@ message InputProperties {
 
     // Property used within this test only, not in the software-under-test.
     bool record_shard_to_failed_tests = 14;
+
+    repeated string prior_exonerated_tests = 15;
+
+    repeated string skipped_shard_tests = 16;
 }
 """
 
@@ -203,7 +207,11 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
             results_with_cl=final_results,
             runs_per_shard=1,
         )
-    metrics = api.testing.testing_metrics(testing_tasks)
+    metrics = api.testing.testing_metrics(
+        testing_tasks,
+        prior_exonerated_tests=props.prior_exonerated_tests,
+        skipped_shard_tests=props.skipped_shard_tests,
+    )
     if props.record_shard_to_failed_tests:
         step = api.step.empty("record shard_to_failed_tests")
         step.presentation.properties["shard_to_failed_tests"] = (
@@ -3647,4 +3655,167 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         target_arch="x64",
         expected_os="linux",
         expected_cpu="arm64",
+    )
+
+    def exoneration_prior_test(
+        name: str,
+        *,
+        prior_exonerated_tests: Sequence[str],
+        skipped_shard_tests: Sequence[str],
+        executed_tests: Mapping[str, api.testing.TestSpec] | Sequence[str] = (),
+        test_status: str = "PASS",
+        record_shard_to_failed_tests: bool = False,
+        status: str = "SUCCESS",
+    ) -> recipe_test_api.TestData:
+        step_kwargs: dict[str, Any] = {}
+        if isinstance(executed_tests, Mapping):
+            step_kwargs["tests"] = executed_tests
+        elif executed_tests:
+            step_kwargs["test_status"] = test_status
+            step_kwargs["tests"] = list(executed_tests)
+
+        return (
+            api.buildbucket_util.test(name, tryjob=True, status=status)
+            + api.properties(
+                InputProperties(
+                    resultdb_sources=sample_resultdb_sources,
+                    record_shard_to_failed_tests=record_shard_to_failed_tests,
+                    prior_exonerated_tests=prior_exonerated_tests,
+                    skipped_shard_tests=skipped_shard_tests,
+                ),
+                **{
+                    "$fuchsia/testing": {
+                        "exoneration_mode": "ACTIVE",
+                        "max_exonerated_tests": 2,
+                    },
+                },
+            )
+            + api.testsharder.execute(
+                "load test shards",
+                shards=[
+                    api.testsharder.shard(
+                        name="fuchsia-0000",
+                        dimensions=dict(device_type="QEMU"),
+                    ),
+                ],
+            )
+            + api.testing.task_retry_step_data(
+                [
+                    api.swarming.task_result(
+                        id="610",
+                        name="fuchsia-0000",
+                        outputs=test_task_outputs,
+                    ),
+                ],
+                iteration=0,
+            )
+            + api.testing.test_step_data(
+                shard_name="fuchsia-0000",
+                iteration=0,
+                **step_kwargs,
+            )
+        )
+
+    yield (
+        exoneration_prior_test(
+            "exoneration_active_prior_skipped_within_cap",
+            prior_exonerated_tests=["prior_1", "prior_2"],
+            skipped_shard_tests=["prior_1", "prior_2"],
+        )
+        + api.post_process(
+            post_process.PropertyEquals,
+            "exoneration_summary",
+            {
+                "mode": "active",
+                "candidate_tests": ["prior_1", "prior_2"],
+                "candidate_count": 2,
+                "cap_exceeded": False,
+                "aborted_early": False,
+                "would_exonerate_build": True,
+            },
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        exoneration_prior_test(
+            "exoneration_active_prior_filtered_out_retained",
+            prior_exonerated_tests=["prior_1"],
+            skipped_shard_tests=[],
+            executed_tests={"other_fail": api.testing.TestSpec(status="PASS")},
+        )
+        + api.post_process(
+            post_process.PropertyEquals,
+            "exoneration_summary",
+            {
+                "mode": "active",
+                "candidate_tests": ["prior_1"],
+                "candidate_count": 1,
+                "cap_exceeded": False,
+                "aborted_early": False,
+                "would_exonerate_build": True,
+            },
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        exoneration_prior_test(
+            "exoneration_active_prior_and_current_exceeds_cap",
+            prior_exonerated_tests=["prior_1", "prior_2"],
+            skipped_shard_tests=["prior_1", "prior_2"],
+            executed_tests=["new_flaky"],
+            test_status="EXONERATED",
+            record_shard_to_failed_tests=True,
+            status="FAILURE",
+        )
+        + api.post_process(
+            post_process.PropertyEquals,
+            "exoneration_summary",
+            {
+                "mode": "active",
+                "candidate_tests": ["new_flaky", "prior_1", "prior_2"],
+                "candidate_count": 3,
+                "cap_exceeded": True,
+                "aborted_early": False,
+                "would_exonerate_build": False,
+            },
+        )
+        + api.post_process(
+            post_process.PropertyEquals,
+            "shard_to_failed_tests",
+            {
+                "fuchsia-0000": ["new_flaky"],
+            },
+        )
+        + api.post_process(
+            post_process.SummaryMarkdownRE,
+            r"3 tests exonerated in ResultDB \(exceeds max_exonerated_tests=2\)",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        exoneration_prior_test(
+            "exoneration_active_prior_rerun_and_passed_dropped",
+            prior_exonerated_tests=["prior_1", "prior_2"],
+            skipped_shard_tests=["prior_2"],
+            executed_tests={
+                "prior_1": api.testing.TestSpec(status="PASS"),
+                "new_flaky": api.testing.TestSpec(status="EXONERATED"),
+            },
+        )
+        + api.post_process(
+            post_process.PropertyEquals,
+            "exoneration_summary",
+            {
+                "mode": "active",
+                "candidate_tests": ["new_flaky", "prior_2"],
+                "candidate_count": 2,
+                "cap_exceeded": False,
+                "aborted_early": False,
+                "would_exonerate_build": True,
+            },
+        )
+        + api.post_process(post_process.DropExpectation)
     )

@@ -28,6 +28,7 @@ reports the results.
 from __future__ import annotations
 
 import datetime
+import json
 import re
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from contextlib import nullcontext
@@ -83,7 +84,10 @@ from RECIPE_MODULES.fuchsia import (
 from RECIPE_MODULES.fuchsia.build.orchestration_inputs import TestOrchestrationInputs
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.fuchsia.swarming_retry.api import TaskTracker
-from RECIPE_MODULES.fuchsia.testing.api import FuchsiaTestResults
+from RECIPE_MODULES.fuchsia.testing.api import (
+    EXONERATION_SUMMARY_PROPERTY,
+    FuchsiaTestResults,
+)
 from RECIPE_MODULES.fuchsia.testsharder.api import Shard
 from RECIPE_MODULES.recipe_engine import (
     buildbucket as buildbucket_module,
@@ -162,6 +166,7 @@ FAILED_TESTS_PROPERTY = "failed_test_names"
 SHARDS_WITH_TEFMOCHECK_FAILURES_PROPERTY = "shards_with_tefmocheck_failures"
 SHARDS_WITH_MASS_FAILURES_PROPERTY = "shards_with_mass_failures"
 FAILURE_MODES_PROPERTY = "failure_modes"
+TESTING_PROPERTY = "$fuchsia/testing"
 RANDOM_TEST_ORDER_IN_SHARDS_SEED_PROPERTY = "random_test_order_in_shards_seed"
 RANDOM_TEST_ORDER_IN_SHARDS_FRACTION_PROPERTY = "random_test_order_in_shards_fraction"
 
@@ -250,6 +255,12 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
                     presentation.properties["all_tests_passed_on_reused_subbuild"] = (
                         True
                     )
+                    if (
+                        exoneration_summary := get_exoneration_summary(output_build)
+                    ) is not None:
+                        presentation.properties[EXONERATION_SUMMARY_PROPERTY] = (
+                            exoneration_summary
+                        )
                 build_url = f"https://ci.chromium.org/b/{output_build.id}"
                 return RawResult(
                     summary_markdown=output_build.summary_markdown
@@ -382,19 +393,24 @@ def run_tests_on_previous_child_build_in_subbuild(
 ) -> tuple[build_pb2.Build, bool]:
     with api.step.nest("run tests reusing previous child build") as presentation:
         builder_name = api.buildbucket.build.builder.builder
+        extra_properties = json_format.MessageToDict(
+            InputProperties(
+                child_build_id=str(child_build_id),
+                previous_build_id=str(previous_build_id),
+                skip_building_fuchsia_on_cq_retry=True,
+                skip_test_shards_on_cq_retry=skip_test_shards_on_cq_retry,
+                only_run_previously_failed_tests=only_run_previously_failed_tests,
+            ),
+            preserving_proto_field_name=True,
+        )
+        # Forward $fuchsia/testing overrides (e.g. from led edits) to the
+        # retry subbuild without exposing it via subbuild's global allowlist.
+        if (testing_props := api.properties.thaw().get(TESTING_PROPERTY)) is not None:
+            extra_properties[TESTING_PROPERTY] = testing_props
         builds = api.subbuild.launch(
             [builder_name],
             presentation,
-            extra_properties=json_format.MessageToDict(
-                InputProperties(
-                    child_build_id=str(child_build_id),
-                    previous_build_id=str(previous_build_id),
-                    skip_building_fuchsia_on_cq_retry=True,
-                    skip_test_shards_on_cq_retry=skip_test_shards_on_cq_retry,
-                    only_run_previously_failed_tests=only_run_previously_failed_tests,
-                ),
-                preserving_proto_field_name=True,
-            ),
+            extra_properties=extra_properties,
             experiments=api.buildbucket.build.input.experiments,
             include_sub_invs=False,  # keep the results of the parent and child builds isolated
         )
@@ -1027,7 +1043,31 @@ def run_test_steps(
         enable_exoneration=enable_exoneration,
     )
 
-    testing_metrics = api.testing.testing_metrics(testing_tasks)
+    prior_exonerated_tests = (
+        get_active_exonerated_tests(previous_build)
+        if should_skip_passed_test_shards
+        and previous_build
+        and not should_run_all_tests
+        and (
+            skipped_shards
+            or (props.only_run_previously_failed_tests and shard_to_failed_tests_map)
+        )
+        else []
+    )
+    # Read summary_if_skipped rather than shard.tests: test_filterer removes
+    # re-executed tests from summary_if_skipped while leaving shard.tests unfiltered.
+    skipped_shard_tests = {
+        t["name"]
+        for shard in skipped_shards
+        for t in ((shard.summary_if_skipped or {}).get("tests") or ())
+        if t.get("name")
+    }
+
+    testing_metrics = api.testing.testing_metrics(
+        testing_tasks,
+        prior_exonerated_tests=prior_exonerated_tests,
+        skipped_shard_tests=skipped_shard_tests,
+    )
 
     # Expose these so tools can be used to re-run these failed tests/shards.
     with api.step.nest("record failed shard test metrics") as presentation:
@@ -1079,6 +1119,23 @@ def run_test_steps(
         + testing_metrics.successful_results
         + testing_metrics.exonerated_results
     ), testing_tasks
+
+
+def get_exoneration_summary(build: build_pb2.Build) -> dict[str, Any] | None:
+    """Returns the exoneration summary output property from build, if present."""
+    if EXONERATION_SUMMARY_PROPERTY not in build.output.properties:
+        return None
+    return json_format.MessageToDict(
+        build.output.properties[EXONERATION_SUMMARY_PROPERTY]
+    )
+
+
+def get_active_exonerated_tests(build: build_pb2.Build) -> list[str]:
+    """Returns candidate tests actively exonerated in build."""
+    summary = get_exoneration_summary(build)
+    if not summary or summary.get("mode") != "active":
+        return []
+    return list(summary.get("candidate_tests") or ())
 
 
 def get_shard_to_failed_tests_map(build: build_pb2.Build) -> dict[str, list[str]]:
@@ -3367,6 +3424,365 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             post_process.PropertyEquals,
             SHARDS_WITH_TEFMOCHECK_FAILURES_PROPERTY,
             [_TESTING_SHARD_NAME],
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    def build_with_exoneration_summary(
+        base_build: build_pb2.Build,
+        *,
+        mode: str,
+        candidate_tests: list[str],
+        would_exonerate_build: bool = False,
+    ) -> build_pb2.Build:
+        build_copy = build_pb2.Build()
+        build_copy.CopyFrom(base_build)
+        build_copy.output.properties.update(
+            {
+                EXONERATION_SUMMARY_PROPERTY: {
+                    "mode": mode,
+                    "candidate_tests": candidate_tests,
+                    "candidate_count": len(candidate_tests),
+                    "cap_exceeded": False,
+                    "aborted_early": False,
+                    "would_exonerate_build": would_exonerate_build,
+                }
+            }
+        )
+        return build_copy
+
+    def testing_properties() -> recipe_test_api.TestData:
+        return api.properties(
+            **{
+                "$fuchsia/testing": {
+                    "exoneration_mode": "ACTIVE",
+                    "max_exonerated_tests": 2,
+                },
+            }
+        )
+
+    subbuild_with_active_exoneration = build_with_exoneration_summary(
+        subbuild_that_skips_passed_test_shards,
+        mode="active",
+        candidate_tests=["flaky_test"],
+        would_exonerate_build=True,
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "reused_subbuild_propagates_exoneration",
+            tryjob=True,
+        )
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            skip_building_fuchsia_on_cq_retry=True,
+            skip_test_shards_on_cq_retry=True,
+        )
+        + api.buildbucket.simulated_search_results(
+            [previous_build_with_failed_tests],
+            step_name="check if building fuchsia can be skipped.buildbucket.search",
+        )
+        + api.subbuild.child_build_steps(
+            builds=[subbuild_with_active_exoneration],
+            launch_step="run tests reusing previous child build",
+            collect_step="run tests reusing previous child build",
+        )
+        + api.post_process(
+            post_process.PropertyEquals,
+            EXONERATION_SUMMARY_PROPERTY,
+            {
+                "mode": "active",
+                "candidate_tests": ["flaky_test"],
+                "candidate_count": 1,
+                "cap_exceeded": False,
+                "aborted_early": False,
+                "would_exonerate_build": True,
+            },
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "subbuild_passes_through_testing_property",
+            tryjob=True,
+        )
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            skip_building_fuchsia_on_cq_retry=True,
+            skip_test_shards_on_cq_retry=True,
+        )
+        + api.properties(
+            **{
+                "$fuchsia/testing": {
+                    "exoneration_mode": "ACTIVE",
+                    "max_exonerated_tests": 3,
+                },
+                "$recipe_engine/led": LedInputProperties(
+                    led_run_id="led/user_example.com/abc123",
+                ),
+            }
+        )
+        + api.buildbucket.simulated_search_results(
+            [previous_build_with_failed_tests],
+            step_name="check if building fuchsia can be skipped.buildbucket.search",
+        )
+        + api.subbuild.child_build_steps(
+            builds=[subbuild_that_skips_passed_test_shards],
+            launch_step="run tests reusing previous child build",
+            collect_step="run tests reusing previous child build",
+        )
+        + api.post_check(
+            lambda check, steps: check(
+                json.loads(
+                    steps["run tests reusing previous child build.schedule"].stdin
+                )["requests"][0]["scheduleBuild"]["properties"].get(TESTING_PROPERTY)
+                == {
+                    "exoneration_mode": "ACTIVE",
+                    "max_exonerated_tests": 3,
+                }
+            )
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    previous_build_with_active_exoneration = build_with_exoneration_summary(
+        previous_build_with_failed_tests,
+        mode="active",
+        candidate_tests=["test1"],
+        would_exonerate_build=False,
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "cq_retry_preserves_prior_exonerated_tests_within_cap",
+            tryjob=True,
+        )
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            skip_building_fuchsia_on_cq_retry=True,
+            skip_test_shards_on_cq_retry=True,
+            child_build_id=str(previous_child_build_without_run_all_tests.id),
+            previous_build_id=str(previous_build_with_active_exoneration.id),
+            mock_generate_filtered_files=True,
+        )
+        + testing_properties()
+        + api.buildbucket.simulated_get(
+            previous_child_build_without_run_all_tests,
+            step_name="build.buildbucket.get",
+        )
+        + api.buildbucket.simulated_get(
+            previous_build_with_active_exoneration,
+            step_name="get previously failed test shards.buildbucket.get",
+        )
+        + test_step_data()
+        + api.post_process(
+            post_process.PropertyEquals,
+            EXONERATION_SUMMARY_PROPERTY,
+            {
+                "mode": "active",
+                "candidate_tests": ["test1"],
+                "candidate_count": 1,
+                "cap_exceeded": False,
+                "aborted_early": False,
+                "would_exonerate_build": True,
+            },
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "cq_retry_preserves_prior_exonerated_in_filtered_shard",
+            tryjob=True,
+        )
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            skip_building_fuchsia_on_cq_retry=True,
+            skip_test_shards_on_cq_retry=True,
+            only_run_previously_failed_tests=True,
+            child_build_id=str(previous_child_build_without_run_all_tests.id),
+            previous_build_id=str(previous_build_with_active_exoneration.id),
+        )
+        + api.test_filterer.mock_generate_filtered_files(
+            skipped_shards=[],
+            filtered_task_requests=[
+                {
+                    "name": _TESTING_SHARD_NAME,
+                    "tags": ["test_environment_name:QEMU-x64"],
+                    "task_slices": [
+                        {
+                            "properties": {
+                                "dimensions": [
+                                    {"key": "pool", "value": "fuchsia.tests"},
+                                ],
+                            },
+                        }
+                    ],
+                }
+            ],
+        )
+        + testing_properties()
+        + api.buildbucket.simulated_get(
+            previous_child_build_without_run_all_tests,
+            step_name="build.buildbucket.get",
+        )
+        + api.buildbucket.simulated_get(
+            previous_build_with_active_exoneration,
+            step_name="get previously failed test shards.buildbucket.get",
+        )
+        + test_step_data(tests=["fakeTest1"])
+        + api.post_process(
+            post_process.PropertyEquals,
+            EXONERATION_SUMMARY_PROPERTY,
+            {
+                "mode": "active",
+                "candidate_tests": ["test1"],
+                "candidate_count": 1,
+                "cap_exceeded": False,
+                "aborted_early": False,
+                "would_exonerate_build": True,
+            },
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    previous_build_with_two_active_exonerations = build_with_exoneration_summary(
+        previous_build_with_failed_tests,
+        mode="active",
+        candidate_tests=["test1", "prior_2"],
+        would_exonerate_build=False,
+    )
+
+    previous_build_with_filtered_shard_exonerations = build_with_exoneration_summary(
+        previous_build_with_failed_tests,
+        mode="active",
+        candidate_tests=["test1", "test2"],
+        would_exonerate_build=False,
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "cq_retry_drops_prior_exonerated_when_rerun_and_passed_in_filtered_shard",
+            tryjob=True,
+        )
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            skip_building_fuchsia_on_cq_retry=True,
+            skip_test_shards_on_cq_retry=True,
+            child_build_id=str(previous_child_build_without_run_all_tests.id),
+            previous_build_id=str(previous_build_with_filtered_shard_exonerations.id),
+            mock_generate_filtered_files=True,
+        )
+        + testing_properties()
+        + api.buildbucket.simulated_get(
+            previous_child_build_without_run_all_tests,
+            step_name="build.buildbucket.get",
+        )
+        + api.buildbucket.simulated_get(
+            previous_build_with_filtered_shard_exonerations,
+            step_name="get previously failed test shards.buildbucket.get",
+        )
+        + test_step_data(tests=["test2"])
+        + api.post_process(
+            post_process.PropertyEquals,
+            EXONERATION_SUMMARY_PROPERTY,
+            {
+                "mode": "active",
+                "candidate_tests": ["test1"],
+                "candidate_count": 1,
+                "cap_exceeded": False,
+                "aborted_early": False,
+                "would_exonerate_build": True,
+            },
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "cq_retry_prior_plus_current_exonerations_exceed_cap",
+            tryjob=True,
+            status="FAILURE",
+        )
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            skip_building_fuchsia_on_cq_retry=True,
+            skip_test_shards_on_cq_retry=True,
+            child_build_id=str(previous_child_build_without_run_all_tests.id),
+            previous_build_id=str(previous_build_with_two_active_exonerations.id),
+            mock_generate_filtered_files=True,
+        )
+        + testing_properties()
+        + api.buildbucket.simulated_get(
+            previous_child_build_without_run_all_tests,
+            step_name="build.buildbucket.get",
+        )
+        + api.buildbucket.simulated_get(
+            previous_build_with_two_active_exonerations,
+            step_name="get previously failed test shards.buildbucket.get",
+        )
+        + test_step_data(test_status="EXONERATED", tests=["new_flaky"])
+        + api.post_process(
+            post_process.PropertyEquals,
+            EXONERATION_SUMMARY_PROPERTY,
+            {
+                "mode": "active",
+                "candidate_tests": ["new_flaky", "prior_2", "test1"],
+                "candidate_count": 3,
+                "cap_exceeded": True,
+                "aborted_early": False,
+                "would_exonerate_build": False,
+            },
+        )
+        + api.post_process(
+            post_process.SummaryMarkdownRE,
+            r"3 tests exonerated in ResultDB \(exceeds max_exonerated_tests=2\)",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    previous_build_with_dry_run_exoneration = build_with_exoneration_summary(
+        previous_build_with_failed_tests,
+        mode="dry_run",
+        candidate_tests=["test1"],
+        would_exonerate_build=False,
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "cq_retry_ignores_previous_dry_run_exonerations",
+            tryjob=True,
+        )
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            skip_building_fuchsia_on_cq_retry=True,
+            skip_test_shards_on_cq_retry=True,
+            child_build_id=str(previous_child_build_without_run_all_tests.id),
+            previous_build_id=str(previous_build_with_dry_run_exoneration.id),
+            mock_generate_filtered_files=True,
+        )
+        + testing_properties()
+        + api.buildbucket.simulated_get(
+            previous_child_build_without_run_all_tests,
+            step_name="build.buildbucket.get",
+        )
+        + api.buildbucket.simulated_get(
+            previous_build_with_dry_run_exoneration,
+            step_name="get previously failed test shards.buildbucket.get",
+        )
+        + test_step_data()
+        + api.post_process(
+            post_process.PropertyEquals,
+            EXONERATION_SUMMARY_PROPERTY,
+            {
+                "mode": "active",
+                "candidate_tests": [],
+                "candidate_count": 0,
+                "cap_exceeded": False,
+                "aborted_early": False,
+                "would_exonerate_build": False,
+            },
         )
         + api.post_process(post_process.DropExpectation)
     )

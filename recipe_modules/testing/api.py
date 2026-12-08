@@ -256,6 +256,16 @@ class FuchsiaTestResults:
         return passed_tests
 
     @property
+    def distinct_executed_tests(self) -> set[str]:
+        """Returns distinct non-skipped test names executed in this summary."""
+        self._separate_tests_by_result()
+        return (
+            set(self._pass_name_to_tests)
+            | set(self._exonerated_name_to_tests)
+            | set(self._fail_name_to_tests)
+        )
+
+    @property
     def failed_tests(self) -> list[dict[str, Any]]:
         """All entries in |self._outputs| for tests that failed."""
         self._separate_tests_by_result()
@@ -1474,7 +1484,11 @@ class TestingApi(recipe_api.RecipeApi):
         return tasks
 
     def testing_metrics(
-        self, tasks: Sequence[swarming_retry_api.TaskTracker]
+        self,
+        tasks: Sequence[swarming_retry_api.TaskTracker],
+        *,
+        prior_exonerated_tests: Sequence[str] = (),
+        skipped_shard_tests: Iterable[str] = (),
     ) -> TestingMetrics:
         """Aggregates test outcomes across all shards and records exoneration metrics."""
         failed_tests = []
@@ -1498,6 +1512,7 @@ class TestingApi(recipe_api.RecipeApi):
         all_failures_exonerated = True
         aborted_early = False
         task_ids = []
+        executed_tests: set[str] = set()
         shards_with_tefmocheck_failures = set()
         shards_with_mass_failures = set()
         shard_primary_results: dict[str, FuchsiaTestResults] = {}
@@ -1568,6 +1583,9 @@ class TestingApi(recipe_api.RecipeApi):
                 all_failures_exonerated = False
             if primary_attempt and primary_attempt.test_results:
                 shard_primary_results[task.name] = primary_attempt.test_results
+                executed_tests.update(
+                    primary_attempt.test_results.distinct_executed_tests
+                )
                 if exoneration_mode == ExonerationMode.DRY_RUN:
                     exoneration_candidates.extend(
                         t["name"]
@@ -1596,6 +1614,16 @@ class TestingApi(recipe_api.RecipeApi):
 
         exonerated_tests = []
         if exoneration_mode != ExonerationMode.OFF:
+            if exoneration_mode == ExonerationMode.ACTIVE and prior_exonerated_tests:
+                # Retain prior exonerations from skipped shards or tests skipped
+                # within a filtered shard, while dropping tests that ran fresh
+                # without exoneration on this retry.
+                skipped_test_names = set(skipped_shard_tests)
+                exoneration_candidates.extend(
+                    t
+                    for t in prior_exonerated_tests
+                    if t in skipped_test_names or t not in executed_tests
+                )
             candidate_names = sorted(set(exoneration_candidates))
             cap_exceeded = len(candidate_names) > self._max_exonerated_tests
             if exoneration_mode == ExonerationMode.ACTIVE:
