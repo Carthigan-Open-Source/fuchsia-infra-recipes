@@ -28,7 +28,6 @@ from PB.recipe_modules.fuchsia.gerrit_dependency_satisfy.tests.full import (
 from RECIPE_MODULES.fuchsia import (
     gerrit_auto_submit as gerrit_auto_submit_module,
     gerrit_dependency_satisfy as gerrit_dependency_satisfy_module,
-    tree_status as tree_status_module,
 )
 from RECIPE_MODULES.fuchsia.gerrit_dependency_satisfy.api import (
     BAD_DEPENDS_ON_MAYBE_TRANSIENT_TAG,
@@ -37,7 +36,6 @@ from RECIPE_MODULES.fuchsia.gerrit_dependency_satisfy.api import (
 from RECIPE_MODULES.recipe_engine import (
     buildbucket as buildbucket_module,
     json as json_module,
-    luci_config as luci_config_module,
     properties as properties_module,
     proto as proto_module,
 )
@@ -53,10 +51,8 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
     buildbucket: buildbucket_module.TEST_API
     gerrit_auto_submit: gerrit_auto_submit_module.TEST_API
     json: json_module.TEST_API
-    luci_config: luci_config_module.TEST_API
     properties: properties_module.TEST_API
     proto: proto_module.TEST_API
-    tree_status: tree_status_module.TEST_API
 
 
 INLINE_PROPERTIES_PROTO = """
@@ -244,7 +240,6 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         empty_revisions: bool = False,
         extra_change_ids: Iterable[str] = (),
         project: str = "myProject",
-        depends_on_v2: bool = False,
     ) -> recipe_test_api.TestData:
         message = "\n".join(
             [
@@ -254,7 +249,6 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 "Change-Id: I8473b95934b5732ac55d26311a706c9c2bde9939",
             ]
             + [f"Depends-on: {d}" for d in depends_on]
-            + (["Depends-on-v2: true"] if depends_on_v2 else [])
         )
 
         labels = (
@@ -559,13 +553,6 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     ) -> recipe_test_api.TestData:
         return api.step_data(
             f"{get_step_prefix(gerrit_host, iteration)}.change {parent_change_id}.set Dependencies-Satisfied +1",
-        )
-
-    def submit_change(
-        gerrit_host: str, parent_change_id: str, iteration: int | None = None
-    ) -> recipe_test_api.TestData:
-        return api.step_data(
-            f"{get_step_prefix(gerrit_host, iteration)}.change {parent_change_id}.submit change",
         )
 
     def send_comments(
@@ -1014,410 +1001,6 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + fetch_cv_run_test_data("other", "13532", "myProject~3965")
         + fetch_cv_run_test_data("other", "3965", "myProject~3965", dep_host="other")
         + set_satisfied("other", "myProject~3965")
-        + api.post_process(
-            post_process.DoesNotRun,
-            "other.change myProject~3965.submit change",
-        )
-    )
-
-    yield (
-        api.test("test_atomic_changes_processing_v2")
-        + options(
-            atomic_commit_repo_groups=[
-                gds_options.Options.AtomicCommitRepoGroup(
-                    remotes=[
-                        "https://fuchsia.googlesource.com/myProject",
-                        "https://other.googlesource.com/myProject",
-                    ]
-                )
-            ]
-        )
-        + change_query_test_data(
-            "other",
-            depends_on=["fuchsia: I12345"],
-            auto_submit=True,
-            depends_on_v2=True,
-        )
-        + get_dependency_status_test_data(
-            "other",
-            "I12345",
-            "myProject~3965",
-            dep_host="fuchsia",
-            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
-            submitted=False,
-        )
-        + fetch_cv_run_test_data("other", "13532", "myProject~3965")
-        + fetch_cv_run_test_data("other", "3965", "myProject~3965", dep_host="other")
-        + api.luci_config.mock_config(
-            project="turquoise",
-            config_name="commit-queue.cfg",
-            data="""
-config_groups {
-  name: "project"
-  verifiers {
-    tree_status {
-      tree_name: "tree"
-    }
-  }
-}
-""",
-            nesting="other.change myProject~3965",
-        )
-        + set_satisfied("other", "myProject~3965")
-        + submit_change("other", "myProject~3965")
-        + api.post_process(
-            post_process.MustRun,
-            "other.change myProject~3965.get current tree status",
-        )
-        + api.post_process(
-            post_process.DoesNotRun,
-            "other.change myProject~3965.get current tree status (2)",
-        )
-        + api.post_process(
-            post_process.MustRun,
-            "other.change myProject~3965.submit change",
-        )
-        + api.post_process(
-            post_process.MustRun,
-            "other.change myProject~3965.submit change (2)",
-        )
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        api.test("test_atomic_changes_partially_merged_recovery")
-        + options(
-            atomic_commit_repo_groups=[
-                gds_options.Options.AtomicCommitRepoGroup(
-                    remotes=[
-                        "https://fuchsia.googlesource.com/myProject",
-                        "https://other.googlesource.com/myProject",
-                    ]
-                )
-            ]
-        )
-        + change_query_test_data(
-            "other",
-            depends_on=["fuchsia: I12345"],
-            auto_submit=True,
-            depends_on_v2=True,
-        )
-        + get_dependency_status_test_data(
-            "other",
-            "I12345",
-            "myProject~3965",
-            dep_host="fuchsia",
-            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
-            submitted=True,
-        )
-        + fetch_cv_run_test_data("other", "3965", "myProject~3965", dep_host="other")
-        + api.luci_config.mock_config(
-            project="turquoise",
-            config_name="commit-queue.cfg",
-            data="""
-config_groups {
-  name: "project"
-  verifiers {
-    tree_status {
-      tree_name: "tree"
-    }
-  }
-}
-""",
-            nesting="other.change myProject~3965",
-        )
-        + set_satisfied("other", "myProject~3965")
-        + submit_change("other", "myProject~3965")
-        + api.post_process(
-            post_process.MustRun,
-            "other.change myProject~3965.submit change",
-        )
-        + api.post_process(
-            post_process.DoesNotRun,
-            "other.change myProject~3965.submit change (2)",
-        )
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        api.test("test_atomic_changes_processing_dry_run")
-        + options(
-            atomic_commit_repo_groups=[
-                gds_options.Options.AtomicCommitRepoGroup(
-                    remotes=[
-                        "https://fuchsia.googlesource.com/myProject",
-                        "https://other.googlesource.com/myProject",
-                    ]
-                )
-            ]
-        )
-        + api.properties(InputProperties(dry_run=True))
-        + change_query_test_data(
-            "other",
-            depends_on=["fuchsia: I12345"],
-            auto_submit=True,
-            depends_on_v2=True,
-        )
-        + get_dependency_status_test_data(
-            "other",
-            "I12345",
-            "myProject~3965",
-            dep_host="fuchsia",
-            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
-            submitted=False,
-        )
-        + fetch_cv_run_test_data("other", "13532", "myProject~3965")
-        + fetch_cv_run_test_data("other", "3965", "myProject~3965", dep_host="other")
-        + api.luci_config.mock_config(
-            project="turquoise",
-            config_name="commit-queue.cfg",
-            data='config_groups { name: "project" }',
-            nesting="other.change myProject~3965",
-        )
-        + api.post_process(
-            post_process.MustRun,
-            "other.change myProject~3965.dry run, skipping submit",
-        )
-        + api.post_process(
-            post_process.DoesNotRun,
-            "other.change myProject~3965.submit change",
-        )
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        api.test("test_atomic_changes_processing_tree_closed")
-        + options(
-            atomic_commit_repo_groups=[
-                gds_options.Options.AtomicCommitRepoGroup(
-                    remotes=[
-                        "https://fuchsia.googlesource.com/myProject",
-                        "https://other.googlesource.com/myProject",
-                    ]
-                )
-            ]
-        )
-        + change_query_test_data(
-            "other",
-            depends_on=["fuchsia: I12345"],
-            auto_submit=True,
-            depends_on_v2=True,
-        )
-        + get_dependency_status_test_data(
-            "other",
-            "I12345",
-            "myProject~3965",
-            dep_host="fuchsia",
-            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
-            submitted=False,
-        )
-        + fetch_cv_run_test_data("other", "13532", "myProject~3965")
-        + fetch_cv_run_test_data("other", "3965", "myProject~3965", dep_host="other")
-        + api.luci_config.mock_config(
-            project="turquoise",
-            config_name="commit-queue.cfg",
-            data="""
-config_groups {
-  name: "project"
-  verifiers {
-    tree_status {
-      tree_name: "tree"
-    }
-  }
-}
-""",
-            nesting="other.change myProject~3965",
-        )
-        + api.tree_status.get(
-            state="CLOSED",
-            tree_name="tree",
-            prefix="other.change myProject~3965",
-        )
-        + api.post_process(
-            post_process.StepTextEquals,
-            "other.change myProject~3965",
-            "tree for myProject is closed",
-        )
-        + api.post_process(
-            post_process.DoesNotRun,
-            "other.change myProject~3965.submit change",
-        )
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        api.test("test_atomic_changes_submit_failure_unsets_ds")
-        + options(
-            atomic_commit_repo_groups=[
-                gds_options.Options.AtomicCommitRepoGroup(
-                    remotes=[
-                        "https://fuchsia.googlesource.com/myProject",
-                        "https://other.googlesource.com/myProject",
-                    ]
-                )
-            ]
-        )
-        + change_query_test_data(
-            "other",
-            depends_on=["fuchsia: I12345"],
-            auto_submit=True,
-            depends_on_v2=True,
-        )
-        + get_dependency_status_test_data(
-            "other",
-            "I12345",
-            "myProject~3965",
-            dep_host="fuchsia",
-            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
-            submitted=False,
-        )
-        + fetch_cv_run_test_data("other", "13532", "myProject~3965")
-        + fetch_cv_run_test_data("other", "3965", "myProject~3965", dep_host="other")
-        + api.luci_config.mock_config(
-            project="turquoise",
-            config_name="commit-queue.cfg",
-            data='config_groups { name: "project" }',
-            nesting="other.change myProject~3965",
-        )
-        + set_satisfied("other", "myProject~3965")
-        + api.step_data(
-            "other.change myProject~3965.submit change",
-            retcode=1,
-        )
-        + api.post_process(
-            post_process.MustRun,
-            "other.change myProject~3965.unset Dependencies-Satisfied",
-        )
-        + api.post_process(
-            post_process.StepTextEquals,
-            "other.change myProject~3965",
-            "failed to submit fuchsia-review.googlesource.com/13532",
-        )
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        api.test("test_atomic_changes_rebased_refreshes_details")
-        + options(
-            atomic_commit_repo_groups=[
-                gds_options.Options.AtomicCommitRepoGroup(
-                    remotes=[
-                        "https://fuchsia.googlesource.com/myProject",
-                        "https://other.googlesource.com/myProject",
-                    ]
-                )
-            ]
-        )
-        + change_query_test_data(
-            "other",
-            depends_on=["fuchsia: I12345"],
-            auto_submit=True,
-            depends_on_v2=True,
-        )
-        + get_dependency_status_test_data(
-            "other",
-            "I12345",
-            "myProject~3965",
-            dep_host="fuchsia",
-            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
-            submitted=False,
-        )
-        + mergeable_test_data("myProject~3965", mergeable=False, gerrit_host="other")
-        + api.step_data(
-            "other.change myProject~3965.rebase",
-            api.json.output({"current_revision": "new_rev"}),
-        )
-        + api.step_data(
-            "other.change myProject~3965.refresh rebased change details",
-            api.json.output(
-                {
-                    "id": "I12345",
-                    "change_id": "I12345",
-                    "project": "myProject",
-                    "_number": 13532,
-                    "branch": "main",
-                    "status": "NEW",
-                    "owner": {"_account_id": 3873},
-                    "current_revision": "new_rev",
-                    "revisions": {
-                        "new_rev": {
-                            "commit": {"message": "Rebased"},
-                        }
-                    },
-                    "current_revision_number": 3,
-                    "messages": [],
-                }
-            ),
-        )
-        + fetch_cv_run_test_data(
-            "other",
-            "13532",
-            "myProject~3965",
-            patchset=2,
-            expect_tryjob_lookup=False,
-        )
-        + fetch_cv_run_test_data("other", "3965", "myProject~3965", dep_host="other")
-        + set_cq_plus_one("other", "myProject~3965", set_cq_plus_one=True)
-        + api.post_process(
-            post_process.MustRun,
-            "other.change myProject~3965.refresh rebased change details",
-        )
-        + api.post_process(
-            post_process.DoesNotRun,
-            "other.change myProject~3965.set Dependencies-Satisfied +1",
-        )
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        api.test("test_atomic_changes_no_matching_cq_config_group")
-        + options(
-            atomic_commit_repo_groups=[
-                gds_options.Options.AtomicCommitRepoGroup(
-                    remotes=[
-                        "https://fuchsia.googlesource.com/myProject",
-                        "https://other.googlesource.com/myProject",
-                    ]
-                )
-            ]
-        )
-        + change_query_test_data(
-            "other",
-            depends_on=["fuchsia: I12345"],
-            auto_submit=True,
-            depends_on_v2=True,
-        )
-        + get_dependency_status_test_data(
-            "other",
-            "I12345",
-            "myProject~3965",
-            dep_host="fuchsia",
-            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
-            submitted=False,
-        )
-        + fetch_cv_run_test_data("other", "13532", "myProject~3965")
-        + fetch_cv_run_test_data("other", "3965", "myProject~3965", dep_host="other")
-        + api.post_process(
-            post_process.StepTextEquals,
-            "other.change myProject~3965",
-            "no CQ config group matched for fuchsia-review.googlesource.com/13532",
-        )
-        + api.post_process(
-            post_process.DoesNotRun,
-            "other.change myProject~3965.set Dependencies-Satisfied +1",
-        )
-        + api.post_process(
-            post_process.DoesNotRun,
-            "other.change myProject~3965.submit change",
-        )
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
     )
 
     # Runs from all CV projects are merged, so the newer passing run in proj-b

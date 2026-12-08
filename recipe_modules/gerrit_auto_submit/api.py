@@ -135,9 +135,10 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         self._mergeability_cache = {}
         # Maps a revision that auto-submit rebased in this build to the
         # revision of the patchset the rebase created, so that `submit` can
-        # copy the old revision's retry state over to the new one, and callers
-        # like `gerrit_dependency_satisfy` can detect when a change was rebased.
-        self.rebased_revisions: dict[str, str] = {}
+        # copy the old revision's retry state over to the new one.
+        # (`gerrit_dependency_satisfy` also calls `attempt_conflict_resolution`,
+        # so entries from those calls remain in the map unused.)
+        self._rebased_revisions: dict[str, str] = {}
         # Quota takeovers still allowed in the current iteration (shared across
         # all hosts). Reset by `_one_iteration`.
         self._takeovers_remaining = 0
@@ -978,7 +979,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         # revision.
         new_revision = (rebase_step.json.output or {}).get("current_revision")
         if new_revision:
-            self.rebased_revisions[revision] = new_revision
+            self._rebased_revisions[revision] = new_revision
         else:
             rebase_step.presentation.step_text = "rebased, new revision unknown"
         return True
@@ -1319,7 +1320,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         # overwritten.
         for change in changes:
             old_rev = change["current_revision"]
-            if new_rev := self.rebased_revisions.get(old_rev):
+            if new_rev := self._rebased_revisions.get(old_rev):
                 host_state.change_states[new_rev].CopyFrom(
                     host_state.change_states[old_rev]
                 )
