@@ -881,8 +881,15 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + api.properties(
             InputProperties(
+                project="smart-integration",
                 use_incremental_cache=True,
                 cache_type="snapshot_cold_mount",
+            )
+        )
+        + api.post_check(
+            lambda check, steps: check(
+                steps["checkout.get cache commit distance"].cwd
+                == "[CACHE]/incremental/integration"
             )
         )
         + api.post_process(post_process.DropExpectation)

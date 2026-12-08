@@ -1017,7 +1017,13 @@ class CheckoutApi(recipe_api.RecipeApi):
             if cached_revision == base_manifest_revision:
                 cache_commit_distance = 0
             else:
-                integration_path = path / (project or "integration")
+                # Both integration and smart-integration are checked out into
+                # the `integration/` directory.
+                integration_path = path / (
+                    "integration"
+                    if not project or self.is_integration_project(project)
+                    else project
+                )
                 with self.m.context(cwd=integration_path):
                     try:
                         cache_commit_distance = self.m.git.rev_list_count(
