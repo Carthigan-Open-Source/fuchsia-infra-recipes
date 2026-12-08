@@ -28,6 +28,7 @@ from RECIPE_MODULES.fuchsia import (
     git_roll_util as git_roll_util_module,
     gitiles as gitiles_module,
     jiri as jiri_module,
+    jiri_pin as jiri_pin_module,
     raw_result as raw_result_module,
     roll_commit_message as roll_commit_message_module,
     sso as sso_module,
@@ -56,6 +57,7 @@ class DEPS(recipe_api.RecipeScriptApi):
     git: git_module.API
     git_roll_util: git_roll_util_module.API
     jiri: jiri_module.API
+    jiri_pin: jiri_pin_module.API
     json: json_module.API
     path: path_module.API
     raw_io: raw_io_module.API
@@ -143,10 +145,6 @@ def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
 
         if repo.element_type == "project":
             paths_by_remote[roll_from_repo] = origin_manifest_element["path"]
-        else:  # pragma: nocover
-            assert not repo.update_submodule, (
-                "update_submodule is only supported if element_type='project'"
-            )
 
         repos_by_remote[roll_from_repo] = repo
 
@@ -274,21 +272,19 @@ def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
         group: Sequence[git_roll_util_api.Roll],
     ) -> tuple[str, git_api.Author | None]:
         for roll in group:
-            projects, imports = {}, {}
             repo = repos_by_remote[roll.repo_url]
-            if repo.element_type == "project":
-                projects[repo.name] = roll.new_revision
-            elif repo.element_type == "import":
-                imports[repo.name] = roll.new_revision
-            else:  # pragma: nocover
-                raise ValueError(f"invalid element_type {repo.element_type!r}")
-
             with (
                 api.step.nest(f"roll {roll.new_revision}"),
                 api.context(cwd=project_path),
             ):
-                api.jiri.edit_manifest(
-                    repo.manifest, projects=projects, imports=imports
+                api.jiri_pin.update_pin(
+                    manifest=repo.manifest,
+                    element_type=repo.element_type,
+                    element_name=repo.name,
+                    remote=roll.repo_url,
+                    new_revision=roll.new_revision,
+                    update_submodule=repo.update_submodule,
+                    submodule_path=paths_by_remote.get(roll.repo_url),
                 )
                 if repo.element_type == "project":
                     project_rel_path = paths_by_remote[roll.repo_url]
@@ -298,14 +294,6 @@ def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
                         readme_path,
                         fetch_cwd=repo_dir,
                         roll=roll,
-                    )
-
-                if repo.update_submodule:
-                    update_submodule(
-                        api,
-                        roll.repo_url,
-                        roll.new_revision,
-                        path=paths_by_remote[roll.repo_url],
                     )
 
         author_override = api.git_roll_util.get_author_override(*group)
@@ -342,31 +330,6 @@ def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
     if resolve_error:
         raise api.step.StepFailure(f"{res.summary_markdown}\n\n{resolve_error}")
     return res
-
-
-def update_submodule(api: DEPS, remote: str, new_revision: str, path: str) -> None:
-    """Update the submodule corresponding to a Jiri project.
-
-    This is a best effort at keeping submodules in fuchsia.git (which are used
-    by Code Search) in sync with Jiri project state. Manual Jiri project rolls
-    will still need the submodule-update builder to update the corresponding
-    submodule asynchronously in a separate change.
-    """
-    matching_submodules = [
-        name
-        for name, info in api.git.list_submodules().items()
-        if info["url"] == remote and info["path"] == path
-    ]
-    assert matching_submodules, (
-        f"no matching submodule with path={path!r} and remote={remote!r}"
-    )
-    assert len(matching_submodules) == 1, matching_submodules
-    api.git(
-        "update submodule revision",
-        "update-index",
-        "--cacheinfo",
-        f"160000,{new_revision},{path}",
-    )
 
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
