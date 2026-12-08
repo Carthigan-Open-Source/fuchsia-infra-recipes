@@ -6103,8 +6103,12 @@
       "@@@STEP_LOG_LINE@listdir@[START_DIR]/staging/rust/lib/rustlib/install.log@@@",
       "@@@STEP_LOG_LINE@listdir@[START_DIR]/staging/rust/lib/rustlib/manifest-rust-std-aarch64-unknown-fuchsia@@@",
       "@@@STEP_LOG_LINE@listdir@[START_DIR]/staging/rust/lib/rustlib/manifest-rust-std-aarch64-unknown-linux-gnu@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/staging/rust/lib/rustlib/manifest-rust-std-riscv32imac-unknown-none-elf@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/staging/rust/lib/rustlib/manifest-rust-std-riscv32imafc-unknown-none-elf@@@",
       "@@@STEP_LOG_LINE@listdir@[START_DIR]/staging/rust/lib/rustlib/manifest-rust-std-riscv32imc-unknown-none-elf@@@",
       "@@@STEP_LOG_LINE@listdir@[START_DIR]/staging/rust/lib/rustlib/manifest-rust-std-riscv64gc-unknown-fuchsia@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/staging/rust/lib/rustlib/manifest-rust-std-thumbv7em-none-eabi@@@",
+      "@@@STEP_LOG_LINE@listdir@[START_DIR]/staging/rust/lib/rustlib/manifest-rust-std-thumbv7em-none-eabihf@@@",
       "@@@STEP_LOG_LINE@listdir@[START_DIR]/staging/rust/lib/rustlib/manifest-rust-std-thumbv7m-none-eabi@@@",
       "@@@STEP_LOG_LINE@listdir@[START_DIR]/staging/rust/lib/rustlib/manifest-rust-std-wasm32-unknown-unknown@@@",
       "@@@STEP_LOG_LINE@listdir@[START_DIR]/staging/rust/lib/rustlib/manifest-rust-std-x86_64-unknown-fuchsia@@@",
@@ -6275,6 +6279,318 @@
       "RECIPE[fuchsia::rust_toolchain].resources/generate_manifest_file_paths.py",
       "read_manifests",
       "--manifests",
+      "manifest-rust-std-riscv32imac-unknown-none-elf",
+      "--pkg-dir",
+      "[START_DIR]/staging/rust"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate target manifest file paths for riscv32imac-unknown-none-elf",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[package-manifest]@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "cipd (2)",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,\"@@@",
+      "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/rust_newllvm/target/riscv32imac-unknown-none-elf\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/target_riscv32imac-unknown-none-elf.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust_newllvm/target/riscv32imac-unknown-none-elf\", \"root\": \"[START_DIR]/staging/rust\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_3/target_riscv32imac-unknown-none-elf.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "cipd (2).build fuchsia/third_party/rust_newllvm/target/riscv32imac-unknown-none-elf",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/rust_newllvm/target/riscv32imac-unknown-none-elf\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "search",
+      "fuchsia/third_party/rust_newllvm/target/riscv32imac-unknown-none-elf",
+      "-tag",
+      "git_revisions:deadbeef,",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "cipd (2).cipd search fuchsia/third_party/rust_newllvm/target/riscv32imac-unknown-none-elf git_revisions:deadbeef,",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_3/target_riscv32imac-unknown-none-elf.pkg",
+      "-ref",
+      "latest",
+      "-tag",
+      "git_revisions:deadbeef,",
+      "-tag",
+      "llvm_revision:",
+      "-tag",
+      "llvm_version:19.0.0git",
+      "-tag",
+      "rust_revision:deadbeef",
+      "-tag",
+      "rust_version:1.75.0-beta",
+      "-metadata",
+      "build_id:8945511751514863184",
+      "-metadata",
+      "git_repository:https://fuchsia.googlesource.com/third_party/rust,https://llvm.googlesource.com/llvm-project",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "cipd (2).register fuchsia/third_party/rust_newllvm/target/riscv32imac-unknown-none-elf",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/rust_newllvm/target/riscv32imac-unknown-none-elf\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/third_party/rust_newllvm/target/riscv32imac-unknown-none-elf@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/rust_newllvm/target/riscv32imac-unknown-none-elf/+/40-chars-fake-of-the-package-instance_id@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
+      "RECIPE[fuchsia::rust_toolchain].resources/generate_manifest_file_paths.py",
+      "read_manifests",
+      "--manifests",
+      "manifest-rust-std-riscv32imafc-unknown-none-elf",
+      "--pkg-dir",
+      "[START_DIR]/staging/rust"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate target manifest file paths for riscv32imafc-unknown-none-elf",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[package-manifest]@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "cipd (3)",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,\"@@@",
+      "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/rust_newllvm/target/riscv32imafc-unknown-none-elf\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/target_riscv32imafc-unknown-none-elf.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust_newllvm/target/riscv32imafc-unknown-none-elf\", \"root\": \"[START_DIR]/staging/rust\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_4/target_riscv32imafc-unknown-none-elf.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "cipd (3).build fuchsia/third_party/rust_newllvm/target/riscv32imafc-unknown-none-elf",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/rust_newllvm/target/riscv32imafc-unknown-none-elf\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "search",
+      "fuchsia/third_party/rust_newllvm/target/riscv32imafc-unknown-none-elf",
+      "-tag",
+      "git_revisions:deadbeef,",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "cipd (3).cipd search fuchsia/third_party/rust_newllvm/target/riscv32imafc-unknown-none-elf git_revisions:deadbeef,",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_4/target_riscv32imafc-unknown-none-elf.pkg",
+      "-ref",
+      "latest",
+      "-tag",
+      "git_revisions:deadbeef,",
+      "-tag",
+      "llvm_revision:",
+      "-tag",
+      "llvm_version:19.0.0git",
+      "-tag",
+      "rust_revision:deadbeef",
+      "-tag",
+      "rust_version:1.75.0-beta",
+      "-metadata",
+      "build_id:8945511751514863184",
+      "-metadata",
+      "git_repository:https://fuchsia.googlesource.com/third_party/rust,https://llvm.googlesource.com/llvm-project",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "cipd (3).register fuchsia/third_party/rust_newllvm/target/riscv32imafc-unknown-none-elf",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/rust_newllvm/target/riscv32imafc-unknown-none-elf\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/third_party/rust_newllvm/target/riscv32imafc-unknown-none-elf@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/rust_newllvm/target/riscv32imafc-unknown-none-elf/+/40-chars-fake-of-the-package-instance_id@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
+      "RECIPE[fuchsia::rust_toolchain].resources/generate_manifest_file_paths.py",
+      "read_manifests",
+      "--manifests",
       "manifest-rust-std-riscv32imc-unknown-none-elf",
       "--pkg-dir",
       "[START_DIR]/staging/rust"
@@ -6298,7 +6614,7 @@
   },
   {
     "cmd": [],
-    "name": "cipd (2)",
+    "name": "cipd (4)",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
@@ -6312,7 +6628,7 @@
       "-pkg-def",
       "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/target_riscv32imc-unknown-none-elf.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust_newllvm/target/riscv32imc-unknown-none-elf\", \"root\": \"[START_DIR]/staging/rust\"}",
       "-out",
-      "[CLEANUP]/cipd-util-build_tmp_3/target_riscv32imc-unknown-none-elf.pkg",
+      "[CLEANUP]/cipd-util-build_tmp_5/target_riscv32imc-unknown-none-elf.pkg",
       "-hash-algo",
       "sha256",
       "-json-output",
@@ -6331,7 +6647,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (2).build fuchsia/third_party/rust_newllvm/target/riscv32imc-unknown-none-elf",
+    "name": "cipd (4).build fuchsia/third_party/rust_newllvm/target/riscv32imc-unknown-none-elf",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -6366,7 +6682,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (2).cipd search fuchsia/third_party/rust_newllvm/target/riscv32imc-unknown-none-elf git_revisions:deadbeef,",
+    "name": "cipd (4).cipd search fuchsia/third_party/rust_newllvm/target/riscv32imc-unknown-none-elf git_revisions:deadbeef,",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -6379,7 +6695,7 @@
     "cmd": [
       "cipd",
       "pkg-register",
-      "[CLEANUP]/cipd-util-build_tmp_3/target_riscv32imc-unknown-none-elf.pkg",
+      "[CLEANUP]/cipd-util-build_tmp_5/target_riscv32imc-unknown-none-elf.pkg",
       "-ref",
       "latest",
       "-tag",
@@ -6412,7 +6728,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (2).register fuchsia/third_party/rust_newllvm/target/riscv32imc-unknown-none-elf",
+    "name": "cipd (4).register fuchsia/third_party/rust_newllvm/target/riscv32imc-unknown-none-elf",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -6423,6 +6739,318 @@
       "@@@STEP_LOG_LINE@json.output@}@@@",
       "@@@STEP_LOG_END@json.output@@@",
       "@@@STEP_LINK@fuchsia/third_party/rust_newllvm/target/riscv32imc-unknown-none-elf@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/rust_newllvm/target/riscv32imc-unknown-none-elf/+/40-chars-fake-of-the-package-instance_id@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
+      "RECIPE[fuchsia::rust_toolchain].resources/generate_manifest_file_paths.py",
+      "read_manifests",
+      "--manifests",
+      "manifest-rust-std-thumbv7em-none-eabi",
+      "--pkg-dir",
+      "[START_DIR]/staging/rust"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate target manifest file paths for thumbv7em-none-eabi",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[package-manifest]@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "cipd (5)",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,\"@@@",
+      "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/rust_newllvm/target/thumbv7em-none-eabi\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/target_thumbv7em-none-eabi.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust_newllvm/target/thumbv7em-none-eabi\", \"root\": \"[START_DIR]/staging/rust\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_6/target_thumbv7em-none-eabi.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "cipd (5).build fuchsia/third_party/rust_newllvm/target/thumbv7em-none-eabi",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/rust_newllvm/target/thumbv7em-none-eabi\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "search",
+      "fuchsia/third_party/rust_newllvm/target/thumbv7em-none-eabi",
+      "-tag",
+      "git_revisions:deadbeef,",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "cipd (5).cipd search fuchsia/third_party/rust_newllvm/target/thumbv7em-none-eabi git_revisions:deadbeef,",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_6/target_thumbv7em-none-eabi.pkg",
+      "-ref",
+      "latest",
+      "-tag",
+      "git_revisions:deadbeef,",
+      "-tag",
+      "llvm_revision:",
+      "-tag",
+      "llvm_version:19.0.0git",
+      "-tag",
+      "rust_revision:deadbeef",
+      "-tag",
+      "rust_version:1.75.0-beta",
+      "-metadata",
+      "build_id:8945511751514863184",
+      "-metadata",
+      "git_repository:https://fuchsia.googlesource.com/third_party/rust,https://llvm.googlesource.com/llvm-project",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "cipd (5).register fuchsia/third_party/rust_newllvm/target/thumbv7em-none-eabi",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/rust_newllvm/target/thumbv7em-none-eabi\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/third_party/rust_newllvm/target/thumbv7em-none-eabi@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/rust_newllvm/target/thumbv7em-none-eabi/+/40-chars-fake-of-the-package-instance_id@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
+      "RECIPE[fuchsia::rust_toolchain].resources/generate_manifest_file_paths.py",
+      "read_manifests",
+      "--manifests",
+      "manifest-rust-std-thumbv7em-none-eabihf",
+      "--pkg-dir",
+      "[START_DIR]/staging/rust"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate target manifest file paths for thumbv7em-none-eabihf",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[package-manifest]@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "cipd (6)",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,\"@@@",
+      "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
+      "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/rust_newllvm/target/thumbv7em-none-eabihf\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "pkg-build",
+      "-pkg-def",
+      "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/target_thumbv7em-none-eabihf.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust_newllvm/target/thumbv7em-none-eabihf\", \"root\": \"[START_DIR]/staging/rust\"}",
+      "-out",
+      "[CLEANUP]/cipd-util-build_tmp_7/target_thumbv7em-none-eabihf.pkg",
+      "-hash-algo",
+      "sha256",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "cipd (6).build fuchsia/third_party/rust_newllvm/target/thumbv7em-none-eabihf",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/rust_newllvm/target/thumbv7em-none-eabihf\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "search",
+      "fuchsia/third_party/rust_newllvm/target/thumbv7em-none-eabihf",
+      "-tag",
+      "git_revisions:deadbeef,",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "cipd (6).cipd search fuchsia/third_party/rust_newllvm/target/thumbv7em-none-eabihf git_revisions:deadbeef,",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": []@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "pkg-register",
+      "[CLEANUP]/cipd-util-build_tmp_7/target_thumbv7em-none-eabihf.pkg",
+      "-ref",
+      "latest",
+      "-tag",
+      "git_revisions:deadbeef,",
+      "-tag",
+      "llvm_revision:",
+      "-tag",
+      "llvm_version:19.0.0git",
+      "-tag",
+      "rust_revision:deadbeef",
+      "-tag",
+      "rust_version:1.75.0-beta",
+      "-metadata",
+      "build_id:8945511751514863184",
+      "-metadata",
+      "git_repository:https://fuchsia.googlesource.com/third_party/rust,https://llvm.googlesource.com/llvm-project",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "cipd (6).register fuchsia/third_party/rust_newllvm/target/thumbv7em-none-eabihf",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"instance_id\": \"40-chars-fake-of-the-package-instance_id\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"package\": \"fuchsia/third_party/rust_newllvm/target/thumbv7em-none-eabihf\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia/third_party/rust_newllvm/target/thumbv7em-none-eabihf@https://chrome-infra-packages.appspot.com/p/fuchsia/third_party/rust_newllvm/target/thumbv7em-none-eabihf/+/40-chars-fake-of-the-package-instance_id@@@"
     ]
   },
   {
@@ -6454,7 +7082,7 @@
   },
   {
     "cmd": [],
-    "name": "cipd (3)",
+    "name": "cipd (7)",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
@@ -6468,7 +7096,7 @@
       "-pkg-def",
       "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/target_thumbv7m-none-eabi.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust_newllvm/target/thumbv7m-none-eabi\", \"root\": \"[START_DIR]/staging/rust\"}",
       "-out",
-      "[CLEANUP]/cipd-util-build_tmp_4/target_thumbv7m-none-eabi.pkg",
+      "[CLEANUP]/cipd-util-build_tmp_8/target_thumbv7m-none-eabi.pkg",
       "-hash-algo",
       "sha256",
       "-json-output",
@@ -6487,7 +7115,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (3).build fuchsia/third_party/rust_newllvm/target/thumbv7m-none-eabi",
+    "name": "cipd (7).build fuchsia/third_party/rust_newllvm/target/thumbv7m-none-eabi",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -6522,7 +7150,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (3).cipd search fuchsia/third_party/rust_newllvm/target/thumbv7m-none-eabi git_revisions:deadbeef,",
+    "name": "cipd (7).cipd search fuchsia/third_party/rust_newllvm/target/thumbv7m-none-eabi git_revisions:deadbeef,",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -6535,7 +7163,7 @@
     "cmd": [
       "cipd",
       "pkg-register",
-      "[CLEANUP]/cipd-util-build_tmp_4/target_thumbv7m-none-eabi.pkg",
+      "[CLEANUP]/cipd-util-build_tmp_8/target_thumbv7m-none-eabi.pkg",
       "-ref",
       "latest",
       "-tag",
@@ -6568,7 +7196,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (3).register fuchsia/third_party/rust_newllvm/target/thumbv7m-none-eabi",
+    "name": "cipd (7).register fuchsia/third_party/rust_newllvm/target/thumbv7m-none-eabi",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -6610,7 +7238,7 @@
   },
   {
     "cmd": [],
-    "name": "cipd (4)",
+    "name": "cipd (8)",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
@@ -6624,7 +7252,7 @@
       "-pkg-def",
       "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/target_wasm32-unknown-unknown.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust_newllvm/target/wasm32-unknown-unknown\", \"root\": \"[START_DIR]/staging/rust\"}",
       "-out",
-      "[CLEANUP]/cipd-util-build_tmp_5/target_wasm32-unknown-unknown.pkg",
+      "[CLEANUP]/cipd-util-build_tmp_9/target_wasm32-unknown-unknown.pkg",
       "-hash-algo",
       "sha256",
       "-json-output",
@@ -6643,7 +7271,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (4).build fuchsia/third_party/rust_newllvm/target/wasm32-unknown-unknown",
+    "name": "cipd (8).build fuchsia/third_party/rust_newllvm/target/wasm32-unknown-unknown",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -6678,7 +7306,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (4).cipd search fuchsia/third_party/rust_newllvm/target/wasm32-unknown-unknown git_revisions:deadbeef,",
+    "name": "cipd (8).cipd search fuchsia/third_party/rust_newllvm/target/wasm32-unknown-unknown git_revisions:deadbeef,",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -6691,7 +7319,7 @@
     "cmd": [
       "cipd",
       "pkg-register",
-      "[CLEANUP]/cipd-util-build_tmp_5/target_wasm32-unknown-unknown.pkg",
+      "[CLEANUP]/cipd-util-build_tmp_9/target_wasm32-unknown-unknown.pkg",
       "-ref",
       "latest",
       "-tag",
@@ -6724,7 +7352,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (4).register fuchsia/third_party/rust_newllvm/target/wasm32-unknown-unknown",
+    "name": "cipd (8).register fuchsia/third_party/rust_newllvm/target/wasm32-unknown-unknown",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -6766,7 +7394,7 @@
   },
   {
     "cmd": [],
-    "name": "cipd (5)",
+    "name": "cipd (9)",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
@@ -6780,7 +7408,7 @@
       "-pkg-def",
       "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/target_x86_64-unknown-linux-gnu.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust_newllvm/target/x86_64-unknown-linux-gnu\", \"root\": \"[START_DIR]/staging/rust\"}",
       "-out",
-      "[CLEANUP]/cipd-util-build_tmp_6/target_x86_64-unknown-linux-gnu.pkg",
+      "[CLEANUP]/cipd-util-build_tmp_10/target_x86_64-unknown-linux-gnu.pkg",
       "-hash-algo",
       "sha256",
       "-json-output",
@@ -6799,7 +7427,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (5).build fuchsia/third_party/rust_newllvm/target/x86_64-unknown-linux-gnu",
+    "name": "cipd (9).build fuchsia/third_party/rust_newllvm/target/x86_64-unknown-linux-gnu",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -6834,7 +7462,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (5).cipd search fuchsia/third_party/rust_newllvm/target/x86_64-unknown-linux-gnu git_revisions:deadbeef,",
+    "name": "cipd (9).cipd search fuchsia/third_party/rust_newllvm/target/x86_64-unknown-linux-gnu git_revisions:deadbeef,",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -6847,7 +7475,7 @@
     "cmd": [
       "cipd",
       "pkg-register",
-      "[CLEANUP]/cipd-util-build_tmp_6/target_x86_64-unknown-linux-gnu.pkg",
+      "[CLEANUP]/cipd-util-build_tmp_10/target_x86_64-unknown-linux-gnu.pkg",
       "-ref",
       "latest",
       "-tag",
@@ -6880,7 +7508,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (5).register fuchsia/third_party/rust_newllvm/target/x86_64-unknown-linux-gnu",
+    "name": "cipd (9).register fuchsia/third_party/rust_newllvm/target/x86_64-unknown-linux-gnu",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -6922,7 +7550,7 @@
   },
   {
     "cmd": [],
-    "name": "cipd (6)",
+    "name": "cipd (10)",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
@@ -6936,7 +7564,7 @@
       "-pkg-def",
       "{\"data\": [{\"file\": \"bin/llvm-profdata\"}, {\"version_file\": \".versions/rust.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rust_newllvm/host/linux-amd64\", \"root\": \"[START_DIR]/staging/rust\"}",
       "-out",
-      "[CLEANUP]/cipd-util-build_tmp_7/rust.pkg",
+      "[CLEANUP]/cipd-util-build_tmp_11/rust.pkg",
       "-hash-algo",
       "sha256",
       "-json-output",
@@ -6955,7 +7583,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (6).build fuchsia/third_party/rust_newllvm/host/linux-amd64",
+    "name": "cipd (10).build fuchsia/third_party/rust_newllvm/host/linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -6990,7 +7618,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (6).cipd search fuchsia/third_party/rust_newllvm/host/linux-amd64 git_revisions:deadbeef,",
+    "name": "cipd (10).cipd search fuchsia/third_party/rust_newllvm/host/linux-amd64 git_revisions:deadbeef,",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -7003,7 +7631,7 @@
     "cmd": [
       "cipd",
       "pkg-register",
-      "[CLEANUP]/cipd-util-build_tmp_7/rust.pkg",
+      "[CLEANUP]/cipd-util-build_tmp_11/rust.pkg",
       "-ref",
       "latest",
       "-tag",
@@ -7036,7 +7664,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (6).register fuchsia/third_party/rust_newllvm/host/linux-amd64",
+    "name": "cipd (10).register fuchsia/third_party/rust_newllvm/host/linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -7078,7 +7706,7 @@
   },
   {
     "cmd": [],
-    "name": "cipd (7)",
+    "name": "cipd (11)",
     "~followup_annotations": [
       "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
@@ -7092,7 +7720,7 @@
       "-pkg-def",
       "{\"data\": [{\"dir\": \".\", \"exclude\": []}, {\"version_file\": \".versions/rustc-dev.cipd_version\"}], \"install_mode\": \"copy\", \"package\": \"fuchsia/third_party/rustc-dev/linux-amd64\", \"root\": \"[START_DIR]/staging/rust\"}",
       "-out",
-      "[CLEANUP]/cipd-util-build_tmp_8/rustc-dev.pkg",
+      "[CLEANUP]/cipd-util-build_tmp_12/rustc-dev.pkg",
       "-hash-algo",
       "sha256",
       "-json-output",
@@ -7111,7 +7739,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (7).build fuchsia/third_party/rustc-dev/linux-amd64",
+    "name": "cipd (11).build fuchsia/third_party/rustc-dev/linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -7146,7 +7774,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (7).cipd search fuchsia/third_party/rustc-dev/linux-amd64 git_revisions:deadbeef,",
+    "name": "cipd (11).cipd search fuchsia/third_party/rustc-dev/linux-amd64 git_revisions:deadbeef,",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -7159,7 +7787,7 @@
     "cmd": [
       "cipd",
       "pkg-register",
-      "[CLEANUP]/cipd-util-build_tmp_8/rustc-dev.pkg",
+      "[CLEANUP]/cipd-util-build_tmp_12/rustc-dev.pkg",
       "-ref",
       "latest",
       "-tag",
@@ -7192,7 +7820,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (7).register fuchsia/third_party/rustc-dev/linux-amd64",
+    "name": "cipd (11).register fuchsia/third_party/rustc-dev/linux-amd64",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
