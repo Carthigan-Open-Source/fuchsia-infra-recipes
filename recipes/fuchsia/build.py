@@ -79,7 +79,7 @@ RANDOM_TEST_ORDER_IN_SHARDS_SEED_PROPERTY = "random_test_order_in_shards_seed"
 RANDOM_TEST_ORDER_IN_SHARDS_FRACTION_PROPERTY = "random_test_order_in_shards_fraction"
 
 # Fraction of builds for which to enable test order randomization.
-RANDOMIZE_TEST_ORDER_FRACTION = 0.01
+RANDOMIZE_TEST_ORDER_FRACTION = 0.05
 
 
 @dataclass
