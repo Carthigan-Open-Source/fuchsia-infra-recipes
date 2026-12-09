@@ -12,7 +12,7 @@ from typing import Any
 
 from google.protobuf import json_format
 
-from recipe_engine import config_types, recipe_api, recipe_test_api
+from recipe_engine import config_types, post_process, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 from PB.recipes.fuchsia.contrib.clang_toolchain import InputProperties, LTOMode
@@ -652,11 +652,16 @@ def RunSteps(
 
             targets = ["{stage2_}toolchain-distribution".format(**arguments)]
 
+            # If continue_after_failure is set, keep building everything that
+            # doesn't depend on a failed edge, then still run the tests, and
+            # re-raise the build failure at the end so that the build is
+            # reported as failing on the step that failed first.
+            build_failure: recipe_api.StepFailure | None = None
             try:
                 # Build the full (two-stage) distribution.
                 api.ninja(
                     "build",
-                    targets,
+                    (["-k0"] if props.continue_after_failure else []) + targets,
                     # This only applies to the first stage, second stage is
                     # invoked by CMake as a subprocess and will use Ninja's
                     # default.
@@ -670,7 +675,9 @@ def RunSteps(
                     props.artifact_gcs_bucket,
                     str(api.buildbucket.build.id),
                 )
-                raise e
+                if not props.continue_after_failure:
+                    raise e
+                build_failure = e
             finally:
                 upload_cmake_logs(
                     api=api,
@@ -686,59 +693,66 @@ def RunSteps(
                     str(api.buildbucket.build.id),
                 )
 
-            with api.context(env={"DESTDIR": pkg_dir}):
-                api.ninja(
-                    "install",
-                    [
-                        "{stage2_}install-toolchain-distribution".format(**arguments),
-                    ],
-                    build_dir=build_dir,
-                )
-
-            # Upload toolchain to CAS before running clang tests.
-            with api.context(cwd=api.path.start_dir):
-                clang_version = api.toolchain.read_clang_version_from_build(
-                    build_dir, props.do_2stage, is_instrumented
-                )
-                clang_version_major, _, _ = clang_version.split(".", 2)
-                generate_clang_runtime_json(
-                    api,
-                    pkg_dir,
-                    cipd_dir,
-                    use_breakpad,
-                    clang_version_major,
-                )
-                api.toolchain.generate_license(
-                    llvm_dir=llvm_dir,
-                    pkg_dir=pkg_dir,
-                    projects=llvm_projects + llvm_runtimes,
-                    libxml2_src_dir=target_dep_libs.libxml2.src_dir,
-                    zlib_src_dir=target_dep_libs.zlib.src_dir,
-                    boringssl_src_dir=target_dep_libs.boringssl.src_dir,
-                    is_lldb=False,
-                )
-                cas_digest = api.cas_util.upload(pkg_dir, output_property="isolated")
-                # Remove shadow from bucket name if present.
-                bucket = api.buildbucket.build.builder.bucket
-                if bucket.endswith(".shadow"):
-                    bucket = bucket[: -len(".shadow")]
-                if (
-                    props.lldb_builders
-                    and host_platform == target_platform
-                    and target_platform in props.lldb_builders
-                ):
-                    api.toolchain.trigger_toolchain_build(
-                        toolchain_name="lldb_standalone",
-                        gitiles_repository=props.remote,
-                        gitiles_revision=revision,
-                        properties={
-                            "cas_digest": cas_digest,
-                            "remote": props.remote,
-                        },
-                        bucket=bucket,
-                        builders=props.lldb_builders[target_platform],
-                        step_name="Schedule LLDB build",
+            # Install, upload and trigger downstream builders only if the
+            # build succeeded.
+            if build_failure is None:
+                with api.context(env={"DESTDIR": pkg_dir}):
+                    api.ninja(
+                        "install",
+                        [
+                            "{stage2_}install-toolchain-distribution".format(
+                                **arguments
+                            ),
+                        ],
+                        build_dir=build_dir,
                     )
+
+                # Upload toolchain to CAS before running clang tests.
+                with api.context(cwd=api.path.start_dir):
+                    clang_version = api.toolchain.read_clang_version_from_build(
+                        build_dir, props.do_2stage, is_instrumented
+                    )
+                    clang_version_major, _, _ = clang_version.split(".", 2)
+                    generate_clang_runtime_json(
+                        api,
+                        pkg_dir,
+                        cipd_dir,
+                        use_breakpad,
+                        clang_version_major,
+                    )
+                    api.toolchain.generate_license(
+                        llvm_dir=llvm_dir,
+                        pkg_dir=pkg_dir,
+                        projects=llvm_projects + llvm_runtimes,
+                        libxml2_src_dir=target_dep_libs.libxml2.src_dir,
+                        zlib_src_dir=target_dep_libs.zlib.src_dir,
+                        boringssl_src_dir=target_dep_libs.boringssl.src_dir,
+                        is_lldb=False,
+                    )
+                    cas_digest = api.cas_util.upload(
+                        pkg_dir, output_property="isolated"
+                    )
+                    # Remove shadow from bucket name if present.
+                    bucket = api.buildbucket.build.builder.bucket
+                    if bucket.endswith(".shadow"):
+                        bucket = bucket[: -len(".shadow")]
+                    if (
+                        props.lldb_builders
+                        and host_platform == target_platform
+                        and target_platform in props.lldb_builders
+                    ):
+                        api.toolchain.trigger_toolchain_build(
+                            toolchain_name="lldb_standalone",
+                            gitiles_repository=props.remote,
+                            gitiles_revision=revision,
+                            properties={
+                                "cas_digest": cas_digest,
+                                "remote": props.remote,
+                            },
+                            bucket=bucket,
+                            builders=props.lldb_builders[target_platform],
+                            step_name="Schedule LLDB build",
+                        )
 
             # Run the tests.
             # Note: the clang-tools-extra project uses check-clang-extra as
@@ -865,8 +879,17 @@ def RunSteps(
                 if filter_str
                 else {}
             )
-            with api.context(env=env):
-                maybe_run_tests("test", projects, ninja_jobs=ninja_jobs)
+            try:
+                with api.context(env=env):
+                    maybe_run_tests("test", projects, ninja_jobs=ninja_jobs)
+            except api.step.StepFailure:
+                # Report the build failure rather than the test failure, since
+                # the build step is the one that failed first.
+                if build_failure:
+                    raise build_failure
+                raise
+            if build_failure:
+                raise build_failure
 
             # Trigger Rust builders
             if (
@@ -1428,4 +1451,60 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             next_stage_toolchain_builders_bucket=next_stage_toolchain_builders_bucket,
             reverts=["b" * 40],
         )
+    )
+
+    def continue_after_failure_test(
+        name: str, build_fails: bool, test_fails: bool
+    ) -> recipe_test_api.TestData:
+        test = (
+            api.test(name, status="FAILURE")
+            + api.buildbucket.ci_build(
+                project="fuchsia",
+                bucket="ci",
+                git_repo="https://fuchsia.googlesource.com/third_party/llvm-project",
+                revision="a" * 40,
+            )
+            + api.platform.name("linux")
+            + properties(
+                platform="linux-amd64",
+                builders=builders,
+                lldb_builders=lldb_builders,
+                rust_builders=rust_builders,
+                continue_after_failure=True,
+            )
+            + api.post_process(post_process.StepCommandContains, "clang.build", ["-k0"])
+            + api.post_process(post_process.MustRun, "clang.test")
+        )
+        if build_fails:
+            test += api.step_data("clang.build", retcode=1)
+            test += api.post_process(post_process.SummaryMarkdownRE, "clang.build")
+            test += api.post_process(
+                post_process.DoesNotRun,
+                "clang.install",
+                "clang.Schedule LLDB build",
+                "clang.Schedule Rust toolchain build",
+            )
+        if test_fails:
+            test += api.step_data("clang.test", retcode=1)
+        if not build_fails:
+            test += api.post_process(post_process.SummaryMarkdownRE, "clang.test")
+        return test + api.post_process(post_process.DropExpectation)
+
+    # Build fails, tests still run and pass: fail on the build step.
+    yield continue_after_failure_test(
+        "continue_after_failure_build_failed",
+        build_fails=True,
+        test_fails=False,
+    )
+    # Build and tests fail: still fail on the build step, which failed first.
+    yield continue_after_failure_test(
+        "continue_after_failure_build_and_tests_failed",
+        build_fails=True,
+        test_fails=True,
+    )
+    # Build succeeds and tests fail: fail on the test step.
+    yield continue_after_failure_test(
+        "continue_after_failure_tests_failed",
+        build_fails=False,
+        test_fails=True,
     )

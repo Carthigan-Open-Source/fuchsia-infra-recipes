@@ -113,4 +113,12 @@ message InputProperties {
   // (typically git_revision) is already registered. Currently unused by the
   // recipe.
   bool force_build = 23;
+
+  // If set, keep going after a build failure: pass `-k0` to the (first stage)
+  // ninja build so that everything not depending on the failed target is still
+  // built, and run the tests even if the build failed. Install, upload and
+  // triggering of downstream builders are still skipped if the build failed,
+  // and the build still fails with the build step's failure (the step that
+  // failed first) even if the tests fail too.
+  bool continue_after_failure = 24;
 }
