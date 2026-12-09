@@ -41,6 +41,10 @@ def RunSteps(api: DEPS) -> None:
             "path": "obj/products/core/product_bundle.x64",
         },
     ]
+    assert (
+        api.gce.uefi_disk_destination(api.path.start_dir, product_bundles, "123456789")
+        is None
+    )
     api.gce.prepare_uefi_disk(
         api.path.start_dir / "host_x64/make-fuchsia-vol",
         api.path.start_dir,
@@ -54,6 +58,10 @@ def RunSteps(api: DEPS) -> None:
         product_bundles,
         "fuchsia.x64",
         "x64",
+    )
+    assert (
+        api.gce.uefi_disk_destination(api.path.start_dir, product_bundles, "123456789")
+        == "builds/123456789/product_bundles/core.x64/disk.tar.gz"
     )
     api.gce.create_image(
         "http://gce-endpoint",

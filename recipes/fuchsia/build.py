@@ -5,7 +5,9 @@
 
 from __future__ import annotations
 
-from collections.abc import ItemsView, Iterable, Iterator, Mapping
+import contextlib
+import json
+from collections.abc import Callable, ItemsView, Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from typing import Any
 
@@ -946,173 +948,163 @@ def run_build_steps(
             build_results.set_metadata.target_arch,
         )
 
-    # Uploading artifacts to GCS doesn't depend on test sharding or task
-    # request construction, so run it in the background to take the shorter
-    # of the two off the critical path.
-    upload_artifacts_future = None
-    if spec.artifact_gcs_bucket:
-        upload_artifacts_future = api.futures.spawn_immediate(
-            build_results.upload_artifacts,
-            sign_artifacts=spec.build.sign_artifacts,
-            report_provenance=props.bcid_provenance,
-        )
-
     bb_input = api.buildbucket.build.input
 
     # If the user didn't specifically request multipliers, testsharder
     # may still have produced them. In that case don't report anything.
     should_report_multipliers = had_input_multipliers
-    if spec.build.run_tests:
-        if props.parent_id.isdigit():
-            # Use parent build so that testing task requests refer to
-            # that build, which actually orchestrates testing.
-            buildbucket_build = api.buildbucket.get(int(props.parent_id))
-            # If it's a try build, the parent build will not have its
-            # gitiles_commit populated (it's populated at runtime by
-            # recipe_wrapper, but that doesn't change the input values stored in
-            # Buildbucket). But the commit will have been passed through to the
-            # subbuild via the Buildbucket ScheduleBuild API, so we can get it
-            # from the current build.
-            buildbucket_build.input.gitiles_commit.CopyFrom(bb_input.gitiles_commit)
-        else:
-            # When the parent was launched by led, it's not possible to retrieve
-            # the parent build, so we fall back to using our own build.
-            # This is technically incorrect and any tests that rely on having
-            # correct buildbucket metadata may fail when run via led. Ideally
-            # we wouldn't have any tests that knew about buildbucket, but
-            # for now this is OK since none of those tests run in recipes CQ,
-            # which uses led to test recipes changes.
-            buildbucket_build = api.buildbucket.build
-            if not props.comment_led:
-                should_report_multipliers = False
 
-        build_url = parent_build_url(api, props.parent_id)
+    with early_gce_image_creation(
+        api,
+        props,
+        spec,
+        bb_input,
+        build_results,
+        upload_namespace,
+        should_report_multipliers,
+    ) as (
+        buildbucket_build,
+        should_report_multipliers,
+        gce_priority_destinations,
+        on_priority_uploaded,
+    ):
+        # Uploading artifacts to GCS doesn't depend on test sharding or task
+        # request construction, so run it in the background to take the shorter
+        # of the two off the critical path.
+        upload_artifacts_future = None
+        if spec.artifact_gcs_bucket:
+            upload_artifacts_future = api.futures.spawn_immediate(
+                build_results.upload_artifacts,
+                sign_artifacts=spec.build.sign_artifacts,
+                report_provenance=props.bcid_provenance,
+                priority_destinations=gce_priority_destinations,
+                on_priority_uploaded=on_priority_uploaded,
+            )
 
-        shards = api.testsharder.execute(
-            "create test shards",
-            testsharder_path=build_results.tool("testsharder"),
-            build_dir=build_results.build_dir,
-            checkout_dir=checkout.root_dir,
-            params_file=checkout.root_dir / spec.test.testsharder_params_path,
-            modifiers=modifiers,
-            use_affected_tests=use_affected_tests,
-            affected_tests=affected_tests,
-            affected_tests_max_attempts=affected_tests_max_attempts,
-            # Only run affected tests when collecting incremental coverage.
-            affected_only=props.affected_tests_only and affected_tests,
-            skip_unaffected_tests=(
-                spec.test.skip_unaffected_tests
-                and use_affected_tests
-                # Recipe and integration changes can impact tests in ways that
-                # aren't encompassed by affected tests analysis, so we should
-                # run all tests on such changes.
-                and not checkout.contains_integration_patch
-                and not api.recipe_testing.enabled
-            ),
-            test_on_gce=spec.test.test_on_gce,
-            random_order_in_shards_seed=random_order_in_shards_seed,
-        )
-
-        if bb_input.gerrit_changes and should_report_multipliers:
-            gerrit_change = bb_input.gerrit_changes[0]
-            report_multipliers(api, shards, gerrit_change, build_url)
-
-        shards_to_run = [s for s in shards if not s.should_skip]
-        # Only check this on the main pass. In perfcompare mode, a CL that adds
-        # the first test would have no tests on the without-CL pass, and
-        # setting the property then would skip testing the CL entirely.
-        if not shards_to_run and spec.test.allow_no_tests and not without_cl:
-            no_tests_to_run = True
-            # The orchestrator recipe checks this property to determine whether
-            # to skip testing.
-            with api.step.nest("no tests to run") as presentation:
-                presentation.properties[api.build.NO_TESTS_TO_RUN_PROPERTY] = True
-        else:
-            with api.step.nest("construct task requests"):
-                task_requests = api.testing_requests.task_requests(
-                    shards_to_run, build_results, buildbucket_build, spec.test
+        if spec.build.run_tests:
+            if buildbucket_build is None:
+                buildbucket_build, should_report_multipliers = (
+                    resolve_buildbucket_build(
+                        api, props, bb_input, should_report_multipliers
+                    )
                 )
 
-            orchestration_inputs = (
-                api.build.test_orchestration_inputs_from_build_results(
-                    build_results,
-                    task_requests,
-                    shards,
-                    include_generated_sources=any(
-                        v in build_results.set_metadata.variants
-                        for v in [
-                            "coverage",
-                            "coverage-rust",
-                            "coverage-cts",
-                            "profile",
-                        ]
-                    ),
+            build_url = parent_build_url(api, props.parent_id)
+
+            shards = api.testsharder.execute(
+                "create test shards",
+                testsharder_path=build_results.tool("testsharder"),
+                build_dir=build_results.build_dir,
+                checkout_dir=checkout.root_dir,
+                params_file=checkout.root_dir / spec.test.testsharder_params_path,
+                modifiers=modifiers,
+                use_affected_tests=use_affected_tests,
+                affected_tests=affected_tests,
+                affected_tests_max_attempts=affected_tests_max_attempts,
+                # Only run affected tests when collecting incremental coverage.
+                affected_only=props.affected_tests_only and affected_tests,
+                skip_unaffected_tests=(
+                    spec.test.skip_unaffected_tests
+                    and use_affected_tests
+                    # Recipe and integration changes can impact tests in ways that
+                    # aren't encompassed by affected tests analysis, so we should
+                    # run all tests on such changes.
+                    and not checkout.contains_integration_patch
+                    and not api.recipe_testing.enabled
+                ),
+                test_on_gce=spec.test.test_on_gce,
+                random_order_in_shards_seed=random_order_in_shards_seed,
+            )
+
+            if bb_input.gerrit_changes and should_report_multipliers:
+                gerrit_change = bb_input.gerrit_changes[0]
+                report_multipliers(api, shards, gerrit_change, build_url)
+
+            shards_to_run = [s for s in shards if not s.should_skip]
+            # Only check this on the main pass. In perfcompare mode, a CL that adds
+            # the first test would have no tests on the without-CL pass, and
+            # setting the property then would skip testing the CL entirely.
+            if not shards_to_run and spec.test.allow_no_tests and not without_cl:
+                no_tests_to_run = True
+                # The orchestrator recipe checks this property to determine whether
+                # to skip testing.
+                with api.step.nest("no tests to run") as presentation:
+                    presentation.properties[api.build.NO_TESTS_TO_RUN_PROPERTY] = True
+            else:
+                with api.step.nest("construct task requests"):
+                    task_requests = api.testing_requests.task_requests(
+                        shards_to_run, build_results, buildbucket_build, spec.test
+                    )
+
+                orchestration_inputs = (
+                    api.build.test_orchestration_inputs_from_build_results(
+                        build_results,
+                        task_requests,
+                        shards,
+                        include_generated_sources=any(
+                            v in build_results.set_metadata.variants
+                            for v in [
+                                "coverage",
+                                "coverage-rust",
+                                "coverage-cts",
+                                "profile",
+                            ]
+                        ),
+                    )
                 )
-            )
-            orchestration_inputs_digest = orchestration_inputs.upload()
-            dest_property = api.build.test_orchestration_inputs_property_name(
-                without_cl
-            )
-            with api.step.nest("emit orchestration_inputs_hash") as presentation:
-                presentation.properties[dest_property] = orchestration_inputs_digest
-
-    # The coverage data pipeline depends on this test_category_cas_digest output
-    # property to locate and download the test category metadata. Note: this is
-    # only used for coverage builders which do not run perfcompare builds, so we
-    # don't need a dynamic property name.
-    if props.coverage_collection:
-        with api.step.nest("upload test category metadata to CAS") as presentation:
-            temp_dir = api.path.mkdtemp("category_metadata_upload")
-            metadata_dir = temp_dir / "test_category"
-            api.file.ensure_directory("create metadata directory", metadata_dir)
-            files_to_upload = False
-
-            target_metadata_path = build_results.build_dir / "target_metadata.json"
-            api.path.mock_add_paths(target_metadata_path)
-            if api.path.exists(target_metadata_path):
-                api.file.copy(
-                    "copy target_metadata.json",
-                    target_metadata_path,
-                    metadata_dir / "target_metadata.json",
+                orchestration_inputs_digest = orchestration_inputs.upload()
+                dest_property = api.build.test_orchestration_inputs_property_name(
+                    without_cl
                 )
-                files_to_upload = True
+                with api.step.nest("emit orchestration_inputs_hash") as presentation:
+                    presentation.properties[dest_property] = orchestration_inputs_digest
 
-            testing_metadata_matches = api.file.glob_paths(
-                "glob testing_metadata.json",
-                build_results.build_dir,
-                "*/obj/tools/devshell/python/test-category/testing_metadata.json",
-            )
-            if testing_metadata_matches:
-                # We expect only one testing_metadata.json file to be found.
-                match = testing_metadata_matches[0]
-                api.file.copy(
-                    "copy testing_metadata.json",
-                    match,
-                    metadata_dir / "testing_metadata.json",
+        # The coverage data pipeline depends on this test_category_cas_digest output
+        # property to locate and download the test category metadata. Note: this is
+        # only used for coverage builders which do not run perfcompare builds, so we
+        # don't need a dynamic property name.
+        if props.coverage_collection:
+            with api.step.nest("upload test category metadata to CAS") as presentation:
+                temp_dir = api.path.mkdtemp("category_metadata_upload")
+                metadata_dir = temp_dir / "test_category"
+                api.file.ensure_directory("create metadata directory", metadata_dir)
+                files_to_upload = False
+
+                target_metadata_path = build_results.build_dir / "target_metadata.json"
+                api.path.mock_add_paths(target_metadata_path)
+                if api.path.exists(target_metadata_path):
+                    api.file.copy(
+                        "copy target_metadata.json",
+                        target_metadata_path,
+                        metadata_dir / "target_metadata.json",
+                    )
+                    files_to_upload = True
+
+                testing_metadata_matches = api.file.glob_paths(
+                    "glob testing_metadata.json",
+                    build_results.build_dir,
+                    "*/obj/tools/devshell/python/test-category/testing_metadata.json",
                 )
-                files_to_upload = True
+                if testing_metadata_matches:
+                    # We expect only one testing_metadata.json file to be found.
+                    match = testing_metadata_matches[0]
+                    api.file.copy(
+                        "copy testing_metadata.json",
+                        match,
+                        metadata_dir / "testing_metadata.json",
+                    )
+                    files_to_upload = True
 
-            if files_to_upload:
-                digest = api.cas_util.upload(temp_dir, step_name="upload")
-                presentation.properties[
-                    api.testing.TEST_CATEGORY_CAS_DIGEST_PROPERTY
-                ] = {api.buildbucket.build.builder.builder: digest}
+                if files_to_upload:
+                    digest = api.cas_util.upload(temp_dir, step_name="upload")
+                    presentation.properties[
+                        api.testing.TEST_CATEGORY_CAS_DIGEST_PROPERTY
+                    ] = {api.buildbucket.build.builder.builder: digest}
 
-    if upload_artifacts_future:
-        upload_artifacts_future.result()
-        if props.bcid_provenance:
-            api.bcid_reporter.report_stage("upload-complete")
-        if spec.test.test_on_gce and spec.build.run_tests:
-            api.gce.create_image(
-                spec.test.gce_mediator.endpoint,
-                spec.test.gce_mediator.cloud_project,
-                build_results.build_dir,
-                build_results.product_bundles,
-                api.buildbucket.backend_task_id_from_build(buildbucket_build),
-                spec.artifact_gcs_bucket,
-                upload_namespace,
-                arch=build_results.set_metadata.target_arch,
-            )
+        if upload_artifacts_future:
+            upload_artifacts_future.result()
+            if props.bcid_provenance:
+                api.bcid_reporter.report_stage("upload-complete")
 
     # This property refers to the location of assembly manifest file of this
     # build stored in GCS. It is used by size checker in future builds to
@@ -1155,6 +1147,116 @@ def run_build_steps(
             ),
             status=common_pb2.SUCCESS,
         )
+
+
+@contextlib.contextmanager
+def early_gce_image_creation(
+    api: DEPS,
+    props: InputProperties,
+    spec: Fuchsia,
+    bb_input: build_pb2.Build.Input,
+    build_results: build_module.FuchsiaBuildResults,
+    upload_namespace: str,
+    should_report_multipliers: bool,
+) -> Iterator[
+    tuple[
+        build_pb2.Build | None,
+        bool,
+        tuple[str, ...],
+        Callable[[], None] | None,
+    ]
+]:
+    if not (
+        spec.test.test_on_gce and spec.build.run_tests and spec.artifact_gcs_bucket
+    ):
+        yield None, should_report_multipliers, (), None
+        return
+
+    # Resolve buildbucket_build before spawning upload_artifacts_future so
+    # swarming_task_id is ready as soon as disk.tar.gz finishes uploading.
+    buildbucket_build, should_report_multipliers = resolve_buildbucket_build(
+        api, props, bb_input, should_report_multipliers
+    )
+    gce_disk_destination = api.gce.uefi_disk_destination(
+        build_results.build_dir,
+        build_results.product_bundles,
+        upload_namespace,
+    )
+    priority_destinations = (gce_disk_destination,) if gce_disk_destination else ()
+    swarming_task_id = api.buildbucket.backend_task_id_from_build(buildbucket_build)
+    ready_chan = api.futures.make_channel()
+    signaled = False
+    canceled = False
+
+    def signal_gce_disk_uploaded() -> None:
+        if not canceled:
+            nonlocal signaled
+            signaled = True
+            ready_chan.put(True)
+
+    def create_gce_image() -> None:
+        ready_chan.get()
+        api.gce.create_image(
+            spec.test.gce_mediator.endpoint,
+            spec.test.gce_mediator.cloud_project,
+            build_results.build_dir,
+            build_results.product_bundles,
+            swarming_task_id,
+            spec.artifact_gcs_bucket,
+            upload_namespace,
+            arch=build_results.set_metadata.target_arch,
+        )
+
+    # Spawn at the top-level step stack so "create GCE image" is not nested
+    # under "upload artifacts" when signaled by signal_gce_disk_uploaded().
+    gce_image_future = api.futures.spawn_immediate(create_gce_image)
+    completed = False
+    try:
+        yield (
+            buildbucket_build,
+            should_report_multipliers,
+            priority_destinations,
+            signal_gce_disk_uploaded,
+        )
+        completed = True
+    finally:
+        if not (completed and signaled):
+            canceled = True
+            gce_image_future.cancel()
+
+    if signaled:
+        gce_image_future.result()
+
+
+def resolve_buildbucket_build(
+    api: DEPS,
+    props: InputProperties,
+    bb_input: build_pb2.Build.Input,
+    should_report_multipliers: bool,
+) -> tuple[build_pb2.Build, bool]:
+    if props.parent_id.isdigit():
+        # Use parent build so that testing task requests refer to
+        # that build, which actually orchestrates testing.
+        buildbucket_build = api.buildbucket.get(int(props.parent_id))
+        # If it's a try build, the parent build will not have its
+        # gitiles_commit populated (it's populated at runtime by
+        # recipe_wrapper, but that doesn't change the input values stored in
+        # Buildbucket). But the commit will have been passed through to the
+        # subbuild via the Buildbucket ScheduleBuild API, so we can get it
+        # from the current build.
+        buildbucket_build.input.gitiles_commit.CopyFrom(bb_input.gitiles_commit)
+    else:
+        # When the parent was launched by led, it's not possible to retrieve
+        # the parent build, so we fall back to using our own build.
+        # This is technically incorrect and any tests that rely on having
+        # correct buildbucket metadata may fail when run via led. Ideally
+        # we wouldn't have any tests that knew about buildbucket, but
+        # for now this is OK since none of those tests run in recipes CQ,
+        # which uses led to test recipes changes.
+        buildbucket_build = api.buildbucket.build
+        if not props.comment_led:
+            should_report_multipliers = False
+    return buildbucket_build, should_report_multipliers
 
 
 def publish_tree(
@@ -1372,6 +1474,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         product_bundle_override: str | None = None,
         allow_no_tests: bool = False,
         incremental: bool = False,
+        sign_artifacts: bool = False,
         **kwargs: Any,
     ) -> recipe_test_api.TestData:
         test_spec = None
@@ -1410,6 +1513,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                         run_tests=run_tests,
                         sdk_subbuild=sdk_subbuild,
                         incremental=incremental,
+                        sign_artifacts=sign_artifacts,
                         timeout_secs=build_timeout_secs,
                         fint_params_path="fint_params/core.textproto",
                         report_binary_sizes=True,
@@ -1938,6 +2042,177 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             test_on_gce=True,
         )
         + api.build.create_shards()
+    )
+
+    gce_disk_entry = {
+        "source": "[START_DIR]/fuchsia/out/not-default/path/to/product_bundle/disk.raw",
+        "destination": "builds/8945511751514863184/product_bundles/core.x64/disk.tar.gz",
+        "compress": True,
+        "signed": True,
+        "sparse": True,
+        "tar_header": {
+            "Format": 8,
+            "Name": "disk.raw",
+            "Mode": 0o666,
+            "Size": 111,
+        },
+    }
+    gce_zbi_entry = {
+        "source": "[START_DIR]/fuchsia/out/not-default/fuchsia.zbi",
+        "destination": "builds/8945511751514863184/images/fuchsia.zbi",
+    }
+
+    def assert_gce_priority_upload_and_order(check: Any, steps: Any) -> None:
+        disk_cmd = steps["upload artifacts.upload priority artifacts"].cmd
+        check("-pkey" in disk_cmd)
+        disk_manifest = json.loads(disk_cmd[disk_cmd.index("-manifest-path") + 1])
+        check(disk_manifest == [gce_disk_entry])
+
+        for step_name in (
+            "upload artifacts.verify blobs",
+            "upload artifacts.upload",
+            "upload artifacts.report provenance",
+        ):
+            cmd = steps[step_name].cmd
+            flag = (
+                "--manifest-path"
+                if "report provenance" in step_name
+                else "-manifest-path"
+            )
+            manifest = json.loads(cmd[cmd.index(flag) + 1])
+            check(manifest == [gce_zbi_entry])
+
+        check("create GCE image" in steps)
+        check("upload artifacts.create GCE image" not in steps)
+
+        step_names = list(steps)
+        check(
+            step_names.index("upload artifacts.upload priority artifacts")
+            < step_names.index("upload artifacts.verify blobs")
+        )
+        check(
+            step_names.index("upload artifacts.upload priority artifacts")
+            < step_names.index("upload artifacts.upload")
+        )
+        check(
+            step_names.index("upload artifacts.upload priority artifacts")
+            < step_names.index("upload test orchestration inputs")
+        )
+        check(
+            step_names.index("upload artifacts.upload priority artifacts")
+            < step_names.index("create GCE image")
+        )
+        check(
+            step_names.index("upload artifacts.report priority provenance")
+            < step_names.index("snoop: report_stage (2)")
+        )
+        check(
+            step_names.index("upload artifacts.report provenance")
+            < step_names.index("snoop: report_stage (2)")
+        )
+
+    yield (
+        test("test_on_gce_signing_and_provenance", tryjob=False)
+        + properties(
+            run_tests=True,
+            gce_mediator=Fuchsia.Test.GCEMediator(
+                endpoint="gcem-endpoint", cloud_project="gcem-cloud-project"
+            ),
+            test_on_gce=True,
+            sign_artifacts=True,
+            bcid_provenance=True,
+        )
+        + api.step_data(
+            "upload artifacts.emit artifactory manifest",
+            api.json.output([gce_disk_entry, gce_zbi_entry]),
+        )
+        + api.build.create_shards()
+        + api.post_check(assert_gce_priority_upload_and_order)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        test("test_on_gce_disk_upload_failure", tryjob=False, status="FAILURE")
+        + properties(
+            run_tests=True,
+            gce_mediator=Fuchsia.Test.GCEMediator(
+                endpoint="gcem-endpoint", cloud_project="gcem-cloud-project"
+            ),
+            test_on_gce=True,
+            bcid_provenance=True,
+        )
+        + api.step_data(
+            "upload artifacts.emit artifactory manifest",
+            api.json.output([gce_disk_entry, gce_zbi_entry]),
+        )
+        + api.step_data("upload artifacts.upload priority artifacts", retcode=1)
+        + api.build.create_shards()
+        + api.post_process(
+            post_process.MustRun, "upload artifacts.upload priority artifacts"
+        )
+        + api.post_process(post_process.DoesNotRun, "upload artifacts.upload")
+        + api.post_process(post_process.DoesNotRun, "create GCE image")
+        + api.post_process(post_process.DoesNotRun, "snoop: report_stage (2)")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        test("test_on_gce_remaining_upload_failure", tryjob=False, status="FAILURE")
+        + properties(
+            run_tests=True,
+            gce_mediator=Fuchsia.Test.GCEMediator(
+                endpoint="gcem-endpoint", cloud_project="gcem-cloud-project"
+            ),
+            test_on_gce=True,
+            bcid_provenance=True,
+        )
+        + api.step_data(
+            "upload artifacts.emit artifactory manifest",
+            api.json.output([gce_disk_entry, gce_zbi_entry]),
+        )
+        + api.step_data("upload artifacts.upload", retcode=1)
+        + api.build.create_shards()
+        + api.post_process(
+            post_process.MustRun, "upload artifacts.upload priority artifacts"
+        )
+        + api.post_process(post_process.MustRun, "upload artifacts.upload")
+        + api.post_process(post_process.DoesNotRun, "snoop: report_stage (2)")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        test(
+            "test_on_gce_post_signal_orchestration_failure",
+            tryjob=False,
+            status="INFRA_FAILURE",
+        )
+        + properties(
+            run_tests=True,
+            gce_mediator=Fuchsia.Test.GCEMediator(
+                endpoint="gcem-endpoint", cloud_project="gcem-cloud-project"
+            ),
+            test_on_gce=True,
+            bcid_provenance=True,
+        )
+        + api.step_data(
+            "upload artifacts.emit artifactory manifest",
+            api.json.output([gce_disk_entry, gce_zbi_entry]),
+        )
+        + api.step_data("upload test orchestration inputs.archive", retcode=1)
+        + api.step_data("upload test orchestration inputs.archive (2)", retcode=1)
+        + api.build.create_shards()
+        + api.post_process(
+            post_process.MustRun, "upload artifacts.upload priority artifacts"
+        )
+        + api.post_process(
+            post_process.MustRun, "upload test orchestration inputs.archive"
+        )
+        + api.post_process(
+            post_process.MustRun, "upload test orchestration inputs.archive (2)"
+        )
+        + api.post_process(post_process.DoesNotRun, "create GCE image")
+        + api.post_process(post_process.DoesNotRun, "snoop: report_stage (2)")
+        + api.post_process(post_process.DropExpectation)
     )
 
     yield (

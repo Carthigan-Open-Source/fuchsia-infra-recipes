@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Any
@@ -33,6 +34,7 @@ from RECIPE_MODULES.recipe_engine import (
     platform as platform_module,
     properties as properties_module,
     raw_io as raw_io_module,
+    step as step_module,
     swarming as swarming_module,
 )
 
@@ -45,6 +47,7 @@ class DEPS(recipe_api.RecipeScriptApi):
     checkout: checkout_module.API
     context: context_module.API
     recipe_testing: recipe_testing_module.API
+    step: step_module.API
     testing_requests: testing_requests_module.API
     testsharder: testsharder_module.API
 
@@ -86,6 +89,9 @@ message InputProperties {
 
     // Product bundle to run tests against instead of default product.board.
     string product_bundle_override = 7;
+
+    // GCS destinations to prioritize in upload_artifacts().
+    repeated string priority_upload_destinations = 8;
 }
 """
 
@@ -182,7 +188,18 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         # artifacts has to be configured before calling task_requests().
         api.artifacts.gcs_bucket = gcs_bucket
         api.artifacts.namespace = "namespace"
-        build_results.upload_artifacts(sign_artifacts=True, report_provenance=True)
+
+        def on_priority_uploaded() -> None:
+            api.step.empty("on priority uploaded")
+
+        build_results.upload_artifacts(
+            sign_artifacts=True,
+            report_provenance=True,
+            priority_destinations=props.priority_upload_destinations,
+            on_priority_uploaded=(
+                on_priority_uploaded if props.priority_upload_destinations else None
+            ),
+        )
         task_requests = api.testing_requests.task_requests(
             shards,
             build_results,
@@ -800,4 +817,217 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             ),
         )
         + api.build.create_shards()
+    )
+
+    disk_dest = "builds/namespace/product_bundles/core.x64/disk.tar.gz"
+    disk_entry = {
+        "source": "/path/to/disk.raw",
+        "destination": disk_dest,
+        "compress": True,
+        "signed": True,
+        "sparse": True,
+        "tar_header": {
+            "Format": 8,
+            "Name": "disk.raw",
+            "Mode": 0o666,
+            "Size": 111,
+        },
+    }
+    zbi_entry = {
+        "source": "/path/to/fuchsia.zbi",
+        "destination": "builds/namespace/images/fuchsia.zbi",
+    }
+
+    def assert_priority_split_and_callback_order(check: Any, steps: Any) -> None:
+        priority_cmd = steps["upload artifacts.upload priority artifacts"].cmd
+        check("-pkey" in priority_cmd)
+        priority_manifest = json.loads(
+            priority_cmd[priority_cmd.index("-manifest-path") + 1]
+        )
+        check(priority_manifest == [disk_entry])
+
+        priority_prov_cmd = steps["upload artifacts.report priority provenance"].cmd
+        priority_prov_manifest = json.loads(
+            priority_prov_cmd[priority_prov_cmd.index("--manifest-path") + 1]
+        )
+        check(priority_prov_manifest == [disk_entry])
+
+        for step_name in (
+            "upload artifacts.verify blobs",
+            "upload artifacts.upload",
+            "upload artifacts.report provenance",
+        ):
+            cmd = steps[step_name].cmd
+            flag = (
+                "--manifest-path"
+                if "report provenance" in step_name
+                else "-manifest-path"
+            )
+            manifest = json.loads(cmd[cmd.index(flag) + 1])
+            check(manifest == [zbi_entry])
+
+        step_names = list(steps)
+        check(
+            step_names.index("upload artifacts.upload priority artifacts")
+            < step_names.index("upload artifacts.on priority uploaded")
+        )
+        check(
+            step_names.index("upload artifacts.on priority uploaded")
+            < step_names.index("upload artifacts.upload")
+        )
+        check(
+            step_names.index("upload artifacts.on priority uploaded")
+            < step_names.index("upload artifacts.report priority provenance")
+        )
+
+    yield (
+        test("priority_upload_destinations")
+        + api.properties(
+            InputProperties(
+                extract_artifacts=True,
+                priority_upload_destinations=[disk_dest],
+            )
+        )
+        + api.step_data(
+            "upload artifacts.emit artifactory manifest",
+            api.json.output([disk_entry, zbi_entry]),
+        )
+        + api.build.create_shards()
+        + api.post_check(assert_priority_split_and_callback_order)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    def assert_fallback_callback_after_upload(check: Any, steps: Any) -> None:
+        step_names = list(steps)
+        check(
+            step_names.index("upload artifacts.upload")
+            < step_names.index("upload artifacts.on priority uploaded")
+        )
+
+    yield (
+        test("priority_upload_destinations_empty_manifest")
+        + api.properties(
+            InputProperties(
+                extract_artifacts=True,
+                priority_upload_destinations=[disk_dest],
+            )
+        )
+        + api.build.create_shards()
+        + api.post_process(
+            post_process.DoesNotRun, "upload artifacts.upload priority artifacts"
+        )
+        + api.post_check(assert_fallback_callback_after_upload)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        test("priority_upload_destinations_verify_blobs_failure", status="FAILURE")
+        + api.properties(
+            InputProperties(
+                extract_artifacts=True,
+                priority_upload_destinations=[disk_dest],
+            )
+        )
+        + api.step_data(
+            "upload artifacts.emit artifactory manifest",
+            api.json.output([disk_entry, zbi_entry]),
+        )
+        + api.step_data("upload artifacts.verify blobs", retcode=1)
+        + api.build.create_shards()
+        + api.post_process(post_process.DoesNotRun, "upload artifacts.upload")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        test("priority_upload_destinations_priority_failure", status="FAILURE")
+        + api.properties(
+            InputProperties(
+                extract_artifacts=True,
+                priority_upload_destinations=[disk_dest],
+            )
+        )
+        + api.step_data(
+            "upload artifacts.emit artifactory manifest",
+            api.json.output([disk_entry, zbi_entry]),
+        )
+        + api.step_data("upload artifacts.upload priority artifacts", retcode=1)
+        + api.build.create_shards()
+        + api.post_process(
+            post_process.DoesNotRun, "upload artifacts.on priority uploaded"
+        )
+        + api.post_process(post_process.DoesNotRun, "upload artifacts.upload")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        test("priority_upload_destinations_only_priority")
+        + api.properties(
+            InputProperties(
+                extract_artifacts=True,
+                priority_upload_destinations=[disk_dest],
+            )
+        )
+        + api.step_data(
+            "upload artifacts.emit artifactory manifest",
+            api.json.output([disk_entry]),
+        )
+        + api.build.create_shards()
+        + api.post_process(
+            post_process.MustRun, "upload artifacts.upload priority artifacts"
+        )
+        + api.post_process(
+            post_process.MustRun, "upload artifacts.on priority uploaded"
+        )
+        + api.post_process(
+            post_process.MustRun, "upload artifacts.report priority provenance"
+        )
+        + api.post_process(post_process.DoesNotRun, "upload artifacts.verify blobs")
+        + api.post_process(post_process.DoesNotRun, "upload artifacts.upload")
+        + api.post_process(
+            post_process.DoesNotRun, "upload artifacts.report provenance"
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        test("priority_upload_destinations_empty_manifest_list")
+        + api.properties(
+            InputProperties(
+                extract_artifacts=True,
+                priority_upload_destinations=[disk_dest],
+            )
+        )
+        + api.step_data(
+            "upload artifacts.emit artifactory manifest",
+            api.json.output([]),
+        )
+        + api.build.create_shards()
+        + api.post_process(
+            post_process.DoesNotRun, "upload artifacts.upload priority artifacts"
+        )
+        + api.post_process(post_process.DoesNotRun, "upload artifacts.verify blobs")
+        + api.post_process(post_process.DoesNotRun, "upload artifacts.upload")
+        + api.post_process(
+            post_process.DoesNotRun, "upload artifacts.report provenance"
+        )
+        + api.post_process(
+            post_process.MustRun, "upload artifacts.on priority uploaded"
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        test("priority_upload_destinations_upload_failure", status="FAILURE")
+        + api.properties(
+            InputProperties(
+                extract_artifacts=True,
+                priority_upload_destinations=[disk_dest],
+            )
+        )
+        + api.step_data("upload artifacts.upload", retcode=1)
+        + api.build.create_shards()
+        + api.post_process(
+            post_process.DoesNotRun, "upload artifacts.on priority uploaded"
+        )
+        + api.post_process(post_process.DropExpectation)
     )

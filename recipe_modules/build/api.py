@@ -10,7 +10,7 @@ import dataclasses
 import difflib
 import functools
 import json
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from typing import TYPE_CHECKING, Any
 
 from google.protobuf import json_format as jsonpb
@@ -679,8 +679,40 @@ class FuchsiaBuildResults:
         """The the list of files exposed by the exported_files build API."""
         return self.gn_results.exported_files
 
+    def _upload_and_report_manifest(
+        self,
+        manifest: Sequence[Mapping[str, Any]] | None,
+        upload_step_name: str,
+        provenance_step_name: str,
+        sign_artifacts: bool,
+        report_provenance: bool,
+        verify_blobs: bool = False,
+        on_uploaded: Callable[[], None] | None = None,
+    ) -> None:
+        if verify_blobs:
+            self._api.artifacts.verify_blobs(
+                "verify blobs",
+                self._api.json.input(manifest),
+            )
+        self._api.artifacts.upload(
+            upload_step_name,
+            self._api.json.input(manifest),
+            sign_artifacts=sign_artifacts,
+        )
+        if on_uploaded:
+            on_uploaded()
+        if report_provenance:
+            self._api.artifacts.report_provenance(
+                provenance_step_name,
+                self._api.json.input(manifest),
+            )
+
     def upload_artifacts(
-        self, sign_artifacts: bool = False, report_provenance: bool = False
+        self,
+        sign_artifacts: bool = False,
+        report_provenance: bool = False,
+        priority_destinations: Collection[str] = (),
+        on_priority_uploaded: Callable[[], None] | None = None,
     ) -> None:
         """Upload artifacts to GCS based on the manifest emitted by the
         artifactory tool.
@@ -690,6 +722,14 @@ class FuchsiaBuildResults:
               signatures to the uploaded files.
             report_provenance (bool): Whether to report the uploaded artifacts
               to the local BCID provenance server (see go/bcid-for-luci).
+            priority_destinations (Collection[str]): GCS object destinations
+              (relative to the bucket root, matching manifest `destination`
+              entries) to upload concurrently before blob verification and
+              remaining artifacts.
+            on_priority_uploaded (Callable[[], None] | None): Optional callback
+              invoked immediately after priority artifacts finish uploading (or
+              after the remaining upload succeeds, or immediately if no
+              remaining artifacts exist, when no priority entries match).
         """
         with self._api.step.nest("upload artifacts"):
             cmd = [
@@ -707,20 +747,63 @@ class FuchsiaBuildResults:
                 "emit artifactory manifest",
                 cmd,
             ).json.output
-            self._api.artifacts.verify_blobs(
-                "verify blobs",
-                self._api.json.input(upload_manifest),
-            )
-            self._api.artifacts.upload(
-                "upload",
-                self._api.json.input(upload_manifest),
-                sign_artifacts=sign_artifacts,
-            )
-            if report_provenance:
-                self._api.artifacts.report_provenance(
+
+            priority_manifest = []
+            remaining_manifest = upload_manifest
+            if priority_destinations and upload_manifest:
+                priority = set(priority_destinations)
+                remaining_manifest = []
+                for entry in upload_manifest:
+                    if entry.get("destination") in priority:
+                        priority_manifest.append(entry)
+                    else:
+                        remaining_manifest.append(entry)
+
+            # Treat unmocked test json.output (None) as non-empty to preserve
+            # existing recipe test expectations, while skipping empty lists ([]).
+            has_remaining = remaining_manifest is None or bool(remaining_manifest)
+
+            if not priority_manifest:
+                if has_remaining:
+                    self._upload_and_report_manifest(
+                        remaining_manifest,
+                        "upload",
+                        "report provenance",
+                        sign_artifacts,
+                        report_provenance,
+                        verify_blobs=True,
+                        on_uploaded=on_priority_uploaded,
+                    )
+                elif on_priority_uploaded:
+                    on_priority_uploaded()
+                return
+
+            remaining_future = None
+            if has_remaining:
+                remaining_future = self._api.futures.spawn(
+                    self._upload_and_report_manifest,
+                    remaining_manifest,
+                    "upload",
                     "report provenance",
-                    self._api.json.input(upload_manifest),
+                    sign_artifacts,
+                    report_provenance,
+                    verify_blobs=True,
                 )
+            try:
+                self._upload_and_report_manifest(
+                    priority_manifest,
+                    "upload priority artifacts",
+                    "report priority provenance",
+                    sign_artifacts,
+                    report_provenance,
+                    on_uploaded=on_priority_uploaded,
+                )
+            except BaseException:
+                if remaining_future:
+                    remaining_future.cancel()
+                raise
+            if remaining_future:
+                remaining_future.result()
 
     def report_binary_sizes(self) -> None:
         """Reports binary_sizes output property for consumption by Gerrit."""

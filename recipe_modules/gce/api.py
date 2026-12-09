@@ -117,6 +117,33 @@ class GCEApi(recipe_api.RecipeApi):
             indent=2,
         )
 
+    def uefi_disk_destination(
+        self,
+        build_dir: config_types.Path,
+        product_bundles: Iterable[Mapping[str, Any]],
+        namespace: str,
+    ) -> str | None:
+        """Returns the GCS destination path for the build's UEFI disk archive.
+
+        Args:
+            build_dir (Path): The build output directory.
+            product_bundles (list): Manifest of product bundles in the build.
+            namespace (string): The build ID or led run ID namespace.
+
+        Returns:
+            The GCS object path relative to the bucket root
+            (`builds/<namespace>/product_bundles/<pb.name>/disk.tar.gz`), or
+            None if no product bundle has an existing UEFI disk image.
+        """
+        for pb in product_bundles:
+            uefi_disk_path = pb.get("uefi_disk_path")
+            if uefi_disk_path and self.m.path.exists(build_dir / uefi_disk_path):
+                # The filename here must match the canonical GCE image name used
+                # in artifactory here:
+                # https://cs.opensource.google/fuchsia/fuchsia/+/main:tools/artifactory/product_bundle2.go;l=73
+                return f"builds/{namespace}/product_bundles/{pb['name']}/disk.tar.gz"
+        return None
+
     def create_image(
         self,
         gcem_host: str,
@@ -152,14 +179,11 @@ class GCEApi(recipe_api.RecipeApi):
         # gcem_client tool below will catch the error, so we don't need another
         # check here.
         gcs_path = ""
-        for pb in product_bundles:
-            uefi_disk_path = pb.get("uefi_disk_path")
-            if uefi_disk_path and self.m.path.exists(build_dir / uefi_disk_path):
-                # The filename here must match the canonical GCE image name used
-                # in artifactory here:
-                # https://cs.opensource.google/fuchsia/fuchsia/+/main:tools/artifactory/product_bundle2.go;l=73
-                gcs_path = f"https://storage.googleapis.com/{gcs_bucket}/builds/{namespace}/product_bundles/{pb['name']}/disk.tar.gz"
-                break
+        disk_destination = self.uefi_disk_destination(
+            build_dir, product_bundles, namespace
+        )
+        if disk_destination:
+            gcs_path = f"https://storage.googleapis.com/{gcs_bucket}/{disk_destination}"
 
         cmd = [
             gcem_cli_path,

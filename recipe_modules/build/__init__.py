@@ -29,6 +29,7 @@ from RECIPE_MODULES.recipe_engine import (
     cas as cas_module,
     context as context_module,
     file as file_module,
+    futures as futures_module,
     json as json_module,
     path as path_module,
     platform as platform_module,
@@ -56,6 +57,7 @@ class DEPS(recipe_api.RecipeScriptApi):
     checkout: checkout_module.API
     context: context_module.API
     file: file_module.API
+    futures: futures_module.API
     gerrit: gerrit_module.API
     gsutil: gsutil_module.API
     json: json_module.API
