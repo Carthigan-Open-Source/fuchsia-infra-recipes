@@ -465,19 +465,13 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
         if not remotes_equivalent:
             remotes_equivalent = lambda x, y: x == y
 
-        input_commit = self.m.buildbucket.build.input.gitiles_commit
-        gitiles_remote = f"https://{input_commit.host}/{input_commit.project}"
-        # Emergency Override / Explicit Revision: If a human operator or automated tool
-        # triggered this build with a specific input commit, return it immediately
-        # without evaluating baking delay timestamps.
-        if input_commit.id and remotes_equivalent(gitiles_remote, repo):
-            return input_commit.id  # pragma nocover
-
         if allow_gerrit_changes:
-            # Only resolve Gerrit changes belonging to `repo`; tryjobs can also
-            # be triggered by CLs in other repos (e.g. config/recipe presubmits
-            # on `integration` or `infra/recipes`), in which case we fall
-            # through to `default_ref`.
+            # Check triggering Gerrit CLs before `input.gitiles_commit` because
+            # `recipe_wrapper` populates `gitiles_commit` with the CL's base
+            # branch HEAD on presubmits. Only resolve Gerrit changes belonging
+            # to `repo`; tryjobs can also be triggered by CLs in other repos
+            # (e.g. config/recipe presubmits on `integration` or
+            # `infra/recipes`), in which case we fall through.
             for gerrit_change in self.m.buildbucket.build.input.gerrit_changes:
                 change_remote, change_ref = self.m.gerrit.resolve_change(gerrit_change)
                 if remotes_equivalent(change_remote, repo):
@@ -488,6 +482,14 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
                             f"resolve CL {gerrit_change.change}/{gerrit_change.patchset}"
                         ),
                     )
+
+        input_commit = self.m.buildbucket.build.input.gitiles_commit
+        gitiles_remote = f"https://{input_commit.host}/{input_commit.project}"
+        # Emergency Override / Explicit Revision: If a human operator or automated tool
+        # triggered this build with a specific input commit, return it immediately
+        # without evaluating baking delay timestamps.
+        if input_commit.id and remotes_equivalent(gitiles_remote, repo):
+            return input_commit.id  # pragma nocover
         assert default_ref, (
             "`default_ref` property is required when there's no input commit"
         )

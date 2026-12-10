@@ -30,6 +30,7 @@ from RECIPE_MODULES.fuchsia import (
 )
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.recipe_engine import (
+    buildbucket as buildbucket_module,
     context as context_module,
     file as file_module,
     json as json_module,
@@ -57,6 +58,7 @@ class DEPS(recipe_api.RecipeScriptApi):
 @dataclass
 class TEST_DEPS(recipe_test_api.RecipeTestApi):
     auto_roller: auto_roller_module.TEST_API
+    buildbucket: buildbucket_module.TEST_API
     buildbucket_util: buildbucket_util_module.TEST_API
     file: file_module.TEST_API
     git: git_module.TEST_API
@@ -352,15 +354,21 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.post_process(post_process.DropExpectation)
     )
 
-    # Tryjob on a pending CL in the rolled repo resolves and pins the patchset ref.
+    # Tryjob on a pending CL in the rolled repo resolves and pins the patchset ref,
+    # even when recipe_wrapper also sets gitiles_commit to the base branch HEAD.
+    tryjob_build = api.buildbucket.try_build_message(
+        project="fuchsia",
+        git_repo=LUCI_GO_REMOTE,
+        change_number=98765,
+        patch_set=3,
+    )
+    tryjob_build.input.gitiles_commit.host = "fuchsia.googlesource.com"
+    tryjob_build.input.gitiles_commit.project = "third_party/luci-go"
+    tryjob_build.input.gitiles_commit.ref = "refs/heads/main"
+    tryjob_build.input.gitiles_commit.id = OLD_REV
     yield (
-        test(
-            "tryjob_on_rolled_repo_cl",
-            tryjob=True,
-            repo="third_party/luci-go",
-            change_number=98765,
-            patch_set=3,
-        )
+        api.test("tryjob_on_rolled_repo_cl")
+        + api.buildbucket.build(tryjob_build)
         + properties()
         + module_pin(LUCI_GO_REMOTE, OLD_REV)
         + api.git.get_remote_ref("resolve CL 98765/3", CL_REV)
