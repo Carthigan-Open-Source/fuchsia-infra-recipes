@@ -8,7 +8,7 @@ carverforbes@google.com
 eakammer@google.com
 ihuh@google.com
 mohrr@google.com
-olivernewman@google.com
+olivernewman@google.com #{LAST_RESORT_SUGGESTION}
 
 # Service accounts that may update certain files as part of recipe dependency
 # rolls.
