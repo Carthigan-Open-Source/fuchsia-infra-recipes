@@ -91,6 +91,7 @@ from RECIPE_MODULES.fuchsia.testing.api import (
 from RECIPE_MODULES.fuchsia.testsharder.api import Shard
 from RECIPE_MODULES.recipe_engine import (
     buildbucket as buildbucket_module,
+    cv as cv_module,
     file as file_module,
     futures as futures_module,
     json as json_module,
@@ -116,6 +117,7 @@ class DEPS(recipe_api.RecipeScriptApi):
     buildbucket_util: buildbucket_util_module.API
     cas_util: cas_util_module.API
     checkout: checkout_module.API
+    cv: cv_module.API
     file: file_module.API
     futures: futures_module.API
     fxt: fxt_module.API
@@ -145,6 +147,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
     build: build_module.TEST_API
     buildbucket: buildbucket_module.TEST_API
     buildbucket_util: buildbucket_util_module.TEST_API
+    cv: cv_module.TEST_API
     file: file_module.TEST_API
     fxt: fxt_module.TEST_API
     properties: properties_module.TEST_API
@@ -261,6 +264,9 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
                         presentation.properties[EXONERATION_SUMMARY_PROPERTY] = (
                             exoneration_summary
                         )
+                    restrict_cv_reuse_for_active_exoneration(
+                        api, get_active_exonerated_tests(output_build)
+                    )
                 build_url = f"https://ci.chromium.org/b/{output_build.id}"
                 return RawResult(
                     summary_markdown=output_build.summary_markdown
@@ -1114,11 +1120,39 @@ def run_test_steps(
 
     api.testing.raise_failures(testing_metrics)
 
+    restrict_cv_reuse_for_active_exoneration(api, testing_metrics.exonerated_tests)
+
     return (
         skipped_results
         + testing_metrics.successful_results
         + testing_metrics.exonerated_results
     ), testing_tasks
+
+
+def restrict_cv_reuse_for_active_exoneration(
+    api: DEPS, exonerated_tests: Sequence[str]
+) -> None:
+    """Restrict CV reuse away from submitting runs after active exoneration.
+
+    Exonerated dry runs and manual tryjobs remain reusable for non-submitting
+    modes (avoiding redundant rebuilds across dry runs), but are blocked from
+    FULL_RUN/CQ_MODE_MEGA_FULL_RUN so CQ+2 still runs a fresh pass before
+    landing. Submitting runs stay unrestricted because they have already run in
+    submitting mode, allowing subsequent CQ+2 retries (e.g. after an unrelated
+    builder or merge failure) to reuse this build rather than restarting from
+    scratch.
+    """
+    if exonerated_tests and (
+        not api.cv.active
+        or api.cv.run_mode not in (api.cv.FULL_RUN, "CQ_MODE_MEGA_FULL_RUN")
+    ):
+        api.step.empty("restrict CV build reuse")
+        api.cv.allow_reuse_for(
+            api.cv.DRY_RUN,
+            api.cv.QUICK_DRY_RUN,
+            api.cv.NEW_PATCHSET_RUN,
+            "CQ_MODE_MEGA_DRY_RUN",
+        )
 
 
 def get_exoneration_summary(build: build_pb2.Build) -> dict[str, Any] | None:
@@ -3784,5 +3818,283 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 "would_exonerate_build": False,
             },
         )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    def expect_cv_reuse_restricted() -> recipe_test_api.TestData:
+        return api.post_check(
+            lambda check, steps: check(
+                post_process.GetBuildProperties(steps)
+                .get("$recipe_engine/cv/output", {})
+                .get("reusability", {})
+                .get("modeAllowlist")
+                == [
+                    api.cv.DRY_RUN,
+                    api.cv.QUICK_DRY_RUN,
+                    api.cv.NEW_PATCHSET_RUN,
+                    "CQ_MODE_MEGA_DRY_RUN",
+                ]
+            )
+        )
+
+    def expect_cv_reuse_unrestricted() -> recipe_test_api.TestData:
+        return api.post_check(
+            lambda check, steps: check(
+                "$recipe_engine/cv/output" not in post_process.GetBuildProperties(steps)
+            )
+        )
+
+    yield (
+        api.buildbucket_util.test(
+            "reused_subbuild_active_exoneration_restricts_cv_reuse",
+            tryjob=True,
+        )
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            skip_building_fuchsia_on_cq_retry=True,
+            skip_test_shards_on_cq_retry=True,
+        )
+        + api.cv(run_mode=api.cv.DRY_RUN)
+        + api.buildbucket.simulated_search_results(
+            [previous_build_with_failed_tests],
+            step_name="check if building fuchsia can be skipped.buildbucket.search",
+        )
+        + api.subbuild.child_build_steps(
+            builds=[subbuild_with_active_exoneration],
+            launch_step="run tests reusing previous child build",
+            collect_step="run tests reusing previous child build",
+        )
+        + expect_cv_reuse_restricted()
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    subbuild_with_clean_active_exoneration = build_with_exoneration_summary(
+        subbuild_that_skips_passed_test_shards,
+        mode="active",
+        candidate_tests=[],
+        would_exonerate_build=False,
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "reused_subbuild_clean_pass_does_not_restrict_cv_reuse",
+            tryjob=True,
+        )
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            skip_building_fuchsia_on_cq_retry=True,
+            skip_test_shards_on_cq_retry=True,
+        )
+        + api.cv(run_mode=api.cv.DRY_RUN)
+        + api.buildbucket.simulated_search_results(
+            [previous_build_with_failed_tests],
+            step_name="check if building fuchsia can be skipped.buildbucket.search",
+        )
+        + api.subbuild.child_build_steps(
+            builds=[subbuild_with_clean_active_exoneration],
+            launch_step="run tests reusing previous child build",
+            collect_step="run tests reusing previous child build",
+        )
+        + expect_cv_reuse_unrestricted()
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    subbuild_with_dry_run_exoneration = build_with_exoneration_summary(
+        subbuild_that_skips_passed_test_shards,
+        mode="dry_run",
+        candidate_tests=["flaky_test"],
+        would_exonerate_build=True,
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "reused_subbuild_dry_run_exoneration_does_not_restrict_cv_reuse",
+            tryjob=True,
+        )
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            skip_building_fuchsia_on_cq_retry=True,
+            skip_test_shards_on_cq_retry=True,
+        )
+        + api.cv(run_mode=api.cv.DRY_RUN)
+        + api.buildbucket.simulated_search_results(
+            [previous_build_with_failed_tests],
+            step_name="check if building fuchsia can be skipped.buildbucket.search",
+        )
+        + api.subbuild.child_build_steps(
+            builds=[subbuild_with_dry_run_exoneration],
+            launch_step="run tests reusing previous child build",
+            collect_step="run tests reusing previous child build",
+        )
+        + expect_cv_reuse_unrestricted()
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "active_exoneration_direct_run_restricts_cv_reuse",
+            tryjob=True,
+        )
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            mock_generate_filtered_files=True,
+        )
+        + api.cv(run_mode=api.cv.DRY_RUN)
+        + testing_properties()
+        + api.subbuild.child_build_steps(builds=[child_build])
+        + test_step_data(test_status="EXONERATED", tests=["flaky_test"])
+        + expect_cv_reuse_restricted()
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "active_exoneration_direct_run_clean_pass_does_not_restrict_cv_reuse",
+            tryjob=True,
+        )
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            mock_generate_filtered_files=True,
+        )
+        + api.cv(run_mode=api.cv.DRY_RUN)
+        + testing_properties()
+        + api.subbuild.child_build_steps(builds=[child_build])
+        + test_step_data()
+        + expect_cv_reuse_unrestricted()
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "cq_retry_active_exoneration_restricts_cv_reuse",
+            tryjob=True,
+        )
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            skip_building_fuchsia_on_cq_retry=True,
+            skip_test_shards_on_cq_retry=True,
+            child_build_id=str(previous_child_build_without_run_all_tests.id),
+            previous_build_id=str(previous_build_with_active_exoneration.id),
+            mock_generate_filtered_files=True,
+        )
+        + api.cv(run_mode=api.cv.DRY_RUN)
+        + testing_properties()
+        + api.buildbucket.simulated_get(
+            previous_child_build_without_run_all_tests,
+            step_name="build.buildbucket.get",
+        )
+        + api.buildbucket.simulated_get(
+            previous_build_with_active_exoneration,
+            step_name="get previously failed test shards.buildbucket.get",
+        )
+        + test_step_data()
+        + expect_cv_reuse_restricted()
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "cq_retry_cap_exceeded_does_not_restrict_cv_reuse",
+            tryjob=True,
+            status="FAILURE",
+        )
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            skip_building_fuchsia_on_cq_retry=True,
+            skip_test_shards_on_cq_retry=True,
+            child_build_id=str(previous_child_build_without_run_all_tests.id),
+            previous_build_id=str(previous_build_with_two_active_exonerations.id),
+            mock_generate_filtered_files=True,
+        )
+        + api.cv(run_mode=api.cv.DRY_RUN)
+        + testing_properties()
+        + api.buildbucket.simulated_get(
+            previous_child_build_without_run_all_tests,
+            step_name="build.buildbucket.get",
+        )
+        + api.buildbucket.simulated_get(
+            previous_build_with_two_active_exonerations,
+            step_name="get previously failed test shards.buildbucket.get",
+        )
+        + test_step_data(test_status="EXONERATED", tests=["new_flaky"])
+        + expect_cv_reuse_unrestricted()
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "cq_retry_dry_run_exoneration_does_not_restrict_cv_reuse",
+            tryjob=True,
+        )
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            skip_building_fuchsia_on_cq_retry=True,
+            skip_test_shards_on_cq_retry=True,
+            child_build_id=str(previous_child_build_without_run_all_tests.id),
+            previous_build_id=str(previous_build_with_dry_run_exoneration.id),
+            mock_generate_filtered_files=True,
+        )
+        + api.cv(run_mode=api.cv.DRY_RUN)
+        + testing_properties()
+        + api.buildbucket.simulated_get(
+            previous_child_build_without_run_all_tests,
+            step_name="build.buildbucket.get",
+        )
+        + api.buildbucket.simulated_get(
+            previous_build_with_dry_run_exoneration,
+            step_name="get previously failed test shards.buildbucket.get",
+        )
+        + test_step_data()
+        + expect_cv_reuse_unrestricted()
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "active_exoneration_full_run_does_not_restrict_cv_reuse",
+            tryjob=True,
+        )
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            mock_generate_filtered_files=True,
+        )
+        + api.cv(run_mode=api.cv.FULL_RUN)
+        + testing_properties()
+        + api.subbuild.child_build_steps(builds=[child_build])
+        + test_step_data(test_status="EXONERATED", tests=["flaky_test"])
+        + expect_cv_reuse_unrestricted()
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "active_exoneration_mega_full_run_does_not_restrict_cv_reuse",
+            tryjob=True,
+        )
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            mock_generate_filtered_files=True,
+        )
+        + api.cv(run_mode="CQ_MODE_MEGA_FULL_RUN")
+        + testing_properties()
+        + api.subbuild.child_build_steps(builds=[child_build])
+        + test_step_data(test_status="EXONERATED", tests=["flaky_test"])
+        + expect_cv_reuse_unrestricted()
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "active_exoneration_manual_tryjob_restricts_cv_reuse",
+            tryjob=True,
+        )
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            mock_generate_filtered_files=True,
+        )
+        + testing_properties()
+        + api.subbuild.child_build_steps(builds=[child_build])
+        + test_step_data(test_status="EXONERATED", tests=["flaky_test"])
+        + expect_cv_reuse_restricted()
         + api.post_process(post_process.DropExpectation)
     )
