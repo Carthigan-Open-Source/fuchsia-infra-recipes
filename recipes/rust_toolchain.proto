@@ -96,4 +96,12 @@ message InputProperties {
 
   // Whether to enable LLVM assertions.
   bool llvm_assertions = 19;
+
+  // List of next-stage toolchain builders (e.g. Crubit) to trigger. They are
+  // triggered right after the CAS upload (before the tests run) and consume
+  // the toolchain from CAS.
+  repeated string next_stage_toolchain_builders = 20;
+
+  // Builders bucket of the next-stage toolchain builders to trigger.
+  string next_stage_toolchain_builders_bucket = 21;
 }

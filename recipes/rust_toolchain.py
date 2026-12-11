@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import datetime
+import json
 from collections import namedtuple
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
@@ -14,7 +15,7 @@ from typing import Any
 
 from google.protobuf import json_format
 
-from recipe_engine import config_types, recipe_api, recipe_test_api
+from recipe_engine import config_types, post_process, recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.rust_toolchain import BuildType, InputProperties
 
@@ -592,6 +593,29 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         digest = ""
         if not props.local:
             digest = api.cas_util.upload(pkg_dir, output_property="isolated")
+
+            # Trigger the next stage now, so that it runs in parallel with the
+            # tests below and consumes this toolchain from CAS.
+            # TODO(etryzelaar): Once the Rust tests pass reliably in infra,
+            # only trigger next-stage builders that upload to CIPD (i.e. prod)
+            # after the tests pass and this toolchain is uploaded to CIPD, so
+            # that they never publish packages built against a Rust toolchain
+            # that isn't in CIPD.
+            if props.next_stage_toolchain_builders:
+                assert revision and llvm_revision, (revision, llvm_revision)
+                api.toolchain.trigger_next_stage(
+                    toolchain_name="rust_toolchain",
+                    builders=props.next_stage_toolchain_builders,
+                    bucket=props.next_stage_toolchain_builders_bucket,
+                    properties={
+                        "rust_revision": revision,
+                        "llvm_revision": llvm_revision,
+                    },
+                    cas_digest=digest,
+                    cas_property_prefix="rust_",
+                    git_repository_info=props.remote,
+                    git_revision_info=revision,
+                )
 
         with api.context(cwd=build_dir, env=env, env_prefixes=env_prefixes):
             run_tests(
@@ -1554,7 +1578,10 @@ def checkout_llvm_impl(
         api.git.remote_add("llvm", llvm_repo)
         api.git.fetch(repository="llvm", refspec=llvm_revision)
         api.git.raw_checkout(step_name="checkout FETCH_HEAD", ref="FETCH_HEAD")
-        revision = api.git.rev_parse("HEAD")
+        revision = api.git.rev_parse(
+            "HEAD",
+            step_test_data=lambda: api.raw_io.test_api.stream_output_text("deadbeef"),
+        )
         return llvm_repo, revision
 
 
@@ -1812,4 +1839,62 @@ endif()"""
         + api.platform.arch("intel")
         + properties(llvm_assertions=True)
         + read_llvm_test_data
+    )
+
+    def check_next_stage_properties() -> recipe_test_api.TestData:
+        def check_properties(check: Any, step_odict: Any) -> None:
+            step = step_odict["schedule next stage toolchain build"]
+            requests = json.loads(step.stdin)["requests"]
+            check(len(requests) == 1)
+            props = requests[0]["scheduleBuild"]["properties"]
+            check(props["rust_revision"] == "deadbeef")
+            check(props["llvm_revision"] == "deadbeef")
+            check("rust_cas_digest" in props)
+            check("rust_cas_instance" in props)
+
+        return api.post_check(check_properties)
+
+    for name, upload_to_cipd in (("ci", False), ("prod", True)):
+        yield (
+            api.buildbucket_util.test(
+                f"next_stage_{name}",
+                repo="third_party/rust",
+                git_repo="https://llvm.googlesource.com/llvm-project",
+            )
+            + api.platform.name("linux")
+            + api.platform.arch("intel")
+            + properties(
+                llvm_repository="https://llvm.googlesource.com/llvm-project",
+                llvm_revision="a" * 40,
+                upload_to_cipd=upload_to_cipd,
+                next_stage_toolchain_builders=["crubit-latest-rust-latest-linux-x64"],
+                next_stage_toolchain_builders_bucket=name,
+            )
+            + read_llvm_test_data
+            + check_next_stage_properties()
+            + api.post_process(post_process.DropExpectation)
+        )
+    yield (
+        api.buildbucket_util.test(
+            "next_stage_failing_tests",
+            repo="third_party/rust",
+            git_repo="https://llvm.googlesource.com/llvm-project",
+            status="FAILURE",
+        )
+        + api.platform.name("linux")
+        + api.platform.arch("intel")
+        + properties(
+            llvm_repository="https://llvm.googlesource.com/llvm-project",
+            llvm_revision="a" * 40,
+            run_on_target=True,
+            next_stage_toolchain_builders=["crubit-latest-rust-latest-linux-x64"],
+        )
+        + api.step_data("rust test x86_64-unknown-fuchsia", retcode=1)
+        # The next stage doesn't wait for the tests.
+        + api.post_process(
+            post_process.MustRunInOrder,
+            "schedule next stage toolchain build",
+            "rust test x86_64-unknown-fuchsia",
+        )
+        + api.post_process(post_process.DropExpectation)
     )

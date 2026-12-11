@@ -965,17 +965,13 @@ def RunSteps(
                     step_name="Trigger Clang canary ToT builder",
                 )
 
-        if (
-            cas_digest
-            and props.next_stage_toolchain_builders
-            and target_platform in props.next_stage_toolchain_builders
-        ):
-            api.toolchain.trigger_toolchain_build(
+        if cas_digest:
+            api.toolchain.trigger_next_stage(
                 toolchain_name="clang_toolchain",
+                builders=props.next_stage_toolchain_builders.get(target_platform),
+                bucket=props.next_stage_toolchain_builders_bucket,
                 gitiles_repository=props.remote,
                 gitiles_revision=revision,
-                bucket=props.next_stage_toolchain_builders_bucket,
-                builders=props.next_stage_toolchain_builders[target_platform],
                 step_name="Schedule Next Stage Toolchain Build",
             )
 

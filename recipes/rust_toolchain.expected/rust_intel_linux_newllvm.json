@@ -1309,7 +1309,10 @@
   },
   {
     "cmd": [],
-    "name": "LLVM revision"
+    "name": "LLVM revision",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@deadbeef@@@"
+    ]
   },
   {
     "cmd": [
@@ -6520,7 +6523,7 @@
     "cmd": [],
     "name": "cipd",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,\"@@@",
+      "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,deadbeef\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/rust_newllvm/target/fuchsia\"@@@"
     ]
@@ -6569,7 +6572,7 @@
       "search",
       "fuchsia/third_party/rust_newllvm/target/fuchsia",
       "-tag",
-      "git_revisions:deadbeef,",
+      "git_revisions:deadbeef,deadbeef",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -6586,7 +6589,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd.cipd search fuchsia/third_party/rust_newllvm/target/fuchsia git_revisions:deadbeef,",
+    "name": "cipd.cipd search fuchsia/third_party/rust_newllvm/target/fuchsia git_revisions:deadbeef,deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -6603,9 +6606,9 @@
       "-ref",
       "latest",
       "-tag",
-      "git_revisions:deadbeef,",
+      "git_revisions:deadbeef,deadbeef",
       "-tag",
-      "llvm_revision:",
+      "llvm_revision:deadbeef",
       "-tag",
       "llvm_version:19.0.0git",
       "-tag",
@@ -6676,7 +6679,7 @@
     "cmd": [],
     "name": "cipd (2)",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,\"@@@",
+      "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,deadbeef\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/rust_newllvm/target/riscv32imac-unknown-none-elf\"@@@"
     ]
@@ -6725,7 +6728,7 @@
       "search",
       "fuchsia/third_party/rust_newllvm/target/riscv32imac-unknown-none-elf",
       "-tag",
-      "git_revisions:deadbeef,",
+      "git_revisions:deadbeef,deadbeef",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -6742,7 +6745,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (2).cipd search fuchsia/third_party/rust_newllvm/target/riscv32imac-unknown-none-elf git_revisions:deadbeef,",
+    "name": "cipd (2).cipd search fuchsia/third_party/rust_newllvm/target/riscv32imac-unknown-none-elf git_revisions:deadbeef,deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -6759,9 +6762,9 @@
       "-ref",
       "latest",
       "-tag",
-      "git_revisions:deadbeef,",
+      "git_revisions:deadbeef,deadbeef",
       "-tag",
-      "llvm_revision:",
+      "llvm_revision:deadbeef",
       "-tag",
       "llvm_version:19.0.0git",
       "-tag",
@@ -6832,7 +6835,7 @@
     "cmd": [],
     "name": "cipd (3)",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,\"@@@",
+      "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,deadbeef\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/rust_newllvm/target/riscv32imafc-unknown-none-elf\"@@@"
     ]
@@ -6881,7 +6884,7 @@
       "search",
       "fuchsia/third_party/rust_newllvm/target/riscv32imafc-unknown-none-elf",
       "-tag",
-      "git_revisions:deadbeef,",
+      "git_revisions:deadbeef,deadbeef",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -6898,7 +6901,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (3).cipd search fuchsia/third_party/rust_newllvm/target/riscv32imafc-unknown-none-elf git_revisions:deadbeef,",
+    "name": "cipd (3).cipd search fuchsia/third_party/rust_newllvm/target/riscv32imafc-unknown-none-elf git_revisions:deadbeef,deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -6915,9 +6918,9 @@
       "-ref",
       "latest",
       "-tag",
-      "git_revisions:deadbeef,",
+      "git_revisions:deadbeef,deadbeef",
       "-tag",
-      "llvm_revision:",
+      "llvm_revision:deadbeef",
       "-tag",
       "llvm_version:19.0.0git",
       "-tag",
@@ -6988,7 +6991,7 @@
     "cmd": [],
     "name": "cipd (4)",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,\"@@@",
+      "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,deadbeef\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/rust_newllvm/target/riscv32imc-unknown-none-elf\"@@@"
     ]
@@ -7037,7 +7040,7 @@
       "search",
       "fuchsia/third_party/rust_newllvm/target/riscv32imc-unknown-none-elf",
       "-tag",
-      "git_revisions:deadbeef,",
+      "git_revisions:deadbeef,deadbeef",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -7054,7 +7057,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (4).cipd search fuchsia/third_party/rust_newllvm/target/riscv32imc-unknown-none-elf git_revisions:deadbeef,",
+    "name": "cipd (4).cipd search fuchsia/third_party/rust_newllvm/target/riscv32imc-unknown-none-elf git_revisions:deadbeef,deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -7071,9 +7074,9 @@
       "-ref",
       "latest",
       "-tag",
-      "git_revisions:deadbeef,",
+      "git_revisions:deadbeef,deadbeef",
       "-tag",
-      "llvm_revision:",
+      "llvm_revision:deadbeef",
       "-tag",
       "llvm_version:19.0.0git",
       "-tag",
@@ -7144,7 +7147,7 @@
     "cmd": [],
     "name": "cipd (5)",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,\"@@@",
+      "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,deadbeef\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/rust_newllvm/target/thumbv7em-none-eabi\"@@@"
     ]
@@ -7193,7 +7196,7 @@
       "search",
       "fuchsia/third_party/rust_newllvm/target/thumbv7em-none-eabi",
       "-tag",
-      "git_revisions:deadbeef,",
+      "git_revisions:deadbeef,deadbeef",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -7210,7 +7213,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (5).cipd search fuchsia/third_party/rust_newllvm/target/thumbv7em-none-eabi git_revisions:deadbeef,",
+    "name": "cipd (5).cipd search fuchsia/third_party/rust_newllvm/target/thumbv7em-none-eabi git_revisions:deadbeef,deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -7227,9 +7230,9 @@
       "-ref",
       "latest",
       "-tag",
-      "git_revisions:deadbeef,",
+      "git_revisions:deadbeef,deadbeef",
       "-tag",
-      "llvm_revision:",
+      "llvm_revision:deadbeef",
       "-tag",
       "llvm_version:19.0.0git",
       "-tag",
@@ -7300,7 +7303,7 @@
     "cmd": [],
     "name": "cipd (6)",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,\"@@@",
+      "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,deadbeef\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/rust_newllvm/target/thumbv7em-none-eabihf\"@@@"
     ]
@@ -7349,7 +7352,7 @@
       "search",
       "fuchsia/third_party/rust_newllvm/target/thumbv7em-none-eabihf",
       "-tag",
-      "git_revisions:deadbeef,",
+      "git_revisions:deadbeef,deadbeef",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -7366,7 +7369,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (6).cipd search fuchsia/third_party/rust_newllvm/target/thumbv7em-none-eabihf git_revisions:deadbeef,",
+    "name": "cipd (6).cipd search fuchsia/third_party/rust_newllvm/target/thumbv7em-none-eabihf git_revisions:deadbeef,deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -7383,9 +7386,9 @@
       "-ref",
       "latest",
       "-tag",
-      "git_revisions:deadbeef,",
+      "git_revisions:deadbeef,deadbeef",
       "-tag",
-      "llvm_revision:",
+      "llvm_revision:deadbeef",
       "-tag",
       "llvm_version:19.0.0git",
       "-tag",
@@ -7456,7 +7459,7 @@
     "cmd": [],
     "name": "cipd (7)",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,\"@@@",
+      "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,deadbeef\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/rust_newllvm/target/thumbv7m-none-eabi\"@@@"
     ]
@@ -7505,7 +7508,7 @@
       "search",
       "fuchsia/third_party/rust_newllvm/target/thumbv7m-none-eabi",
       "-tag",
-      "git_revisions:deadbeef,",
+      "git_revisions:deadbeef,deadbeef",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -7522,7 +7525,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (7).cipd search fuchsia/third_party/rust_newllvm/target/thumbv7m-none-eabi git_revisions:deadbeef,",
+    "name": "cipd (7).cipd search fuchsia/third_party/rust_newllvm/target/thumbv7m-none-eabi git_revisions:deadbeef,deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -7539,9 +7542,9 @@
       "-ref",
       "latest",
       "-tag",
-      "git_revisions:deadbeef,",
+      "git_revisions:deadbeef,deadbeef",
       "-tag",
-      "llvm_revision:",
+      "llvm_revision:deadbeef",
       "-tag",
       "llvm_version:19.0.0git",
       "-tag",
@@ -7612,7 +7615,7 @@
     "cmd": [],
     "name": "cipd (8)",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,\"@@@",
+      "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,deadbeef\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/rust_newllvm/target/wasm32-unknown-unknown\"@@@"
     ]
@@ -7661,7 +7664,7 @@
       "search",
       "fuchsia/third_party/rust_newllvm/target/wasm32-unknown-unknown",
       "-tag",
-      "git_revisions:deadbeef,",
+      "git_revisions:deadbeef,deadbeef",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -7678,7 +7681,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (8).cipd search fuchsia/third_party/rust_newllvm/target/wasm32-unknown-unknown git_revisions:deadbeef,",
+    "name": "cipd (8).cipd search fuchsia/third_party/rust_newllvm/target/wasm32-unknown-unknown git_revisions:deadbeef,deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -7695,9 +7698,9 @@
       "-ref",
       "latest",
       "-tag",
-      "git_revisions:deadbeef,",
+      "git_revisions:deadbeef,deadbeef",
       "-tag",
-      "llvm_revision:",
+      "llvm_revision:deadbeef",
       "-tag",
       "llvm_version:19.0.0git",
       "-tag",
@@ -7768,7 +7771,7 @@
     "cmd": [],
     "name": "cipd (9)",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,\"@@@",
+      "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,deadbeef\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/rust_newllvm/target/x86_64-unknown-linux-gnu\"@@@"
     ]
@@ -7817,7 +7820,7 @@
       "search",
       "fuchsia/third_party/rust_newllvm/target/x86_64-unknown-linux-gnu",
       "-tag",
-      "git_revisions:deadbeef,",
+      "git_revisions:deadbeef,deadbeef",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -7834,7 +7837,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (9).cipd search fuchsia/third_party/rust_newllvm/target/x86_64-unknown-linux-gnu git_revisions:deadbeef,",
+    "name": "cipd (9).cipd search fuchsia/third_party/rust_newllvm/target/x86_64-unknown-linux-gnu git_revisions:deadbeef,deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -7851,9 +7854,9 @@
       "-ref",
       "latest",
       "-tag",
-      "git_revisions:deadbeef,",
+      "git_revisions:deadbeef,deadbeef",
       "-tag",
-      "llvm_revision:",
+      "llvm_revision:deadbeef",
       "-tag",
       "llvm_version:19.0.0git",
       "-tag",
@@ -7924,7 +7927,7 @@
     "cmd": [],
     "name": "cipd (10)",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,\"@@@",
+      "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,deadbeef\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/rust_newllvm/host/linux-amd64\"@@@"
     ]
@@ -7973,7 +7976,7 @@
       "search",
       "fuchsia/third_party/rust_newllvm/host/linux-amd64",
       "-tag",
-      "git_revisions:deadbeef,",
+      "git_revisions:deadbeef,deadbeef",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -7990,7 +7993,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (10).cipd search fuchsia/third_party/rust_newllvm/host/linux-amd64 git_revisions:deadbeef,",
+    "name": "cipd (10).cipd search fuchsia/third_party/rust_newllvm/host/linux-amd64 git_revisions:deadbeef,deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -8007,9 +8010,9 @@
       "-ref",
       "latest",
       "-tag",
-      "git_revisions:deadbeef,",
+      "git_revisions:deadbeef,deadbeef",
       "-tag",
-      "llvm_revision:",
+      "llvm_revision:deadbeef",
       "-tag",
       "llvm_version:19.0.0git",
       "-tag",
@@ -8080,7 +8083,7 @@
     "cmd": [],
     "name": "cipd (11)",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,\"@@@",
+      "@@@SET_BUILD_PROPERTY@git_revisions@\"deadbeef,deadbeef\"@@@",
       "@@@SET_BUILD_PROPERTY@instance_id@\"40-chars-fake-of-the-package-instance_id\"@@@",
       "@@@SET_BUILD_PROPERTY@package@\"fuchsia/third_party/rustc-dev/linux-amd64\"@@@"
     ]
@@ -8129,7 +8132,7 @@
       "search",
       "fuchsia/third_party/rustc-dev/linux-amd64",
       "-tag",
-      "git_revisions:deadbeef,",
+      "git_revisions:deadbeef,deadbeef",
       "-json-output",
       "/path/to/tmp/json"
     ],
@@ -8146,7 +8149,7 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "cipd (11).cipd search fuchsia/third_party/rustc-dev/linux-amd64 git_revisions:deadbeef,",
+    "name": "cipd (11).cipd search fuchsia/third_party/rustc-dev/linux-amd64 git_revisions:deadbeef,deadbeef",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -8163,9 +8166,9 @@
       "-ref",
       "latest",
       "-tag",
-      "git_revisions:deadbeef,",
+      "git_revisions:deadbeef,deadbeef",
       "-tag",
-      "llvm_revision:",
+      "llvm_revision:deadbeef",
       "-tag",
       "llvm_version:19.0.0git",
       "-tag",

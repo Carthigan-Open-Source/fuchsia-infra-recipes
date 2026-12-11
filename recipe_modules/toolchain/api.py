@@ -281,6 +281,76 @@ class ToolchainApi(recipe_api.RecipeApi):
             step_name=step_name,
         )
 
+    def trigger_next_stage(
+        self,
+        toolchain_name: str,
+        builders: Sequence[str] | None,
+        bucket: str | None = None,
+        properties: Mapping[str, Any] | None = None,
+        gitiles_repository: str | None = None,
+        gitiles_revision: str | None = None,
+        git_repository_info: str | None = None,
+        git_revision_info: str | None = None,
+        cas_digest: str | None = None,
+        cas_property_prefix: str = "",
+        step_name: str = "schedule next stage toolchain build",
+    ) -> list[build_pb2.Build] | None:
+        """Schedules next-stage toolchain builders.
+
+        When `gitiles_repository` and `gitiles_revision` are omitted, the
+        scheduled builds inherit `gitiles_commit` from the current build so
+        that every stage of the waterfall is attributed to the same root
+        commit.
+
+        Args:
+            toolchain_name: Name of the toolchain for the informational
+                property on the triggered build.
+            builders: Builders to schedule. Does nothing if empty or None.
+            bucket: Buildbucket bucket for the triggered builders. Defaults to
+                inheriting the current build's bucket.
+            properties: Extra properties to pass to the next-stage builders.
+            gitiles_repository: Optional Gitiles repository URL to set as the
+                triggered builds' `gitiles_commit`.
+            gitiles_revision: Optional Git revision to set as the triggered
+                builds' `gitiles_commit`.
+            git_repository_info: Informational repository URL published under
+                `properties[toolchain_name]`. Defaults to `gitiles_repository`.
+            git_revision_info: Informational revision published under
+                `properties[toolchain_name]`. Defaults to `gitiles_revision`.
+            cas_digest: Optional CAS digest of the built toolchain to pass to
+                the next-stage builders along with the current CAS instance,
+                under `<cas_property_prefix>cas_digest` and
+                `<cas_property_prefix>cas_instance`.
+            cas_property_prefix: Prefix for the CAS properties when
+                `cas_digest` is set (e.g. `"rust_"`).
+            step_name: Name of the buildbucket schedule step.
+        """
+        if not builders:
+            return None
+        assert not cas_property_prefix or cas_digest, (
+            "cas_property_prefix requires cas_digest"
+        )
+        assert bool(gitiles_repository) == bool(gitiles_revision), (
+            "gitiles_repository and gitiles_revision must be set together"
+        )
+        trigger_properties = dict(properties or {})
+        if cas_digest:
+            trigger_properties[f"{cas_property_prefix}cas_digest"] = cas_digest
+            trigger_properties[f"{cas_property_prefix}cas_instance"] = (
+                self.m.cas.instance
+            )
+        return self.trigger_toolchain_build(
+            toolchain_name=toolchain_name,
+            builders=builders,
+            gitiles_repository=gitiles_repository,
+            gitiles_revision=gitiles_revision,
+            properties=trigger_properties or None,
+            bucket=bucket,
+            git_repository_info=git_repository_info,
+            git_revision_info=git_revision_info,
+            step_name=step_name,
+        )
+
     def trigger_build(
         self,
         gitiles_repository: str,
