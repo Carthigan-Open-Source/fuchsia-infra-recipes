@@ -63,6 +63,10 @@ MAX_VERIFIED_TRYJOB_AGE = datetime.timedelta(hours=23)
 # Presubmit-Verified.
 CV_RUN_SEARCH_LIMIT = 10
 
+# Defensive cap on passing rerun builds fetched per builder/patchset when
+# scanning past builds that disallow reuse in the submitting CV run mode.
+RERUN_SEARCH_LIMIT = 10
+
 # Text of the message CV posts when a run is waiting on the triggering user's
 # quota. Used only to narrow which changes without Presubmit-Verified are worth
 # a CV lookup; CV itself is still asked whether the run is pending.
@@ -146,6 +150,12 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         # Changes whose CQ config lookup failed or matched no group, along with
         # their change numbers.
         self._unmatched_changes: set[tuple[CQConfigKey, int]] = set()
+        # Cache finished critical tryjob builds (plus whether output.properties
+        # were fetched) in memory across polling iterations so waiting CLs do
+        # not re-fetch large output properties from Buildbucket on every pass.
+        self._tryjob_build_cache: dict[
+            tuple[str | int, int], tuple[build_pb2.Build, bool]
+        ] = {}
 
     def _get_change_url(self, gerrit_host: str, change: Change) -> str:
         return f"https://{gerrit_host}/c/{change['project']}/+/{change['_number']}"
@@ -541,6 +551,26 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             return None
         return run
 
+    def _target_submit_mode(self, change: Change) -> str:
+        """Returns the CV Run mode needed to submit `change`."""
+        if change.get("labels", {}).get("Mega-CQ", {}).get("approved"):
+            return "CQ_MODE_MEGA_FULL_RUN"
+        return self.m.cv.FULL_RUN
+
+    def _build_allows_mode_reuse(self, build: build_pb2.Build, mode: str) -> bool:
+        """Returns whether CV allows reusing `build` for a Run of `mode`."""
+        raw_output = build.output.properties.fields.get("$recipe_engine/cq/output")
+        if raw_output is None:
+            return True
+        cv_out = json_format.MessageToDict(raw_output)
+        reusability = cv_out.get("reusability") if isinstance(cv_out, dict) else None
+        allowlist = (
+            reusability.get("modeAllowlist") or reusability.get("mode_allowlist")
+            if isinstance(reusability, dict)
+            else None
+        )
+        return not allowlist or mode in allowlist
+
     def unusable_tryjobs_reason(
         self,
         now: datetime.datetime,
@@ -548,11 +578,14 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         runs: Sequence[run_pb.Run],
         disable_reuse_footers: frozenset[str] = frozenset(),
         max_age: datetime.timedelta = MAX_VERIFIED_TRYJOB_AGE,
+        check_mode_allowlist: bool = False,
     ) -> tuple[str | None, datetime.timedelta | None]:
         """Checks whether the latest passing run's tryjobs can be relied on.
 
-        Returns why they can't, or None if they are no older than `max_age`,
-        along with the age of the oldest tryjob if it could be determined.
+        Returns why they can't, or None if they are no older than `max_age` (and
+        reusable in the submitting CV run mode when `check_mode_allowlist` is
+        True), along with the age of the oldest tryjob if it could be
+        determined.
         """
         passing_run = self._latest_passing_full_run(change, runs, disable_reuse_footers)
         if passing_run is not None:
@@ -564,30 +597,34 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                 return "passing CV run has tryjobs CV never reuses", None
 
         try:
-            tryjob_age = self._verified_tryjob_age(now, change, passing_run)
+            builds = self._passing_tryjob_builds(
+                change,
+                passing_run,
+                include_output_properties=check_mode_allowlist,
+            )
         except self.m.step.StepFailure:
             return "could not look up Presubmit-Verified tryjobs", None
+        tryjob_age = self._oldest_tryjob_age(now, passing_run, builds)
         if tryjob_age is None:
             return "could not date Presubmit-Verified tryjobs", None
         if tryjob_age > max_age:
             return "Presubmit-Verified tryjobs too old to reuse", tryjob_age
+        if check_mode_allowlist and builds:
+            target_mode = self._target_submit_mode(change)
+            if any(not self._build_allows_mode_reuse(b, target_mode) for b in builds):
+                return (
+                    f"passing CV run has tryjobs CV will not reuse in {target_mode}",
+                    tryjob_age,
+                )
         return None, tryjob_age
 
-    def _verified_tryjob_age(
+    def _passing_tryjob_builds(
         self,
-        now: datetime.datetime,
         change: Change,
         passing_run: run_pb.Run | None,
-    ) -> datetime.timedelta | None:
-        """Returns the age of the oldest individual tryjob reused by `passing_run`.
-
-        A passing CV run may be composed of both freshly run tryjobs and tryjobs
-        reused from earlier attempts. Because CV refuses to reuse any tryjob older
-        than 24 hours, the oldest tryjob in the run bounds whether CV can reuse the
-        run's results on a subsequent CQ attempt.
-
-        Returns None if `passing_run` is None or tryjob creation times cannot be
-        determined.
+        include_output_properties: bool = False,
+    ) -> list[build_pb2.Build] | None:
+        """Returns critical tryjob builds for `passing_run`, or None if any is missing/undated.
 
         Raises StepFailure if Buildbucket cannot be reached.
         """
@@ -595,11 +632,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             return None
         critical = [inv for inv in passing_run.tryjob_invocations if inv.critical]
         if not critical:
-            # CV skips launching critical tryjobs on e.g. No-Try: true reverts,
-            # so there are no critical builds that could expire in Buildbucket.
-            if not passing_run.HasField("create_time"):
-                return None
-            return now - passing_run.create_time.ToDatetime()
+            return []
         # Only critical tryjobs decide whether a run passes. The first attempt
         # is the latest, and for a reused attempt it names the reused build.
         build_ids = [
@@ -607,32 +640,73 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         ]
         if not build_ids:
             return None
-        create_times = self._tryjob_create_times(change, build_ids)
-        if create_times is None:
-            return None
-        return now - min(create_times)
+        return self._get_tryjob_builds(
+            change,
+            build_ids,
+            include_output_properties=include_output_properties,
+        )
 
-    def _tryjob_create_times(
-        self, change: Change, build_ids: Sequence[int]
-    ) -> list[datetime.datetime] | None:
-        """Returns the creation times of `build_ids`, or None if any is undated.
+    def _oldest_tryjob_age(
+        self,
+        now: datetime.datetime,
+        passing_run: run_pb.Run | None,
+        builds: Sequence[build_pb2.Build] | None,
+    ) -> datetime.timedelta | None:
+        """Returns the age of the oldest critical tryjob in `builds`, or None."""
+        if passing_run is None or builds is None:
+            return None
+        if not builds:
+            # CV skips launching critical tryjobs on e.g. No-Try: true reverts,
+            # so there are no critical builds that could expire in Buildbucket.
+            if not passing_run.HasField("create_time"):
+                return None
+            return now - passing_run.create_time.ToDatetime()
+        return now - min(b.create_time.ToDatetime() for b in builds)
+
+    def _get_tryjob_builds(
+        self,
+        change: Change,
+        build_ids: Sequence[int],
+        include_output_properties: bool = False,
+    ) -> list[build_pb2.Build] | None:
+        """Returns dated Build protos for `build_ids`, or None if any is missing/undated.
 
         Raises StepFailure if Buildbucket cannot be reached.
         """
         if not build_ids:
             return []
-        builds = self.m.buildbucket.get_multi(
-            build_ids,
-            step_name=f"get tryjobs for {change['_number']}",
-            fields=frozenset({"id", "create_time"}),
-        )
-        create_times = []
+        change_key = change.get("id", change["_number"])
+        missing_ids = [
+            build_id
+            for build_id in dict.fromkeys(build_ids)
+            if (change_key, build_id) not in self._tryjob_build_cache
+            or (
+                include_output_properties
+                and not self._tryjob_build_cache[(change_key, build_id)][1]
+            )
+        ]
+        if missing_ids:
+            fields = frozenset({"id", "create_time"})
+            if include_output_properties:
+                fields = fields | {"output.properties"}
+            fetched = self.m.buildbucket.get_multi(
+                missing_ids,
+                step_name=f"get tryjobs for {change['_number']}",
+                fields=fields,
+            )
+            for build_id, build in fetched.items():
+                if build.HasField("create_time"):
+                    self._tryjob_build_cache[(change_key, build_id)] = (
+                        build,
+                        include_output_properties,
+                    )
+        result = []
         for build_id in build_ids:
-            build = builds.get(build_id)
-            if build is None or not build.HasField("create_time"):
+            cached = self._tryjob_build_cache.get((change_key, build_id))
+            if cached is None:
                 return None
-            create_times.append(build.create_time.ToDatetime())
-        return create_times
+            result.append(cached[0])
+        return result
 
     def _has_quota_notice(self, change: Change) -> bool:
         """Whether CV reported a run on the current patchset waiting on quota."""
@@ -669,16 +743,19 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         builder: builder_common_pb2.BuilderID,
         patchsets: Sequence[int],
         since: datetime.datetime,
-    ) -> build_pb2.Build | None:
-        """Returns a successful build of `builder` on any of `patchsets`.
+        target_mode: str,
+    ) -> tuple[build_pb2.Build | None, bool]:
+        """Returns `(reusable_build, saw_non_reusable)` for `builder` on `patchsets`.
 
         CV searches Buildbucket for builds of the CL it didn't launch itself,
-        e.g. ones rerun from Gerrit, and reuses a successful one. Only builds
-        created after `since` are considered.
+        e.g. ones rerun from Gerrit, scanning newest-to-oldest and skipping
+        builds that disallow reuse in `target_mode`. Only builds created after
+        `since` are considered.
 
         Raises StepFailure if Buildbucket cannot be reached.
         """
-        for patchset in patchsets:
+        saw_non_reusable = False
+        for patchset in reversed(patchsets):
             predicate = builds_service_pb2.BuildPredicate(
                 builder=builder,
                 status=common_pb2.SUCCESS,
@@ -694,13 +771,15 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             predicate.create_time.start_time.FromDatetime(since)
             builds = self.m.buildbucket.search(
                 predicate=predicate,
-                limit=1,
+                limit=RERUN_SEARCH_LIMIT,
                 step_name=f"find passing rerun of {builder.builder} on patchset {patchset}",
-                fields=frozenset({"id", "create_time"}),
+                fields=frozenset({"id", "create_time", "output.properties"}),
             )
-            if builds:
-                return builds[0]
-        return None
+            for build in builds:
+                if self._build_allows_mode_reuse(build, target_mode):
+                    return build, saw_non_reusable
+                saw_non_reusable = True
+        return None, saw_non_reusable
 
     def rerun_tryjobs_reason(
         self,
@@ -750,23 +829,38 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         if any(b is None for b in builders):
             return "could not identify failed tryjobs"
 
+        target_mode = self._target_submit_mode(change)
         # Reruns must postdate the failed run, and be young enough for CV to
         # reuse; those that passed in the run are dated separately below.
         since = max(run.create_time.ToDatetime(), now - max_age)
         patchsets = range(run.cls[0].patchset, self._get_latest_patchset(change) + 1)
         try:
             for builder in builders:
-                if not self._find_passing_rerun(
-                    gerrit_host, change, builder, patchsets, since
-                ):
+                rerun, saw_non_reusable = self._find_passing_rerun(
+                    gerrit_host, change, builder, patchsets, since, target_mode
+                )
+                if not rerun:
+                    if saw_non_reusable:
+                        return (
+                            f"{builder.builder} passing rerun will not be reused "
+                            f"in {target_mode}"
+                        )
                     return f"{builder.builder} has not passed since the failed run"
-            create_times = self._tryjob_create_times(change, passed_build_ids)
+            passed_builds = self._get_tryjob_builds(
+                change, passed_build_ids, include_output_properties=True
+            )
         except self.m.step.StepFailure:
             return "could not look up rerun tryjobs"
-        if create_times is None:
+        if passed_builds is None:
             return "could not date passing tryjobs"
-        if create_times and now - min(create_times) > max_age:
+        if passed_builds and (
+            now - min(b.create_time.ToDatetime() for b in passed_builds) > max_age
+        ):
             return "passing tryjobs too old to reuse"
+        if passed_builds and any(
+            not self._build_allows_mode_reuse(b, target_mode) for b in passed_builds
+        ):
+            return f"passing tryjobs will not be reused in {target_mode}"
         return None
 
     def _auto_submit_approver(
@@ -1226,6 +1320,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                             change,
                             runs,
                             disable_reuse_footers=disable_reuse_footers,
+                            check_mode_allowlist=True,
                         )
                         verified_by = "Presubmit-Verified"
                     else:

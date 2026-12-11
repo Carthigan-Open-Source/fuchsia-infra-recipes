@@ -122,11 +122,20 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
         self,
         build_id: int = TRYJOB_BUILD_ID,
         create_time: datetime.datetime | None = DEFAULT_TRYJOB_CREATE_TIME,
+        allowed_reuse_modes: Sequence[str] | None = None,
     ) -> build_pb2.Build:
         """Creates a Buildbucket Build proto."""
         build = build_pb2.Build(id=build_id)
         if create_time is not None:
             build.create_time.FromDatetime(create_time)
+        if allowed_reuse_modes is not None:
+            build.output.properties.update(
+                {
+                    "$recipe_engine/cq/output": {
+                        "reusability": {"modeAllowlist": list(allowed_reuse_modes)}
+                    },
+                }
+            )
         return build
 
     def quota_notice_message(self, patchset=1):
@@ -332,6 +341,7 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
         presubmit_verified_zero_vote: bool = False,
         user_cq: bool = False,
         user_cq_value: int = 2,
+        mega_cq: bool = False,
         auto_submit: bool = True,
         presubmit_verified_label: str = "Presubmit-Verified",
         extra_presubmit_verified_voters: Iterable[Mapping[str, Any]] | None = None,
@@ -375,6 +385,10 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
             else:
                 cq_label["recommended"] = voter
             labels["Commit-Queue"] = cq_label
+        if mega_cq:
+            labels["Mega-CQ"] = {
+                "approved": {"_account_id": 63704, "email": "user@google.com"}
+            }
         if presubmit_verified:
             # No `date` key: the `luci gerrit` CLI unmarshals votes through a
             # struct that has no Date field, so real output never carries one.

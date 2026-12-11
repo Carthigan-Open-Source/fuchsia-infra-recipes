@@ -516,7 +516,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     pending_full_run = run_pb.Run(status=run_pb.Run.PENDING, mode="FULL_RUN")
 
     def verified_tryjob_data(
-        status: int = run_pb.Run.PENDING, **cv_kwargs: Any
+        status: int = run_pb.Run.PENDING,
+        mega_cq: bool = False,
+        **cv_kwargs: Any,
     ) -> recipe_test_api.TestData:
         # `time.step(0)` freezes the clock so tryjob ages are exact.
         return (
@@ -524,6 +526,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             + api.gerrit_auto_submit.options()
             + api.gerrit_auto_submit.changes_query_test_data(
                 user_cq=True,
+                mega_cq=mega_cq,
                 presubmit_verified=True,
                 presubmit_verified_date=recent_verified_date,
             )
@@ -3322,8 +3325,8 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + cv_runs(one_failed_run(patchset=1))
         + passed_tryjob()
-        + gas.rerun_search(patchset=1, builds=[])
-        + gas.rerun_search(patchset=2, builds=[rerun_build])
+        + gas.rerun_search(patchset=2, builds=[])
+        + gas.rerun_search(patchset=1, builds=[rerun_build])
         + gas.cq_success()
         + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
     )
@@ -3700,5 +3703,202 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + gas.cq_success()
         + api.post_process(post_process.MustRun, "cq.3965.get current tree status")
         + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # A tryjob whose CV output `modeAllowlist` excludes FULL_RUN (for example
+    # because active exoneration restricted reuse to dry runs) will not be
+    # reused when taking over a FULL_RUN, so the bot must not vote CQ+2.
+    yield (
+        test("presubmit_verified_tryjob_mode_allowlist_blocks_takeover")
+        + verified_tryjob_data(
+            builds=[
+                gas.buildbucket_build(
+                    gas.TRYJOB_BUILD_ID,
+                    create_time=now - datetime.timedelta(hours=1),
+                    allowed_reuse_modes=["DRY_RUN", "NEW_PATCHSET_RUN"],
+                )
+            ]
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "passing CV run has tryjobs CV will not reuse in FULL_RUN, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # When `modeAllowlist` includes FULL_RUN, CV will reuse the tryjob and the
+    # bot can take over.
+    yield (
+        test("presubmit_verified_tryjob_mode_allowlist_allows_full_run")
+        + verified_tryjob_data(
+            builds=[
+                gas.buildbucket_build(
+                    gas.TRYJOB_BUILD_ID,
+                    create_time=now - datetime.timedelta(hours=1),
+                    allowed_reuse_modes=["DRY_RUN", "FULL_RUN"],
+                )
+            ]
+        )
+        + gas.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "waiting on quota with Presubmit-Verified, taking over as bot",
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # When Mega-CQ+1 is approved, CV will submit with CQ_MODE_MEGA_FULL_RUN, so
+    # tryjobs that exclude CQ_MODE_MEGA_FULL_RUN cannot be reused.
+    yield (
+        test("presubmit_verified_mega_cq_mode_allowlist_blocks_takeover")
+        + verified_tryjob_data(
+            mega_cq=True,
+            builds=[
+                gas.buildbucket_build(
+                    gas.TRYJOB_BUILD_ID,
+                    create_time=now - datetime.timedelta(hours=1),
+                    allowed_reuse_modes=["DRY_RUN", "FULL_RUN"],
+                )
+            ],
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "passing CV run has tryjobs CV will not reuse in CQ_MODE_MEGA_FULL_RUN, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # A manual passing rerun that restricted CV reuse away from FULL_RUN will
+    # not be reused on takeover.
+    restricted_rerun_build = gas.buildbucket_build(
+        8900000000000000014,
+        create_time=now - datetime.timedelta(hours=1),
+        allowed_reuse_modes=["DRY_RUN", "NEW_PATCHSET_RUN"],
+    )
+    yield (
+        rerun_test("rerun_manual_build_mode_allowlist_blocks_takeover")
+        + cv_runs(one_failed_run())
+        + gas.rerun_search(builds=[restricted_rerun_build])
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "linux passing rerun will not be reused in FULL_RUN, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.get tryjobs for 3965")
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # A newer passing build that disallows FULL_RUN reuse must not shadow an
+    # older reusable passing build on the same patchset.
+    yield (
+        rerun_test("rerun_skips_non_reusable_build_on_same_patchset")
+        + cv_runs(one_failed_run())
+        + passed_tryjob()
+        + gas.rerun_search(builds=[restricted_rerun_build, rerun_build])
+        + gas.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "waiting on quota with failed tryjobs rerun and passed, taking over as bot",
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # A passing build that disallows FULL_RUN reuse on a trivially rebased
+    # patchset must not shadow a reusable build on an earlier equivalent patchset.
+    yield (
+        rerun_test(
+            "rerun_skips_non_reusable_newer_patchset_build",
+            revisions={
+                **rework_revisions,
+                DEFAULT_REVISION: {
+                    "_number": 2,
+                    "kind": "TRIVIAL_REBASE",
+                    "commit": {"message": "Old\n"},
+                },
+            },
+            extra_messages=[gas.quota_notice_message(patchset=2)],
+        )
+        + cv_runs(one_failed_run(patchset=1))
+        + passed_tryjob()
+        + gas.rerun_search(patchset=2, builds=[restricted_rerun_build])
+        + gas.rerun_search(patchset=1, builds=[rerun_build])
+        + gas.cq_success()
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # A tryjob that passed in the failed run must also allow FULL_RUN reuse.
+    restricted_passed_build = gas.buildbucket_build(
+        passed_build_id,
+        create_time=now - datetime.timedelta(hours=2),
+        allowed_reuse_modes=["DRY_RUN", "NEW_PATCHSET_RUN"],
+    )
+    yield (
+        rerun_test("rerun_passed_tryjob_mode_allowlist_blocks_takeover")
+        + cv_runs(one_failed_run())
+        + api.buildbucket.simulated_get_multi(
+            [restricted_passed_build],
+            step_name="cq.3965.get tryjobs for 3965",
+        )
+        + gas.rerun_search(builds=[rerun_build])
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "passing tryjobs will not be reused in FULL_RUN, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Repeated polling iterations for the same change must reuse the cached
+    # tryjob build (including its output.properties) instead of calling
+    # buildbucket.get_multi again.
+    restricted_verified_build = gas.buildbucket_build(
+        gas.TRYJOB_BUILD_ID,
+        create_time=now - datetime.timedelta(hours=1),
+        allowed_reuse_modes=["DRY_RUN", "NEW_PATCHSET_RUN"],
+    )
+    yield (
+        test("presubmit_verified_tryjob_cache_reused_across_iterations")
+        + gas.options(repeat_duration_seconds=10)
+        + gas.changes_query_test_data(
+            iteration=0,
+            user_cq=True,
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+        )
+        + gas.changes_submitted_together_test_data(iteration=0)
+        + gas.mergeable_test_data(iteration=0)
+        + gas.cv_search_runs_test_data(iteration=0, builds=[restricted_verified_build])
+        + gas.changes_query_test_data(
+            iteration=1,
+            user_cq=True,
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+        )
+        + gas.changes_submitted_together_test_data(iteration=1)
+        + gas.cv_search_runs_test_data(iteration=1, builds=())
+        + api.post_process(post_process.MustRun, "0.cq.3965.get tryjobs for 3965")
+        + api.post_process(post_process.DoesNotRun, "1.cq.3965.get tryjobs for 3965")
+        + api.post_process(
+            post_process.StepTextEquals,
+            "0.cq.3965",
+            "passing CV run has tryjobs CV will not reuse in FULL_RUN, skipping",
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "1.cq.3965",
+            "passing CV run has tryjobs CV will not reuse in FULL_RUN, skipping",
+        )
         + api.post_process(post_process.DropExpectation)
     )
