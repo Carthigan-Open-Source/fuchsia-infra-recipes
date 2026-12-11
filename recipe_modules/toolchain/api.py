@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import collections
+import dataclasses
 import re
 from collections.abc import Mapping, Sequence
 from functools import cached_property
@@ -23,10 +24,58 @@ if TYPE_CHECKING:
     from . import DEPS
 
 
+@dataclasses.dataclass(frozen=True, kw_only=True)
+class CheckoutOverride:
+    """CAS override and optional source metadata for a custom checkout.
+
+    Attributes:
+        cas_digest: Non-empty CAS digest of the prebuilt package.
+        cas_instance: Optional CAS instance containing `cas_digest` (defaults
+            to the current build's CAS instance when unset).
+        git_repository: Optional source repository URL to publish under a
+            top-level informational property of the same checkout field name.
+        git_revision: Optional source revision to publish under a top-level
+            informational property of the same checkout field name.
+    """
+
+    cas_digest: str
+    cas_instance: str | None = None
+    git_repository: str | None = None
+    git_revision: str | None = None
+
+    def __post_init__(self) -> None:
+        assert self.cas_digest, "cas_digest must not be empty"
+
+
+@dataclasses.dataclass(frozen=True, kw_only=True)
+class CheckoutOverrides:
+    """Custom prebuilts to override in `$fuchsia/checkout` for a triggered build.
+
+    Field names must match the `CustomCheckout` fields on
+    `recipe_modules.fuchsia.checkout.InputProperties`.
+    """
+
+    clang_toolchain: CheckoutOverride | None = None
+    gcc_toolchain: CheckoutOverride | None = None
+    qemu: CheckoutOverride | None = None
+    rust_toolchain: CheckoutOverride | None = None
+    pgo_profile: CheckoutOverride | None = None
+
+    def items(self) -> list[tuple[str, CheckoutOverride]]:
+        return [
+            (field.name, value)
+            for field in dataclasses.fields(self)
+            if (value := getattr(self, field.name)) is not None
+        ]
+
+
 class ToolchainApi(recipe_api.RecipeApi):
     """Helpers for building Fuchsia toolchains."""
 
     m: DEPS
+
+    CheckoutOverride = CheckoutOverride
+    CheckoutOverrides = CheckoutOverrides
 
     # Maps a platform string in our infrastructure (<os>-<arch>) to the triple
     # for that platform.
@@ -234,42 +283,35 @@ class ToolchainApi(recipe_api.RecipeApi):
 
     def trigger_build(
         self,
-        toolchain_name: str,
         gitiles_repository: str,
         gitiles_revision: str,
-        digest: str,
+        checkout_overrides: CheckoutOverrides,
         builders: Sequence[str],
         gitiles_ref: str = "refs/heads/main",
-        git_repository_info: str | None = None,
-        git_revision_info: str | None = None,
         fuchsia_host: str = "fuchsia.googlesource.com",
         fuchsia_project: str = "integration",
         fuchsia_ref: str = "refs/heads/releases/canary",
         step_name: str | None = None,
     ) -> None:
-        """Schedules a build of Fuchsia with the newly built toolchain.
+        """Schedules a build of Fuchsia with overridden custom checkouts.
 
         Required args:
-            toolchain_name (str): The name of the build property used for
-                overriding the toolchain.
-            gitiles_repository (str): URL of the gitiles repository for this toolchain.
-            gitiles_revision (str): Hash of the toolchain commit in the gitiles repository.
-            digest (str): Digest of the CAS upload of the toolchain build.
-            builders ([str]): List of builders to schedule, optionally prefixed
-                with '<project>/'.
+            gitiles_repository (str): URL of the gitiles repository for the
+                triggering buildset tag.
+            gitiles_revision (str): Hash of the commit in the gitiles
+                repository for the triggering buildset tag.
+            checkout_overrides (CheckoutOverrides): Custom prebuilts to
+                override in `$fuchsia/checkout`.
+            builders ([str]): List of builders to schedule, prefixed with
+                '<project>/'.
         Optional args:
-            gitiles_ref (str): Git ref of the toolchain. Default "refs/heads/main".
-            git_repository_info (str): String to publish under the
-                git_repository property of the build. For informational
-                purposes. Defaults to gitiles_repository.
-            git_revision_info (str): String to publish under the
-                git_revision property of the build. For informational purposes.
-                Defaults to gitiles_revision.
+            gitiles_ref (str): Git ref for the triggering gitiles_ref tag.
+                Default "refs/heads/main".
             fuchsia_host (str): Hostname of the Fuchsia git server.
             fuchsia_project (str): Name of the project repository to build.
             fuchsia_ref (str): Git ref of the project to build.
+            step_name (str): Name of the emit_trigger step.
         """
-
         # TODO(43620): It's possible some of this knowledge needs to go in
         # api.build. Ideally the list of bots to test for each toolchain
         # would be shared with/generated from fuchsia.star directly.
@@ -278,41 +320,46 @@ class ToolchainApi(recipe_api.RecipeApi):
             f"https://{fuchsia_host}/{fuchsia_project}", fuchsia_ref
         )
 
-        if git_repository_info is None:
-            git_repository_info = gitiles_repository
-        if git_revision_info is None:
-            git_revision_info = gitiles_revision
-
         builders_by_project = collections.defaultdict(list)
         for project_builder in builders:
             project, builder = project_builder.split("/")
             builders_by_project[project].append(builder)
 
+        checkout_properties: dict[str, Any] = {
+            "gitiles_commit": jsonpb.MessageToDict(
+                common_pb2.GitilesCommit(
+                    host=fuchsia_host,
+                    project=fuchsia_project,
+                    id=fuchsia_rev,
+                    ref=fuchsia_ref,
+                )
+            ),
+        }
+        trigger_properties: dict[str, Any] = {
+            "$fuchsia/checkout": checkout_properties,
+        }
+        for name, override in checkout_overrides.items():
+            checkout_properties[name] = {
+                "cas_digest": override.cas_digest,
+                "cas_instance": override.cas_instance or self.m.cas.instance,
+            }
+            info = {
+                key: value
+                for key, value in (
+                    ("git_repository", override.git_repository),
+                    ("git_revision", override.git_revision),
+                )
+                if value
+            }
+            if info:
+                # Purely for informational purposes; not consumed by any recipe
+                # or recipe module.
+                trigger_properties[name] = info
+
         for project in builders_by_project:
             self.m.scheduler.emit_trigger(
                 self.m.scheduler.BuildbucketTrigger(
-                    properties={
-                        toolchain_name: {
-                            # Purely for informational purposes; not consumed by
-                            # any recipe or recipe module.
-                            "git_repository": git_repository_info,
-                            "git_revision": git_revision_info,
-                        },
-                        "$fuchsia/checkout": {
-                            toolchain_name: {
-                                "cas_digest": digest,
-                                "cas_instance": self.m.cas.instance,
-                            },
-                            "gitiles_commit": jsonpb.MessageToDict(
-                                common_pb2.GitilesCommit(
-                                    host=fuchsia_host,
-                                    project=fuchsia_project,
-                                    id=fuchsia_rev,
-                                    ref=fuchsia_ref,
-                                )
-                            ),
-                        },
-                    },
+                    properties=trigger_properties,
                     tags={
                         "buildset": f"commit/gitiles/{gitiles_repository.split('://')[1]}/+/{gitiles_revision}",
                         "gitiles_ref": gitiles_ref,

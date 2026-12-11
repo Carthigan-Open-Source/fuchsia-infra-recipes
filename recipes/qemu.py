@@ -314,10 +314,15 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         # test against a representative set of Fuchsia builders to smoke test
         # for any regressions.
         api.toolchain.trigger_build(
-            "qemu",
             props.remote,
             revision,
-            cas_digest,
+            api.toolchain.CheckoutOverrides(
+                qemu=api.toolchain.CheckoutOverride(
+                    cas_digest=cas_digest,
+                    git_repository=props.remote,
+                    git_revision=revision,
+                ),
+            ),
             builders=props.builders[target_platform.platform],
         )
 

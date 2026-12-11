@@ -858,20 +858,30 @@ def RunSteps(
             # to build all of Fuchsia to check whether there are any regressions.
             if props.builders and target_platform in props.builders:
                 api.toolchain.trigger_build(
-                    "clang_toolchain",
                     props.remote,
                     revision,
-                    cas_digest,
+                    api.toolchain.CheckoutOverrides(
+                        clang_toolchain=api.toolchain.CheckoutOverride(
+                            cas_digest=cas_digest,
+                            git_repository=props.remote,
+                            git_revision=revision,
+                        ),
+                    ),
                     builders=props.builders[target_platform],
                     fuchsia_ref="refs/heads/releases/canary",
                     step_name="Trigger Clang canary builder",
                 )
             if props.tot_builders and target_platform in props.tot_builders:
                 api.toolchain.trigger_build(
-                    "clang_toolchain",
                     props.remote,
                     revision,
-                    cas_digest,
+                    api.toolchain.CheckoutOverrides(
+                        clang_toolchain=api.toolchain.CheckoutOverride(
+                            cas_digest=cas_digest,
+                            git_repository=props.remote,
+                            git_revision=revision,
+                        ),
+                    ),
                     builders=props.tot_builders[target_platform],
                     fuchsia_ref="refs/heads/main",
                     step_name="Trigger Clang canary ToT builder",

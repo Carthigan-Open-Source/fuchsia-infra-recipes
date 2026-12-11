@@ -5,10 +5,11 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 
 from recipe_engine import recipe_api, recipe_test_api
 
+from PB.recipe_modules.fuchsia.checkout import properties as checkout_properties_pb2
 from PB.recipes.fuchsia.contrib.clang import InputProperties
 
 from RECIPE_MODULES.fuchsia import toolchain as toolchain_module
@@ -138,11 +139,30 @@ def RunSteps(api: DEPS) -> None:
         use_trigger=True,
     )
 
+    assert [f.name for f in fields(api.toolchain.CheckoutOverrides)] == [
+        f.name
+        for f in checkout_properties_pb2.InputProperties.DESCRIPTOR.fields
+        if f.message_type
+        == checkout_properties_pb2.InputProperties.CustomCheckout.DESCRIPTOR
+    ]
+    assert api.toolchain.CheckoutOverrides().items() == []
     api.toolchain.trigger_build(
-        "clang_toolchain",
         gitiles_repository="https://fuchsia.googlesource.com/third_party/llvm-project",
         gitiles_revision="65577e6e78b89123aeea2699fa67ac5a09318207",
-        digest="527ffd078a64dfa3f93909ba9f8dd8d71617897a/123",
+        checkout_overrides=api.toolchain.CheckoutOverrides(
+            clang_toolchain=api.toolchain.CheckoutOverride(
+                cas_digest="527ffd078a64dfa3f93909ba9f8dd8d71617897a/123",
+                git_repository="https://fuchsia.googlesource.com/third_party/llvm-project",
+                git_revision="65577e6e78b89123aeea2699fa67ac5a09318207",
+            ),
+            rust_toolchain=api.toolchain.CheckoutOverride(
+                cas_digest="e3b0c44298fc1c149afbf4c8996fb92427ae41e4/0",
+            ),
+            gcc_toolchain=api.toolchain.CheckoutOverride(
+                cas_digest="d3b07384d113edec49eaa6238ad5ff00/0",
+                cas_instance="projects/other/instances/default_instance",
+            ),
+        ),
         builders=["fuchsia/clang_toolchain-arm64", "other_project/clang_toolchain-x64"],
     )
 

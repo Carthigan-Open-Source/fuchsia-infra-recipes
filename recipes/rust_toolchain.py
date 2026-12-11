@@ -614,10 +614,15 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
             # Do a full integration build. This will use the just-built toolchain
             # to build all of Fuchsia to check whether there are any regressions.
             api.toolchain.trigger_build(
-                "rust_toolchain",
                 props.remote,
                 revision,
-                digest,
+                api.toolchain.CheckoutOverrides(
+                    rust_toolchain=api.toolchain.CheckoutOverride(
+                        cas_digest=digest,
+                        git_repository=props.remote,
+                        git_revision=revision,
+                    ),
+                ),
                 builders=builders,
             )
     stage0_host_instance = ""
