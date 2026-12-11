@@ -7123,7 +7123,7 @@
       "-autoupdate=false",
       "-attempts=1",
       "-gc=true",
-      "-local-manifest-project=third_party/example_repo",
+      "-local-manifest-project=fuchsia",
       "-run-hooks=false",
       "-fetch-packages=false"
     ],
@@ -7179,6 +7179,38 @@
   },
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/package_overrides.json",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:try"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "build without CL.read package overrides",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@package_overrides.json@\"\"@@@",
+      "@@@STEP_LOG_END@package_overrides.json@@@"
+    ]
+  },
+  {
+    "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
       "-vv",
       "-time",
@@ -7188,7 +7220,7 @@
       "run-hooks",
       "-attempts=3",
       "-hook-timeout=20",
-      "-local-manifest-project=third_party/example_repo"
+      "-local-manifest-project=fuchsia"
     ],
     "cwd": "[START_DIR]/fuchsia",
     "env": {

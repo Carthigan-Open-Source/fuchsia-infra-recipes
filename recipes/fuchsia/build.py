@@ -399,16 +399,13 @@ def build(
         checkout.upload_results(spec.artifact_gcs_bucket, namespace=upload_namespace)
 
     repo_path = None
-    project_info = None
     if props.perfcompare:
         # Do input checks to catch problems before doing the build.
         assert bb_input.gerrit_changes, (
             "perfcompare mode is for CQ builds only, not CI: no Gerrit changes found"
         )
         project = bb_input.gerrit_changes[0].project
-        with api.context(cwd=checkout.root_dir):
-            project_info = checkout.project(project)
-            repo_path = api.path.cast_to_path(project_info["path"])
+        repo_path = checkout.project_path(project)
 
     # Determine whether to randomize test ordering, and if so what
     # seed value to use.
@@ -522,23 +519,9 @@ def build(
                     branch=f"jiri_workaround_branch_without_cl_{api.buildbucket.build.id}",
                     ref="HEAD^",
                 )
-            with api.context(cwd=checkout.root_dir, infra_steps=True):
-                # Re-sync projects and CIPD packages against the local `HEAD^`
-                # manifests, mirroring the post-patch sync in
-                # `CheckoutApi._with_options()` in
-                # `recipe_modules/checkout/api.py`.
-                jiri_project = project_info["name"]
-                api.jiri.update(
-                    gc=True,
-                    local_manifest_projects=[jiri_project],
-                    run_hooks=False,
-                    fetch_packages=False,
-                )
-                api.jiri.run_hooks(
-                    local_manifest_projects=[jiri_project],
-                    fetch_packages=True,
-                    hook_timeout_secs=(100 * 60) / 5,
-                )
+            # Re-sync projects and CIPD packages against the local `HEAD^`
+            # manifests.
+            checkout.sync_local_manifests()
             run_build_steps(
                 api,
                 props,

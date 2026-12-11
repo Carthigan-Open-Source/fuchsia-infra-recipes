@@ -270,6 +270,53 @@ class CheckoutResults:
         ):
             self._api.jiri.check_clean()
 
+    def sync_local_manifests(self, fetch_packages: bool = True) -> None:
+        """Sync projects and CIPD packages using local manifests in patched projects."""
+        local_manifest_projects = sorted(self._project_base_revisions or ())
+        with (
+            self._api.checkout._incremental_cache_ctx(self._cache_enabled),
+            self._api.context(cwd=self._root_dir, infra_steps=True),
+        ):
+            # Do another update (with `local_manifest_projects`) after local
+            # manifest changes (e.g. applying or unapplying patches) to ensure
+            # we respect any manifests that are modified locally.
+            if local_manifest_projects:
+                self._api.jiri.update(
+                    gc=True,
+                    local_manifest_projects=local_manifest_projects,
+                    run_hooks=False,
+                    fetch_packages=False,
+                )
+
+            # Run hooks and fetch CIPD packages separately from `jiri update` to
+            # get timing information. We want to fetch packages only *after* any
+            # gerrit changes have been patched in (or unapplied). If we fetched
+            # packages *before* patching in a change to the manifest
+            # repository, then we'd need to run hooks again afterward to honor
+            # the contents of the patch, and might end up overwriting old
+            # versions of CIPD packages that were downloaded prior to patching.
+            # So it's more efficient to only fetch packages once at the very end.
+            if fetch_packages:
+                # Handle package_overrides.json, if present.
+                packages_to_skip = self._api.checkout._apply_package_overrides(
+                    self._root_dir
+                )
+                self._api.jiri.run_hooks(
+                    # Respect manifests in the project being patched, to ensure
+                    # we respect manifest changes even in recursively imported
+                    # projects.
+                    local_manifest_projects=local_manifest_projects,
+                    fetch_packages=True,
+                    # Skip downloading any packages that were already replaced by
+                    # package_overrides.json.
+                    packages_to_skip=packages_to_skip,
+                    # TODO(olivernewman): Make Jiri have a higher default
+                    # instead of overriding this here. This is actually to
+                    # configure the package-fetching timeout, which Jiri
+                    # computes to be 5x the hook timeout.
+                    hook_timeout_secs=(100 * 60) / 5,
+                )
+
 
 class FuchsiaCheckoutResults(CheckoutResults):
     """Represents a Fuchsia source checkout."""
@@ -1042,9 +1089,6 @@ class CheckoutApi(recipe_api.RecipeApi):
         if cache_type:
             self._presentation.properties["cache_type"] = cache_type
 
-        # This is used to track which project already have patches applied.
-        all_patched_projects = set()
-
         successful_patches = []
         project_base_revisions = {}
 
@@ -1069,7 +1113,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                         p["project"],
                         p["host"],
                         rebase=rebase_patch,
-                        already_patched_projects=all_patched_projects,
+                        already_patched_projects=project_base_revisions,
                     )
                 except self.m.jiri.NoSuchProjectError as e:
                     if (
@@ -1097,7 +1141,6 @@ class CheckoutApi(recipe_api.RecipeApi):
                 # moment in time.
                 p["base_revision"] = patch_base_revision
                 successful_patches.append(p)
-                all_patched_projects.add(jiri_patch_project)
 
                 patch_key = self._patch_key(host=p["host"], ref=p["ref"])
                 patch_changes = self._patch_gerrit_changes.get(
@@ -1140,42 +1183,21 @@ class CheckoutApi(recipe_api.RecipeApi):
             # git-ignored.
             self.m.jiri.clean()
 
-        # Do another update (with `local_manifest_projects`) after applying
-        # patches to ensure we respect any manifests that are changed by the
-        # patches.
-        if all_patched_projects:
-            self.m.jiri.update(
-                gc=True,
-                local_manifest_projects=sorted(all_patched_projects),
-                run_hooks=False,
-                fetch_packages=False,
-            )
-
-        # Run hooks and fetch CIPD packages separately from `jiri update` to get
-        # timing information. We want to fetch packages only *after* any gerrit
-        # changes have been patched in. If we fetched packages *before* patching
-        # in a change to the manifest repository, then we'd need to run hooks
-        # again afterward to honor the contents of the patch, and might end up
-        # overwriting old versions of CIPD packages that were downloaded prior
-        # to patching. So it's more efficient to only fetch packages once at the
-        # very end.
-        if fetch_packages:
-            # Handle package_overrides.json, if present.
-            packages_to_skip = self._apply_package_overrides(path)
-            self.m.jiri.run_hooks(
-                # Respect manifests in the project being patched, to ensure we respect
-                # manifest changes even in recursively imported projects.
-                local_manifest_projects=sorted(all_patched_projects),
-                fetch_packages=True,
-                # Skip downloading any packages that were already replaced by
-                # package_overrides.json.
-                packages_to_skip=packages_to_skip,
-                # TODO(olivernewman): Make Jiri have a higher default instead of
-                # overriding this here. This is actually to configure the
-                # package-fetching timeout, which Jiri computes to be 5x the
-                # hook timeout.
-                hook_timeout_secs=(100 * 60) / 5,
-            )
+        checkout = CheckoutResults(
+            self.m,
+            self._test_data.enabled,
+            root_dir=path,
+            project=project,
+            remote=remote,
+            project_base_revisions=project_base_revisions,
+            base_manifest_revision=base_manifest_revision,
+            cache_enabled=use_incremental_cache,
+            cache_type=cache_type,
+            cache_commit_distance=cache_commit_distance,
+            patched_changes=patched_changes,
+            patched_changes_complete=patched_changes_complete,
+        )
+        checkout.sync_local_manifests(fetch_packages=fetch_packages)
 
         # Fetch custom toolchain if requested.
         if not self._clang_toolchain_dir:
@@ -1210,20 +1232,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             "patches": patches,
         }
 
-        return CheckoutResults(
-            self.m,
-            self._test_data.enabled,
-            root_dir=path,
-            project=project,
-            remote=remote,
-            project_base_revisions=project_base_revisions,
-            base_manifest_revision=base_manifest_revision,
-            cache_enabled=use_incremental_cache,
-            cache_type=cache_type,
-            cache_commit_distance=cache_commit_distance,
-            patched_changes=patched_changes,
-            patched_changes_complete=patched_changes_complete,
-        )
+        return checkout
 
     def is_integration_project(self, project: str) -> bool:
         return project in ("integration", "smart-integration")
