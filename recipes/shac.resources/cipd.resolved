@@ -2,9 +2,9 @@
 # Do not modify manually. All changes will be overwritten.
 
 fuchsia/shac/linux-amd64
-	git_revision:8e198affeb0b187f78323aa66ec4157a4b8938b2
-	xQxEuv68gi-3QVdcR6MyRRWwUIO4OxWa-AwYxL_JuJMC
+	git_revision:ea84a349fc0ffe2c7b1f945cf2be7b361e2bcdab
+	l0iIzrvDe2vIxWkl0g7eqLZ5mNGr_4QJOvxPYgSKzu8C
 
 fuchsia/shac/mac-amd64
-	git_revision:8e198affeb0b187f78323aa66ec4157a4b8938b2
-	vzK3GR7oJ32q6t9gjFFk_4fah5E_hmBNjfvHCgqoDrgC
+	git_revision:ea84a349fc0ffe2c7b1f945cf2be7b361e2bcdab
+	ZpMEU3PbAMOGh5ZiIHHqpnmXcoJTNewijQLNoMw0mTYC
