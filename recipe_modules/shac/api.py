@@ -290,6 +290,12 @@ class ShacApi(recipe_api.RecipeApi):
                     "error": findings_pb.Finding.SEVERITY_LEVEL_ERROR,
                 }[effective_level]
 
+                # Error findings fail presubmit, so show them even on unchanged
+                # lines of modified files. Keep warnings/notices filtered to
+                # changed hunks to avoid surfacing pre-existing lint issues from
+                # whole-file checks run under `--all`.
+                finding.show_on_unchanged_lines = effective_level == "error"
+
                 if effective_level == "error":
                     # Only include the first line of the message, other lines
                     # will mess up formatting of the build summary.

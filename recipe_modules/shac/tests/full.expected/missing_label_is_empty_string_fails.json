@@ -154,7 +154,8 @@
       "@@@STEP_LOG_LINE@findings.json@        }@@@",
       "@@@STEP_LOG_LINE@findings.json@      },@@@",
       "@@@STEP_LOG_LINE@findings.json@      \"message\": \"foo: properties\\nInvalid label provided for fail_if_missing_label\",@@@",
-      "@@@STEP_LOG_LINE@findings.json@      \"severity_level\": \"SEVERITY_LEVEL_ERROR\"@@@",
+      "@@@STEP_LOG_LINE@findings.json@      \"severity_level\": \"SEVERITY_LEVEL_ERROR\",@@@",
+      "@@@STEP_LOG_LINE@findings.json@      \"show_on_unchanged_lines\": true@@@",
       "@@@STEP_LOG_LINE@findings.json@    }@@@",
       "@@@STEP_LOG_LINE@findings.json@  ]@@@",
       "@@@STEP_LOG_LINE@findings.json@}@@@",
@@ -191,7 +192,7 @@
       }
     },
     "name": "report shac findings.upload 1 findings to ResultDB.upload_invocation_artifacts",
-    "stdin": "{\"requests\": [{\"artifact\": {\"artifactId\": \"findings-00000000-0000-0000-0000-000000001337\", \"contentType\": \"application/vnd.google.protobuf+gzip\", \"contents\": \"H4sIAAAAAAACAy3KTQ6CMBBA4RB/MI0mhhVhYy8AunblllM0tUxhksI0M4DxMN7FhQczRrbvfeqVqL2fXCdojXTWZbW6qNNSSoYZ4VG1RG0AoYkdVI76LF1A/v6kOs0Owu4sjjGOVXwW2936mOSb4uaJrjoyReARQVQ9zDZgo4O9Q/iNGRtotCfW3mIw6E2PIji05k9WX8Xo8n6gAAAA\"}, \"parent\": \"invocations/build:8945511751514863184\"}]}",
+    "stdin": "{\"requests\": [{\"artifact\": {\"artifactId\": \"findings-00000000-0000-0000-0000-000000001337\", \"contentType\": \"application/vnd.google.protobuf+gzip\", \"contents\": \"H4sIAAAAAAACAy3KTQrCMBBAYYo/laAgXZVuzAWsLsWV254ixHTSDqSdMNNWPI1XceHBROz2vU+9ErX1o2sFrZHWuqxSZ3WYy5FhQniUDVETQGhkB6WjLktnkL8/qU6znbA7iWOMQxmfxXqz3Cf5qrh5oquOTBF4QBBV9ZMNWOtg7xB+Y8Iaau2JtbcYDHrToQj2jfmTxSX5AubDv6OiAAAA\"}, \"parent\": \"invocations/build:8945511751514863184\"}]}",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",
@@ -202,7 +203,7 @@
       "@@@STEP_LOG_LINE@json.input@      \"artifact\": {@@@",
       "@@@STEP_LOG_LINE@json.input@        \"artifactId\": \"findings-00000000-0000-0000-0000-000000001337\",@@@",
       "@@@STEP_LOG_LINE@json.input@        \"contentType\": \"application/vnd.google.protobuf+gzip\",@@@",
-      "@@@STEP_LOG_LINE@json.input@        \"contents\": \"H4sIAAAAAAACAy3KTQ6CMBBA4RB/MI0mhhVhYy8AunblllM0tUxhksI0M4DxMN7FhQczRrbvfeqVqL2fXCdojXTWZbW6qNNSSoYZ4VG1RG0AoYkdVI76LF1A/v6kOs0Owu4sjjGOVXwW2936mOSb4uaJrjoyReARQVQ9zDZgo4O9Q/iNGRtotCfW3mIw6E2PIji05k9WX8Xo8n6gAAAA\"@@@",
+      "@@@STEP_LOG_LINE@json.input@        \"contents\": \"H4sIAAAAAAACAy3KTQrCMBBAYYo/laAgXZVuzAWsLsWV254ixHTSDqSdMNNWPI1XceHBROz2vU+9ErX1o2sFrZHWuqxSZ3WYy5FhQniUDVETQGhkB6WjLktnkL8/qU6znbA7iWOMQxmfxXqz3Cf5qrh5oquOTBF4QBBV9ZMNWOtg7xB+Y8Iaau2JtbcYDHrToQj2jfmTxSX5AubDv6OiAAAA\"@@@",
       "@@@STEP_LOG_LINE@json.input@      },@@@",
       "@@@STEP_LOG_LINE@json.input@      \"parent\": \"invocations/build:8945511751514863184\"@@@",
       "@@@STEP_LOG_LINE@json.input@    }@@@",
