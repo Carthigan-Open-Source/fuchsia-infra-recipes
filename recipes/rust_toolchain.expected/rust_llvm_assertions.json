@@ -3940,7 +3940,7 @@
       "RECIPE[fuchsia::rust_toolchain].resources/generate_config.py",
       "config_toml",
       "--targets",
-      "aarch64-unknown-linux-gnu,x86_64-unknown-linux-gnu,thumbv6m-none-eabi,thumbv7m-none-eabi,riscv32imc-unknown-none-elf,riscv64gc-unknown-linux-gnu",
+      "aarch64-unknown-linux-gnu,x86_64-unknown-linux-gnu,thumbv6m-none-eabi,thumbv7m-none-eabi,thumbv7em-none-eabi,thumbv7em-none-eabihf,riscv32imc-unknown-none-elf,riscv32imac-unknown-none-elf,riscv32imafc-unknown-none-elf,riscv64gc-unknown-linux-gnu",
       "--clang-prefix",
       "[START_DIR]/cipd",
       "--prefix",
@@ -3979,7 +3979,7 @@
       "RECIPE[fuchsia::rust_toolchain].resources/generate_config.py",
       "environment",
       "--targets",
-      "aarch64-unknown-linux-gnu,x86_64-unknown-linux-gnu,thumbv6m-none-eabi,thumbv7m-none-eabi,riscv32imc-unknown-none-elf,riscv64gc-unknown-linux-gnu",
+      "aarch64-unknown-linux-gnu,x86_64-unknown-linux-gnu,thumbv6m-none-eabi,thumbv7m-none-eabi,thumbv7em-none-eabi,thumbv7em-none-eabihf,riscv32imc-unknown-none-elf,riscv32imac-unknown-none-elf,riscv32imafc-unknown-none-elf,riscv64gc-unknown-linux-gnu",
       "--source",
       "[START_DIR]/fuchsia-third_party-rust",
       "--clang-prefix",
@@ -4355,6 +4355,100 @@
       "[START_DIR]/staging/rust/bin/cargo",
       "build",
       "--target",
+      "thumbv7em-none-eabi",
+      "--release"
+    ],
+    "cwd": "RECIPE[fuchsia::rust_toolchain].resources/rust_embedded_hello_world",
+    "env": {
+      "CARGO_TARGET_AARCH64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_X86_64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
+      "CFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
+      "CXXFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
+      "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
+      "LLVM_PROFILE_FILE": "[CLEANUP]/tmp_tmp_3/default_%m_%p.profraw",
+      "RUSTFLAGS": " -Clink-arg=-L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -Clink-arg=-L[START_DIR]/install-zstd-x86_64-linux-gnu/lib -Clinker=[START_DIR]/cipd/bin/lld",
+      "SOURCE_DATE_EPOCH": "1735689600",
+      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/rust/bin",
+        "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin",
+        "[START_DIR]/cipd",
+        "[START_DIR]/cipd/bin",
+        "[CLEANUP]/tmp_tmp_1"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "Rust PGO Corpus.Profiling rustc hello world for thumbv7em-none-eabi release",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/staging/rust/bin/cargo",
+      "build",
+      "--target",
+      "thumbv7em-none-eabihf",
+      "--release"
+    ],
+    "cwd": "RECIPE[fuchsia::rust_toolchain].resources/rust_embedded_hello_world",
+    "env": {
+      "CARGO_TARGET_AARCH64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_X86_64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
+      "CFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
+      "CXXFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
+      "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
+      "LLVM_PROFILE_FILE": "[CLEANUP]/tmp_tmp_3/default_%m_%p.profraw",
+      "RUSTFLAGS": " -Clink-arg=-L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -Clink-arg=-L[START_DIR]/install-zstd-x86_64-linux-gnu/lib -Clinker=[START_DIR]/cipd/bin/lld",
+      "SOURCE_DATE_EPOCH": "1735689600",
+      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/rust/bin",
+        "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin",
+        "[START_DIR]/cipd",
+        "[START_DIR]/cipd/bin",
+        "[CLEANUP]/tmp_tmp_1"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "Rust PGO Corpus.Profiling rustc hello world for thumbv7em-none-eabihf release",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/staging/rust/bin/cargo",
+      "build",
+      "--target",
       "riscv32imc-unknown-none-elf",
       "--release"
     ],
@@ -4393,6 +4487,100 @@
       }
     },
     "name": "Rust PGO Corpus.Profiling rustc hello world for riscv32imc-unknown-none-elf release",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/staging/rust/bin/cargo",
+      "build",
+      "--target",
+      "riscv32imac-unknown-none-elf",
+      "--release"
+    ],
+    "cwd": "RECIPE[fuchsia::rust_toolchain].resources/rust_embedded_hello_world",
+    "env": {
+      "CARGO_TARGET_AARCH64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_X86_64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
+      "CFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
+      "CXXFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
+      "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
+      "LLVM_PROFILE_FILE": "[CLEANUP]/tmp_tmp_3/default_%m_%p.profraw",
+      "RUSTFLAGS": " -Clink-arg=-L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -Clink-arg=-L[START_DIR]/install-zstd-x86_64-linux-gnu/lib -Clinker=[START_DIR]/cipd/bin/lld",
+      "SOURCE_DATE_EPOCH": "1735689600",
+      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/rust/bin",
+        "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin",
+        "[START_DIR]/cipd",
+        "[START_DIR]/cipd/bin",
+        "[CLEANUP]/tmp_tmp_1"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "Rust PGO Corpus.Profiling rustc hello world for riscv32imac-unknown-none-elf release",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/staging/rust/bin/cargo",
+      "build",
+      "--target",
+      "riscv32imafc-unknown-none-elf",
+      "--release"
+    ],
+    "cwd": "RECIPE[fuchsia::rust_toolchain].resources/rust_embedded_hello_world",
+    "env": {
+      "CARGO_TARGET_AARCH64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_X86_64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
+      "CFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
+      "CXXFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
+      "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
+      "LLVM_PROFILE_FILE": "[CLEANUP]/tmp_tmp_3/default_%m_%p.profraw",
+      "RUSTFLAGS": " -Clink-arg=-L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -Clink-arg=-L[START_DIR]/install-zstd-x86_64-linux-gnu/lib -Clinker=[START_DIR]/cipd/bin/lld",
+      "SOURCE_DATE_EPOCH": "1735689600",
+      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/rust/bin",
+        "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin",
+        "[START_DIR]/cipd",
+        "[START_DIR]/cipd/bin",
+        "[CLEANUP]/tmp_tmp_1"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "Rust PGO Corpus.Profiling rustc hello world for riscv32imafc-unknown-none-elf release",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -4774,6 +4962,98 @@
       "[START_DIR]/staging/rust/bin/cargo",
       "build",
       "--target",
+      "thumbv7em-none-eabi"
+    ],
+    "cwd": "RECIPE[fuchsia::rust_toolchain].resources/rust_embedded_hello_world",
+    "env": {
+      "CARGO_TARGET_AARCH64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_X86_64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
+      "CFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
+      "CXXFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
+      "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
+      "LLVM_PROFILE_FILE": "[CLEANUP]/tmp_tmp_3/default_%m_%p.profraw",
+      "RUSTFLAGS": " -Clink-arg=-L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -Clink-arg=-L[START_DIR]/install-zstd-x86_64-linux-gnu/lib -Clinker=[START_DIR]/cipd/bin/lld",
+      "SOURCE_DATE_EPOCH": "1735689600",
+      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/rust/bin",
+        "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin",
+        "[START_DIR]/cipd",
+        "[START_DIR]/cipd/bin",
+        "[CLEANUP]/tmp_tmp_1"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "Rust PGO Corpus.Profiling rustc hello world for thumbv7em-none-eabi debug",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/staging/rust/bin/cargo",
+      "build",
+      "--target",
+      "thumbv7em-none-eabihf"
+    ],
+    "cwd": "RECIPE[fuchsia::rust_toolchain].resources/rust_embedded_hello_world",
+    "env": {
+      "CARGO_TARGET_AARCH64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_X86_64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
+      "CFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
+      "CXXFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
+      "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
+      "LLVM_PROFILE_FILE": "[CLEANUP]/tmp_tmp_3/default_%m_%p.profraw",
+      "RUSTFLAGS": " -Clink-arg=-L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -Clink-arg=-L[START_DIR]/install-zstd-x86_64-linux-gnu/lib -Clinker=[START_DIR]/cipd/bin/lld",
+      "SOURCE_DATE_EPOCH": "1735689600",
+      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/rust/bin",
+        "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin",
+        "[START_DIR]/cipd",
+        "[START_DIR]/cipd/bin",
+        "[CLEANUP]/tmp_tmp_1"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "Rust PGO Corpus.Profiling rustc hello world for thumbv7em-none-eabihf debug",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/staging/rust/bin/cargo",
+      "build",
+      "--target",
       "riscv32imc-unknown-none-elf"
     ],
     "cwd": "RECIPE[fuchsia::rust_toolchain].resources/rust_embedded_hello_world",
@@ -4811,6 +5091,98 @@
       }
     },
     "name": "Rust PGO Corpus.Profiling rustc hello world for riscv32imc-unknown-none-elf debug",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/staging/rust/bin/cargo",
+      "build",
+      "--target",
+      "riscv32imac-unknown-none-elf"
+    ],
+    "cwd": "RECIPE[fuchsia::rust_toolchain].resources/rust_embedded_hello_world",
+    "env": {
+      "CARGO_TARGET_AARCH64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_X86_64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
+      "CFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
+      "CXXFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
+      "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
+      "LLVM_PROFILE_FILE": "[CLEANUP]/tmp_tmp_3/default_%m_%p.profraw",
+      "RUSTFLAGS": " -Clink-arg=-L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -Clink-arg=-L[START_DIR]/install-zstd-x86_64-linux-gnu/lib -Clinker=[START_DIR]/cipd/bin/lld",
+      "SOURCE_DATE_EPOCH": "1735689600",
+      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/rust/bin",
+        "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin",
+        "[START_DIR]/cipd",
+        "[START_DIR]/cipd/bin",
+        "[CLEANUP]/tmp_tmp_1"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "Rust PGO Corpus.Profiling rustc hello world for riscv32imac-unknown-none-elf debug",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/staging/rust/bin/cargo",
+      "build",
+      "--target",
+      "riscv32imafc-unknown-none-elf"
+    ],
+    "cwd": "RECIPE[fuchsia::rust_toolchain].resources/rust_embedded_hello_world",
+    "env": {
+      "CARGO_TARGET_AARCH64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_RISCV64GC_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/riscv64/sysroot/lib -Cpanic=abort",
+      "CARGO_TARGET_X86_64_UNKNOWN_FUCHSIA_RUSTFLAGS": "-Lnative=sdk/arch/x64/sysroot/lib -Cpanic=abort",
+      "CFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
+      "CXXFLAGS": " -I[START_DIR]/install-zlib-x86_64-linux-gnu/include -I[START_DIR]/install-zstd-x86_64-linux-gnu/include",
+      "LDFLAGS": " -L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -L[START_DIR]/install-zstd-x86_64-linux-gnu/lib",
+      "LLVM_PROFILE_FILE": "[CLEANUP]/tmp_tmp_3/default_%m_%p.profraw",
+      "RUSTFLAGS": " -Clink-arg=-L[START_DIR]/install-zlib-x86_64-linux-gnu/lib -Clink-arg=-L[START_DIR]/install-zstd-x86_64-linux-gnu/lib -Clinker=[START_DIR]/cipd/bin/lld",
+      "SOURCE_DATE_EPOCH": "1735689600",
+      "TEST_TOOLCHAIN_TMP_DIR": "[CLEANUP]/tmp_tmp_2"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[START_DIR]/staging/rust/bin",
+        "[START_DIR]/cipd_tool/fuchsia/third_party/cmake/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin",
+        "[START_DIR]/cipd",
+        "[START_DIR]/cipd/bin",
+        "[CLEANUP]/tmp_tmp_1"
+      ]
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "Rust PGO Corpus.Profiling rustc hello world for riscv32imafc-unknown-none-elf debug",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

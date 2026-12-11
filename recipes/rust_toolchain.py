@@ -362,6 +362,8 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
             "x86_64-unknown-linux-gnu",
             "thumbv6m-none-eabi",
             "thumbv7m-none-eabi",
+            "thumbv7em-none-eabi",
+            "thumbv7em-none-eabihf",
             # FIXME(https://fxbug.dev/325488864): Enable once the build for this target is working again.
             # "wasm32-unknown-unknown",
         ]
@@ -371,6 +373,8 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         else:
             # TODO(https://fxbug.dev/42079174): Enable for mac hosts.
             targets.append("riscv32imc-unknown-none-elf")
+            targets.append("riscv32imac-unknown-none-elf")
+            targets.append("riscv32imafc-unknown-none-elf")
             targets.append("riscv64gc-unknown-linux-gnu")
         if "win" in host_platform:
             targets = ["x86_64-pc-windows-msvc"]
