@@ -23,6 +23,17 @@ Key features and process:
     3. If such a pair (F, P) exists and they are not adjacent in the commit
        history, it triggers a new build for a commit M, which is approximately
        halfway between F and P in the commit history.
+    4. If M's Gerrit change has a topic and the commits on either side of the
+       cut (M and the next newer commit) are both in the topic, M is moved so
+       the triggered build includes either all or none of the contiguous run
+       of topic commits around the cut. Only merged changes in the same
+       project and branch that appear in the fetched history are considered.
+       Topic commits outside that run are ignored, since topic names can be
+       reused for changes that land separately. If every commit between F and
+       P would split the run, bisection stops: the bisector build reports this
+       in a "topic would be split" step and sets attributed=True in its output
+       properties, but summaries of builds it already launched are not
+       updated. Gerrit lookup errors are ignored and M is left unchanged.
 - **Build Triggering**: Uses Buildbucket directly to schedule bisection builds.
   This avoids potential build coalescing issues that might occur with
   LUCI Scheduler if multiple triggers (e.g., from a git poller and the
@@ -127,6 +138,36 @@ class AgeCommit:
         }
 
 
+@dataclasses.dataclass(frozen=True)
+class TopicCheck:
+    """Outcome of checking whether a pick would split a Gerrit topic."""
+
+    # The index to build. If stop_reason is set, this is the unchanged
+    # original pick and shouldn't be built.
+    picked: int
+    # If set, bisection should stop instead of building, for this reason.
+    stop_reason: str | None = None
+
+
+@dataclasses.dataclass
+class TopicCache:
+    """Gerrit topic lookups shared by all builders in one bisector run.
+
+    Builders that fail at the same regression look up the same commits and
+    topics, so this avoids repeating identical Gerrit queries. Failed
+    lookups aren't cached.
+    """
+
+    # (remote, commit hash) -> topic of the commit's change, or None.
+    topics: dict[tuple[Remote, str], str | None] = dataclasses.field(
+        default_factory=dict
+    )
+    # (remote, topic) -> current revisions of the topic's merged changes.
+    revisions: dict[tuple[Remote, str], frozenset[str]] = dataclasses.field(
+        default_factory=dict
+    )
+
+
 class BisectorApi(recipe_api.RecipeApi):
     m: DEPS
 
@@ -166,6 +207,7 @@ class BisectorApi(recipe_api.RecipeApi):
         bucket_name: str,
         builder: bb_pb.BuilderConfig,
         repos: dict[Remote, tuple[str, ...]],
+        topic_cache: TopicCache,
         attempts: dict[Remote, int],
         max_age_days: int,
         num_builds: int,
@@ -374,8 +416,24 @@ class BisectorApi(recipe_api.RecipeApi):
         )
 
         picked = oldest_failure.age + (newest_passing.age - oldest_failure.age) // 2
-        if picked in (newest_passing.age, oldest_failure.age):
+        attributed = picked in (newest_passing.age, oldest_failure.age)
+        if attributed:
             self.m.step.empty("already attributed")
+        else:
+            topic_check = self._avoid_splitting_topic(
+                remote=remote,
+                commits=repos[remote],
+                topic_cache=topic_cache,
+                picked=picked,
+                oldest_failure=oldest_failure,
+                newest_passing=newest_passing,
+            )
+            picked = topic_check.picked
+            if topic_check.stop_reason:
+                attributed = True
+                pres = self.m.step.empty("topic would be split").presentation
+                pres.step_summary_text = topic_check.stop_reason
+        if attributed:
             build_props["attributed"] = True
             pres = self.m.step.empty("props").presentation
             pres.properties["builders"] = build_output_properties
@@ -565,6 +623,7 @@ class BisectorApi(recipe_api.RecipeApi):
         builds_to_launch: list[tuple[str, str]] = []
 
         repos: dict[Remote, tuple[str, ...]] = {}
+        topic_cache = TopicCache()
         attempts: dict[Remote, int] = {}
 
         build_output_properties = {}
@@ -600,6 +659,7 @@ class BisectorApi(recipe_api.RecipeApi):
                                 bucket_name=bucket_name,
                                 builder=builder,
                                 repos=repos,
+                                topic_cache=topic_cache,
                                 attempts=attempts,
                                 max_age_days=opts.max_age_days,
                                 num_builds=opts.num_builds,
@@ -838,9 +898,145 @@ class BisectorApi(recipe_api.RecipeApi):
             result.append("Bisection is complete.")
 
         elif attributed is False:
+            # TODO(b/546600475): If bisection later stops because every
+            # remaining pick would split a topic, this build's summary still
+            # says "likely among" and that bisection will continue.
             result.append("")
             result.append(
                 "Bisection will continue unless the builder starts passing on its own."
             )
 
         return "\n".join(result)
+
+    def _avoid_splitting_topic(
+        self,
+        *,
+        remote: Remote,
+        commits: Sequence[Commit],
+        topic_cache: TopicCache,
+        picked: int,
+        oldest_failure: AgeCommit,
+        newest_passing: AgeCommit,
+    ) -> TopicCheck:
+        """Adjust the picked index so the build doesn't split a Gerrit topic.
+
+        Changes in a topic may not build or pass individually, so a build that
+        includes only part of a topic can blame the wrong change.
+
+        A build at index i includes commits[i:] and excludes commits[:i]
+        (lower index = newer commit). The build splits the topic if the
+        adjacent commits at picked - 1 and picked are both in the topic. In
+        that case, find the contiguous run of topic commits containing them
+        and move the pick to the closest index that includes or excludes the
+        whole run. If no such index is strictly between the oldest failure
+        and the newest pass, every remaining pick would split the topic, so
+        stop bisecting.
+
+        Only the contiguous run is considered because topic names can be
+        reused for changes that land separately, while changes submitted
+        together as a topic land contiguously in one repo. Gerrit's
+        submission_id can't be used instead because CV submits the changes
+        in a topic one at a time, so each gets its own submission_id.
+
+        Gerrit errors are ignored and the picked index is returned unchanged.
+        Successful lookups are saved in topic_cache and reused by later
+        builders.
+
+        Known limitation: if the run extends past the oldest failure, that
+        failing build was itself mid-topic, so its failure may come only from
+        the split. The run is then excluded, or bisection stops on the topic,
+        without ever building the whole topic. For example, with a topic at
+        9..15, if the build at 10 failed only because 9 was missing and the
+        real culprit is at 2, bisection stops on the topic. This can happen
+        with builds from before topics were considered or with manual builds.
+
+        Known limitation: adjacent same-topic changes that were submitted
+        separately are treated as one unit, so bisection never builds between
+        them and may stop without separating them, even though each passed CI
+        on its own.
+        """
+        with self.m.step.nest("check topic") as pres:
+            host = self.m.gerrit.host_from_remote_url(remote.url)
+            project = self.m.gerrit.project_from_remote_url(remote.url)
+            scope = f"project:{project} branch:{remote.branch}"
+
+            commit_key = (remote, commits[picked].hash)
+            try:
+                if commit_key not in topic_cache.topics:
+                    changes = self.m.gerrit.change_query(
+                        name="get change",
+                        query_string=(
+                            f"commit:{commits[picked].hash} status:merged {scope}"
+                        ),
+                        host=host,
+                        max_attempts=2,
+                        timeout=60,
+                    ).json.output
+                    topic_cache.topics[commit_key] = (
+                        changes[0].get("topic") if changes else None
+                    )
+                topic = topic_cache.topics[commit_key]
+                if not topic:
+                    pres.step_summary_text = "no topic"
+                    return TopicCheck(picked)
+
+                topic_key = (remote, topic)
+                if topic_key not in topic_cache.revisions:
+                    topic_changes = self.m.gerrit.change_query(
+                        name="get topic changes",
+                        query_string=(
+                            f"topic:{json.dumps(topic)} status:merged {scope}"
+                        ),
+                        query_params=["CURRENT_REVISION"],
+                        host=host,
+                        max_attempts=2,
+                        timeout=60,
+                    ).json.output
+                    topic_cache.revisions[topic_key] = frozenset(
+                        change["current_revision"]
+                        for change in topic_changes or ()
+                        if "current_revision" in change
+                    )
+                revisions = topic_cache.revisions[topic_key]
+            except self.m.step.StepFailure:
+                pres.step_summary_text = "gerrit lookup failed, ignoring topics"
+                pres.status = self.m.step.WARNING
+                return TopicCheck(picked)
+
+            topic_indices = {
+                i for i, commit in enumerate(commits) if commit.hash in revisions
+            }
+
+            if not {picked - 1, picked} <= topic_indices:
+                pres.step_summary_text = f"pick does not split topic {topic!r}"
+                return TopicCheck(picked)
+
+            # The run may extend past the oldest failure or the newest pass.
+            # Every valid pick excludes topic commits at or newer than the
+            # oldest failure and includes those at or older than the newest
+            # pass, so these force including or excluding the whole run, or
+            # stopping.
+            lo, hi = picked - 1, picked
+            while lo - 1 in topic_indices:
+                lo -= 1
+            while hi + 1 in topic_indices:
+                hi += 1
+
+            candidates = [
+                i for i in (lo, hi + 1) if oldest_failure.age < i < newest_passing.age
+            ]
+            if not candidates:
+                reason = (
+                    f"every remaining pick would split topic {topic!r}; "
+                    "not bisecting further"
+                )
+                pres.step_summary_text = reason
+                return TopicCheck(picked, stop_reason=reason)
+
+            # On a tie, min() keeps lo, so the whole run is included.
+            adjusted = min(candidates, key=lambda i: abs(i - picked))
+            pres.step_summary_text = (
+                f"moved pick from {picked} to {adjusted} to avoid splitting "
+                f"topic {topic!r}"
+            )
+            return TopicCheck(adjusted)

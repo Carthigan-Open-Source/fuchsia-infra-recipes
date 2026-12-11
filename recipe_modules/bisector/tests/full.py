@@ -7,7 +7,7 @@ from __future__ import annotations
 import itertools
 import json
 import urllib
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -30,6 +30,7 @@ from RECIPE_MODULES.fuchsia import (
 )
 from RECIPE_MODULES.recipe_engine import (
     buildbucket as buildbucket_module,
+    json as json_module,
     luci_config as luci_config_module,
     properties as properties_module,
 )
@@ -49,6 +50,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
     buildbucket: buildbucket_module.TEST_API
     builder_state: builder_state_module.TEST_API
     builder_status: builder_status_module.TEST_API
+    json: json_module.TEST_API
     luci_config: luci_config_module.TEST_API
     properties: properties_module.TEST_API
 
@@ -597,6 +599,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + assert_already_attributed("abc.ci.foo")
         + assert_already_attributed("abc.ci.bar")
+        + api.post_check(post_process.DoesNotRun, "abc.ci.foo.check topic")
         + assert_nothing_to_launch()
         + drop_expectations_must_be_last()
     )
@@ -817,5 +820,325 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "abc.ci.foo.already has triggered build",
         )
         + assert_nothing_to_launch()
+        + drop_expectations_must_be_last()
+    )
+
+    def topic_build_status(newest_pass: int = 20) -> recipe_test_api.TestData:
+        # Lower index = newer commit; a build at index i includes commit i and
+        # everything older. The oldest failure is at index 10 and the newest
+        # pass defaults to index 20, so the initial pick is index 15.
+        return (
+            properties()
+            + mock_buildbucket_config(bucket_config("abc.ci", builder_config("foo")))
+            + build_status(
+                "failure",
+                "failure",
+                f"passed-{newest_pass}",
+                prefix="abc.ci.foo",
+                spacing=10,
+            )
+        )
+
+    def change_lookup(topic: str | None) -> recipe_test_api.TestData:
+        change = {"topic": topic} if topic else {}
+        return api.step_data(
+            "abc.ci.foo.check topic.get change",
+            api.json.output([change]),
+        )
+
+    def topic_lookup(*indices: int) -> recipe_test_api.TestData:
+        changes = [{"current_revision": api.bisector.commit40(i)} for i in indices]
+        return change_lookup("my-topic") + api.step_data(
+            "abc.ci.foo.check topic.get topic changes",
+            api.json.output(changes),
+        )
+
+    def assert_gerrit_input(step: str, params: dict) -> recipe_test_api.TestData:
+        return api.post_check(
+            post_process.StepCommandContains,
+            f"abc.ci.foo.check topic.{step}",
+            ["-input", json.dumps({"params": params}, sort_keys=True)],
+        )
+
+    def assert_topic_summary(text: str) -> recipe_test_api.TestData:
+        return api.post_check(
+            post_process.StepSummaryEquals, "abc.ci.foo.check topic", text
+        )
+
+    def assert_topic_stop() -> recipe_test_api.TestData:
+        def attributed(
+            check: Callable[..., bool], steps: post_process.StepODict
+        ) -> None:
+            builders = steps["abc.ci.foo.props"].output_properties["builders"]
+            check(builders["abc.ci"]["foo"]["attributed"] is True)
+
+        return api.post_check(
+            post_process.StepSummaryEquals,
+            "abc.ci.foo.topic would be split",
+            "every remaining pick would split topic 'my-topic'; not bisecting further",
+        ) + api.post_check(attributed)
+
+    yield (
+        test("topic_lookup_error")
+        + topic_build_status()
+        + api.step_data("abc.ci.foo.check topic.get change", retcode=1)
+        + api.step_data("abc.ci.foo.check topic.get change (2)", retcode=1)
+        + assert_topic_summary("gerrit lookup failed, ignoring topics")
+        + api.post_check(post_process.StepWarning, "abc.ci.foo.check topic")
+        + api.post_check(post_process.StepWarning, "abc.ci.foo")
+        + api.post_check(post_process.StepWarning, "abc.ci")
+        + assert_picked("abc.ci.foo", 15)
+        + assert_scheduling("abc.ci.foo")
+        + drop_expectations_must_be_last()
+    )
+
+    yield (
+        test("topic_none")
+        + topic_build_status()
+        + change_lookup(None)
+        + assert_topic_summary("no topic")
+        + api.post_check(
+            post_process.DoesNotRun, "abc.ci.foo.check topic.get topic changes"
+        )
+        + assert_picked("abc.ci.foo", 15)
+        + drop_expectations_must_be_last()
+    )
+
+    yield (
+        test("topic_gerrit_queries")
+        + topic_build_status()
+        + topic_lookup()
+        + assert_gerrit_input(
+            "get change",
+            {
+                "q": (
+                    f"commit:{api.bisector.commit40(15)} status:merged "
+                    "project:fuchsia branch:main"
+                ),
+            },
+        )
+        + assert_gerrit_input(
+            "get topic changes",
+            {
+                "o": ["CURRENT_REVISION"],
+                "q": 'topic:"my-topic" status:merged project:fuchsia branch:main',
+            },
+        )
+        + drop_expectations_must_be_last()
+    )
+
+    yield (
+        test("topic_gerrit_query_escapes_quotes")
+        + topic_build_status()
+        + change_lookup('my"topic')
+        + assert_gerrit_input(
+            "get topic changes",
+            {
+                "o": ["CURRENT_REVISION"],
+                "q": r'topic:"my\"topic" status:merged project:fuchsia branch:main',
+            },
+        )
+        + drop_expectations_must_be_last()
+    )
+
+    yield (
+        # 14 is not in the topic, so building 15 includes the whole topic.
+        test("topic_pick_is_newest_in_topic")
+        + topic_build_status()
+        + topic_lookup(15, 16, 17)
+        + assert_topic_summary("pick does not split topic 'my-topic'")
+        + assert_picked("abc.ci.foo", 15)
+        + drop_expectations_must_be_last()
+    )
+
+    yield (
+        # 15 is not in the topic, so building 15 excludes the whole topic.
+        test("topic_newer_than_pick")
+        + topic_build_status()
+        + topic_lookup(12, 13, 14)
+        + assert_topic_summary("pick does not split topic 'my-topic'")
+        + assert_picked("abc.ci.foo", 15)
+        + drop_expectations_must_be_last()
+    )
+
+    yield (
+        # 14 is 1 away from 15, while 19 is 4 away.
+        test("topic_include_all")
+        + topic_build_status()
+        + topic_lookup(14, 15, 16, 17, 18)
+        + assert_topic_summary(
+            "moved pick from 15 to 14 to avoid splitting topic 'my-topic'"
+        )
+        + assert_picked("abc.ci.foo", 14)
+        + drop_expectations_must_be_last()
+    )
+
+    yield (
+        # 17 is 2 away from 15, while 12 is 3 away.
+        test("topic_exclude_all")
+        + topic_build_status()
+        + topic_lookup(12, 13, 14, 15, 16)
+        + assert_topic_summary(
+            "moved pick from 15 to 17 to avoid splitting topic 'my-topic'"
+        )
+        + assert_picked("abc.ci.foo", 17)
+        + drop_expectations_must_be_last()
+    )
+
+    yield (
+        # 15 is the oldest commit in the topic (13, 14, 15). 16 is 1 away
+        # from 15, while 13 is 2 away.
+        test("topic_pick_is_oldest_in_topic")
+        + topic_build_status()
+        + topic_lookup(13, 14, 15)
+        + assert_topic_summary(
+            "moved pick from 15 to 16 to avoid splitting topic 'my-topic'"
+        )
+        + assert_picked("abc.ci.foo", 16)
+        + drop_expectations_must_be_last()
+    )
+
+    yield (
+        # A change whose current revision isn't in the fetched history and a
+        # change with no current revision are ignored, leaving the run at
+        # 14..16. 14 is 1 away from 15, while 17 is 2 away.
+        test("topic_change_not_in_history")
+        + topic_build_status()
+        + change_lookup("my-topic")
+        + api.step_data(
+            "abc.ci.foo.check topic.get topic changes",
+            api.json.output(
+                [
+                    {"current_revision": api.bisector.commit40(14)},
+                    {"current_revision": api.bisector.commit40(15)},
+                    {"current_revision": api.bisector.commit40(16)},
+                    {"current_revision": "f" * 40},
+                    {},
+                ]
+            ),
+        )
+        + assert_topic_summary(
+            "moved pick from 15 to 14 to avoid splitting topic 'my-topic'"
+        )
+        + assert_picked("abc.ci.foo", 14)
+        + drop_expectations_must_be_last()
+    )
+
+    yield (
+        # The topic name is reused by changes at 3 and 150 that landed
+        # separately. Only the run at 14..16 is considered; 14 is 1 away from
+        # 15, while 17 is 2 away.
+        test("topic_reused")
+        + topic_build_status()
+        + topic_lookup(3, 14, 15, 16, 150)
+        + assert_topic_summary(
+            "moved pick from 15 to 14 to avoid splitting topic 'my-topic'"
+        )
+        + assert_picked("abc.ci.foo", 14)
+        + drop_expectations_must_be_last()
+    )
+
+    yield (
+        # 14 and 16 are both 1 away from 15. On a tie, the whole run is
+        # included.
+        test("topic_tie")
+        + topic_build_status()
+        + topic_lookup(14, 15)
+        + assert_topic_summary(
+            "moved pick from 15 to 14 to avoid splitting topic 'my-topic'"
+        )
+        + assert_picked("abc.ci.foo", 14)
+        + drop_expectations_must_be_last()
+    )
+
+    yield (
+        # With the newest pass at 21, the pick is 15 and the run is 10..19.
+        # 10 and 20 are both 5 away, but 10 is the oldest failure, so the range
+        # filter rejects it and the whole run is excluded.
+        test("topic_tie_outside_range")
+        + topic_build_status(newest_pass=21)
+        + topic_lookup(*range(10, 20))
+        + assert_topic_summary(
+            "moved pick from 15 to 20 to avoid splitting topic 'my-topic'"
+        )
+        + assert_picked("abc.ci.foo", 20)
+        + drop_expectations_must_be_last()
+    )
+
+    yield (
+        # 9 is always excluded and 25 is always included.
+        test("topic_outside_both_ends")
+        + topic_build_status()
+        + topic_lookup(*range(9, 26))
+        + assert_topic_stop()
+        + assert_nothing_to_launch()
+        + drop_expectations_must_be_last()
+    )
+
+    yield (
+        # The only test where hi + 1 is exactly the newest pass: the run is
+        # 10..19, so lo is the oldest failure (10) and hi + 1 is the newest
+        # pass (20), and neither is a valid pick.
+        test("topic_spans_range")
+        + topic_build_status()
+        + topic_lookup(*range(10, 20))
+        + assert_topic_stop()
+        + assert_nothing_to_launch()
+        + drop_expectations_must_be_last()
+    )
+
+    def two_builder_topic_build_status() -> recipe_test_api.TestData:
+        # Like topic_build_status(), but foo and bar both fail at the same
+        # regression, so both pick index 15. foo is processed first.
+        return (
+            properties()
+            + mock_buildbucket_config(
+                bucket_config("abc.ci", builder_config("foo"), builder_config("bar"))
+            )
+            + build_status(
+                "failure", "failure", "passed", prefix="abc.ci.foo", spacing=10
+            )
+            + build_status(
+                "failure", "failure", "passed", prefix="abc.ci.bar", spacing=10
+            )
+        )
+
+    yield (
+        # bar reuses foo's lookups instead of querying Gerrit again.
+        test("topic_lookups_cached_across_builders")
+        + two_builder_topic_build_status()
+        + topic_lookup(14, 15, 16, 17, 18)
+        + api.post_check(post_process.DoesNotRun, "abc.ci.bar.check topic.get change")
+        + api.post_check(
+            post_process.DoesNotRun, "abc.ci.bar.check topic.get topic changes"
+        )
+        + api.post_check(
+            post_process.StepSummaryEquals,
+            "abc.ci.bar.check topic",
+            "moved pick from 15 to 14 to avoid splitting topic 'my-topic'",
+        )
+        + assert_picked("abc.ci.foo", 14)
+        + assert_picked("abc.ci.bar", 14)
+        + drop_expectations_must_be_last()
+    )
+
+    yield (
+        # foo's failed lookup isn't cached, so bar queries Gerrit itself.
+        test("topic_lookup_error_not_cached")
+        + two_builder_topic_build_status()
+        + api.step_data("abc.ci.foo.check topic.get change", retcode=1)
+        + api.step_data("abc.ci.foo.check topic.get change (2)", retcode=1)
+        + api.step_data(
+            "abc.ci.bar.check topic.get change",
+            api.json.output([{"topic": "my-topic"}]),
+        )
+        + api.step_data(
+            "abc.ci.bar.check topic.get topic changes",
+            api.json.output(
+                [{"current_revision": api.bisector.commit40(i)} for i in (14, 15)]
+            ),
+        )
+        + assert_picked("abc.ci.foo", 15)
+        + assert_picked("abc.ci.bar", 14)
         + drop_expectations_must_be_last()
     )
