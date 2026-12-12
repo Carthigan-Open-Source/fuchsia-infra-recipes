@@ -93,6 +93,17 @@ def OnBehalfOfEquals(
     check(gerrit_input["input"].get("on_behalf_of") == account_id)
 
 
+def RevisionIdEquals(
+    check: Callable[..., bool],
+    steps: post_process.StepODict,
+    step_name: str,
+    revision_id: str,
+) -> None:
+    """Checks which `revision_id` a Gerrit step targets."""
+    gerrit_input = gerrit_input_json(steps, step_name)
+    check(gerrit_input.get("revision_id") == revision_id)
+
+
 def QueryOptionsContain(
     check: Callable[..., bool],
     steps: post_process.StepODict,
@@ -338,7 +349,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.gerrit_auto_submit.changes_submitted_together_test_data(iteration=0)
         + api.gerrit_auto_submit.mergeable_test_data(iteration=0, mergeable=False)
         + api.gerrit_auto_submit.rebase_test_data(
-            iteration=0, new_revision=rebased_revision
+            iteration=0, new_revision=rebased_revision, new_patchset=2
         )
         + api.gerrit_auto_submit.cq_success(iteration=0)
         + api.gerrit_auto_submit.changes_query_test_data(
@@ -346,6 +357,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + api.gerrit_auto_submit.changes_submitted_together_test_data(iteration=1)
         + api.post_process(post_process.MustRun, "0.cq.3965.set CQ+2")
+        + api.post_process(RevisionIdEquals, "0.cq.3965.set CQ+2", rebased_revision)
         + api.post_process(
             post_process.MustRun,
             "1.cq.3965.last attempt too recent, do not submit",
@@ -375,7 +387,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.gerrit_auto_submit.changes_submitted_together_test_data(iteration=0)
         + api.gerrit_auto_submit.mergeable_test_data(iteration=0, mergeable=False)
         + api.gerrit_auto_submit.rebase_test_data(
-            iteration=0, new_revision=rebased_revision
+            iteration=0, new_revision=rebased_revision, new_patchset=2
         )
         # Iteration 1's query hits a stale Gerrit index and still reports
         # DEFAULT_REVISION, while the tree reopens so a vote happens on
@@ -412,6 +424,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "cq.3965.rebase",
             "rebased, new revision unknown",
         )
+        + api.post_process(RevisionIdEquals, "cq.3965.set CQ+2", "current")
         + api.post_process(post_process.DropExpectation)
     )
 
@@ -3900,5 +3913,100 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "1.cq.3965",
             "passing CV run has tryjobs CV will not reuse in FULL_RUN, skipping",
         )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # A patchset uploaded less than MIN_PATCHSET_AGE ago is skipped before
+    # `submitted_together` so Gerrit's index has time to index newly pushed
+    # parent commits, even when an earlier patchset on the same change is old.
+    # A patchset uploaded earlier is still eligible even if a later message
+    # (e.g. a vote) was posted within MIN_PATCHSET_AGE.
+    settled_change = second_change(3966, auto_submit=True)
+    settled_change["messages"] = [
+        {
+            "id": "msg_upload_settled",
+            "_revision_number": 1,
+            "date": (now - datetime.timedelta(seconds=60)).strftime(gas.FORMAT),
+            "message": "Uploaded patch set 1.",
+        },
+        {
+            "id": "msg_recent_vote",
+            "_revision_number": 1,
+            "date": (now - datetime.timedelta(seconds=5)).strftime(gas.FORMAT),
+            "message": "Patch Set 1: Code-Review+2",
+        },
+    ]
+    yield (
+        test("recently_uploaded_patchset_skipped")
+        + gas.options()
+        + gas.changes_query_test_data(
+            revisions={DEFAULT_REVISION: {"_number": 2, "kind": "REWORK"}},
+            messages=[
+                {
+                    "id": "msg_upload_old_ps1",
+                    "_revision_number": 1,
+                    "date": (now - datetime.timedelta(hours=1)).strftime(gas.FORMAT),
+                    "message": "Uploaded patch set 1.",
+                },
+                {
+                    "id": "msg_upload_recent_ps2",
+                    "_revision_number": 2,
+                    "date": (now - datetime.timedelta(seconds=10)).strftime(gas.FORMAT),
+                    "message": "Uploaded patch set 2.",
+                },
+            ],
+            extra_changes=[settled_change],
+        )
+        + gas.changes_submitted_together_test_data(change_num=3966)
+        + gas.mergeable_test_data(change_num=3966)
+        + gas.cq_success(change_num=3966)
+        + api.post_process(
+            post_process.StepTextEquals,
+            "get eligible.get changes",
+            "skipped 1 recently uploaded change",
+        )
+        + api.post_process(
+            post_process.LogEquals,
+            "get eligible.get changes",
+            "skipped_recent",
+            "https://fuchsia-review.googlesource.com/c/myProject/+/3965",
+        )
+        + api.post_process(
+            post_process.DoesNotRun, "get eligible.find dependent changes for 3965"
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+        + api.post_process(
+            post_process.MustRun, "get eligible.find dependent changes for 3966"
+        )
+        + api.post_process(
+            RevisionIdEquals,
+            "cq.3966.get mergeable",
+            settled_change["current_revision"],
+        )
+        + api.post_process(post_process.MustRun, "cq.3966.set CQ+2")
+        + api.post_process(
+            RevisionIdEquals,
+            "cq.3966.set CQ+2",
+            settled_change["current_revision"],
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # `gerrit rebase` always targets the current patchset; if a newer patchset
+    # was uploaded mid-iteration, the rebased patchset number jumps by more than
+    # 1, so skip voting until the new patchset is evaluated on the next pass.
+    yield (
+        test("unmergeable_rebase_skips_unexpected_patchset")
+        + gas.options()
+        + gas.changes_query_test_data()
+        + gas.changes_submitted_together_test_data()
+        + gas.mergeable_test_data(mergeable=False)
+        + gas.rebase_test_data(new_patchset=3)
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965.rebase",
+            "rebased unexpected patchset (got 3, expected 2), skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
         + api.post_process(post_process.DropExpectation)
     )

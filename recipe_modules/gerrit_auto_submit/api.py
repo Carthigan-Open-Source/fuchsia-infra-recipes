@@ -41,6 +41,14 @@ if TYPE_CHECKING:
 # Timeout for Gerrit API operations.
 GERRIT_TIMEOUT = datetime.timedelta(minutes=2)
 
+# Wait briefly after a new patchset is uploaded before checking its stack via
+# `submitted_together`. Gerrit's `submitted_together` reads the change's current
+# patchset from NoteDb (strongly consistent) and then looks up its Git parent
+# commits in the secondary change index (eventually consistent). Right after a
+# stack push, the parent's new commit may not be indexed yet, causing
+# `submitted_together` to return an empty list as if the change were standalone.
+MIN_PATCHSET_AGE = datetime.timedelta(seconds=30)
+
 # Maximum number of concurrent Gerrit requests when checking a batch of changes.
 MAX_CONCURRENT_GERRIT_REQUESTS = 10
 
@@ -138,11 +146,12 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         # outage or some other reason besides a merge conflict.
         self._mergeability_cache = {}
         # Maps a revision that auto-submit rebased in this build to the
-        # revision of the patchset the rebase created, so that `submit` can
-        # copy the old revision's retry state over to the new one.
+        # revision of the patchset the rebase created (or None if Gerrit did
+        # not report it), so that `_set_commit_queue` can target the rebased
+        # revision and `submit` can copy retry state over to it.
         # (`gerrit_dependency_satisfy` also calls `attempt_conflict_resolution`,
         # so entries from those calls remain in the map unused.)
-        self._rebased_revisions: dict[str, str] = {}
+        self._rebased_revisions: dict[str, str | None] = {}
         # Quota takeovers still allowed in the current iteration (shared across
         # all hosts). Reset by `_one_iteration`.
         self._takeovers_remaining = 0
@@ -236,6 +245,22 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                 return rev_info["_number"]
         return change.get("current_revision_number", 1)
 
+    def _latest_patchset_upload_time(self, change: Change) -> datetime.datetime | None:
+        """Returns the earliest message timestamp on the current patchset.
+
+        `luci gerrit` drops `revisions[rev].created`, so we infer when the
+        current patchset was uploaded from the earliest message recorded on it
+        (Gerrit's upload notice).
+        """
+        latest_patchset = self._get_latest_patchset(change)
+        timestamps = [
+            ts
+            for msg in change.get("messages", [])
+            if msg.get("_revision_number") == latest_patchset
+            and (ts := self._parse_gerrit_timestamp(msg.get("date"))) is not None
+        ]
+        return min(timestamps, default=None)
+
     def _is_presubmit_verified_reusable(
         self,
         change: Change,
@@ -318,6 +343,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         gerrit_host: str,
         auto_submit_label: str,
         presubmit_verified_label: str | None = None,
+        now: datetime.datetime | None = None,
     ) -> list[Change]:
         # Look for submittable changes that have Auto-Submit+1 with no active CQ
         # vote (standard auto-submit)
@@ -355,7 +381,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                 "-has:unresolved",
             ]
         )
-        changes = self.m.gerrit.change_query(
+        query_step = self.m.gerrit.change_query(
             name="get changes",
             query_string=raw_query,
             query_params=[
@@ -375,7 +401,25 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             max_attempts=3,
             timeout=GERRIT_TIMEOUT,
             test_data=self.m.json.test_api.output([]),
-        ).json.output
+        )
+        changes = query_step.json.output
+
+        now = now or self.m.time.utcnow()
+        settled_changes = []
+        skipped_recent = []
+        for change in changes:
+            upload_time = self._latest_patchset_upload_time(change)
+            if upload_time is not None and now - upload_time < MIN_PATCHSET_AGE:
+                skipped_recent.append(change)
+                continue
+            settled_changes.append(change)
+        if skipped_recent:
+            query_step.presentation.step_text = (
+                f"skipped {pluralize('recently uploaded change', skipped_recent)}"
+            )
+            query_step.presentation.logs["skipped_recent"] = "\n".join(
+                self._get_change_url(gerrit_host, c) for c in skipped_recent
+            )
 
         # The query often returns 100+ changes, most of them in stacks, and
         # checking each one's stack serially took over a minute per iteration.
@@ -398,9 +442,10 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                     raise
 
         futures = [
-            self.m.futures.spawn(has_no_unsubmitted_dependencies, c) for c in changes
+            self.m.futures.spawn(has_no_unsubmitted_dependencies, c)
+            for c in settled_changes
         ]
-        return [c for c, f in zip(changes, futures, strict=True) if f.result()]
+        return [c for c, f in zip(settled_changes, futures, strict=True) if f.result()]
 
     def _has_no_unsubmitted_dependencies(
         self, gerrit_host: str, change: Change
@@ -898,11 +943,21 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             if bypass_quota
             else self._auto_submit_approver(change, auto_submit_label)
         )
+        # Pin the vote to the revision we evaluated instead of "current". If a
+        # newer patchset was uploaded mid-iteration (whose parent may not yet be
+        # indexed for `submitted_together`, or whose labels may differ), Gerrit
+        # records the vote on the outdated revision and does not copy
+        # Commit-Queue forward, so CV will not trigger on the newer patchset. If
+        # we just rebased the change ourselves, vote on the rebased revision.
+        revision = change["current_revision"]
+        if revision in self._rebased_revisions:
+            revision = self._rebased_revisions[revision] or "current"
         try:
             self.m.gerrit.set_review(
                 name="set CQ+2",
                 change_id=self.m.url.unquote(change["id"]),
                 labels={"Commit-Queue": 2},
+                revision=revision,
                 on_behalf_of=account_id,
                 host=gerrit_host,
                 notify="NONE",
@@ -1038,6 +1093,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             change_mergeability = self.m.gerrit.get_mergeable(
                 "get mergeable",
                 change_id,
+                revision_id=revision,
                 host=gerrit_host,
                 max_attempts=3,
                 timeout=GERRIT_TIMEOUT,
@@ -1071,10 +1127,24 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             return False
         # Gerrit responds with the rebased change, including its new current
         # revision.
-        new_revision = (rebase_step.json.output or {}).get("current_revision")
+        rebased_change = rebase_step.json.output or {}
+        new_revision = rebased_change.get("current_revision")
         if new_revision:
-            self._rebased_revisions[revision] = new_revision
-        else:
+            new_patchset = rebased_change.get("current_revision_number") or (
+                (rebased_change.get("revisions") or {}).get(new_revision) or {}
+            ).get("_number")
+            expected_patchset = self._get_latest_patchset(change) + 1
+            if new_patchset and new_patchset != expected_patchset:
+                # `gerrit rebase` always targets the current patchset; if the
+                # patchset number jumped by more than 1, a newer patchset was
+                # uploaded mid-iteration and must be evaluated on the next pass.
+                rebase_step.presentation.step_text = (
+                    f"rebased unexpected patchset (got {new_patchset}, expected "
+                    f"{expected_patchset}), skipping"
+                )
+                return False
+        self._rebased_revisions[revision] = new_revision
+        if not new_revision:
             rebase_step.presentation.step_text = "rebased, new revision unknown"
         return True
 
@@ -1435,19 +1505,20 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         tree_status_cache: TreeStatusCache,
         presubmit_verified_label: str,
     ) -> list[Change]:
+        now = self.m.time.utcnow()
         changes = None
         with self.m.step.nest("get eligible") as presentation:
             changes = self.get_eligible_changes(
                 gerrit_host,
                 auto_submit_label,
                 presubmit_verified_label,
+                now=now,
             )
             if not changes:
                 presentation.step_text = "\nno eligible changes."
 
         if changes:
             with self.m.step.nest("cq") as presentation:
-                now = self.m.time.utcnow()
                 # Attempt to submit all the changes we found.
                 changes = self.submit(
                     project=project,

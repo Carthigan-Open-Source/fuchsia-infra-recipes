@@ -536,6 +536,7 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
         iteration: int | None = None,
         change_num: int = 3965,
         new_revision: str | None = "27cc4558b5a3d3387dd11ee2df7a117e7e589999",
+        new_patchset: int | None = None,
     ) -> recipe_test_api.TestData:
         """Mocks the rebase step.
 
@@ -545,9 +546,12 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
         step_name = f"{_step_name_prefix(gerrit_host, iteration)}cq.{change_num}.rebase"
         retcode = 0 if success else 1
         if success and new_revision:
+            output: dict[str, Any] = {"current_revision": new_revision}
+            if new_patchset is not None:
+                output["current_revision_number"] = new_patchset
             return self.step_data(
                 step_name,
-                self.m.json.output({"current_revision": new_revision}),
+                self.m.json.output(output),
                 retcode=retcode,
             )
         return self.step_data(step_name, retcode=retcode)
