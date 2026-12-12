@@ -616,6 +616,81 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         )
         return not allowlist or mode in allowlist
 
+    def _invocation_builders_by_build_id(
+        self, run: run_pb.Run
+    ) -> dict[int, builder_common_pb2.BuilderID]:
+        return {
+            inv.attempts[0].result.buildbucket.id: builder
+            for inv in run.tryjob_invocations
+            if inv.attempts
+            and inv.attempts[0].result.buildbucket.id
+            and (builder := self._invocation_builder(inv)) is not None
+        }
+
+    def unusable_tryjobs_details(
+        self,
+        now: datetime.datetime,
+        change: Change,
+        runs: Sequence[run_pb.Run],
+        disable_reuse_footers: frozenset[str] = frozenset(),
+        max_age: datetime.timedelta = MAX_VERIFIED_TRYJOB_AGE,
+        check_mode_allowlist: bool = False,
+    ) -> tuple[str | None, datetime.timedelta | None, list[str]]:
+        """Checks whether the latest passing run's tryjobs can be relied on.
+
+        Returns `(reason, oldest_tryjob_age, blocked_build_refs)` where
+        `blocked_build_refs` lists any mode-restricted tryjob builders/URLs when
+        `check_mode_allowlist` rejects the passing run.
+        """
+        passing_run = self._latest_passing_full_run(change, runs, disable_reuse_footers)
+        if passing_run is not None:
+            # If any critical builder has tryjob reuse disabled in CQ config
+            # (e.g. to invalidate build caches), CV will never reuse its build on
+            # subsequent runs and will always trigger a fresh build.
+            critical = [inv for inv in passing_run.tryjob_invocations if inv.critical]
+            if any(inv.builder_config.disable_reuse for inv in critical):
+                return "passing CV run has tryjobs CV never reuses", None, []
+
+        try:
+            builds = self._passing_tryjob_builds(
+                change,
+                passing_run,
+                include_output_properties=check_mode_allowlist,
+            )
+        except self.m.step.StepFailure:
+            return "could not look up Presubmit-Verified tryjobs", None, []
+        tryjob_age = self._oldest_tryjob_age(now, passing_run, builds)
+        if tryjob_age is None:
+            return "could not date Presubmit-Verified tryjobs", None, []
+        if tryjob_age > max_age:
+            return "Presubmit-Verified tryjobs too old to reuse", tryjob_age, []
+        if check_mode_allowlist and builds:
+            target_mode = self._target_submit_mode(change)
+            blocked = [
+                b for b in builds if not self._build_allows_mode_reuse(b, target_mode)
+            ]
+            if blocked:
+                builders = (
+                    self._invocation_builders_by_build_id(passing_run)
+                    if passing_run is not None
+                    else {}
+                )
+                blocked_refs = [
+                    (
+                        f"{builders[b.id].builder} "
+                        f"(https://cr-buildbucket.appspot.com/build/{b.id})"
+                    )
+                    if b.id in builders
+                    else f"https://cr-buildbucket.appspot.com/build/{b.id}"
+                    for b in blocked
+                ]
+                return (
+                    f"passing CV run has tryjobs CV will not reuse in {target_mode}",
+                    tryjob_age,
+                    blocked_refs,
+                )
+        return None, tryjob_age, []
+
     def unusable_tryjobs_reason(
         self,
         now: datetime.datetime,
@@ -632,36 +707,15 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         True), along with the age of the oldest tryjob if it could be
         determined.
         """
-        passing_run = self._latest_passing_full_run(change, runs, disable_reuse_footers)
-        if passing_run is not None:
-            # If any critical builder has tryjob reuse disabled in CQ config
-            # (e.g. to invalidate build caches), CV will never reuse its build on
-            # subsequent runs and will always trigger a fresh build.
-            critical = [inv for inv in passing_run.tryjob_invocations if inv.critical]
-            if any(inv.builder_config.disable_reuse for inv in critical):
-                return "passing CV run has tryjobs CV never reuses", None
-
-        try:
-            builds = self._passing_tryjob_builds(
-                change,
-                passing_run,
-                include_output_properties=check_mode_allowlist,
-            )
-        except self.m.step.StepFailure:
-            return "could not look up Presubmit-Verified tryjobs", None
-        tryjob_age = self._oldest_tryjob_age(now, passing_run, builds)
-        if tryjob_age is None:
-            return "could not date Presubmit-Verified tryjobs", None
-        if tryjob_age > max_age:
-            return "Presubmit-Verified tryjobs too old to reuse", tryjob_age
-        if check_mode_allowlist and builds:
-            target_mode = self._target_submit_mode(change)
-            if any(not self._build_allows_mode_reuse(b, target_mode) for b in builds):
-                return (
-                    f"passing CV run has tryjobs CV will not reuse in {target_mode}",
-                    tryjob_age,
-                )
-        return None, tryjob_age
+        reason, tryjob_age, _ = self.unusable_tryjobs_details(
+            now,
+            change,
+            runs,
+            disable_reuse_footers=disable_reuse_footers,
+            max_age=max_age,
+            check_mode_allowlist=check_mode_allowlist,
+        )
+        return reason, tryjob_age
 
     def _passing_tryjob_builds(
         self,

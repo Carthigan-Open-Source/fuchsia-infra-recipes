@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import datetime
 import json
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -32,6 +32,7 @@ from RECIPE_MODULES.fuchsia import (
 from RECIPE_MODULES.fuchsia.gerrit_dependency_satisfy.api import (
     BAD_DEPENDS_ON_MAYBE_TRANSIENT_TAG,
     BAD_DEPENDS_ON_TAG,
+    TRYJOB_REUSE_MODE_RESTRICTED_TAG,
 )
 from RECIPE_MODULES.recipe_engine import (
     buildbucket as buildbucket_module,
@@ -86,6 +87,16 @@ def set_review_for_change(
     cmd = steps[step_name].cmd
     input_json = json.loads(cmd[cmd.index("-input") + 1])
     check(input_json["change_id"] == change_id)
+
+
+def check_comment(
+    check: Any, steps: dict[str, Any], step_name: str, tag: str, text: str
+) -> None:
+    """Checks the tag and message of a comment posted by a step."""
+    cmd = steps[step_name].cmd
+    input_json = json.loads(cmd[cmd.index("-input") + 1])["input"]
+    check(input_json["tag"] == tag)
+    check(text in input_json["message"])
 
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
@@ -145,9 +156,14 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         cv_project: str = "turquoise",
         create_time: datetime.datetime | None = None,
         expect_tryjob_lookup: bool = True,
+        allowed_reuse_modes: Sequence[str] | None = None,
+        tryjob_builder: str | None = None,
     ) -> recipe_test_api.TestData:
         tryjob_invocations = [
-            api.gerrit_auto_submit.tryjob_invocation(disable_reuse=tryjob_disable_reuse)
+            api.gerrit_auto_submit.tryjob_invocation(
+                disable_reuse=tryjob_disable_reuse,
+                builder=tryjob_builder,
+            )
         ]
         if has_runs:
             runs = list(extra_leading_runs) + [
@@ -210,7 +226,8 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 data += api.buildbucket.simulated_get_multi(
                     [
                         api.gerrit_auto_submit.buildbucket_build(
-                            create_time=tryjob_create_time
+                            create_time=tryjob_create_time,
+                            allowed_reuse_modes=allowed_reuse_modes,
                         )
                     ],
                     step_name=step_name,
@@ -374,6 +391,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         roll_changes: Iterable[str] | None = None,
         old_roll_tag: bool = False,
         status: str | None = None,
+        mega_cq: bool = False,
     ) -> recipe_test_api.TestData:
         dep_host = dep_host or gerrit_host
         actual_change_id = returned_change_id or change_id
@@ -399,6 +417,8 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             if auto_submit
             else {auto_submit_label: {}}
         )
+        if mega_cq:
+            labels["Mega-CQ"] = {"approved": {"_account_id": 3873}}
 
         current_revision = (
             "" if missing_revision else "27cc4558b5a3d3387dd11ee2df7a117e7e581822"
@@ -1059,7 +1079,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     )
 
     def atomic_tryjob_test(
-        name: str, retriggers: bool = False, **cv_kwargs: Any
+        name: str, retriggers: bool = False, mega_cq: bool = False, **cv_kwargs: Any
     ) -> recipe_test_api.TestData:
         return (
             api.test(name)
@@ -1074,6 +1094,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 dep_host="fuchsia",
                 depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
                 submitted=False,
+                mega_cq=mega_cq,
             )
             + fetch_cv_run_test_data("other", "13532", "myProject~3965", **cv_kwargs)
             + fetch_cv_run_test_data(
@@ -1188,6 +1209,114 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "other.change myProject~3965.send tryjob reuse disabled comment",
         )
         + api.post_process(post_process.DropExpectation)
+    )
+
+    # A dry-run tryjob whose CV output `modeAllowlist` excludes FULL_RUN (for
+    # example because active exoneration occurred) stalls atomic submission and
+    # posts an explanatory comment naming the blocked build rather than letting
+    # one sibling submit early.
+    yield (
+        atomic_tryjob_test(
+            "test_atomic_changes_mode_allowlist_blocks_submission",
+            allowed_reuse_modes=["DRY_RUN", "NEW_PATCHSET_RUN"],
+            tryjob_builder="turquoise/try/core.x64-asan",
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "other.change myProject~3965",
+            "passing CV run has tryjobs CV will not reuse in FULL_RUN "
+            "for fuchsia-review.googlesource.com/13532",
+        )
+        + api.post_process(
+            check_comment,
+            "other.change myProject~3965.send tryjob reuse mode restricted comment",
+            TRYJOB_REUSE_MODE_RESTRICTED_TAG,
+            "- core.x64-asan "
+            f"(https://cr-buildbucket.appspot.com/build/{api.gerrit_auto_submit.TRYJOB_BUILD_ID})",
+        )
+        + api.post_process(
+            check_comment,
+            "other.change myProject~3965.send tryjob reuse mode restricted comment",
+            TRYJOB_REUSE_MODE_RESTRICTED_TAG,
+            "No-Test-Exoneration: true",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # When `modeAllowlist` includes FULL_RUN, CV will reuse the tryjob on CQ+2
+    # so atomic submission proceeds normally.
+    yield (
+        api.test("test_atomic_changes_mode_allowlist_allows_full_run")
+        + options()
+        + change_query_test_data(
+            "other", depends_on=["fuchsia: I12345"], auto_submit=True
+        )
+        + get_dependency_status_test_data(
+            "other",
+            "I12345",
+            "myProject~3965",
+            dep_host="fuchsia",
+            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
+            submitted=False,
+        )
+        + fetch_cv_run_test_data(
+            "other",
+            "13532",
+            "myProject~3965",
+            allowed_reuse_modes=["DRY_RUN", "FULL_RUN"],
+        )
+        + fetch_cv_run_test_data("other", "3965", "myProject~3965", dep_host="other")
+        + set_cq_plus_one("other", "myProject~3965", set_cq_plus_one=False)
+        + api.post_process(
+            post_process.DoesNotRun,
+            "other.change myProject~3965.send tryjob reuse mode restricted comment",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "other.change myProject~3965.set Dependencies-Satisfied +1",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # When Mega-CQ+1 is approved, CV submits with CQ_MODE_MEGA_FULL_RUN, so a
+    # tryjob allowing only FULL_RUN still blocks atomic submission.
+    yield (
+        atomic_tryjob_test(
+            "test_atomic_changes_mega_cq_mode_allowlist_blocks_submission",
+            mega_cq=True,
+            allowed_reuse_modes=["DRY_RUN", "FULL_RUN"],
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "other.change myProject~3965",
+            "passing CV run has tryjobs CV will not reuse in CQ_MODE_MEGA_FULL_RUN "
+            "for fuchsia-review.googlesource.com/13532",
+        )
+        + api.post_process(
+            check_comment,
+            "other.change myProject~3965.send tryjob reuse mode restricted comment",
+            TRYJOB_REUSE_MODE_RESTRICTED_TAG,
+            "- https://cr-buildbucket.appspot.com/build/"
+            f"{api.gerrit_auto_submit.TRYJOB_BUILD_ID}",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Once mode-restricted tryjobs age past CV's 24h reuse limit,
+    # cl-deps-checker retriggers CQ+1 so the fresh dry run can run cleanly.
+    yield atomic_tryjob_test(
+        "test_atomic_changes_mode_allowlist_expired_tryjobs_retrigger",
+        retriggers=True,
+        allowed_reuse_modes=["DRY_RUN", "NEW_PATCHSET_RUN"],
+        tryjob_create_time=TEST_NOW - datetime.timedelta(hours=25),
+    ) + api.post_process(
+        post_process.StepTextEquals,
+        "other.change myProject~3965",
+        "Presubmit-Verified tryjobs too old to reuse "
+        "for fuchsia-review.googlesource.com/13532",
     )
 
     yield (
@@ -2572,15 +2701,6 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             depends_on=depends_on,
             **kwargs,
         )
-
-    def check_comment(
-        check: Any, steps: dict[str, Any], step_name: str, tag: str, text: str
-    ) -> None:
-        """Checks the tag and message of a comment posted by a step."""
-        cmd = steps[step_name].cmd
-        input_json = json.loads(cmd[cmd.index("-input") + 1])["input"]
-        check(input_json["tag"] == tag)
-        check(text in input_json["message"])
 
     # A dependency on a pass-through change is replaced by the pass-through
     # change's dependencies, including those of other pass-through changes it

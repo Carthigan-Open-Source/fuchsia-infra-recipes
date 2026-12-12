@@ -103,13 +103,17 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
         critical: bool = True,
         attempts: Sequence[tryjob_pb.TryjobInvocation.Attempt] | None = None,
         disable_reuse: bool = False,
+        builder: str | None = None,
     ) -> tryjob_pb.TryjobInvocation:
         """Creates a TryjobInvocation proto."""
         if attempts is None:
             attempts = [self.tryjob_attempt(build_id=build_id)]
         builder_config = (
-            config_pb.Verifiers.Tryjob.Builder(disable_reuse=True)
-            if disable_reuse
+            config_pb.Verifiers.Tryjob.Builder(
+                name=builder or "",
+                disable_reuse=disable_reuse,
+            )
+            if disable_reuse or builder
             else None
         )
         return tryjob_pb.TryjobInvocation(
