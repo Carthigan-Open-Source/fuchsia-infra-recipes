@@ -1221,7 +1221,7 @@
     "cmd": [],
     "name": "choose test order randomization seed",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@random_test_order_in_shards_fraction@0.05@@@",
+      "@@@SET_BUILD_PROPERTY@random_test_order_in_shards_fraction@0.5@@@",
       "@@@SET_BUILD_PROPERTY@random_test_order_in_shards_seed@0@@@"
     ]
   },
