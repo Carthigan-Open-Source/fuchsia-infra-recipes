@@ -24,6 +24,7 @@ from PB.go.chromium.org.luci.cv.api.v0 import run as run_pb
 from PB.recipe_engine import result as result_pb2
 from PB.recipe_modules.fuchsia.gerrit_dependency_satisfy import options
 
+from RECIPE_MODULES.fuchsia.roller_graph.api import RollerGraph
 from RECIPE_MODULES.fuchsia.utils import pluralize
 
 if TYPE_CHECKING:
@@ -177,7 +178,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
     m: DEPS
 
     def initialize(self) -> None:
-        self._roller_graph: dict[str, set[str]] = {}
+        self._roller_graph = RollerGraph({})
         # Maps each watched Gerrit host to the name of its auto-submit label.
         self._auto_submit_labels: dict[str, str] = {}
         # (host, project) pairs of projects containing pass-through changes.
@@ -191,9 +192,9 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         self._failed_hosts: set[str] = set()
 
     def __call__(self, opts: options.Options, dry_run: bool) -> result_pb2.RawResult:
-        self._find_reachable_dests.cache_clear()
-        self._find_minimal_common_dests.cache_clear()
-        self._roller_graph = self._build_roller_graph(opts.rollers)
+        self._roller_graph = self.m.roller_graph.create(
+            (roller.source_repo, roller.dest_repo) for roller in opts.rollers
+        )
         self._auto_submit_labels = self._build_auto_submit_labels(opts)
         self._pass_through_projects = self._build_pass_through_projects(opts)
         self._pass_through_hosts = {host for host, _ in self._pass_through_projects}
@@ -879,75 +880,6 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             return atomic_set
         return []
 
-    def _normalize_repo_url(self, repo: str) -> str:
-        """Normalizes a Git repository URL into a canonical HTTPS form."""
-        parsed_repo = urlparse(self.m.sso.sso_to_https(repo))
-        host = (parsed_repo.hostname or "").replace("-review", "")
-        path = parsed_repo.path.rstrip("/").removesuffix(".git")
-        return f"https://{host}{path}"
-
-    def _build_roller_graph(
-        self, rollers: Sequence[options.Options.Roller]
-    ) -> dict[str, set[str]]:
-        """Builds an adjacency list of repositories from configured rollers.
-
-        Returns a mapping from normalized source repository URL to a set of
-        normalized destination repository URLs.
-        """
-        graph: dict[str, set[str]] = collections.defaultdict(set)
-        for roller in rollers:
-            src = self._normalize_repo_url(roller.source_repo)
-            dest = self._normalize_repo_url(roller.dest_repo)
-            graph[src].add(dest)
-        return graph
-
-    def _get_roller_dests_for_repo(self, repo: str) -> set[str]:
-        """Returns the immediate destination repositories that repo rolls into."""
-        return self._roller_graph.get(repo, set())
-
-    @functools.cache
-    def _find_reachable_dests(self, start_repo: str) -> frozenset[str]:
-        """Finds all repositories reachable from start_repo in the roller graph (including start_repo)."""
-        visited: set[str] = {start_repo}
-        queue: collections.deque[str] = collections.deque([start_repo])
-        while queue:
-            curr = queue.popleft()
-            for next_repo in self._get_roller_dests_for_repo(curr):
-                if next_repo not in visited:
-                    visited.add(next_repo)
-                    queue.append(next_repo)
-        return frozenset(visited)
-
-    @functools.cache
-    def _find_minimal_common_dests(
-        self, dep_repo: str, current_repo: str
-    ) -> tuple[str, ...]:
-        """Finds minimal common destination repositories where dep_repo and current_repo converge.
-
-        A repository is a common destination if it is reachable from (or equal to)
-        both dep_repo and current_repo.
-
-        Minimal common destinations are the earliest convergence points,
-        filtering out downstream repositories that are reachable from other
-        common destinations.
-        """
-        dep_destinations = self._find_reachable_dests(dep_repo)
-        current_destinations = self._find_reachable_dests(current_repo)
-
-        all_common = dep_destinations & current_destinations
-        if not all_common:
-            return ()
-
-        # Collect all repositories downstream of any common destination.
-        downstream: set[str] = set()
-        for dest in all_common:
-            # Any repo reachable in 1+ hops from `dest` is downstream.
-            downstream.update(self._find_reachable_dests(dest) - {dest})
-
-        # Earliest convergence points are those not downstream of any other common point.
-        minimal_dests = all_common - downstream
-        return tuple(sorted(minimal_dests))
-
     def _check_for_roll(
         self,
         dep: Change,
@@ -965,8 +897,10 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             return True
 
         current_change = Change(gerrit_host, change)
-        dep_repo = self._normalize_repo_url(dep._remote_url())
-        current_repo = self._normalize_repo_url(current_change._remote_url())
+        dep_repo = self.m.roller_graph.normalize_repo_url(dep._remote_url())
+        current_repo = self.m.roller_graph.normalize_repo_url(
+            current_change._remote_url()
+        )
         if dep_repo == current_repo:
             return True
 
@@ -974,7 +908,9 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         # wait for, so the dependency being merged is the best signal we have.
         # This is typical for repos that consume the dependency's repo at HEAD,
         # e.g. integration configuring builders that run against jiri.
-        for common_dest in self._find_minimal_common_dests(dep_repo, current_repo):
+        for common_dest in self._roller_graph.minimal_common_dests(
+            dep_repo, current_repo
+        ):
             if not self._has_change_rolled(
                 dep.details,
                 dep_repo,
@@ -1096,11 +1032,11 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                 )
                 if not roll_change_details or "project" not in roll_change_details:
                     continue
-                next_repo = self._normalize_repo_url(
+                next_repo = self.m.roller_graph.normalize_repo_url(
                     f"https://{roll_host}/{roll_change_details['project']}"
                 )
                 # Is target_dest reachable by roller from next_repo?
-                if target_dest not in self._find_reachable_dests(next_repo):
+                if target_dest not in self._roller_graph.reachable_dests(next_repo):
                     continue
 
                 if self._has_change_rolled(

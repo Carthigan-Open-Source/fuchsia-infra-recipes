@@ -12,6 +12,7 @@ from RECIPE_MODULES.fuchsia import (
     gerrit as gerrit_module,
     gerrit_auto_submit as gerrit_auto_submit_module,
     git as git_module,
+    roller_graph as roller_graph_module,
     sso as sso_module,
     utils as utils_module,
 )
@@ -37,6 +38,7 @@ class DEPS(recipe_api.RecipeScriptApi):
     git: git_module.API
     json: json_module.API
     random: random_module.API
+    roller_graph: roller_graph_module.API
     sso: sso_module.API
     step: step_module.API
     time: time_module.API
