@@ -1043,12 +1043,6 @@ class CheckoutApi(recipe_api.RecipeApi):
             overwrite=True,
         )
 
-        # Resets the checkout to make sure that nothing remains in the cache
-        # from a previous build.
-        if use_incremental_cache:
-            with self.m.context(cwd=path):
-                self.m.jiri.reset()
-
         # We must clone all projects prior to applying any patches. But we need
         # not run hooks or fetch packages until after all patches are applied,
         # since applying a patch to the manifest repository could update the
@@ -1057,6 +1051,10 @@ class CheckoutApi(recipe_api.RecipeApi):
             run_hooks=False,
             fetch_packages=False,
             gc=True,
+            # Detach any leftover branches from a previous build during
+            # `jiri update`'s ordered operation pass so downward subproject
+            # moves happen before parent repo updates.
+            detach=use_incremental_cache,
         )
 
         cache_commit_distance = None

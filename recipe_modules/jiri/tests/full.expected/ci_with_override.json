@@ -875,24 +875,51 @@
   },
   {
     "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[CACHE]/git/.GUARD_FILE"
+    ],
+    "infra_step": true,
+    "name": "write git cache guard file (3)"
+  },
+  {
+    "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
       "-vv",
       "-time",
       "-timefile",
       "/path/to/tmp/",
       "-j=8",
-      "runp",
-      "--",
-      "git",
-      "checkout",
-      "--detach",
-      "JIRI_HEAD"
+      "update",
+      "-autoupdate=false",
+      "-attempts=1",
+      "-detach",
+      "-run-hooks=false",
+      "-fetch-packages=false"
     ],
-    "name": "jiri runp",
+    "name": "jiri update (3)",
     "~followup_annotations": [
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
     ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CACHE]/git/.GUARD_FILE"
+    ],
+    "infra_step": true,
+    "name": "remove git cache guard file (3)"
   },
   {
     "cmd": [

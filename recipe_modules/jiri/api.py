@@ -262,19 +262,6 @@ class JiriApi(recipe_api.RecipeApi):
 
         return step.json.output
 
-    def reset(self) -> step_data.StepData:
-        """Checkout JIRI_HEAD in all repos."""
-        cmd = [
-            "runp",
-            "--",
-            "git",
-            "checkout",
-            "--detach",
-            "JIRI_HEAD",
-        ]
-
-        return self._run(*cmd)
-
     def check_clean(self) -> step_data.StepData:
         """Check whether all repos in the checkout are in a clean state."""
         cmd = ["check-clean"]
@@ -296,6 +283,7 @@ class JiriApi(recipe_api.RecipeApi):
         self,
         gc: bool = False,
         rebase_tracked: bool = False,
+        detach: bool = False,
         local_manifest: bool = False,
         local_manifest_projects: Iterable[str] = (),
         run_hooks: bool = True,
@@ -322,6 +310,8 @@ class JiriApi(recipe_api.RecipeApi):
             cmd.append("-gc=true")
         if rebase_tracked:
             cmd.append("-rebase-tracked")
+        if detach:
+            cmd.append("-detach")
         if local_manifest:
             cmd.append("-local-manifest=true")
         if local_manifest_projects:

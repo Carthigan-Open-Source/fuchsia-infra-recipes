@@ -189,8 +189,11 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         force=True,
     )
 
-    # Reset to JIRI_HEAD.
-    api.jiri.reset()
+    api.jiri.update(
+        detach=True,
+        run_hooks=False,
+        fetch_packages=False,
+    )
 
     api.jiri.check_clean()
     api.jiri.clean()
