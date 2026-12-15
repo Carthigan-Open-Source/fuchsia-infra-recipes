@@ -114,6 +114,14 @@ class CQConfigKey:
     cq_config_name: str
 
 
+@dataclasses.dataclass(frozen=True)
+class CQConfigInfo:
+    """CQ config group settings relevant to change submission."""
+
+    tree_name: str | None
+    disable_reuse_footers: frozenset[str] = frozenset()
+
+
 # How many quota takeovers one iteration may make, across all hosts, unless
 # overridden by `Options.max_takeovers_per_iteration`.
 DEFAULT_MAX_TAKEOVERS_PER_ITERATION = 10
@@ -155,7 +163,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         # Quota takeovers still allowed in the current iteration (shared across
         # all hosts). Reset by `_one_iteration`.
         self._takeovers_remaining = 0
-        self._cq_config_cache: dict[CQConfigKey, tuple[str | None, frozenset[str]]] = {}
+        self._cq_config_cache: dict[CQConfigKey, CQConfigInfo] = {}
         # Changes whose CQ config lookup failed or matched no group, along with
         # their change numbers.
         self._unmatched_changes: set[tuple[CQConfigKey, int]] = set()
@@ -261,12 +269,20 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         ]
         return min(timestamps, default=None)
 
-    def _is_presubmit_verified_reusable(
+    def is_presubmit_verified_reusable(
         self,
         change: Change,
         applied_patchset: int,
-        disable_reuse_footers: frozenset[str],
+        disable_reuse_footers: frozenset[str] = frozenset(),
     ) -> bool:
+        """Returns whether a passing CV run on `applied_patchset` still applies.
+
+        When `applied_patchset` is older than the latest patchset, every
+        intervening patchset must be in `TRIVIAL_CHANGE_KINDS` and must
+        preserve every footer in `disable_reuse_footers`. Callers checking
+        reuse across patchsets must fetch `change` with `ALL_REVISIONS` and
+        `ALL_COMMITS`.
+        """
         latest_patchset = self._get_latest_patchset(change)
 
         if latest_patchset < applied_patchset:
@@ -325,7 +341,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             if vote_time is None:
                 continue
 
-            if not self._is_presubmit_verified_reusable(
+            if not self.is_presubmit_verified_reusable(
                 change,
                 applied_patchset,
                 disable_reuse_footers,
@@ -589,7 +605,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         if (
             run
             and run.cls
-            and not self._is_presubmit_verified_reusable(
+            and not self.is_presubmit_verified_reusable(
                 change, run.cls[0].patchset, disable_reuse_footers
             )
         ):
@@ -635,15 +651,27 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         disable_reuse_footers: frozenset[str] = frozenset(),
         max_age: datetime.timedelta = MAX_VERIFIED_TRYJOB_AGE,
         check_mode_allowlist: bool = False,
+        require_reuse: bool = True,
     ) -> tuple[str | None, datetime.timedelta | None, list[str]]:
         """Checks whether the latest passing run's tryjobs can be relied on.
 
         Returns `(reason, oldest_tryjob_age, blocked_build_refs)` where
         `blocked_build_refs` lists any mode-restricted tryjob builders/URLs when
         `check_mode_allowlist` rejects the passing run.
+
+        Args:
+            check_mode_allowlist: When True, fetch Buildbucket output properties
+                and reject builds whose CV reusability mode allowlist excludes
+                the target submitting mode.
+            require_reuse: When True, reject runs that contain a critical
+                builder with `disable_reuse` set in CQ config (because CV
+                would trigger a fresh build on CQ+2 instead of reusing it).
+                Callers that submit directly without handing off to CQ+2 can
+                pass False to still enforce `max_age` without blocking on
+                `disable_reuse`.
         """
         passing_run = self._latest_passing_full_run(change, runs, disable_reuse_footers)
-        if passing_run is not None:
+        if require_reuse and passing_run is not None:
             # If any critical builder has tryjob reuse disabled in CQ config
             # (e.g. to invalidate build caches), CV will never reuse its build on
             # subsequent runs and will always trigger a fresh build.
@@ -699,6 +727,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         disable_reuse_footers: frozenset[str] = frozenset(),
         max_age: datetime.timedelta = MAX_VERIFIED_TRYJOB_AGE,
         check_mode_allowlist: bool = False,
+        require_reuse: bool = True,
     ) -> tuple[str | None, datetime.timedelta | None]:
         """Checks whether the latest passing run's tryjobs can be relied on.
 
@@ -706,6 +735,17 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         reusable in the submitting CV run mode when `check_mode_allowlist` is
         True), along with the age of the oldest tryjob if it could be
         determined.
+
+        Args:
+            check_mode_allowlist: When True, fetch Buildbucket output properties
+                and reject builds whose CV reusability mode allowlist excludes
+                the target submitting mode.
+            require_reuse: When True, reject runs that contain a critical
+                builder with `disable_reuse` set in CQ config (because CV
+                would trigger a fresh build on CQ+2 instead of reusing it).
+                Callers that submit directly without handing off to CQ+2 can
+                pass False to still enforce `max_age` without blocking on
+                `disable_reuse`.
         """
         reason, tryjob_age, _ = self.unusable_tryjobs_details(
             now,
@@ -714,6 +754,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             disable_reuse_footers=disable_reuse_footers,
             max_age=max_age,
             check_mode_allowlist=check_mode_allowlist,
+            require_reuse=require_reuse,
         )
         return reason, tryjob_age
 
@@ -901,7 +942,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         run = self._latest_completed_full_run(runs)
         if run is None or run.status != run_pb.Run.FAILED:
             return "no failed CV run to recover"
-        if len(run.cls) != 1 or not self._is_presubmit_verified_reusable(
+        if len(run.cls) != 1 or not self.is_presubmit_verified_reusable(
             change, run.cls[0].patchset, disable_reuse_footers
         ):
             return "failed CV run is not for the current patchset"
@@ -1202,9 +1243,30 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             rebase_step.presentation.step_text = "rebased, new revision unknown"
         return True
 
-    def _cq_config_for_change(
-        self, gerrit_host: str, change: Change, project: str, cq_config_name: str
-    ) -> tuple[str | None, frozenset[str]]:
+    def cq_config_for_change(
+        self,
+        gerrit_host: str,
+        change: Change,
+        project: str,
+        cq_config_name: str = "",
+        *,
+        cache_unmatched: bool = True,
+    ) -> CQConfigInfo | None:
+        """Returns CQ config group settings for `change`, or None if unmatched.
+
+        Args:
+            gerrit_host: Gerrit host of `change`.
+            change: Gerrit change info dict (`_number`, `project`, `branch`).
+            project: LUCI project whose CQ config to check.
+            cq_config_name: CQ config filename (defaults to `cv.CONFIG_FILE`).
+            cache_unmatched: When True, cache unmatched/failed lookups per
+                change for the rest of the build. Fail-closed callers pass
+                False so transient lookup errors retry on later iterations.
+        """
+        cq_config_name = cq_config_name or self.m.cv.CONFIG_FILE
+        branch = self.m.url.unquote(change.get("branch", "main")).removeprefix(
+            "refs/heads/"
+        )
         # `luci-cv match-config` validates the entire config on every call,
         # which takes ~30s on bots for large configs. The matching config group
         # only depends on the change's repo and branch, so share the result
@@ -1212,7 +1274,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         branch_key = CQConfigKey(
             gerrit_host=gerrit_host,
             repo=change["project"],
-            branch=change["branch"],
+            branch=branch,
             project=project,
             cq_config_name=cq_config_name,
         )
@@ -1222,10 +1284,11 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         # branch, so that a transient failure doesn't disable tree status
         # checks for every change on the branch for the rest of the build.
         # `match_config` returns None in both cases, so they can't be told
-        # apart.
+        # apart. Callers that fail closed on None pass `cache_unmatched=False`
+        # so transient failures retry on subsequent iterations.
         change_key = (branch_key, change["_number"])
-        if change_key in self._unmatched_changes:
-            return None, frozenset()
+        if cache_unmatched and change_key in self._unmatched_changes:
+            return None
 
         try:
             group = self._match_cq_config_group(
@@ -1234,8 +1297,9 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         except self.m.step.StepFailure:
             group = None
         if not group:
-            self._unmatched_changes.add(change_key)
-            return None, frozenset()
+            if cache_unmatched:
+                self._unmatched_changes.add(change_key)
+            return None
 
         tree_name = None
         if (
@@ -1247,7 +1311,10 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         for builder in group.verifiers.tryjob.builders:
             disable_reuse_footers.update(builder.disable_reuse_footers)
 
-        result = (tree_name, frozenset(disable_reuse_footers))
+        result = CQConfigInfo(
+            tree_name=tree_name,
+            disable_reuse_footers=frozenset(disable_reuse_footers),
+        )
         self._cq_config_cache[branch_key] = result
         return result
 
@@ -1287,11 +1354,15 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         )
         return next((g for g in cfg.config_groups if g.name == group_name), default)
 
-    def _tree_status(
+    def get_tree_status(
         self,
         tree_name: str | None,
         cache: TreeStatusCache,
     ) -> tree_status_api.TreeStatus | None:
+        """Returns the current `TreeStatus` for `tree_name`, cached in `cache`.
+
+        Returns None if `tree_name` is empty or None.
+        """
         if not tree_name:
             return None
 
@@ -1381,13 +1452,19 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                 # Note that if `attempt_conflict_resolution` rebased the
                 # change, `change` itself remains the pre-rebase snapshot for
                 # the rest of this pass.
-                tree_name, disable_reuse_footers = self._cq_config_for_change(
+                cq_config = self.cq_config_for_change(
                     gerrit_host,
                     change,
                     project,
                     cq_config_name,
                 )
-                tree_status = self._tree_status(tree_name, tree_status_cache)
+                tree_name = cq_config.tree_name if cq_config is not None else None
+                disable_reuse_footers = (
+                    cq_config.disable_reuse_footers
+                    if cq_config is not None
+                    else frozenset()
+                )
+                tree_status = self.get_tree_status(tree_name, tree_status_cache)
 
                 if has_cq:
                     if not self._cq_votes_identifiable(cq_votes):

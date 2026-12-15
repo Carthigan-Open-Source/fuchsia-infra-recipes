@@ -3685,7 +3685,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.post_process(post_process.DropExpectation)
     )
 
-    # Verify `_cq_config_for_change` matches a non-first ConfigGroup by name
+    # Verify `cq_config_for_change` matches a non-first ConfigGroup by name
     # (rather than relying on the test-only `chromium-src` -> `config_groups[0]`
     # fallback) so its `tree_status` applies.
     yield (
