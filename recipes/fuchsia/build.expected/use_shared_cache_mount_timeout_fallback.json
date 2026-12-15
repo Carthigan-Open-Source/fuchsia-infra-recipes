@@ -89,7 +89,7 @@
     "cmd": [],
     "name": "mount shared cache",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@cache_status@\"cold_mount\"@@@",
+      "@@@SET_BUILD_PROPERTY@cache_status@\"clean_mount\"@@@",
       "@@@STEP_EXCEPTION@@@"
     ]
   },
@@ -347,7 +347,113 @@
       }
     },
     "name": "mount shared cache.mount clean cache directory",
-    "timeout": 600,
+    "timeout": 180,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_EXCEPTION@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "cleanup"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "mount shared cache.cleanup failed shared cache mount (retry 1)",
+    "timeout": 60,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "mount-cache",
+      "--builder-name",
+      "builder",
+      "--cache-key",
+      "clean"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "mount shared cache.mount clean cache directory (retry 1)",
+    "timeout": 180,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_EXCEPTION@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "cleanup"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "mount shared cache.cleanup failed shared cache mount (retry 2)",
+    "timeout": 60,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "mount-cache",
+      "--builder-name",
+      "builder",
+      "--cache-key",
+      "clean"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "mount shared cache.mount clean cache directory (retry 2)",
+    "timeout": 180,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_EXCEPTION@@@"

@@ -14,6 +14,7 @@ if TYPE_CHECKING:
 DEFAULT_SNAPSHOTS_PER_DISK: int = 6
 DEFAULT_SOURCE_DISKS: int = 2
 DEFAULT_MAX_ATTEMPTS: int = 3
+CLEAN_MOUNT_RETRY_BACKOFF_SECS: tuple[int, ...] = (5, 15)
 
 # Candidate GCP zones where Fuchsia shared cache builders and snapshots reside.
 # Restricted to the 6 primary zones in us-central1 and us-east1 where the C3/C3D
@@ -32,6 +33,7 @@ DEFAULT_SNAPSHOT_ZONES: tuple[str, ...] = (
 # Step timeouts in seconds for GCE operations based on ~2x p99 latency rounded
 # up to the nearest 30 seconds.
 DEFAULT_MOUNT_TIMEOUT_SECS: int = 600
+DEFAULT_CLEAN_MOUNT_TIMEOUT_SECS: int = 180
 DEFAULT_CLEANUP_TIMEOUT_SECS: int = 60
 DEFAULT_CREATE_TIMEOUT_SECS: int = 450
 DEFAULT_DELETE_TIMEOUT_SECS: int = 30
@@ -750,26 +752,38 @@ class GCEDiskManager(recipe_api.RecipeApi):
             try:
                 self._run("mount cache directory", args, timeout=timeout)
             except recipe_api.StepFailure as f:
-                if self.m.buildbucket_util.is_tryjob:
-                    raise
                 f.result.presentation.status = self.m.step.WARNING
-                self.cleanup_shared_cache(
-                    "cleanup failed shared cache mount", can_fail=True
-                )
                 # Pass a non-existent cache key ("clean") so mount-cache matches
                 # zero existing snapshots and provisions a blank shared cache disk.
                 self._cache_type = "clean_mount"
-                self._run(
-                    "mount clean cache directory",
-                    [
-                        "mount-cache",
-                        "--builder-name",
-                        builder_name,
-                        "--cache-key",
-                        "clean",
-                    ],
-                    timeout=timeout,
-                )
+                presentation.properties["cache_status"] = "clean_mount"
+                clean_timeout = min(timeout, DEFAULT_CLEAN_MOUNT_TIMEOUT_SECS)
+                clean_args = [
+                    "mount-cache",
+                    "--builder-name",
+                    builder_name,
+                    "--cache-key",
+                    "clean",
+                ]
+                for attempt in range(len(CLEAN_MOUNT_RETRY_BACKOFF_SECS) + 1):
+                    self.cleanup_shared_cache(
+                        "cleanup failed shared cache mount"
+                        if attempt == 0
+                        else f"cleanup failed shared cache mount (retry {attempt})",
+                        can_fail=True,
+                    )
+                    step_label = (
+                        "mount clean cache directory"
+                        if attempt == 0
+                        else f"mount clean cache directory (retry {attempt})"
+                    )
+                    try:
+                        self._run(step_label, clean_args, timeout=clean_timeout)
+                        break
+                    except recipe_api.StepFailure:
+                        if attempt >= len(CLEAN_MOUNT_RETRY_BACKOFF_SECS):
+                            raise
+                        self.m.time.sleep(CLEAN_MOUNT_RETRY_BACKOFF_SECS[attempt])
             # This brings down the time needed for the checkout step when using the
             # shared cache infrastructure by loading critical data structures into
             # RAM. This prevents the slower networked disk from being the bottleneck

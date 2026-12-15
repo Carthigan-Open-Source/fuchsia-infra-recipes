@@ -1687,8 +1687,36 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "mount shared cache.mount clean cache directory",
             retcode=1,
         )
+        + api.step_data(
+            "mount shared cache.mount clean cache directory (retry 1)",
+            retcode=1,
+        )
+        + api.step_data(
+            "mount shared cache.mount clean cache directory (retry 2)",
+            retcode=1,
+        )
         + api.step_data("cleanup failed shared cache", retcode=1)
         + api.build.create_shards()
+    )
+
+    yield (
+        test("use_shared_cache_tryjob_clean_mount_fallback", tryjob=True)
+        + properties(
+            run_tests=True,
+            use_shared_cache=True,
+        )
+        + api.step_data("mount shared cache.mount cache directory", retcode=1)
+        + api.step_data("mount shared cache.mount clean cache directory", retcode=1)
+        + api.build.create_shards()
+        + api.post_process(
+            post_process.MustRun,
+            "mount shared cache.mount clean cache directory (retry 1)",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "shared cache mount failed, falling back to clean local build",
+        )
+        + api.post_process(post_process.DropExpectation)
     )
 
     yield (

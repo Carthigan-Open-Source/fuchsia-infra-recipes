@@ -187,8 +187,20 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "test mount shared cache.mount cache directory",
             times_out_after=601,
         )
+        + api.step_data(
+            "test mount shared cache.mount clean cache directory",
+            retcode=1,
+        )
+        + api.step_data(
+            "test mount shared cache.mount clean cache directory (retry 1)",
+            retcode=1,
+        )
+        + api.step_data(
+            "test mount shared cache.mount clean cache directory (retry 2)",
+            retcode=1,
+        )
         + api.post_process(
-            post_process.StepException,
+            post_process.StepWarning,
             "test mount shared cache.mount cache directory",
         )
         + api.post_process(post_process.StatusException)

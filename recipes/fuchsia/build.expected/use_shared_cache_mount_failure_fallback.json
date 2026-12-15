@@ -89,7 +89,7 @@
     "cmd": [],
     "name": "mount shared cache",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@cache_status@\"cold_mount\"@@@",
+      "@@@SET_BUILD_PROPERTY@cache_status@\"clean_mount\"@@@",
       "@@@STEP_WARNINGS@@@"
     ]
   },
@@ -347,7 +347,7 @@
       }
     },
     "name": "mount shared cache.mount clean cache directory",
-    "timeout": 600,
+    "timeout": 180,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
