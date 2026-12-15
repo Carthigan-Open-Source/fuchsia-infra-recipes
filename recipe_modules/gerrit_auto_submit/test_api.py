@@ -77,10 +77,11 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
         gerrit_host: str | None = None,
         iteration: int | None = None,
         change_num: int = 3965,
+        output: dict[str, Any] | None = None,
     ) -> recipe_test_api.TestData:
         return self.step_data(
             f"{_step_name_prefix(gerrit_host, iteration)}cq.{change_num}.set CQ+2",
-            self.m.json.output({}),
+            self.m.json.output({} if output is None else output),
             retcode=1,
         )
 

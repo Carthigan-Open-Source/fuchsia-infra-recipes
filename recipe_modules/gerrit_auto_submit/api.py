@@ -80,6 +80,12 @@ RERUN_SEARCH_LIMIT = 10
 # a CV lookup; CV itself is still asked whether the run is pending.
 QUOTA_EXHAUSTED_NOTICE = "has exhausted their run quota"
 
+# Error message returned by Gerrit when voting Commit-Queue+2 on behalf of a
+# user who lacks Commit-Queue+2 permission. Bot-side 403s (such as missing
+# `labelAs-Commit-Queue`) return a different Gerrit message, so matching this
+# string alone excludes them without depending on the gerrit CLI's wrapper text.
+CQ_PERMISSION_DENIED_ERROR = 'Applying label "Commit-Queue": 2 is restricted'
+
 TRIVIAL_CHANGE_KINDS = frozenset(
     {
         "TRIVIAL_REBASE",
@@ -131,6 +137,12 @@ class PresubmitVerified(enum.Enum):
     NONE = enum.auto()  # no usable vote, or it doesn't apply to the current patchset
     STALE = enum.auto()  # applies to the current patchset, but its message is > 23h old
     FRESH = enum.auto()  # applies and the message is recent
+
+
+class SetCQResult(enum.Enum):
+    SUCCESS = enum.auto()
+    PERMISSION_DENIED = enum.auto()
+    FAILED = enum.auto()
 
 
 class GerritAutoSubmitApi(recipe_api.RecipeApi):
@@ -1018,13 +1030,18 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             .get("_account_id")
         )
 
+    def _is_cq_permission_denied(self, exc: recipe_api.StepFailure) -> bool:
+        """Whether a failed `set CQ+2` step failed because the voter lacks CQ+2."""
+        message = (exc.result.json.output or {}).get("message", "")
+        return CQ_PERMISSION_DENIED_ERROR in message
+
     def _set_commit_queue(
         self,
         gerrit_host: str,
         change: Change,
         auto_submit_label: str,
         bypass_quota: bool = False,
-    ) -> bool:
+    ) -> SetCQResult:
         # For ordinary auto-submit, vote on behalf of the auto-submit labeler so
         # CQ quota is billed to them. When taking over a run queued on the
         # user's quota, omit `on_behalf_of` to add the bot's own CQ+2 alongside
@@ -1058,12 +1075,18 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                 notify="NONE",
                 timeout=GERRIT_TIMEOUT,
             )
-            return True
-        except self.m.step.StepFailure:
-            return False
+            return SetCQResult.SUCCESS
+        except self.m.step.StepFailure as exc:
+            if not bypass_quota and self._is_cq_permission_denied(exc):
+                return SetCQResult.PERMISSION_DENIED
+            return SetCQResult.FAILED
 
     def _unset_auto_submit(
-        self, gerrit_host: str, change: Change, auto_submit_label: str, attempts: int
+        self,
+        gerrit_host: str,
+        change: Change,
+        auto_submit_label: str,
+        message: str,
     ) -> bool:
         # Callers must only reach this for changes that actually have the
         # auto-submit label set; see `_auto_submit_approver`.
@@ -1071,11 +1094,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         step = self.m.gerrit.set_review(
             name=f"unset {auto_submit_label}+1",
             change_id=self.m.url.unquote(change["id"]),
-            message=(
-                f"Presubmit failed {attempts} times in a row, removing "
-                f"{auto_submit_label}+1. You may re-apply {auto_submit_label}+1 "
-                "to retry auto-submit."
-            ),
+            message=message,
             labels={auto_submit_label: 0},
             on_behalf_of=account_id,
             host=gerrit_host,
@@ -1420,7 +1439,14 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                         continue
                     presentation.step_text = "exceeded max attempts"
                     success = self._unset_auto_submit(
-                        gerrit_host, change, auto_submit_label, max_attempts
+                        gerrit_host,
+                        change,
+                        auto_submit_label,
+                        message=(
+                            f"Presubmit failed {max_attempts} times in a row, removing "
+                            f"{auto_submit_label}+1. You may re-apply "
+                            f"{auto_submit_label}+1 to retry auto-submit."
+                        ),
                     )
                     if success:
                         # Remove this change from the persisted state, so that
@@ -1586,14 +1612,36 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                 voted = True
                 if dry_run:
                     self.m.step.empty("dry run, skipping submit")
-                elif not self._set_commit_queue(
-                    gerrit_host,
-                    change,
-                    auto_submit_label,
-                    bypass_quota=bypass_quota,
-                ):
-                    # Failed to set CQ+2 for some reason, likely transient.
-                    voted = False
+                else:
+                    result = self._set_commit_queue(
+                        gerrit_host,
+                        change,
+                        auto_submit_label,
+                        bypass_quota=bypass_quota,
+                    )
+                    if result is SetCQResult.PERMISSION_DENIED:
+                        presentation.step_text = (
+                            "auto-submit voter lacks Commit-Queue+2 permission"
+                        )
+                        success = self._unset_auto_submit(
+                            gerrit_host,
+                            change,
+                            auto_submit_label,
+                            message=(
+                                f"Removing {auto_submit_label}+1 because the user who "
+                                "applied it does not have Commit-Queue+2 permission on "
+                                "this branch. Ask someone with Commit-Queue+2 "
+                                f"permission to apply {auto_submit_label}+1 or "
+                                "Commit-Queue+2."
+                            ),
+                        )
+                        if success:
+                            del host_state.change_states[current_rev]
+                            continue
+                        voted = False
+                    elif result is SetCQResult.FAILED:
+                        # Failed to set CQ+2 for some reason, likely transient.
+                        voted = False
 
                 # Recorded even when the vote failed. Leaving submit_attempts at
                 # 0 would keep the backoff switched off, so the vote would be

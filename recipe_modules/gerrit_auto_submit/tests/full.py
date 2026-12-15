@@ -155,6 +155,30 @@ def SubmitAttemptsEquals(
     check(change_state.get("submit_attempts", 0) == expected)
 
 
+def RevisionAbsentFromState(
+    check: Callable[..., bool],
+    steps: post_process.StepODict,
+    revision: str,
+) -> None:
+    """Checks that no persisted state entry remains for a revision."""
+    state = json.loads(steps["record state"].output_properties["state"])
+    change_states = state["host_states"]["fuchsia-review.googlesource.com"].get(
+        "change_states", {}
+    )
+    check(revision not in change_states)
+
+
+def ReviewMessageContains(
+    check: Callable[..., bool],
+    steps: post_process.StepODict,
+    step_name: str,
+    substring: str,
+) -> None:
+    """Checks that a `set-review` step posts a message containing `substring`."""
+    gerrit_input = gerrit_input_json(steps, step_name)
+    check(substring in gerrit_input["input"]["message"])
+
+
 MOCK_COMMIT_QUEUE_CFG = """
 cq_status_host: "internal-cq-status.appspot.com"
 config_groups {
@@ -4008,5 +4032,137 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "rebased unexpected patchset (got 3, expected 2), skipping",
         )
         + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    cq_perm_denied_output = {
+        "message": (
+            'failed to post to "https://fuchsia-review.googlesource.com/a/changes/3965/revisions/current/review", '
+            'status code 403: Applying label "Commit-Queue": 2 is restricted'
+        ),
+        "transient": False,
+    }
+
+    # When the Fuchsia-Auto-Submit+1 voter lacks Commit-Queue+2 permission,
+    # Gerrit returns a 403 restricting Commit-Queue: 2. Auto-submit should
+    # immediately remove Fuchsia-Auto-Submit+1 with a clear message and drop
+    # persisted state rather than retrying for hours.
+    yield (
+        test("cq_permission_denied_unsets_auto_submit")
+        + api.gerrit_auto_submit.options()
+        + api.gerrit_auto_submit.changes_query_test_data()
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.cq_failure(output=cq_perm_denied_output)
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "auto-submit voter lacks Commit-Queue+2 permission",
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.unset Fuchsia-Auto-Submit+1")
+        + api.post_process(
+            OnBehalfOfEquals, "cq.3965.unset Fuchsia-Auto-Submit+1", "125215"
+        )
+        + api.post_process(
+            ReviewMessageContains,
+            "cq.3965.unset Fuchsia-Auto-Submit+1",
+            "does not have Commit-Queue+2 permission",
+        )
+        + api.post_process(RevisionAbsentFromState, DEFAULT_REVISION)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # If `set CQ+2` fails without producing JSON output (e.g. a timeout), treat
+    # it as an ordinary failure rather than crashing or unsetting auto-submit.
+    yield (
+        test("cq_failure_without_json_output_records_attempt")
+        + api.gerrit_auto_submit.options()
+        + api.gerrit_auto_submit.changes_query_test_data()
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.step_data("cq.3965.set CQ+2", retcode=1)
+        + api.post_process(
+            post_process.DoesNotRun, "cq.3965.unset Fuchsia-Auto-Submit+1"
+        )
+        + api.post_process(SubmitAttemptsEquals, DEFAULT_REVISION, 1)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # If unsetting Fuchsia-Auto-Submit+1 fails after a CQ+2 permission error,
+    # retain state and record the attempt so backoff prevents hammering Gerrit.
+    yield (
+        test("cq_permission_denied_unset_failure_records_attempt")
+        + api.gerrit_auto_submit.options()
+        + api.gerrit_auto_submit.changes_query_test_data()
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.cq_failure(output=cq_perm_denied_output)
+        + api.step_data("cq.3965.unset Fuchsia-Auto-Submit+1", retcode=1)
+        + api.post_process(SubmitAttemptsEquals, DEFAULT_REVISION, 1)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # A 403 for another reason (e.g. bot missing labelAs-Commit-Queue) must not
+    # unset the user's Fuchsia-Auto-Submit+1 vote.
+    yield (
+        test("cq_other_403_does_not_unset_auto_submit")
+        + api.gerrit_auto_submit.options()
+        + api.gerrit_auto_submit.changes_query_test_data()
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.cq_failure(
+            output={
+                "message": (
+                    'failed to post to "https://fuchsia-review.googlesource.com/a/changes/3965/revisions/current/review", '
+                    'status code 403: not permitted to modify label "Commit-Queue" on behalf of "125215"'
+                ),
+                "transient": False,
+            }
+        )
+        + api.post_process(
+            post_process.DoesNotRun, "cq.3965.unset Fuchsia-Auto-Submit+1"
+        )
+        + api.post_process(SubmitAttemptsEquals, DEFAULT_REVISION, 1)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # A 403 during a bot quota takeover (bypass_quota=True, on_behalf_of=None)
+    # reflects the bot's own permissions, not the auto-submit voter's, so it must
+    # not unset Fuchsia-Auto-Submit+1.
+    yield (
+        test("cq_permission_denied_during_quota_takeover_does_not_unset")
+        + api.gerrit_auto_submit.options()
+        + api.gerrit_auto_submit.changes_query_test_data(
+            user_cq=True,
+            auto_submit=True,
+            presubmit_verified=True,
+            presubmit_verified_date=recent_verified_date,
+        )
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data()
+        + api.gerrit_auto_submit.cv_search_runs_test_data(status=run_pb.Run.PENDING)
+        + api.gerrit_auto_submit.cq_failure(output=cq_perm_denied_output)
+        + api.post_process(OnBehalfOfEquals, "cq.3965.set CQ+2", None)
+        + api.post_process(
+            post_process.DoesNotRun, "cq.3965.unset Fuchsia-Auto-Submit+1"
+        )
+        + api.post_process(SubmitAttemptsEquals, DEFAULT_REVISION, 1)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # If a change is trivially rebased before hitting a CQ+2 permission error
+    # and unsetting Fuchsia-Auto-Submit+1 succeeds, neither the old revision
+    # nor the rebased revision should be left in persisted state.
+    yield (
+        test("cq_permission_denied_after_rebase_clears_state")
+        + api.gerrit_auto_submit.options()
+        + api.gerrit_auto_submit.changes_query_test_data()
+        + api.gerrit_auto_submit.changes_submitted_together_test_data()
+        + api.gerrit_auto_submit.mergeable_test_data(mergeable=False)
+        + api.gerrit_auto_submit.rebase_test_data(new_revision=rebased_revision)
+        + api.gerrit_auto_submit.cq_failure(output=cq_perm_denied_output)
+        + api.post_process(post_process.MustRun, "cq.3965.unset Fuchsia-Auto-Submit+1")
+        + api.post_process(RevisionAbsentFromState, DEFAULT_REVISION)
+        + api.post_process(RevisionAbsentFromState, rebased_revision)
         + api.post_process(post_process.DropExpectation)
     )
