@@ -90,11 +90,12 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         )
         project_dir = api.path.cast_to_path(checkout.project(project_name)["path"])
 
-        api.tricium_analyze.build_results = api.build.with_options(
-            checkout=checkout,
-            fint_params_path=props.fint_params_path,
-            incremental=props.incremental_build,
-        )
+        if props.analyses:
+            api.tricium_analyze.build_results = api.build.with_options(
+                checkout=checkout,
+                fint_params_path=props.fint_params_path,
+                incremental=props.incremental_build,
+            )
         api.tricium_analyze.suggest_fx = True
         api.tricium_analyze.checkout = checkout
 
@@ -262,6 +263,14 @@ index e684c1e..a76a10e 100644
                 "BUILD.gn\0tricium\0unset\0hello.go\0tricium\0unspecified\0"
             ),
         )
+    )
+
+    # Skip the Fuchsia build when no build-dependent analyzers are enabled.
+    yield (
+        api.buildbucket_util.test("no_analyses", tryjob=True)
+        + properties(analyses=[])
+        + api.post_process(post_process.DoesNotRun, "build")
+        + api.post_process(post_process.DropExpectation)
     )
 
     # Even if running one analysis fails, we should still run the other
