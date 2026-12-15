@@ -275,7 +275,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run run-tests.py"
+    "name": "run run-tests.py",
+    "timeout": 5400.0
   },
   {
     "cmd": [
@@ -304,7 +305,8 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "run run-tests2.py"
+    "name": "run run-tests2.py",
+    "timeout": 5400.0
   },
   {
     "cmd": [
@@ -751,6 +753,10 @@
     },
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "project:ci"
       },
@@ -794,6 +800,10 @@
     },
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "project:ci"
       },
@@ -829,6 +839,10 @@
     },
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "project:ci"
       },

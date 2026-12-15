@@ -320,6 +320,24 @@ class AutoRollerApi(recipe_api.RecipeApi):
     PresubmitResult = PresubmitResult
     GerritChange = GerritChange
 
+    # Default per-attempt timeout and retry count for `git push` in `_push()`.
+    DEFAULT_PUSH_TIMEOUT = datetime.timedelta(minutes=3)
+    PUSH_MAX_ATTEMPTS = 5
+
+    # Per-edit budget inside `_create_gerrit_changes()` covering each edit
+    # callable, local git staging/commit, and Gerrit duplicate-change lookup.
+    PER_EDIT_TIMEOUT = datetime.timedelta(minutes=15)
+
+    # Budget for each individual CQ poll check inside `_wait_for_cq()` so a
+    # hung Gerrit/Buildbucket/ResultDB RPC cannot block for the full build
+    # `execution_timeout`.
+    POLL_CHECK_TIMEOUT = datetime.timedelta(minutes=15)
+
+    # Budget for each non-waiting Gerrit/Buildbucket phase outside edits and
+    # push (triggering tryjobs, force-submitting, summarizing builds/CCing on
+    # failure, and abandoning/submitting in cleanup).
+    POST_PRESUBMIT_TIMEOUT = datetime.timedelta(minutes=15)
+
     def attempt_roll(
         self,
         opts: Options,
@@ -391,7 +409,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 returning the desired commit message and author override. This
                 is useful when it's desired to roll multiple commits as separate
                 roll changes instead of squashed into one roll change. Only
-                supported for force_submit rollers.
+                supported for force_submit rollers. Each edit (along with its
+                staging, duplicate lookup, and commit steps) runs under
+                `PER_EDIT_TIMEOUT`.
             raise_on_failure (bool): Whether to raise an exception if the
                 roll fails.
             wait_for_presubmit (bool): Whether to wait for presubmit to complete.
@@ -418,14 +438,16 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
         # Create the change both locally and remotely and push, applying the
         # specified labels (which will trigger CQ if the Commit-Queue label is
-        # set).
+        # set). `_create_gerrit_changes()` bounds each edit with
+        # `PER_EDIT_TIMEOUT` and the push phase with `_push_phase_timeout()`.
         changes = self._create_gerrit_changes(opts, repo_dir=repo_dir, edits=edits)
         if not changes:
             self.m.step.empty("no changes to roll")
             return None
 
-        # TODO: If we ever have a roller that calls attempt_roll multiple times, change the
-        # logic below to append to gerrit_changes instead of overwriting it.
+        # TODO: If we ever have a roller that calls attempt_roll multiple
+        # times, change the logic below to append to gerrit_changes instead
+        # of overwriting it.
         with self.m.step.nest("output gerrit change id") as pres:
             pres.properties["gerrit_changes"] = []
             for change in changes:
@@ -442,19 +464,20 @@ class AutoRollerApi(recipe_api.RecipeApi):
         clear_commit_queue = opts.labels_to_set.get("Commit-Queue", True)
 
         if opts.force_submit:
-            for change in changes:
-                change.presubmit_result = PresubmitResult.SKIPPED
-                if opts.dry_run:
-                    self._ensure_abandoned(
-                        change,
-                        reason="would force-submit",
-                        notify_option=opts.cl_notify_option,
-                        clear_commit_queue=clear_commit_queue,
-                    )
-            # Submitting the top change of the stack should cause the rest to be
-            # submitted as well.
-            if not opts.dry_run:
-                self._force_submit(changes[-1])
+            with self.m.time.timeout(self.POST_PRESUBMIT_TIMEOUT):
+                for change in changes:
+                    change.presubmit_result = PresubmitResult.SKIPPED
+                    if opts.dry_run:
+                        self._ensure_abandoned(
+                            change,
+                            reason="would force-submit",
+                            notify_option=opts.cl_notify_option,
+                            clear_commit_queue=clear_commit_queue,
+                        )
+                # Submitting the top change of the stack should cause the rest
+                # to be submitted as well.
+                if not opts.dry_run:
+                    self._force_submit(changes[-1])
             return changes[-1]
 
         assert len(changes) == 1, (
@@ -462,15 +485,15 @@ class AutoRollerApi(recipe_api.RecipeApi):
         )
         change = changes.pop()
 
-        # If uploading the CL for manual review or wait_for_presubmit is set to False, don't wait for CQ,
-        # and don't try to submit/abandon.
+        # If uploading the CL for manual review or wait_for_presubmit is set
+        # to False, don't wait for CQ, and don't try to submit/abandon.
         if opts.reviewer_emails or not wait_for_presubmit:
             change.presubmit_result = PresubmitResult.LEFT_FOR_MANUAL_REVIEW
             return change
 
         # Skip nonblocking tryjobs when reusing an existing identical CL
-        # (e.g. restored from a previous roll attempt) to avoid re-triggering
-        # duplicate builds for the same diff.
+        # (e.g. restored from a previous roll attempt) to avoid
+        # re-triggering duplicate builds for the same diff.
         if (
             opts.nonblocking_tryjobs
             and not opts.dry_run
@@ -478,15 +501,19 @@ class AutoRollerApi(recipe_api.RecipeApi):
             and not change.is_reused
         ):
             try:
-                if not change.number or not change.patchset:
-                    change.get_details("get change details", max_attempts=5)
-                self._trigger_tryjobs(
-                    change,
-                    opts.nonblocking_tryjobs,
-                    step_name="trigger nonblocking tryjobs",
-                    include_sub_invs=False,
-                    can_outlive_parent=True,
-                )
+                # Scope the timeout to nonblocking tryjob triggering alone so a
+                # timeout here does not poison the deadline for blocking
+                # tryjobs below.
+                with self.m.time.timeout(self.POST_PRESUBMIT_TIMEOUT):
+                    if not change.number or not change.patchset:
+                        change.get_details("get change details", max_attempts=5)
+                    self._trigger_tryjobs(
+                        change,
+                        opts.nonblocking_tryjobs,
+                        step_name="trigger nonblocking tryjobs",
+                        include_sub_invs=False,
+                        can_outlive_parent=True,
+                    )
             except self.m.step.StepFailure as exc:
                 step = self.m.step.empty(
                     "failed to trigger nonblocking tryjobs",
@@ -496,13 +523,14 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 step.presentation.step_summary_text = str(exc)
 
         if opts.include_tryjobs and self._cq_disabled(opts):
-            if not change.number or not change.patchset:
-                change.get_details("get change details")
-            build_ids = self._trigger_tryjobs(
-                change,
-                opts.include_tryjobs,
-                include_sub_invs=opts.include_sub_invs,
-            )
+            with self.m.time.timeout(self.POST_PRESUBMIT_TIMEOUT):
+                if not change.number or not change.patchset:
+                    change.get_details("get change details")
+                build_ids = self._trigger_tryjobs(
+                    change,
+                    opts.include_tryjobs,
+                    include_sub_invs=opts.include_sub_invs,
+                )
             try:
                 self._collect_tryjobs(
                     change,
@@ -520,40 +548,46 @@ class AutoRollerApi(recipe_api.RecipeApi):
         ):
             change.presubmit_result = self._wait_for_cq(change, opts)
 
-        if not change.success or opts.include_sub_invs:
-            with self.m.step.nest("builds") as pres:
-                change.tryjob_status = self._summarize_builds(change=change, opts=opts)
-                change.tryjob_status.present(
-                    show_failures_as_step_failures=not change.success,
-                    pres=pres,
-                )
-
         try:
-            if not change.success and opts.cc_on_failure_emails:
-                self.m.gerrit.set_review(
-                    "cc", change.id, ccs=opts.cc_on_failure_emails, host=change.host
-                )
+            with self.m.time.timeout(self.POST_PRESUBMIT_TIMEOUT):
+                if not change.success or opts.include_sub_invs:
+                    with self.m.step.nest("builds") as pres:
+                        change.tryjob_status = self._summarize_builds(
+                            change=change, opts=opts
+                        )
+                        change.tryjob_status.present(
+                            show_failures_as_step_failures=not change.success,
+                            pres=pres,
+                        )
+
+                if not change.success and opts.cc_on_failure_emails:
+                    self.m.gerrit.set_review(
+                        "cc", change.id, ccs=opts.cc_on_failure_emails, host=change.host
+                    )
         finally:
-            # Interpret the result and finish.
-            if opts.dry_run:
-                # Only abandon the roll on success if it was a dry-run.
-                self._ensure_abandoned(
-                    change,
-                    reason=f"dry run {'passed' if change.success else 'failed'}",
-                    notify_option=opts.cl_notify_option,
-                    clear_commit_queue=clear_commit_queue,
-                )
-            elif not change.success:
-                self._ensure_abandoned(
-                    change,
-                    notify_option=opts.cl_notify_option,
-                    clear_commit_queue=clear_commit_queue,
-                    retrigger_link=True,
-                )
-            elif change.last_seen_status and change.last_seen_status != "MERGED":
-                # For Gerrit hosts that do not use CQ, the roller itself must
-                # handle submission.
-                self._force_submit(change)
+            # Give cleanup/submission its own timeout budget so it still runs
+            # even if summarizing builds or CCing timed out above.
+            with self.m.time.timeout(self.POST_PRESUBMIT_TIMEOUT):
+                # Interpret the result and finish.
+                if opts.dry_run:
+                    # Only abandon the roll on success if it was a dry-run.
+                    self._ensure_abandoned(
+                        change,
+                        reason=f"dry run {'passed' if change.success else 'failed'}",
+                        notify_option=opts.cl_notify_option,
+                        clear_commit_queue=clear_commit_queue,
+                    )
+                elif not change.success:
+                    self._ensure_abandoned(
+                        change,
+                        notify_option=opts.cl_notify_option,
+                        clear_commit_queue=clear_commit_queue,
+                        retrigger_link=True,
+                    )
+                elif change.last_seen_status and change.last_seen_status != "MERGED":
+                    # For Gerrit hosts that do not use CQ, the roller itself
+                    # must handle submission.
+                    self._force_submit(change)
 
         if raise_on_failure:
             change.raise_if_failed()
@@ -716,71 +750,76 @@ class AutoRollerApi(recipe_api.RecipeApi):
         change_ids = []
         with self.m.context(cwd=repo_dir, infra_steps=True):
             for do_edit in edits:
-                with self.m.context(infra_steps=False):
-                    commit_message, author_override = do_edit()
-                    assert commit_message, (
-                        "edit function didn't return a commit message"
-                    )
-
-                # Check to see if there are actually any changes in repo_dir before
-                # continuing.
-                if not self._repo_has_uncommitted_files(
-                    repo_dir, opts.commit_untracked
-                ):
-                    continue
-
-                if opts.commit_untracked:
-                    add_kwargs = dict(add_all=True)
-                else:
-                    add_kwargs = dict(only_tracked=True)
-                self.m.git.add(**add_kwargs)
-
-                change_id, dupe_details = self._find_usable_change_id(opts)
-
-                if dupe_details and opts.dry_run:
-                    assert len(edits) == 1, (
-                        "found dupe but have multiple edits to apply"
-                    )
-                    if not opts.rerun_cq_on_dry_run:
-                        # If we've already done a CQ dry run with these changes, it's
-                        # likely a waste of resources to do additional dry runs.
-                        self.m.step.empty("no new changes to dry-run")
-                        change = GerritChange(
-                            _api=self.m,
-                            remote=opts.remote,
-                            upstream_ref=opts.upstream_ref,
-                            id=change_id,
-                            dry_run=opts.dry_run,
-                            presubmit_result=self._cq_dry_run_result(dupe_details),
-                            is_reused=True,
-                            number=dupe_details["_number"],
-                            patchset=dupe_details["current_revision_number"],
+                with self.m.time.timeout(self.PER_EDIT_TIMEOUT):
+                    with self.m.context(infra_steps=False):
+                        commit_message, author_override = do_edit()
+                        assert commit_message, (
+                            "edit function didn't return a commit message"
                         )
-                        change._last_seen_status = dupe_details["status"]
-                        return [change]
 
-                if len(commit_message.splitlines()) == 1:
-                    # Make sure we have a blank line after the commit message title.
-                    commit_message += "\n"
-                commit_message += "".join(
-                    "\n" + footer
-                    for footer in self._commit_message_footers(opts, change_id)
-                )
+                    # Check to see if there are actually any changes in repo_dir
+                    # before continuing.
+                    if not self._repo_has_uncommitted_files(
+                        repo_dir, opts.commit_untracked
+                    ):
+                        continue
 
-                self.m.git.commit(
-                    message=commit_message,
-                    author_override=author_override,
-                    all_tracked=True,
-                    # Skip hooks because we've already added a Change-Id footer.
-                    no_verify=True,
-                )
-                change_ids.append((change_id, bool(dupe_details)))
+                    if opts.commit_untracked:
+                        add_kwargs = dict(add_all=True)
+                    else:
+                        add_kwargs = dict(only_tracked=True)
+                    self.m.git.add(**add_kwargs)
+
+                    change_id, dupe_details = self._find_usable_change_id(opts)
+
+                    if dupe_details and opts.dry_run:
+                        assert len(edits) == 1, (
+                            "found dupe but have multiple edits to apply"
+                        )
+                        if not opts.rerun_cq_on_dry_run:
+                            # If we've already done a CQ dry run with these
+                            # changes, it's likely a waste of resources to do
+                            # additional dry runs.
+                            self.m.step.empty("no new changes to dry-run")
+                            change = GerritChange(
+                                _api=self.m,
+                                remote=opts.remote,
+                                upstream_ref=opts.upstream_ref,
+                                id=change_id,
+                                dry_run=opts.dry_run,
+                                presubmit_result=self._cq_dry_run_result(dupe_details),
+                                is_reused=True,
+                                number=dupe_details["_number"],
+                                patchset=dupe_details["current_revision_number"],
+                            )
+                            change._last_seen_status = dupe_details["status"]
+                            return [change]
+
+                    if len(commit_message.splitlines()) == 1:
+                        # Make sure we have a blank line after the commit
+                        # message title.
+                        commit_message += "\n"
+                    commit_message += "".join(
+                        "\n" + footer
+                        for footer in self._commit_message_footers(opts, change_id)
+                    )
+
+                    self.m.git.commit(
+                        message=commit_message,
+                        author_override=author_override,
+                        all_tracked=True,
+                        # Skip hooks because we've already added a Change-Id
+                        # footer.
+                        no_verify=True,
+                    )
+                    change_ids.append((change_id, bool(dupe_details)))
 
             # None of the edits had any effect.
             if not change_ids:
                 return []
 
-            push_step, upstream_ref = self._push(opts)
+            with self.m.time.timeout(self._push_phase_timeout(opts)):
+                push_step, upstream_ref = self._push(opts)
             # Update the branch in case the push got redirected.
             for change_id, _ in change_ids:
                 change_id.branch = upstream_ref
@@ -1059,15 +1098,24 @@ class AutoRollerApi(recipe_api.RecipeApi):
         """
         return _ChangeId(project, upstream_ref, change_id)
 
-    def _push(self, opts: Options) -> tuple[step_data.StepData, str]:
+    def _push_attempt_timeout(self, opts: Options) -> datetime.timedelta:
         # The default push timeout should be relatively low because
         # roller-created commits are quite small. And especially for
         # time-sensitive rollers it's important to not wait ages for a slow `git
         # push` because it may get stuck, in which case we should cancel the
         # attempt and retry.
-        timeout = datetime.timedelta(minutes=3)
         if opts.push_timeout_secs:
-            timeout = datetime.timedelta(seconds=opts.push_timeout_secs)
+            return datetime.timedelta(seconds=opts.push_timeout_secs)
+        return self.DEFAULT_PUSH_TIMEOUT
+
+    def _push_phase_timeout(self, opts: Options) -> datetime.timedelta:
+        # Cover all push retry attempts plus exponential backoff and overhead.
+        return self._push_attempt_timeout(
+            opts
+        ) * self.PUSH_MAX_ATTEMPTS + datetime.timedelta(minutes=5)
+
+    def _push(self, opts: Options) -> tuple[step_data.StepData, str]:
+        timeout = self._push_attempt_timeout(opts)
 
         def do_push() -> tuple[step_data.StepData, str]:
             upload_kwargs = {}
@@ -1114,7 +1162,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
         # Retry in case Gerrit backend replication delays cause the backend to
         # think that a recently restored CL is still closed.
-        return self.m.utils.retry(do_push, max_attempts=5, sleep=5, backoff_factor=2)
+        return self.m.utils.retry(
+            do_push, max_attempts=self.PUSH_MAX_ATTEMPTS, sleep=5, backoff_factor=2
+        )
 
     def _compute_labels(self, opts: Options) -> dict[str, int]:
         labels = {}
@@ -1401,8 +1451,10 @@ class AutoRollerApi(recipe_api.RecipeApi):
             wait_for_comment = True
             for i in itertools.count():
                 with self.m.step.nest(f"check if done ({i})") as pres:
-                    # Check the status of the CL.
-                    status = self._is_cq_complete(change_id, opts, pres)
+                    # Bound each poll iteration so a hung Buildbucket or
+                    # ResultDB RPC cannot block for the full execution_timeout.
+                    with self.m.time.timeout(self.POLL_CHECK_TIMEOUT):
+                        status = self._is_cq_complete(change_id, opts, pres)
                     if status == PresubmitResult.MISSING_CQ_COMMENT:
                         # Unset the flag so that we no longer tolerate a missing CQ
                         # result comment.

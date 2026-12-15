@@ -101,6 +101,7 @@
       "foo"
     ],
     "name": "resolve common tags",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_LOG_END@json.output (invalid)@@@",
       "@@@STEP_LOG_LINE@json.output (exception)@Expecting value: line 1 column 1 (char 0)@@@",

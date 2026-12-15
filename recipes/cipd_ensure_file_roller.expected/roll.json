@@ -1064,6 +1064,7 @@
       }
     },
     "name": "resolve common tags",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  \"version:newest\",@@@",
@@ -1918,6 +1919,10 @@
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -1958,6 +1963,10 @@
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -1990,6 +1999,10 @@
     "cwd": "[CLEANUP]/checkout_tmp_1",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },

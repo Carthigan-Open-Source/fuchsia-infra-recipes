@@ -604,6 +604,10 @@
     "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337001803.0
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -664,6 +668,7 @@
       }
     },
     "name": "read manifest for foo",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -743,6 +748,7 @@
       }
     },
     "name": "read manifest for bar",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -817,6 +823,10 @@
     ],
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337001803.0
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -856,6 +866,10 @@
     ],
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337001803.0
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -887,6 +901,10 @@
     ],
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337001803.0
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -931,6 +949,10 @@
       "https://foo.googlesource.com/bar,a82345,h3ll0"
     ],
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337001803.0
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -1067,6 +1089,10 @@
     ],
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337001803.0
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -1106,6 +1132,10 @@
     ],
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337001803.0
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -1137,6 +1167,10 @@
     ],
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337001803.0
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -1310,6 +1344,7 @@
       }
     },
     "name": "roll 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c.jiri edit",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
@@ -1654,6 +1689,7 @@
       }
     },
     "name": "roll 1cdae70e35c82b8964d4f6b4390c2228f4d8eef6.jiri edit",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",

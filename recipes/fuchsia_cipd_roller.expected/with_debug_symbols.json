@@ -668,6 +668,7 @@
       }
     },
     "name": "resolve package platforms.read manifest for pkgX/debug/${platform}",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
@@ -835,6 +836,7 @@
       }
     },
     "name": "resolve common tags",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  \"version:2\"@@@",
@@ -875,6 +877,7 @@
       }
     },
     "name": "edit manifests.current version of pkgA",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@version:0@@@",
@@ -1325,6 +1328,7 @@
       }
     },
     "name": "edit manifests.jiri edit chromium/chromium",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
@@ -1393,6 +1397,7 @@
       }
     },
     "name": "edit manifests.jiri resolve",
+    "timeout": 900.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
@@ -1434,6 +1439,7 @@
       }
     },
     "name": "preroll fetch and upload debug symbols.read manifest for pkgA",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
@@ -1473,6 +1479,7 @@
       }
     },
     "name": "preroll fetch and upload debug symbols.read manifest for pkgB",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
@@ -1512,6 +1519,7 @@
       }
     },
     "name": "preroll fetch and upload debug symbols.read manifest for pkgC",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
@@ -1551,6 +1559,7 @@
       }
     },
     "name": "preroll fetch and upload debug symbols.read manifest for pkgX/debug/${platform}",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
@@ -1591,6 +1600,7 @@
       }
     },
     "name": "preroll fetch and upload debug symbols.read manifest for pkgY/debug",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
@@ -1618,6 +1628,10 @@
     "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337001803.0
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -1686,6 +1700,10 @@
     "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337001804.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -1726,6 +1744,10 @@
     "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337001804.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -1758,6 +1780,10 @@
     "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337001804.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -1796,6 +1822,10 @@
     ],
     "cwd": "[START_DIR]/fuchsia-integration/integration",
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337001804.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -1823,6 +1853,10 @@
     ],
     "cwd": "[START_DIR]/fuchsia-integration/integration",
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337001806.0
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -2115,6 +2149,10 @@
     "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000907.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -2155,6 +2193,10 @@
     "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000907.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -2187,6 +2229,10 @@
     "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000907.5
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -2431,6 +2477,10 @@
     ],
     "cwd": "[START_DIR]/fuchsia-integration/integration",
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337001815.0
+      },
       "realm": {
         "name": "fuchsia:ci"
       },

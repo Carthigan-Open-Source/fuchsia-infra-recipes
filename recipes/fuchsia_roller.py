@@ -65,6 +65,7 @@ class DEPS(recipe_api.RecipeScriptApi):
     roll_commit_message: roll_commit_message_module.API
     sso: sso_module.API
     step: step_module.API
+    time: time_module.API
 
 
 @dataclass
@@ -84,6 +85,11 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
 
 
 PROPERTIES = InputProperties
+
+# Aggregate timeout for post-checkout roll resolution (project lookup, manifest
+# reads, revision resolution, multi-repo-roll-resolver, and Gerrit log queries)
+# before `attempt_roll()`.
+ROLL_RESOLUTION_TIMEOUT = datetime.timedelta(minutes=30)
 
 
 # This recipe has two 'modes' of operation: production and dry-run. Which mode
@@ -120,148 +126,151 @@ def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
         timeout=datetime.timedelta(minutes=45),
     )
 
-    dest_project_info = checkout.project(props.manifest_project or props.project)
-    project_path = api.path.cast_to_path(dest_project_info["path"])
-    dest_revision = dest_project_info["revision"]
+    with api.time.timeout(ROLL_RESOLUTION_TIMEOUT):
+        dest_project_info = checkout.project(props.manifest_project or props.project)
+        project_path = api.path.cast_to_path(dest_project_info["path"])
+        dest_revision = dest_project_info["revision"]
 
-    repos_by_remote = {}
-    paths_by_remote = {}
+        repos_by_remote = {}
+        paths_by_remote = {}
 
-    repo_hashes = {}
-    for repo in props.repos_to_roll:
-        with api.context(cwd=project_path):
-            # Read the remote URL of the repo we're rolling from.
-            origin_manifest_element = api.jiri.read_manifest_element(
-                manifest=repo.manifest,
-                element_type=repo.element_type,
-                element_name=repo.name,
+        repo_hashes = {}
+        for repo in props.repos_to_roll:
+            with api.context(cwd=project_path):
+                # Read the remote URL of the repo we're rolling from.
+                origin_manifest_element = api.jiri.read_manifest_element(
+                    manifest=repo.manifest,
+                    element_type=repo.element_type,
+                    element_name=repo.name,
+                )
+
+            roll_from_repo = origin_manifest_element.get("remote")
+            if not roll_from_repo:
+                raise api.step.StepFailure("manifest element missing 'remote' field")
+
+            roll_from_repo = api.sso.sso_to_https(roll_from_repo)
+
+            if repo.element_type == "project":
+                paths_by_remote[roll_from_repo] = origin_manifest_element["path"]
+
+            repos_by_remote[roll_from_repo] = repo
+
+            old_rev = origin_manifest_element["revision"]
+            new_rev = api.git_roll_util.resolve_new_revision(
+                roll_from_repo,
+                props.default_ref,
+                old_rev=old_rev,
+                min_baking_delay_days=props.min_baking_delay_days,
+                readonly=props.roll_options.dry_run,
             )
+            assert new_rev, "failed to resolve commit to roll"
 
-        roll_from_repo = origin_manifest_element.get("remote")
-        if not roll_from_repo:
-            raise api.step.StepFailure("manifest element missing 'remote' field")
+            repo_hashes[roll_from_repo] = (old_rev, new_rev)
 
-        roll_from_repo = api.sso.sso_to_https(roll_from_repo)
-
-        if repo.element_type == "project":
-            paths_by_remote[roll_from_repo] = origin_manifest_element["path"]
-
-        repos_by_remote[roll_from_repo] = repo
-
-        old_rev = origin_manifest_element["revision"]
-        new_rev = api.git_roll_util.resolve_new_revision(
-            roll_from_repo,
-            props.default_ref,
-            old_rev=old_rev,
-            min_baking_delay_days=props.min_baking_delay_days,
-            readonly=props.roll_options.dry_run,
+        roll_resolver = api.cipd_ensure(
+            api.resource("cipd.ensure"),
+            "fuchsia/infra/multi-repo-roll-resolver/${platform}",
         )
-        assert new_rev, "failed to resolve commit to roll"
 
-        repo_hashes[roll_from_repo] = (old_rev, new_rev)
+        raw_dest_remote = props.roll_options.remote or dest_project_info["remote"]
+        if "://" not in raw_dest_remote:
+            raw_dest_remote = f"https://{raw_dest_remote}"
+        dest_remote = (
+            api.sso.sso_to_https(raw_dest_remote)
+            .replace(".googlesource.com/a/", ".googlesource.com/")
+            .rstrip("/")
+            .removesuffix(".git")
+        )
+        dest_branch = (
+            props.roll_options.upstream_ref or props.remote_ref or "main"
+        ).removeprefix("refs/heads/")
 
-    roll_resolver = api.cipd_ensure(
-        api.resource("cipd.ensure"),
-        "fuchsia/infra/multi-repo-roll-resolver/${platform}",
-    )
-
-    raw_dest_remote = props.roll_options.remote or dest_project_info["remote"]
-    if "://" not in raw_dest_remote:
-        raw_dest_remote = f"https://{raw_dest_remote}"
-    dest_remote = (
-        api.sso.sso_to_https(raw_dest_remote)
-        .replace(".googlesource.com/a/", ".googlesource.com/")
-        .rstrip("/")
-        .removesuffix(".git")
-    )
-    dest_branch = (
-        props.roll_options.upstream_ref or props.remote_ref or "main"
-    ).removeprefix("refs/heads/")
-
-    # multi-repo-roll-resolver outputs a list of "rolls", each of which contains
-    # commits that must be rolled together. Each "roll" is a dictionary, and
-    # each key-value pair is a remote URL and a list of commits (in the gitiles
-    # log format) from that remote.
-    resolve_step = api.step(
-        "resolve rolls",
-        [
-            roll_resolver,
-            "-branch",
-            props.default_ref.removeprefix("refs/heads/"),
-            "-dest-repo",
-            f"{dest_remote},{dest_revision}",
-            "-dest-branch",
-            dest_branch,
-            "-json-output",
-            api.json.output(),
-            "-error-output",
-            api.raw_io.output_text(),
-        ]
-        + [
-            f"{remote},{old_rev},{new_rev}"
-            for remote, (old_rev, new_rev) in repo_hashes.items()
-        ],
-    )
-    resolved: list[dict[str, list[dict]]] = resolve_step.json.output
-    resolve_error: str = resolve_step.raw_io.output_text
-    if resolve_error:
-        resolve_step.presentation.status = api.step.WARNING
-        resolve_step.presentation.step_summary_text = resolve_error
-
-    if not resolved:
-        api.step.empty("nothing to roll", step_text="manifests up-to-date")
+        # multi-repo-roll-resolver outputs a list of "rolls", each of which
+        # contains commits that must be rolled together. Each "roll" is a
+        # dictionary, and each key-value pair is a remote URL and a list of
+        # commits (in the gitiles log format) from that remote.
+        resolve_step = api.step(
+            "resolve rolls",
+            [
+                roll_resolver,
+                "-branch",
+                props.default_ref.removeprefix("refs/heads/"),
+                "-dest-repo",
+                f"{dest_remote},{dest_revision}",
+                "-dest-branch",
+                dest_branch,
+                "-json-output",
+                api.json.output(),
+                "-error-output",
+                api.raw_io.output_text(),
+            ]
+            + [
+                f"{remote},{old_rev},{new_rev}"
+                for remote, (old_rev, new_rev) in repo_hashes.items()
+            ],
+        )
+        resolved: list[dict[str, list[dict]]] = resolve_step.json.output
+        resolve_error: str = resolve_step.raw_io.output_text
         if resolve_error:
-            raise api.step.StepFailure(resolve_error)
-        return api.auto_roller.nothing_to_roll()
+            resolve_step.presentation.status = api.step.WARNING
+            resolve_step.presentation.step_summary_text = resolve_error
 
-    commits_by_remote = collections.defaultdict(list)
-    # Resolved output is in the order in which commits should be rolled, which
-    # is the opposite of the normal reverse-chronological log order.
-    for roll in reversed(resolved):
-        for remote, commits in roll.items():
-            commits_by_remote[remote].extend(list(reversed(commits)))
+        if not resolved:
+            api.step.empty("nothing to roll", step_text="manifests up-to-date")
+            if resolve_error:
+                raise api.step.StepFailure(resolve_error)
+            return api.auto_roller.nothing_to_roll()
 
-    # Convert from multi-repo-roll-resolver's output format to a list of lists
-    # of `Roll` objects.
-    grouped_rolls = []
-    if props.roll_options.force_submit:
-        # Generate a separate roll CL for codependent group of commits to make
-        # blamelists more readable - most of the time there will only be one
-        # commit in each group.
-        for roll in resolved:
+        commits_by_remote = collections.defaultdict(list)
+        # Resolved output is in the order in which commits should be rolled,
+        # which is the opposite of the normal reverse-chronological log order.
+        for roll in reversed(resolved):
+            for remote, commits in roll.items():
+                commits_by_remote[remote].extend(list(reversed(commits)))
+
+        # Convert from multi-repo-roll-resolver's output format to a list of
+        # lists of `Roll` objects.
+        grouped_rolls = []
+        if props.roll_options.force_submit:
+            # Generate a separate roll CL for codependent group of commits to
+            # make blamelists more readable - most of the time there will only
+            # be one commit in each group.
+            for roll in resolved:
+                grouped_rolls.append(
+                    [
+                        api.git_roll_util.get_roll_from_log(
+                            remote,
+                            repos_by_remote[remote].name,
+                            list(reversed(commits)),
+                        )
+                        for remote, commits in roll.items()
+                        if commits
+                    ]
+                )
+        else:
+            # Squash all the commits into a single roll CL if not using
+            # force-submit, since we don't want to have to run all the CLs
+            # through presubmit separately.
             grouped_rolls.append(
                 [
                     api.git_roll_util.get_roll_from_log(
-                        remote, repos_by_remote[remote].name, list(reversed(commits))
+                        remote, repos_by_remote[remote].name, commits
                     )
-                    for remote, commits in roll.items()
-                    if commits
+                    for remote, commits in commits_by_remote.items()
                 ]
             )
-    else:
-        # Squash all the commits into a single roll CL if not using
-        # force-submit, since we don't want to have to run all the CLs through
-        # presubmit separately.
-        grouped_rolls.append(
-            [
-                api.git_roll_util.get_roll_from_log(
-                    remote, repos_by_remote[remote].name, commits
-                )
-                for remote, commits in commits_by_remote.items()
-            ]
-        )
 
-    with api.step.nest("roll output properties") as pres:
-        for remote, (old_rev, new_rev) in repo_hashes.items():
-            repo = repos_by_remote[remote]
-            pres.properties[f"{repo.manifest}[{repo.name}]"] = (
-                api.git_roll_util.output_property(
-                    remote=remote,
-                    repo_short_name=repo.name,
-                    old_rev=old_rev,
-                    new_rev=new_rev,
+        with api.step.nest("roll output properties") as pres:
+            for remote, (old_rev, new_rev) in repo_hashes.items():
+                repo = repos_by_remote[remote]
+                pres.properties[f"{repo.manifest}[{repo.name}]"] = (
+                    api.git_roll_util.output_property(
+                        remote=remote,
+                        repo_short_name=repo.name,
+                        old_rev=old_rev,
+                        new_rev=new_rev,
+                    )
                 )
-            )
 
     # TODO(olivernewman): Squash some commits together if there are more than
     # ~25 to roll. This would limit the risk of Gerrit upload timeouts and other

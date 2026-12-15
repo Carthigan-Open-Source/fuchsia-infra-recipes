@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import datetime
 from collections.abc import Iterable
 from typing import TYPE_CHECKING
 
@@ -17,6 +18,9 @@ class DebugSymbolsApi(recipe_api.RecipeApi):
     """APIs for fetching and uploading debug symbols."""
 
     m: DEPS
+
+    FETCH_TIMEOUT = datetime.timedelta(minutes=30)
+    UPLOAD_TIMEOUT = datetime.timedelta(minutes=30)
 
     def fetch_and_upload(
         self, packages: Iterable[str], version: str, buckets: Iterable[str]
@@ -40,7 +44,8 @@ class DebugSymbolsApi(recipe_api.RecipeApi):
             # Give each package a namespace to avoid tarball filename collisions.
             ensure_file.add_package(package, version, subdir=package)
             build_id_dirs.append(base_dir / package)
-        self.m.cipd.ensure(base_dir, ensure_file)
+        with self.m.time.timeout(self.FETCH_TIMEOUT):
+            self.m.cipd.ensure(base_dir, ensure_file)
         self.upload(
             step_name="upload debug symbols",
             build_id_dirs=build_id_dirs,
@@ -63,9 +68,10 @@ class DebugSymbolsApi(recipe_api.RecipeApi):
         """
         with self.m.step.nest(step_name):
             for bucket in buckets:
-                args = [self._debugsyms_tool, "upload", "-bucket", bucket]
-                args.extend(build_id_dirs)
-                self.m.step(bucket, args)
+                with self.m.time.timeout(self.UPLOAD_TIMEOUT):
+                    args = [self._debugsyms_tool, "upload", "-bucket", bucket]
+                    args.extend(build_id_dirs)
+                    self.m.step(bucket, args)
 
     @property
     def _debugsyms_tool(self) -> config_types.Path:

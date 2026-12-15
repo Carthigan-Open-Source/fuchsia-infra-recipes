@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import datetime
 from collections.abc import Collection, Iterable
 from typing import TYPE_CHECKING, Any
 
@@ -17,6 +18,8 @@ class CipdResolverApi(recipe_api.RecipeApi):
     """API for finding common tags from a list of CIPD packages."""
 
     m: DEPS
+
+    DEFAULT_TIMEOUT = datetime.timedelta(minutes=10)
 
     def resolve_common_tags(
         self,
@@ -63,4 +66,5 @@ class CipdResolverApi(recipe_api.RecipeApi):
     def _run(
         self, step_name: str, args: list[Any], **kwargs: Any
     ) -> step_data.StepData:
+        kwargs.setdefault("timeout", self.DEFAULT_TIMEOUT)
         return self.m.step(step_name, [self._cipd_resolver_tool] + args, **kwargs)

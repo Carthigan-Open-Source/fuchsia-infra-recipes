@@ -933,6 +933,12 @@
     ],
     "cwd": "[START_DIR]/fuchsia-infra-salt",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      }
+    },
     "name": "ensure infra/tools/luci/gerrit/${platform}.get packages.read ensure file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -961,6 +967,12 @@
     ],
     "cwd": "[START_DIR]/fuchsia-infra-salt",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      }
+    },
     "name": "ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -981,6 +993,12 @@
     ],
     "cwd": "[START_DIR]/fuchsia-infra-salt",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      }
+    },
     "name": "ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",

@@ -303,6 +303,7 @@
       "minimal"
     ],
     "name": "jiri edit",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -360,6 +361,7 @@
       "minimal"
     ],
     "name": "jiri resolve",
+    "timeout": 900.0,
     "~followup_annotations": [
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@",
@@ -383,6 +385,7 @@
       "minimal"
     ],
     "name": "read manifest for test/project",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",
@@ -406,6 +409,7 @@
       "minimal"
     ],
     "name": "read manifest for test/package",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",
@@ -429,6 +433,7 @@
       "minimal"
     ],
     "name": "read manifest for test/import",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_LINE@json.output@{}@@@",

@@ -786,6 +786,7 @@
       }
     },
     "name": "resolve common tags",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  \"git_revision:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee,ffffffffffffffffffffffffffffffffffffffff\"@@@",
@@ -1037,6 +1038,7 @@
       }
     },
     "name": "edit manifests.current version of fuchsia/third_party/clang/linux-amd64",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
@@ -1076,6 +1078,7 @@
       }
     },
     "name": "edit manifests.current version of fuchsia/third_party/rust/host/linux-amd64",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",

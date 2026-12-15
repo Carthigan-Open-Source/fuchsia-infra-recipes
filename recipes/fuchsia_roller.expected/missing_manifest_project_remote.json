@@ -604,6 +604,10 @@
     "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337001803.0
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -664,6 +668,7 @@
       }
     },
     "name": "read manifest for fuchsia",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",

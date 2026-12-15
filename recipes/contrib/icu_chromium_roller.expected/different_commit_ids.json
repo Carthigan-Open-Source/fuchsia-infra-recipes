@@ -736,6 +736,7 @@
     ],
     "cwd": "[START_DIR]/foo-other-integration",
     "name": "read manifest for chrome_internal/fuchsia_nest_sd/web_engine/amd64/web_engine",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -876,6 +877,7 @@
     ],
     "cwd": "[START_DIR]/foo-integration",
     "name": "read manifest for chromium/deps/icu@test",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -916,6 +918,7 @@
     ],
     "cwd": "[START_DIR]/foo-integration",
     "name": "jiri edit",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -1138,6 +1141,12 @@
     ],
     "cwd": "[START_DIR]/foo-integration",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000904.5
+      }
+    },
     "name": "ensure infra/tools/luci/gerrit/${platform}.get packages.read ensure file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -1166,6 +1175,12 @@
     ],
     "cwd": "[START_DIR]/foo-integration",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000904.5
+      }
+    },
     "name": "ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -1186,6 +1201,12 @@
     ],
     "cwd": "[START_DIR]/foo-integration",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000904.5
+      }
+    },
     "name": "ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",

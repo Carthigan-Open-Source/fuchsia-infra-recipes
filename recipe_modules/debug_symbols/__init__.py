@@ -13,6 +13,7 @@ from RECIPE_MODULES.recipe_engine import (
     cipd as cipd_module,
     path as path_module,
     step as step_module,
+    time as time_module,
 )
 
 from .api import DebugSymbolsApi as API
@@ -24,6 +25,7 @@ class DEPS(recipe_api.RecipeScriptApi):
     cipd_ensure: cipd_ensure_module.API
     path: path_module.API
     step: step_module.API
+    time: time_module.API
 
 
 __all__ = ["API", "DEPS"]

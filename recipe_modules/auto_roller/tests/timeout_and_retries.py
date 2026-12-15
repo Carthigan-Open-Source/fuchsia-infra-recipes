@@ -85,7 +85,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     # is made. Here, we substitute in mock data that indicates CQ is still
     # running, but since we only try once, we will time out.
     yield (
-        api.auto_roller.test("timeout", status="FAILURE", execution_timeout=18)
+        api.auto_roller.test("timeout", status="FAILURE", execution_timeout=21)
         + api.auto_roller.properties()
         + api.auto_roller.timeout(iteration=0)
         + api.auto_roller.timeout(iteration=1)
@@ -106,5 +106,61 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.post_check(post_process.MustRun, "check for completion.check if done (1)")
         + api.post_check(post_process.DoesNotRun, "remove Commit-Queue label")
         + api.auto_roller.summary(r"^Roll succeeded\.")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Verify that even when a roller has a multi-hour Buildbucket
+    # execution_timeout (e.g. for slow dependent trybots), per-edit CL
+    # creation, each CQ poll check (independently per iteration), and
+    # post-presubmit build summarization all enforce tight deadlines.
+    def check_phase_deadlines(check, steps):
+        # The gerrit CIPD ensure step stands in for the per-edit CL creation
+        # phase because it has no explicit step `timeout=` that would mask the
+        # enclosing `luci_context.deadline` in simulation.
+        pre_step = steps[
+            "ensure infra/tools/luci/gerrit/${platform}"
+            ".install infra/tools/luci/gerrit.ensure_installed"
+        ]
+        poll_step_0 = steps["check for completion.check if done (0).buildbucket.search"]
+        poll_step_1 = steps["check for completion.check if done (1).buildbucket.search"]
+        summarize_step = steps["builds.buildbucket.search"]
+        # Simulated clock starts at 0 and advances 1s per `time.time()` call
+        # (`time.sleep()` is a no-op in simulation), so a single upper bound
+        # verifies each 15m phase deadline is tight.
+        for step in (pre_step, poll_step_0, poll_step_1, summarize_step):
+            if check("deadline" in step.luci_context):
+                check(step.luci_context["deadline"]["soft_deadline"] <= 16 * 60)
+        if (
+            "deadline" in poll_step_0.luci_context
+            and "deadline" in poll_step_1.luci_context
+        ):
+            check(
+                poll_step_1.luci_context["deadline"]["soft_deadline"]
+                > poll_step_0.luci_context["deadline"]["soft_deadline"]
+            )
+
+    yield (
+        api.auto_roller.test(
+            "tight_phase_deadlines_on_long_roller",
+            status="FAILURE",
+            execution_timeout=22 * 3600,
+        )
+        + api.auto_roller.properties()
+        + api.auto_roller.timeout(iteration=0)
+        + api.auto_roller.failure(iteration=1)
+        + api.post_check(check_phase_deadlines)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Verify that the `finally` cleanup block (abandoning the failed CL) still
+    # runs with its own timeout budget when a step in the summarize/CC block
+    # times out.
+    yield (
+        api.auto_roller.test("post_presubmit_step_times_out", status="INFRA_FAILURE")
+        + api.auto_roller.properties()
+        + api.auto_roller.failure()
+        + api.step_data("cc", times_out_after=60 * 60)
+        + api.post_check(post_process.StepException, "cc")
+        + api.auto_roller.abandoned_because("presubmit failed")
         + api.post_process(post_process.DropExpectation)
     )

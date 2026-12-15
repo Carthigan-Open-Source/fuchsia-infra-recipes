@@ -791,6 +791,7 @@
       }
     },
     "name": "resolve common tags",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  \"version:2\"@@@",
@@ -831,6 +832,7 @@
       }
     },
     "name": "edit manifests.current version of pkgA",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@version:2@@@",
@@ -871,6 +873,7 @@
       }
     },
     "name": "edit manifests.current version of pkgB",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@version:0@@@",
@@ -1078,6 +1081,7 @@
       }
     },
     "name": "edit manifests.jiri edit chromium/chromium-other",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
@@ -1131,6 +1135,7 @@
       }
     },
     "name": "edit manifests.jiri resolve",
+    "timeout": 900.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
@@ -1415,6 +1420,10 @@
     "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000903.0
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -1455,6 +1464,10 @@
     "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000903.0
+      },
       "realm": {
         "name": "fuchsia:ci"
       },
@@ -1487,6 +1500,10 @@
     "cwd": "[START_DIR]/fuchsia-integration/integration",
     "infra_step": true,
     "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000903.0
+      },
       "realm": {
         "name": "fuchsia:ci"
       },

@@ -83,4 +83,8 @@ message ScriptConfig {
   // must write a manifest of .yaml paths (relative to the checkout root) to
   // that path. Packages get the "latest" ref. Only allowed in CI builds.
   bool upload_to_cipd = 3;
+
+  // Optional timeout for running the script, in seconds. If unset and
+  // `attempt_roll` is true, defaults to 90 minutes.
+  int32 timeout_secs = 4;
 }

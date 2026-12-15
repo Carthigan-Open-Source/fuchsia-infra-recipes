@@ -557,6 +557,12 @@
     ],
     "cwd": "[START_DIR]/fuchsia-infra-test",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      }
+    },
     "name": "trigger presubmits.foo_external_presubmit: run update_script.ensure infra/tools/luci/gerrit/${platform}.get packages.read ensure file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
@@ -585,6 +591,12 @@
     ],
     "cwd": "[START_DIR]/fuchsia-infra-test",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      }
+    },
     "name": "trigger presubmits.foo_external_presubmit: run update_script.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@"
@@ -605,6 +617,12 @@
     ],
     "cwd": "[START_DIR]/fuchsia-infra-test",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337000901.5
+      }
+    },
     "name": "trigger presubmits.foo_external_presubmit: run update_script.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@4@@@",
@@ -802,7 +820,7 @@
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
-        "soft_deadline": 1337001801.5
+        "soft_deadline": 1337001804.5
       }
     },
     "name": "collect presubmits.ensure fuchsia/infra/cl-util/${platform}.get packages.read ensure file",
@@ -835,7 +853,7 @@
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
-        "soft_deadline": 1337001801.5
+        "soft_deadline": 1337001804.5
       }
     },
     "name": "collect presubmits.ensure fuchsia/infra/cl-util/${platform}.install fuchsia/infra/cl-util.ensure package directory",
@@ -860,7 +878,7 @@
     "luci_context": {
       "deadline": {
         "grace_period": 30.0,
-        "soft_deadline": 1337001801.5
+        "soft_deadline": 1337001804.5
       }
     },
     "name": "collect presubmits.ensure fuchsia/infra/cl-util/${platform}.install fuchsia/infra/cl-util.ensure_installed",

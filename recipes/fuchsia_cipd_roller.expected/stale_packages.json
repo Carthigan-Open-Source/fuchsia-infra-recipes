@@ -789,6 +789,7 @@
       }
     },
     "name": "resolve common tags",
+    "timeout": 600.0,
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
       "@@@STEP_LOG_LINE@json.output@  \"version:2\"@@@",
@@ -832,6 +833,7 @@
       }
     },
     "name": "edit manifests.current version of pkgA",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@version:2@@@",
@@ -872,6 +874,7 @@
       }
     },
     "name": "edit manifests.current version of pkgA (2)",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
@@ -976,6 +979,7 @@
       }
     },
     "name": "edit manifests.current version of pkgB",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_TEXT@version:2@@@",
@@ -1016,6 +1020,7 @@
       }
     },
     "name": "edit manifests.current version of pkgB (2)",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",

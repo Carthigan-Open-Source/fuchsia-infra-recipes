@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import datetime
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
@@ -43,6 +44,9 @@ class JiriApi(recipe_api.RecipeApi):
 
     ManifestPin = ManifestPin
     Project = Project
+
+    MANIFEST_OPERATION_TIMEOUT = datetime.timedelta(minutes=5)
+    RESOLVE_TIMEOUT = datetime.timedelta(minutes=15)
 
     # If a patch fails because the specified project is not in the
     # checkout, it probably means someone triggered a builder on a CL
@@ -484,6 +488,7 @@ class JiriApi(recipe_api.RecipeApi):
                 projects=projects, packages=packages, imports=imports
             )
 
+        kwargs.setdefault("timeout", self.MANIFEST_OPERATION_TIMEOUT)
         return self._run(
             *cmd, step_test_data=lambda: self.test_api.project(test_data), **kwargs
         ).json.output
@@ -567,6 +572,7 @@ class JiriApi(recipe_api.RecipeApi):
         enable_package_lock: bool = True,
         output: config_types.Path | None = None,
         step_test_data: str | None = None,
+        **kwargs: Any,
     ) -> step_data.StepData:
         """Generate jiri lockfile in json format for <manifest ...>.
 
@@ -579,6 +585,7 @@ class JiriApi(recipe_api.RecipeApi):
           enable_package_lock (bool): whether to generate locks for packages.
           output (Path): path to the generated lockfile.
           step_test_data (str): test data for the stdout of this command.
+          kwargs (dict): Passed through to _run.
         """
         cmd = [
             "resolve",
@@ -590,12 +597,14 @@ class JiriApi(recipe_api.RecipeApi):
             cmd.extend(["-output", output])
         if manifests:
             cmd.extend(manifests)
+        kwargs.setdefault("timeout", self.RESOLVE_TIMEOUT)
         step_result = self._run(
             *cmd,
             stdout=self.m.raw_io.output_text(),
             step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
                 step_test_data
             ),
+            **kwargs,
         )
         step_result.presentation.logs["output"] = step_result.stdout.split("\n")
         return step_result
@@ -771,6 +780,7 @@ class JiriApi(recipe_api.RecipeApi):
 
         if not name:
             name = f"read manifest for {element_name}"
+        kwargs.setdefault("timeout", self.MANIFEST_OPERATION_TIMEOUT)
         kwargs.setdefault(
             "step_test_data", lambda: self.m.json.test_api.output_stream({})
         )

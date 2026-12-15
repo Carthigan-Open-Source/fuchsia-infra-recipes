@@ -233,9 +233,18 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     )
 
     # When CQ is disabled, the roller triggers and collects the extra tryjobs
-    # itself instead of relying on CQ.
+    # itself instead of relying on CQ. Verify that triggering runs under a tight
+    # deadline while collecting stays outside it with the full execution timeout.
+    def check_tryjob_deadlines(check, steps):
+        trigger_step = steps["trigger tryjobs.schedule"]
+        if check("deadline" in trigger_step.luci_context):
+            check(trigger_step.luci_context["deadline"]["soft_deadline"] <= 16 * 60)
+        collect_step = steps["collect tryjobs.collect.wait"]
+        check("deadline" not in collect_step.luci_context)
+        check(collect_step.timeout > 21 * 3600)
+
     yield (
-        api.auto_roller.test("include_tryjobs_cq_disabled")
+        api.auto_roller.test("include_tryjobs_cq_disabled", execution_timeout=22 * 3600)
         + api.auto_roller.properties(
             dry_run=True,
             include_tryjobs={"luci.fuchsia.try": ["fuchsia-coverage"]},
@@ -272,6 +281,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             ]
         )
         + api.post_check(post_process.MustRun, "trigger tryjobs", "collect tryjobs")
+        + api.post_check(check_tryjob_deadlines)
         + api.auto_roller.does_not_check_for_completion()
         + api.auto_roller.abandoned_because("dry run passed")
         + api.auto_roller.summary(r"^Dry run succeeded\.")

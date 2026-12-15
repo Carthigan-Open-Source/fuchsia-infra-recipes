@@ -449,6 +449,12 @@
     ],
     "cwd": "[START_DIR]/fuchsia-integration",
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337001803.0
+      }
+    },
     "name": "jiri project",
     "~followup_annotations": [
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
@@ -486,6 +492,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-integration/integration",
     "name": "read manifest for fuchsia",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
       "@@@STEP_LOG_LINE@json.output@{@@@",
@@ -547,6 +554,12 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337001803.0
+      }
+    },
     "name": "ensure fuchsia/infra/multi-repo-roll-resolver/${platform}.get packages.read ensure file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -574,6 +587,12 @@
       "[START_DIR]/cipd_tool/fuchsia/infra/multi-repo-roll-resolver/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337001803.0
+      }
+    },
     "name": "ensure fuchsia/infra/multi-repo-roll-resolver/${platform}.install fuchsia/infra/multi-repo-roll-resolver.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
@@ -593,6 +612,12 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337001803.0
+      }
+    },
     "name": "ensure fuchsia/infra/multi-repo-roll-resolver/${platform}.install fuchsia/infra/multi-repo-roll-resolver.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@",
@@ -624,6 +649,12 @@
       "/path/to/tmp/",
       "https://fuchsia.googlesource.com/fuchsia,123abc,fc4dc762688d2263b254208f444f5c0a4b91bc07"
     ],
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337001803.0
+      }
+    },
     "name": "resolve rolls",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@json.output@[@@@",
@@ -772,6 +803,12 @@
       "/path/to/tmp/"
     ],
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337001803.0
+      }
+    },
     "name": "get gerrit change numbers for fuchsia.ensure infra/tools/luci/gerrit/${platform}.get packages.read ensure file",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -799,6 +836,12 @@
       "[START_DIR]/cipd_tool/infra/tools/luci/gerrit/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
     ],
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337001803.0
+      }
+    },
     "name": "get gerrit change numbers for fuchsia.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure package directory",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
@@ -818,6 +861,12 @@
       "/path/to/tmp/json"
     ],
     "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337001803.0
+      }
+    },
     "name": "get gerrit change numbers for fuchsia.ensure infra/tools/luci/gerrit/${platform}.install infra/tools/luci/gerrit.ensure_installed",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@",
@@ -943,6 +992,7 @@
     ],
     "cwd": "[START_DIR]/fuchsia-integration/integration",
     "name": "roll 3e30158f2a7caccb7a9f6632a60011e7a44e1e5c.jiri edit",
+    "timeout": 300.0,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
       "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",

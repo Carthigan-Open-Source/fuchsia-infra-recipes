@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import datetime
 from collections.abc import Iterator
 from dataclasses import dataclass
 
@@ -67,6 +68,12 @@ PROPERTIES = InputProperties
 # The env var where scripts can write a file containing the
 # commit message they'd like to use with the roll.
 COMMIT_MESSAGE_FILE_ENV = "COMMIT_MESSAGE_FILE"
+
+# Default cap on script execution for roller builders when
+# `ScriptConfig.timeout_secs` is unset, so raising Buildbucket's
+# `execution_timeout` for slow dependent trybots cannot let a hung script run
+# for hours.
+ROLLER_SCRIPT_TIMEOUT = datetime.timedelta(minutes=90)
 
 
 @wrap_run_steps
@@ -176,8 +183,16 @@ def process_script(
         cipd_yaml_manifest = api.path.mkstemp("cipd_manifest")
         cmd += ["--cipd-yaml-manifest", cipd_yaml_manifest]
 
+    script_timeout: datetime.timedelta | None = None
+    if script_config.timeout_secs:
+        script_timeout = datetime.timedelta(seconds=script_config.timeout_secs)
+    elif props.attempt_roll:
+        script_timeout = ROLLER_SCRIPT_TIMEOUT
+
     api.step(
-        f"run {script_config.script}", api.resultdb.wrap(cmd, require_build_inv=False)
+        f"run {script_config.script}",
+        api.resultdb.wrap(cmd, require_build_inv=False),
+        timeout=script_timeout,
     )
 
     if script_config.upload_to_cipd:
@@ -362,6 +377,29 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + api.auto_roller.success()
         + api.step_data("read commit message file", api.file.read_text("New commit."))
+    )
+
+    yield (
+        api.test("custom_script_timeout")
+        + api.properties(
+            InputProperties(
+                script_configs=[
+                    {
+                        "script": "update.sh",
+                        "timeout_secs": 1200,
+                    }
+                ],
+                remote=remote,
+                attempt_roll=True,
+                roll_options=api.auto_roller.Options(remote=remote),
+            )
+        )
+        + api.auto_roller.success()
+        + api.step_data("read commit message file", api.file.read_text("New commit."))
+        + api.post_check(
+            lambda check, steps: check(steps["run update.sh"].timeout == 1200.0)
+        )
+        + api.post_process(post_process.DropExpectation)
     )
 
     yield (
