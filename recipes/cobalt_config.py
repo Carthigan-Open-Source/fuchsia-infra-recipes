@@ -13,7 +13,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from urllib.parse import urlparse
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.cobalt_config import InputProperties
 
@@ -40,6 +40,7 @@ from RECIPE_MODULES.recipe_engine import (
 class DEPS(recipe_api.RecipeScriptApi):
     build: build_module.API
     buildbucket: buildbucket_module.API
+    buildbucket_util: buildbucket_util_module.API
     checkout: checkout_module.API
     context: context_module.API
     jiri: jiri_module.API
@@ -54,6 +55,7 @@ class DEPS(recipe_api.RecipeScriptApi):
 class TEST_DEPS(recipe_test_api.RecipeTestApi):
     buildbucket_util: buildbucket_util_module.TEST_API
     properties: properties_module.TEST_API
+    raw_io: raw_io_module.TEST_API
 
 
 PROPERTIES = InputProperties
@@ -140,7 +142,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
                 stdout=api.raw_io.output_text(),
             ).stdout
 
-        api.step(
+        ret = api.step(
             "validate change",
             [
                 build_results.tool("config_change_validator"),
@@ -151,7 +153,19 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
                 "--commit_msg",
                 commit_msg,
             ],
+            ok_ret="any",
+            stderr=api.raw_io.output_text(name="stderr", add_output_log=True),
         )
+        if ret.retcode:
+            ret.presentation.status = api.step.FAILURE
+            stderr = (ret.stderr or "").strip() or f"exited with code {ret.retcode}"
+            raise api.step.StepFailure(
+                "`config_change_validator` failed:\n\n"
+                + api.buildbucket_util.summary_message(
+                    stderr,
+                    truncation_message="(truncated, see stderr for full output)",
+                )
+            )
 
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
@@ -174,4 +188,29 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "cq_try_not_cobalt_config", tryjob=True, repo="cobalt"
         )
         + properties()
+    )
+    yield (
+        api.buildbucket_util.test(
+            "validate_change_failure",
+            tryjob=True,
+            repo="cobalt-registry",
+            status="FAILURE",
+        )
+        + properties()
+        + api.step_data(
+            "validate change",
+            retcode=1,
+            stderr=api.raw_io.output_text(
+                "the compiled registry changed, but the change asked for no change "
+                "(COBALT_ASSERT_EQUAL_REGISTRY or --assert_equal). Changed:\n"
+                "  fuchsia/devel_project metric error_occurred2 (id 2): meta_data\n"
+            ),
+        )
+        + api.post_check(post_process.StatusFailure)
+        + api.post_check(
+            post_process.SummaryMarkdownRE,
+            r"(?s)`config_change_validator` failed:.*the compiled registry changed.*"
+            r"fuchsia/devel_project metric error_occurred2 \(id 2\): meta_data",
+        )
+        + api.post_process(post_process.DropExpectation)
     )

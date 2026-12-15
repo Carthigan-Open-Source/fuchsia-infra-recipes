@@ -3916,7 +3916,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "validate change"
+    "name": "validate change",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
   },
   {
     "cmd": [
@@ -4051,7 +4054,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "validate change (2)"
+    "name": "validate change (2)",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
   },
   {
     "name": "$result"

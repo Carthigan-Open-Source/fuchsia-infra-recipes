@@ -3916,7 +3916,10 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "validate change"
+    "name": "validate change",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
   },
   {
     "name": "$result"
