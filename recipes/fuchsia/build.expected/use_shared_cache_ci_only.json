@@ -279,7 +279,7 @@
       "--builder-name",
       "builder",
       "--max-retained-generations",
-      "2"
+      "1"
     ],
     "infra_step": true,
     "luci_context": {
@@ -6662,7 +6662,7 @@
       "--builder-name",
       "builder",
       "--max-retained-generations",
-      "2"
+      "1"
     ],
     "infra_step": true,
     "luci_context": {

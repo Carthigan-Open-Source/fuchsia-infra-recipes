@@ -131,7 +131,7 @@
       "--builder-name",
       "fake.x64-asan-subbuild",
       "--max-retained-generations",
-      "2"
+      "1"
     ],
     "infra_step": true,
     "name": "test mount shared cache.mount cache directory",
@@ -176,7 +176,7 @@
       "--builder-name",
       "fake.x64-asan-subbuild",
       "--max-retained-generations",
-      "2"
+      "1"
     ],
     "infra_step": true,
     "name": "test save cache entry.delete old cache entries",
@@ -244,7 +244,7 @@
       "--builder-name",
       "fake.x64-asan-subbuild",
       "--max-retained-generations",
-      "2"
+      "1"
     ],
     "infra_step": true,
     "name": "test save cache entry ci only.delete old cache entries",
@@ -282,7 +282,7 @@
       "--zones",
       "zone-a,zone-b",
       "--max-retained-generations",
-      "2"
+      "1"
     ],
     "infra_step": true,
     "name": "test delete old cache entries",
@@ -334,7 +334,7 @@
       "--cache-key",
       "board=x64/product=core/variants=asan",
       "--max-retained-generations",
-      "2"
+      "1"
     ],
     "infra_step": true,
     "name": "test mount shared cache with key.mount cache directory",
@@ -383,7 +383,7 @@
       "--cache-key",
       "board=x64/product=core/variants=asan",
       "--max-retained-generations",
-      "2"
+      "1"
     ],
     "infra_step": true,
     "name": "test save cache entry with key.delete old cache entries",
@@ -401,7 +401,7 @@
       "--cache-key",
       "board=x64/product=core/variants=asan",
       "--max-retained-generations",
-      "2"
+      "1"
     ],
     "infra_step": true,
     "name": "test delete old cache entries for builder and key",
@@ -433,7 +433,7 @@
       "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
       "delete-old-cache-entries",
       "--max-retained-generations",
-      "2"
+      "1"
     ],
     "infra_step": true,
     "name": "test delete old cache entries default",
@@ -446,7 +446,7 @@
       "--builder-name",
       "fake-builder",
       "--max-retained-generations",
-      "2"
+      "1"
     ],
     "infra_step": true,
     "name": "test delete old cache entries for builder",

@@ -693,7 +693,7 @@ class GCEDiskManager(recipe_api.RecipeApi):
         step_name: str,
         builder_name: str,
         cache_key: str | None = None,
-        max_retained_generations: int | None = 2,
+        max_retained_generations: int | None = 1,
         timeout: int | None = None,
         allow_sticky_reuse: bool | None = None,
         integration_remote: str | None = None,
@@ -883,7 +883,7 @@ class GCEDiskManager(recipe_api.RecipeApi):
         zones: Sequence[str] | None = None,
         builder_name: str | None = None,
         cache_key: str | None = None,
-        max_retained_generations: int | None = 2,
+        max_retained_generations: int | None = 1,
         timeout: int | None = None,
     ) -> step_data.StepData:
         if timeout is None:

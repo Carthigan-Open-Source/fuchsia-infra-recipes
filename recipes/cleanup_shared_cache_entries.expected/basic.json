@@ -93,7 +93,7 @@
       "--zones",
       "zone-a,zone-b",
       "--max-retained-generations",
-      "2"
+      "1"
     ],
     "infra_step": true,
     "name": "delete old cache entries",

@@ -280,7 +280,7 @@
       "--cache-key",
       "board=x64/product=core/variants=asan",
       "--max-retained-generations",
-      "2"
+      "1"
     ],
     "infra_step": true,
     "luci_context": {
@@ -6667,7 +6667,7 @@
       "--cache-key",
       "board=x64/product=core/variants=asan",
       "--max-retained-generations",
-      "2"
+      "1"
     ],
     "infra_step": true,
     "luci_context": {
