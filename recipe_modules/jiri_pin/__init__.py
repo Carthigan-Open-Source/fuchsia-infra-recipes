@@ -13,6 +13,7 @@ from RECIPE_MODULES.fuchsia import (
     jiri as jiri_module,
     sso as sso_module,
 )
+from RECIPE_MODULES.recipe_engine import step as step_module
 
 from .api import JiriPinApi as API
 
@@ -22,6 +23,7 @@ class DEPS(recipe_api.RecipeScriptApi):
     git: git_module.API
     jiri: jiri_module.API
     sso: sso_module.API
+    step: step_module.API
 
 
 __all__ = ["API", "DEPS"]

@@ -28,6 +28,10 @@ from PB.recipe_modules.fuchsia.gerrit_dependency_satisfy.tests.full import (
 from RECIPE_MODULES.fuchsia import (
     gerrit_auto_submit as gerrit_auto_submit_module,
     gerrit_dependency_satisfy as gerrit_dependency_satisfy_module,
+    git as git_module,
+    gitiles as gitiles_module,
+    jiri as jiri_module,
+    tree_status as tree_status_module,
 )
 from RECIPE_MODULES.fuchsia.gerrit_dependency_satisfy.api import (
     BAD_DEPENDS_ON_MAYBE_TRANSIENT_TAG,
@@ -37,8 +41,10 @@ from RECIPE_MODULES.fuchsia.gerrit_dependency_satisfy.api import (
 from RECIPE_MODULES.recipe_engine import (
     buildbucket as buildbucket_module,
     json as json_module,
+    luci_config as luci_config_module,
     properties as properties_module,
     proto as proto_module,
+    raw_io as raw_io_module,
 )
 
 
@@ -51,9 +57,15 @@ class DEPS(recipe_api.RecipeScriptApi):
 class TEST_DEPS(recipe_test_api.RecipeTestApi):
     buildbucket: buildbucket_module.TEST_API
     gerrit_auto_submit: gerrit_auto_submit_module.TEST_API
+    git: git_module.TEST_API
+    gitiles: gitiles_module.TEST_API
+    jiri: jiri_module.TEST_API
     json: json_module.TEST_API
+    luci_config: luci_config_module.TEST_API
     properties: properties_module.TEST_API
     proto: proto_module.TEST_API
+    raw_io: raw_io_module.TEST_API
+    tree_status: tree_status_module.TEST_API
 
 
 INLINE_PROPERTIES_PROTO = """
@@ -81,9 +93,28 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
 
 
 def set_review_for_change(
+    check: Any,
+    steps: dict[str, Any],
+    step_name: str,
+    change_id: str,
+    *,
+    labels: dict[str, int] | None = None,
+    revision_id: str | None = None,
+) -> None:
+    """Checks that a `gerrit set-review` step targets the given change (and labels)."""
+    cmd = steps[step_name].cmd
+    input_json = json.loads(cmd[cmd.index("-input") + 1])
+    check(input_json["change_id"] == change_id)
+    if labels is not None:
+        check(input_json["input"]["labels"] == labels)
+    if revision_id is not None:
+        check(input_json["revision_id"] == revision_id)
+
+
+def submit_for_change(
     check: Any, steps: dict[str, Any], step_name: str, change_id: str
 ) -> None:
-    """Checks that a `gerrit set-review` step targets the given change."""
+    """Checks that a `gerrit submit` step targets the given change."""
     cmd = steps[step_name].cmd
     input_json = json.loads(cmd[cmd.index("-input") + 1])
     check(input_json["change_id"] == change_id)
@@ -158,6 +189,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         expect_tryjob_lookup: bool = True,
         allowed_reuse_modes: Sequence[str] | None = None,
         tryjob_builder: str | None = None,
+        force_tryjob_lookup: bool = False,
+        iteration: int | None = None,
+        mode: str = "",
     ) -> recipe_test_api.TestData:
         tryjob_invocations = [
             api.gerrit_auto_submit.tryjob_invocation(
@@ -173,6 +207,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                     status=(
                         run_pb.Run.SUCCEEDED if cv_runs_succeed else run_pb.Run.FAILED
                     ),
+                    mode=mode,
                     start_time=timestamp_pb2.Timestamp(
                         seconds=4063228217
                     ),  # 2099-05-25 02:30:17+00:00
@@ -199,19 +234,19 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 )
         else:
             runs = []
-        prefix = f"{gerrit_host}.change {parent_change_id}"
+        iter_prefix = f"{iteration}." if iteration is not None else ""
+        prefix = f"{iter_prefix}{gerrit_host}.change {parent_change_id}"
         data = api.step_data(
             f"{prefix}.fetch {cv_project} CV status for {dep_host}-review.googlesource.com/{change_id}.request page 1",
             stdout=api.proto.output(service_runs_pb.SearchRunsResponse(runs=runs)),
         )
         # The tryjobs are only looked up for a passing run on the latest
-        # patchset when tryjob reuse is allowed.
+        # patchset when tryjob reuse is allowed (or when reuse is not required).
         if (
             expect_tryjob_lookup
             and has_runs
             and cv_runs_succeed
-            and patchset == 2
-            and not tryjob_disable_reuse
+            and (force_tryjob_lookup or (patchset == 2 and not tryjob_disable_reuse))
         ):
             step_name = f"{prefix}.get tryjobs for {change_id}"
             if tryjob_lookup_error:
@@ -1660,8 +1695,8 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
     )
 
-    # The repo group would allow this circular dependency, but
-    # disable_atomic_commits takes precedence.
+    # Both a repo group and a source-dest pin_config roller would allow this
+    # circular dependency, but disable_atomic_commits takes precedence over both.
     yield (
         api.test("test_atomic_changes_disabled")
         + options(
@@ -1673,6 +1708,17 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                         "https://other.googlesource.com/myProject",
                     ]
                 )
+            ],
+            rollers=[
+                gds_options.Options.Roller(
+                    source_repo="https://fuchsia.googlesource.com/myProject",
+                    dest_repo="https://other.googlesource.com/myProject",
+                    pin_config=gds_options.Options.PinConfig(
+                        manifest="manifests/third_party/all",
+                        element_type="project",
+                        element_name="myProject",
+                    ),
+                ),
             ],
         )
         + change_query_test_data(
@@ -1693,6 +1739,8 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.post_process(
             post_process.DoesNotRun,
             "other.change myProject~3965.set Dependencies-Satisfied +1",
+            "other.change myProject~3965.fetch dest change details",
+            "other.change myProject~3965.submit source change",
         )
         + api.post_process(
             post_process.DoesNotRun,
@@ -2987,5 +3035,1470 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             post_process.SummaryMarkdownRE,
             "must set both host and project",
         )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    dest_cid = "I8473b95934b5732ac55d26311a706c9c2bde9939"
+    source_cid = "I12345"
+    dest_rev = "27cc4558b5a3d3387dd11ee2df7a117e7e581822"
+    source_rev = "deadbeef1234567890abcdef1234567890abcdef"
+    merged_source_rev = "cafebabe9876543210fedcba9876543210fedcba"
+    old_pin_rev = "1111222233334444555566667777888899990000"
+    dest_prefix = "fuchsia.change fuchsia~3965"
+    dest_tree_nest = f"{dest_prefix}.check tree status for fuchsia/3965"
+    source_tree_nest = f"{dest_prefix}.check tree status for fuchsia/13532"
+
+    mock_cq_cfg = (
+        "config_groups {\n"
+        '  name: "fuchsia"\n'
+        "  verifiers {\n"
+        '    tree_status { tree_name: "fuchsia" }\n'
+        '    tryjob { builders { disable_reuse_footers: "Depends-On" } }\n'
+        "  }\n"
+        "}\n"
+        "config_groups {\n"
+        '  name: "no-tree-group"\n'
+        "}\n"
+    )
+
+    def source_dest_options(
+        *,
+        element_type: str = "project",
+        update_submodule: bool = True,
+        send_comment: bool = True,
+        dry_run: bool = False,
+        repeat_duration_seconds: int = 0,
+        extra_rollers: Sequence[gds_options.Options.Roller] = (),
+    ) -> recipe_test_api.TestData:
+        return api.properties(
+            InputProperties(
+                gerrit_dependency_satisfy_options=gds_options.Options(
+                    gerrit_hosts=[
+                        "fuchsia-review.googlesource.com",
+                        "other-review.googlesource.com",
+                    ],
+                    repeat_duration_seconds=repeat_duration_seconds,
+                    rollers=[
+                        # A co-existing non-pin_config roller on the same edge
+                        # (e.g. bazel_git_roller) must not interfere with the
+                        # unique pin_config roller.
+                        gds_options.Options.Roller(
+                            source_repo="https://fuchsia.googlesource.com/third_party/luci-go",
+                            dest_repo="https://fuchsia.googlesource.com/fuchsia",
+                            builder="luci-go-bazel-roller",
+                        ),
+                        gds_options.Options.Roller(
+                            source_repo="https://fuchsia.googlesource.com/third_party/luci-go",
+                            dest_repo="https://fuchsia.googlesource.com/fuchsia",
+                            pin_config=gds_options.Options.PinConfig(
+                                manifest="manifests/third_party/all",
+                                element_type=element_type,
+                                element_name="third_party/luci-go",
+                                update_submodule=update_submodule,
+                                send_comment=send_comment,
+                            ),
+                        ),
+                        *extra_rollers,
+                    ],
+                ),
+                dry_run=dry_run,
+            )
+        )
+
+    def dest_change_dict(
+        *,
+        status: str = "NEW",
+        auto_submit: bool = True,
+        mega_cq: bool = False,
+        current_revision: str = dest_rev,
+        current_revision_number: int = 2,
+        submit_requirements: list[dict[str, Any]] | None = None,
+        extra_footers: str = "",
+        trailing_text: str = "",
+    ) -> dict[str, Any]:
+        message = (
+            "Update dest feature\n\n"
+            "Bug: 123456\n"
+            f"Depends-on: fuchsia:{source_cid}\n"
+            f"{extra_footers}"
+            f"Change-Id: {dest_cid}\n"
+            f"{trailing_text}"
+        )
+        labels: dict[str, Any] = {
+            "Fuchsia-Auto-Submit": (
+                {"approved": {"_account_id": 3873}} if auto_submit else {}
+            ),
+        }
+        if mega_cq:
+            labels["Mega-CQ"] = {"approved": {"_account_id": 3873}}
+        revisions: dict[str, Any] = {
+            current_revision: {
+                "_number": current_revision_number,
+                "kind": "REWORK",
+                "ref": f"refs/changes/65/3965/{current_revision_number}",
+                "commit": {"message": message},
+            }
+        }
+        if submit_requirements is None:
+            submit_requirements = [
+                {"status": "UNSATISFIED", "name": "Dependencies-Satisfied"},
+                {"status": "SATISFIED", "name": "Review-Enforcement"},
+            ]
+        return {
+            "id": "fuchsia~3965",
+            "change_id": dest_cid,
+            "owner": {"_account_id": 3873},
+            "branch": "main",
+            "project": "fuchsia",
+            "_number": 3965,
+            "status": status,
+            "current_revision": current_revision,
+            "current_revision_number": current_revision_number,
+            "revisions": revisions,
+            "labels": labels,
+            "submit_requirements": submit_requirements,
+            "messages": [
+                {"_revision_number": n} for n in range(1, current_revision_number + 1)
+            ],
+        }
+
+    def source_change_dict(
+        *,
+        status: str = "NEW",
+        auto_submit: bool = True,
+        current_revision: str = source_rev,
+        submit_requirements: list[dict[str, Any]] | None = None,
+    ) -> dict[str, Any]:
+        message = (
+            "Update luci-go source\n\n"
+            "Bug: 123456\n"
+            f"Depends-on: fuchsia:{dest_cid}\n"
+            f"Change-Id: {source_cid}\n"
+        )
+        if submit_requirements is None:
+            submit_requirements = [
+                {"status": "UNSATISFIED", "name": "Dependencies-Satisfied"},
+                {"status": "SATISFIED", "name": "Code-Review"},
+            ]
+        return {
+            "id": "third_party%2Fluci-go~13532",
+            "change_id": source_cid,
+            "owner": {"_account_id": 3873},
+            "branch": "main",
+            "project": "third_party/luci-go",
+            "_number": 13532,
+            "status": status,
+            "current_revision": current_revision,
+            "current_revision_number": 2,
+            "revisions": {
+                current_revision: {
+                    "_number": 2,
+                    "kind": "REWORK",
+                    "ref": "refs/changes/32/13532/2",
+                    "commit": {"message": message},
+                }
+            },
+            "labels": {
+                "Fuchsia-Auto-Submit": (
+                    {"approved": {"_account_id": 3873}} if auto_submit else {}
+                ),
+            },
+            "submit_requirements": submit_requirements,
+            "messages": [{"_revision_number": 1}, {"_revision_number": 2}],
+        }
+
+    def source_dest_base_data(
+        *,
+        dest_status: str = "NEW",
+        source_status: str = "NEW",
+        dest_auto_submit: bool = True,
+        source_auto_submit: bool = True,
+        dest_mega_cq: bool = False,
+        current_revision: str = dest_rev,
+        current_revision_number: int = 2,
+        dest_submit_requirements: list[dict[str, Any]] | None = None,
+        source_submit_requirements: list[dict[str, Any]] | None = None,
+        extra_footers: str = "",
+        trailing_text: str = "",
+        include_dest_details: bool = True,
+        include_cv: bool = True,
+        dest_cv_patchset: int = 2,
+        dest_cv_mode: str = "DRY_RUN",
+        source_cv_mode: str = "DRY_RUN",
+        dest_cv_tryjob_create_time: datetime.datetime = DEFAULT_TRYJOB_CREATE_TIME,
+        dest_cv_disable_reuse: bool = False,
+        include_tree: bool = True,
+        tree_state: str = "OPEN",
+        include_pin_read: bool = False,
+        manifest_old_rev: str = old_pin_rev,
+        include_submodule: bool = False,
+        element_type: str = "project",
+        update_submodule: bool = True,
+        send_comment: bool = True,
+        dry_run: bool = False,
+        repeat_duration_seconds: int = 0,
+    ) -> recipe_test_api.TestData:
+        d_dict = dest_change_dict(
+            status=dest_status,
+            auto_submit=dest_auto_submit,
+            mega_cq=dest_mega_cq,
+            current_revision=current_revision,
+            current_revision_number=current_revision_number,
+            submit_requirements=dest_submit_requirements,
+            extra_footers=extra_footers,
+            trailing_text=trailing_text,
+        )
+        s_dict = source_change_dict(
+            status=source_status,
+            auto_submit=source_auto_submit,
+            submit_requirements=source_submit_requirements,
+        )
+        data = source_dest_options(
+            element_type=element_type,
+            update_submodule=update_submodule,
+            send_comment=send_comment,
+            dry_run=dry_run,
+            repeat_duration_seconds=repeat_duration_seconds,
+        )
+        iterations = [0, 1] if repeat_duration_seconds else [None]
+        for iteration in iterations:
+            iter_prefix = f"{iteration}." if iteration is not None else ""
+            d_prefix = f"{iter_prefix}{dest_prefix}"
+            tree_nest = f"{d_prefix}.check tree status for fuchsia/3965"
+            data += api.step_data(
+                f"{iter_prefix}fuchsia.get changes", api.json.output([d_dict])
+            ) + api.step_data(
+                f"{d_prefix}.get dependency status for fuchsia:{source_cid}",
+                api.json.output([s_dict]),
+            )
+            if include_dest_details:
+                data += api.step_data(
+                    f"{d_prefix}.fetch dest change details",
+                    api.json.output(d_dict),
+                )
+            if include_cv:
+                # `gerrit_auto_submit` caches tryjob builds in memory across
+                # polling iterations, so Buildbucket is only queried once.
+                expect_tryjob_lookup = iteration in (None, 0)
+                data += fetch_cv_run_test_data(
+                    "fuchsia",
+                    "3965",
+                    "fuchsia~3965",
+                    patchset=dest_cv_patchset,
+                    mode=dest_cv_mode,
+                    tryjob_create_time=dest_cv_tryjob_create_time,
+                    tryjob_disable_reuse=dest_cv_disable_reuse,
+                    expect_tryjob_lookup=expect_tryjob_lookup,
+                    force_tryjob_lookup=dest_cv_disable_reuse,
+                    iteration=iteration,
+                )
+                if source_status != "MERGED":
+                    data += fetch_cv_run_test_data(
+                        "fuchsia",
+                        "13532",
+                        "fuchsia~3965",
+                        mode=source_cv_mode,
+                        expect_tryjob_lookup=expect_tryjob_lookup,
+                        iteration=iteration,
+                    )
+            if include_tree:
+                if iteration in (None, 0):
+                    data += api.luci_config.mock_config(
+                        "turquoise",
+                        "commit-queue.cfg",
+                        mock_cq_cfg,
+                        nesting=tree_nest,
+                    )
+                data += api.tree_status.get(
+                    prefix=tree_nest,
+                    state=tree_state,
+                )
+        submodule_list_output = (
+            "submodule.third_party/luci-go.path=third_party/luci-go\n"
+            "submodule.third_party/luci-go.url="
+            "https://fuchsia.googlesource.com/third_party/luci-go\n"
+            "submodule.third_party/luci-go-other.path=third_party/luci-go-other\n"
+            "submodule.third_party/luci-go-other.url="
+            "https://fuchsia.googlesource.com/third_party/luci-go\n"
+        )
+        if include_pin_read or include_submodule:
+            manifest_element: dict[str, Any] = {
+                "name": "third_party/luci-go",
+                "remote": "https://fuchsia.googlesource.com/third_party/luci-go",
+            }
+            if manifest_old_rev:
+                manifest_element["revision"] = manifest_old_rev
+            if element_type == "project":
+                manifest_element["path"] = "third_party/luci-go"
+            data += api.jiri.read_manifest_element(
+                "third_party/luci-go",
+                manifest_element,
+                step_name=f"{dest_prefix}.checkout dest change.read manifest element",
+            )
+            if update_submodule:
+                data += api.git.list_submodules(
+                    f"{dest_prefix}.checkout dest change.list submodules",
+                    submodule_list_output,
+                )
+        if include_submodule:
+            # Include two submodules sharing the same remote URL to verify
+            # `submodule_path` from the manifest disambiguates them.
+            data += api.git.list_submodules(
+                f"{dest_prefix}.update dest pin.list submodules",
+                submodule_list_output,
+            )
+        return data
+
+    def check_commit_message(
+        check: Any,
+        steps: dict[str, Any],
+        step_name: str,
+        *,
+        expect_rolled: bool,
+        expected_old_rev: str = old_pin_rev,
+        expected_new_rev: str = source_rev,
+    ) -> None:
+        cmd = steps[step_name].cmd
+        msg = cmd[cmd.index("-m") + 1]
+        if expect_rolled:
+            check(
+                "Rolled-Repo: https://fuchsia.googlesource.com/third_party/luci-go\n"
+                f"Rolled-Commits: {expected_old_rev[:14]}..{expected_new_rev[:14]}\n"
+                f"Change-Id: {dest_cid}" in msg
+            )
+            check(
+                msg.count(
+                    "Rolled-Repo: https://fuchsia.googlesource.com/third_party/luci-go"
+                )
+                == 1
+            )
+        else:
+            check("Rolled-Repo:" not in msg)
+
+    yield (
+        api.test("source_dest_atomic_happy_path")
+        + source_dest_base_data(
+            include_submodule=True,
+            # Trailing whitespace-only paragraph must not split Rolled-* footers
+            # into a separate paragraph after Change-Id.
+            trailing_text="\n   \n",
+        )
+        + api.step_data(
+            f"{dest_prefix}.fetch merged source change",
+            api.json.output(
+                source_change_dict(status="MERGED", current_revision=merged_source_rev)
+            ),
+        )
+        + api.post_process(
+            post_process.MustRun,
+            source_tree_nest,
+            f"{dest_prefix}.fetch source change details",
+            f"{dest_prefix}.checkout dest change.jiri init",
+            f"{dest_prefix}.checkout dest change.checkout",
+            f"{dest_prefix}.checkout dest change.get rebased dest commit message",
+            f"{dest_prefix}.checkout dest change.checkout dest branch base",
+            f"{dest_prefix}.checkout dest change.read manifest element",
+            f"{dest_prefix}.checkout dest change.restore rebased dest",
+            f"{dest_prefix}.checkout dest change.list submodules",
+            f"{dest_prefix}.verify dest unchanged before source submit",
+            f"{dest_prefix}.verify source unchanged before source submit",
+            f"{dest_prefix}.set Dependencies-Satisfied +1",
+            f"{dest_prefix}.submit source change",
+            f"{dest_prefix}.fetch merged source change",
+            f"{dest_prefix}.check source commit ahead of pin",
+            f"{dest_prefix}.update dest pin.jiri edit",
+            f"{dest_prefix}.update dest pin.list submodules",
+            f"{dest_prefix}.update dest pin.update submodule revision",
+            f"{dest_prefix}.update dest pin.git add",
+            f"{dest_prefix}.update dest pin.git commit",
+            f"{dest_prefix}.update dest pin.verify dest unchanged before pin push",
+            f"{dest_prefix}.update dest pin.git push",
+            f"{dest_prefix}.remove pin checkout",
+            f"{dest_prefix}.submit dest change",
+        )
+        + api.post_process(
+            set_review_for_change,
+            f"{dest_prefix}.set Dependencies-Satisfied +1",
+            "third_party/luci-go~13532",
+            labels={"Dependencies-Satisfied": 1},
+            revision_id=source_rev,
+        )
+        + api.post_process(
+            submit_for_change,
+            f"{dest_prefix}.submit source change",
+            "third_party/luci-go~13532",
+        )
+        + api.post_process(
+            submit_for_change,
+            f"{dest_prefix}.submit dest change",
+            "fuchsia~3965",
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            f"{dest_prefix}.update dest pin.jiri edit",
+            [
+                "-project",
+                f"third_party/luci-go={merged_source_rev}",
+                "manifests/third_party/all",
+            ],
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            f"{dest_prefix}.update dest pin.update submodule revision",
+            [
+                "update-index",
+                "--cacheinfo",
+                f"160000,{merged_source_rev},third_party/luci-go",
+            ],
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            f"{dest_prefix}.update dest pin.git add",
+            ["--", "manifests/third_party/all"],
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            f"{dest_prefix}.update dest pin.git commit",
+            ["--amend", "--allow-empty", "--no-verify"],
+        )
+        + api.post_process(
+            check_commit_message,
+            f"{dest_prefix}.update dest pin.git commit",
+            expect_rolled=True,
+            expected_new_rev=merged_source_rev,
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            f"{dest_prefix}.update dest pin.git push",
+            [
+                "--push-option",
+                "nokeycheck",
+                "origin",
+                "HEAD:refs/for/main%l=Dependencies-Satisfied+1,notify=NONE",
+            ],
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("source_dest_atomic_dry_run")
+        + source_dest_base_data(dry_run=True)
+        + api.post_process(
+            post_process.MustRun,
+            f"{dest_prefix}.dry run, skipping source-dest atomic submission",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.checkout dest change",
+            f"{dest_prefix}.set Dependencies-Satisfied +1",
+            f"{dest_prefix}.submit source change",
+            f"{dest_prefix}.update dest pin",
+            f"{dest_prefix}.submit dest change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Also exercises tryjob disable_reuse=True (source-dest submits directly
+    # without handing off to CQ+2, so disable_reuse must not pause submission).
+    yield (
+        api.test("source_dest_atomic_import_source_already_merged")
+        + source_dest_base_data(
+            source_status="MERGED",
+            element_type="import",
+            update_submodule=False,
+            send_comment=False,
+            dest_cv_disable_reuse=True,
+            include_tree=False,
+            include_pin_read=True,
+        )
+        + api.luci_config.mock_config(
+            "turquoise",
+            "commit-queue.cfg",
+            mock_cq_cfg,
+            nesting=dest_tree_nest,
+        )
+        # Match a real CQ config group without a tree_status verifier (`None`).
+        + api.step_data(
+            f"{dest_tree_nest}.match-config",
+            api.raw_io.stream_output_text("  Matched: no-tree-group\n"),
+        )
+        + api.post_process(
+            post_process.MustRun,
+            f"{dest_prefix}.update dest pin.git push",
+            f"{dest_prefix}.submit dest change",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_tree_nest}.get current tree status",
+            f"{dest_prefix}.send tryjob reuse disabled comment",
+            f"{dest_prefix}.submit source change",
+            f"{dest_prefix}.fetch merged source change",
+            f"{dest_prefix}.update dest pin.update submodule revision",
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            f"{dest_prefix}.update dest pin.jiri edit",
+            [
+                "-import",
+                f"third_party/luci-go={source_rev}",
+                "manifests/third_party/all",
+            ],
+        )
+        + api.post_process(
+            check_commit_message,
+            f"{dest_prefix}.update dest pin.git commit",
+            expect_rolled=False,
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Intermediate commits between old_rev and source_merged_sha were not tested
+    # by CV: upload the pin with DS+1 and hand off to auto-submit/CQ rather than
+    # directly submitting untested source commits.
+    yield (
+        api.test("source_dest_atomic_intermediate_source_commits_hand_off")
+        + source_dest_base_data(include_submodule=True)
+        + api.gitiles.log(
+            f"{dest_prefix}.check source commit ahead of pin",
+            "intermediate",
+            n=2,
+        )
+        + api.post_process(
+            post_process.MustRun,
+            f"{dest_prefix}.update dest pin.git push",
+            f"{dest_prefix}.intermediate source commits found, handing off to CQ",
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            f"{dest_prefix}.update dest pin.git push",
+            [
+                "--push-option",
+                "nokeycheck",
+                "origin",
+                "HEAD:refs/for/main%l=Dependencies-Satisfied+1,notify=NONE",
+            ],
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.submit dest change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("source_dest_atomic_dest_already_merged")
+        + source_dest_options()
+        + api.step_data(
+            "fuchsia.get changes",
+            api.json.output([source_change_dict(status="NEW")]),
+        )
+        + api.step_data(
+            f"fuchsia.change third_party/luci-go~13532.get dependency status for fuchsia:{dest_cid}",
+            api.json.output([dest_change_dict(status="MERGED")]),
+        )
+        + api.post_process(
+            set_review_for_change,
+            "fuchsia.change third_party/luci-go~13532.set Dependencies-Satisfied +1",
+            "third_party/luci-go~13532",
+            labels={"Dependencies-Satisfied": 1},
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "fuchsia.change third_party/luci-go~13532.fetch dest change details",
+            "fuchsia.change third_party/luci-go~13532.submit source change",
+            "fuchsia.change third_party/luci-go~13532.update dest pin",
+            "fuchsia.change third_party/luci-go~13532.submit dest change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("source_dest_atomic_abandoned_partner")
+        + source_dest_base_data(
+            source_status="ABANDONED",
+            include_dest_details=False,
+            include_cv=False,
+            include_tree=False,
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            dest_prefix,
+            "paired change abandoned",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.submit source change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("source_dest_atomic_not_ready")
+        + source_dest_base_data(
+            source_auto_submit=False,
+            include_dest_details=False,
+            include_cv=False,
+            include_tree=False,
+        )
+        + api.post_process(
+            post_process.MustRun,
+            f"{dest_prefix}.send auto-submit comments",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.fetch dest change details",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("source_dest_atomic_merge_conflict")
+        + source_dest_base_data(
+            include_dest_details=False,
+            include_cv=False,
+            include_tree=False,
+        )
+        + mergeable_test_data("fuchsia~3965", False, gerrit_host="fuchsia")
+        + api.step_data(f"{dest_prefix}.rebase", retcode=1)
+        + api.post_process(
+            post_process.MustRun,
+            f"{dest_prefix}.send merge conflict comment",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.submit source change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("source_dest_atomic_fetch_details_fails")
+        + source_dest_base_data(
+            include_dest_details=False,
+            include_cv=False,
+            include_tree=False,
+        )
+        + api.step_data(f"{dest_prefix}.fetch dest change details", retcode=1)
+        + api.step_data(f"{dest_prefix}.fetch dest change details (2)", retcode=1)
+        + api.step_data(f"{dest_prefix}.fetch dest change details (3)", retcode=1)
+        + api.post_process(
+            post_process.StepTextEquals,
+            dest_prefix,
+            "failed to fetch details for fuchsia-review.googlesource.com/3965",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.submit source change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("source_dest_atomic_dest_changed_during_check")
+        + source_dest_base_data(
+            include_dest_details=False,
+            include_cv=False,
+            include_tree=False,
+        )
+        + api.step_data(
+            f"{dest_prefix}.fetch dest change details",
+            api.json.output(
+                dest_change_dict(
+                    current_revision="9999999999999999999999999999999999999999"
+                )
+            ),
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            dest_prefix,
+            "dest change updated during check; retrying",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.submit source change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("source_dest_atomic_cv_pending")
+        + source_dest_base_data(include_cv=False, include_tree=False)
+        + fetch_cv_run_test_data("fuchsia", "3965", "fuchsia~3965", mode="DRY_RUN")
+        + fetch_cv_run_test_data("fuchsia", "13532", "fuchsia~3965", has_runs=False)
+        + api.post_process(
+            set_review_for_change,
+            f"{dest_prefix}.set CQ +1",
+            "third_party/luci-go~13532",
+            labels={"Commit-Queue": 1},
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.submit source change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Runs two polling iterations to verify the CQ config cache avoids
+    # re-running `match-config` on iteration 1 while tree status still
+    # refreshes each iteration.
+    yield (
+        api.test("source_dest_atomic_tree_closed")
+        + source_dest_base_data(tree_state="CLOSED", repeat_duration_seconds=20)
+        + api.post_process(
+            post_process.MustRun,
+            f"0.{dest_tree_nest}.match-config",
+            f"0.{dest_tree_nest}.get current tree status",
+            f"1.{dest_tree_nest}.get current tree status",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"1.{dest_tree_nest}.match-config",
+            f"0.{dest_prefix}.submit source change",
+            f"1.{dest_prefix}.submit source change",
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            f"0.{dest_prefix}",
+            "tree for fuchsia is closed",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Runs two iterations to verify `cache_unmatched=False` retries failed
+    # `match-config` lookups instead of permanently caching the failure.
+    yield (
+        api.test("source_dest_atomic_no_cq_config_group")
+        + source_dest_base_data(include_tree=False, repeat_duration_seconds=20)
+        + api.luci_config.mock_config(
+            "turquoise",
+            "commit-queue.cfg",
+            mock_cq_cfg,
+            nesting=f"0.{dest_tree_nest}",
+        )
+        + api.step_data(f"0.{dest_tree_nest}.match-config", retcode=1)
+        + api.step_data(f"1.{dest_tree_nest}.match-config", retcode=1)
+        + api.post_process(
+            post_process.MustRun,
+            f"0.{dest_tree_nest}.match-config",
+            f"1.{dest_tree_nest}.match-config",
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            f"0.{dest_prefix}",
+            "no CQ config group matched for fuchsia-review.googlesource.com/3965",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"0.{dest_prefix}.submit source change",
+            f"1.{dest_prefix}.submit source change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("source_dest_atomic_checkout_fails")
+        + source_dest_base_data()
+        + api.step_data(
+            f"{dest_prefix}.checkout dest change.jiri init",
+            retcode=1,
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            dest_prefix,
+            "failed to check out fuchsia-review.googlesource.com/3965",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            f"{dest_prefix}.remove pin checkout",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.submit source change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("source_dest_atomic_source_submit_fails")
+        + source_dest_base_data(include_pin_read=True)
+        + api.step_data(f"{dest_prefix}.submit source change", retcode=1)
+        + api.post_process(
+            set_review_for_change,
+            f"{dest_prefix}.unset Dependencies-Satisfied",
+            "third_party/luci-go~13532",
+            labels={"Dependencies-Satisfied": 0},
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            dest_prefix,
+            "failed to submit fuchsia-review.googlesource.com/13532",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            f"{dest_prefix}.remove pin checkout",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.update dest pin",
+            f"{dest_prefix}.submit dest change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("source_dest_atomic_unset_ds_fails", status="INFRA_FAILURE")
+        + source_dest_base_data(include_pin_read=True)
+        + api.step_data(f"{dest_prefix}.submit source change", retcode=1)
+        + api.step_data(f"{dest_prefix}.unset Dependencies-Satisfied", retcode=1)
+        + api.step_data(f"{dest_prefix}.unset Dependencies-Satisfied (2)", retcode=1)
+        + api.step_data(f"{dest_prefix}.unset Dependencies-Satisfied (3)", retcode=1)
+        + api.post_process(post_process.StatusException)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("source_dest_atomic_source_merge_not_visible")
+        + source_dest_base_data(include_pin_read=True)
+        + api.step_data(
+            f"{dest_prefix}.fetch merged source change",
+            api.json.output(source_change_dict(status="NEW")),
+        )
+        + api.step_data(
+            f"{dest_prefix}.fetch merged source change (2)",
+            api.json.output(source_change_dict(status="NEW")),
+        )
+        + api.step_data(
+            f"{dest_prefix}.fetch merged source change (3)",
+            api.json.output(source_change_dict(status="NEW")),
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            dest_prefix,
+            "source change merge not yet visible",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.update dest pin",
+            f"{dest_prefix}.submit dest change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Brief replication lag delaying MERGED after source submit recovers via
+    # short retry instead of leaving the pair half-landed.
+    yield (
+        api.test("source_dest_atomic_source_merge_visible_after_retry")
+        + source_dest_base_data(include_submodule=True)
+        + api.step_data(
+            f"{dest_prefix}.fetch merged source change",
+            api.json.output(source_change_dict(status="NEW")),
+        )
+        + api.step_data(
+            f"{dest_prefix}.fetch merged source change (2)",
+            api.json.output(
+                source_change_dict(
+                    status="MERGED", current_revision="source-landed-sha-999999"
+                )
+            ),
+        )
+        + api.post_process(
+            post_process.MustRun,
+            f"{dest_prefix}.fetch merged source change (2)",
+            f"{dest_prefix}.update dest pin.git push",
+            f"{dest_prefix}.submit dest change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    for case_name, source_status in [
+        ("source_merged", "MERGED"),
+        ("after_source_submit", "NEW"),
+    ]:
+        yield (
+            api.test(f"source_dest_atomic_pin_history_fails_{case_name}")
+            + source_dest_base_data(
+                source_status=source_status,
+                include_pin_read=True,
+            )
+            + api.step_data(
+                f"{dest_prefix}.check source commit ahead of pin", retcode=1
+            )
+            + api.step_data(
+                f"{dest_prefix}.check source commit ahead of pin (2)", retcode=1
+            )
+            + api.step_data(
+                f"{dest_prefix}.check source commit ahead of pin (3)", retcode=1
+            )
+            + api.post_process(
+                post_process.StepTextEquals,
+                dest_prefix,
+                "failed to check pin history for fuchsia-review.googlesource.com/3965",
+            )
+            + api.post_process(
+                post_process.DoesNotRun,
+                f"{dest_prefix}.update dest pin",
+                f"{dest_prefix}.submit dest change",
+            )
+            + api.post_process(post_process.StatusSuccess)
+            + api.post_process(post_process.DropExpectation)
+        )
+
+    yield (
+        api.test("source_dest_atomic_pin_already_ahead")
+        + source_dest_base_data(
+            source_status="MERGED",
+            include_pin_read=True,
+        )
+        + api.gitiles.log(
+            f"{dest_prefix}.check source commit ahead of pin",
+            "empty",
+            n=0,
+        )
+        + api.post_process(
+            post_process.MustRun,
+            f"{dest_prefix}.pin already up to date",
+        )
+        + api.post_process(
+            set_review_for_change,
+            f"{dest_prefix}.set Dependencies-Satisfied +1",
+            "fuchsia~3965",
+            labels={"Dependencies-Satisfied": 1},
+            revision_id=dest_rev,
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.update dest pin",
+            f"{dest_prefix}.submit dest change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("source_dest_atomic_pin_already_equal")
+        + source_dest_base_data(
+            source_status="MERGED",
+            include_pin_read=True,
+            manifest_old_rev=source_rev,
+        )
+        + api.post_process(
+            post_process.MustRun,
+            f"{dest_prefix}.pin already up to date",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.check source commit ahead of pin",
+            f"{dest_prefix}.submit dest change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("source_dest_atomic_pin_update_fails")
+        + source_dest_base_data(
+            include_submodule=True,
+            manifest_old_rev="",
+        )
+        + api.step_data(
+            f"{dest_prefix}.update dest pin.git push",
+            retcode=1,
+        )
+        + api.post_process(
+            check_commit_message,
+            f"{dest_prefix}.update dest pin.git commit",
+            expect_rolled=False,
+        )
+        + api.post_process(
+            post_process.MustRun,
+            f"{dest_prefix}.remove pin checkout",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.submit dest change",
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            dest_prefix,
+            "failed to update pin on fuchsia-review.googlesource.com/3965",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("source_dest_atomic_dest_submit_fails")
+        + source_dest_base_data(
+            include_submodule=True,
+            extra_footers=(
+                "Rolled-Repo: https://fuchsia.googlesource.com/third_party/luci-go\n"
+                f"Rolled-Commits: {old_pin_rev[:14]}..{source_rev[:14]}\n"
+            ),
+        )
+        + api.step_data(f"{dest_prefix}.submit dest change", retcode=1)
+        + api.post_process(
+            check_commit_message,
+            f"{dest_prefix}.update dest pin.git commit",
+            expect_rolled=True,
+        )
+        + api.post_process(
+            set_review_for_change,
+            f"{dest_prefix}.unset Dependencies-Satisfied",
+            "fuchsia~3965",
+            labels={"Dependencies-Satisfied": 0},
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            dest_prefix,
+            "failed to submit fuchsia-review.googlesource.com/3965",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Re-fetched source change updated (e.g. rebased during mergeability check)
+    # or dest lost readiness: abort and retry on the next iteration.
+    yield (
+        api.test("source_dest_atomic_source_updated_during_check")
+        + source_dest_base_data(include_cv=False, include_tree=False)
+        + api.step_data(
+            f"{dest_prefix}.fetch source change details",
+            api.json.output(source_change_dict(current_revision="rebased-source-rev")),
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            dest_prefix,
+            "source change updated during check; retrying",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.submit source change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("source_dest_atomic_dest_no_longer_ready_on_refetch")
+        + source_dest_base_data(
+            include_dest_details=False,
+            include_cv=False,
+            include_tree=False,
+        )
+        + api.step_data(
+            f"{dest_prefix}.fetch dest change details",
+            api.json.output(dest_change_dict(auto_submit=False)),
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            dest_prefix,
+            "dest change no longer ready; retrying",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.submit source change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Concurrent dest upload during CV/tree/checkout aborts before touching
+    # the source or overwriting the new patchset with `git push`.
+    yield (
+        api.test("source_dest_atomic_dest_updated_before_source_submit")
+        + source_dest_base_data(include_pin_read=True)
+        + api.step_data(
+            f"{dest_prefix}.verify dest unchanged before source submit",
+            api.json.output(dest_change_dict(current_revision="concurrent-rev")),
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            dest_prefix,
+            "dest change updated during check; retrying",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.submit source change",
+            f"{dest_prefix}.update dest pin",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("source_dest_atomic_source_updated_before_source_submit")
+        + source_dest_base_data(include_pin_read=True)
+        + api.step_data(
+            f"{dest_prefix}.verify source unchanged before source submit",
+            api.json.output(source_change_dict(current_revision="concurrent-rev")),
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            dest_prefix,
+            "source change updated during check; retrying",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.set Dependencies-Satisfied +1",
+            f"{dest_prefix}.submit source change",
+            f"{dest_prefix}.update dest pin",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("source_dest_atomic_dest_updated_before_pin_push")
+        + source_dest_base_data(include_submodule=True)
+        + api.step_data(
+            f"{dest_prefix}.update dest pin.verify dest unchanged before pin push",
+            api.json.output(dest_change_dict(current_revision="concurrent-rev")),
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            dest_prefix,
+            "dest change updated during check; retrying",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.update dest pin.git push",
+            f"{dest_prefix}.submit dest change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Direct submission rejects QUICK_DRY_RUN and requires a Mega-CQ run when
+    # Mega-CQ+1 is approved.
+    yield (
+        api.test("source_dest_atomic_quick_dry_run_rejected")
+        + source_dest_base_data(
+            include_cv=False,
+            include_tree=False,
+        )
+        + fetch_cv_run_test_data(
+            "fuchsia",
+            "3965",
+            "fuchsia~3965",
+            mode="QUICK_DRY_RUN",
+            expect_tryjob_lookup=False,
+        )
+        + fetch_cv_run_test_data(
+            "fuchsia",
+            "13532",
+            "fuchsia~3965",
+            mode="DRY_RUN",
+        )
+        + api.post_process(
+            set_review_for_change,
+            f"{dest_prefix}.set CQ +1",
+            "fuchsia~3965",
+            labels={"Commit-Queue": 1},
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.submit source change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("source_dest_atomic_mega_cq_requires_mega_run")
+        + source_dest_base_data(
+            dest_mega_cq=True,
+            include_cv=False,
+            include_tree=False,
+        )
+        + fetch_cv_run_test_data(
+            "fuchsia",
+            "3965",
+            "fuchsia~3965",
+            mode="DRY_RUN",
+            expect_tryjob_lookup=False,
+        )
+        + fetch_cv_run_test_data(
+            "fuchsia",
+            "13532",
+            "fuchsia~3965",
+            mode="DRY_RUN",
+        )
+        + api.post_process(
+            set_review_for_change,
+            f"{dest_prefix}.set CQ +1",
+            "fuchsia~3965",
+            labels={"Commit-Queue": 1},
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.submit source change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("source_dest_atomic_mega_cq_passes")
+        + source_dest_base_data(
+            dest_mega_cq=True,
+            dest_cv_mode="CQ_MODE_MEGA_DRY_RUN",
+            include_submodule=True,
+        )
+        + api.post_process(
+            post_process.MustRun,
+            f"{dest_prefix}.submit source change",
+            f"{dest_prefix}.submit dest change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Dest commit dropped during rebase (diff already in dest_branch): abort
+    # before touching source or amending dest_branch's tip commit.
+    yield (
+        api.test("source_dest_atomic_empty_after_rebase")
+        + source_dest_base_data()
+        + api.step_data(
+            f"{dest_prefix}.checkout dest change.get rebased dest commit message",
+            api.raw_io.stream_output_text(
+                "Unrelated dest commit\n\nChange-Id: Iother\n"
+            ),
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            dest_prefix,
+            "dest change fuchsia-review.googlesource.com/3965 became empty after rebase",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.submit source change",
+            f"{dest_prefix}.update dest pin",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Submodule mismatch in `.gitmodules` fails cleanly as a StepFailure during
+    # checkout before touching the source CL rather than crashing the build.
+    yield (
+        api.test("source_dest_atomic_submodule_mismatch_fails_before_source")
+        + source_dest_base_data(include_pin_read=True)
+        + api.git.list_submodules(
+            f"{dest_prefix}.checkout dest change.list submodules",
+            "",
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            dest_prefix,
+            "failed to check out fuchsia-review.googlesource.com/3965",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.submit source change",
+            f"{dest_prefix}.update dest pin",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # If `gerrit.submit` fails after the change actually merged server-side
+    # (e.g. RPC timeout), proceed without crashing on unset DS+1.
+    yield (
+        api.test("source_dest_atomic_submit_timeout_already_merged")
+        + source_dest_base_data(include_submodule=True)
+        + api.step_data(f"{dest_prefix}.submit source change", retcode=1)
+        + api.step_data(
+            f"{dest_prefix}.check status after failed submit source change",
+            api.json.output(source_change_dict(status="MERGED")),
+        )
+        + api.post_process(
+            post_process.MustRun,
+            f"{dest_prefix}.update dest pin.git push",
+            f"{dest_prefix}.submit dest change",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.unset Dependencies-Satisfied",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # If replication lag hides MERGED on the initial status check and unsetting
+    # DS+1 then fails because the change is closed, re-checking and finding
+    # MERGED treats the submit as succeeded instead of failing the build.
+    yield (
+        api.test("source_dest_atomic_submit_timeout_merged_after_unset_fails")
+        + source_dest_base_data(include_submodule=True)
+        + api.step_data(f"{dest_prefix}.submit source change", retcode=1)
+        + api.step_data(f"{dest_prefix}.unset Dependencies-Satisfied", retcode=1)
+        + api.step_data(f"{dest_prefix}.unset Dependencies-Satisfied (2)", retcode=1)
+        + api.step_data(f"{dest_prefix}.unset Dependencies-Satisfied (3)", retcode=1)
+        + api.step_data(
+            f"{dest_prefix}.recheck status after failed unset on submit source change",
+            api.json.output(source_change_dict(status="MERGED")),
+        )
+        + api.post_process(
+            post_process.MustRun,
+            f"{dest_prefix}.recheck status after failed unset on submit source change",
+            f"{dest_prefix}.update dest pin.git push",
+            f"{dest_prefix}.submit dest change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # If `gerrit.submit` fails because the change was concurrently abandoned,
+    # skip unsetting DS+1 (which Gerrit rejects on closed changes).
+    yield (
+        api.test("source_dest_atomic_submit_fails_abandoned_skips_unset")
+        + source_dest_base_data(include_pin_read=True)
+        + api.step_data(f"{dest_prefix}.submit source change", retcode=1)
+        + api.step_data(
+            f"{dest_prefix}.check status after failed submit source change",
+            api.json.output(source_change_dict(status="ABANDONED")),
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.unset Dependencies-Satisfied",
+            f"{dest_prefix}.update dest pin",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Transient tree-status lookup errors fail closed for just this pair rather
+    # than aborting the multi-host polling build.
+    yield (
+        api.test("source_dest_atomic_tree_status_error_fails_closed")
+        + source_dest_base_data(include_tree=False)
+        + api.luci_config.mock_config(
+            "turquoise",
+            "commit-queue.cfg",
+            mock_cq_cfg,
+            nesting=dest_tree_nest,
+        )
+        + api.step_data(
+            f"{dest_tree_nest}.get current tree status",
+            retcode=1,
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            dest_prefix,
+            "failed to check tree status for fuchsia",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.checkout dest change",
+            f"{dest_prefix}.submit source change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Empty manifest revision (`commits_ahead is None`) fails closed: updates
+    # the pin and hands off to CQ rather than direct-submitting or claiming the
+    # pin is already up to date.
+    yield (
+        api.test("source_dest_atomic_empty_manifest_rev_hands_off")
+        + source_dest_base_data(
+            source_status="MERGED",
+            include_submodule=True,
+            manifest_old_rev="",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            f"{dest_prefix}.update dest pin.git push",
+            f"{dest_prefix}.intermediate source commits found, handing off to CQ",
+        )
+        + api.post_process(
+            check_commit_message,
+            f"{dest_prefix}.update dest pin.git commit",
+            expect_rolled=False,
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.pin already up to date",
+            f"{dest_prefix}.submit dest change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("source_dest_atomic_non_matching_pair_falls_back")
+        + source_dest_options(
+            extra_rollers=[
+                # Incomplete pin_config is ignored.
+                gds_options.Options.Roller(
+                    source_repo="https://fuchsia.googlesource.com/myProject",
+                    dest_repo="https://other.googlesource.com/myProject",
+                    pin_config=gds_options.Options.PinConfig(
+                        manifest="manifests/all",
+                    ),
+                ),
+                # Duplicate pin_config rollers on the same edge are excluded as
+                # ambiguous, falling back to sibling handling.
+                gds_options.Options.Roller(
+                    source_repo="https://fuchsia.googlesource.com/myProject",
+                    dest_repo="https://other.googlesource.com/myProject",
+                    pin_config=gds_options.Options.PinConfig(
+                        manifest="manifests/all",
+                        element_type="project",
+                        element_name="myProject@a",
+                    ),
+                ),
+                gds_options.Options.Roller(
+                    source_repo="https://fuchsia.googlesource.com/myProject",
+                    dest_repo="https://other.googlesource.com/myProject",
+                    pin_config=gds_options.Options.PinConfig(
+                        manifest="manifests/all",
+                        element_type="project",
+                        element_name="myProject@b",
+                    ),
+                ),
+            ]
+        )
+        + change_query_test_data(
+            "other", depends_on=["fuchsia:I12345"], auto_submit=True
+        )
+        + get_dependency_status_test_data(
+            "other",
+            "I12345",
+            "myProject~3965",
+            dep_host="fuchsia",
+            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
+            submitted=False,
+            auto_submit=True,
+        )
+        + fetch_cv_run_test_data("other", "3965", "myProject~3965", dep_host="other")
+        + fetch_cv_run_test_data("other", "13532", "myProject~3965", dep_host="fuchsia")
+        + api.post_process(
+            post_process.MustRun,
+            "other.change myProject~3965.set Dependencies-Satisfied +1",
+            "other.change myProject~3965.set Dependencies-Satisfied +1 (2)",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "other.change myProject~3965.submit source change",
+        )
+        + api.post_process(post_process.StatusSuccess)
         + api.post_process(post_process.DropExpectation)
     )

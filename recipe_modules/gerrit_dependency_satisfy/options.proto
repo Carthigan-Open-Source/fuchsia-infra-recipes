@@ -23,11 +23,36 @@ message Options {
     repeated string remotes = 1;
   }
 
-  // All groups of repositories for which circular dependencies are allowed.
-  // All changes in a circular dependency must be in repositories from a single
-  // group. If empty, circular dependencies are allowed between any
-  // repositories (but never within a single repository).
+  // All groups of repositories for which sibling circular dependencies are
+  // allowed (source-dest circular dependencies are authorized instead by
+  // Roller.pin_config). All changes in a sibling circular dependency must be
+  // in repositories from a single group. If empty, circular dependencies are
+  // allowed between any repositories (but never within a single repository).
   repeated AtomicCommitRepoGroup atomic_commit_repo_groups = 3;
+
+  message PinConfig {
+    // Manifest path within the destination repository (e.g.
+    // "manifests/platform_internal" or "manifests/third_party/all"). Required
+    // together with element_name to enable source-dest atomic submission.
+    string manifest = 1;
+
+    // Jiri manifest element type: "project" or "import". Defaults to "project"
+    // if empty.
+    string element_type = 2;
+
+    // Jiri manifest element name (e.g. "vendor/google" or
+    // "third_party/luci-go"). Required together with manifest to enable
+    // source-dest atomic submission.
+    string element_name = 3;
+
+    // Whether to also update the matching 160000 git submodule entry in the
+    // destination repository (resolved via .gitmodules).
+    bool update_submodule = 4;
+
+    // Whether to append Rolled-Repo / Rolled-Commits footers (mirrors
+    // fuchsia_roller's send_comment property).
+    bool send_comment = 5;
+  }
 
   message Roller {
     // Canonical HTTPS URL of the source repository (e.g.
@@ -49,13 +74,19 @@ message Options {
     // Optional name of the roller builder (e.g. "cobalt-roller") for step
     // presentation.
     string builder = 5;
+
+    // Pin update metadata copied from the roller's repos_to_roll entry.
+    // Present when this roller edge supports source-dest atomic Depends-on.
+    PinConfig pin_config = 6;
   }
 
   // All rollers between repositories watched by this builder. Used to require
   // that a merged cross-repository dependency has rolled into the nearest
   // common destination repository before setting Dependencies-Satisfied. A
   // dependency is satisfied as soon as it's merged if this is empty or if the
-  // two repositories don't roll into any common destination.
+  // two repositories don't roll into any common destination. Rollers with
+  // pin_config also enable source-dest atomic submission independently of
+  // atomic_commit_repo_groups.
   repeated Roller rollers = 4;
 
   message GerritHostConfig {
@@ -99,7 +130,7 @@ message Options {
 
   // Never submit changes with circular dependencies together. Changes in a
   // circular dependency get a comment asking to make the dependency one-way
-  // and are never marked as satisfied. If set, atomic_commit_repo_groups is
-  // ignored.
+  // and are never marked as satisfied. If set, both atomic_commit_repo_groups
+  // and source-dest Roller.pin_config atomic submissions are disabled.
   bool disable_atomic_commits = 8;
 }

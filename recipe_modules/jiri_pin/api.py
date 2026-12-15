@@ -55,6 +55,31 @@ class JiriPinApi(recipe_api.RecipeApi):
             )
         return changes
 
+    def find_submodule_path(self, *, remote: str, path: str | None = None) -> str:
+        """Resolves the unique git submodule path for `remote` (and optional `path`).
+
+        Raises:
+            StepFailure: If zero or multiple `.gitmodules` entries match.
+        """
+        want_remote = self._canonical_url(remote)
+        matching_submodules = [
+            (name, info)
+            for name, info in self.m.git.list_submodules().items()
+            if self._canonical_url(info["url"]) == want_remote
+            and (path is None or info["path"] == path)
+        ]
+        if not matching_submodules:
+            raise self.m.step.StepFailure(
+                f"no matching submodule with path={path!r} and remote={remote!r}"
+            )
+        if len(matching_submodules) != 1:
+            names = [name for name, _ in matching_submodules]
+            raise self.m.step.StepFailure(
+                f"multiple matching submodules for path={path!r} and "
+                f"remote={remote!r}: {names}"
+            )
+        return matching_submodules[0][1]["path"]
+
     def update_submodule(
         self, *, remote: str, new_revision: str, path: str | None = None
     ) -> str:
@@ -72,18 +97,7 @@ class JiriPinApi(recipe_api.RecipeApi):
         Returns:
             The matched submodule path.
         """
-        want_remote = self._canonical_url(remote)
-        matching_submodules = [
-            (name, info)
-            for name, info in self.m.git.list_submodules().items()
-            if self._canonical_url(info["url"]) == want_remote
-            and (path is None or info["path"] == path)
-        ]
-        assert matching_submodules, (
-            f"no matching submodule with path={path!r} and remote={remote!r}"
-        )
-        assert len(matching_submodules) == 1, [name for name, _ in matching_submodules]
-        submodule_path = matching_submodules[0][1]["path"]
+        submodule_path = self.find_submodule_path(remote=remote, path=path)
         self.m.git(
             "update submodule revision",
             "update-index",

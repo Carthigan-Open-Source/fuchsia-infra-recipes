@@ -79,11 +79,12 @@ import collections
 import contextlib
 import dataclasses
 import datetime
+import enum
 import functools
 import itertools
 import re
 from collections.abc import Sequence
-from typing import TYPE_CHECKING, Any, NoReturn
+from typing import TYPE_CHECKING, Any, Literal, NoReturn
 from urllib.parse import urlparse
 
 from google.protobuf import json_format
@@ -95,6 +96,7 @@ from PB.go.chromium.org.luci.cv.api.v0 import run as run_pb
 from PB.recipe_engine import result as result_pb2
 from PB.recipe_modules.fuchsia.gerrit_dependency_satisfy import options
 
+from RECIPE_MODULES.fuchsia.gerrit_auto_submit import api as gerrit_auto_submit_api
 from RECIPE_MODULES.fuchsia.roller_graph.api import RollerGraph
 from RECIPE_MODULES.fuchsia.utils import pluralize
 
@@ -191,6 +193,11 @@ FULFILLED_SR_STATUSES = frozenset(
     {"SATISFIED", "OVERRIDDEN", "NOT_APPLICABLE", "FORCED"}
 )
 
+# CV run modes acceptable when directly calling `gerrit.submit` (bypassing CQ+2).
+# QUICK_DRY_RUN is excluded so a shortened dry run cannot bypass full CQ.
+MEGA_CQ_CV_MODES = frozenset({"CQ_MODE_MEGA_DRY_RUN", "CQ_MODE_MEGA_FULL_RUN"})
+DIRECT_SUBMIT_CV_MODES = frozenset({"DRY_RUN", "FULL_RUN"}) | MEGA_CQ_CV_MODES
+
 ACCEPTED_FOOTER_SPELLINGS = ("Depends-on", "Depends-On")
 
 # Matches Change-Ids that are safe to put in a Gerrit query. Anything else could
@@ -254,11 +261,74 @@ class Change:
         return f"https://{self.host.replace('-review', '')}/{self.details['project']}"
 
 
+@dataclasses.dataclass(frozen=True)
+class _RollerEdge:
+    """Directed roller edge from a pinned source repo/branch to its dest."""
+
+    source_repo: str
+    dest_repo: str
+    source_branch: str
+    dest_branch: str
+
+
+@dataclasses.dataclass(frozen=True)
+class _SourceDestPair:
+    """Two-CL circular dependency where `dest` pins `source` via `roller`.
+
+    `source` lives in `roller.source_repo` and rolls into `dest`
+    (`roller.dest_repo`), which pins `source`'s revision in a Jiri manifest.
+    """
+
+    source: Change
+    dest: Change
+    roller: options.Options.Roller
+
+
+class _PinHistory(enum.Enum):
+    """Classification of `old_rev..source_merged_sha` on the source repo."""
+
+    # `old_rev` already equals or descends from `source_merged_sha`.
+    UP_TO_DATE = "up_to_date"
+    # `source_merged_sha` is the sole commit ahead of `old_rev` (exact state CV
+    # tested via Depends-on; safe to direct-submit).
+    SOLE_COMMIT = "sole_commit"
+    # `old_rev` is unset or intermediate commits exist; dest must go through CQ.
+    NEEDS_CQ = "needs_cq"
+    # Failed to query gitiles history.
+    ERROR = "error"
+
+
+@dataclasses.dataclass(frozen=True)
+class _DestPinContext:
+    """Checkout and pin metadata shared across source-dest pin operations."""
+
+    dest_change: Change
+    dest_remote: str
+    dest_branch: str
+    source_remote: str
+    cl_ref: str
+    commit_msg: str
+    pin: options.Options.PinConfig
+    element_type: str
+    work_dir: recipe_api.Path
+
+    @property
+    def repo_dir(self) -> recipe_api.Path:
+        return self.work_dir / "repo"
+
+
 class GerritDependencySatisfyApi(recipe_api.RecipeApi):
     m: DEPS
 
     def initialize(self) -> None:
         self._roller_graph = RollerGraph({})
+        # Maps directed roller edges with valid pin_config metadata to their
+        # Roller config (excluding ambiguous edges with multiple pin_config
+        # rollers).
+        self._source_dest_rollers: dict[_RollerEdge, options.Options.Roller] = {}
+        # Per-iteration cache of tree status lookups, cleared each iteration so
+        # tree state refreshes while avoiding redundant fetches within one pass.
+        self._tree_status_cache: gerrit_auto_submit_api.TreeStatusCache = {}
         # Maps each watched Gerrit host to the name of its auto-submit label.
         self._auto_submit_labels: dict[str, str] = {}
         # (host, project) pairs of projects containing pass-through changes.
@@ -275,6 +345,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         self._roller_graph = self.m.roller_graph.create(
             (roller.source_repo, roller.dest_repo) for roller in opts.rollers
         )
+        self._source_dest_rollers = self._build_source_dest_rollers(opts.rollers)
         self._auto_submit_labels = self._build_auto_submit_labels(opts)
         self._pass_through_projects = self._build_pass_through_projects(opts)
         self._pass_through_hosts = {host for host, _ in self._pass_through_projects}
@@ -327,6 +398,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         self._get_roll_change_details.cache_clear()
         self._get_roll_build_changes.cache_clear()
         self._query_dependency_changes.cache_clear()
+        self._tree_status_cache = {}
         self._unavailable_hosts = set()
 
         # Process hosts in a random order so that a slow host (e.g. one whose
@@ -494,7 +566,13 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             self._failed_hosts.add(host)
             raise GerritHostUnavailableException(host) from e
 
-    def _set_dependency_satisfied(self, change: Change, dry_run: bool) -> None:
+    def _set_dependency_satisfied(
+        self,
+        change: Change,
+        dry_run: bool,
+        *,
+        revision: str = "current",
+    ) -> None:
         if dry_run:
             return self.m.step.empty("dry run, skipping setting DS+1")
 
@@ -502,9 +580,28 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             name="set Dependencies-Satisfied +1",
             change_id=self.m.url.unquote(change.details["id"]),
             labels={"Dependencies-Satisfied": 1},
+            revision=revision,
             host=change.host,
             notify="NONE",
             ok_ret="any",
+            timeout=GERRIT_TIMEOUT,
+        )
+
+    def _unset_dependency_satisfied(self, change: Change) -> None:
+        """Clears Dependencies-Satisfied after a failed direct submit.
+
+        Does not suppress failures: leaving Dependencies-Satisfied+1 set after a
+        failed submit would either hide the dest CL from future
+        `-label:Dependencies-Satisfied+1` queries (stranding it after the source
+        already merged) or let auto-submit land the source uncoordinated.
+        """
+        self.m.gerrit.set_review(
+            name="unset Dependencies-Satisfied",
+            change_id=self.m.url.unquote(change.details["id"]),
+            labels={"Dependencies-Satisfied": 0},
+            host=change.host,
+            max_attempts=3,
+            notify="NONE",
             timeout=GERRIT_TIMEOUT,
         )
 
@@ -652,6 +749,15 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                 )
             return []
 
+        # Source-dest pairs (where `dest` pins `source` via a roller with
+        # pin_config) are authorized by roller.pin_config rather than
+        # atomic_commit_repo_groups, and must submit sequentially so the dest
+        # pin can be updated to the source's merged commit before landing.
+        if (pair := self._match_source_dest_pair(atomic_set)) is not None:
+            return self._process_source_dest_pair(opts, pair, dry_run, presentation)
+
+        # Sibling atomic commits (repos that don't pin each other) must belong
+        # to the same configured atomic_commit_repo_groups entry.
         if not self._check_atomic_repo_group_allowed(opts, atomic_set, dry_run):
             return []
 
@@ -696,8 +802,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             # the requirements needs to be kept in sync with submit-requirement entry in Gerrit
             # project.config file. e.g.:
             # https://fuchsia.googlesource.com/All-Projects/+/029c0515d9a0c2ea43d20fbcccb33ebec4b8fbab/project.config#256
-            unfulfilled = self._unfulfilled_submit_requirements(details)
-            if unfulfilled is None or unfulfilled:
+            if not self._all_submit_requirements_fulfilled(details):
                 presentation.step_text = "pending submit requirements"
                 return False
 
@@ -787,12 +892,19 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             and req.get("status") not in FULFILLED_SR_STATUSES
         ]
 
+    def _all_submit_requirements_fulfilled(self, details: ChangeDetails) -> bool:
+        """Returns True iff Gerrit reported submit requirements and all (excl. DS) pass."""
+        return self._unfulfilled_submit_requirements(details) == []
+
     def _check_cv_dry_runs(
         self,
         cv_projects: Sequence[str],
         changes: Sequence[Change],
         dry_run: bool,
         presentation: recipe_api.StepPresentation,
+        *,
+        require_tryjob_reuse: bool = True,
+        direct_submit: bool = False,
     ) -> bool:
         # Verify recent green CV runs on all changes in the atomic group.
         all_dry_runs_succeeded = True
@@ -807,13 +919,11 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             full_runs = [
                 run for run in cv_runs if self.m.gerrit_auto_submit.is_full_cv_run(run)
             ]
-            non_canceled_runs = [
-                run for run in full_runs if run.status != run_pb.Run.CANCELLED
-            ]
-            # Include canceled runs when counting attempts on the current
-            # patchset so a canceled run still counts toward the 24h retry
-            # limit. Use create_time (which is always set) if start_time is
-            # unset (e.g. if a run was canceled while still PENDING).
+            # Include canceled runs (and all non-NPR runs) when counting
+            # attempts on the current patchset so a canceled or non-qualifying
+            # run still counts toward the 24h retry limit. Use create_time
+            # (which is always set) if start_time is unset (e.g. if a run was
+            # canceled while still PENDING).
             recent_patchset_runs = [
                 run
                 for run in full_runs
@@ -823,6 +933,21 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                     run.start_time if run.HasField("start_time") else run.create_time
                 ).ToDatetime()
                 < datetime.timedelta(hours=24)
+            ]
+            if direct_submit:
+                # Direct `gerrit.submit` bypasses CV, so enforce the required
+                # CV run mode here: reject QUICK_DRY_RUN, and require a Mega-CQ
+                # run when Mega-CQ+1 is approved.
+                allowed_modes = (
+                    MEGA_CQ_CV_MODES
+                    if details.get("labels", {}).get("Mega-CQ", {}).get("approved")
+                    else DIRECT_SUBMIT_CV_MODES
+                )
+                eligible_runs = [run for run in full_runs if run.mode in allowed_modes]
+            else:
+                eligible_runs = full_runs
+            non_canceled_runs = [
+                run for run in eligible_runs if run.status != run_pb.Run.CANCELLED
             ]
 
             if not non_canceled_runs:
@@ -856,8 +981,9 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                 all_dry_runs_succeeded = False
                 continue
 
-            # Make sure CV would actually reuse the passing run's tryjobs, so
-            # auto-submit's CQ+2 doesn't kick off a fresh full run.
+            # Ensure the passing run's underlying tryjobs are fresh and allowed
+            # in the submitting mode (and, when handing off to CQ+2, eligible
+            # for CV reuse).
             (
                 reason,
                 tryjob_age,
@@ -865,8 +991,9 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             ) = self.m.gerrit_auto_submit.unusable_tryjobs_details(
                 self.m.time.utcnow(),
                 details,
-                cv_runs,
+                eligible_runs,
                 check_mode_allowlist=True,
+                require_reuse=require_tryjob_reuse,
             )
             if reason:
                 presentation.step_text = f"{reason} for {gerrit_host}/{change_number}"
@@ -903,6 +1030,757 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                 continue
 
         return all_dry_runs_succeeded
+
+    def _process_source_dest_pair(
+        self,
+        opts: options.Options,
+        pair: _SourceDestPair,
+        dry_run: bool,
+        presentation: recipe_api.StepPresentation,
+    ) -> list[Change]:
+        """Submits a source-dest circular pair sequentially with a pin update.
+
+        Verifies readiness, mergeability, green CV runs, and open trees; then
+        checks out the dest change, submits the source change, updates the
+        dest's manifest pin (and optional submodule) to the source's landed
+        commit with `Dependencies-Satisfied+1`, and directly submits the dest
+        change when the source is the sole commit ahead of the old pin (or lets
+        auto-submit/CQ verify and land the dest change if intermediate source
+        commits exist).
+        """
+        dest_status = pair.dest.details.get("status")
+        source_status = pair.source.details.get("status")
+
+        if dest_status == "ABANDONED" or source_status == "ABANDONED":
+            presentation.step_text = "paired change abandoned"
+            return []
+
+        # If the dest change was already merged manually, pin coupling is no
+        # longer needed; fall back to normal single-CL satisfaction for source.
+        if dest_status == "MERGED" and source_status == "NEW":
+            self._set_dependency_satisfied(pair.source, dry_run)
+            return [pair.source]
+
+        source_merged = source_status == "MERGED"
+        changes_to_check = [pair.dest] if source_merged else [pair.dest, pair.source]
+        if not self._check_changes_ready(changes_to_check, dry_run, presentation):
+            return []
+        if not self._check_changes_mergeable(changes_to_check, dry_run):
+            return []
+
+        dest_change = self._fetch_verified_open_change(
+            "fetch dest change details",
+            pair.dest,
+            change_role="dest",
+            presentation=presentation,
+        )
+        if dest_change is None:
+            return []
+
+        if source_merged:
+            source_change = pair.source
+            fresh_changes = [dest_change]
+        else:
+            source_change = self._fetch_verified_open_change(
+                "fetch source change details",
+                pair.source,
+                change_role="source",
+                presentation=presentation,
+            )
+            if source_change is None:
+                return []
+            fresh_changes = [dest_change, source_change]
+
+        cv_projects = opts.cv_projects or DEFAULT_CV_PROJECTS
+        if not self._check_cv_dry_runs(
+            cv_projects,
+            fresh_changes,
+            dry_run,
+            presentation,
+            require_tryjob_reuse=False,
+            direct_submit=True,
+        ):
+            return []
+
+        if not self._check_trees_open(cv_projects, fresh_changes, presentation):
+            return []
+
+        if dry_run:
+            self.m.step.empty("dry run, skipping source-dest atomic submission")
+            return fresh_changes
+
+        outcome = self._submit_and_update_dest_pin(
+            pair,
+            dest_change=dest_change,
+            source_change=source_change,
+            source_merged=source_merged,
+            presentation=presentation,
+        )
+        if outcome == "stopped":
+            return []
+        if outcome == "already_pinned":
+            # A regular roller already advanced dest_branch's pin to or past
+            # the source commit, so we must not roll it backward or
+            # force-submit unverified code. Mark Dependencies-Satisfied+1
+            # and let normal auto-submit/CQ verify and land the dest change.
+            self._set_dependency_satisfied(
+                dest_change,
+                dry_run=False,
+                revision=dest_change.details["current_revision"],
+            )
+            return fresh_changes
+        if outcome == "handed_off_to_cq":
+            # Pin was uploaded with Dependencies-Satisfied+1; auto-submit/CQ
+            # will verify intermediate source commits and land the dest change.
+            return fresh_changes
+
+        if not self._try_submit_change(
+            dest_change,
+            step_name="submit dest change",
+            presentation=presentation,
+        ):
+            return []
+
+        return fresh_changes
+
+    def _fetch_verified_open_change(
+        self,
+        step_name: str,
+        change: Change,
+        *,
+        change_role: str,
+        presentation: recipe_api.StepPresentation,
+        query_params: Sequence[str] = DEFAULT_QUERY_PARAMS,
+        expected_rev: str | None = None,
+        require_ready: bool = True,
+    ) -> Change | None:
+        """Re-fetches `change` from NoteDb and guards against concurrent updates."""
+        target_rev = (
+            change.details.get("current_revision")
+            if expected_rev is None
+            else expected_rev
+        )
+        detailed = self._fetch_change_details(
+            step_name,
+            change,
+            query_params=query_params,
+            test_data=self.m.json.test_api.output(
+                {**change.details, "current_revision": target_rev}
+            ),
+        )
+        if detailed is None:
+            presentation.step_text = (
+                f"failed to fetch details for {change.host}/{change.details['_number']}"
+            )
+            return None
+        # Guard against a concurrent upload, rebase (e.g. from mergeability
+        # conflict resolution), WIP toggle, or abandon between checks.
+        if (
+            detailed.get("status") != "NEW"
+            or detailed.get("work_in_progress")
+            or detailed.get("current_revision") != target_rev
+        ):
+            presentation.step_text = (
+                f"{change_role} change updated during check; retrying"
+            )
+            return None
+        fresh = Change(change.host, detailed)
+        if require_ready and (
+            not self._all_submit_requirements_fulfilled(detailed)
+            or not self._has_auto_submit(fresh)
+        ):
+            presentation.step_text = f"{change_role} change no longer ready; retrying"
+            return None
+        return fresh
+
+    def _is_verified_open_change(
+        self,
+        step_name: str,
+        change: Change,
+        *,
+        change_role: str,
+        presentation: recipe_api.StepPresentation,
+        query_params: Sequence[str] = DEFAULT_QUERY_PARAMS,
+        expected_rev: str | None = None,
+        require_ready: bool = True,
+    ) -> bool:
+        """Returns whether `change` is still open, unchanged, and (if required) ready."""
+        return (
+            self._fetch_verified_open_change(
+                step_name,
+                change,
+                change_role=change_role,
+                presentation=presentation,
+                query_params=query_params,
+                expected_rev=expected_rev,
+                require_ready=require_ready,
+            )
+            is not None
+        )
+
+    def _build_dest_pin_context(
+        self,
+        pair: _SourceDestPair,
+        dest_change: Change,
+        work_dir: recipe_api.Path,
+    ) -> _DestPinContext:
+        dest_detailed = dest_change.details
+        rev_info = dest_detailed["revisions"][dest_detailed["current_revision"]]
+        pin = pair.roller.pin_config
+        return _DestPinContext(
+            dest_change=dest_change,
+            dest_remote=self.m.roller_graph.normalize_repo_url(pair.roller.dest_repo),
+            dest_branch=self._change_branch(dest_change),
+            source_remote=self.m.roller_graph.normalize_repo_url(
+                pair.roller.source_repo
+            ),
+            cl_ref=rev_info["ref"],
+            commit_msg=rev_info["commit"]["message"],
+            pin=pin,
+            element_type=pin.element_type or "project",
+            work_dir=work_dir,
+        )
+
+    def _submit_and_update_dest_pin(
+        self,
+        pair: _SourceDestPair,
+        *,
+        dest_change: Change,
+        source_change: Change,
+        source_merged: bool,
+        presentation: recipe_api.StepPresentation,
+    ) -> Literal["direct_submit", "handed_off_to_cq", "already_pinned", "stopped"]:
+        """Checks out dest, submits source if needed, and updates the manifest pin."""
+        cur_rev = dest_change.details["current_revision"]
+        work_dir = self.m.path.mkdtemp("source_dest_pin")
+        ctx = self._build_dest_pin_context(pair, dest_change, work_dir)
+        try:
+            checkout_info = self._checkout_dest_and_read_pin(ctx, presentation)
+            if checkout_info is None:
+                return "stopped"
+            old_rev, submodule_path = checkout_info
+
+            if source_merged:
+                source_merged_sha = source_change.details["current_revision"]
+            else:
+                if not self._is_verified_open_change(
+                    "verify dest unchanged before source submit",
+                    dest_change,
+                    change_role="dest",
+                    presentation=presentation,
+                    expected_rev=cur_rev,
+                ):
+                    return "stopped"
+                source_merged_sha = self._submit_source_and_fetch_sha(
+                    source_change,
+                    presentation=presentation,
+                )
+                if source_merged_sha is None:
+                    return "stopped"
+
+            pin_history = self._classify_pin_history(
+                ctx, old_rev, source_merged_sha, presentation
+            )
+            if pin_history is _PinHistory.ERROR:
+                return "stopped"
+            if source_merged and pin_history is _PinHistory.UP_TO_DATE:
+                self.m.step.empty(
+                    "pin already up to date",
+                    step_text=(
+                        f"manifest pin {old_rev[:14]} already includes "
+                        f"{source_merged_sha[:14]}"
+                    ),
+                )
+                return "already_pinned"
+
+            if not self._update_and_push_dest_pin(
+                ctx,
+                old_rev=old_rev,
+                source_merged_sha=source_merged_sha,
+                submodule_path=submodule_path,
+                expected_dest_rev=cur_rev,
+                presentation=presentation,
+            ):
+                return "stopped"
+
+            # Only direct-submit without CQ when the source CL is the sole
+            # commit ahead of `old_rev` (matching the exact state CV tested via
+            # Depends-on). If intermediate commits landed on the source repo,
+            # leave DS+1 set and let auto-submit/CQ verify the combined state.
+            if pin_history is _PinHistory.SOLE_COMMIT:
+                return "direct_submit"
+            self.m.step.empty("intermediate source commits found, handing off to CQ")
+            return "handed_off_to_cq"
+        finally:
+            self.m.file.rmtree("remove pin checkout", work_dir)
+
+    def _checkout_dest_and_read_pin(
+        self,
+        ctx: _DestPinContext,
+        presentation: recipe_api.StepPresentation,
+    ) -> tuple[str, str | None] | None:
+        """Checks out dest rebased onto `dest_branch` and reads its base manifest pin.
+
+        Returns `(old_rev, submodule_path)` on success, or None on failure.
+        """
+        with self.m.step.nest("checkout dest change"):
+            try:
+                return self._checkout_and_read_base_pin(ctx, presentation)
+            except self.m.step.StepFailure:
+                presentation.step_text = (
+                    f"failed to check out {ctx.dest_change.host}/"
+                    f"{ctx.dest_change.details['_number']}"
+                )
+                return None
+
+    def _checkout_and_read_base_pin(
+        self,
+        ctx: _DestPinContext,
+        presentation: recipe_api.StepPresentation,
+    ) -> tuple[str, str | None] | None:
+        # `jiri manifest` and `jiri edit` walk upward for `.jiri_root/`
+        # and fail outside a Jiri root; initializing `work_dir` lets
+        # them run inside `repo_dir` without dirtying the git checkout.
+        self.m.jiri.init(directory=ctx.work_dir)
+        # Submodule gitlinks are updated directly via
+        # `git update-index --cacheinfo`, so cloning submodules is
+        # unnecessary.
+        self.m.git_checkout(
+            ctx.dest_remote,
+            path=ctx.repo_dir,
+            revision=ctx.cl_ref,
+            rebase_onto_ref=f"refs/heads/{ctx.dest_branch}",
+            submodules=False,
+            cache=True,
+        )
+        with self.m.context(cwd=ctx.repo_dir):
+            return self._read_base_pin_in_repo(ctx, presentation)
+
+    def _read_base_pin_in_repo(
+        self,
+        ctx: _DestPinContext,
+        presentation: recipe_api.StepPresentation,
+    ) -> tuple[str, str | None] | None:
+        dest_detailed = ctx.dest_change.details
+        # Guard against `git rebase` dropping an empty commit (when dest's
+        # diff is already in `dest_branch`) so `git commit --amend` never
+        # rewrites `dest_branch`'s tip commit.
+        head_msg = self.m.git.get_commit_message(
+            step_name="get rebased dest commit message",
+            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
+                f"Change-Id: {dest_detailed['change_id']}\n"
+            ),
+        )
+        if (
+            self.m.git.read_commit_footer(head_msg, "Change-Id")
+            != dest_detailed["change_id"]
+        ):
+            presentation.step_text = (
+                f"dest change {ctx.dest_change.host}/"
+                f"{dest_detailed['_number']} became empty after rebase"
+            )
+            return None
+        # Always read the base pin from `HEAD~1` (`dest_branch` tip) rather
+        # than `HEAD` so any manifest edit on the dest CL itself cannot skew
+        # `old_rev`, then restore the rebased dest commit.
+        rebased_sha = self.m.git.rev_parse(
+            "HEAD",
+            step_name="get rebased dest hash",
+            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
+                "rebased-deadbeef"
+            ),
+        )
+        self.m.git.raw_checkout(
+            ref="HEAD~1",
+            force=True,
+            step_name="checkout dest branch base",
+        )
+        # Read the manifest element before submitting the source so
+        # missing/renamed entries fail loudly and we obtain the existing
+        # revision and path.
+        origin = self.m.jiri.read_manifest_element(
+            manifest=ctx.pin.manifest,
+            element_type=ctx.element_type,
+            element_name=ctx.pin.element_name,
+            name="read manifest element",
+        )
+        self.m.git.raw_checkout(
+            ref=rebased_sha,
+            force=True,
+            step_name="restore rebased dest",
+        )
+        submodule_path = origin.get("path") if ctx.element_type == "project" else None
+        if ctx.pin.update_submodule:
+            # Validate `.gitmodules` resolves uniquely before touching the
+            # source CL.
+            submodule_path = self.m.jiri_pin.find_submodule_path(
+                remote=ctx.source_remote, path=submodule_path
+            )
+        return origin.get("revision", ""), submodule_path
+
+    def _submit_source_and_fetch_sha(
+        self,
+        source_change: Change,
+        *,
+        presentation: recipe_api.StepPresentation,
+    ) -> str | None:
+        """Submits `source_change` and returns its landed commit SHA."""
+        if not self._is_verified_open_change(
+            "verify source unchanged before source submit",
+            source_change,
+            change_role="source",
+            presentation=presentation,
+        ):
+            return None
+        self._set_dependency_satisfied(
+            source_change,
+            dry_run=False,
+            revision=source_change.details["current_revision"],
+        )
+        if not self._try_submit_change(
+            source_change,
+            step_name="submit source change",
+            presentation=presentation,
+        ):
+            return None
+        # Re-fetch after submit because rebase/cherry-pick submit strategies
+        # create a new landed commit SHA that differs from the pre-submit
+        # current_revision, and replication lag can briefly delay MERGED.
+        merged_source: ChangeDetails | None = None
+        for attempt in range(3):
+            if attempt > 0:
+                self.m.time.sleep(5)
+            fetched = self._fetch_change_details(
+                "fetch merged source change",
+                source_change,
+                test_data=self.m.json.test_api.output(
+                    {**source_change.details, "status": "MERGED"}
+                ),
+            )
+            if fetched and fetched.get("status") == "MERGED":
+                merged_source = fetched
+                break
+        if merged_source is None:
+            presentation.step_text = "source change merge not yet visible"
+            return None
+        return merged_source["current_revision"]
+
+    def _update_and_push_dest_pin(
+        self,
+        ctx: _DestPinContext,
+        *,
+        old_rev: str,
+        source_merged_sha: str,
+        submodule_path: str | None,
+        expected_dest_rev: str,
+        presentation: recipe_api.StepPresentation,
+    ) -> bool:
+        """Amends the dest checkout with the new pin and uploads with DS+1."""
+        dest_detailed = ctx.dest_change.details
+        try:
+            with self.m.step.nest("update dest pin"), self.m.context(cwd=ctx.repo_dir):
+                self.m.jiri_pin.update_pin(
+                    manifest=ctx.pin.manifest,
+                    element_type=ctx.element_type,
+                    element_name=ctx.pin.element_name,
+                    remote=ctx.source_remote,
+                    new_revision=source_merged_sha,
+                    update_submodule=ctx.pin.update_submodule,
+                    submodule_path=submodule_path,
+                )
+                # Only stage the manifest here; `jiri_pin.update_pin` already
+                # staged the submodule gitlink in the index.
+                self.m.git.add(pathspec=ctx.pin.manifest)
+                new_msg = ctx.commit_msg
+                if ctx.pin.send_comment and old_rev:
+                    new_msg = self._add_roll_footers(
+                        ctx.commit_msg, ctx.source_remote, old_rev, source_merged_sha
+                    )
+                # Amend to preserve the dest CL's Change-Id (uploading a new
+                # patchset rather than a new CL) and skip local hooks.
+                self.m.git.commit(
+                    message=new_msg,
+                    amend=True,
+                    allow_empty=True,
+                    no_verify=True,
+                )
+                # Re-verify dest hasn't received a concurrent upload right
+                # before pushing so `upload_cl` doesn't overwrite it.
+                if not self._is_verified_open_change(
+                    "verify dest unchanged before pin push",
+                    ctx.dest_change,
+                    change_role="dest",
+                    presentation=presentation,
+                    expected_rev=expected_dest_rev,
+                    require_ready=False,
+                ):
+                    return False
+                # Apply Dependencies-Satisfied+1 atomically at push time so the
+                # immediate submit sees it without an extra RPC, and pass
+                # `nokeycheck` to avoid spurious Gerrit private-key rejections
+                # on automated uploads.
+                self.m.git.upload_cl(
+                    upstream_ref=ctx.dest_branch,
+                    labels={"Dependencies-Satisfied": 1},
+                    cl_notify_option="NONE",
+                    options=["nokeycheck"],
+                )
+                return True
+        except self.m.step.StepFailure:
+            presentation.step_text = (
+                f"failed to update pin on {ctx.dest_change.host}/"
+                f"{dest_detailed['_number']}"
+            )
+            return False
+
+    def _try_submit_change(
+        self,
+        change: Change,
+        *,
+        step_name: str,
+        presentation: recipe_api.StepPresentation,
+    ) -> bool:
+        """Submits `change`, clearing Dependencies-Satisfied on failure."""
+        try:
+            self.m.gerrit.submit(
+                name=step_name,
+                change_id=self.m.url.unquote(change.details["id"]),
+                host=change.host,
+                timeout=GERRIT_TIMEOUT,
+            )
+        except self.m.step.StepFailure:
+            # Check whether the change actually merged (e.g. submit timed out
+            # after succeeding server-side) or was abandoned concurrently before
+            # clearing Dependencies-Satisfied (which Gerrit rejects on closed
+            # changes).
+            refreshed = self._fetch_change_details(
+                f"check status after failed {step_name}",
+                change,
+                query_params=("CURRENT_REVISION",),
+                test_data=self.m.json.test_api.output(change.details),
+            )
+            status = refreshed.get("status") if refreshed else None
+            if status == "MERGED":
+                return True
+            if status != "ABANDONED":
+                try:
+                    self._unset_dependency_satisfied(change)
+                except self.m.step.StepFailure:
+                    # Replication lag may have hidden MERGED above; if unsetting
+                    # failed because the change actually merged, treat the
+                    # submit as succeeded instead of failing loudly.
+                    rechecked = self._fetch_change_details(
+                        f"recheck status after failed unset on {step_name}",
+                        change,
+                        query_params=("CURRENT_REVISION",),
+                        test_data=self.m.json.test_api.output(change.details),
+                    )
+                    if rechecked and rechecked.get("status") == "MERGED":
+                        return True
+                    raise
+            presentation.step_text = (
+                f"failed to submit {change.host}/{change.details['_number']}"
+            )
+            return False
+        return True
+
+    def _fetch_change_details(
+        self,
+        step_name: str,
+        change: Change,
+        *,
+        test_data: step_data.StepData,
+        query_params: Sequence[str] = DEFAULT_QUERY_PARAMS,
+    ) -> ChangeDetails | None:
+        """Fetches change details from Gerrit, returning None on transient failure."""
+        try:
+            return self.m.gerrit.change_details(
+                step_name,
+                self.m.url.unquote(change.details["id"]),
+                host=change.host,
+                query_params=query_params,
+                max_attempts=3,
+                timeout=GERRIT_TIMEOUT,
+                test_data=test_data,
+            ).json.output
+        except self.m.step.StepFailure:
+            return None
+
+    def _classify_pin_history(
+        self,
+        ctx: _DestPinContext,
+        old_rev: str,
+        target_rev: str,
+        presentation: recipe_api.StepPresentation,
+    ) -> _PinHistory:
+        """Classifies `old_rev..target_rev` on `ctx.source_remote`."""
+        if not old_rev:
+            return _PinHistory.NEEDS_CQ
+        if old_rev == target_rev:
+            return _PinHistory.UP_TO_DATE
+        try:
+            commits = self.m.utils.retry(
+                lambda: self.m.gitiles.log(
+                    ctx.source_remote,
+                    f"{old_rev}..{target_rev}",
+                    limit=2,
+                    step_name="check source commit ahead of pin",
+                    test_data=[{"id": target_rev}],
+                ),
+                max_attempts=3,
+                sleep=5,
+            )
+        except self.m.step.StepFailure:
+            presentation.step_text = (
+                "failed to check pin history for "
+                f"{ctx.dest_change.host}/{ctx.dest_change.details['_number']}"
+            )
+            return _PinHistory.ERROR
+        if not commits:
+            return _PinHistory.UP_TO_DATE
+        if len(commits) == 1:
+            return _PinHistory.SOLE_COMMIT
+        return _PinHistory.NEEDS_CQ
+
+    def _add_roll_footers(
+        self, commit_msg: str, source_remote: str, old_rev: str, new_rev: str
+    ) -> str:
+        """Inserts Rolled-Repo and Rolled-Commits footers before Change-Id.
+
+        `recipes/roll_comment.py` parses these footers (with 14-char SHAs,
+        matching `roll_commit_message` / `git_roll_util`) to post
+        `autogenerated:roll-complete:` tags on rolled source CLs.
+        """
+        paragraphs = commit_msg.replace("\r\n", "\n").rstrip().rsplit("\n\n", 1)
+        lines = paragraphs[-1].splitlines()
+        if f"Rolled-Repo: {source_remote}" in lines:
+            return commit_msg
+        roll_lines = [
+            f"Rolled-Repo: {source_remote}",
+            f"Rolled-Commits: {old_rev[:14]}..{new_rev[:14]}",
+        ]
+        insert_idx = len(lines)
+        for i in range(len(lines) - 1, -1, -1):
+            if lines[i].startswith("Change-Id:"):
+                insert_idx = i
+                break
+        lines[insert_idx:insert_idx] = roll_lines
+        paragraphs[-1] = "\n".join(lines)
+        return "\n\n".join(paragraphs) + "\n"
+
+    def _build_source_dest_rollers(
+        self, rollers: Sequence[options.Options.Roller]
+    ) -> dict[_RollerEdge, options.Options.Roller]:
+        """Builds a lookup from directed roller edge to unique `pin_config` roller.
+
+        Rollers without a valid `pin_config` (e.g. non-Jiri rollers sharing an
+        edge) are ignored. If two rollers with `pin_config` share the same
+        edge, the edge is omitted as ambiguous.
+        """
+        mapping: dict[_RollerEdge, options.Options.Roller | None] = {}
+        for roller in rollers:
+            if (
+                not roller.HasField("pin_config")
+                or not roller.pin_config.manifest
+                or not roller.pin_config.element_name
+                or roller.pin_config.element_type not in ("", "project", "import")
+            ):
+                continue
+            edge = _RollerEdge(
+                source_repo=self.m.roller_graph.normalize_repo_url(roller.source_repo),
+                dest_repo=self.m.roller_graph.normalize_repo_url(roller.dest_repo),
+                source_branch=(roller.source_ref or "refs/heads/main").removeprefix(
+                    "refs/heads/"
+                ),
+                dest_branch=(roller.dest_ref or "refs/heads/main").removeprefix(
+                    "refs/heads/"
+                ),
+            )
+            if edge in mapping:
+                mapping[edge] = None
+            else:
+                mapping[edge] = roller
+        return {edge: roller for edge, roller in mapping.items() if roller is not None}
+
+    def _change_branch(self, change: Change) -> str:
+        return self.m.url.unquote(change.details.get("branch", "main")).removeprefix(
+            "refs/heads/"
+        )
+
+    def _match_source_dest_pair(
+        self, atomic_set: Sequence[Change]
+    ) -> _SourceDestPair | None:
+        if len(atomic_set) != 2 or not self._source_dest_rollers:
+            return None
+        matches: list[_SourceDestPair] = []
+        for source, dest in (
+            (atomic_set[0], atomic_set[1]),
+            (atomic_set[1], atomic_set[0]),
+        ):
+            edge = _RollerEdge(
+                source_repo=self.m.roller_graph.normalize_repo_url(
+                    source._remote_url()
+                ),
+                dest_repo=self.m.roller_graph.normalize_repo_url(dest._remote_url()),
+                source_branch=self._change_branch(source),
+                dest_branch=self._change_branch(dest),
+            )
+            roller = self._source_dest_rollers.get(edge)
+            if roller is not None:
+                matches.append(_SourceDestPair(source=source, dest=dest, roller=roller))
+        if len(matches) != 1:
+            return None
+        return matches[0]
+
+    def _cq_config_for_change(
+        self, cv_projects: Sequence[str], change: Change
+    ) -> gerrit_auto_submit_api.CQConfigInfo | None:
+        """Returns the CQ config info matching `change` across `cv_projects`."""
+        for cv_project in cv_projects:
+            cq_config = self.m.gerrit_auto_submit.cq_config_for_change(
+                change.host,
+                change.details,
+                project=cv_project,
+                cache_unmatched=False,
+            )
+            if cq_config is not None:
+                return cq_config
+        return None
+
+    def _check_trees_open(
+        self,
+        cv_projects: Sequence[str],
+        changes: Sequence[Change],
+        presentation: recipe_api.StepPresentation,
+    ) -> bool:
+        """Verifies every change matches a CQ config group with an open tree."""
+        for change in changes:
+            host_id = self.m.gerrit.host_basename(change.host)
+            with self.m.step.nest(
+                f"check tree status for {host_id}/{change.details['_number']}"
+            ):
+                cq_config = self._cq_config_for_change(cv_projects, change)
+                if cq_config is None:
+                    presentation.step_text = (
+                        "no CQ config group matched for "
+                        f"{change.host}/{change.details['_number']}"
+                    )
+                    return False
+                try:
+                    tree_status = self.m.gerrit_auto_submit.get_tree_status(
+                        cq_config.tree_name, self._tree_status_cache
+                    )
+                except self.m.step.StepFailure:
+                    presentation.step_text = (
+                        f"failed to check tree status for {change.details['project']}"
+                    )
+                    return False
+                if tree_status and not tree_status.open:
+                    presentation.step_text = (
+                        f"tree for {change.details['project']} is closed"
+                    )
+                    return False
+        return True
 
     def _search_cv_runs(
         self, cv_projects: Sequence[str], change: Change

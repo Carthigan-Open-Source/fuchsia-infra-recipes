@@ -140,3 +140,47 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.post_process(post_process.DoesNotRun, "update submodule revision")
         + api.post_process(post_process.DropExpectation)
     )
+
+    yield (
+        api.test("no_matching_submodule", status="FAILURE")
+        + api.properties(
+            InputProperties(
+                manifest="manifests/platform_internal",
+                element_type="import",
+                element_name="vendor/google",
+                remote="https://turquoise-internal.googlesource.com/vendor/google",
+                new_revision="cafebabe",
+                update_submodule=True,
+            )
+        )
+        + api.git.list_submodules("list submodules", "")
+        + api.post_process(post_process.SummaryMarkdownRE, "no matching submodule")
+        + api.post_process(post_process.DoesNotRun, "update submodule revision")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("multiple_matching_submodules", status="FAILURE")
+        + api.properties(
+            InputProperties(
+                manifest="manifests/platform_internal",
+                element_type="import",
+                element_name="third_party/luci-go",
+                remote="https://fuchsia.googlesource.com/third_party/luci-go",
+                new_revision="deadbeef",
+                update_submodule=True,
+            )
+        )
+        + api.git.list_submodules(
+            "list submodules",
+            "submodule.a.path=a\n"
+            "submodule.a.url=https://fuchsia.googlesource.com/third_party/luci-go\n"
+            "submodule.b.path=b\n"
+            "submodule.b.url=https://fuchsia.googlesource.com/third_party/luci-go\n",
+        )
+        + api.post_process(
+            post_process.SummaryMarkdownRE, "multiple matching submodules"
+        )
+        + api.post_process(post_process.DoesNotRun, "update submodule revision")
+        + api.post_process(post_process.DropExpectation)
+    )
