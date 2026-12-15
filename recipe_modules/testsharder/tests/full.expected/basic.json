@@ -28,6 +28,8 @@
       "[START_DIR]/leak_output_here",
       "-params-file",
       "[START_DIR]/params-file",
+      "-stats-output-file",
+      "/path/to/tmp/json",
       "-affected-tests",
       "foo\nbar\n",
       "-affected-tests-max-attempts",
@@ -35,6 +37,8 @@
       "-affected-only",
       "-skip-unaffected",
       "-random-order-in-shards-seed",
+      "0",
+      "-random-shard-partitioning-seed",
       "0"
     ],
     "name": "shard test specs",
@@ -272,10 +276,15 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_LINE@json.output[testsharder_stats]@{@@@",
+      "@@@STEP_LOG_LINE@json.output[testsharder_stats]@  \"longest_shard_duration_secs\": 100@@@",
+      "@@@STEP_LOG_LINE@json.output[testsharder_stats]@}@@@",
+      "@@@STEP_LOG_END@json.output[testsharder_stats]@@@",
       "@@@STEP_LOG_END@raw_io.output_text@@@",
       "@@@STEP_LOG_LINE@affected_tests.txt@foo@@@",
       "@@@STEP_LOG_LINE@affected_tests.txt@bar@@@",
-      "@@@STEP_LOG_END@affected_tests.txt@@@"
+      "@@@STEP_LOG_END@affected_tests.txt@@@",
+      "@@@SET_BUILD_PROPERTY@testsharder_stats@{\"longest_shard_duration_secs\": 100}@@@"
     ]
   },
   {

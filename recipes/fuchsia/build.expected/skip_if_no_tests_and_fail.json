@@ -1846,6 +1846,14 @@
   },
   {
     "cmd": [],
+    "name": "choose shard partitioning randomization seed",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@random_shard_partitioning_fraction@0.01@@@",
+      "@@@SET_BUILD_PROPERTY@random_shard_partitioning_seed@0@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "build",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@fint_params@field: \"value\"@@@",

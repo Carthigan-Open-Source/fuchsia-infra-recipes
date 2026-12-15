@@ -145,4 +145,9 @@ message InputProperties {
   // performance results. This is always enabled in perfcompare mode. If
   // the build has no perf shards, all shards are run.
   bool perf_tests_only = 23;
+
+  // Seed to use for randomizing the partitioning of tests into shards. Optional.
+  // This is not usually passed in to builds, but it may be passed in to
+  // reproduce a previously-used partitioning.
+  optional int32 random_shard_partitioning_seed = 24;
 }

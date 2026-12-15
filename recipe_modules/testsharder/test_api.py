@@ -9,10 +9,12 @@ from typing import Any
 
 from recipe_engine import recipe_test_api
 
-from .api import Shard
+from .api import TESTSHARDER_STATS_PROPERTY, Shard
 
 
 class TestsharderTestApi(recipe_test_api.RecipeTestApi):
+    TESTSHARDER_STATS_PROPERTY = TESTSHARDER_STATS_PROPERTY
+
     def shard(
         self,
         tests: Iterable[str | Mapping[str, Any]] = ("hello", "goodbye"),
@@ -33,7 +35,10 @@ class TestsharderTestApi(recipe_test_api.RecipeTestApi):
         return Shard(**kwargs)
 
     def execute(
-        self, step_name: str, shards: Iterable[Shard]
+        self,
+        step_name: str,
+        shards: Iterable[Shard],
+        testsharder_stats: Mapping[str, Any] | None = None,
     ) -> recipe_test_api.TestData:
         """Mocks the result from a call to execute.
 
@@ -41,11 +46,15 @@ class TestsharderTestApi(recipe_test_api.RecipeTestApi):
           step_name (str): The name of the step to mock.
           shards (seq[Shard]): A sequence of Shard objects that will be mocked in
             as the result for an execute call.
+          testsharder_stats (dict): Optional shard stats JSON to mock for
+            -stats-output-file.
         """
-        return self.step_data(
-            step_name,
-            self.m.json.output([self.shard_to_dict(shard) for shard in shards]),
-        )
+        data = self.m.json.output([self.shard_to_dict(shard) for shard in shards])
+        if testsharder_stats is not None:
+            data += self.m.json.output(
+                dict(testsharder_stats), name="testsharder_stats"
+            )
+        return self.step_data(step_name, data)
 
     def shard_to_dict(self, shard: Shard) -> dict[str, Any]:
         """Returns a JSON-compatible dict representing the Shard.

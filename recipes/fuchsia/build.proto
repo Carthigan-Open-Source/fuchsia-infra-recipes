@@ -93,4 +93,11 @@ message InputProperties {
   // random seed. A value of 0 disables randomization. The seed used is reported
   // in an output property of the same name.
   optional int32 random_test_order_in_shards_seed = 15;
+
+  // Seed to use for randomizing the partitioning of tests into shards. Optional.
+  // This is not usually passed in to builds, but it may be passed in to
+  // reproduce a previously-used partitioning. If unset, the recipe may choose a
+  // random seed. A value of 0 disables randomization. The seed used is reported
+  // in an output property of the same name.
+  optional int32 random_shard_partitioning_seed = 16;
 }

@@ -28,6 +28,8 @@
       "[START_DIR]/leak_output_here",
       "-params-file",
       "[START_DIR]/params-file",
+      "-stats-output-file",
+      "/path/to/tmp/json",
       "-modifiers",
       "[{\"affected\": true, \"max_attempts\": 2, \"max_matches\": 50, \"name\": \"test1\", \"os\": \"\", \"total_runs\": 0}, {\"affected\": true, \"max_attempts\": 2, \"max_matches\": 50, \"name\": \"test2\", \"os\": \"\", \"total_runs\": 0}]",
       "-affected-tests",
@@ -37,7 +39,9 @@
       "-affected-only",
       "-skip-unaffected",
       "-random-order-in-shards-seed",
-      "12345"
+      "12345",
+      "-random-shard-partitioning-seed",
+      "54321"
     ],
     "name": "shard test specs",
     "~followup_annotations": [
@@ -395,6 +399,12 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_LINE@json.output[testsharder_stats]@{@@@",
+      "@@@STEP_LOG_LINE@json.output[testsharder_stats]@  \"longest_shard_duration_secs\": 120.5,@@@",
+      "@@@STEP_LOG_LINE@json.output[testsharder_stats]@  \"longest_shard_duration_unrandomized_secs\": 100,@@@",
+      "@@@STEP_LOG_LINE@json.output[testsharder_stats]@  \"random_shard_partitioning_jitter_percent\": 15@@@",
+      "@@@STEP_LOG_LINE@json.output[testsharder_stats]@}@@@",
+      "@@@STEP_LOG_END@json.output[testsharder_stats]@@@",
       "@@@STEP_LOG_END@raw_io.output_text@@@",
       "@@@STEP_LOG_LINE@test_modifiers.json@[@@@",
       "@@@STEP_LOG_LINE@test_modifiers.json@  {@@@",
@@ -417,7 +427,8 @@
       "@@@STEP_LOG_END@test_modifiers.json@@@",
       "@@@STEP_LOG_LINE@affected_tests.txt@foo@@@",
       "@@@STEP_LOG_LINE@affected_tests.txt@bar@@@",
-      "@@@STEP_LOG_END@affected_tests.txt@@@"
+      "@@@STEP_LOG_END@affected_tests.txt@@@",
+      "@@@SET_BUILD_PROPERTY@testsharder_stats@{\"longest_shard_duration_secs\": 120.5, \"longest_shard_duration_unrandomized_secs\": 100, \"random_shard_partitioning_jitter_percent\": 15}@@@"
     ]
   },
   {

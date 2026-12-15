@@ -172,6 +172,8 @@ FAILURE_MODES_PROPERTY = "failure_modes"
 TESTING_PROPERTY = "$fuchsia/testing"
 RANDOM_TEST_ORDER_IN_SHARDS_SEED_PROPERTY = "random_test_order_in_shards_seed"
 RANDOM_TEST_ORDER_IN_SHARDS_FRACTION_PROPERTY = "random_test_order_in_shards_fraction"
+RANDOM_SHARD_PARTITIONING_SEED_PROPERTY = "random_shard_partitioning_seed"
+RANDOM_SHARD_PARTITIONING_FRACTION_PROPERTY = "random_shard_partitioning_fraction"
 
 # How much to boost (numerically decrease) the Swarming priority of test tasks
 # on presubmit retries that reuse build artifacts and only rerun previously
@@ -513,6 +515,12 @@ def build_and_run_tests_impl(
             child_input_properties_dict[RANDOM_TEST_ORDER_IN_SHARDS_SEED_PROPERTY] = (
                 api.properties[RANDOM_TEST_ORDER_IN_SHARDS_SEED_PROPERTY]
             )
+        # Propagate random_shard_partitioning_seed to the subbuild if passed
+        # as an input property to the orchestrator.
+        if RANDOM_SHARD_PARTITIONING_SEED_PROPERTY in api.properties:
+            child_input_properties_dict[RANDOM_SHARD_PARTITIONING_SEED_PROPERTY] = (
+                api.properties[RANDOM_SHARD_PARTITIONING_SEED_PROPERTY]
+            )
         child_build = None
         child_props = {}
         if not use_local_build:
@@ -761,6 +769,9 @@ def run_build_steps(
         api.testing.TEST_CATEGORY_CAS_DIGEST_PROPERTY,
         RANDOM_TEST_ORDER_IN_SHARDS_SEED_PROPERTY,
         RANDOM_TEST_ORDER_IN_SHARDS_FRACTION_PROPERTY,
+        RANDOM_SHARD_PARTITIONING_SEED_PROPERTY,
+        RANDOM_SHARD_PARTITIONING_FRACTION_PROPERTY,
+        api.testsharder.TESTSHARDER_STATS_PROPERTY,
     ):
         if prop in output_props:
             presentation.properties[prop] = output_props[prop]
@@ -3361,6 +3372,63 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             post_process.PropertyEquals,
             RANDOM_TEST_ORDER_IN_SHARDS_FRACTION_PROPERTY,
             0.5,
+        )
+    )
+
+    # Test that the random_shard_partitioning properties and testsharder_stats
+    # are propagated from the orchestrator build's input to the subbuild's
+    # input and from the subbuild's output to the orchestrator build's output.
+    # Use different values for those two cases for testing purposes, even
+    # though that's not realistic.
+    yield (
+        api.buildbucket_util.test(
+            "random_shard_partitioning_seed_propagation",
+        )
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            mock_generate_filtered_files=True,
+            **{RANDOM_SHARD_PARTITIONING_SEED_PROPERTY: 123000},
+        )
+        + api.subbuild.child_build_steps(
+            builds=[
+                api.subbuild.ci_build_message(
+                    builder="builder-subbuild",
+                    input_props={"parent_id": "123123"},
+                    output_props={
+                        "integration-revision-count": 1,
+                        "test_orchestration_inputs_digest": "abc",
+                        "got_revision": "abcdef",
+                        RANDOM_SHARD_PARTITIONING_SEED_PROPERTY: 456000,
+                        RANDOM_SHARD_PARTITIONING_FRACTION_PROPERTY: 0.5,
+                        api.testsharder.TESTSHARDER_STATS_PROPERTY: {
+                            "longest_shard_duration_secs": 120.5,
+                            "longest_shard_duration_unrandomized_secs": 100.0,
+                            "random_shard_partitioning_jitter_percent": 15,
+                        },
+                    },
+                    status="SUCCESS",
+                )
+            ]
+        )
+        + test_step_data()
+        + api.post_process(
+            post_process.PropertyEquals,
+            RANDOM_SHARD_PARTITIONING_SEED_PROPERTY,
+            456000,
+        )
+        + api.post_process(
+            post_process.PropertyEquals,
+            RANDOM_SHARD_PARTITIONING_FRACTION_PROPERTY,
+            0.5,
+        )
+        + api.post_process(
+            post_process.PropertyEquals,
+            api.testsharder.TESTSHARDER_STATS_PROPERTY,
+            {
+                "longest_shard_duration_secs": 120.5,
+                "longest_shard_duration_unrandomized_secs": 100.0,
+                "random_shard_partitioning_jitter_percent": 15,
+            },
         )
     )
 

@@ -23,6 +23,9 @@ if TYPE_CHECKING:
     from . import DEPS
 
 
+TESTSHARDER_STATS_PROPERTY = "testsharder_stats"
+
+
 @dataclasses.dataclass(frozen=True)
 class Shard:
     """Represents an immutable shard of several tests with one common environment."""
@@ -212,6 +215,7 @@ class TestsharderApi(recipe_api.RecipeApi):
 
     Shard = Shard
     TestModifier = TestModifier
+    TESTSHARDER_STATS_PROPERTY = TESTSHARDER_STATS_PROPERTY
 
     def execute(
         self,
@@ -229,6 +233,8 @@ class TestsharderApi(recipe_api.RecipeApi):
         skip_unaffected_tests: bool = False,
         test_on_gce: bool = False,
         random_order_in_shards_seed: int | None = None,
+        random_shard_partitioning_seed: int | None = None,
+        report_stats: bool = True,
     ) -> list[Shard]:
         """Executes the testsharder tool.
 
@@ -256,6 +262,10 @@ class TestsharderApi(recipe_api.RecipeApi):
           test_on_gce (bool): whether to include tests that run on GCE.
           random_order_in_shards_seed (int): optional random seed to pass to
             testsharder for randomizing the test order within shards.
+          random_shard_partitioning_seed (int): optional random seed to pass to
+            testsharder for randomizing the partitioning of tests into shards.
+          report_stats (bool): whether to report the shard stats JSON dict from
+            -stats-output-file as the testsharder_stats build property.
 
         Returns:
           A list of Shards, each representing one test shard.
@@ -276,6 +286,8 @@ class TestsharderApi(recipe_api.RecipeApi):
             self.m.json.output(leak_to=output_file),
             "-params-file",
             params_file,
+            "-stats-output-file",
+            self.m.json.output(name="testsharder_stats"),
         ]
         if modifiers:
             input_json = [
@@ -297,17 +309,24 @@ class TestsharderApi(recipe_api.RecipeApi):
             cmd.append("-affected-only")
         if skip_unaffected_tests:
             cmd.append("-skip-unaffected")
-        # This value may be 0, telling testsharder to its use original
-        # ordering. We pass the value explicitly in that case for
+        # These seed values may be 0, telling testsharder to use its original
+        # ordering/partitioning. We pass the value explicitly in that case for
         # debuggability and clarity.
         if random_order_in_shards_seed is not None:
             cmd.extend(["-random-order-in-shards-seed", random_order_in_shards_seed])
+        if random_shard_partitioning_seed is not None:
+            cmd.extend(
+                ["-random-shard-partitioning-seed", random_shard_partitioning_seed]
+            )
 
         step = self.m.step(
             step_name,
             cmd,
             stderr=self.m.raw_io.output_text(add_output_log=True),
             ok_ret="any",
+            step_test_data=lambda: self.m.json.test_api.output(
+                {"longest_shard_duration_secs": 100}, name="testsharder_stats"
+            ),
         )
         step.presentation.logs.update(logs)
         if step.retcode > 0:
@@ -336,6 +355,10 @@ class TestsharderApi(recipe_api.RecipeApi):
             if not test_on_gce and shard.device_type == "GCE":
                 continue
             shards.append(shard)
+        if report_stats:
+            step.presentation.properties[TESTSHARDER_STATS_PROPERTY] = (
+                step.json.outputs["testsharder_stats"]
+            )
         return shards
 
     def _combine_modifiers(

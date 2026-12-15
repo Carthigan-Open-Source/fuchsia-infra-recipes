@@ -76,7 +76,9 @@
       "-output-file",
       "/path/to/tmp/json",
       "-params-file",
-      "[START_DIR]/params-file"
+      "[START_DIR]/params-file",
+      "-stats-output-file",
+      "/path/to/tmp/json"
     ],
     "luci_context": {
       "realm": {
@@ -335,7 +337,12 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@",
-      "@@@STEP_LOG_END@raw_io.output_text@@@"
+      "@@@STEP_LOG_LINE@json.output[testsharder_stats]@{@@@",
+      "@@@STEP_LOG_LINE@json.output[testsharder_stats]@  \"longest_shard_duration_secs\": 100@@@",
+      "@@@STEP_LOG_LINE@json.output[testsharder_stats]@}@@@",
+      "@@@STEP_LOG_END@json.output[testsharder_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@",
+      "@@@SET_BUILD_PROPERTY@testsharder_stats@{\"longest_shard_duration_secs\": 100}@@@"
     ]
   },
   {

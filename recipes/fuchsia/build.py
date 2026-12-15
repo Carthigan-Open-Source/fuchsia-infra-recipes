@@ -83,6 +83,12 @@ RANDOM_TEST_ORDER_IN_SHARDS_FRACTION_PROPERTY = "random_test_order_in_shards_fra
 # Fraction of builds for which to enable test order randomization.
 RANDOMIZE_TEST_ORDER_FRACTION = 0.5
 
+RANDOM_SHARD_PARTITIONING_SEED_PROPERTY = "random_shard_partitioning_seed"
+RANDOM_SHARD_PARTITIONING_FRACTION_PROPERTY = "random_shard_partitioning_fraction"
+
+# Fraction of builds for which to enable shard partitioning randomization.
+RANDOMIZE_SHARD_PARTITIONING_FRACTION = 0.01
+
 
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
@@ -445,6 +451,31 @@ def build(
                 RANDOMIZE_TEST_ORDER_FRACTION
             )
         presentation.properties[RANDOM_TEST_ORDER_IN_SHARDS_SEED_PROPERTY] = seed_value
+    random_order_in_shards_seed = seed_value
+
+    with api.step.nest("choose shard partitioning randomization seed") as presentation:
+        if RANDOM_SHARD_PARTITIONING_SEED_PROPERTY in api.properties:
+            seed_value = api.properties.get(RANDOM_SHARD_PARTITIONING_SEED_PROPERTY)
+        else:
+            if api.random.random() < RANDOMIZE_SHARD_PARTITIONING_FRACTION:
+                # Keep seeds to within 32 bits because that is more
+                # JSON-friendly.
+                seed_value = api.random.randrange(1, 2**31)
+            else:
+                # This value of 0 tells testsharder to use its original
+                # non-randomized partitioning. (We considered reporting
+                # None/null in the output property for this case, but
+                # Buildbucket currently does not allow output properties to
+                # have the null JSON value, though recipe tests do not
+                # catch that.)
+                seed_value = 0
+            # Report the experiment fraction as an output property to
+            # make it easier to track which fractions have been used.
+            presentation.properties[RANDOM_SHARD_PARTITIONING_FRACTION_PROPERTY] = (
+                RANDOMIZE_SHARD_PARTITIONING_FRACTION
+            )
+        presentation.properties[RANDOM_SHARD_PARTITIONING_SEED_PROPERTY] = seed_value
+    random_shard_partitioning_seed = seed_value
 
     try:
         with api.autocorrelator.context(
@@ -458,7 +489,8 @@ def build(
                 upload_namespace,
                 checkout,
                 multipliers,
-                random_order_in_shards_seed=seed_value,
+                random_order_in_shards_seed=random_order_in_shards_seed,
+                random_shard_partitioning_seed=random_shard_partitioning_seed,
                 sdk_id=sdk_id,
                 cipd_ref=cipd_ref,
                 without_cl=False,
@@ -529,7 +561,8 @@ def build(
                 upload_namespace + "_without_cl",
                 checkout,
                 multipliers,
-                random_order_in_shards_seed=seed_value,
+                random_order_in_shards_seed=random_order_in_shards_seed,
+                random_shard_partitioning_seed=random_shard_partitioning_seed,
                 sdk_id=sdk_id,
                 cipd_ref=cipd_ref,
                 without_cl=True,
@@ -544,6 +577,7 @@ def run_build_steps(
     checkout: FuchsiaCheckoutResults,
     modifiers: list[TestModifier],
     random_order_in_shards_seed: int,
+    random_shard_partitioning_seed: int,
     sdk_id: str,
     cipd_ref: str | None,
     without_cl: bool,
@@ -997,6 +1031,10 @@ def run_build_steps(
                 ),
                 test_on_gce=spec.test.test_on_gce,
                 random_order_in_shards_seed=random_order_in_shards_seed,
+                random_shard_partitioning_seed=random_shard_partitioning_seed,
+                # In perfcompare mode, only report testsharder_stats for the
+                # "with CL" build, not for the "without CL" pass.
+                report_stats=not without_cl,
             )
 
             if bb_input.gerrit_changes and should_report_multipliers:
@@ -2028,6 +2066,40 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.build.create_shards(nesting="build without CL")
     )
 
+    # Verify that in perfcompare mode, testsharder_stats is reported from the
+    # "with CL" build and not overwritten by the "without CL" build.
+    yield (
+        test(
+            "cq_perfcompare_testsharder_stats",
+            tryjob=True,
+            repo="third_party/example_repo",
+        )
+        + properties(
+            run_tests=True,
+            perfcompare=True,
+        )
+        + api.build.create_shards()
+        + api.build.create_shards(nesting="build without CL")
+        + api.step_data(
+            "create test shards",
+            api.json.output(
+                {"longest_shard_duration_secs": 123}, name="testsharder_stats"
+            ),
+        )
+        + api.step_data(
+            "build without CL.create test shards",
+            api.json.output(
+                {"longest_shard_duration_secs": 456}, name="testsharder_stats"
+            ),
+        )
+        + api.post_process(
+            post_process.PropertyEquals,
+            api.testsharder.TESTSHARDER_STATS_PROPERTY,
+            {"longest_shard_duration_secs": 123},
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
     yield (
         test(
             "cq_perfcompare_allow_no_tests_without_cl",
@@ -2364,6 +2436,32 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.post_process(post_process.DropExpectation)
     )
 
+    # Test the case where randomizing shard partitioning gets enabled.
+    yield (
+        test("with_random_shard_partitioning_randomly_enabled", tryjob=True)
+        # Set random_test_order_in_shards_seed explicitly so that RNG sampling
+        # for test order randomization does not affect this test.
+        + properties(
+            run_tests=True,
+            **{RANDOM_TEST_ORDER_IN_SHARDS_SEED_PROPERTY: 0},
+        )
+        + api.build.create_shards()
+        # This seed is chosen so that random_shard_partitioning_seed
+        # gets enabled (random() value < 0.01).
+        + api.random.seed(1514)
+        + api.post_process(
+            post_process.PropertyEquals,
+            RANDOM_SHARD_PARTITIONING_SEED_PROPERTY,
+            1167981504,
+        )
+        + api.post_process(
+            post_process.PropertyEquals,
+            RANDOM_SHARD_PARTITIONING_FRACTION_PROPERTY,
+            RANDOMIZE_SHARD_PARTITIONING_FRACTION,
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
     # Test that the seed input property gets used if provided.
     yield (
         api.buildbucket_util.test(
@@ -2382,6 +2480,44 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.post_process(
             post_process.PropertiesDoNotContain,
             RANDOM_TEST_ORDER_IN_SHARDS_FRACTION_PROPERTY,
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Test that the seed input property gets used if provided.
+    yield (
+        api.buildbucket_util.test(
+            "random_shard_partitioning_seed_propagation",
+        )
+        + properties(
+            run_tests=True,
+            **{RANDOM_SHARD_PARTITIONING_SEED_PROPERTY: 123000},
+        )
+        + api.build.create_shards()
+        + api.post_process(
+            post_process.PropertyEquals,
+            RANDOM_SHARD_PARTITIONING_SEED_PROPERTY,
+            123000,
+        )
+        + api.post_process(
+            post_process.PropertiesDoNotContain,
+            RANDOM_SHARD_PARTITIONING_FRACTION_PROPERTY,
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Test that the testsharder_stats output property is reported from
+    # testsharder's -stats-output-file output.
+    yield (
+        api.buildbucket_util.test(
+            "testsharder_stats",
+        )
+        + properties(run_tests=True)
+        + api.build.create_shards()
+        + api.post_process(
+            post_process.PropertyEquals,
+            api.testsharder.TESTSHARDER_STATS_PROPERTY,
+            {"longest_shard_duration_secs": 100},
         )
         + api.post_process(post_process.DropExpectation)
     )

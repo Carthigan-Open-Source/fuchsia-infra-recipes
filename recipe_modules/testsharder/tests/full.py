@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 
 from recipe_engine import recipe_api, recipe_test_api
@@ -40,6 +40,7 @@ message InputProperties {
     repeated string multiplied_tests = 1;
     bool test_on_gce = 2;
     uint32 random_order_in_shards_seed = 3;
+    uint32 random_shard_partitioning_seed = 4;
 }
 """
 
@@ -70,6 +71,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         skip_unaffected_tests=True,
         test_on_gce=props.test_on_gce,
         random_order_in_shards_seed=props.random_order_in_shards_seed,
+        random_shard_partitioning_seed=props.random_shard_partitioning_seed,
     )
 
     for shard in shards:
@@ -228,7 +230,10 @@ def multiplier_unittests(api: DEPS) -> None:
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     def shards_data(
-        name: str = "shard test specs", multiply: bool = False, no_tests: bool = False
+        name: str = "shard test specs",
+        multiply: bool = False,
+        no_tests: bool = False,
+        stats: Mapping[str, float] | None = None,
     ) -> recipe_test_api.TestData:
         shards = [
             api.testsharder.shard(
@@ -278,9 +283,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                     dimensions=dict(device_type="QEMU"),
                 )
             )
-        return api.testsharder.execute(step_name=name, shards=shards) + api.properties(
-            InputProperties(**properties)
-        )
+        return api.testsharder.execute(
+            step_name=name, shards=shards, testsharder_stats=stats
+        ) + api.properties(InputProperties(**properties))
 
     yield (api.test("basic") + shards_data())
 
@@ -293,14 +298,28 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
     )
 
-    # This tests two cases in one to reduce the number of expectation
+    # This tests multiple cases in one to reduce the number of expectation
     # files:
     #  * use of multiply=True
     #  * use of random_order_in_shards_seed
+    #  * use of random_shard_partitioning_seed
+    #  * custom testsharder_stats output
     yield (
         api.test("shard_with_multiplied_tests")
-        + shards_data(multiply=True)
-        + api.properties(InputProperties(random_order_in_shards_seed=12345))
+        + shards_data(
+            multiply=True,
+            stats={
+                "longest_shard_duration_secs": 120.5,
+                "longest_shard_duration_unrandomized_secs": 100.0,
+                "random_shard_partitioning_jitter_percent": 15,
+            },
+        )
+        + api.properties(
+            InputProperties(
+                random_order_in_shards_seed=12345,
+                random_shard_partitioning_seed=54321,
+            )
+        )
     )
 
     yield api.test("no_tests", status="FAILURE") + shards_data(no_tests=True)

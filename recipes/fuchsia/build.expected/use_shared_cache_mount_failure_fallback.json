@@ -1580,6 +1580,14 @@
   },
   {
     "cmd": [],
+    "name": "choose shard partitioning randomization seed",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@random_shard_partitioning_fraction@0.01@@@",
+      "@@@SET_BUILD_PROPERTY@random_shard_partitioning_seed@0@@@"
+    ]
+  },
+  {
+    "cmd": [],
     "name": "build",
     "~followup_annotations": [
       "@@@STEP_LOG_LINE@fint_params@field: \"value\"@@@",
@@ -5251,6 +5259,8 @@
       "/path/to/tmp/json",
       "-params-file",
       "/mnt/shared-cache/cache/testsharder_params/core.textproto",
+      "-stats-output-file",
+      "/path/to/tmp/json",
       "-modifiers",
       "[{\"affected\": false, \"max_attempts\": 2, \"max_matches\": 50, \"name\": \"*\", \"os\": \"\", \"total_runs\": -1}]",
       "-affected-tests",
@@ -5258,6 +5268,8 @@
       "-affected-tests-max-attempts",
       "2",
       "-random-order-in-shards-seed",
+      "0",
+      "-random-shard-partitioning-seed",
       "0"
     ],
     "luci_context": {
@@ -5334,6 +5346,10 @@
       "@@@STEP_LOG_LINE@json.output@  }@@@",
       "@@@STEP_LOG_LINE@json.output@]@@@",
       "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_LINE@json.output[testsharder_stats]@{@@@",
+      "@@@STEP_LOG_LINE@json.output[testsharder_stats]@  \"longest_shard_duration_secs\": 100@@@",
+      "@@@STEP_LOG_LINE@json.output[testsharder_stats]@}@@@",
+      "@@@STEP_LOG_END@json.output[testsharder_stats]@@@",
       "@@@STEP_LOG_END@raw_io.output_text@@@",
       "@@@STEP_LOG_LINE@test_modifiers.json@[@@@",
       "@@@STEP_LOG_LINE@test_modifiers.json@  {@@@",
@@ -5347,7 +5363,8 @@
       "@@@STEP_LOG_LINE@test_modifiers.json@]@@@",
       "@@@STEP_LOG_END@test_modifiers.json@@@",
       "@@@STEP_LOG_LINE@affected_tests.txt@@@@",
-      "@@@STEP_LOG_END@affected_tests.txt@@@"
+      "@@@STEP_LOG_END@affected_tests.txt@@@",
+      "@@@SET_BUILD_PROPERTY@testsharder_stats@{\"longest_shard_duration_secs\": 100}@@@"
     ]
   },
   {
