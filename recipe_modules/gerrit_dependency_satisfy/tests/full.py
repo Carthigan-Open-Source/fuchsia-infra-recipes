@@ -384,6 +384,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         depends_on: Iterable[str] = (),
         work_in_progress: bool = False,
         submit_requirements_satisfied: bool = True,
+        submit_requirements: list[dict[str, Any]] | None = None,
         num_changes: int = 1,
         returned_change_id: str | None = None,
         missing_revision: bool = False,
@@ -465,17 +466,21 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 "revisions": revisions,
                 "current_revision_number": 2,
                 "messages": messages,
-                "submit_requirements": [
-                    {"status": "UNSATISFIED", "name": "Dependencies-Satisfied"},
-                    {
-                        "status": (
-                            "SATISFIED"
-                            if submit_requirements_satisfied
-                            else "UNSATISFIED"
-                        ),
-                        "name": "API-Review",
-                    },
-                ],
+                "submit_requirements": (
+                    submit_requirements
+                    if submit_requirements is not None
+                    else [
+                        {"status": "UNSATISFIED", "name": "Dependencies-Satisfied"},
+                        {
+                            "status": (
+                                "SATISFIED"
+                                if submit_requirements_satisfied
+                                else "UNSATISFIED"
+                            ),
+                            "name": "API-Review",
+                        },
+                    ]
+                ),
                 "labels": labels,
                 **wip_kwargs,
             }
@@ -844,6 +849,96 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             submitted=False,
             submit_requirements_satisfied=False,
         )
+    )
+
+    yield (
+        api.test("test_atomic_changes_missing_submit_requirements")
+        + options()
+        + change_query_test_data(
+            "other", depends_on=["fuchsia: I12345"], auto_submit=True
+        )
+        + get_dependency_status_test_data(
+            "other",
+            "I12345",
+            "myProject~3965",
+            dep_host="fuchsia",
+            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
+            submitted=False,
+            submit_requirements=[],
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "other.change myProject~3965",
+            "pending submit requirements",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "other.change myProject~3965.set Dependencies-Satisfied +1",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("test_atomic_changes_submit_requirement_error")
+        + options()
+        + change_query_test_data(
+            "other", depends_on=["fuchsia: I12345"], auto_submit=True
+        )
+        + get_dependency_status_test_data(
+            "other",
+            "I12345",
+            "myProject~3965",
+            dep_host="fuchsia",
+            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
+            submitted=False,
+            submit_requirements=[
+                {"status": "ERROR", "name": "Code-Owners"},
+                {"status": "UNSATISFIED", "name": "Dependencies-Satisfied"},
+            ],
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "other.change myProject~3965",
+            "pending submit requirements",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "other.change myProject~3965.set Dependencies-Satisfied +1",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("test_atomic_changes_fulfilled_submit_requirement_statuses")
+        + options()
+        + change_query_test_data(
+            "other", depends_on=["fuchsia: I12345"], auto_submit=True
+        )
+        + get_dependency_status_test_data(
+            "other",
+            "I12345",
+            "myProject~3965",
+            dep_host="fuchsia",
+            depends_on=["other:I8473b95934b5732ac55d26311a706c9c2bde9939"],
+            submitted=False,
+            submit_requirements=[
+                {"status": "SATISFIED", "name": "Code-Review"},
+                {"status": "OVERRIDDEN", "name": "Code-Owners"},
+                {"status": "NOT_APPLICABLE", "name": "API-Review"},
+                {"status": "FORCED", "name": "Review-Enforcement"},
+                {"status": "UNSATISFIED", "name": "Dependencies-Satisfied"},
+            ],
+        )
+        + fetch_cv_run_test_data("other", "13532", "myProject~3965")
+        + fetch_cv_run_test_data("other", "3965", "myProject~3965", dep_host="other")
+        + api.post_process(
+            post_process.MustRun,
+            "other.change myProject~3965.set Dependencies-Satisfied +1",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
     )
 
     yield (

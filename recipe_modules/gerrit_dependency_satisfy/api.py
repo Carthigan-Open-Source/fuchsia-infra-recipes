@@ -114,6 +114,9 @@ DEFAULT_CV_PROJECTS = ("turquoise",)
 # CV won't reuse tryjobs older than this, so a new dry run gets fresh ones.
 CV_TRYJOB_REUSE_LIMIT = datetime.timedelta(hours=24)
 
+# Maximum age of a passing CV run before atomic submission triggers a fresh run.
+MAX_CV_RUN_AGE = datetime.timedelta(hours=23)
+
 # Tag for bad Depends-on footers that are non-transient. E.g. if the footer
 # references an unsupported Gerrit host. The cl-deps-checker will not re-check a
 # CL's Depends-on footers after adding a comment with this tag.
@@ -181,6 +184,12 @@ DEFAULT_QUERY_PARAMS = [
     "MESSAGES",
     "SUBMIT_REQUIREMENTS",
 ]
+
+# Gerrit SubmitRequirementResult statuses considered fulfilled. Any other
+# status (UNSATISFIED, ERROR, TIMEOUT, or unknown) blocks submission.
+FULFILLED_SR_STATUSES = frozenset(
+    {"SATISFIED", "OVERRIDDEN", "NOT_APPLICABLE", "FORCED"}
+)
 
 ACCEPTED_FOOTER_SPELLINGS = ("Depends-on", "Depends-On")
 
@@ -552,9 +561,10 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
         )
         return full_error_comment
 
-    def _validate_atomic_group_repositories(
-        self, opts: options.Options, atomic_set: list[Change], dry_run: bool
+    def _check_no_same_repo_circular_deps(
+        self, atomic_set: Sequence[Change], dry_run: bool
     ) -> bool:
+        """Rejects circular dependencies between multiple CLs in the same repo."""
         # Circular dependencies within the same repository are not allowed. We
         # recommend squashing the two CLs together into a single one instead,
         # because it's much less fragile.
@@ -581,25 +591,12 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                         dry_run=dry_run,
                     )
 
-        if has_same_repo_deps:
-            return False
+        return not has_same_repo_deps
 
-        if opts.disable_atomic_commits:
-            for change in atomic_set:
-                self.m.gerrit.ensure_patchset_comment(
-                    "send atomic commits disabled comment",
-                    change=change.details,
-                    host=change.host,
-                    message=(
-                        "Changes that depend on each other can't be submitted "
-                        "together. Remove the Depends-on footer from one of "
-                        "them so the dependency is one-way."
-                    ),
-                    tag=ATOMIC_COMMITS_DISABLED_TAG,
-                    dry_run=dry_run,
-                )
-            return False
-
+    def _check_atomic_repo_group_allowed(
+        self, opts: options.Options, atomic_set: Sequence[Change], dry_run: bool
+    ) -> bool:
+        """Verifies all sibling circular changes belong to one configured repo group."""
         if not opts.atomic_commit_repo_groups:
             return True
         # Label the group with first element in the group
@@ -613,7 +610,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             remote = change._remote_url()
             label_set.add(lookup_table.get(remote))
 
-            # Changes in the atomic_set belongs to more than two groups, fail.
+            # Changes in the atomic_set belong to more than one group, fail.
             if remote not in lookup_table or len(label_set) >= 2:
                 self.m.gerrit.ensure_patchset_comment(
                     "send not supported remote comments",
@@ -629,16 +626,59 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
     def _process_atomic_changes(
         self,
         opts: options.Options,
-        atomic_set: list[Change],
+        atomic_set: Sequence[Change],
+        dry_run: bool,
+        presentation: recipe_api.StepPresentation,
+    ) -> list[Change]:
+        """Processes a circular-dependency group and returns approved CLs."""
+        # Same-repo circular dependencies always get the squash-into-one-CL
+        # comment, even when atomic commits are disabled.
+        if not self._check_no_same_repo_circular_deps(atomic_set, dry_run):
+            return []
+
+        if opts.disable_atomic_commits:
+            for change in atomic_set:
+                self.m.gerrit.ensure_patchset_comment(
+                    "send atomic commits disabled comment",
+                    change=change.details,
+                    host=change.host,
+                    message=(
+                        "Changes that depend on each other can't be submitted "
+                        "together. Remove the Depends-on footer from one of "
+                        "them so the dependency is one-way."
+                    ),
+                    tag=ATOMIC_COMMITS_DISABLED_TAG,
+                    dry_run=dry_run,
+                )
+            return []
+
+        if not self._check_atomic_repo_group_allowed(opts, atomic_set, dry_run):
+            return []
+
+        if not self._check_changes_ready(atomic_set, dry_run, presentation):
+            return []
+
+        if not self._check_changes_mergeable(atomic_set, dry_run):
+            return []
+
+        cv_projects = opts.cv_projects or DEFAULT_CV_PROJECTS
+        if not self._check_cv_dry_runs(cv_projects, atomic_set, dry_run, presentation):
+            return []
+
+        # Add label to each of the changes if all the requirements above are
+        # satisfied.
+        for change in atomic_set:
+            self._set_dependency_satisfied(change, dry_run)
+        return list(atomic_set)
+
+    def _check_changes_ready(
+        self,
+        changes: Sequence[Change],
         dry_run: bool,
         presentation: recipe_api.StepPresentation,
     ) -> bool:
-        # Validate repositories in the atomic group.
-        if not self._validate_atomic_group_repositories(opts, atomic_set, dry_run):
-            return False
-
         missing_auto_submit = False
-        for change in atomic_set:
+        for change in changes:
             details = change.details
             gerrit_host = change.host
 
@@ -656,13 +696,10 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             # the requirements needs to be kept in sync with submit-requirement entry in Gerrit
             # project.config file. e.g.:
             # https://fuchsia.googlesource.com/All-Projects/+/029c0515d9a0c2ea43d20fbcccb33ebec4b8fbab/project.config#256
-            for requirement in details["submit_requirements"]:
-                if (
-                    requirement["status"] == "UNSATISFIED"
-                    and requirement["name"] != "Dependencies-Satisfied"
-                ):
-                    presentation.step_text = "pending submit requirements"
-                    return False
+            unfulfilled = self._unfulfilled_submit_requirements(details)
+            if unfulfilled is None or unfulfilled:
+                presentation.step_text = "pending submit requirements"
+                return False
 
             # Check if all dependent changes are submitted
             other_changes_info = self.m.gerrit.unsubmitted_changes_in_stack(
@@ -699,11 +736,13 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                     dry_run=dry_run,
                 )
 
-        if missing_auto_submit:
-            return False
+        return not missing_auto_submit
 
+    def _check_changes_mergeable(
+        self, changes: Sequence[Change], dry_run: bool
+    ) -> bool:
         all_mergeable = True
-        for change in atomic_set:
+        for change in changes:
             mergeable = self.m.gerrit_auto_submit.attempt_conflict_resolution(
                 revision=change.details["current_revision"],
                 change=change.details,
@@ -727,16 +766,37 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                     tag=MERGE_CONFLICT_TAG,
                     dry_run=dry_run,
                 )
+        return all_mergeable
 
-        if not all_mergeable:
-            return False
+    def _unfulfilled_submit_requirements(
+        self,
+        details: ChangeDetails,
+    ) -> list[str] | None:
+        """Returns names of unfulfilled submit requirements (excl. DS), or None if missing.
 
-        # Do a presubmit dry run on the changes.
+        Fails closed (returns None) when `submit_requirements` is absent or
+        empty so an incomplete Gerrit response never looks submittable.
+        """
+        reqs = details.get("submit_requirements")
+        if not reqs:
+            return None
+        return [
+            req.get("name", "<unknown>")
+            for req in reqs
+            if req.get("name") != "Dependencies-Satisfied"
+            and req.get("status") not in FULFILLED_SR_STATUSES
+        ]
+
+    def _check_cv_dry_runs(
+        self,
+        cv_projects: Sequence[str],
+        changes: Sequence[Change],
+        dry_run: bool,
+        presentation: recipe_api.StepPresentation,
+    ) -> bool:
+        # Verify recent green CV runs on all changes in the atomic group.
         all_dry_runs_succeeded = True
-        cv_projects = opts.cv_projects or DEFAULT_CV_PROJECTS
-        for change in atomic_set:
-            # Make sure there are recent green CV runs for both CLs, to ensure that when auto-submit
-            # sets CQ+2 on them, they both submit quickly to minimize the risk of roller blockages.
+        for change in changes:
             details = change.details
             gerrit_host = change.host
             change_number = details["_number"]
@@ -783,10 +843,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                 continue
 
             run_age = self.m.time.utcnow() - latest_run.start_time.ToDatetime()
-
-            if latest_run.cls[0].patchset != patchset or run_age > datetime.timedelta(
-                hours=23
-            ):
+            if latest_run.cls[0].patchset != patchset or run_age > MAX_CV_RUN_AGE:
                 if len(recent_patchset_runs) <= 1:
                     self._set_cq_plus_one(change, dry_run)
                 all_dry_runs_succeeded = False
@@ -845,14 +902,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
                 all_dry_runs_succeeded = False
                 continue
 
-        if not all_dry_runs_succeeded:
-            return False
-
-        # Add label to each of the changes if all the requirements above are
-        # satisfied.
-        for change in atomic_set:
-            self._set_dependency_satisfied(change, dry_run)
-        return True
+        return all_dry_runs_succeeded
 
     def _search_cv_runs(
         self, cv_projects: Sequence[str], change: Change
@@ -947,9 +997,7 @@ class GerritDependencySatisfyApi(recipe_api.RecipeApi):
             # the DS+1
             self._set_dependency_satisfied(atomic_set[0], dry_run)
             return atomic_set
-        elif self._process_atomic_changes(opts, atomic_set, dry_run, presentation):
-            return atomic_set
-        return []
+        return self._process_atomic_changes(opts, atomic_set, dry_run, presentation)
 
     def _check_for_roll(
         self,
