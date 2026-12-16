@@ -655,6 +655,18 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             and (builder := self._invocation_builder(inv)) is not None
         }
 
+    def _is_reuse_exempt(
+        self,
+        builder: builder_common_pb2.BuilderID | None,
+        reuse_exempt_builders: frozenset[str],
+    ) -> bool:
+        if not reuse_exempt_builders or builder is None:
+            return False
+        return (
+            f"{builder.project}/{builder.bucket}/{builder.builder}"
+            in reuse_exempt_builders
+        )
+
     def unusable_tryjobs_details(
         self,
         now: datetime.datetime,
@@ -664,6 +676,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         max_age: datetime.timedelta = MAX_VERIFIED_TRYJOB_AGE,
         check_mode_allowlist: bool = False,
         require_reuse: bool = True,
+        reuse_exempt_builders: frozenset[str] = frozenset(),
     ) -> tuple[str | None, datetime.timedelta | None, list[str]]:
         """Checks whether the latest passing run's tryjobs can be relied on.
 
@@ -681,6 +694,11 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                 Callers that submit directly without handing off to CQ+2 can
                 pass False to still enforce `max_age` without blocking on
                 `disable_reuse`.
+            reuse_exempt_builders: Full builder names
+                (`<project>/<bucket>/<builder>`) whose non-reusable tryjobs
+                (via `disable_reuse` or `modeAllowlist`) are allowed for CQ+2
+                quota takeovers. Callers such as `gerrit_dependency_satisfy`
+                leave this empty so atomic submission remains strict.
         """
         passing_run = self._latest_passing_full_run(change, runs, disable_reuse_footers)
         if require_reuse and passing_run is not None:
@@ -688,7 +706,13 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             # (e.g. to invalidate build caches), CV will never reuse its build on
             # subsequent runs and will always trigger a fresh build.
             critical = [inv for inv in passing_run.tryjob_invocations if inv.critical]
-            if any(inv.builder_config.disable_reuse for inv in critical):
+            if any(
+                inv.builder_config.disable_reuse
+                and not self._is_reuse_exempt(
+                    self._invocation_builder(inv), reuse_exempt_builders
+                )
+                for inv in critical
+            ):
                 return "passing CV run has tryjobs CV never reuses", None, []
 
         try:
@@ -699,7 +723,21 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             )
         except self.m.step.StepFailure:
             return "could not look up Presubmit-Verified tryjobs", None, []
-        tryjob_age = self._oldest_tryjob_age(now, passing_run, builds)
+        builders = (
+            self._invocation_builders_by_build_id(passing_run)
+            if passing_run is not None
+            else {}
+        )
+        age_builds = (
+            [
+                b
+                for b in builds
+                if not self._is_reuse_exempt(builders.get(b.id), reuse_exempt_builders)
+            ]
+            if builds and reuse_exempt_builders
+            else builds
+        )
+        tryjob_age = self._oldest_tryjob_age(now, passing_run, age_builds or builds)
         if tryjob_age is None:
             return "could not date Presubmit-Verified tryjobs", None, []
         if tryjob_age > max_age:
@@ -707,14 +745,12 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         if check_mode_allowlist and builds:
             target_mode = self._target_submit_mode(change)
             blocked = [
-                b for b in builds if not self._build_allows_mode_reuse(b, target_mode)
+                b
+                for b in builds
+                if not self._build_allows_mode_reuse(b, target_mode)
+                and not self._is_reuse_exempt(builders.get(b.id), reuse_exempt_builders)
             ]
             if blocked:
-                builders = (
-                    self._invocation_builders_by_build_id(passing_run)
-                    if passing_run is not None
-                    else {}
-                )
                 blocked_refs = [
                     (
                         f"{builders[b.id].builder} "
@@ -740,6 +776,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         max_age: datetime.timedelta = MAX_VERIFIED_TRYJOB_AGE,
         check_mode_allowlist: bool = False,
         require_reuse: bool = True,
+        reuse_exempt_builders: frozenset[str] = frozenset(),
     ) -> tuple[str | None, datetime.timedelta | None]:
         """Checks whether the latest passing run's tryjobs can be relied on.
 
@@ -758,6 +795,9 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                 Callers that submit directly without handing off to CQ+2 can
                 pass False to still enforce `max_age` without blocking on
                 `disable_reuse`.
+            reuse_exempt_builders: Full builder names
+                (`<project>/<bucket>/<builder>`) whose non-reusable tryjobs
+                are allowed for CQ+2 quota takeovers.
         """
         reason, tryjob_age, _ = self.unusable_tryjobs_details(
             now,
@@ -767,6 +807,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             max_age=max_age,
             check_mode_allowlist=check_mode_allowlist,
             require_reuse=require_reuse,
+            reuse_exempt_builders=reuse_exempt_builders,
         )
         return reason, tryjob_age
 
@@ -896,13 +937,14 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         patchsets: Sequence[int],
         since: datetime.datetime,
         target_mode: str,
+        require_mode_reuse: bool = True,
     ) -> tuple[build_pb2.Build | None, bool]:
         """Returns `(reusable_build, saw_non_reusable)` for `builder` on `patchsets`.
 
         CV searches Buildbucket for builds of the CL it didn't launch itself,
         e.g. ones rerun from Gerrit, scanning newest-to-oldest and skipping
-        builds that disallow reuse in `target_mode`. Only builds created after
-        `since` are considered.
+        builds that disallow reuse in `target_mode` (when `require_mode_reuse`
+        is True). Only builds created after `since` are considered.
 
         Raises StepFailure if Buildbucket cannot be reached.
         """
@@ -928,7 +970,9 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                 fields=frozenset({"id", "create_time", "output.properties"}),
             )
             for build in builds:
-                if self._build_allows_mode_reuse(build, target_mode):
+                if not require_mode_reuse or self._build_allows_mode_reuse(
+                    build, target_mode
+                ):
                     return build, saw_non_reusable
                 saw_non_reusable = True
         return None, saw_non_reusable
@@ -941,6 +985,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         runs: Sequence[run_pb.Run],
         disable_reuse_footers: frozenset[str] = frozenset(),
         max_age: datetime.timedelta = MAX_VERIFIED_TRYJOB_AGE,
+        reuse_exempt_builders: frozenset[str] = frozenset(),
     ) -> str | None:
         """Checks whether the latest failed run's tryjobs have all since passed.
 
@@ -962,12 +1007,22 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         critical = [inv for inv in run.tryjob_invocations if inv.critical]
         # CV relaunches these on every run, so a passing result says nothing
         # about how the bot's run will go.
-        if any(inv.builder_config.disable_reuse for inv in critical):
+        if any(
+            inv.builder_config.disable_reuse
+            and not self._is_reuse_exempt(
+                self._invocation_builder(inv), reuse_exempt_builders
+            )
+            for inv in critical
+        ):
             return "failed CV run has tryjobs CV never reuses"
         passed_build_ids = [
             inv.attempts[0].result.buildbucket.id
             for inv in critical
-            if inv.status == tryjob_pb.TryjobStatus.SUCCEEDED and inv.attempts
+            if inv.status == tryjob_pb.TryjobStatus.SUCCEEDED
+            and inv.attempts
+            and not self._is_reuse_exempt(
+                self._invocation_builder(inv), reuse_exempt_builders
+            )
         ]
         not_passed = [
             inv for inv in critical if inv.status != tryjob_pb.TryjobStatus.SUCCEEDED
@@ -989,7 +1044,15 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         try:
             for builder in builders:
                 rerun, saw_non_reusable = self._find_passing_rerun(
-                    gerrit_host, change, builder, patchsets, since, target_mode
+                    gerrit_host,
+                    change,
+                    builder,
+                    patchsets,
+                    since,
+                    target_mode,
+                    require_mode_reuse=not self._is_reuse_exempt(
+                        builder, reuse_exempt_builders
+                    ),
                 )
                 if not rerun:
                     if saw_non_reusable:
@@ -1403,6 +1466,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         auto_submit_label: str,
         dry_run: bool,
         presubmit_verified_label: str,
+        reuse_exempt_builders: frozenset[str] = frozenset(),
     ) -> list[Change]:
         submitted_changes = []
         # Ordinary auto-submit votes go first so takeovers can't delay them.
@@ -1548,6 +1612,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                             runs,
                             disable_reuse_footers=disable_reuse_footers,
                             check_mode_allowlist=True,
+                            reuse_exempt_builders=reuse_exempt_builders,
                         )
                         verified_by = "Presubmit-Verified"
                     else:
@@ -1557,6 +1622,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                             change,
                             runs,
                             disable_reuse_footers=disable_reuse_footers,
+                            reuse_exempt_builders=reuse_exempt_builders,
                         )
                         verified_by = "failed tryjobs rerun and passed"
                     if reason:
@@ -1683,6 +1749,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         results: dict[str, list[str]],
         tree_status_cache: TreeStatusCache,
         presubmit_verified_label: str,
+        reuse_exempt_builders: frozenset[str] = frozenset(),
     ) -> list[Change]:
         now = self.m.time.utcnow()
         changes = None
@@ -1711,6 +1778,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                     auto_submit_label=auto_submit_label,
                     dry_run=dry_run,
                     presubmit_verified_label=presubmit_verified_label,
+                    reuse_exempt_builders=reuse_exempt_builders,
                 )
                 # Drop all state for changes that are no longer eligible
                 # (e.g. because they've been submitted).
@@ -1804,6 +1872,8 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             opts.max_takeovers_per_iteration or DEFAULT_MAX_TAKEOVERS_PER_ITERATION
         )
 
+        reuse_exempt_builders = frozenset(opts.reuse_exempt_builders)
+
         submitted_changes = []
         for host_config in host_configs:
             gerrit_host = host_config.gerrit_host or "fuchsia-review.googlesource.com"
@@ -1834,6 +1904,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                     results=results,
                     tree_status_cache=tree_status_cache,
                     presubmit_verified_label=presubmit_verified_label,
+                    reuse_exempt_builders=reuse_exempt_builders,
                 )
                 submitted_changes.extend((gerrit_host, c) for c in changes)
 
