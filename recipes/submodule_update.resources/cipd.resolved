@@ -2,13 +2,13 @@
 # Do not modify manually. All changes will be overwritten.
 
 fuchsia/infra/submodule_update/linux-amd64
-	git_revision:50f73eddb656ed70a991665d2971475b5e2c1b89
-	FNjOG5i9zXKd-o0nyhh7xkNRpuD6zvqx_eYWaq0feBgC
+	git_revision:81f2fb38a0914b041c3f25d5a2fb9634259d43b7
+	i-BCs1Rzq33zxDed6-AqOGTpyEdVq98pv_fznjfaMTwC
 
 fuchsia/infra/submodule_update/mac-amd64
-	git_revision:50f73eddb656ed70a991665d2971475b5e2c1b89
-	mgOlJGB3zb0s-jTSY7Iy3po-5Mkd3jzOkyIcqjUZVRwC
+	git_revision:81f2fb38a0914b041c3f25d5a2fb9634259d43b7
+	3Y-JAXrtZslijaRbP8ZV5_DX26Ug4VWW47k1I7Bt4ZwC
 
 fuchsia/infra/submodule_update/mac-arm64
-	git_revision:50f73eddb656ed70a991665d2971475b5e2c1b89
-	03JyqfPwxagvmqrzp2r4dfS382ClmpVhTKpKZ_U_xCQC
+	git_revision:81f2fb38a0914b041c3f25d5a2fb9634259d43b7
+	TpbpMsJwPVCXhEV-t1hvSc4qW8CnOl_j1r4YspbnzxQC

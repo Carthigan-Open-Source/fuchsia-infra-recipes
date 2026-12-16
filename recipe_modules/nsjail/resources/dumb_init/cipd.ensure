@@ -10,4 +10,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-fuchsia/infra/dumb_init/${platform} git_revision:102c76cd760e9ec3c7cbdf98d9d20ab394107ea2
+fuchsia/infra/dumb_init/${platform} git_revision:81f2fb38a0914b041c3f25d5a2fb9634259d43b7
