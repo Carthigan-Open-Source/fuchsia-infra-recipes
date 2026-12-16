@@ -48,12 +48,12 @@ DEFAULT_SWEEP_ORPHANS_TIMEOUT_SECS: int = 300
 # - DEFAULT_STICKY_MAX_LIFETIME_SECS (24 hours): Periodically refresh from a clean
 #   CI snapshot once every 24 hours so orphaned CL build artifacts do not accumulate
 #   indefinitely in out/not-default.
-# - DEFAULT_MAX_ATTACHED_CACHE_DISKS (5): Maximum number of warm shared-cache disks
+# - DEFAULT_MAX_ATTACHED_CACHE_DISKS (3): Maximum number of warm shared-cache disks
 #   kept attached to a single GCE VM across distinct cache_keys before evicting the
 #   least-recently-used (LRU) disk.
 DEFAULT_STICKY_IDLE_TTL_SECS: int = 12 * 3600
 DEFAULT_STICKY_MAX_LIFETIME_SECS: int = 24 * 3600
-DEFAULT_MAX_ATTACHED_CACHE_DISKS: int = 5
+DEFAULT_MAX_ATTACHED_CACHE_DISKS: int = 3
 # Commit-distance freshness bounds when integration_revision is recorded:
 # - DEFAULT_STICKY_MAX_COMMIT_DISTANCE (50): Reuse sticky disks within 50
 #   integration commits regardless of weekend/night idle time, while refreshing
