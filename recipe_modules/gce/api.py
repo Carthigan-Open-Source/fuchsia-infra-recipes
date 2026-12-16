@@ -76,8 +76,12 @@ class GCEApi(recipe_api.RecipeApi):
     ) -> None:
         """Creates a UEFI GPT disk image for a product bundle using make-fuchsia-vol.
 
-        Updates product_bundles in place and writes product_bundles.json so that
-        artifactory uploads the disk image as disk.tar.gz.
+        Passes `--no-dup-abr` so A/B/R GPT entries are preserved while duplicate
+        B/R payloads are omitted to shrink the uploaded GCE disk archive, and
+        retains `--resize` at 12 GB for the GCE `hyperdisk-balanced` minimum
+        (>= 4 GiB) and fxfs headroom. Updates product_bundles in place and
+        writes product_bundles.json so that artifactory uploads the disk image
+        as disk.tar.gz.
 
         Args:
             make_fuchsia_vol_path (Path): Path to the make-fuchsia-vol host tool.
@@ -104,6 +108,10 @@ class GCEApi(recipe_api.RecipeApi):
             build_dir,
             "--product-bundle",
             build_dir / target_pb["path"],
+            # Omit duplicate B/R payloads while keeping A/B/R GPT entries, and
+            # preserve the 12 GB disk size (>= 4 GiB hyperdisk-balanced floor
+            # plus fxfs headroom).
+            "--no-dup-abr",
             "--resize",
             str(12 * 1000 * 1000 * 1000),
         ]
