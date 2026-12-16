@@ -1,5 +1,20 @@
 [
   {
+    "cmd": [
+      "df",
+      "-P",
+      "-k",
+      "[START_DIR]"
+    ],
+    "name": "check local disk free space",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@1000.0 GiB free@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@Filesystem 1024-blocks Used Available Capacity Mounted on@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@/dev/sdb 1887436800 838860800 1048576000 45% [START_DIR]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
+    ]
+  },
+  {
     "cmd": [],
     "name": "test mount shared cache",
     "~followup_annotations": [
