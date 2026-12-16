@@ -2,17 +2,17 @@
 # Do not modify manually. All changes will be overwritten.
 
 infra/tools/luci-auth/linux-amd64
-	git_revision:8feb416ae9d2972a81b3b9cd65081a1cb38c0ae0
+	git_revision:01bc27259df3877b748190d413a20b3bed5ad9e0
 	TKQOlGmozL-yF00fnrXvBnUBRR8AuVAon_90uzgO7xcC
 
 infra/tools/luci-auth/linux-arm64
-	git_revision:8feb416ae9d2972a81b3b9cd65081a1cb38c0ae0
+	git_revision:01bc27259df3877b748190d413a20b3bed5ad9e0
 	HKYBN_wo3pguEN8ksVSG_krAqqRepvUsVxak7XvrQZsC
 
 infra/tools/luci-auth/mac-amd64
-	git_revision:8feb416ae9d2972a81b3b9cd65081a1cb38c0ae0
+	git_revision:01bc27259df3877b748190d413a20b3bed5ad9e0
 	pBstjinkIbnsaxoEabN9QDvEx_17h107vV8YCK6ye2YC
 
 infra/tools/luci-auth/mac-arm64
-	git_revision:8feb416ae9d2972a81b3b9cd65081a1cb38c0ae0
-	YW2bZmLUH3MTw_jYTbAOI-jJxJZio6XJzawknVA0bB8C
+	git_revision:01bc27259df3877b748190d413a20b3bed5ad9e0
+	fjwPK2lnAf1XBWbGHGtAQNCp3EppKEYwLzDEOstyUXgC
