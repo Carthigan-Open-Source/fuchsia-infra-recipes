@@ -1,0 +1,3762 @@
+[
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]/logs/rbe"
+    ],
+    "infra_step": true,
+    "name": "reclient log dir"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "/mnt/shared-cache/cache/rbe/deps"
+    ],
+    "infra_step": true,
+    "name": "create rbe cache dir"
+  },
+  {
+    "cmd": [],
+    "name": "setup remote execution"
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/rbe/bootstrap",
+      "--re_proxy=[CLEANUP]/rbe/reproxy"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/logs/rbe",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/logs/rbe",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/logs/rbe",
+      "RBE_server_address": "unix://[CLEANUP]/logs/rbe/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/logs/rbe/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "setup remote execution.start reproxy",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "echo",
+      "Mission Complete!"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/logs/rbe",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/logs/rbe",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/logs/rbe",
+      "RBE_server_address": "unix://[CLEANUP]/logs/rbe/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/logs/rbe/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "name": "build"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "#!/bin/sh\nexec [CLEANUP]/rbe/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= --canonicalize_working_dir=true -- \"$@\"\n",
+      "[CLEANUP]/cxx-rbe_tmp_1/reclient-cxx-wrapper.sh"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/logs/rbe",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/logs/rbe",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/logs/rbe",
+      "RBE_server_address": "unix://[CLEANUP]/logs/rbe/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/logs/rbe/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "write reclient-cxx-wrapper.sh script",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@#!/bin/sh@@@",
+      "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@exec [CLEANUP]/rbe/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= --canonicalize_working_dir=true -- \"$@\"@@@",
+      "@@@STEP_LOG_END@reclient-cxx-wrapper.sh@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "chmod",
+      "+x",
+      "[CLEANUP]/cxx-rbe_tmp_1/reclient-cxx-wrapper.sh"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/logs/rbe",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/logs/rbe",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/logs/rbe",
+      "RBE_server_address": "unix://[CLEANUP]/logs/rbe/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/logs/rbe/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "name": "make reclient-cxx-wrapper.sh executable"
+  },
+  {
+    "cmd": [
+      "cmake -DCMAKE_CXX_COMPILER_LAUNCHER=[CLEANUP]/cxx-rbe_tmp_1/reclient-cxx-wrapper.sh",
+      "C++ compiler wrapped!"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/logs/rbe",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/logs/rbe",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/logs/rbe",
+      "RBE_server_address": "unix://[CLEANUP]/logs/rbe/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/logs/rbe/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "name": "cmake"
+  },
+  {
+    "cmd": [],
+    "name": "teardown remote execution",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@cas_reproxy_log@{\"digest\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"file\": \"reproxy_2021-10-16_22_52_23.rrpl\", \"instance\": \"projects/example-cas-server/instances/default_instance\"}@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/rbe/bootstrap",
+      "--shutdown",
+      "--fast_log_collection",
+      "--async_reproxy_termination"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/logs/rbe",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/logs/rbe",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/logs/rbe",
+      "RBE_server_address": "unix://[CLEANUP]/logs/rbe/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/logs/rbe/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution.stop reproxy",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/logs/rbe/bootstrap.INFO",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/logs/rbe",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/logs/rbe",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/logs/rbe",
+      "RBE_server_address": "unix://[CLEANUP]/logs/rbe/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/logs/rbe/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution.read bootstrap.INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@bootstrap.INFO@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/logs/rbe/scandeps_server.INFO",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/logs/rbe",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/logs/rbe",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/logs/rbe",
+      "RBE_server_address": "unix://[CLEANUP]/logs/rbe/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/logs/rbe/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution.read scandeps_server.INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@scandeps_server.INFO@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/logs/rbe/rbe_metrics.txt",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/logs/rbe",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/logs/rbe",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/logs/rbe",
+      "RBE_server_address": "unix://[CLEANUP]/logs/rbe/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/logs/rbe/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution.read rbe_metrics.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@rbe_metrics.txt@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/logs/rbe/reproxy.INFO",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/logs/rbe",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/logs/rbe",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/logs/rbe",
+      "RBE_server_address": "unix://[CLEANUP]/logs/rbe/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/logs/rbe/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution.read reproxy.INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@reproxy.INFO@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/logs/rbe/reproxy-gomaip.INFO",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/logs/rbe",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/logs/rbe",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/logs/rbe",
+      "RBE_server_address": "unix://[CLEANUP]/logs/rbe/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/logs/rbe/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution.read reproxy-gomaip.INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@reproxy-gomaip.INFO@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/logs/rbe/reproxy_outerr.log",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/logs/rbe",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/logs/rbe",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/logs/rbe",
+      "RBE_server_address": "unix://[CLEANUP]/logs/rbe/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/logs/rbe/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution.read reproxy_outerr.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@reproxy_outerr.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/logs/rbe/rewrapper.INFO",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/logs/rbe",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/logs/rbe",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/logs/rbe",
+      "RBE_server_address": "unix://[CLEANUP]/logs/rbe/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/logs/rbe/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution.read rewrapper.INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@rewrapper.INFO@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "glob",
+      "[CLEANUP]/logs/rbe",
+      "*.rrpl"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/logs/rbe",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/logs/rbe",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/logs/rbe",
+      "RBE_server_address": "unix://[CLEANUP]/logs/rbe/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/logs/rbe/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution.find rrpl files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@glob@[CLEANUP]/logs/rbe/reproxy_2021-10-16_22_52_23.rrpl@@@",
+      "@@@STEP_LOG_END@glob@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "teardown remote execution.upload detailed reproxy logs to cas",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@reproxy_logs_cas_digest@\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[recipe_engine::cas]/resources/infra.sha1",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/logs/rbe",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/logs/rbe",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/logs/rbe",
+      "RBE_server_address": "unix://[CLEANUP]/logs/rbe/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/logs/rbe/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution.upload detailed reproxy logs to cas.read infra revision",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@infra.sha1@git_revision:mock_infra_git_revision@@@",
+      "@@@STEP_LOG_END@infra.sha1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "teardown remote execution.upload detailed reproxy logs to cas.install infra/tools/luci/cas",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/logs/rbe",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/logs/rbe",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/logs/rbe",
+      "RBE_server_address": "unix://[CLEANUP]/logs/rbe/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/logs/rbe/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution.upload detailed reproxy logs to cas.install infra/tools/luci/cas.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee",
+      "-ensure-file",
+      "infra/tools/luci/cas/${platform} git_revision:mock_infra_git_revision",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/logs/rbe",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/logs/rbe",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/logs/rbe",
+      "RBE_server_address": "unix://[CLEANUP]/logs/rbe/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/logs/rbe/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution.upload detailed reproxy logs to cas.install infra/tools/luci/cas.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:moc\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/cas/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
+      "archive",
+      "-log-level",
+      "debug",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
+      "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/logs/rbe\", \"reproxy_2021-10-16_22_52_23.rrpl\"]]"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/logs/rbe",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/logs/rbe",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/logs/rbe",
+      "RBE_server_address": "unix://[CLEANUP]/logs/rbe/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/logs/rbe/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution.upload detailed reproxy logs to cas.archive",
+    "timeout": 900.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "/mnt/shared-cache/cache/rbe/deps"
+    ],
+    "infra_step": true,
+    "name": "create rbe cache dir (2)"
+  },
+  {
+    "cmd": [],
+    "name": "setup remote execution (2)"
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/rbe/bootstrap",
+      "--re_proxy=[CLEANUP]/rbe/reproxy"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "setup remote execution (2).start reproxy",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "echo",
+      "Mission Complete!"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "name": "build (2)"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "#!/bin/sh\nexec [CLEANUP]/rbe/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= --canonicalize_working_dir=true -- \"$@\"\n",
+      "[CLEANUP]/cxx-rbe_tmp_2/reclient-cxx-wrapper.sh"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "write reclient-cxx-wrapper.sh script (2)",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@#!/bin/sh@@@",
+      "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@exec [CLEANUP]/rbe/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= --canonicalize_working_dir=true -- \"$@\"@@@",
+      "@@@STEP_LOG_END@reclient-cxx-wrapper.sh@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "chmod",
+      "+x",
+      "[CLEANUP]/cxx-rbe_tmp_2/reclient-cxx-wrapper.sh"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "name": "make reclient-cxx-wrapper.sh executable (2)"
+  },
+  {
+    "cmd": [
+      "cmake -DCMAKE_CXX_COMPILER_LAUNCHER=[CLEANUP]/cxx-rbe_tmp_2/reclient-cxx-wrapper.sh",
+      "C++ compiler wrapped!"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "name": "cmake (2)"
+  },
+  {
+    "cmd": [],
+    "name": "teardown remote execution (2)",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@cas_reproxy_log@{\"digest\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"file\": \"reproxy_2021-10-16_22_52_23.rrpl\", \"instance\": \"projects/example-cas-server/instances/default_instance\"}@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/rbe/bootstrap",
+      "--shutdown",
+      "--fast_log_collection",
+      "--async_reproxy_termination"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (2).stop reproxy",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_1/bootstrap.INFO",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (2).read bootstrap.INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@bootstrap.INFO@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_1/scandeps_server.INFO",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (2).read scandeps_server.INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@scandeps_server.INFO@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_1/rbe_metrics.txt",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (2).read rbe_metrics.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@rbe_metrics.txt@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_1/reproxy.INFO",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (2).read reproxy.INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@reproxy.INFO@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_1/reproxy-gomaip.INFO",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (2).read reproxy-gomaip.INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@reproxy-gomaip.INFO@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_1/reproxy_outerr.log",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (2).read reproxy_outerr.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@reproxy_outerr.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_1/rewrapper.INFO",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (2).read rewrapper.INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@rewrapper.INFO@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "glob",
+      "[CLEANUP]/rbe_tmp_1",
+      "*.rrpl"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (2).find rrpl files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@glob@[CLEANUP]/rbe_tmp_1/reproxy_2021-10-16_22_52_23.rrpl@@@",
+      "@@@STEP_LOG_END@glob@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "teardown remote execution (2).upload detailed reproxy logs to cas",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@reproxy_logs_cas_digest@\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
+      "archive",
+      "-log-level",
+      "debug",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
+      "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/rbe_tmp_1\", \"reproxy_2021-10-16_22_52_23.rrpl\"]]"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_1",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_1/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (2).upload detailed reproxy logs to cas.archive",
+    "timeout": 900.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure infra/rbe/client/${platform}"
+  },
+  {
+    "cmd": [],
+    "name": "ensure infra/rbe/client/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::rbe]/resources/cipd.ensure",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "ensure infra/rbe/client/${platform}.get packages.read ensure file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/rbe/client/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure infra/rbe/client/${platform}.install infra/rbe/client",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
+    ],
+    "infra_step": true,
+    "name": "ensure infra/rbe/client/${platform}.install infra/rbe/client.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
+      "-ensure-file",
+      "infra/rbe/client/${platform} version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure infra/rbe/client/${platform}.install infra/rbe/client.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/rbe/client/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "/mnt/shared-cache/cache/rbe/deps"
+    ],
+    "infra_step": true,
+    "name": "create rbe cache dir (3)"
+  },
+  {
+    "cmd": [],
+    "name": "setup remote execution (3)"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bootstrap",
+      "--re_proxy=[START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/reproxy"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "setup remote execution (3).start reproxy",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "#!/bin/sh\nexec vpython3 -u RECIPE_MODULE[fuchsia::rbe]/resources/relativize_args.py -- [START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= --canonicalize_working_dir=true -- \"$@\"\n",
+      "[CLEANUP]/cxx-rbe_tmp_3/reclient-cxx-wrapper.sh"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "write reclient-cxx-wrapper.sh script (3)",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@#!/bin/sh@@@",
+      "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@exec vpython3 -u RECIPE_MODULE[fuchsia::rbe]/resources/relativize_args.py -- [START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= --canonicalize_working_dir=true -- \"$@\"@@@",
+      "@@@STEP_LOG_END@reclient-cxx-wrapper.sh@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "chmod",
+      "+x",
+      "[CLEANUP]/cxx-rbe_tmp_3/reclient-cxx-wrapper.sh"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "name": "make reclient-cxx-wrapper.sh executable (3)"
+  },
+  {
+    "cmd": [
+      "cmake -DCMAKE_CXX_COMPILER_LAUNCHER=[CLEANUP]/cxx-rbe_tmp_3/reclient-cxx-wrapper.sh",
+      "C++ compiler wrapped!"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "name": "cmake (3)"
+  },
+  {
+    "cmd": [],
+    "name": "teardown remote execution (3)",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@cas_reproxy_log@{\"digest\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"file\": \"reproxy_2021-10-16_22_52_23.rrpl\", \"instance\": \"projects/example-cas-server/instances/default_instance\"}@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bootstrap",
+      "--shutdown",
+      "--fast_log_collection",
+      "--async_reproxy_termination"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (3).stop reproxy",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_2/bootstrap.INFO",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (3).read bootstrap.INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@bootstrap.INFO@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_2/scandeps_server.INFO",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (3).read scandeps_server.INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@scandeps_server.INFO@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_2/rbe_metrics.txt",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (3).read rbe_metrics.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@rbe_metrics.txt@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_2/reproxy.INFO",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (3).read reproxy.INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@reproxy.INFO@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_2/reproxy-gomaip.INFO",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (3).read reproxy-gomaip.INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@reproxy-gomaip.INFO@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_2/reproxy_outerr.log",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (3).read reproxy_outerr.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@reproxy_outerr.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_2/rewrapper.INFO",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (3).read rewrapper.INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@rewrapper.INFO@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "glob",
+      "[CLEANUP]/rbe_tmp_2",
+      "*.rrpl"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (3).find rrpl files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@glob@[CLEANUP]/rbe_tmp_2/reproxy_2021-10-16_22_52_23.rrpl@@@",
+      "@@@STEP_LOG_END@glob@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "teardown remote execution (3).upload detailed reproxy logs to cas",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@reproxy_logs_cas_digest@\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
+      "archive",
+      "-log-level",
+      "debug",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
+      "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/rbe_tmp_2\", \"reproxy_2021-10-16_22_52_23.rrpl\"]]"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_2",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_2/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (3).upload detailed reproxy logs to cas.archive",
+    "timeout": 900.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "/mnt/shared-cache/cache/rbe/deps"
+    ],
+    "infra_step": true,
+    "name": "create rbe cache dir (4)"
+  },
+  {
+    "cmd": [],
+    "name": "setup remote execution (4)"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bootstrap",
+      "--re_proxy=[START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/reproxy"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "setup remote execution (4).start reproxy",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "#!/bin/sh\nexec [START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= --canonicalize_working_dir=true -- \"$@\"\n",
+      "[CLEANUP]/cxx-rbe_tmp_4/reclient-cxx-wrapper.sh"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "write reclient-cxx-wrapper.sh script (4)",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@#!/bin/sh@@@",
+      "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@exec [START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= --canonicalize_working_dir=true -- \"$@\"@@@",
+      "@@@STEP_LOG_END@reclient-cxx-wrapper.sh@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "chmod",
+      "+x",
+      "[CLEANUP]/cxx-rbe_tmp_4/reclient-cxx-wrapper.sh"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "name": "make reclient-cxx-wrapper.sh executable (4)"
+  },
+  {
+    "cmd": [
+      "cmake -DCMAKE_CXX_COMPILER_LAUNCHER=[CLEANUP]/cxx-rbe_tmp_4/reclient-cxx-wrapper.sh",
+      "C++ compiler wrapped!"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "name": "cmake (4)"
+  },
+  {
+    "cmd": [],
+    "name": "teardown remote execution (4)",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@cas_reproxy_log@{\"digest\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"file\": \"reproxy_2021-10-16_22_52_23.rrpl\", \"instance\": \"projects/example-cas-server/instances/default_instance\"}@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bootstrap",
+      "--shutdown",
+      "--fast_log_collection",
+      "--async_reproxy_termination"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (4).stop reproxy",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_3/bootstrap.INFO",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (4).read bootstrap.INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@bootstrap.INFO@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_3/scandeps_server.INFO",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (4).read scandeps_server.INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@scandeps_server.INFO@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_3/rbe_metrics.txt",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (4).read rbe_metrics.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@rbe_metrics.txt@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_3/reproxy.INFO",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (4).read reproxy.INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@reproxy.INFO@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_3/reproxy-gomaip.INFO",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (4).read reproxy-gomaip.INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@reproxy-gomaip.INFO@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_3/reproxy_outerr.log",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (4).read reproxy_outerr.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@reproxy_outerr.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_3/rewrapper.INFO",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (4).read rewrapper.INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@rewrapper.INFO@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "glob",
+      "[CLEANUP]/rbe_tmp_3",
+      "*.rrpl"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (4).find rrpl files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@glob@[CLEANUP]/rbe_tmp_3/reproxy_2021-10-16_22_52_23.rrpl@@@",
+      "@@@STEP_LOG_END@glob@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "teardown remote execution (4).upload detailed reproxy logs to cas",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@reproxy_logs_cas_digest@\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
+      "archive",
+      "-log-level",
+      "debug",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
+      "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/rbe_tmp_3\", \"reproxy_2021-10-16_22_52_23.rrpl\"]]"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_3",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_3/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (4).upload detailed reproxy logs to cas.archive",
+    "timeout": 900.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "/mnt/shared-cache/cache/rbe/deps"
+    ],
+    "infra_step": true,
+    "name": "create rbe cache dir (5)"
+  },
+  {
+    "cmd": [],
+    "name": "setup remote execution (5)"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bootstrap",
+      "--re_proxy=[START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/reproxy"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_platform": "fake_rbe_platform,InputRootAbsolutePath=",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "setup remote execution (5).start reproxy",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "#!/bin/sh\nexec [START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= -- \"$@\"\n",
+      "[CLEANUP]/cxx-rbe_tmp_5/reclient-cxx-wrapper.sh"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_platform": "fake_rbe_platform,InputRootAbsolutePath=",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "write reclient-cxx-wrapper.sh script (5)",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@#!/bin/sh@@@",
+      "@@@STEP_LOG_LINE@reclient-cxx-wrapper.sh@exec [START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/rewrapper --labels=type=compile,compiler=clang,lang=cpp --exec_strategy=remote_local_fallback --exec_root= -- \"$@\"@@@",
+      "@@@STEP_LOG_END@reclient-cxx-wrapper.sh@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "chmod",
+      "+x",
+      "[CLEANUP]/cxx-rbe_tmp_5/reclient-cxx-wrapper.sh"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_platform": "fake_rbe_platform,InputRootAbsolutePath=",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "name": "make reclient-cxx-wrapper.sh executable (5)"
+  },
+  {
+    "cmd": [
+      "cmake -DCMAKE_CXX_COMPILER_LAUNCHER=[CLEANUP]/cxx-rbe_tmp_5/reclient-cxx-wrapper.sh",
+      "C++ compiler wrapped!"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_platform": "fake_rbe_platform,InputRootAbsolutePath=",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "name": "cmake (5)"
+  },
+  {
+    "cmd": [],
+    "name": "teardown remote execution (5)",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@cas_reproxy_log@{\"digest\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"file\": \"reproxy_2021-10-16_22_52_23.rrpl\", \"instance\": \"projects/example-cas-server/instances/default_instance\"}@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bootstrap",
+      "--shutdown",
+      "--fast_log_collection",
+      "--async_reproxy_termination"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_platform": "fake_rbe_platform,InputRootAbsolutePath=",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (5).stop reproxy",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_4/bootstrap.INFO",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_platform": "fake_rbe_platform,InputRootAbsolutePath=",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (5).read bootstrap.INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@bootstrap.INFO@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_4/scandeps_server.INFO",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_platform": "fake_rbe_platform,InputRootAbsolutePath=",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (5).read scandeps_server.INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@scandeps_server.INFO@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_4/rbe_metrics.txt",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_platform": "fake_rbe_platform,InputRootAbsolutePath=",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (5).read rbe_metrics.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@rbe_metrics.txt@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_4/reproxy.INFO",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_platform": "fake_rbe_platform,InputRootAbsolutePath=",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (5).read reproxy.INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@reproxy.INFO@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_4/reproxy-gomaip.INFO",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_platform": "fake_rbe_platform,InputRootAbsolutePath=",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (5).read reproxy-gomaip.INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@reproxy-gomaip.INFO@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_4/reproxy_outerr.log",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_platform": "fake_rbe_platform,InputRootAbsolutePath=",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (5).read reproxy_outerr.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@reproxy_outerr.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_4/rewrapper.INFO",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_platform": "fake_rbe_platform,InputRootAbsolutePath=",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (5).read rewrapper.INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@rewrapper.INFO@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "glob",
+      "[CLEANUP]/rbe_tmp_4",
+      "*.rrpl"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_platform": "fake_rbe_platform,InputRootAbsolutePath=",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (5).find rrpl files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@glob@[CLEANUP]/rbe_tmp_4/reproxy_2021-10-16_22_52_23.rrpl@@@",
+      "@@@STEP_LOG_END@glob@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "teardown remote execution (5).upload detailed reproxy logs to cas",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@reproxy_logs_cas_digest@\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
+      "archive",
+      "-log-level",
+      "debug",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
+      "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/rbe_tmp_4\", \"reproxy_2021-10-16_22_52_23.rrpl\"]]"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_platform": "fake_rbe_platform,InputRootAbsolutePath=",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_4",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_4/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (5).upload detailed reproxy logs to cas.archive",
+    "timeout": 900.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "/mnt/shared-cache/cache/rbe/deps"
+    ],
+    "infra_step": true,
+    "name": "create rbe cache dir (6)"
+  },
+  {
+    "cmd": [],
+    "name": "setup remote execution (6)"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bootstrap",
+      "--re_proxy=[START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/reproxy",
+      "--cfg=[CLEANUP]/configs"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "setup remote execution (6).start reproxy",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "echo",
+      "Misison Accomplished!"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "name": "build (3)"
+  },
+  {
+    "cmd": [],
+    "name": "teardown remote execution (6)",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@cas_reproxy_log@{\"digest\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"file\": \"reproxy_2021-10-16_22_52_23.rrpl\", \"instance\": \"projects/example-cas-server/instances/default_instance\"}@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/rbe/client/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bootstrap",
+      "--shutdown",
+      "--fast_log_collection",
+      "--async_reproxy_termination",
+      "--cfg=[CLEANUP]/configs"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (6).stop reproxy",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_5/bootstrap.INFO",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (6).read bootstrap.INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@bootstrap.INFO@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_5/scandeps_server.INFO",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (6).read scandeps_server.INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@scandeps_server.INFO@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_5/rbe_metrics.txt",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (6).read rbe_metrics.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@rbe_metrics.txt@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_5/reproxy.INFO",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (6).read reproxy.INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@reproxy.INFO@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_5/reproxy-gomaip.INFO",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (6).read reproxy-gomaip.INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@reproxy-gomaip.INFO@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_5/reproxy_outerr.log",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (6).read reproxy_outerr.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@reproxy_outerr.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_5/rewrapper.INFO",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (6).read rewrapper.INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@rewrapper.INFO@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "glob",
+      "[CLEANUP]/rbe_tmp_5",
+      "*.rrpl"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (6).find rrpl files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@glob@[CLEANUP]/rbe_tmp_5/reproxy_2021-10-16_22_52_23.rrpl@@@",
+      "@@@STEP_LOG_END@glob@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "teardown remote execution (6).upload detailed reproxy logs to cas",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@reproxy_logs_cas_digest@\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
+      "archive",
+      "-log-level",
+      "debug",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
+      "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/rbe_tmp_5\", \"reproxy_2021-10-16_22_52_23.rrpl\"]]"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_5",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_5/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (6).upload detailed reproxy logs to cas.archive",
+    "timeout": 900.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "/mnt/shared-cache/cache/rbe/deps"
+    ],
+    "infra_step": true,
+    "name": "create rbe cache dir (7)"
+  },
+  {
+    "cmd": [],
+    "name": "setup remote execution (7)"
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/rbe-2/bootstrap",
+      "--re_proxy=[CLEANUP]/rbe-2/reproxy"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_6/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_6/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "setup remote execution (7).start reproxy",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "echo",
+      "Mission Complete!"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_6/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_6/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "name": "build (4)"
+  },
+  {
+    "cmd": [],
+    "name": "teardown remote execution (7)",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@cas_reproxy_log@{\"digest\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"file\": \"reproxy_2021-10-16_22_52_23.rrpl\", \"instance\": \"projects/example-cas-server/instances/default_instance\"}@@@",
+      "@@@SET_BUILD_PROPERTY@rbe_metrics@null@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/rbe-2/bootstrap",
+      "--shutdown",
+      "--fast_log_collection",
+      "--async_reproxy_termination"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_6/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_6/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (7).stop reproxy",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_6/bootstrap.INFO",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_6/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_6/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (7).read bootstrap.INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@bootstrap.INFO@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_6/scandeps_server.INFO",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_6/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_6/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (7).read scandeps_server.INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@scandeps_server.INFO@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_6/rbe_metrics.txt",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_6/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_6/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (7).read rbe_metrics.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@rbe_metrics.txt@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_6/reproxy.INFO",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_6/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_6/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (7).read reproxy.INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@reproxy.INFO@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_6/reproxy-gomaip.INFO",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_6/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_6/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (7).read reproxy-gomaip.INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@reproxy-gomaip.INFO@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_6/reproxy_outerr.log",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_6/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_6/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (7).read reproxy_outerr.log",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@reproxy_outerr.log@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/rbe_tmp_6/rewrapper.INFO",
+      "/path/to/tmp/"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_6/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_6/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (7).read rewrapper.INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@rewrapper.INFO@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "/path/to/summary.sh",
+      "[CLEANUP]/rbe_tmp_6"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_6/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_6/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (7).summarize metrics",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@json.output (invalid)@@@",
+      "@@@STEP_LOG_LINE@json.output (exception)@Expecting value: line 1 column 1 (char 0)@@@",
+      "@@@STEP_LOG_END@json.output (exception)@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "glob",
+      "[CLEANUP]/rbe_tmp_6",
+      "*.rrpl"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_6/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_6/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (7).find rrpl files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@glob@[CLEANUP]/rbe_tmp_6/reproxy_2021-10-16_22_52_23.rrpl@@@",
+      "@@@STEP_LOG_END@glob@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "teardown remote execution (7).upload detailed reproxy logs to cas",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@reproxy_logs_cas_digest@\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
+      "archive",
+      "-log-level",
+      "debug",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
+      "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/rbe_tmp_6\", \"reproxy_2021-10-16_22_52_23.rrpl\"]]"
+    ],
+    "env": {
+      "RBE_cache_dir": "/mnt/shared-cache/cache/rbe/deps",
+      "RBE_deps_cache_max_mb": "512",
+      "RBE_enable_deps_cache": "true",
+      "RBE_experimental_credentials_helper": "",
+      "RBE_instance": "fake_rbe_instance",
+      "RBE_invocation_id": "bbid:0",
+      "RBE_log_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_log_format": "reducedtext",
+      "RBE_output_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_platform": "fake_rbe_platform",
+      "RBE_proxy_log_dir": "[CLEANUP]/rbe_tmp_6",
+      "RBE_server_address": "unix://[CLEANUP]/rbe_tmp_6/reproxy.sock",
+      "RBE_service": "remotebuildexecution.googleapis.com:443",
+      "RBE_socket_path": "[CLEANUP]/rbe_tmp_6/reproxy.sock",
+      "RBE_use_application_default_credentials": "false",
+      "RBE_use_gce_credentials": "true"
+    },
+    "infra_step": true,
+    "name": "teardown remote execution (7).upload detailed reproxy logs to cas.archive",
+    "timeout": 900.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
+    ]
+  },
+  {
+    "name": "$result"
+  }
+]

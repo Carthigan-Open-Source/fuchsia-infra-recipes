@@ -1,0 +1,244 @@
+[
+  {
+    "cmd": [
+      "vpython3",
+      "-vpython-spec",
+      "RECIPE[fuchsia::bad_devices].resources/bad_devices_runner.vpython3",
+      "RECIPE[fuchsia::bad_devices].resources/bad_devices_runner_test.py",
+      "-v"
+    ],
+    "name": "Run Bad Devices unit tests"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE[fuchsia::bad_devices].resources/query_bad_devices.sql",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "Read Bad Devices SQL Query",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@query_bad_devices.sql@SELECT 1;@@@",
+      "@@@STEP_LOG_END@query_bad_devices.sql@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure fuchsia/infra/bigquery/${platform}"
+  },
+  {
+    "cmd": [],
+    "name": "ensure fuchsia/infra/bigquery/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::bigquery]/resources/cipd.ensure",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "ensure fuchsia/infra/bigquery/${platform}.get packages.read ensure file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/infra/bigquery/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure fuchsia/infra/bigquery/${platform}.install fuchsia/infra/bigquery",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/cipd_tool/fuchsia/infra/bigquery/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
+    ],
+    "infra_step": true,
+    "name": "ensure fuchsia/infra/bigquery/${platform}.install fuchsia/infra/bigquery.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/fuchsia/infra/bigquery/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
+      "-ensure-file",
+      "fuchsia/infra/bigquery/${platform} version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure fuchsia/infra/bigquery/${platform}.install fuchsia/infra/bigquery.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/bigquery/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/bigquery/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bigquery",
+      "query",
+      "-project",
+      "fuchsia-infra",
+      "-input",
+      "SELECT 1;",
+      "-json-output",
+      "[CLEANUP]/bq_raw_data.json_tmp_1"
+    ],
+    "name": "Query historical telemetry",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@query@SELECT 1;@@@",
+      "@@@STEP_LOG_END@query@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-vpython-spec",
+      "RECIPE[fuchsia::bad_devices].resources/bad_devices_runner.vpython3",
+      "RECIPE[fuchsia::bad_devices].resources/bad_devices_runner.py",
+      "--input-json",
+      "[CLEANUP]/bq_raw_data.json_tmp_1",
+      "--output-json",
+      "[CLEANUP]/anomalies_detected.json_tmp_1",
+      "--alpha",
+      "0.05000000074505806"
+    ],
+    "name": "Run Bad Devices outlier detection"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/anomalies_detected.json_tmp_1",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "Read detected anomalies",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@{@@@",
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@  \"anomalies\": [@@@",
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@    {@@@",
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@      \"bot_id\": \"bot-2\",@@@",
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@      \"builder\": \"builder-A\",@@@",
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@      \"detected_timestamp\": \"2026-07-08T21:00:00Z\",@@@",
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@      \"latest_failed_build_id\": \"build-456\",@@@",
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@      \"latest_failed_task_id\": \"task-123\",@@@",
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@      \"observed_rate\": 0.5,@@@",
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@      \"peer_rate\": 0.0,@@@",
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@      \"project\": \"turquoise\",@@@",
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@      \"q_value\": 0.01,@@@",
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@      \"stable_window_days\": 10,@@@",
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@      \"statistical_residual\": 3.5,@@@",
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@      \"status\": \"FAILING\",@@@",
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@      \"test_environment\": \"env\",@@@",
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@      \"test_id\": \"test-A\",@@@",
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@      \"variant_hash\": \"variant-hash\"@@@",
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@    }@@@",
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@  ],@@@",
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@  \"summary_html\": \"<h3>Table 1: Unique Bad Bots Summary</h3>\",@@@",
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@  \"unique_bots\": [@@@",
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@    {@@@",
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@      \"anomaly_count\": 1,@@@",
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@      \"bot_id\": \"bot-2\",@@@",
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@      \"builder\": \"builder-A\",@@@",
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@      \"max_residual\": 3.5,@@@",
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@      \"peer_rate\": 0.0,@@@",
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@      \"status\": \"FAILING\",@@@",
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@      \"test_environment\": \"env\",@@@",
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@      \"worst_fail_rate\": 0.5,@@@",
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@      \"worst_test\": \"test-A\"@@@",
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@    }@@@",
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@  ]@@@",
+      "@@@STEP_LOG_LINE@anomalies_detected.json_tmp_1@}@@@",
+      "@@@STEP_LOG_END@anomalies_detected.json_tmp_1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "BOCD Results Summary",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@<h3>Table 1: Unique Bad Bots Summary</h3>@@@",
+      "@@@STEP_LOG_LINE@anomalies.json@[@@@",
+      "@@@STEP_LOG_LINE@anomalies.json@  {@@@",
+      "@@@STEP_LOG_LINE@anomalies.json@    \"bot_id\": \"bot-2\",@@@",
+      "@@@STEP_LOG_LINE@anomalies.json@    \"builder\": \"builder-A\",@@@",
+      "@@@STEP_LOG_LINE@anomalies.json@    \"detected_timestamp\": \"2026-07-08T21:00:00Z\",@@@",
+      "@@@STEP_LOG_LINE@anomalies.json@    \"latest_failed_build_id\": \"build-456\",@@@",
+      "@@@STEP_LOG_LINE@anomalies.json@    \"latest_failed_task_id\": \"task-123\",@@@",
+      "@@@STEP_LOG_LINE@anomalies.json@    \"observed_rate\": 0.5,@@@",
+      "@@@STEP_LOG_LINE@anomalies.json@    \"peer_rate\": 0,@@@",
+      "@@@STEP_LOG_LINE@anomalies.json@    \"project\": \"turquoise\",@@@",
+      "@@@STEP_LOG_LINE@anomalies.json@    \"q_value\": 0.01,@@@",
+      "@@@STEP_LOG_LINE@anomalies.json@    \"stable_window_days\": 10,@@@",
+      "@@@STEP_LOG_LINE@anomalies.json@    \"statistical_residual\": 3.5,@@@",
+      "@@@STEP_LOG_LINE@anomalies.json@    \"status\": \"FAILING\",@@@",
+      "@@@STEP_LOG_LINE@anomalies.json@    \"test_environment\": \"env\",@@@",
+      "@@@STEP_LOG_LINE@anomalies.json@    \"test_id\": \"test-A\",@@@",
+      "@@@STEP_LOG_LINE@anomalies.json@    \"variant_hash\": \"variant-hash\"@@@",
+      "@@@STEP_LOG_LINE@anomalies.json@  }@@@",
+      "@@@STEP_LOG_LINE@anomalies.json@]@@@",
+      "@@@STEP_LOG_END@anomalies.json@@@",
+      "@@@STEP_LOG_LINE@unique_bots_summary.json@[@@@",
+      "@@@STEP_LOG_LINE@unique_bots_summary.json@  {@@@",
+      "@@@STEP_LOG_LINE@unique_bots_summary.json@    \"anomaly_count\": 1,@@@",
+      "@@@STEP_LOG_LINE@unique_bots_summary.json@    \"bot_id\": \"bot-2\",@@@",
+      "@@@STEP_LOG_LINE@unique_bots_summary.json@    \"builder\": \"builder-A\",@@@",
+      "@@@STEP_LOG_LINE@unique_bots_summary.json@    \"max_residual\": 3.5,@@@",
+      "@@@STEP_LOG_LINE@unique_bots_summary.json@    \"peer_rate\": 0,@@@",
+      "@@@STEP_LOG_LINE@unique_bots_summary.json@    \"status\": \"FAILING\",@@@",
+      "@@@STEP_LOG_LINE@unique_bots_summary.json@    \"test_environment\": \"env\",@@@",
+      "@@@STEP_LOG_LINE@unique_bots_summary.json@    \"worst_fail_rate\": 0.5,@@@",
+      "@@@STEP_LOG_LINE@unique_bots_summary.json@    \"worst_test\": \"test-A\"@@@",
+      "@@@STEP_LOG_LINE@unique_bots_summary.json@  }@@@",
+      "@@@STEP_LOG_LINE@unique_bots_summary.json@]@@@",
+      "@@@STEP_LOG_END@unique_bots_summary.json@@@",
+      "@@@SET_BUILD_PROPERTY@anomalies@[{\"bot_id\": \"bot-2\", \"builder\": \"builder-A\", \"detected_timestamp\": \"2026-07-08T21:00:00Z\", \"latest_failed_build_id\": \"build-456\", \"latest_failed_task_id\": \"task-123\", \"observed_rate\": 0.5, \"peer_rate\": 0, \"project\": \"turquoise\", \"q_value\": 0.01, \"stable_window_days\": 10, \"statistical_residual\": 3.5, \"status\": \"FAILING\", \"test_environment\": \"env\", \"test_id\": \"test-A\", \"variant_hash\": \"variant-hash\"}]@@@"
+    ]
+  },
+  {
+    "name": "$result"
+  }
+]

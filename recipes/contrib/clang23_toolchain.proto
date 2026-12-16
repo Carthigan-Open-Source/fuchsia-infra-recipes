@@ -1,0 +1,84 @@
+// Copyright 2023 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.clang23_toolchain;
+
+import "google/protobuf/struct.proto";
+
+enum LTOMode {
+  FALSE = 0;
+  FULL = 1;
+  THIN = 2;
+}
+
+message InputProperties {
+  // Git repository URL. Defaults to
+  // "https://llvm.googlesource.com/llvm-project".
+  string remote = 1;
+
+  // Git revision to check out if the build has no input commit. Defaults to
+  // "refs/heads/release/23.x".
+  string revision = 2;
+
+  // CIPD platform for the target. Defaults to the host platform.
+  string platform = 3;
+
+  // Do a 2-stage build.
+  bool do_2stage = 4;
+
+  // LTO mode for the final-stage build.
+  LTOMode lto_mode = 5;
+
+  // Enable LLD linker.
+  bool enable_lld = 6;
+
+  // If set, suppresses triggering of `builders` and `tot_builders`. Whether
+  // the build itself uses RBE is determined by the platform, not this field.
+  bool use_rbe = 7;
+
+  // Enable assertions.
+  bool enable_assertions = 8;
+
+  // Enable backtraces.
+  bool enable_backtraces = 9;
+
+  // Upload package to CIPD.
+  bool upload_package = 10;
+
+  // GCS Bucket for uploading build log, traces and crash reproducers. Defaults
+  // to "fuchsia-artifacts".
+  string artifact_gcs_bucket = 11;
+
+  // Mapping from target platform name to list of builders (Format:
+  // '<project>/<builder name>') to trigger to build Fuchsia's canary branch
+  // with the new toolchain. Ignored if `use_rbe` is set or the target platform
+  // is linux-arm64 or windows-amd64.
+  map<string, google.protobuf.ListValue> builders = 12;
+
+  // Like `builders`, but the triggered builders build tip of tree Fuchsia.
+  map<string, google.protobuf.ListValue> tot_builders = 13;
+
+  // List of revisions to revert before building Clang.
+  repeated string reverts = 14;
+
+  // Unused.
+  bool enable_lldb = 15;
+
+  // Mapping from target platform name to list of LLDB builders to schedule (in
+  // the current bucket) with the new toolchain. Only applies to native builds.
+  map<string, google.protobuf.ListValue> lldb_builders = 16;
+
+  // Mapping from target platform name to list of Rust toolchain builders to
+  // schedule (in the current bucket). Only applies to core builds.
+  map<string, google.protobuf.ListValue> rust_builders = 17;
+
+  // CAS digest for the ml_inliner model. If set, overrides the model fetched
+  // from CIPD.
+  string ml_inliner_cas_digest = 18;
+
+  // If nonempty, value for LLVM_USE_SANITIZER.
+  string use_sanitizer = 19;
+}

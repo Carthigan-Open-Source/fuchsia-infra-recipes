@@ -1,0 +1,25 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.ninja;
+
+message InputProperties {
+  // Target platform, in "<os>-<arch>" form (e.g. "mac-arm64"). Defaults to the
+  // host platform if unset.
+  string platform = 1;
+
+  // Minimum age (in days) a commit must bake before building and publishing.
+  // Serves as a supply-chain security buffer for third-party code. If 0 (the
+  // default), the latest commit is built unconditionally, without checking
+  // whether CIPD already has a package for it. Can be set to 0 via Buildbucket
+  // or Led property overrides for urgent CVE mitigations.
+  int32 min_baking_delay_days = 2;
+
+  // Forces compilation and upload even if a CIPD package matching the
+  // git_revision search tag is already registered. Only has an effect if
+  // min_baking_delay_days > 0, since the up-to-date check is skipped otherwise.
+  bool force_build = 3;
+}

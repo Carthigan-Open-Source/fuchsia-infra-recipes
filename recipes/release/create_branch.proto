@@ -1,0 +1,85 @@
+// Copyright 2020 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.release.create_branch;
+
+message InputProperties {
+  // Revision to cut branch from.
+  // Mutually exclusive with `lkg_builders`.
+  string revision = 1;
+
+  // Builders to compute last-known-good-revision to cut branch from.
+  // Mutually exclusive with `revision`.
+  repeated string lkg_builders = 2;
+
+  // Name of branch to create. Must be of the form "releases/<name>", where
+  // <name> contains no "/". The branch must not already exist remotely.
+  string target_branch = 3;
+
+  // Whether to create the branch using the "add track" feature: the new
+  // branch's candidate number is the source revision's candidate number with
+  // "001" appended (e.g. candidate 5 becomes 5001). Only applies if
+  // `release_version` is unset and the source revision has a release version.
+  bool add_track = 4;
+
+  // Release version to tag the initial commit of the new branch with.
+  //
+  // If left unset, the release version is computed from the source revision:
+  // if the revision has a release version (per `git describe`), the next
+  // candidate version of it is used (see `candidate_version_increment` and
+  // `add_track`); otherwise an initial release version is created from the
+  // MILESTONE file and the current date (see `release_version_initialization`).
+  string release_version = 5;
+
+  // Enable dryrun mode: do not modify anything remotely. The release commit
+  // and tag are still created locally, but are not pushed, project branches
+  // are not created, and downstream builds are not looked up.
+  bool dryrun = 6;
+
+  // Remote integration manifest repository. May be an sso:// URL.
+  string remote = 7;
+
+  // Fully-qualified downstream builders to display links to builds of the
+  // new branch's release revision. Ignored in dryrun mode.
+  repeated string downstream_builders = 8;
+
+  // Integration project name.
+  string project = 9;
+
+  // Remote integration manifest name.
+  string manifest = 10;
+
+  // Additional projects in the Jiri checkout to initialize branches for. Each
+  // branch is created on Gerrit at the revision pinned by the integration
+  // manifest. Branches are not created in dryrun mode.
+  repeated string projects_to_initialize = 11;
+
+  // Path, relative to the integration repository root, to a JSON file with
+  // incremental settings. If set and the file exists, `"disabled": true` is
+  // set in it on the new branch.
+  string incremental_settings_path = 12;
+
+  // Path, relative to the integration repository root, to a JSON file with
+  // size creep settings. If set and the file exists, `"is_release_branch":
+  // true` is set in it on the new branch.
+  string size_creep_settings_path = 13;
+
+  // Path, relative to the integration repository root, to a script which
+  // regenerates configurations. Run only (and required) if
+  // `incremental_settings_path` or `size_creep_settings_path` is set.
+  string config_generator_path = 14;
+
+  // The initial value and increment of the candidate number in
+  // {major}.{date}.{release}.{candidate}. The next candidate is rounded down
+  // to a multiple of this value before being incremented. Defaults to 1 if
+  // unset. Only applies if `release_version` is unset.
+  int32 candidate_version_increment = 15;
+
+  // The release number to use in {major}.{date}.{release}.{candidate} when
+  // initializing a new release version, i.e. when `release_version` is unset
+  // and the source revision has no release version. Defaults to 0.
+  int32 release_version_initialization = 16;
+}

@@ -1,0 +1,26 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.upload_yaml_bigquery;
+
+message InputProperties {
+  // URL of the git repository to checkout.
+  string repo = 1;
+
+  // Path of the YAML file to upload, relative to the root of the checkout.
+  // Its parsed contents are uploaded as JSON in the "data" column, along with
+  // the checked-out revision and its commit timestamp.
+  string yaml_path = 2;
+
+  // BigQuery cloud project.
+  string bq_project = 3;
+
+  // BigQuery dataset.
+  string bq_dataset = 4;
+
+  // BigQuery table.
+  string bq_table = 5;
+}

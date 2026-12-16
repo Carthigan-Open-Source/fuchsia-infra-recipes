@@ -1,0 +1,46 @@
+// Copyright 2021 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipe_modules.fuchsia.gerrit_auto_submit;
+
+message HostConfig {
+  // Label to trigger auto-submission. Defaults to "Fuchsia-Auto-Submit".
+  string auto_submit_label = 1;
+
+  // Gerrit host to run against. Defaults to "fuchsia-review.googlesource.com".
+  string gerrit_host = 2;
+
+  // Label indicating presubmit verification. Defaults to "Presubmit-Verified".
+  // Changes with a user's Commit-Queue+2 and a recent +1 on this label whose CV
+  // run is waiting on the user's quota are also voted CQ+2 by the auto-submit
+  // bot so CV can bill the bot's quota.
+  string presubmit_verified_label = 3;
+}
+
+message Options {
+  repeated HostConfig host_configs = 1;
+
+  // Maximum number of times to attempt submission for a single patchset of a
+  // CL. Defaults to 4. Once reached, the auto-submit label is removed from the
+  // CL and auto-submit no longer sees the change.
+  int32 max_attempts = 2;
+
+  // Keep the build alive and continuously poll for this amount of time. If
+  // unset, only do one round of polling.
+  int32 repeat_duration_seconds = 3;
+
+  // The LUCI project to use when querying for the correct CQ group and tree
+  // status. Defaults to the current project.
+  string project = 4;
+
+  // The CV service config file name to use. Defaults to 'commit-queue.cfg'.
+  string cq_config_name = 5;
+
+  // Maximum number of CQ+2 quota takeovers per polling iteration, across all
+  // hosts. Once reached, remaining takeover candidates wait for the next
+  // iteration. Defaults to 10.
+  int32 max_takeovers_per_iteration = 6;
+}

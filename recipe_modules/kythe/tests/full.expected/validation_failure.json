@@ -1,0 +1,339 @@
+[
+  {
+    "cmd": [],
+    "name": "ensure kythe"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]",
+      "-ensure-file",
+      "@Subdir kythe\ninfra/3pp/tools/kythe version:3@v0.0.72",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure kythe.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"kythe\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:3@v0.0.7\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/kythe\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/kythe-output"
+    ],
+    "infra_step": true,
+    "name": "kzip directory"
+  },
+  {
+    "cmd": [
+      "cp",
+      "[START_DIR]/kythe/tools/runextractor",
+      "[CLEANUP]/docker-mounts_tmp_1/runextractor"
+    ],
+    "cwd": "[START_DIR]/build",
+    "name": "copy runextractor"
+  },
+  {
+    "cmd": [
+      "chmod",
+      "+x",
+      "[CLEANUP]/docker-mounts_tmp_1/runextractor"
+    ],
+    "cwd": "[START_DIR]/build",
+    "name": "make runextractor executable"
+  },
+  {
+    "cmd": [
+      "cp",
+      "[START_DIR]/kythe/extractors/cxx_extractor",
+      "[CLEANUP]/docker-mounts_tmp_1/cxx_extractor"
+    ],
+    "cwd": "[START_DIR]/build",
+    "name": "copy cxx_extractor"
+  },
+  {
+    "cmd": [
+      "chmod",
+      "+x",
+      "[CLEANUP]/docker-mounts_tmp_1/cxx_extractor"
+    ],
+    "cwd": "[START_DIR]/build",
+    "name": "make cxx_extractor executable"
+  },
+  {
+    "cmd": [
+      "docker",
+      "pull",
+      "ubuntu@sha256:6015f66923d7afbc53558d7ccffd325d43b4e249f41a6e93eef074c9505d2233"
+    ],
+    "cwd": "[START_DIR]/build",
+    "name": "pull docker image ubuntu@sha256:6015f66923d7afbc53558d7ccffd325d43b4e249f41a6e93eef074c9505d2233"
+  },
+  {
+    "cmd": [
+      "docker",
+      "create",
+      "ubuntu@sha256:6015f66923d7afbc53558d7ccffd325d43b4e249f41a6e93eef074c9505d2233"
+    ],
+    "cwd": "[START_DIR]/build",
+    "name": "docker create"
+  },
+  {
+    "cmd": [
+      "id",
+      "-u"
+    ],
+    "cwd": "[START_DIR]/build",
+    "name": "get the current UID",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@UID@@@@",
+      "@@@STEP_LOG_END@UID@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "id",
+      "-g"
+    ],
+    "cwd": "[START_DIR]/build",
+    "name": "get the current GID",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@GID@@@@",
+      "@@@STEP_LOG_END@GID@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]/docker-mounts_tmp_1/runextractor"
+    ],
+    "cwd": "[START_DIR]/build",
+    "infra_step": true,
+    "name": "host dir"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]/docker-mounts_tmp_1/cxx_extractor"
+    ],
+    "cwd": "[START_DIR]/build",
+    "infra_step": true,
+    "name": "host dir (2)"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/checkout"
+    ],
+    "cwd": "[START_DIR]/build",
+    "infra_step": true,
+    "name": "host dir (3)"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/build"
+    ],
+    "cwd": "[START_DIR]/build",
+    "infra_step": true,
+    "name": "host dir (4)"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/build/compile_commands.json"
+    ],
+    "cwd": "[START_DIR]/build",
+    "infra_step": true,
+    "name": "host dir (5)"
+  },
+  {
+    "cmd": [
+      "docker",
+      "run",
+      "--user",
+      ":",
+      "--mount",
+      "type=bind,source=[CLEANUP]/docker-mounts_tmp_1/runextractor,destination=[CLEANUP]/docker-mounts_tmp_1/runextractor",
+      "--mount",
+      "type=bind,source=[CLEANUP]/docker-mounts_tmp_1/cxx_extractor,destination=[CLEANUP]/docker-mounts_tmp_1/cxx_extractor",
+      "--mount",
+      "type=bind,source=[START_DIR]/checkout,destination=[START_DIR]/checkout",
+      "--mount",
+      "type=bind,source=[START_DIR]/build,destination=[START_DIR]/build",
+      "--mount",
+      "type=bind,source=[START_DIR]/kythe-output,destination=[START_DIR]/kythe-output",
+      "--mount",
+      "type=bind,source=[START_DIR]/build/compile_commands.json,destination=[START_DIR]/build/compile_commands.json",
+      "--env",
+      "KYTHE_CORPUS=corpus",
+      "--env",
+      "KYTHE_OUTPUT_DIRECTORY=[START_DIR]/kythe-output",
+      "--env",
+      "KYTHE_ROOT_DIRECTORY=[START_DIR]/checkout",
+      "--env",
+      "KYTHE_VNAMES=path/to/vnames.json",
+      "-w",
+      "[START_DIR]/build",
+      "ubuntu@sha256:6015f66923d7afbc53558d7ccffd325d43b4e249f41a6e93eef074c9505d2233",
+      "[CLEANUP]/docker-mounts_tmp_1/runextractor",
+      "compdb",
+      "-extractor",
+      "[CLEANUP]/docker-mounts_tmp_1/cxx_extractor",
+      "-path",
+      "[START_DIR]/build/compile_commands.json"
+    ],
+    "cwd": "[START_DIR]/build",
+    "name": "docker run"
+  },
+  {
+    "cmd": [
+      "docker",
+      "rm",
+      "-fv",
+      ""
+    ],
+    "cwd": "[START_DIR]/build",
+    "name": "remove  container"
+  },
+  {
+    "cmd": [
+      "chmod",
+      "+x",
+      "[START_DIR]/kythe/extractors/rustproject_extractor"
+    ],
+    "cwd": "[START_DIR]/build",
+    "name": "make rustproject_extractor executable"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/kythe/extractors/rustproject_extractor",
+      "-corpus=corpus",
+      "-output=[START_DIR]/kythe-output/fuchsia.rust.kzip",
+      "-vnames_json_path=path/to/vnames.json",
+      "-root=[START_DIR]/checkout",
+      "-project_json=[START_DIR]/checkout/rust-project.json"
+    ],
+    "cwd": "[START_DIR]/build",
+    "name": "extract Rust kzips"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "glob",
+      "[START_DIR]/kythe-output",
+      "*.kzip"
+    ],
+    "infra_step": true,
+    "name": "glob kzips",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@glob@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "chmod",
+      "+x",
+      "[START_DIR]/kythe/tools/kzip"
+    ],
+    "name": "make kzip executable"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/kythe/tools/kzip",
+      "merge",
+      "-encoding",
+      "PROTO",
+      "-output",
+      "[START_DIR]/kythe-output/merged.kzip"
+    ],
+    "name": "merge into final kzip"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/kythe/tools/kzip",
+      "info",
+      "--input",
+      "[START_DIR]/kythe-output/merged.kzip"
+    ],
+    "name": "validate kzip",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"critical_kzip_errors\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"error\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "failure": {
+      "failure": {},
+      "humanReason": "kzip validation failed"
+    },
+    "name": "$result"
+  }
+]

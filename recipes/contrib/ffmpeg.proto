@@ -1,0 +1,57 @@
+// Copyright 2020 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.ffmpeg;
+
+message InputProperties {
+  // The git remote containing the jiri manifest.
+  string remote = 1;
+
+  // The jiri manifest to check out.
+  string manifest = 2;
+
+  // The ffmpeg recipe does multiple builds, one per target architecture. A
+  // Build message represents the parameters for a single build.
+  message Build {
+    // The path to a fint parameters file. All build parameters *must* be
+    // specified in the fint parameters file. Any parameters specified as recipe
+    // properties are only for informational purposes for the recipe and cannot
+    // influence the results of the build.
+    string fint_params_path = 1;
+
+    // The target architecture used for the build (e.g. "x64", "arm64"). Must
+    // match the fint params, since it's used to locate the build outputs
+    // (`<target>-<variant>-shared` in the build dir) and to lay out the
+    // package as `<profile>/<target>/lib`.
+    // TODO(olivernewman): Refactor the recipe to not use this field before
+    // starting the build, so we can just retrieve it from fint params.
+    string target = 2;
+
+    // The ffmpeg profile used for the build (e.g. "default", "max"). Only used
+    // for step names and to lay out the package as `<profile>/<target>/lib`.
+    string profile = 3;
+  }
+
+  // The builds to run. All builds complete before anything is uploaded to
+  // CIPD.
+  repeated Build builds = 3;
+
+  // The GCS bucket to upload build artifacts to. If unset, build artifacts
+  // are not uploaded to GCS.
+  string artifact_gcs_bucket = 4;
+
+  // Unused: the recipe does not currently read this field.
+  // Minimum age (in days) a commit must bake before building and publishing.
+  // Serves as a supply-chain security buffer for third-party code. Can be set
+  // to 0 via Buildbucket or Led property overrides for urgent CVE mitigations.
+  int32 min_baking_delay_days = 5;
+
+  // Unused: the recipe does not currently read this field, and always builds
+  // and uploads (CIPD upload is skipped only for dev/try builds).
+  // Forces compilation and upload even if a CIPD package matching the search tag
+  // (typically git_revision) is already registered.
+  bool force_build = 6;
+}

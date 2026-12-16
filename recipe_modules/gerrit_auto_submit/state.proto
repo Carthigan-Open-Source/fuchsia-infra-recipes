@@ -1,0 +1,36 @@
+// Copyright 2025 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipe_modules.fuchsia.gerrit_auto_submit;
+
+import "google/protobuf/timestamp.proto";
+
+// The top-level schema of the builder state.
+message BuilderState {
+  // Mapping from Gerrit hostname to host state.
+  map<string, HostState> host_states = 1;
+}
+
+// The state of a single Gerrit host.
+message HostState {
+  // Mapping from revision to change state.
+  map<string, ChangeState> change_states = 1;
+}
+
+// The state of a single revision of a Gerrit change.
+message ChangeState {
+  // How many times auto-submit has previously tried to submit this change.
+  uint32 submit_attempts = 1;
+  // The last time auto-submit tried to submit this change.
+  google.protobuf.Timestamp last_action_time = 2;
+  // The last time this revision was seen as eligible for auto-submission.
+  google.protobuf.Timestamp last_seen_time = 3;
+  // Whether this revision has used up its one exemption from the retry
+  // backoff for a quota-bypass Commit-Queue+2 takeover. Set when the takeover
+  // vote is attempted, or when a takeover is rejected during backoff for a
+  // reason that won't change while the CV run waits on quota.
+  bool quota_bypass_attempted = 4;
+}

@@ -1,0 +1,27 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.update_test_durations;
+
+message InputProperties {
+  // If true, upload the updated duration files to CAS instead of uploading a
+  // new version of each CIPD package.
+  bool dry_run = 1;
+
+  message Project {
+    // LUCI project to query.
+    string name = 1;
+
+    // CIPD package to update. The "latest" ref of this package is fetched as
+    // the previous version of the data, and the new version is uploaded with
+    // the "latest" ref (unless dry_run is set).
+    string cipd_package = 2;
+  }
+
+  // LUCI projects for which to pull test duration data, along with the CIPD
+  // package into which each project's data should be dumped.
+  repeated Project projects = 2;
+}

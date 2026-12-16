@@ -1,0 +1,153 @@
+// Copyright 2020 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.fuchsia.fuchsia;
+
+import "infra/coverage.proto";
+import "recipe_modules/fuchsia/fxt/options.proto";
+import "recipes/fuchsia/fuchsia/spec.proto";
+
+message InputProperties {
+  // The buildbucket ID of the child build. If set, will use this build instead
+  // of launching a new one, as long as it succeeded; otherwise a new child
+  // build is launched.
+  //
+  // This is set by this recipe on the subbuild it launches to rerun tests on a
+  // previous child build during CQ retries (see
+  // skip_building_fuchsia_on_cq_retry). It is also useful for re-running tests
+  // from a previous build's build (see scripts/led_edit_to_reuse_subbuild.py).
+  string child_build_id = 1;
+
+  // Enable perfcompare mode: Compare performance between the "without CL" and
+  // "with CL" revisions.  This involves building and testing both of those
+  // revisions.
+  bool perfcompare = 2;
+
+  // Number of times to run each test shard.  The protobuf-level default of 0
+  // is translated to a default of >1 when perfcompare mode is enabled and a
+  // default of 1 otherwise.
+  //
+  // This parameter is effectively the number of boots of Fuchsia to run
+  // performance tests on, in order to deal with cross-boot variation of
+  // performance.
+  //
+  // This property is mostly useful for perfcompare mode (and exists partly so
+  // that a test case can pass a smaller number in order to make the test
+  // expectations simpler), but it is also useful for gathering data for
+  // performance experiments without using perfcompare mode.
+  int32 runs_per_shard = 3;
+
+  // Whether to only run affected tests.
+  bool affected_tests_only = 4;
+
+  // The type of coverage collection this build should do.
+  infra.coverage.CoverageCollectionType coverage_collection = 5;
+
+  // Message containing most properties that are common to most recipes under
+  // recipes/fuchsia/.
+  // TODO(fxbug.dev/77879): Consider merging required spec fields into the top
+  // level of the properties message. There's nothing special about which fields
+  // are nested in `spec` versus in the top-level properties; the spec field is
+  // a vestige from when specs were checked into git rather than passed as
+  // properties.
+  recipes.fuchsia.fuchsia.spec.Fuchsia spec = 6;
+
+  // External testing options. External tests run only if tap_projects,
+  // guitar_config, or piper_presubmit is set.
+  recipe_modules.fuchsia.fxt.Options fxt_options = 7;
+
+  // Guitar test filter expressions. See go/bqr for examples.
+  //
+  // This property is intended to be set dynamically by the caller. For the
+  // convenience of the caller, the property is a top-level property such that
+  // the caller does not need to read and modify the statically set fxt_options.
+  repeated string guitar_test_filter_exprs = 8;
+
+  // The digest of the CAS archive containing local build artifacts to use
+  // instead of checking out and building fuchsia in the builder. The archive
+  // must contain a shards.json file in the build dir. Mutually exclusive with
+  // build_dir_contents_cas_digest. Requires spec.build.run_tests.
+  string local_build_artifacts_cas_digest = 9;
+
+  // The relative path to the build dir within the CAS archive specified above.
+  // Only used if local_build_artifacts_cas_digest is set.
+  string local_build_dir = 10;
+
+  // Whether to compute CTF FIDL coverage.
+  bool run_ctf_fidl_coverage = 11;
+
+  // Whether to skip building fuchsia on the first retry of this builder in CQ.
+  // A retry is the same builder run on the same patchset a second time.
+  //
+  // If there is exactly one previous run on the patchset (within the last day)
+  // and its child build succeeded, tests are rerun on that child build in a
+  // subbuild while a fresh build with the latest source code runs in parallel.
+  // If the tests on the reused build pass, the fresh build is canceled;
+  // otherwise the result comes from the fresh build. Ignored if child_build_id
+  // is set or if the build was launched (not via led) with custom properties.
+  bool skip_building_fuchsia_on_cq_retry = 12;
+
+  // This is a temporary property to gate skipping test shards on retries.
+  // Whether to skip running previously passed test shards on the first retry
+  // of this builder in CQ. A retry is the same builder run on the same
+  // patchset a second time. Only applies if skip_building_fuchsia_on_cq_retry
+  // is also set.
+  bool skip_test_shards_on_cq_retry = 13;
+
+  // The previous build id when running a CQ retry. Set by this recipe on the
+  // subbuild it launches to rerun tests on a previous child build; used to look
+  // up which tests and shards failed in the previous build.
+  string previous_build_id = 14;
+
+  // This is a temporary property to gate running only previously failed tests.
+  // Whether to only run previously failed tests on a CQ retry. A retry is the
+  // same builder running on the same patchset a second time. Only takes effect
+  // if skip_building_fuchsia_on_cq_retry and skip_test_shards_on_cq_retry are
+  // also set.
+  bool only_run_previously_failed_tests = 15;
+
+  // The digest of the CAS archive containing only the contents of the build
+  // directory, to be unpacked directly into the build directory. Like
+  // local_build_artifacts_cas_digest, this skips checking out and building
+  // fuchsia; the two are mutually exclusive. Requires spec.build.run_tests.
+  string build_dir_contents_cas_digest = 16;
+
+  // Names of specific tests to run. Passed to the test_filterer tool, which
+  // filters the test shards and tasks so that only these tests run. This does
+  // not affect the child build.
+  repeated string target_tests = 17;
+
+  // Use shared cache for all the VMs in the same zone. Passed through to the
+  // child build.
+  bool use_shared_cache = 18;
+
+  // Cache key used for shared cache snapshots. Passed through to the child
+  // build.
+  string cache_key = 19;
+
+  // Number of source disks to create for shared cache. Passed through to the
+  // child build.
+  int32 shared_cache_source_disks = 20;
+
+  // Number of snapshots per source disk for shared cache. Passed through to
+  // the child build.
+  int32 shared_cache_snapshots_per_disk = 21;
+
+  // Seed to use for randomizing the order of tests in shards. Optional.
+  // This is not usually passed in to builds, but it may be passed in to
+  // reproduce a previously-used ordering.
+  optional int32 random_test_order_in_shards_seed = 22;
+
+  // Whether to only run the test shards that contain tests that produce
+  // performance results. This is always enabled in perfcompare mode. If
+  // the build has no perf shards, all shards are run.
+  bool perf_tests_only = 23;
+
+  // Seed to use for randomizing the partitioning of tests into shards. Optional.
+  // This is not usually passed in to builds, but it may be passed in to
+  // reproduce a previously-used partitioning.
+  optional int32 random_shard_partitioning_seed = 24;
+}

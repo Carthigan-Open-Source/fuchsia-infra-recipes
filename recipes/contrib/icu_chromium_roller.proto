@@ -1,0 +1,87 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.icu_chromium_roller;
+
+import "recipe_modules/fuchsia/auto_roller/options.proto";
+
+message PathAndName {
+  // The CIPD package path to download.
+  // Example: "chrome_internal/fuchsia_nest_sd/web_engine/amd64/web_engine"
+  string cipd_package_path = 1;
+
+  // The fuchsia FAR archive name in the CIPD package specified above.
+  // Example: "web_engine.far"
+  string fuchsia_far_name = 2;
+
+  // The CIPD ref to download (e.g. 'latest' or 'stable'). If unset, the
+  // version of `web_engine_element_name` read from the web engine manifest
+  // (e.g. "version:100.0.0.42") is used.
+  string ref = 3;
+}
+
+// Parameters for the recipe defined in icu_chromium_roller.py
+// recipe. All examples given below are values that were current
+// or meaningful at the time this file was created.  While we think
+// they are unlikely to change, changes could happen.
+message InputProperties {
+  message CheckoutParams {
+    // The integration repo remote URL.
+    //   Example: "sso://foo/integration"
+    string remote = 1;
+    // The project name for the integration repo.
+    // Example: "integration".
+    string project = 2;
+    // The path inside the integration repository.
+    // Example: "fuchsia/minimal".
+    string manifest = 3;
+  }
+
+  // Checkout containing the web engine manifest (`web_engine_manifest_path`).
+  CheckoutParams web_engine_checkout_params = 1;
+  // Checkout containing the ICU manifest (`icu_manifest`). The roll CL is
+  // created in this checkout.
+  CheckoutParams fuchsia_checkout_params = 2;
+
+  // The path to the web engine manifest, relative to the root of the web
+  // engine checkout, used as a basis for resolving ICU dependencies.
+  string web_engine_manifest_path = 3;
+
+  // A Web engine element that we will use to determine the chromium
+  // branch currently in use in Fuchsia. It could be any of several,
+  // we currently pick this one:
+  // "chrome_internal/fuchsia_nest_sd/web_engine/amd64/web_engine"
+  //
+  // This must be a package element in `web_engine_manifest_path` whose
+  // version has the form "version:<chromium ref>"; the chromium ref is used
+  // to fetch chromium's DEPS file.
+  string web_engine_element_name = 4;
+  // General options for creating the roll CL.
+  recipe_modules.fuchsia.auto_roller.Options roll_options = 5;
+
+  // A list of CIPD package names that contain the ICU data to check.
+  // A roll will continue if they all match. This includes the trivial
+  // match case where no such packages are defined. The check is only
+  // performed if the ICU commit IDs differ and more than one package is
+  // listed; a single package is never checked.
+  //
+  // If the icudtl.dat blob IDs don't all match, the recipe exits without
+  // rolling. If any of the lookups result in an error, the roll is failed.
+  //
+  // Example:
+  //  "chrome_internal/fuchsia_nest_sd/web_engine/amd64/web_engine"
+  //  "integration/internal/third_party/chromium/nest_sd"
+  repeated PathAndName cipd_packages_with_icu = 6;
+
+  // The name of the ICU project in the Fuchsia manifest.
+  // For example: "chromium/deps/icu@stable".
+  string icu_project_name = 7;
+
+  // The path to the manifest containing the ICU project, relative to the root
+  // of the Fuchsia checkout (`fuchsia_checkout_params`).
+  // Example: "integration/fuchsia/third_party/icu".
+  string icu_manifest = 8;
+}

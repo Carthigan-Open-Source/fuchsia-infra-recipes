@@ -1,0 +1,84 @@
+[
+  {
+    "cmd": [
+      "rdb",
+      "stream",
+      "--",
+      "[CLEANUP]/checkout_tmp_1/shac",
+      "check",
+      "--json-output",
+      "/path/to/tmp/json",
+      "--var",
+      "baz=quux",
+      "--var",
+      "foo=bar",
+      "--all"
+    ],
+    "cwd": "[CLEANUP]/checkout_tmp_1",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "shac check",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@Run `shac check --all` to reproduce locally.@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "report shac findings"
+  },
+  {
+    "cmd": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "[CLEANUP]/checkout_tmp_1",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "report shac findings.git rev-parse",
+    "timeout": 300.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "failure": {
+      "failure": {},
+      "humanReason": "Checks failed:\n\n- commit_message_checker\n  - `/COMMIT_MSG (previous)`: previous commit finding\n"
+    },
+    "name": "$result"
+  }
+]

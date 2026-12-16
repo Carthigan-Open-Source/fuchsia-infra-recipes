@@ -1,0 +1,21 @@
+// Copyright 2021 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.recipes;
+
+import "recipe_modules/fuchsia/recipe_testing/options.proto";
+
+message InputProperties {
+  // URL of the recipes repository to check out and test.
+  string remote = 1;
+
+  // Finish after lint and unit tests, skipping the recipe tests that launch
+  // affected builders.
+  bool unittest_only = 2;
+
+  // Recipe testing parameters. Ignored if `unittest_only` is set.
+  recipe_modules.fuchsia.recipe_testing.Options recipe_testing_options = 3;
+}

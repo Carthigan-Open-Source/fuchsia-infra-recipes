@@ -1,0 +1,47 @@
+[
+  {
+    "cmd": [
+      "rdb",
+      "stream",
+      "--",
+      "[CLEANUP]/checkout_tmp_1/shac",
+      "check",
+      "--json-output",
+      "/path/to/tmp/json",
+      "--var",
+      "baz=quux",
+      "--var",
+      "foo=bar",
+      "--all"
+    ],
+    "cwd": "[CLEANUP]/checkout_tmp_1",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "shac check",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@Run `shac check --all` to reproduce locally.@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "report shac findings"
+  },
+  {
+    "failure": {
+      "failure": {},
+      "humanReason": "Checks failed:\n\n- foo\n  - `src/script.py(4)`: found an issue\n"
+    },
+    "name": "$result"
+  }
+]

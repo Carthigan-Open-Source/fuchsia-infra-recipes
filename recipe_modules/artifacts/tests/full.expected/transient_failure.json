@@ -1,0 +1,2342 @@
+[
+  {
+    "cmd": [],
+    "name": "checkout",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@cached_revision@\"\"@@@",
+      "@@@SET_BUILD_PROPERTY@checkout_info@{\"attributes\": [], \"base_manifest_revision\": \"h3ll0\", \"manifest\": \"minimal\", \"manifest_project\": \"integration\", \"manifest_remote\": \"https://fuchsia.googlesource.com/manifest\", \"patches\": []}@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/fuchsia"
+    ],
+    "infra_step": true,
+    "name": "checkout.ensure checkout dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "ls-remote",
+      "--heads",
+      "https://fuchsia.googlesource.com/manifest",
+      "main"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
+    },
+    "infra_step": true,
+    "name": "checkout.resolve head of 'main' branch",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/main@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "checkout.ensure fuchsia/tools/jiri/${platform}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "checkout.ensure fuchsia/tools/jiri/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::jiri]/resources/cipd.ensure",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      }
+    },
+    "name": "checkout.ensure fuchsia/tools/jiri/${platform}.get packages.read ensure file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/tools/jiri/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "checkout.ensure fuchsia/tools/jiri/${platform}.install fuchsia/tools/jiri",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      }
+    },
+    "name": "checkout.ensure fuchsia/tools/jiri/${platform}.install fuchsia/tools/jiri.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
+      "-ensure-file",
+      "fuchsia/tools/jiri/${platform} version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      }
+    },
+    "name": "checkout.ensure fuchsia/tools/jiri/${platform}.install fuchsia/tools/jiri.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/jiri/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
+      "-vv",
+      "-time",
+      "-timefile",
+      "/path/to/tmp/",
+      "-j=8",
+      "init",
+      "-analytics-opt=false",
+      "-rewrite-sso-to-https=true",
+      "-cache",
+      "[CACHE]/git",
+      "-fetch-optional=",
+      "[START_DIR]/fuchsia"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      }
+    },
+    "name": "checkout.jiri init",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/fuchsia/.jiri_root/bin"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      }
+    },
+    "name": "checkout.ensure .jiri_root/bin",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[START_DIR]/fuchsia/.jiri_root/bin/jiri"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      }
+    },
+    "name": "checkout.remove existing .jiri_root/bin/jiri",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
+      "[START_DIR]/fuchsia/.jiri_root/bin/jiri"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      }
+    },
+    "name": "checkout.install .jiri_root/bin/jiri",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/.jiri_root/config",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      }
+    },
+    "name": "checkout.read jiri config",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@config@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
+      "-vv",
+      "-time",
+      "-timefile",
+      "/path/to/tmp/",
+      "-j=8",
+      "import",
+      "-name",
+      "integration",
+      "-overwrite=true",
+      "-revision",
+      "h3ll0",
+      "minimal",
+      "https://fuchsia.googlesource.com/manifest"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      }
+    },
+    "name": "checkout.jiri import",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CACHE]/git"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      }
+    },
+    "name": "checkout.ensure git cache dir",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[CACHE]/git/.GUARD_FILE"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      }
+    },
+    "name": "checkout.write git cache guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
+      "-vv",
+      "-time",
+      "-timefile",
+      "/path/to/tmp/",
+      "-j=8",
+      "update",
+      "-autoupdate=false",
+      "-attempts=1",
+      "-gc=true",
+      "-run-hooks=false",
+      "-fetch-packages=false"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      }
+    },
+    "name": "checkout.jiri update",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[CACHE]/git/.GUARD_FILE"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      }
+    },
+    "name": "checkout.remove git cache guard file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/package_overrides.json",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      }
+    },
+    "name": "checkout.read package overrides",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@package_overrides.json@\"\"@@@",
+      "@@@STEP_LOG_END@package_overrides.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
+      "-vv",
+      "-time",
+      "-timefile",
+      "/path/to/tmp/",
+      "-j=8",
+      "run-hooks",
+      "-attempts=3",
+      "-hook-timeout=20"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "env": {
+      "HOME": "[START_DIR]/fuchsia",
+      "INFRA_RECIPES": "1"
+    },
+    "infra_step": true,
+    "luci_context": {
+      "deadline": {
+        "grace_period": 30.0,
+        "soft_deadline": 1337002701.5
+      }
+    },
+    "name": "checkout.jiri run-hooks",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
+      "-vv",
+      "-time",
+      "-timefile",
+      "/path/to/tmp/",
+      "-j=8",
+      "snapshot",
+      "[CLEANUP]/jiri_snapshot.xml"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "checkout.jiri snapshot",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/jiri_snapshot.xml",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "checkout.read snapshot",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@jiri_snapshot.xml@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
+      "-vv",
+      "-time",
+      "-timefile",
+      "/path/to/tmp/",
+      "-j=8",
+      "check-clean"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "checkout.jiri check-clean",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@fint_params@field: \"value\"@@@",
+      "@@@STEP_LOG_END@fint_params@@@",
+      "@@@STEP_LOG_END@some_cmd_stdout@@@",
+      "@@@STEP_LINK@resultstore invocations@http://go/fxbtx/?q=BUILDBUCKET_ID:0@@@",
+      "@@@SET_BUILD_PROPERTY@cas_reproxy_log@{\"digest\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"file\": \"reproxy.rrpl\", \"instance\": \"projects/example-cas-server/instances/default_instance\"}@@@",
+      "@@@SET_BUILD_PROPERTY@fint_non_fatal_failures@{\"build_step_failed\": \"The build step failed\"}@@@",
+      "@@@SET_BUILD_PROPERTY@fint_params_path@\"fint_params/builder.textproto\"@@@",
+      "@@@SET_BUILD_PROPERTY@ninja_action_metrics@{}@@@",
+      "@@@SET_BUILD_PROPERTY@ninja_duration_seconds@900@@@",
+      "@@@STEP_EXCEPTION@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/fint_params/builder.textproto",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "build.read fint params",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@builder.textproto@field: \"value\"@@@",
+      "@@@STEP_LOG_END@builder.textproto@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/fuchsia/tools/integration/bootstrap.sh",
+      "-o",
+      "[CLEANUP]/fint_tmp_1/fint"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "build.bootstrap fint",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nrelease_version: \"0\"\njob_count: 80\n",
+      "[CLEANUP]/tmp_tmp_1"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "build.write fint context",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/fuchsia/out/not-default"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "build.ensure build directory exists",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.ensure infra/3pp/tools/nsjail/${platform}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.ensure infra/3pp/tools/nsjail/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::nsjail]/resources/nsjail/cipd.ensure",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "build.ensure infra/3pp/tools/nsjail/${platform}.get packages.read ensure file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/3pp/tools/nsjail/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.ensure infra/3pp/tools/nsjail/${platform}.install infra/3pp/tools/nsjail",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/nsjail/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "build.ensure infra/3pp/tools/nsjail/${platform}.install infra/3pp/tools/nsjail.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/nsjail/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
+      "-ensure-file",
+      "infra/3pp/tools/nsjail/${platform} version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "build.ensure infra/3pp/tools/nsjail/${platform}.install infra/3pp/tools/nsjail.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/nsjail/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.ensure fuchsia/infra/dumb_init/${platform}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.ensure fuchsia/infra/dumb_init/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::nsjail]/resources/dumb_init/cipd.ensure",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "build.ensure fuchsia/infra/dumb_init/${platform}.get packages.read ensure file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/infra/dumb_init/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.ensure fuchsia/infra/dumb_init/${platform}.install fuchsia/infra/dumb_init",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "build.ensure fuchsia/infra/dumb_init/${platform}.install fuchsia/infra/dumb_init.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
+      "-ensure-file",
+      "fuchsia/infra/dumb_init/${platform} version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "build.ensure fuchsia/infra/dumb_init/${platform}.install fuchsia/infra/dumb_init.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/dumb_init/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
+      "awk",
+      "basename",
+      "cat",
+      "chmod",
+      "cmp",
+      "comm",
+      "cp",
+      "cut",
+      "date",
+      "diff",
+      "dirname",
+      "egrep",
+      "env",
+      "expr",
+      "file",
+      "find",
+      "git",
+      "grep",
+      "gzip",
+      "head",
+      "ldd",
+      "ln",
+      "ls",
+      "mkdir",
+      "mktemp",
+      "mv",
+      "readlink",
+      "realpath",
+      "rm",
+      "sed",
+      "sort",
+      "stat",
+      "tail",
+      "tar",
+      "tee",
+      "touch",
+      "tr",
+      "uname",
+      "wc",
+      "which"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "build.find tool paths",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "/usr/bin/git",
+      "--exec-path"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "build.git exec-path (/usr/bin/git)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "which",
+      "-a",
+      "git"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "build.find all git binaries",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/nsjail/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/nsjail",
+      "--forward_signals",
+      "--disable_clone_newipc",
+      "--disable_clone_newuts",
+      "--disable_clone_newcgroup",
+      "--disable_rlimits",
+      "--mount",
+      "none:/dev/shm:tmpfs:",
+      "--time_limit",
+      "43200",
+      "--log",
+      "/path/to/tmp/",
+      "--bindmount",
+      "[CLEANUP]/tmp_tmp_2:/tmp",
+      "--bindmount_ro",
+      "/bin/bash",
+      "--bindmount",
+      "/dev/null",
+      "--bindmount",
+      "/dev/urandom",
+      "--bindmount_ro",
+      "/dev/zero",
+      "--bindmount_ro",
+      "/etc/ssl/certs/ca-certificates.crt",
+      "--bindmount_ro",
+      "/lib",
+      "--bindmount_ro",
+      "/lib64",
+      "--bindmount_ro",
+      "/sys",
+      "--bindmount_ro",
+      "/usr/bin/awk",
+      "--bindmount_ro",
+      "/usr/bin/basename",
+      "--bindmount_ro",
+      "/usr/bin/cat",
+      "--bindmount_ro",
+      "/usr/bin/chmod",
+      "--bindmount_ro",
+      "/usr/bin/cmp",
+      "--bindmount_ro",
+      "/usr/bin/comm",
+      "--bindmount_ro",
+      "/usr/bin/cp",
+      "--bindmount_ro",
+      "/usr/bin/cut",
+      "--bindmount_ro",
+      "/usr/bin/date",
+      "--bindmount_ro",
+      "/usr/bin/diff",
+      "--bindmount_ro",
+      "/usr/bin/dirname",
+      "--bindmount_ro",
+      "/usr/bin/egrep",
+      "--bindmount_ro",
+      "/usr/bin/env",
+      "--bindmount_ro",
+      "/usr/bin/expr",
+      "--bindmount_ro",
+      "/usr/bin/file",
+      "--bindmount_ro",
+      "/usr/bin/find",
+      "--bindmount_ro",
+      "/usr/bin/git",
+      "--bindmount_ro",
+      "/usr/bin/grep",
+      "--bindmount_ro",
+      "/usr/bin/gzip",
+      "--bindmount_ro",
+      "/usr/bin/head",
+      "--bindmount_ro",
+      "/usr/bin/ldd",
+      "--bindmount_ro",
+      "/usr/bin/ln",
+      "--bindmount_ro",
+      "/usr/bin/ls",
+      "--bindmount_ro",
+      "/usr/bin/mkdir",
+      "--bindmount_ro",
+      "/usr/bin/mktemp",
+      "--bindmount_ro",
+      "/usr/bin/mv",
+      "--bindmount_ro",
+      "/usr/bin/openssl",
+      "--bindmount_ro",
+      "/usr/bin/readlink",
+      "--bindmount_ro",
+      "/usr/bin/realpath",
+      "--bindmount_ro",
+      "/usr/bin/rm",
+      "--bindmount_ro",
+      "/usr/bin/sed",
+      "--bindmount_ro",
+      "/usr/bin/sort",
+      "--bindmount_ro",
+      "/usr/bin/stat",
+      "--bindmount_ro",
+      "/usr/bin/tail",
+      "--bindmount_ro",
+      "/usr/bin/tar",
+      "--bindmount_ro",
+      "/usr/bin/tee",
+      "--bindmount_ro",
+      "/usr/bin/touch",
+      "--bindmount_ro",
+      "/usr/bin/tr",
+      "--bindmount_ro",
+      "/usr/bin/uname",
+      "--bindmount_ro",
+      "/usr/bin/wc",
+      "--bindmount_ro",
+      "/usr/bin/which",
+      "--bindmount_ro",
+      "/usr/lib/git-core",
+      "--bindmount_ro",
+      "/usr/lib/locale",
+      "--bindmount",
+      "[CACHE]",
+      "--bindmount",
+      "[CLEANUP]/fint_artifacts_tmp_1",
+      "--bindmount_ro",
+      "[CLEANUP]/fint_tmp_1/fint",
+      "--bindmount",
+      "[CLEANUP]/fint_tmp_2",
+      "--bindmount_ro",
+      "[CLEANUP]/tmp_tmp_1",
+      "--bindmount_ro",
+      "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/dumb_init",
+      "--bindmount",
+      "[START_DIR]/fuchsia",
+      "--bindmount",
+      "[START_DIR]/fuchsia/out/not-default",
+      "--symlink",
+      "/bin/bash:/bin/sh",
+      "--symlink",
+      "/proc/self/fd:/dev/fd",
+      "--symlink",
+      "/proc/self/fd/1:/dev/stdout",
+      "--env",
+      "BUILDBUCKET_BUILDER=//",
+      "--env",
+      "BUILDBUCKET_ID=0",
+      "--env",
+      "HOME=/tmp",
+      "--env",
+      "PATH=/usr/bin:/bin:/usr/lib/git-core",
+      "--env",
+      "PYTHONPATH=[START_DIR]/fuchsia",
+      "--env",
+      "TMPDIR=/tmp",
+      "--env",
+      "XDG_CACHE_HOME=/tmp",
+      "--env",
+      "XDG_CONFIG_HOME=/tmp",
+      "--env",
+      "XDG_DATA_HOME=/tmp",
+      "--env",
+      "XDG_HOME=/tmp",
+      "--env",
+      "XDG_STATE_HOME=/tmp",
+      "--env",
+      "LANG",
+      "--",
+      "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/dumb_init",
+      "[CLEANUP]/fint_tmp_1/fint",
+      "set",
+      "-static",
+      "[START_DIR]/fuchsia/fint_params/builder.textproto",
+      "-context",
+      "[CLEANUP]/tmp_tmp_1"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "build.gn gen",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@run by `fint set`@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[nsjail_log]@@@",
+      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]/fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@release_version: \"0\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@job_count: 80@@@",
+      "@@@STEP_LOG_END@context.textproto@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/fint_artifacts_tmp_1/set_artifacts.json",
+      "/path/to/tmp/json"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "build.read fint set artifacts",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@{@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  \"build_event_service\": \"resultstore\",@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  \"enable_rbe\": true,@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  \"gn_trace_path\": \"[CLEANUP]/fint_artifacts_tmp_1/mock-gn-trace.json\",@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  \"metadata\": {@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@    \"board\": \"boards/x64.gni\",@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@    \"compilation_mode\": \"debug\",@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@    \"product\": \"products/core.gni\",@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@    \"target_arch\": \"x64\",@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@    \"variants\": [@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@      \"asan\"@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@    ]@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@  }@@@",
+      "@@@STEP_LOG_LINE@set_artifacts.json@}@@@",
+      "@@@STEP_LOG_END@set_artifacts.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.gn gen - upload to resultdb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@ResultDB integration was not enabled for this build@@@",
+      "@@@STEP_EXCEPTION@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/out/not-default/tool_paths.json",
+      "/path/to/tmp/"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "infra_step": true,
+    "name": "build.read tool_paths manifest",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@[@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@  {@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"cpu\": \"x64\",@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"name\": \"foo\",@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"os\": \"linux\",@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@    \"path\": \"linux_x64/foo\"@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@  }@@@",
+      "@@@STEP_LOG_LINE@tool_paths.json@]@@@",
+      "@@@STEP_LOG_END@tool_paths.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/out/not-default/ninja_subbuilds.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "build.read ninja_subbuilds.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@ninja_subbuilds.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/out/not-default/rbe_settings.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "build.read rbe_settings.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@rbe_settings.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cat",
+      "[START_DIR]/fuchsia/out/not-default/tests.json"
+    ],
+    "name": "build.dump tests.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/out/not-default/tests.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "build.read tests.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.ensure infra/3pp/tools/cpython3/${platform}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.ensure infra/3pp/tools/cpython3/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::python3]/resources/cipd.ensure",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "build.ensure infra/3pp/tools/cpython3/${platform}.get packages.read ensure file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/3pp/tools/cpython3/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
+    ],
+    "infra_step": true,
+    "name": "build.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
+      "-ensure-file",
+      "infra/3pp/tools/cpython3/${platform} version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "build.ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/cpython3/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
+      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/render_config.py",
+      "--input",
+      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/config.json",
+      "--output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "build.render buildproxywrap config",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"foo\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"server_address\": \"foobar.com\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"socket_file_name\": \"foo.sock\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"socket_path_env_var\": \"FOO\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.ensure fuchsia/infra/buildproxywrap/${platform}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.ensure fuchsia/infra/buildproxywrap/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/buildproxywrap/cipd.ensure",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "build.ensure fuchsia/infra/buildproxywrap/${platform}.get packages.read ensure file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/infra/buildproxywrap/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.ensure fuchsia/infra/buildproxywrap/${platform}.install fuchsia/infra/buildproxywrap",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/cipd_tool/fuchsia/infra/buildproxywrap/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
+    ],
+    "infra_step": true,
+    "name": "build.ensure fuchsia/infra/buildproxywrap/${platform}.install fuchsia/infra/buildproxywrap.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/fuchsia/infra/buildproxywrap/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
+      "-ensure-file",
+      "fuchsia/infra/buildproxywrap/${platform} version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "build.ensure fuchsia/infra/buildproxywrap/${platform}.install fuchsia/infra/buildproxywrap.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/buildproxywrap/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.ensure fuchsia/third_party/socat/${platform}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.ensure fuchsia/third_party/socat/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/socat/cipd.ensure",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "build.ensure fuchsia/third_party/socat/${platform}.get packages.read ensure file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/third_party/socat/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.ensure fuchsia/third_party/socat/${platform}.install fuchsia/third_party/socat",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/socat/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
+    ],
+    "infra_step": true,
+    "name": "build.ensure fuchsia/third_party/socat/${platform}.install fuchsia/third_party/socat.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/socat/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
+      "-ensure-file",
+      "fuchsia/third_party/socat/${platform} version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "build.ensure fuchsia/third_party/socat/${platform}.install fuchsia/third_party/socat.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/third_party/socat/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.resultstore links",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LINK@resultstore invocations@http://go/fxbtx/?q=BUILDBUCKET_ID:0@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "checkout_dir: \"[START_DIR]/fuchsia\"\nbuild_dir: \"[START_DIR]/fuchsia/out/not-default\"\nartifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"\nrelease_version: \"0\"\njob_count: 80\n",
+      "[CLEANUP]/tmp_tmp_3"
+    ],
+    "infra_step": true,
+    "name": "build.write fint context (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@tmp_tmp_3@checkout_dir: \"[START_DIR]/fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@tmp_tmp_3@build_dir: \"[START_DIR]/fuchsia/out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@tmp_tmp_3@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
+      "@@@STEP_LOG_LINE@tmp_tmp_3@release_version: \"0\"@@@",
+      "@@@STEP_LOG_LINE@tmp_tmp_3@job_count: 80@@@",
+      "@@@STEP_LOG_END@tmp_tmp_3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/fuchsia/out/not-default"
+    ],
+    "infra_step": true,
+    "name": "build.ensure build directory exists (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/buildproxywrap/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/buildproxywrap",
+      "-socat",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/socat/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/socat",
+      "-socket_dir",
+      "[CLEANUP]/buildproxy_socket_dir_tmp_1",
+      "-cfg",
+      "[{\"name\": \"foo\", \"server_address\": \"foobar.com\", \"socket_file_name\": \"foo.sock\", \"socket_path_env_var\": \"FOO\"}]",
+      "--",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/nsjail/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/nsjail",
+      "--forward_signals",
+      "--disable_clone_newipc",
+      "--disable_clone_newuts",
+      "--disable_clone_newcgroup",
+      "--disable_rlimits",
+      "--mount",
+      "none:/dev/shm:tmpfs:",
+      "--time_limit",
+      "43200",
+      "--log",
+      "/path/to/tmp/",
+      "--bindmount",
+      "[CLEANUP]/tmp_tmp_4:/tmp",
+      "--bindmount_ro",
+      "/bin/bash",
+      "--bindmount",
+      "/dev/null",
+      "--bindmount",
+      "/dev/urandom",
+      "--bindmount_ro",
+      "/dev/zero",
+      "--bindmount_ro",
+      "/etc/ssl/certs/ca-certificates.crt",
+      "--bindmount_ro",
+      "/lib",
+      "--bindmount_ro",
+      "/lib64",
+      "--bindmount_ro",
+      "/sys",
+      "--bindmount_ro",
+      "/usr/bin/awk",
+      "--bindmount_ro",
+      "/usr/bin/basename",
+      "--bindmount_ro",
+      "/usr/bin/cat",
+      "--bindmount_ro",
+      "/usr/bin/chmod",
+      "--bindmount_ro",
+      "/usr/bin/cmp",
+      "--bindmount_ro",
+      "/usr/bin/comm",
+      "--bindmount_ro",
+      "/usr/bin/cp",
+      "--bindmount_ro",
+      "/usr/bin/cut",
+      "--bindmount_ro",
+      "/usr/bin/date",
+      "--bindmount_ro",
+      "/usr/bin/diff",
+      "--bindmount_ro",
+      "/usr/bin/dirname",
+      "--bindmount_ro",
+      "/usr/bin/egrep",
+      "--bindmount_ro",
+      "/usr/bin/env",
+      "--bindmount_ro",
+      "/usr/bin/expr",
+      "--bindmount_ro",
+      "/usr/bin/file",
+      "--bindmount_ro",
+      "/usr/bin/find",
+      "--bindmount_ro",
+      "/usr/bin/git",
+      "--bindmount_ro",
+      "/usr/bin/grep",
+      "--bindmount_ro",
+      "/usr/bin/gzip",
+      "--bindmount_ro",
+      "/usr/bin/head",
+      "--bindmount_ro",
+      "/usr/bin/ldd",
+      "--bindmount_ro",
+      "/usr/bin/ln",
+      "--bindmount_ro",
+      "/usr/bin/ls",
+      "--bindmount_ro",
+      "/usr/bin/mkdir",
+      "--bindmount_ro",
+      "/usr/bin/mktemp",
+      "--bindmount_ro",
+      "/usr/bin/mv",
+      "--bindmount_ro",
+      "/usr/bin/openssl",
+      "--bindmount_ro",
+      "/usr/bin/readlink",
+      "--bindmount_ro",
+      "/usr/bin/realpath",
+      "--bindmount_ro",
+      "/usr/bin/rm",
+      "--bindmount_ro",
+      "/usr/bin/sed",
+      "--bindmount_ro",
+      "/usr/bin/sort",
+      "--bindmount_ro",
+      "/usr/bin/stat",
+      "--bindmount_ro",
+      "/usr/bin/tail",
+      "--bindmount_ro",
+      "/usr/bin/tar",
+      "--bindmount_ro",
+      "/usr/bin/tee",
+      "--bindmount_ro",
+      "/usr/bin/touch",
+      "--bindmount_ro",
+      "/usr/bin/tr",
+      "--bindmount_ro",
+      "/usr/bin/uname",
+      "--bindmount_ro",
+      "/usr/bin/wc",
+      "--bindmount_ro",
+      "/usr/bin/which",
+      "--bindmount_ro",
+      "/usr/lib/git-core",
+      "--bindmount_ro",
+      "/usr/lib/locale",
+      "--bindmount_ro",
+      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/auth_wrapper.sh",
+      "--bindmount",
+      "[CACHE]",
+      "--bindmount",
+      "[CLEANUP]",
+      "--bindmount",
+      "[CLEANUP]/buildproxy_socket_dir_tmp_1",
+      "--bindmount",
+      "[CLEANUP]/fint_artifacts_tmp_1",
+      "--bindmount",
+      "[CLEANUP]/main_build_logs_tmp_1",
+      "--bindmount_ro",
+      "[CLEANUP]/tmp_tmp_3",
+      "--bindmount_ro",
+      "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/dumb_init",
+      "--bindmount_ro",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/socat/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/socat",
+      "--bindmount",
+      "[START_DIR]/fuchsia",
+      "--bindmount",
+      "[START_DIR]/fuchsia/out/not-default",
+      "--bindmount_ro",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/main_build",
+      "--bindmount_ro",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/python3",
+      "--symlink",
+      "/bin/bash:/bin/sh",
+      "--symlink",
+      "/proc/self/fd:/dev/fd",
+      "--symlink",
+      "/proc/self/fd/1:/dev/stdout",
+      "--env",
+      "BAZEL_auth_socket_path=mock-auth-socket",
+      "--env",
+      "BUILDBUCKET_BUILDER=//",
+      "--env",
+      "BUILDBUCKET_ID=0",
+      "--env",
+      "HOME=/tmp",
+      "--env",
+      "PATH=/usr/bin:/bin:/usr/lib/git-core",
+      "--env",
+      "PYTHONPATH=[START_DIR]/fuchsia",
+      "--env",
+      "TMPDIR=/tmp",
+      "--env",
+      "XDG_CACHE_HOME=/tmp",
+      "--env",
+      "XDG_CONFIG_HOME=/tmp",
+      "--env",
+      "XDG_DATA_HOME=/tmp",
+      "--env",
+      "XDG_HOME=/tmp",
+      "--env",
+      "XDG_STATE_HOME=/tmp",
+      "--env",
+      "LANG",
+      "--",
+      "[START_DIR]/cipd_tool/fuchsia/infra/dumb_init/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/dumb_init",
+      "RECIPE_MODULE[fuchsia::buildproxywrap]/resources/auth_wrapper.sh",
+      "[START_DIR]/cipd_tool/fuchsia/third_party/socat/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/socat",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/python3",
+      "-S",
+      "-u",
+      "[START_DIR]/fuchsia/out/not-default/linux_x64/main_build",
+      "--build-dir",
+      "[START_DIR]/fuchsia/out/not-default",
+      "--out-dir",
+      "[START_DIR]/fuchsia/out/not-default",
+      "--log-dir",
+      "[CLEANUP]/main_build_logs_tmp_1",
+      "--auth-mode",
+      "machine",
+      "--verbose",
+      "--profile",
+      "--resultstore",
+      "--rbe",
+      "--timeout",
+      "5460s",
+      "--timeout-grace-period",
+      "60s",
+      "--fint-params-path",
+      "[START_DIR]/fuchsia/fint_params/builder.textproto",
+      "--fint-context-path",
+      "[CLEANUP]/tmp_tmp_3",
+      "--output-metadata-json",
+      "[CLEANUP]/metadata_json__tmp_1",
+      "ninja"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "build.ninja",
+    "timeout": 5475,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@run by `main_build.py`@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[nsjail_log]@@@",
+      "@@@STEP_LOG_LINE@context.textproto@checkout_dir: \"[START_DIR]/fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@build_dir: \"[START_DIR]/fuchsia/out/not-default\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@artifact_dir: \"[CLEANUP]/fint_artifacts_tmp_1\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@release_version: \"0\"@@@",
+      "@@@STEP_LOG_LINE@context.textproto@job_count: 80@@@",
+      "@@@STEP_LOG_END@context.textproto@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/metadata_json__tmp_1",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "build.read build metadata json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@{@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@  \"build_profile\": {@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@    \"hardware_profile\": \"build_profile/hardware_profile.json\",@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@    \"system_profile\": \"build_profile/system_profile.json\"@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@  },@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@  \"fint_build_artifacts\": \"[CLEANUP]/fint_artifacts_tmp_1/build_artifacts.json\",@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@  \"rbe\": {@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@    \"cas_upload_candidates\": [@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@      \"reproxy.rrpl\"@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@    ],@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@    \"diagnostic_logs\": {@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@      \"bootstrap.INFO\": \"bootstrap.INFO\",@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@      \"rbe_metrics.txt\": \"rbe_metrics.txt\",@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@      \"reproxy.INFO\": \"reproxy.INFO\"@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@    },@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@    \"log_dir\": \"reproxy_logs\"@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@  },@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@  \"resultstore\": {@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@    \"diagnostic_logs\": {@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@      \"rsproxy.INFO\": \"rsproxy.INFO\"@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@    },@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@    \"log_dir\": \"rsproxy_logs\"@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@  }@@@",
+      "@@@STEP_LOG_LINE@metadata_json__tmp_1@}@@@",
+      "@@@STEP_LOG_END@metadata_json__tmp_1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/fint_artifacts_tmp_1/build_artifacts.json",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "build.read fint build artifacts",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@{@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  \"buildstats_json_files\": [@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    \"buildstats.json\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  ],@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  \"built_images\": [@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@      \"name\": \"foo\",@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@      \"path\": \"foo.img\",@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@      \"type\": \"blk\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  ],@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  \"log_files\": {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    \"some_cmd_stdout\": \"/tmp/stdout.txt\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  },@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  \"ninja_duration_seconds\": 900,@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  \"ninjatrace_json_files\": [@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    \"ninjatrace.json\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  ],@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  \"non_fatal_failures\": {@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@    \"build_step_failed\": \"The build step failed\"@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@  }@@@",
+      "@@@STEP_LOG_LINE@build_artifacts.json@}@@@",
+      "@@@STEP_LOG_END@build_artifacts.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.read RBE diagnostic logs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/main_build_logs_tmp_1/reproxy_logs/bootstrap.INFO",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "build.read RBE diagnostic logs.read bootstrap_INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@bootstrap_INFO@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/main_build_logs_tmp_1/reproxy_logs/rbe_metrics.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "build.read RBE diagnostic logs.read rbe_metrics_txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@rbe_metrics_txt@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/main_build_logs_tmp_1/reproxy_logs/reproxy.INFO",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "build.read RBE diagnostic logs.read reproxy_INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@reproxy_INFO@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.read ResultStore diagnostic logs",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[CLEANUP]/main_build_logs_tmp_1/rsproxy_logs/rsproxy.INFO",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "build.read ResultStore diagnostic logs.read rsproxy_INFO",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_END@rsproxy_INFO@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.upload detailed reproxy logs to cas",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@SET_BUILD_PROPERTY@reproxy_logs_cas_digest@\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[recipe_engine::cas]/resources/infra.sha1",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "build.upload detailed reproxy logs to cas.read infra revision",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@infra.sha1@git_revision:mock_infra_git_revision@@@",
+      "@@@STEP_LOG_END@infra.sha1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.upload detailed reproxy logs to cas.install infra/tools/luci/cas",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee"
+    ],
+    "infra_step": true,
+    "name": "build.upload detailed reproxy logs to cas.install infra/tools/luci/cas.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee",
+      "-ensure-file",
+      "infra/tools/luci/cas/${platform} git_revision:mock_infra_git_revision",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "build.upload detailed reproxy logs to cas.install infra/tools/luci/cas.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-git_revision:moc\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/cas/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/tools/luci/cas/33f9d887e5b8aeaaf9d65506acccfa8da2c480712e534a23a79e92c342c44bee/cas",
+      "archive",
+      "-log-level",
+      "debug",
+      "-cas-instance",
+      "projects/example-cas-server/instances/default_instance",
+      "-dump-digest",
+      "/path/to/tmp/",
+      "-paths-json",
+      "[[\"[CLEANUP]/main_build_logs_tmp_1/reproxy_logs\", \"reproxy.rrpl\"]]"
+    ],
+    "infra_step": true,
+    "name": "build.upload detailed reproxy logs to cas.archive",
+    "timeout": 900.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LINK@CAS UI@https://cas-viewer.appspot.com/projects/example-cas-server/instances/default_instance/blobs/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0/tree@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/out/not-default/assembly_manifests.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "build.read assembly_manifests.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@assembly_manifests.json@[@@@",
+      "@@@STEP_LOG_LINE@assembly_manifests.json@  {@@@",
+      "@@@STEP_LOG_LINE@assembly_manifests.json@    \"assembly_manifest_path\": \"assembly_manifest.json\",@@@",
+      "@@@STEP_LOG_LINE@assembly_manifests.json@    \"image_name\": \"fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@assembly_manifests.json@  }@@@",
+      "@@@STEP_LOG_LINE@assembly_manifests.json@]@@@",
+      "@@@STEP_LOG_END@assembly_manifests.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/fuchsia/out/not-default/assembly_manifest.json",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "build.read [START_DIR]/fuchsia/out/not-default/assembly_manifest.json",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@assembly_manifest.json@{\"some\": \"product bundle\"}@@@",
+      "@@@STEP_LOG_END@assembly_manifest.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.ninja - upload to resultdb",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@ResultDB integration was not enabled for this build@@@",
+      "@@@STEP_EXCEPTION@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "build.read fint log files",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "/tmp/stdout.txt",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "build.read fint log files.read stdout.txt",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
+      "-vv",
+      "-time",
+      "-timefile",
+      "/path/to/tmp/",
+      "-j=8",
+      "check-clean"
+    ],
+    "cwd": "[START_DIR]/fuchsia",
+    "name": "build.jiri check-clean",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure fuchsia/infra/gcs-util/${platform}"
+  },
+  {
+    "cmd": [],
+    "name": "ensure fuchsia/infra/gcs-util/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::artifacts]/resources/gcs_util/cipd.ensure",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "ensure fuchsia/infra/gcs-util/${platform}.get packages.read ensure file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/infra/gcs-util/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure fuchsia/infra/gcs-util/${platform}.install fuchsia/infra/gcs-util",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/cipd_tool/fuchsia/infra/gcs-util/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
+    ],
+    "infra_step": true,
+    "name": "ensure fuchsia/infra/gcs-util/${platform}.install fuchsia/infra/gcs-util.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/fuchsia/infra/gcs-util/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
+      "-ensure-file",
+      "fuchsia/infra/gcs-util/${platform} version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure fuchsia/infra/gcs-util/${platform}.install fuchsia/infra/gcs-util.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/gcs-util/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure fuchsia/tools/blobfs-compression/${platform}"
+  },
+  {
+    "cmd": [],
+    "name": "ensure fuchsia/tools/blobfs-compression/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::artifacts]/resources/blobfs_compression/cipd.ensure",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "ensure fuchsia/tools/blobfs-compression/${platform}.get packages.read ensure file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/tools/blobfs-compression/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure fuchsia/tools/blobfs-compression/${platform}.install fuchsia/tools/blobfs-compression",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/cipd_tool/fuchsia/tools/blobfs-compression/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
+    ],
+    "infra_step": true,
+    "name": "ensure fuchsia/tools/blobfs-compression/${platform}.install fuchsia/tools/blobfs-compression.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/fuchsia/tools/blobfs-compression/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
+      "-ensure-file",
+      "fuchsia/tools/blobfs-compression/${platform} version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure fuchsia/tools/blobfs-compression/${platform}.install fuchsia/tools/blobfs-compression.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/blobfs-compression/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gcs-util/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gcs-util",
+      "verify-blobs",
+      "-blobfs-compression-path",
+      "[START_DIR]/cipd_tool/fuchsia/tools/blobfs-compression/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/blobfs-compression",
+      "-manifest-path",
+      "[{\"destination\": \"a.txt\", \"source\": \"a.txt\"}, {\"destination\": \"blobs/1/blob\", \"source\": \"blob\"}]"
+    ],
+    "name": "verify blobs"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gcs-util/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gcs-util",
+      "up",
+      "-bucket",
+      "fuchsia-artifacts",
+      "-namespace",
+      "builds/0",
+      "-manifest-path",
+      "[{\"destination\": \"a.txt\", \"source\": \"a.txt\"}, {\"destination\": \"blobs/1/blob\", \"source\": \"blob\"}]",
+      "-pkey",
+      "/etc/release_keys/release_key.pem"
+    ],
+    "name": "upload artifacts",
+    "timeout": 1800,
+    "~followup_annotations": [
+      "@@@STEP_LINK@build_artifacts@http://console.cloud.google.com/storage/browser/fuchsia-artifacts/builds/0@@@",
+      "@@@SET_BUILD_PROPERTY@artifact_gcs_bucket@\"fuchsia-artifacts\"@@@",
+      "@@@STEP_EXCEPTION@@@"
+    ]
+  },
+  {
+    "failure": {
+      "humanReason": "Transient GCS error during artifact upload. See 'upload artifacts' stdout for details."
+    },
+    "name": "$result"
+  }
+]

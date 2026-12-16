@@ -1,0 +1,27 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.ml_compiler_opt_docker;
+
+message InputProperties {
+  // Unused.
+  bool dry_run = 1;
+
+  // Docker registry to push to. The image is tagged and pushed as
+  // "<registry_url>/ml-compiler-opt", both untagged (i.e. "latest") and with
+  // the checked-out commit hash as the tag.
+  string registry_url = 2;
+
+  // Revision (commit hash, branch, tag, etc.) of `remote` to check out and
+  // build. Overridden by the build input's gitiles commit if one is set. If
+  // unset and there's no gitiles commit, the main branch is checked out.
+  string revision = 3;
+
+  // URL of the git repository containing the Dockerfile to build (at the repo
+  // root). Overridden by the build input's gitiles commit host and project if
+  // a gitiles commit is set.
+  string remote = 4;
+}

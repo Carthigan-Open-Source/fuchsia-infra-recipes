@@ -1,0 +1,38 @@
+// Copyright 2024 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.clang;
+
+import "google/protobuf/struct.proto";
+
+message InputProperties {
+  // Git repository URL of the LLVM source. Defaults to
+  // "https://llvm.googlesource.com/llvm-project".
+  string remote = 1;
+
+  // Git ref to check out if the Buildbucket input doesn't specify a commit
+  // or change for `remote`. Defaults to "refs/heads/main".
+  string revision = 2;
+
+  // CIPD platform for the target (e.g. "linux-amd64"). Defaults to the host
+  // platform.
+  string platform = 3;
+
+  // Mapping from target CIPD platform (e.g. "linux-amd64") to a list of
+  // clang_runtimes builder names. If the target platform has an entry, those
+  // builders are triggered (in the same bucket, minus any ".shadow" suffix)
+  // with the CAS digest of the built toolchain.
+  map<string, google.protobuf.ListValue> runtime_builders = 4;
+
+  // Value for LLVM_ENABLE_ASSERTIONS.
+  bool enable_assertions = 5;
+
+  // Value for LLVM_ENABLE_BACKTRACES.
+  bool enable_backtraces = 6;
+
+  // Value for LLVM_USE_SANITIZER. Empty means no sanitizer.
+  string use_sanitizer = 7;
+}

@@ -1,0 +1,16 @@
+// Copyright 2023 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.salt_packer_base_image_roller;
+
+message InputProperties {
+  // Salt repository to checkout. The roll CL is also uploaded to this remote.
+  string repo = 1;
+
+  // Upload the roll CL and run a CQ dry run, but don't submit it; the CL is
+  // abandoned once the dry run completes.
+  bool dry_run = 2;
+}

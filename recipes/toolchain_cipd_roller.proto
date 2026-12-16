@@ -1,0 +1,74 @@
+// Copyright 2025 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.toolchain_cipd_roller;
+
+import "google/protobuf/struct.proto";
+import "recipe_modules/fuchsia/auto_roller/options.proto";
+
+// Determines which CIPD ref the Rust packages are resolved from. In every
+// mode, the Clang packages are then pinned to the LLVM revision embedded in
+// the resolved Rust version's `git_revisions` tag, so Clang and Rust always
+// share the same LLVM revision.
+enum ResolveMode {
+  // Resolve Rust from the `latest` ref, rolling both Clang and Rust to the
+  // latest Rust and the LLVM revision it was built with. This is the default.
+  TOOLCHAIN_LATEST = 0;
+
+  // Resolve Rust from the `latest-integration-clang` ref, i.e. the latest Rust
+  // built with the same LLVM revision as the current Clang integration, so
+  // effectively only Rust changes. Skips the roll if the resolved LLVM revision
+  // does not match the Clang version currently pinned in the manifest.
+  TOOLCHAIN_INTEGRATION_CLANG = 1;
+
+  // Resolve Rust from the `latest-integration-rust` ref, rolling Clang to the
+  // LLVM revision that the integration version of Rust was built with. Skips
+  // the roll if the resolved Rust revision does not match the Rust revision
+  // currently pinned in the manifest.
+  TOOLCHAIN_INTEGRATION_RUST = 2;
+}
+
+message InputProperties {
+  // Jiri remote manifest project.
+  string project = 1;
+
+  // Jiri manifest to checkout.
+  string checkout_manifest = 2;
+
+  // Remote manifest repository.
+  string remote = 3;
+
+  // Mapping from manifest path (relative to `manifest_project`) to list of
+  // packages that are pinned in that manifest and should be rolled. Package
+  // names may contain CIPD platform variables like `${platform}`. Packages
+  // under `fuchsia/third_party/clang` get the Clang version; all other
+  // packages get the Rust version, but only packages under
+  // `fuchsia/third_party/rust` are used to resolve that version.
+  map<string, google.protobuf.ListValue> packages_by_manifest = 4;
+
+  // The list of lockfiles to update in "${manifest}=${lockfile}" format, with
+  // paths relative to `manifest_project`. Only updated if a manifest changed.
+  repeated string lockfiles = 5;
+
+  // General options for creating the roll CL.
+  recipe_modules.fuchsia.auto_roller.Options roll_options = 6;
+
+  // The allowlisted service account(s) that must have uploaded the candidate
+  // package versions. If empty, any service account uploader is accepted.
+  repeated string allowed_package_uploaders = 7;
+
+  // The name of the Jiri project in the checkout that contains the manifests to
+  // update. Defaults to `project`.
+  string manifest_project = 8;
+
+  // Determines which CIPD ref the toolchain versions are resolved from.
+  ResolveMode resolve_mode = 9;
+
+  // CIPD refs to set on the candidate Clang and Rust package versions before
+  // the roll CL is created (in both dry-run and non-dry-run mode). Refs are set
+  // regardless of the roll's result, but not if there is nothing to roll.
+  repeated string cipd_refs_to_set = 10;
+}

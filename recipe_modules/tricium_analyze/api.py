@@ -1,0 +1,976 @@
+# Copyright 2019 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+from __future__ import annotations
+
+import collections
+import functools
+import itertools
+import re
+from collections.abc import Callable, Container, Iterable, Iterator, Mapping, Sequence
+from contextlib import contextmanager
+from typing import TYPE_CHECKING, Any
+
+from recipe_engine import config_types, recipe_api
+
+from PB.go.chromium.org.luci.common.proto.findings import findings as findings_pb
+
+if TYPE_CHECKING:
+    from . import DEPS
+
+Range = collections.namedtuple("Range", "start end")
+
+FORMATTING_MESSAGE = """File not formatted properly.
+Run the following to format:
+
+"""
+
+MISSING_COMMIT_TAG_MESSAGE = 'The change description should start with a commit tag like "[tag] Change Description".'
+
+# Skip the inclusivity check on a whole section. Please do not change the order of these lines.
+INCLUSIVE_DISABLE_RE = re.compile(r"inclusive-language:\s*disable")
+INCLUSIVE_ENABLE_RE = re.compile(r"inclusive-language:\s*enable")
+
+INCLUSIVE_IGNORE_RE = re.compile(r"inclusive-language:\s*ignore")
+
+# This list is the backup copy of the canonical source file:
+# //tools/mdlint/rules/respectful_code_words.json which implements
+# https://fuchsia.dev/fuchsia-src/contribute/respectful_code
+# This version of the file was copied from
+# https://fuchsia.googlesource.com/fuchsia/+/e9939747816166d1b72a255bd9648e99b1da9f71/tools/mdlint/rules/respectful_code_words.json.
+# inclusive-language: disable
+INCLUSIVE_WORD_REPLACEMENTS = {
+    "blackhat": ["illegal", "unethical"],
+    "blacklist": ["denylist", "blocklist"],
+    "blacklisted": ["denied", "blocked"],
+    "blacklisting": ["denying", "blocking"],
+    "blacklists": ["denylists", "blocklists"],
+    "citizen": ["priority"],
+    "citizens": ["priorities"],
+    "cop": ["build gardener", "build monitor", "supervisor", "primary"],
+    "cops": ["build gardeners", "build monitors", "supervisors", "primaries"],
+    "crazier": ["unexpected", "catastrophic", "incoherent"],
+    "crazies": ["unexpected", "catastrophes", "incoherences"],
+    "craziest": ["unexpected", "catastrophic", "incoherent"],
+    "crazy": ["unexpected", "catastrophic", "incoherent"],
+    "cripple": ["slow down"],
+    "crippled": ["slowed down"],
+    "cripples": ["slows down"],
+    "crippling": ["slowing down"],
+    "dummies": ["placeholders", "samples", "copies", "prototypes", "mock-up"],
+    "dummy": ["placeholder", "sample", "copy", "prototype", "mock-up"],
+    "ghetto": ["no suggestion"],
+    "grandfather": [
+        "legacy clause",
+        "exempt",
+        "existing",
+        "holdover",
+        "carryover",
+        "baseline",
+    ],
+    "grandfathered": [
+        "legacy",
+        "exempt",
+        "existing",
+        "holdover",
+        "carryover",
+        "baseline",
+    ],
+    "grandfathering": [
+        "legacy clause",
+        "exempt",
+        "existing",
+        "holdover",
+        "carryover",
+        "baseline",
+    ],
+    "grandfathers": [
+        "legacy clauses",
+        "exempt",
+        "existing",
+        "holdovers",
+        "carryovers",
+        "baselines",
+    ],
+    "guru": ["expert", "teacher"],
+    "insane": ["unexpected", "catastrophic", "incoherent"],
+    "man-hour": ["work hour", "person hour"],
+    "man-in-the-middle": ["person-in-the-middle"],
+    "manned": ["staffed", "attended to", "crewed"],
+    "manning": ["staffing", "attending to"],
+    "manpower": ["workforce", "staff"],
+    "master": ["main", "primary"],
+    "masters": ["mains", "primaries"],
+    "native": ["core", "built-in", "machine code", "platform-specific"],
+    "pow-wow": ["meeting", "huddle", "talk", "summit"],
+    "powwow": ["meeting", "huddle", "talk", "summit"],
+    "primitive": ["fundamental", "alpha", "nascent"],
+    "redline": ["priority line", "memory limit", "maximum"],
+    "redlined": ["hit the maximum", "hit the memory limit"],
+    "redlining": ["hitting the maximum", "hitting the memory limit"],
+    "sane": ["valid", "sound", "rational", "sensible"],
+    "sanity": [
+        "check",
+        "quick check",
+        "confidence check",
+        "coherence check",
+        "calibration check",
+    ],
+    "slave": ["secondary", "replica", "subsidiary"],
+    "slaves": ["secondaries", "replicas", "subsidiaries"],
+    "whitehat": ["ethical"],
+    "whitelist": ["allowlist", "safelist", "approvelist"],
+    "whitelisted": ["allowlisted", "safelisted", "approvelisted"],
+    "whitelisting": ["allowlisting", "safelisting", "approvelisting"],
+    "whitelists": ["allowlists", "safelists", "approvelists"],
+}
+# inclusive-language: enable
+
+
+def _analyzer_name(analyzer_func: Callable[..., Any]) -> str:
+    """Return a normalized name for the analyzer function."""
+    return analyzer_func.__name__.lstrip("_").lower()
+
+
+class TriciumAnalyzeApi(recipe_api.RecipeApi):
+    """API for running analyses on Tricium."""
+
+    m: DEPS
+
+    _FILENAME_RE = re.compile(r"^\+\+\+\ [^/]+/(.*)")
+    _CHUNK_RE = re.compile(
+        r"^@@ \-(?P<before_line>\d+)(,(?P<before_count>\d+))? \+(?P<after_line>\d+)(,(?P<after_count>\d+))?",
+    )
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+
+        self._ext_to_analyzers = {
+            ".c": [self._ClangFormat, self._ClangTidy],
+            ".cc": [self._ClangFormat, self._ClangTidy],
+            ".cpp": [self._ClangFormat, self._ClangTidy],
+            ".h": [self._ClangFormat, self._ClangTidy],
+            ".hh": [self._ClangFormat, self._ClangTidy],
+            ".hpp": [self._ClangFormat, self._ClangTidy],
+            ".go": [self._GoFmt, self._GoVet],
+            ".ts": [self._ClangFormat],
+        }
+
+        # The paths to these tools may be set directly by the recipe.
+        self.go = None
+        self.gofmt = None
+
+        self.checkout = None
+        self.build_results = None
+        # Whether to suggest the use of the fx tool.
+        # The tool only works properly when run in fuchsia.git or one of its sub-directories.
+        self.suggest_fx = False
+        # Used to fail/pass builds.
+        self.has_comments = False
+
+    def __call__(
+        self,
+        filenames: Sequence[str],
+        enabled_analyzers: Iterable[str],
+        enabled_luci_analyzers: Sequence[str] = (),
+    ) -> None:
+        """Check for errors in the given files.
+
+        Runs the relevant language's analyzers over each file and upload code findings
+        found.
+
+        Args:
+            filenames (seq(str)): Relative paths files in the checkout. Must
+                be strings rather than Path objects.
+            enabled_analyzers (seq(str)): Names of enabled analyzers.
+            enabled_luci_analyzers (seq(str)): Names of enabled analyzers
+                supported by the recipe engine's tricium recipe module.
+        """
+        # reset to false on every execution..
+        self.has_comments = False
+        enabled_analyzers = [a.lower() for a in enabled_analyzers]
+
+        if self.build_results:  # pragma: no cover
+            assert self.checkout, "`build_results` must be set with `checkout`"
+
+        with self.m.defer.context() as defer:
+            with self.m.step.nest("check for inclusivity"):
+                # Ideally, we would read the canonical source for inclusive words:
+                # https://source.corp.google.com/fuchsia/tools/mdlint/rules/respectful_code_words.json
+                # However, that file resides in the Fuchsia repository, and not all
+                # recipes check out that repo. Therefore, we default to the hard-coded
+                # version and use the canonical one if present.
+                inclusive_word_replacements = INCLUSIVE_WORD_REPLACEMENTS
+                if self.checkout:
+                    inclusive_file = self.checkout.root_dir.joinpath(
+                        "tools", "mdlint", "rules", "respectful_code_words.json"
+                    )
+                    if self.m.path.exists(inclusive_file):
+                        inclusive_word_replacements = self.m.file.read_json(
+                            name="reading inclusive words file",
+                            source=inclusive_file,
+                            test_data={
+                                "foo": "bar, baz",
+                                "master": "main, primary",
+                            },
+                            include_log=False,
+                        )
+                        # Convert replacements from strings into arrays.
+                        inclusive_word_replacements = {
+                            k: v.split(", ")
+                            for k, v in inclusive_word_replacements.items()
+                        }
+
+                defer(
+                    self._check_for_inclusivity,
+                    "",
+                    inclusive_word_replacements,
+                    contents=self._commit_message(),
+                )
+                for filename in filenames:
+                    defer(
+                        self._check_for_inclusivity,
+                        filename,
+                        inclusive_word_replacements,
+                    )
+
+            if enabled_luci_analyzers:
+                with self.m.step.nest("run luci analyzers"):
+                    defer(
+                        self._run_luci_analyzers,
+                        enabled_luci_analyzers,
+                        # cwd is None if we're still in start_dir.
+                        checkout_dir=self.m.context.cwd or self.m.path.start_dir,
+                        filenames=filenames,
+                    )
+
+            for filename in filenames:
+                analyzers = self._analyzers_for_file(filename, enabled_analyzers)
+                if not analyzers:
+                    continue
+                with self.m.step.nest(f"analyze {filename}"):
+                    for analyzer_func in analyzers:
+                        defer(analyzer_func, filename)
+
+            defer(self.m.tricium.write_comments)
+
+    def _check_for_inclusivity(
+        self,
+        filename: str,
+        inclusive_word_replacements: Mapping[str, Sequence[str]],
+        contents: str = "",
+    ) -> None:
+        if not contents:
+            path = self.m.context.cwd / filename
+            if self.m.path.isdir(path):
+                return  # pragma: no cover
+            contents = self.m.file.read_text(
+                f"read {filename}",
+                path,
+                include_log=False,
+            )
+            change_diff = self.m.git(
+                f"get change diff for {filename}",
+                "diff-tree",
+                "--no-commit-id",
+                "--diff-filter=d",
+                "-U0",
+                "HEAD",
+                "--",
+                filename,
+                stdout=self.m.raw_io.output_text(),
+            ).stdout
+            change_line_ranges = self._get_ranges_from_diff(
+                change_diff, include_before=False, include_after=True
+            )
+        else:
+            change_line_ranges = [Range(1, len(contents.splitlines()) + 1)]
+        content_lines = contents.splitlines()
+
+        enabled = True
+        line_indices_per_word = {}
+        findings = []
+        for i, line in enumerate(content_lines):
+            if not enabled:
+                if not INCLUSIVE_ENABLE_RE.search(line):
+                    continue
+                enabled = True
+            if INCLUSIVE_DISABLE_RE.search(line):
+                enabled = False
+                continue
+            if INCLUSIVE_IGNORE_RE.search(line):
+                continue
+
+            # The line indices used by tricium and in change_diff start with 1, so
+            # add 1 to get the 1-based index.
+            line_index = i + 1
+
+            in_diff_lines = False
+            for r in change_line_ranges:
+                if r.start <= line_index < r.end:
+                    in_diff_lines = True
+                    break
+            if not in_diff_lines:
+                continue
+
+            for word, replacements in inclusive_word_replacements.items():
+                for match in re.finditer(r"\b%s\b" % word, line):
+                    if re.search(r"\w+://[^\s]*%s$" % word, line[: match.end()]):
+                        continue  # skip non-inclusive word in the URL.
+                    finding = findings_pb.Finding(
+                        category="fuchsia_inclusivity",
+                        location=findings_pb.Location(
+                            file_path=filename
+                            or self.m.findings.COMMIT_MESSAGE_FILE_PATH,
+                            range=findings_pb.Location.Range(
+                                start_line=line_index,
+                                start_column=match.start(),
+                                end_line=line_index,
+                                end_column=match.end(),
+                            ),
+                        ),
+                        message=f"Please avoid non-inclusive word: '{word}'",
+                        severity_level=findings_pb.Finding.SEVERITY_LEVEL_WARNING,
+                    )
+                    self.m.findings.populate_source_from_current_build(finding.location)
+                    for replacement in replacements:
+                        finding.fixes.append(
+                            findings_pb.Fix(
+                                replacements=[
+                                    findings_pb.Fix.Replacement(
+                                        location=finding.location,
+                                        new_content=replacement,
+                                    )
+                                ]
+                            )
+                        )
+                    findings.append(finding)
+
+            # Exclude URLs in the check.
+            url_regex = re.compile(r"\w+://[^\s]*")
+            line_without_urls = url_regex.sub("", line)
+
+            for word in inclusive_word_replacements:
+                word_regex = re.compile(r"\b%s\b" % word)
+                line_indices = line_indices_per_word.get(word, [])
+                if word_regex.search(line_without_urls):
+                    for r in change_line_ranges:
+                        if r.start <= line_index < r.end:
+                            line_indices.append(line_index)
+                            break
+                line_indices_per_word[word] = line_indices
+
+        self.m.findings.upload_findings(findings)
+
+    def _run_luci_analyzers(
+        self,
+        enabled_luci_analyzers: Iterable[str],
+        checkout_dir: config_types.Path,
+        filenames: Sequence[str],
+    ) -> None:
+        all_analyzers = self.m.tricium.analyzers.by_name()
+        self.m.tricium.run_legacy(
+            [all_analyzers[name] for name in enabled_luci_analyzers],
+            input_base=checkout_dir,
+            affected_files=filenames,
+            commit_message=self._commit_message(),
+            # Don't emit comments yet. We'll handle that ourselves after running
+            # non-LUCI analyzers.
+            emit=False,
+        )
+
+    def _analyzers_for_file(
+        self, filename: str, enabled_analyzers: Container[str]
+    ) -> list[Callable[[str], None]]:
+        assert isinstance(filename, str), (
+            "filenames must be string paths relative to the checkout"
+        )
+        _, ext = self.m.path.splitext(filename)
+        return [
+            analyzer_func
+            for analyzer_func in self._ext_to_analyzers.get(ext, [])
+            if _analyzer_name(analyzer_func) in enabled_analyzers
+        ]
+
+    @contextmanager
+    def _diff_format(
+        self,
+        category: str,
+        filename: str,
+        cmd_format: str = "fx format-code --files=%s",
+    ) -> Iterator[None]:
+        """Checks for diffs after running an auto-formatter.
+
+        If there's a diff in the lines that were touched by the CL under
+        test, adds a comment on the CL.
+        """
+        # This step gets the changed ranges between parent commit and current CL.
+        # The diff will have following format:
+        #
+        # diff --git a/filename b/filename
+        # --- a/filename
+        # --- b/filename
+        # @@ PARENT_START_LINE, LINE_COUNT(optional) CL_START_LINE, LINE_COUNT(optional) @@ CONTEXT
+        # CHANGE_DETAILS
+        #
+        change_diff = self.m.git(
+            "get change diff",
+            "diff-tree",
+            "--no-commit-id",
+            "--diff-filter=d",
+            "-U0",
+            "HEAD",
+            "--",
+            filename,
+            stdout=self.m.raw_io.output_text(),
+        ).stdout
+        change_line_ranges = self._get_ranges_from_diff(
+            change_diff, include_before=False, include_after=True
+        )
+        self.m.step.active_result.presentation.logs["change_line_ranges"] = str(
+            change_line_ranges
+        )
+
+        # The caller should run the formatter within the `with` block that
+        # called this function.
+        yield
+
+        # This step gets the changed ranges between current CL and formatted
+        # CL. The diff will have following format:
+        #
+        # diff --git a/filename b/filename
+        # --- a/filename
+        # --- b/filename
+        # @@ CL_START_LINE, LINE_COUNT(optional) FORMATTED_CL_START_LINE, LINE_COUNT(optional) @@ CONTEXT
+        # CHANGE_DETAILS
+        #
+        formatted_diff = self.m.git(
+            "get formatted diff",
+            "diff-index",
+            "--no-commit-id",
+            "--diff-filter=d",
+            "-U0",
+            "HEAD",
+            "--",
+            filename,
+            stdout=self.m.raw_io.output_text(),
+        ).stdout
+        # range_tree contains ranges of changed lines in current cl compared to its parent commit
+        # range_index contains ranges of changed lines in current cl that changed by formatter
+        # the intersection of 'range_tree' and 'range_index' will reveal the ranges in the cl
+        # affected by formatter.
+        formatted_line_ranges = self._get_ranges_from_diff(
+            formatted_diff, include_before=True, include_after=False
+        )
+        self.m.step.active_result.presentation.logs["formatted_line_ranges"] = str(
+            formatted_line_ranges
+        )
+
+        # Ideally we'd have a generic way to support self.suggest_fx == False in this
+        # function. However today there's only one analyzer that actually needs this,
+        # and restructuring the code around this use case would add complexity on net.
+        # If we start supporting this for many analyzers we should reconsider, perhaps
+        # by having a class per analyzer rather than just a function.
+        intersection = self._intersect_ranges(change_line_ranges, formatted_line_ranges)
+        if intersection:
+            self.has_comments = True
+            finding = findings_pb.Finding(
+                category=f"fuchsia_format_{category}",
+                location=findings_pb.Location(
+                    file_path=filename or self.m.findings.COMMIT_MESSAGE_FILE_PATH,
+                ),
+                message=f"{FORMATTING_MESSAGE}{cmd_format % filename}",
+                severity_level=findings_pb.Finding.SEVERITY_LEVEL_WARNING,
+            )
+            self.m.findings.populate_source_from_current_build(finding.location)
+            self.m.findings.upload_findings([finding])
+        self.m.git("reset", "reset", "--hard", "HEAD")
+
+    def _GoFmt(self, filename: str) -> None:
+        with self._diff_format("GoFmt", filename):
+            with self.m.step.nest("gofmt"):
+                self.m.step("run", [self.gofmt, "-w", "-s", filename])
+
+    def _ClangFormat(self, filename: str) -> None:
+        with (
+            self._diff_format(
+                "ClangFormat",
+                filename,
+                cmd_format="fx format-code --changed-lines --files=%s",
+            ),
+            self.m.step.nest("clang-format"),
+        ):
+            paths = self.m.git(
+                "get file diff",
+                "diff",
+                "-U0",
+                "--no-color",
+                "HEAD^",
+                "--",
+                filename,
+                stdout=self.m.raw_io.output_text(),
+            )
+
+            self.m.python3(
+                "clang-format-diff.py",
+                [
+                    self.build_results.tool("clang-format-diff"),
+                    "-p1",
+                    "-i",
+                    "-style=file",
+                    "-fallback-style=Google",
+                    "-sort-includes",
+                    "-binary",
+                    self.build_results.tool("clang-format"),
+                ],
+                stdin=self.m.raw_io.input_text(data=paths.stdout),
+            )
+
+    def _GoVet(self, filename: str) -> None:
+        with self.m.step.nest("go vet") as presentation:
+            cwd = self.m.context.cwd
+            package_dir = cwd.joinpath(self.m.path.dirname(filename))
+            package_warnings = self._go_vet_package(package_dir)
+            if not package_warnings:
+                return
+            presentation.logs["warnings"] = self.m.json.dumps(
+                package_warnings, indent=2
+            ).splitlines()
+        findings = []
+        for warning in package_warnings:
+            warning_file = self.m.path.relpath(warning.path, cwd)
+            if warning_file != filename:
+                continue
+            finding = findings_pb.Finding(
+                category="fuchsia_lint_go_vet",
+                location=findings_pb.Location(
+                    file_path=filename,
+                    range=findings_pb.Location.Range(
+                        start_line=warning.line,
+                        start_column=warning.char,
+                        end_line=warning.line,
+                        end_column=warning.char + 1,
+                    ),
+                ),
+                message=warning.message,
+                severity_level=findings_pb.Finding.SEVERITY_LEVEL_WARNING,
+            )
+            self.m.findings.populate_source_from_current_build(finding.location)
+            findings.append(finding)
+        self.m.findings.upload_findings(findings)
+
+    _GoVetWarning = collections.namedtuple("GoVetWarning", "path message line char")
+
+    @functools.cache
+    def _go_vet_package(
+        self, package_dir: config_types.Path
+    ) -> list[TriciumAnalyzeApi._GoVetWarning] | None:
+        with self.m.context(cwd=package_dir):
+            step = self.m.step(
+                "run",
+                [self.go, "vet", "-json"],
+                stderr=self.m.raw_io.output_text(),
+                ok_ret="any",
+            )
+            if step.retcode:
+                # With the -json flag set, `go vet` will only return a
+                # non-zero retcode if the Go code is not compilable. If the
+                # code is actually not compilable by the Fuchsia build
+                # system then that will be caught in CQ; otherwise it's
+                # likely just not compilable by the native Go toolchain
+                # because it relies on generated Go files produced by ninja.
+                # So we can skip vetting this code, since Tricium warnings
+                # are best-effort anyway.
+                step.presentation.step_text = "failed to compile, skipping"
+                return None
+
+        stderr_lines = step.stderr.splitlines()
+        step.presentation.logs["stderr"] = stderr_lines
+        # Unfortunately `go vet -json` does not output only valid JSON, so
+        # we have to parse the output manually.
+        # Look at the test cases in examples/ for the expected output format.
+        parsed_output = None
+        current_entry_lines = []
+        for line in stderr_lines:
+            if current_entry_lines:
+                current_entry_lines.append(line)
+                # Ends the JSON object
+                if line == "}":
+                    parsed_output = self.m.json.loads("\n".join(current_entry_lines))
+                    break
+            # Empty JSON object
+            elif line == "{}":
+                parsed_output = {}
+                break
+            # Start new non-empty JSON object
+            elif line == "{":
+                assert not current_entry_lines
+                current_entry_lines.append(line)
+
+        assert parsed_output is not None, "invalid go vet output"
+
+        go_vet_warnings = []
+        for package_warnings in parsed_output.values():
+            # Each package's warnings are grouped by the warning type (e.g.
+            # "unreachable"), but we don't care about the warning type because
+            # the full warning message is available for each warning.
+            for warning in itertools.chain(*package_warnings.values()):
+                abspath, line, column = warning["posn"].split(":")
+                go_vet_warnings.append(
+                    self._GoVetWarning(
+                        path=abspath,
+                        line=int(line),
+                        # go vet emits 1-based column indices, but finding location
+                        # range expects 0-based.
+                        char=int(column) - 1,
+                        message=warning["message"],
+                    )
+                )
+
+        return go_vet_warnings
+
+    def _ClangTidy(self, filename: str) -> None:
+        assert self.checkout
+
+        with self.m.step.nest("clang-tidy"):
+            clang_tidy = self.build_results.tool("clang-tidy")
+            clang_tidy_diff = self.build_results.tool("clang-tidy-diff")
+            warnings_file = self.m.path.cleanup_dir / "clang_tidy_fixes.yaml"
+
+            diff = self.m.git(
+                "get file diff",
+                "diff",
+                "-U0",
+                "--no-color",
+                "HEAD^",
+                "--",
+                filename,
+                stdout=self.m.raw_io.output_text(),
+            )
+
+            with self.m.context(cwd=self.checkout.root_dir):
+                clang_tidy_args = [
+                    "-p1",
+                    "-path",
+                    self.build_results.compdb_path,
+                    "-export-fixes",
+                    warnings_file,
+                    "-clang-tidy-binary",
+                    clang_tidy,
+                ]
+
+                step_result = self.m.step(
+                    name="clang-tidy-diff.py",
+                    cmd=[
+                        "vpython3",
+                        "-vpython-spec",
+                        self.resource("clang-tidy-diff.vpython"),
+                        clang_tidy_diff,
+                    ]
+                    + clang_tidy_args,
+                    stdin=self.m.raw_io.input_text(data=diff.stdout),
+                    # This script may return 1 if there are compile
+                    # errors -- that's okay, since this is a linter
+                    # check. We'll log them below.
+                    ok_ret=(0, 1),
+                )
+
+                if step_result.retcode:
+                    self.m.step.active_result.presentation.status = "WARNING"
+                errors = self._parse_warnings(warnings_file)
+
+                self.m.path.mock_add_paths(
+                    self.checkout.root_dir.joinpath("path", "to", "file.cpp")
+                )
+                findings = []
+                # We iterate through all produced error sets...
+                for check_errors in errors.values():
+                    # ...and for each check, iterate through all the errors it produced...
+                    for err in check_errors:
+                        # ...and extract the information from that error for a comment.
+                        error_filepath = self.m.path.abspath(
+                            self.build_results.build_dir.joinpath(
+                                err["DiagnosticMessage"]["FilePath"]
+                            )
+                        )
+                        if (
+                            not self.m.path.exists(error_filepath)
+                            or err["DiagnosticMessage"]["FilePath"] == ""
+                        ):
+                            continue  # pragma: no cover
+
+                        # Extract the line and character for this warning.
+                        sline, schar = self._get_line_from_offset(
+                            error_filepath, err["DiagnosticMessage"]["FileOffset"]
+                        )
+                        end_line, end_char = sline, schar + 1
+                        if (sline, schar) == (0, 0):
+                            end_line, end_char = 0, 0  # file level comment.
+                        finding = findings_pb.Finding(
+                            category="fuchsia_lint_clang_tidy",
+                            location=findings_pb.Location(
+                                # All file paths reported should be relative to the
+                                # root of the git repo. The caller ensures that cwd
+                                # is the root of the git repo.
+                                file_path=self.m.path.relpath(
+                                    str(err["DiagnosticMessage"]["FilePath"]),
+                                    self.m.path.abspath(self.m.context.cwd),
+                                ),
+                                range=findings_pb.Location.Range(
+                                    start_line=sline,
+                                    start_column=schar,
+                                    end_line=end_line,
+                                    end_column=end_char,
+                                ),
+                            ),
+                            message=f"{err['DiagnosticName']}: {err['DiagnosticMessage']['Message']}",
+                            severity_level=findings_pb.Finding.SEVERITY_LEVEL_WARNING,
+                        )
+                        self.m.findings.populate_source_from_current_build(
+                            finding.location
+                        )
+                        findings.append(finding)
+                self.m.findings.upload_findings(findings)
+
+    def _parse_warnings(
+        self, warnings_file: config_types.Path
+    ) -> dict[str, list[dict[str, Any]]]:
+        """Parse all warnings output by clang-tidy.
+
+        Clang-Tidy issues warnings as follows:
+          - DiagnosticName:  'check name'
+            Message:         'error message'
+            FileOffset:      <offset (int)>
+            FilePath:        'file path'
+            Replacements:
+              - FilePath:        'replacement file path'
+                Offset:          <replacement start offset (int)>
+                Length:          <replacement length (int)>
+                ReplacementText: 'replacement text'
+
+        Args:
+          raw_warnings (str): YAML-encoded warnings as output by the clang-tidy binary
+
+        Returns:
+          A dict of parsed warnings by check.
+            Schema:
+              {
+                '<check name>': [
+                    {
+                      'DiagnosticName':   'check name'
+                      'Message':          'error message',
+                      'StartLine':         <error start line (int)>,
+                      'StartChar':         <error start char (int)>,
+                      'Replacements': [
+                          {
+                            'File':       'replacement file path',
+                            'StartLine':  <replacement start line (int)>,
+                            'StartChar':  <replacement start char (int)>,
+                            'EndLine':    <replacement end line (int)>,
+                            'EndChar':    <replacement end char (int)>,
+                            'Text':       'replacement text'
+                          },
+                          ...
+                        ]
+                    },
+                    ...
+                  ],
+                '<other check name>': [ ... ]
+              }
+        """
+        self.m.path.mock_add_paths(warnings_file)
+        if not self.m.path.exists(warnings_file):
+            return {}  # pragma: no cover
+        parsed_results = self.m.yaml.read_file(
+            f"load {self.m.path.basename(warnings_file)}", warnings_file
+        )
+        if not parsed_results:
+            return {}
+        all_warnings = {}
+        for warning in parsed_results["Diagnostics"]:
+            if warning["DiagnosticName"] not in all_warnings:
+                all_warnings[warning["DiagnosticName"]] = []
+            all_warnings[warning["DiagnosticName"]].append(warning)
+        return all_warnings
+
+    def _get_line_from_offset(
+        self, path: config_types.Path, offset: int
+    ) -> tuple[int, int]:
+        """Get the file line and char number from a file offset.
+
+        Clang-Tidy emits warnings that mark the location of the error by the char
+        offset from the beginning of the file. This converts that number into a line
+        and char position.
+
+        Args:
+            path (str): Path to file.
+            offset (int): Offset to convert.
+        """
+        file_data = self._read_file(path)
+        line = 1
+        char = 0
+        for i, c in enumerate(file_data):
+            if c == "\n":
+                line += 1
+                char = 0
+            else:
+                char += 1
+            if i + 1 == offset:
+                return line, char
+        return 0, 0
+
+    # Only read a file once even if it has multiple analysis errors.
+    @functools.cache
+    def _read_file(self, path: config_types.Path) -> str:
+        return self.m.file.read_text(
+            f"read {path}",
+            path,
+            test_data="""test
+d
+newlineoutput""",
+        )
+
+    def _get_ranges_from_diff(
+        self, diff: str, include_before: bool = False, include_after: bool = False
+    ) -> list[Range]:
+        """Compute sequence of ranges of changed lines from diff.
+
+        The diff *must* contain only one file.
+
+        Args:
+            diff (str): Unified diff.
+            include_before (str): Whether to include line ranges from the
+                base of the diff (i.e., before the changes in the diff were
+                made).
+            include_after (str): Whether to include line ranges from the
+                target of the diff (i.e., after the changes in the diff were
+                made).
+        """
+        ranges = []
+        found_filename = False
+        for line in diff.splitlines():
+            if self._FILENAME_RE.search(line):
+                assert not found_filename, "diff contains multiple files"
+                found_filename = True
+            match = self._CHUNK_RE.search(line)
+            if not match:
+                continue
+            if include_before:
+                start_line = int(match.group("before_line"))
+                line_count = 1
+                if match.group("before_count"):
+                    line_count = int(match.group("before_count"))
+                ranges.append(Range(start_line, start_line + line_count))
+            if include_after:
+                start_line = int(match.group("after_line"))
+                line_count = 1
+                if match.group("after_count"):
+                    line_count = int(match.group("after_count"))
+                ranges.append(Range(start_line, start_line + line_count))
+        return ranges
+
+    def _intersect_ranges(
+        self, ranges1: Sequence[Range], ranges2: Sequence[Range]
+    ) -> list[Range]:
+        """Given two lists of line ranges, find their intersection.
+
+        Each range *includes* its start and end lines.
+
+        Assumes that within each list, the ranges are non-overlapping and
+        sorted in increasing order.
+
+        Example:
+            ranges1: [(1, 5), (7, 12), (100, 101)]
+            ranges2: [(2, 8), (8, 9)]
+            output: [(2, 5), (7, 9)]
+        """
+        ranges = []
+        i1 = i2 = 0
+        while i1 < len(ranges1) and i2 < len(ranges2):
+            r1, r2 = ranges1[i1], ranges2[i2]
+            # We found a pair of overlapping ranges, so record a new range
+            # corresponding to the overlap between the two.
+            if r1.end >= r2.start and r2.end >= r1.start:
+                points = sorted([r1.start, r1.end, r2.start, r2.end])
+                ranges.append(Range(points[1], points[2]))
+            if r1.end < r2.end:
+                i1 += 1
+            else:
+                i2 += 1
+
+        # If one range ends at the same line that the next range starts, merge
+        # them into a single range.
+        merged_ranges = []
+        i = 0
+        while i < len(ranges):
+            if i + 1 < len(ranges) and ranges[i].end == ranges[i + 1].start:
+                merged = Range(ranges[i].start, ranges[i + 1].end)
+                merged_ranges.append(merged)
+                i += 2
+            else:
+                merged_ranges.append(ranges[i])
+                i += 1
+
+        return merged_ranges
+
+    def check_commit_message(self) -> None:
+        """Checks if the "Commit-Message-has-tags" Gerrit label is unset."""
+        with self.m.step.nest("check commit tags"):
+            # If commit message tags are required for the repo, the label value
+            # will always be a non-null dict. The dict will be empty if the
+            # label is unset.
+            if (
+                self._gerrit_change()["labels"].get("Commit-Message-has-tags", None)
+                == {}
+            ):
+                finding = findings_pb.Finding(
+                    category="fuchsia_format_commit_tag",
+                    location=findings_pb.Location(
+                        file_path=self.m.findings.COMMIT_MESSAGE_FILE_PATH,
+                    ),
+                    message=MISSING_COMMIT_TAG_MESSAGE,
+                    severity_level=findings_pb.Finding.SEVERITY_LEVEL_WARNING,
+                )
+                self.m.findings.populate_source_from_current_build(finding.location)
+                self.m.findings.upload_findings([finding])
+
+    @functools.cache
+    def _gerrit_change(self) -> dict[str, Any]:
+        change = self.m.buildbucket.build.input.gerrit_changes[0]
+        details = self.m.gerrit.change_details(
+            name="get change details",
+            change_id=str(change.change),
+            # Retrieve full commit message for all revisions, since the patchset
+            # that triggered this build may not be the current (latest) patchset
+            # so we'll need to retrieve the commit message from an older
+            # patchset.
+            query_params=["ALL_COMMITS", "ALL_REVISIONS"],
+            host=change.host,
+            test_data=self.m.json.test_api.output(
+                {
+                    "labels": {},
+                    "current_revision": "123abc",
+                    "revisions": {
+                        "123abc": {
+                            "_number": change.patchset,
+                            "commit": {"message": "[foo] Add tests"},
+                        }
+                    },
+                }
+            ),
+        ).json.output
+        # Gerrit's "change details" endpoint doesn't support requesting a
+        # specific patchset, so the "current_revision" field will always point
+        # to the latest patchset available, even if it's newer than the
+        # patchset that triggered the current build. So make sure that we only
+        # look at the patchset that triggered this build.
+        for sha, revision in details["revisions"].items():
+            if revision["_number"] == change.patchset:
+                details["current_revision"] = sha
+        return details
+
+    def _commit_message(self) -> str:
+        change = self._gerrit_change()
+        current_revision = change["current_revision"]
+        return change["revisions"][current_revision]["commit"]["message"]

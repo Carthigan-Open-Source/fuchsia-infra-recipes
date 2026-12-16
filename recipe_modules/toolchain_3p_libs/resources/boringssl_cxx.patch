@@ -1,0 +1,13 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index bab3d89dd..8c1da0902 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -660,6 +660,8 @@ if(WIN32)
+   target_link_libraries(crypto ws2_32)
+ endif()
+ 
++target_link_libraries(crypto c++)
++
+ # CMAKE_SYSTEM_NAME is "Generic" for embedded OSes:
+ # https://cmake.org/cmake/help/book/mastering-cmake/chapter/Cross%20Compiling%20With%20CMake.html#toolchain-files
+ #

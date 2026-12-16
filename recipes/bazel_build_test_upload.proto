@@ -1,0 +1,74 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.bazel_build_test_upload;
+
+import "recipe_modules/fuchsia/dpi/options.proto";
+import "recipe_modules/fuchsia/fxt/options.proto";
+import "recipe_modules/fuchsia/presubmit_util/options.proto";
+
+message InputProperties {
+  // Remote URL of repository to checkout.
+  string remote = 1;
+
+  // Optionally specify the root directory of the bazel project as a subdir of
+  // the checkout dir. If unset, the checkout root is used.
+  string project_dir = 2;
+
+  // Options to pass to `bazel build`. Also passed to the `bazel cquery` that
+  // locates the builder manifest.
+  repeated string build_options = 3;
+
+  // A single build target to pass to `bazel build` which uses the
+  // fuchsia_builder_group() rule from fuchsia-infra-bazel-rules.git.
+  string build_target = 4;
+
+  // Name of the Swarming pool in which to schedule testing tasks.
+  // If omitted, testing will be skipped for this repository. Testing is also
+  // skipped if the builder manifest has no testing manifest.
+  string testing_pool = 5;
+
+  // GCS bucket to which artifacts from the builder manifest's GCS manifests
+  // should be uploaded. Also required for FXT tests to run.
+  string gcs_bucket = 6;
+
+  // Whether to sign artifacts uploaded to GCS.
+  bool sign_artifacts = 7;
+
+  // FXT presubmit options. FXT tests are only orchestrated if this and
+  // `gcs_bucket` are both set.
+  recipe_modules.fuchsia.fxt.Options fxt_options = 8;
+
+  // External presubmit options. External presubmits are only orchestrated if
+  // this is set and the build produced CIPD packages that were uploaded to CAS
+  // (i.e. `upload_to_cipd` is false).
+  recipe_modules.fuchsia.presubmit_util.Options external_presubmit_options = 9;
+
+  // Upload options for MOS-TUF. The upload is skipped unless `repo_hostname`
+  // is set.
+  recipe_modules.fuchsia.dpi.DPIUploadOptions mos_upload_options = 10;
+
+  // Service account to attach to all test tasks.
+  string default_service_account = 11;
+
+  // Whether to upload the packages from the builder manifest's CIPD manifests
+  // to CIPD. If false, the packages are instead uploaded to CAS and their
+  // digests are passed to FXT and external presubmits as package overrides.
+  bool upload_to_cipd = 12;
+}
+
+// Represents a collection of test and upload requests expected to be produced
+// by the build. All paths are relative to the project directory.
+message BuilderManifest {
+  // Path to the aggregate testing manifest containing all test groups.
+  string testing_manifest = 1;
+
+  // Paths to GCS upload manifests.
+  repeated string gcs_manifests = 2;
+
+  // Paths to CIPD upload manifests.
+  repeated string cipd_manifests = 3;
+}

@@ -1,0 +1,16 @@
+// Copyright 2020 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+syntax = "proto3";
+
+package recipe_modules.fuchsia.recipe_testing;
+
+message InputProperties {
+  // Number of nested recipe testing levels above this build. Set
+  // automatically on launched tryjobs to the parent's value plus one. Running
+  // tests at a depth of 2 or more fails with an infra failure to prevent
+  // infinite recursion.
+  int32 recipe_depth = 1;
+  // Set to true to expose to recipes that they are being tested by this module.
+  bool enabled = 2;
+}

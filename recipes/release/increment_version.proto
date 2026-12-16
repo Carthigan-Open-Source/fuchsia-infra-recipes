@@ -1,0 +1,34 @@
+// Copyright 2021 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.release.increment_version;
+
+message InputProperties {
+  // Name of branch to apply increment. Required. Must be of the form
+  // "releases/<name>", where <name> contains no further slashes.
+  string target_branch = 1;
+
+  // Remote integration manifest repository. Required. SSO URLs are converted
+  // to HTTPS.
+  string remote = 2;
+
+  // Bug to reference in commit message. Required.
+  string bug = 3;
+
+  // Enable dryrun mode: do not modify anything remotely.
+  bool dryrun = 4;
+
+  // Fully-qualified names of downstream builders to display links to. Builds
+  // are only looked up if dryrun is not set.
+  repeated string downstream_builders = 5;
+
+  // The increment for the candidate number in the version
+  // {major}.{date}.{release}.{candidate}. The new candidate number is the
+  // smallest multiple of this value that is greater than the current candidate
+  // number, e.g. with an increment of 100, candidate 5 becomes 100 and
+  // candidates 100 and 105 both become 200. Defaults to 1 if unset.
+  int32 candidate_version_increment = 6;
+}

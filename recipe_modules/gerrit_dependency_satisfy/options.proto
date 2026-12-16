@@ -1,0 +1,136 @@
+// Copyright 2025 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+syntax = "proto3";
+
+package recipe_modules.fuchsia.gerrit_dependency_satisfy;
+
+message Options {
+  // Deprecated: use gerrit_host_configs instead. Gerrit review hosts (e.g.
+  // "fuchsia-review.googlesource.com") to watch, treated as if they were listed
+  // in gerrit_host_configs with an auto_submit_label of "Fuchsia-Auto-Submit".
+  repeated string gerrit_hosts = 1;
+
+  // Keep the build alive and continuously poll for this amount of time. If
+  // unset, only do one round of polling.
+  int32 repeat_duration_seconds = 2;
+
+  // A group of repositories in which circular dependencies are allowed
+  // and atomic commits are possible.
+  message AtomicCommitRepoGroup {
+    // Repository URLs of the form "https://<host>.googlesource.com/<project>"
+    // (no "-review" suffix, no ".git" suffix), matched exactly.
+    repeated string remotes = 1;
+  }
+
+  // All groups of repositories for which sibling circular dependencies are
+  // allowed (source-dest circular dependencies are authorized instead by
+  // Roller.pin_config). All changes in a sibling circular dependency must be
+  // in repositories from a single group. If empty, circular dependencies are
+  // allowed between any repositories (but never within a single repository).
+  repeated AtomicCommitRepoGroup atomic_commit_repo_groups = 3;
+
+  message PinConfig {
+    // Manifest path within the destination repository (e.g.
+    // "manifests/platform_internal" or "manifests/third_party/all"). Required
+    // together with element_name to enable source-dest atomic submission.
+    string manifest = 1;
+
+    // Jiri manifest element type: "project" or "import". Defaults to "project"
+    // if empty.
+    string element_type = 2;
+
+    // Jiri manifest element name (e.g. "vendor/google" or
+    // "third_party/luci-go"). Required together with manifest to enable
+    // source-dest atomic submission.
+    string element_name = 3;
+
+    // Whether to also update the matching 160000 git submodule entry in the
+    // destination repository (resolved via .gitmodules).
+    bool update_submodule = 4;
+
+    // Whether to append Rolled-Repo / Rolled-Commits footers (mirrors
+    // fuchsia_roller's send_comment property).
+    bool send_comment = 5;
+  }
+
+  message Roller {
+    // Canonical HTTPS URL of the source repository (e.g.
+    // "https://fuchsia.googlesource.com/cobalt").
+    string source_repo = 1;
+
+    // Canonical HTTPS URL of the destination repository (e.g.
+    // "https://turquoise-internal.googlesource.com/integration").
+    string dest_repo = 2;
+
+    // The ref on the source repo that triggers the roller (e.g.
+    // "refs/heads/main"). If empty, defaults to "refs/heads/main".
+    string source_ref = 3;
+
+    // The ref on the destination repo where the roll commits land (e.g.
+    // "refs/heads/main"). If empty, defaults to "refs/heads/main".
+    string dest_ref = 4;
+
+    // Optional name of the roller builder (e.g. "cobalt-roller") for step
+    // presentation.
+    string builder = 5;
+
+    // Pin update metadata copied from the roller's repos_to_roll entry.
+    // Present when this roller edge supports source-dest atomic Depends-on.
+    PinConfig pin_config = 6;
+  }
+
+  // All rollers between repositories watched by this builder. Used to require
+  // that a merged cross-repository dependency has rolled into the nearest
+  // common destination repository before setting Dependencies-Satisfied. A
+  // dependency is satisfied as soon as it's merged if this is empty or if the
+  // two repositories don't roll into any common destination. Rollers with
+  // pin_config also enable source-dest atomic submission independently of
+  // atomic_commit_repo_groups.
+  repeated Roller rollers = 4;
+
+  message GerritHostConfig {
+    // Gerrit host to watch (e.g. "fuchsia-review.googlesource.com").
+    string name = 1;
+
+    // Name of the Gerrit label that marks changes on this host for
+    // auto-submission (e.g. "Fuchsia-Auto-Submit"). Required.
+    string auto_submit_label = 2;
+  }
+
+  // Gerrit review hosts to query for open changes with Depends-on footers.
+  // Depends-on footers that reference a host not listed here or in gerrit_hosts
+  // are rejected as invalid. Intended to replace gerrit_hosts; if a host is
+  // listed in both, the config here takes precedence.
+  repeated GerritHostConfig gerrit_host_configs = 5;
+
+  // LUCI projects whose Change Verifier runs are checked before marking
+  // circular dependencies as satisfied (e.g. "turquoise"). Runs from all
+  // listed projects are considered. If empty, defaults to ["turquoise"].
+  repeated string cv_projects = 6;
+
+  message PassThroughProject {
+    // Gerrit review host of the project (e.g.
+    // "fuchsia-review.googlesource.com"). Required.
+    string host = 1;
+
+    // Name of the Gerrit project (e.g. "helpers"). Required.
+    string project = 2;
+  }
+
+  // Projects containing pass-through changes, which are never submitted and
+  // only exist to carry Depends-on footers on behalf of other changes (e.g. so
+  // a change on a public host can depend on changes on hosts it can't name).
+  // A dependency on a pass-through change is replaced by that change's own
+  // dependencies, recursively, so the pass-through change's own status doesn't
+  // block, unless it's abandoned. Pass-through changes are never voted on
+  // themselves. Depends-on footers may reference a pass-through change on a
+  // host that isn't otherwise watched.
+  repeated PassThroughProject pass_through_projects = 7;
+
+  // Never submit changes with circular dependencies together. Changes in a
+  // circular dependency get a comment asking to make the dependency one-way
+  // and are never marked as satisfied. If set, both atomic_commit_repo_groups
+  // and source-dest Roller.pin_config atomic submissions are disabled.
+  bool disable_atomic_commits = 8;
+}

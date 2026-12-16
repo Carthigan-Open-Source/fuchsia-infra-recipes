@@ -1,0 +1,837 @@
+[
+  {
+    "cmd": [],
+    "name": "ensure_packages"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]/clang_tmp_1/clang/lib"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "create package dirs"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "RECIPE_MODULE[fuchsia::toolchain]/resources/runtimes.py",
+      "--dir",
+      "[CLEANUP]/clang_tmp_1/clang/lib",
+      "--build-id-repo",
+      "debug/.build-id",
+      "--readelf",
+      "[START_DIR]/cipd/bin/llvm-readelf",
+      "--dump_syms",
+      "[START_DIR]/cipd/breakpad/dump_syms/dump_syms",
+      "--objcopy",
+      "[START_DIR]/cipd/bin/llvm-objcopy",
+      "--dist",
+      "dist"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate runtime.json",
+    "stdin": "[{\"runtime\": [{\"dist\": \"clang/lib/x86_64-unknown-fuchsia/libclang_rt.so\", \"soname\": \"libclang_rt.so\"}], \"target\": [\"x86_64-unknown-fuchsia\", \"x86_64-fuchsia\"]}, {\"runtime\": [{\"dist\": \"clang/lib/aarch64-unknown-fuchsia/libclang_rt.so\", \"soname\": \"libclang_rt.so\"}], \"target\": [\"aarch64-unknown-fuchsia\", \"aarch64-fuchsia\"]}]",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output[runtime.json] (read error)@JSON file was missing or unreadable:@@@",
+      "@@@STEP_LOG_LINE@json.output[runtime.json] (read error)@  [CLEANUP]/clang_tmp_1/clang/lib/runtime.json@@@",
+      "@@@STEP_LOG_END@json.output[runtime.json] (read error)@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "python3",
+      "RECIPE_MODULE[fuchsia::toolchain]/resources/generate_license.py",
+      "--include",
+      "[CLEANUP]/clang_tmp_1/llvm/llvm/LICENSE.TXT",
+      "[CLEANUP]/clang_tmp_1/llvm/clang/LICENSE.TXT",
+      "--extract",
+      "[CLEANUP]/clang_tmp_1/llvm/polly/lib/External/isl/LICENSE",
+      "-",
+      "--extract",
+      "[CLEANUP]/clang_tmp_1/llvm/llvm/lib/Support/UnicodeNameToCodepointGenerated.cpp",
+      "17-63",
+      "--extract",
+      "[CLEANUP]/clang_tmp_1/libxml2/Copyright",
+      "-",
+      "--extract",
+      "[CLEANUP]/clang_tmp_1/zlib/zlib.h",
+      "4-22",
+      "--extract",
+      "[CLEANUP]/clang_tmp_1/boringssl/LICENSE",
+      "-",
+      "--extract",
+      "[CLEANUP]/clang_tmp_1/curl/COPYING",
+      "-"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate license"
+  },
+  {
+    "cmd": [
+      "python3",
+      "RECIPE_MODULE[fuchsia::toolchain]/resources/generate_license.py",
+      "--include",
+      "[CLEANUP]/clang_tmp_1/llvm/llvm/LICENSE.TXT",
+      "[CLEANUP]/clang_tmp_1/llvm/clang/LICENSE.TXT",
+      "--extract",
+      "[CLEANUP]/clang_tmp_1/llvm/llvm/lib/Support/UnicodeNameToCodepointGenerated.cpp",
+      "17-63",
+      "--extract",
+      "[CLEANUP]/clang_tmp_1/libxml2/Copyright",
+      "-",
+      "--extract",
+      "[CLEANUP]/clang_tmp_1/zlib/src/zlib.h",
+      "4-22",
+      "--extract",
+      "[CLEANUP]/clang_tmp_1/boringssl/LICENSE",
+      "-",
+      "--extract",
+      "[CLEANUP]/clang_tmp_1/curl/COPYING",
+      "-",
+      "--extract",
+      "[CLEANUP]/clang_tmp_1/ncurses/COPYING",
+      "-",
+      "--extract",
+      "[CLEANUP]/clang_tmp_1/libedit/COPYING",
+      "-",
+      "--extract",
+      "[CLEANUP]/clang_tmp_1/libffi/LICENSE",
+      "-",
+      "--extract",
+      "[CLEANUP]/clang_tmp_1/cpython/LICENSE",
+      "-"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "generate license (2)"
+  },
+  {
+    "cmd": [],
+    "name": "gitiles",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@inherited gitiles_commit is chromium.googlesource.com/project@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "bb",
+      "batch",
+      "-host",
+      "cr-buildbucket.appspot.com"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "buildbucket.schedule",
+    "stdin": "{\"requests\": [{\"scheduleBuild\": {\"builder\": {\"bucket\": \"ci\", \"builder\": \"lldb-linux-x64\", \"project\": \"project\"}, \"canOutliveParent\": \"YES\", \"experimental\": \"NO\", \"experiments\": {\"luci.buildbucket.parent_tracking\": false}, \"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\", \"gitilesCommit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"65577e6e78b89123aeea2699fa67ac5a09318207\", \"project\": \"third_party/llvm-project\", \"ref\": \"refs/heads/main\"}, \"priority\": 30, \"properties\": {\"cas_digest\": \"527ffd078a64dfa3f93909ba9f8dd8d71617897a/123\", \"lldb\": {\"git_repository\": \"https://fuchsia.googlesource.com/third_party/llvm-project\", \"git_revision\": \"65577e6e78b89123aeea2699fa67ac5a09318207\"}}, \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001337\", \"resultdb\": {\"isExportRootOverride\": true}, \"swarming\": {\"parentRunId\": \"fake-task-id\"}, \"tags\": [{\"key\": \"parent_buildbucket_id\", \"value\": \"8945511751514863184\"}, {\"key\": \"user_agent\", \"value\": \"recipe\"}]}}]}",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"responses\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@    {@@@",
+      "@@@STEP_LOG_LINE@json.output@      \"scheduleBuild\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"builder\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"bucket\": \"ci\",@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"builder\": \"lldb-linux-x64\",@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"project\": \"project\"@@@",
+      "@@@STEP_LOG_LINE@json.output@        },@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"id\": \"8922054662172514000\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"input\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"gitilesCommit\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"host\": \"fuchsia.googlesource.com\",@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"id\": \"65577e6e78b89123aeea2699fa67ac5a09318207\",@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"project\": \"third_party/llvm-project\",@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"ref\": \"refs/heads/main\"@@@",
+      "@@@STEP_LOG_LINE@json.output@          },@@@",
+      "@@@STEP_LOG_LINE@json.output@          \"properties\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"cas_digest\": \"527ffd078a64dfa3f93909ba9f8dd8d71617897a/123\",@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"lldb\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@              \"git_repository\": \"https://fuchsia.googlesource.com/third_party/llvm-project\",@@@",
+      "@@@STEP_LOG_LINE@json.output@              \"git_revision\": \"65577e6e78b89123aeea2699fa67ac5a09318207\"@@@",
+      "@@@STEP_LOG_LINE@json.output@            }@@@",
+      "@@@STEP_LOG_LINE@json.output@          }@@@",
+      "@@@STEP_LOG_LINE@json.output@        },@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"tags\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@          {@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"key\": \"parent_buildbucket_id\",@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"value\": \"8945511751514863184\"@@@",
+      "@@@STEP_LOG_LINE@json.output@          },@@@",
+      "@@@STEP_LOG_LINE@json.output@          {@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"key\": \"user_agent\",@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"value\": \"recipe\"@@@",
+      "@@@STEP_LOG_LINE@json.output@          }@@@",
+      "@@@STEP_LOG_LINE@json.output@        ]@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    }@@@",
+      "@@@STEP_LOG_LINE@json.output@  ]@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LOG_LINE@request@{@@@",
+      "@@@STEP_LOG_LINE@request@  \"requests\": [@@@",
+      "@@@STEP_LOG_LINE@request@    {@@@",
+      "@@@STEP_LOG_LINE@request@      \"scheduleBuild\": {@@@",
+      "@@@STEP_LOG_LINE@request@        \"builder\": {@@@",
+      "@@@STEP_LOG_LINE@request@          \"bucket\": \"ci\",@@@",
+      "@@@STEP_LOG_LINE@request@          \"builder\": \"lldb-linux-x64\",@@@",
+      "@@@STEP_LOG_LINE@request@          \"project\": \"project\"@@@",
+      "@@@STEP_LOG_LINE@request@        },@@@",
+      "@@@STEP_LOG_LINE@request@        \"canOutliveParent\": \"YES\",@@@",
+      "@@@STEP_LOG_LINE@request@        \"experimental\": \"NO\",@@@",
+      "@@@STEP_LOG_LINE@request@        \"experiments\": {@@@",
+      "@@@STEP_LOG_LINE@request@          \"luci.buildbucket.parent_tracking\": false@@@",
+      "@@@STEP_LOG_LINE@request@        },@@@",
+      "@@@STEP_LOG_LINE@request@        \"fields\": \"builder,createTime,createdBy,critical,endTime,id,infra,input,number,output,startTime,status,updateTime\",@@@",
+      "@@@STEP_LOG_LINE@request@        \"gitilesCommit\": {@@@",
+      "@@@STEP_LOG_LINE@request@          \"host\": \"fuchsia.googlesource.com\",@@@",
+      "@@@STEP_LOG_LINE@request@          \"id\": \"65577e6e78b89123aeea2699fa67ac5a09318207\",@@@",
+      "@@@STEP_LOG_LINE@request@          \"project\": \"third_party/llvm-project\",@@@",
+      "@@@STEP_LOG_LINE@request@          \"ref\": \"refs/heads/main\"@@@",
+      "@@@STEP_LOG_LINE@request@        },@@@",
+      "@@@STEP_LOG_LINE@request@        \"priority\": 30,@@@",
+      "@@@STEP_LOG_LINE@request@        \"properties\": {@@@",
+      "@@@STEP_LOG_LINE@request@          \"cas_digest\": \"527ffd078a64dfa3f93909ba9f8dd8d71617897a/123\",@@@",
+      "@@@STEP_LOG_LINE@request@          \"lldb\": {@@@",
+      "@@@STEP_LOG_LINE@request@            \"git_repository\": \"https://fuchsia.googlesource.com/third_party/llvm-project\",@@@",
+      "@@@STEP_LOG_LINE@request@            \"git_revision\": \"65577e6e78b89123aeea2699fa67ac5a09318207\"@@@",
+      "@@@STEP_LOG_LINE@request@          }@@@",
+      "@@@STEP_LOG_LINE@request@        },@@@",
+      "@@@STEP_LOG_LINE@request@        \"requestId\": \"8945511751514863184-00000000-0000-0000-0000-000000001337\",@@@",
+      "@@@STEP_LOG_LINE@request@        \"resultdb\": {@@@",
+      "@@@STEP_LOG_LINE@request@          \"isExportRootOverride\": true@@@",
+      "@@@STEP_LOG_LINE@request@        },@@@",
+      "@@@STEP_LOG_LINE@request@        \"swarming\": {@@@",
+      "@@@STEP_LOG_LINE@request@          \"parentRunId\": \"fake-task-id\"@@@",
+      "@@@STEP_LOG_LINE@request@        },@@@",
+      "@@@STEP_LOG_LINE@request@        \"tags\": [@@@",
+      "@@@STEP_LOG_LINE@request@          {@@@",
+      "@@@STEP_LOG_LINE@request@            \"key\": \"parent_buildbucket_id\",@@@",
+      "@@@STEP_LOG_LINE@request@            \"value\": \"8945511751514863184\"@@@",
+      "@@@STEP_LOG_LINE@request@          },@@@",
+      "@@@STEP_LOG_LINE@request@          {@@@",
+      "@@@STEP_LOG_LINE@request@            \"key\": \"user_agent\",@@@",
+      "@@@STEP_LOG_LINE@request@            \"value\": \"recipe\"@@@",
+      "@@@STEP_LOG_LINE@request@          }@@@",
+      "@@@STEP_LOG_LINE@request@        ]@@@",
+      "@@@STEP_LOG_LINE@request@      }@@@",
+      "@@@STEP_LOG_LINE@request@    }@@@",
+      "@@@STEP_LOG_LINE@request@  ]@@@",
+      "@@@STEP_LOG_LINE@request@}@@@",
+      "@@@STEP_LOG_END@request@@@",
+      "@@@STEP_LINK@8922054662172514000@https://cr-buildbucket.appspot.com/build/8922054662172514000@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "gitiles (2)",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@inherited gitiles_commit is chromium.googlesource.com/project@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "prpc",
+      "call",
+      "-format=json",
+      "luci-scheduler.appspot.com",
+      "scheduler.Scheduler.EmitTriggers"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "luci-scheduler.EmitTriggers",
+    "stdin": "{\"batches\": [{\"jobs\": [{\"job\": \"Inherit.INHERIT-lldb-linux-x64\", \"project\": \"fuchsia\"}], \"trigger\": {\"buildbucket\": {\"properties\": {\"cas_digest\": \"527ffd078a64dfa3f93909ba9f8dd8d71617897a/123\", \"lldb\": {\"git_repository\": \"https://fuchsia.googlesource.com/third_party/llvm-project\", \"git_revision\": \"65577e6e78b89123aeea2699fa67ac5a09318207\"}}, \"tags\": [\"buildset:commit/gitiles/fuchsia.googlesource.com/third_party/llvm-project/+/65577e6e78b89123aeea2699fa67ac5a09318207\", \"gitiles_ref:refs/heads/main\", \"parent_buildername:builder\", \"user_agent:recipe\"]}, \"id\": \"6a0a73b0-070b-492b-9135-9f26a2a00001\", \"title\": \"builder/0\", \"url\": \"https://cr-buildbucket.appspot.com/build/8945511751514863184\"}}], \"timestamp\": 1337000001500000}",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@input@{@@@",
+      "@@@STEP_LOG_LINE@input@    \"batches\": [@@@",
+      "@@@STEP_LOG_LINE@input@        {@@@",
+      "@@@STEP_LOG_LINE@input@            \"jobs\": [@@@",
+      "@@@STEP_LOG_LINE@input@                {@@@",
+      "@@@STEP_LOG_LINE@input@                    \"job\": \"Inherit.INHERIT-lldb-linux-x64\",@@@",
+      "@@@STEP_LOG_LINE@input@                    \"project\": \"fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@input@                }@@@",
+      "@@@STEP_LOG_LINE@input@            ],@@@",
+      "@@@STEP_LOG_LINE@input@            \"trigger\": {@@@",
+      "@@@STEP_LOG_LINE@input@                \"buildbucket\": {@@@",
+      "@@@STEP_LOG_LINE@input@                    \"properties\": {@@@",
+      "@@@STEP_LOG_LINE@input@                        \"cas_digest\": \"527ffd078a64dfa3f93909ba9f8dd8d71617897a/123\",@@@",
+      "@@@STEP_LOG_LINE@input@                        \"lldb\": {@@@",
+      "@@@STEP_LOG_LINE@input@                            \"git_repository\": \"https://fuchsia.googlesource.com/third_party/llvm-project\",@@@",
+      "@@@STEP_LOG_LINE@input@                            \"git_revision\": \"65577e6e78b89123aeea2699fa67ac5a09318207\"@@@",
+      "@@@STEP_LOG_LINE@input@                        }@@@",
+      "@@@STEP_LOG_LINE@input@                    },@@@",
+      "@@@STEP_LOG_LINE@input@                    \"tags\": [@@@",
+      "@@@STEP_LOG_LINE@input@                        \"buildset:commit/gitiles/fuchsia.googlesource.com/third_party/llvm-project/+/65577e6e78b89123aeea2699fa67ac5a09318207\",@@@",
+      "@@@STEP_LOG_LINE@input@                        \"gitiles_ref:refs/heads/main\",@@@",
+      "@@@STEP_LOG_LINE@input@                        \"parent_buildername:builder\",@@@",
+      "@@@STEP_LOG_LINE@input@                        \"user_agent:recipe\"@@@",
+      "@@@STEP_LOG_LINE@input@                    ]@@@",
+      "@@@STEP_LOG_LINE@input@                },@@@",
+      "@@@STEP_LOG_LINE@input@                \"id\": \"6a0a73b0-070b-492b-9135-9f26a2a00001\",@@@",
+      "@@@STEP_LOG_LINE@input@                \"title\": \"builder/0\",@@@",
+      "@@@STEP_LOG_LINE@input@                \"url\": \"https://cr-buildbucket.appspot.com/build/8945511751514863184\"@@@",
+      "@@@STEP_LOG_LINE@input@            }@@@",
+      "@@@STEP_LOG_LINE@input@        }@@@",
+      "@@@STEP_LOG_LINE@input@    ],@@@",
+      "@@@STEP_LOG_LINE@input@    \"timestamp\": 1337000001500000@@@",
+      "@@@STEP_LOG_LINE@input@}@@@",
+      "@@@STEP_LOG_END@input@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "ls-remote",
+      "--heads",
+      "https://fuchsia.googlesource.com/integration",
+      "refs/heads/releases/canary"
+    ],
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
+    },
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "git ls-remote",
+    "timeout": 600.0,
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@stdout@h3ll0\trefs/heads/refs/heads/releases/canary@@@",
+      "@@@STEP_LOG_END@stdout@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "prpc",
+      "call",
+      "-format=json",
+      "luci-scheduler.appspot.com",
+      "scheduler.Scheduler.EmitTriggers"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "luci-scheduler.EmitTriggers (2)",
+    "stdin": "{\"batches\": [{\"jobs\": [{\"job\": \"clang_toolchain-arm64\", \"project\": \"fuchsia\"}], \"trigger\": {\"buildbucket\": {\"properties\": {\"$fuchsia/checkout\": {\"clang_toolchain\": {\"cas_digest\": \"527ffd078a64dfa3f93909ba9f8dd8d71617897a/123\", \"cas_instance\": \"projects/example-cas-server/instances/default_instance\"}, \"gcc_toolchain\": {\"cas_digest\": \"d3b07384d113edec49eaa6238ad5ff00/0\", \"cas_instance\": \"projects/other/instances/default_instance\"}, \"gitiles_commit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"h3ll0\", \"project\": \"integration\", \"ref\": \"refs/heads/releases/canary\"}, \"rust_toolchain\": {\"cas_digest\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4/0\", \"cas_instance\": \"projects/example-cas-server/instances/default_instance\"}}, \"clang_toolchain\": {\"git_repository\": \"https://fuchsia.googlesource.com/third_party/llvm-project\", \"git_revision\": \"65577e6e78b89123aeea2699fa67ac5a09318207\"}}, \"tags\": [\"buildset:commit/gitiles/fuchsia.googlesource.com/third_party/llvm-project/+/65577e6e78b89123aeea2699fa67ac5a09318207\", \"gitiles_ref:refs/heads/main\", \"parent_buildername:builder\", \"user_agent:recipe\"]}, \"id\": \"6a0a73b0-070b-492b-9135-9f26a2a00002\", \"title\": \"builder/0\", \"url\": \"https://cr-buildbucket.appspot.com/build/8945511751514863184\"}}], \"timestamp\": 1337000003000000}",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@input@{@@@",
+      "@@@STEP_LOG_LINE@input@    \"batches\": [@@@",
+      "@@@STEP_LOG_LINE@input@        {@@@",
+      "@@@STEP_LOG_LINE@input@            \"jobs\": [@@@",
+      "@@@STEP_LOG_LINE@input@                {@@@",
+      "@@@STEP_LOG_LINE@input@                    \"job\": \"clang_toolchain-arm64\",@@@",
+      "@@@STEP_LOG_LINE@input@                    \"project\": \"fuchsia\"@@@",
+      "@@@STEP_LOG_LINE@input@                }@@@",
+      "@@@STEP_LOG_LINE@input@            ],@@@",
+      "@@@STEP_LOG_LINE@input@            \"trigger\": {@@@",
+      "@@@STEP_LOG_LINE@input@                \"buildbucket\": {@@@",
+      "@@@STEP_LOG_LINE@input@                    \"properties\": {@@@",
+      "@@@STEP_LOG_LINE@input@                        \"$fuchsia/checkout\": {@@@",
+      "@@@STEP_LOG_LINE@input@                            \"clang_toolchain\": {@@@",
+      "@@@STEP_LOG_LINE@input@                                \"cas_digest\": \"527ffd078a64dfa3f93909ba9f8dd8d71617897a/123\",@@@",
+      "@@@STEP_LOG_LINE@input@                                \"cas_instance\": \"projects/example-cas-server/instances/default_instance\"@@@",
+      "@@@STEP_LOG_LINE@input@                            },@@@",
+      "@@@STEP_LOG_LINE@input@                            \"gcc_toolchain\": {@@@",
+      "@@@STEP_LOG_LINE@input@                                \"cas_digest\": \"d3b07384d113edec49eaa6238ad5ff00/0\",@@@",
+      "@@@STEP_LOG_LINE@input@                                \"cas_instance\": \"projects/other/instances/default_instance\"@@@",
+      "@@@STEP_LOG_LINE@input@                            },@@@",
+      "@@@STEP_LOG_LINE@input@                            \"gitiles_commit\": {@@@",
+      "@@@STEP_LOG_LINE@input@                                \"host\": \"fuchsia.googlesource.com\",@@@",
+      "@@@STEP_LOG_LINE@input@                                \"id\": \"h3ll0\",@@@",
+      "@@@STEP_LOG_LINE@input@                                \"project\": \"integration\",@@@",
+      "@@@STEP_LOG_LINE@input@                                \"ref\": \"refs/heads/releases/canary\"@@@",
+      "@@@STEP_LOG_LINE@input@                            },@@@",
+      "@@@STEP_LOG_LINE@input@                            \"rust_toolchain\": {@@@",
+      "@@@STEP_LOG_LINE@input@                                \"cas_digest\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4/0\",@@@",
+      "@@@STEP_LOG_LINE@input@                                \"cas_instance\": \"projects/example-cas-server/instances/default_instance\"@@@",
+      "@@@STEP_LOG_LINE@input@                            }@@@",
+      "@@@STEP_LOG_LINE@input@                        },@@@",
+      "@@@STEP_LOG_LINE@input@                        \"clang_toolchain\": {@@@",
+      "@@@STEP_LOG_LINE@input@                            \"git_repository\": \"https://fuchsia.googlesource.com/third_party/llvm-project\",@@@",
+      "@@@STEP_LOG_LINE@input@                            \"git_revision\": \"65577e6e78b89123aeea2699fa67ac5a09318207\"@@@",
+      "@@@STEP_LOG_LINE@input@                        }@@@",
+      "@@@STEP_LOG_LINE@input@                    },@@@",
+      "@@@STEP_LOG_LINE@input@                    \"tags\": [@@@",
+      "@@@STEP_LOG_LINE@input@                        \"buildset:commit/gitiles/fuchsia.googlesource.com/third_party/llvm-project/+/65577e6e78b89123aeea2699fa67ac5a09318207\",@@@",
+      "@@@STEP_LOG_LINE@input@                        \"gitiles_ref:refs/heads/main\",@@@",
+      "@@@STEP_LOG_LINE@input@                        \"parent_buildername:builder\",@@@",
+      "@@@STEP_LOG_LINE@input@                        \"user_agent:recipe\"@@@",
+      "@@@STEP_LOG_LINE@input@                    ]@@@",
+      "@@@STEP_LOG_LINE@input@                },@@@",
+      "@@@STEP_LOG_LINE@input@                \"id\": \"6a0a73b0-070b-492b-9135-9f26a2a00002\",@@@",
+      "@@@STEP_LOG_LINE@input@                \"title\": \"builder/0\",@@@",
+      "@@@STEP_LOG_LINE@input@                \"url\": \"https://cr-buildbucket.appspot.com/build/8945511751514863184\"@@@",
+      "@@@STEP_LOG_LINE@input@            }@@@",
+      "@@@STEP_LOG_LINE@input@        }@@@",
+      "@@@STEP_LOG_LINE@input@    ],@@@",
+      "@@@STEP_LOG_LINE@input@    \"timestamp\": 1337000003000000@@@",
+      "@@@STEP_LOG_LINE@input@}@@@",
+      "@@@STEP_LOG_END@input@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "prpc",
+      "call",
+      "-format=json",
+      "luci-scheduler.appspot.com",
+      "scheduler.Scheduler.EmitTriggers"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "luci-scheduler.EmitTriggers (3)",
+    "stdin": "{\"batches\": [{\"jobs\": [{\"job\": \"clang_toolchain-x64\", \"project\": \"other_project\"}], \"trigger\": {\"buildbucket\": {\"properties\": {\"$fuchsia/checkout\": {\"clang_toolchain\": {\"cas_digest\": \"527ffd078a64dfa3f93909ba9f8dd8d71617897a/123\", \"cas_instance\": \"projects/example-cas-server/instances/default_instance\"}, \"gcc_toolchain\": {\"cas_digest\": \"d3b07384d113edec49eaa6238ad5ff00/0\", \"cas_instance\": \"projects/other/instances/default_instance\"}, \"gitiles_commit\": {\"host\": \"fuchsia.googlesource.com\", \"id\": \"h3ll0\", \"project\": \"integration\", \"ref\": \"refs/heads/releases/canary\"}, \"rust_toolchain\": {\"cas_digest\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4/0\", \"cas_instance\": \"projects/example-cas-server/instances/default_instance\"}}, \"clang_toolchain\": {\"git_repository\": \"https://fuchsia.googlesource.com/third_party/llvm-project\", \"git_revision\": \"65577e6e78b89123aeea2699fa67ac5a09318207\"}}, \"tags\": [\"buildset:commit/gitiles/fuchsia.googlesource.com/third_party/llvm-project/+/65577e6e78b89123aeea2699fa67ac5a09318207\", \"gitiles_ref:refs/heads/main\", \"parent_buildername:builder\", \"user_agent:recipe\"]}, \"id\": \"6a0a73b0-070b-492b-9135-9f26a2a00003\", \"title\": \"builder/0\", \"url\": \"https://cr-buildbucket.appspot.com/build/8945511751514863184\"}}], \"timestamp\": 1337000004500000}",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@input@{@@@",
+      "@@@STEP_LOG_LINE@input@    \"batches\": [@@@",
+      "@@@STEP_LOG_LINE@input@        {@@@",
+      "@@@STEP_LOG_LINE@input@            \"jobs\": [@@@",
+      "@@@STEP_LOG_LINE@input@                {@@@",
+      "@@@STEP_LOG_LINE@input@                    \"job\": \"clang_toolchain-x64\",@@@",
+      "@@@STEP_LOG_LINE@input@                    \"project\": \"other_project\"@@@",
+      "@@@STEP_LOG_LINE@input@                }@@@",
+      "@@@STEP_LOG_LINE@input@            ],@@@",
+      "@@@STEP_LOG_LINE@input@            \"trigger\": {@@@",
+      "@@@STEP_LOG_LINE@input@                \"buildbucket\": {@@@",
+      "@@@STEP_LOG_LINE@input@                    \"properties\": {@@@",
+      "@@@STEP_LOG_LINE@input@                        \"$fuchsia/checkout\": {@@@",
+      "@@@STEP_LOG_LINE@input@                            \"clang_toolchain\": {@@@",
+      "@@@STEP_LOG_LINE@input@                                \"cas_digest\": \"527ffd078a64dfa3f93909ba9f8dd8d71617897a/123\",@@@",
+      "@@@STEP_LOG_LINE@input@                                \"cas_instance\": \"projects/example-cas-server/instances/default_instance\"@@@",
+      "@@@STEP_LOG_LINE@input@                            },@@@",
+      "@@@STEP_LOG_LINE@input@                            \"gcc_toolchain\": {@@@",
+      "@@@STEP_LOG_LINE@input@                                \"cas_digest\": \"d3b07384d113edec49eaa6238ad5ff00/0\",@@@",
+      "@@@STEP_LOG_LINE@input@                                \"cas_instance\": \"projects/other/instances/default_instance\"@@@",
+      "@@@STEP_LOG_LINE@input@                            },@@@",
+      "@@@STEP_LOG_LINE@input@                            \"gitiles_commit\": {@@@",
+      "@@@STEP_LOG_LINE@input@                                \"host\": \"fuchsia.googlesource.com\",@@@",
+      "@@@STEP_LOG_LINE@input@                                \"id\": \"h3ll0\",@@@",
+      "@@@STEP_LOG_LINE@input@                                \"project\": \"integration\",@@@",
+      "@@@STEP_LOG_LINE@input@                                \"ref\": \"refs/heads/releases/canary\"@@@",
+      "@@@STEP_LOG_LINE@input@                            },@@@",
+      "@@@STEP_LOG_LINE@input@                            \"rust_toolchain\": {@@@",
+      "@@@STEP_LOG_LINE@input@                                \"cas_digest\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4/0\",@@@",
+      "@@@STEP_LOG_LINE@input@                                \"cas_instance\": \"projects/example-cas-server/instances/default_instance\"@@@",
+      "@@@STEP_LOG_LINE@input@                            }@@@",
+      "@@@STEP_LOG_LINE@input@                        },@@@",
+      "@@@STEP_LOG_LINE@input@                        \"clang_toolchain\": {@@@",
+      "@@@STEP_LOG_LINE@input@                            \"git_repository\": \"https://fuchsia.googlesource.com/third_party/llvm-project\",@@@",
+      "@@@STEP_LOG_LINE@input@                            \"git_revision\": \"65577e6e78b89123aeea2699fa67ac5a09318207\"@@@",
+      "@@@STEP_LOG_LINE@input@                        }@@@",
+      "@@@STEP_LOG_LINE@input@                    },@@@",
+      "@@@STEP_LOG_LINE@input@                    \"tags\": [@@@",
+      "@@@STEP_LOG_LINE@input@                        \"buildset:commit/gitiles/fuchsia.googlesource.com/third_party/llvm-project/+/65577e6e78b89123aeea2699fa67ac5a09318207\",@@@",
+      "@@@STEP_LOG_LINE@input@                        \"gitiles_ref:refs/heads/main\",@@@",
+      "@@@STEP_LOG_LINE@input@                        \"parent_buildername:builder\",@@@",
+      "@@@STEP_LOG_LINE@input@                        \"user_agent:recipe\"@@@",
+      "@@@STEP_LOG_LINE@input@                    ]@@@",
+      "@@@STEP_LOG_LINE@input@                },@@@",
+      "@@@STEP_LOG_LINE@input@                \"id\": \"6a0a73b0-070b-492b-9135-9f26a2a00003\",@@@",
+      "@@@STEP_LOG_LINE@input@                \"title\": \"builder/0\",@@@",
+      "@@@STEP_LOG_LINE@input@                \"url\": \"https://cr-buildbucket.appspot.com/build/8945511751514863184\"@@@",
+      "@@@STEP_LOG_LINE@input@            }@@@",
+      "@@@STEP_LOG_LINE@input@        }@@@",
+      "@@@STEP_LOG_LINE@input@    ],@@@",
+      "@@@STEP_LOG_LINE@input@    \"timestamp\": 1337000004500000@@@",
+      "@@@STEP_LOG_LINE@input@}@@@",
+      "@@@STEP_LOG_END@input@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/tools/clang/include/clang/Basic/Version.inc",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "Version.inc",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@Version.inc@#define CLANG_VERSION_STRING \"8.0.0-rc1\"@@@",
+      "@@@STEP_LOG_END@Version.inc@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure infra/3pp/tools/cpython3/${platform}"
+  },
+  {
+    "cmd": [],
+    "name": "ensure infra/3pp/tools/cpython3/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::python3]/resources/cipd.ensure",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ensure infra/3pp/tools/cpython3/${platform}.get packages.read ensure file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/3pp/tools/cpython3/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
+      "-ensure-file",
+      "infra/3pp/tools/cpython3/${platform} version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "ensure infra/3pp/tools/cpython3/${platform}.install infra/3pp/tools/cpython3.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/cpython3/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/infra/3pp/tools/cpython3/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/bin/python3",
+      "RECIPE_MODULE[fuchsia::toolchain]/resources/which.py",
+      "vpython3"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "which vpython3",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@raw_io.output_text@/path/to/vpython3@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "Setup Python3"
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/python3_yaml",
+      "-ensure-file",
+      "@Subdir psutil\ninfra/python/wheels/psutil/${platform}_cp311_cp311 version:7.2.1\n@Subdir python3\ninfra/3pp/tools/cpython3/${platform} version:2@3.11.6.chromium.30\n@Subdir pyyaml\ninfra/python/wheels/pyyaml/${platform}_cp311_cp311 version:5.4.1.chromium.2",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "Setup Python3.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"psutil\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:7.2.1---\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/python/wheels/psutil/resolved-platform_cp311_cp311\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ],@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"python3\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:2@3.11.6\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/cpython3/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ],@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"pyyaml\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:5.4.1.ch\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/python/wheels/pyyaml/resolved-platform_cp311_cp311\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/python3_yaml/python3/bin/python3",
+      "-m",
+      "pip",
+      "install",
+      "[START_DIR]/python3_yaml/pyyaml/PyYAML-5.4.1-py2.py3-none-any.whl"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "Setup Python3.Install PyYaml to Python3",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/python3_yaml/python3/bin/python3",
+      "-m",
+      "pip",
+      "install",
+      "[START_DIR]/python3_yaml/psutil/psutil-7.2.1-py3-none-any.whl"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "project:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "Setup Python3.Install psutil to Python3",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "Python3 Path [START_DIR]/python3_yaml/python3/bin/python3"
+  },
+  {
+    "name": "$result"
+  }
+]

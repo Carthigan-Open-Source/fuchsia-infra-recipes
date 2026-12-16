@@ -1,0 +1,18 @@
+// Copyright 2026 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.cleanup_shared_cache_entries;
+
+message InputProperties {
+  // GCP Project IDs to check for old shared cache snapshots. Old snapshots are
+  // deleted, retaining only the 2 most recent generations. If empty,
+  // --projects is not passed and gce_disk_manager uses its default.
+  repeated string projects = 1;
+
+  // GCE Zones to check for old snapshots.
+  // If empty, checks all zones in the target projects.
+  repeated string zones = 2;
+}

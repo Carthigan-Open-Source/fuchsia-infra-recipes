@@ -1,0 +1,73 @@
+[
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CACHE]/example"
+    ],
+    "infra_step": true,
+    "name": "ensure example cache dir"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[CACHE]/example/.GUARD_FILE"
+    ],
+    "infra_step": true,
+    "name": "write example cache guard file"
+  },
+  {
+    "cmd": [
+      "echo",
+      "hello"
+    ],
+    "name": "echo",
+    "~followup_annotations": [
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "example cache corrupted; purging",
+    "~followup_annotations": [
+      "@@@STEP_EXCEPTION@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CACHE]/example",
+      "[CLEANUP]/example_cache_cleanup_tmp_1"
+    ],
+    "infra_step": true,
+    "name": "example cache corrupted; purging.move cache dir to cleanup",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_EXCEPTION@@@"
+    ]
+  },
+  {
+    "failure": {
+      "failure": {},
+      "humanReason": "Step('echo') (retcode: 1)"
+    },
+    "name": "$result"
+  }
+]

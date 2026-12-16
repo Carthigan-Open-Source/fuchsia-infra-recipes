@@ -1,0 +1,49 @@
+[
+  {
+    "cmd": [
+      "RECIPE_MODULE[fuchsia::tree_status]/resources/tree_status.py",
+      "--tree-name",
+      "fuchsia",
+      "get"
+    ],
+    "name": "get current tree status",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@OPEN@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"createTime\": \"2020-12-01T23:07:11.234Z\",@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"generalState\": \"OPEN\",@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"message\": \"Tree is OPEN\",@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"name\": \"trees/fuchsia/status/123\"@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia@https://ci.chromium.org/ui/labs/tree-status/fuchsia@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "RECIPE_MODULE[fuchsia::tree_status]/resources/tree_status.py",
+      "--tree-name",
+      "fuchsia",
+      "get"
+    ],
+    "name": "check for tree status collision",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@OPEN@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"createTime\": \"2020-12-01T23:07:11.234Z\",@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"generalState\": \"OPEN\",@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"message\": \"Tree is OPEN\",@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"name\": \"trees/fuchsia/status/124\"@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia@https://ci.chromium.org/ui/labs/tree-status/fuchsia@@@"
+    ]
+  },
+  {
+    "failure": {
+      "failure": {},
+      "humanReason": "collision detected between tree status changes"
+    },
+    "name": "$result"
+  }
+]

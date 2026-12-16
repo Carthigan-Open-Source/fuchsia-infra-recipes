@@ -1,0 +1,9 @@
+[
+  {
+    "failure": {
+      "failure": {},
+      "humanReason": "Device type unsupported is not supported. Options: Iris"
+    },
+    "name": "$result"
+  }
+]

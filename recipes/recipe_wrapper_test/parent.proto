@@ -1,0 +1,22 @@
+// Copyright 2021 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.recipe_wrapper_test.parent;
+
+message InputProperties {
+  // The repository containing the recipe_wrapper tool.
+  string repo = 1;
+
+  // The Go package corresponding to the recipe_wrapper executable. Passed to
+  // `go build` from the root of the `repo` checkout.
+  string go_package = 2;
+
+  // Name of the child builder. It's assumed to be in the same LUCI project
+  // and bucket as the parent. The child build is not scheduled via
+  // Buildbucket; recipe_wrapper runs it locally as a sub-build using this
+  // builder's identity.
+  string child_builder = 3;
+}

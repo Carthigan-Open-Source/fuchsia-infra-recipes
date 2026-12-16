@@ -1,0 +1,21 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.docs_roller;
+
+message InputProperties {
+  // Jiri manifest to use.
+  string manifest = 1;
+
+  // Remote manifest repository.
+  string remote = 2;
+
+  // Mapping from target arch to fint parameter file path. Each entry is used
+  // to run `gn gen` and dump the GN args, and the results from all entries are
+  // combined into a single docs/gen/build_arguments.md file. The key is only
+  // used to name the step.
+  map<string, string> fint_params_paths = 3;
+}

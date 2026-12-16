@@ -1,0 +1,58 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.clang_trigger;
+
+message InputProperties {
+  // List of toolchain builders to query.
+  repeated string input_builders = 1;
+
+  // Build bucket of the input builders.
+  string input_builder_bucket = 2;
+
+  // Names of builders to trigger (in the current build's project) at the
+  // newest commit on which all input_builders passed.
+  repeated string triggers = 3;
+
+  // Bucket of the builders in `triggers`. Also used to search for existing
+  // builds of those builders.
+  string bucket = 4;
+
+  // Git repository URL. Only used if the build has no input gitiles commit.
+  string repo = 5;
+
+  // Git repository URL, used if `repo` is unset. Only used if the build has no
+  // input gitiles commit.
+  string remote = 6;
+
+  // Git revision to read commit history from. Defaults to `ref`. Only used if
+  // the build has no input gitiles commit.
+  string revision = 7;
+
+  // Git ref. Defaults to "refs/heads/main". Only used if the build has no
+  // input gitiles commit.
+  string ref = 8;
+
+  // Delay in seconds between polls while waiting for triggered builds.
+  int32 interval_secs = 9;
+
+  // Time in seconds to wait for the triggered builds to end.
+  int32 timeout_secs = 10;
+
+  // Set to true to require the input_builders to have passed at exactly the
+  // same revision. Otherwise, the commit is chosen using the repo's commit
+  // history.
+  bool exact_match = 11;
+
+  // Number of days back to search for input_builders builds and existing
+  // builds of `triggers`. Defaults to 1.
+  int32 start_time_delta_days = 12;
+
+  // If false, skip triggering if any build of `triggers` already exists at
+  // the candidate commit, regardless of status. If true, trigger each builder
+  // in `triggers` that has no successful build at the candidate commit.
+  bool retrigger_on_failures = 13;
+}

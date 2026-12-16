@@ -1,0 +1,92 @@
+// Copyright 2020 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.sdk;
+
+import "recipe_modules/fuchsia/fxt/options.proto";
+import "recipe_modules/fuchsia/presubmit_util/options.proto";
+
+// InputProperties fully describes how to execute an SDK task.
+message InputProperties {
+  // GCS bucket to upload the core SDK archive and product bundle metadata to.
+  // Also used as the bucket for external and FXT tests.
+  string gcs_bucket = 1;
+
+  // Name to assign to the core SDK, e.g. "core". Used in the core SDK's GCS
+  // archive name and CIPD package name. Not used for the Bazel SDK.
+  string sdk_name = 2;
+
+  // CIPD package root to upload the SDK to. Package names under this root are
+  // also used as package override keys when no CIPD ref is set.
+  string cipd_root = 3;
+
+  // Images to accompany the SDK. Each builder is launched as a subbuild and
+  // its product bundle metadata is uploaded alongside the SDK.
+  repeated CompanionImage companion_images = 4;
+
+  // Product bundle names to fetch metadata for from the companion image
+  // builders. Only used if companion_images is set.
+  repeated string product_bundles = 5;
+
+  message CompanionImage {
+    // Name of the image when referred to in the SDK.
+    // Currently unused by the recipe.
+    string name = 1;
+
+    // Name of the builder generating the image.
+    string builder = 2;
+  }
+
+  // Presubmit options for testing in external infrastructures. External tests
+  // only run if this is set.
+  recipe_modules.fuchsia.presubmit_util.Options external_testing = 6;
+
+  message FuchsiaToolOverrides {
+    // The name of the tool as it appears in tool_paths.json in the fuchsia
+    // build.
+    string tool_name = 1;
+
+    // The name of the CIPD package that the tool should override. Any
+    // "${platform}" substring is replaced with the current CIPD platform.
+    string cipd_pkg_name = 2;
+  }
+
+  // At most one SDK override mechanism is used for external tests, checked in
+  // this order: use_package_overrides, use_gclient_variables,
+  // override_config_file.
+  message SDKOverrideConfigs {
+    // Whether to use package_overrides.json to override the SDK.
+    bool use_package_overrides = 1;
+
+    // Whether to use gclient variables to override the SDK.
+    bool use_gclient_variables = 2;
+
+    // Path of a file in the downstream repo whose contents are replaced with
+    // the GCS path (gs://<gcs_bucket>/<prefix>) of the new SDK.
+    string override_config_file = 3;
+
+    // The tools from the fuchsia build to add to the package overrides. Applies
+    // regardless of the override mechanism above.
+    repeated FuchsiaToolOverrides tool_overrides = 4;
+  }
+
+  // Configurations for overriding the SDK in external infrastructures.
+  SDKOverrideConfigs sdk_override_configs = 7;
+
+  // FXT testing options. FXT tests only run if at least one of tap_projects,
+  // guitar_config, or piper_presubmit is set.
+  recipe_modules.fuchsia.fxt.Options fxt_options = 8;
+
+  // The name of the Bazel SDK built by the subbuild, which determines the CIPD
+  // package it's uploaded to. Must be one of "final_fuchsia_sdk",
+  // "google_bazel_sdk", or "pdk_sdk" if a Bazel SDK is built.
+  string bazel_sdk_name = 9;
+
+  // Extra downstream tests to trigger through tryjobs. Only used if
+  // external_testing is set, and only supported for downstream projects that
+  // specify tryjobs.
+  repeated string extra_downstream_tests = 10;
+}

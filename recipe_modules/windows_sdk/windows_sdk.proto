@@ -1,0 +1,20 @@
+// Copyright 2023 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipe_modules.fuchsia.windows_sdk;
+
+message InputProperties {
+  // Path to a preinstalled Windows SDK. If set, the SDK is used from this
+  // directory and no CIPD package is installed. If unset, the SDK is installed
+  // from CIPD into the "windows_sdk" cache directory.
+  string sdk_dir = 1;
+  // CIPD package to install the SDK from. Ignored if `sdk_dir` is set. Defaults
+  // to "fuchsia_internal/third_party/sdk/windows".
+  string cipd_package = 2;
+  // Version of `cipd_package` to install. Ignored if `sdk_dir` is set. Defaults
+  // to a pinned version hardcoded in the module.
+  string cipd_version = 3;
+}

@@ -1,0 +1,25 @@
+[
+  {
+    "cmd": [],
+    "name": "check inputs",
+    "~followup_annotations": [
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "check inputs.missing project or package input",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@at least one of `project` or `packages` must be specified@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "failure": {
+      "failure": {},
+      "humanReason": "Step('check inputs.missing project or package input') (retcode: 0)"
+    },
+    "name": "$result"
+  }
+]

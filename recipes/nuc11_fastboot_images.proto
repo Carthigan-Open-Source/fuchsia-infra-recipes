@@ -1,0 +1,17 @@
+// Copyright 2025 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.nuc11_fastboot_images;
+
+message InputProperties {
+  // Path to fint params file.
+  string fint_params_path = 1;
+  // Jiri manifest to use.
+  string manifest = 2;
+  // Remote manifest repository. Also recorded as the source repository in the
+  // metadata of the uploaded CIPD packages.
+  string remote = 3;
+}

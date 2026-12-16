@@ -1,0 +1,102 @@
+[
+  {
+    "cmd": [
+      "echo",
+      "reported_step_test"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "proj:realm"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/inv",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "echo",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@test@This is a test log@@@",
+      "@@@STEP_LOG_END@test@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "rdb",
+      "stream",
+      "--",
+      "python3",
+      "RECIPE_MODULE[fuchsia::reported_step]/resources/resultdb.py",
+      "{\n  \"status_v2\": \"PASSED\",\n  \"summary_html\": \"<ul><li><a href=\\\"https://cr-buildbucket.appspot.com/log/0/echo?log=test\\\" target=\\\"_blank\\\">test</a></li>\\n<li><a href=\\\"https://cr-buildbucket.appspot.com/log/0/echo?log=stdout\\\" target=\\\"_blank\\\">stdout</a></li></ul>\",\n  \"test_id\": \"echo_test_id\"\n}"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "proj:realm"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/inv",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "echo - upload to resultdb"
+  },
+  {
+    "cmd": [
+      "echo",
+      "reported failed step"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "proj:realm"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/inv",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "raising step",
+    "~followup_annotations": [
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "rdb",
+      "stream",
+      "--",
+      "python3",
+      "RECIPE_MODULE[fuchsia::reported_step]/resources/resultdb.py",
+      "{\n  \"failure_reason\": {\n    \"kind\": \"ORDINARY\"\n  },\n  \"status_v2\": \"FAILED\",\n  \"summary_html\": \"<ul><li><a href=\\\"https://cr-buildbucket.appspot.com/log/0/raising step?log=stdout\\\" target=\\\"_blank\\\">stdout</a></li></ul>\",\n  \"test_id\": \"raising_step_id\"\n}"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": "proj:realm"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/inv",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "raising step - upload to resultdb"
+  },
+  {
+    "failure": {
+      "failure": {},
+      "humanReason": "test failing step"
+    },
+    "name": "$result"
+  }
+]

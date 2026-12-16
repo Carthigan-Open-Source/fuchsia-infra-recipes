@@ -1,0 +1,29 @@
+// Copyright 2026 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.lease_infra_device;
+
+message InputProperties {
+  reserved "bot_id";
+
+  // REQUIRED. The device type to lease. Must be one of the allowed device
+  // types (currently only "Iris"). Still required and validated when
+  // target_bot_id is set, but then it's not used as a Swarming dimension.
+  string device_type = 1;
+  // The duration of the lease in minutes. Default and max is 60. Must not be
+  // negative.
+  int32 lease_duration_minutes = 2;
+  // DEPRECATED: Ignored. Devices are always leased from fuchsia.tests.lease.
+  string pool = 3;
+  // REQUIRED. The service account the Swarming lease task runs as. Must be a
+  // GCP service account email ending in ".gserviceaccount.com".
+  string service_account = 4;
+  // REQUIRED. The ssh public key to use for the lease.
+  string public_key = 5;
+  // The Swarming bot ID to lease. If set, the lease targets this bot by ID
+  // instead of selecting any bot with a matching device_type.
+  string target_bot_id = 6;
+}

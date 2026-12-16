@@ -1,0 +1,25 @@
+// Copyright 2023 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.shac;
+
+message InputProperties {
+  // Remote repository.
+  string remote = 1;
+
+  // Optional bootstrap script to run to download additional dependencies.
+  // Should be a relative path to an executable within the checkout.
+  string bootstrap_step = 2;
+
+  // Relative path to a shac executable within the checkout. If unset, shac will
+  // be installed from CIPD at the version pinned in
+  // recipes/shac.resources/cipd.ensure.
+  string shac_path = 3;
+
+  // Whether to also run `shac test` to execute the repo's `*_test.star`
+  // Starlark tests.
+  bool run_tests = 4;
+}

@@ -1,0 +1,17 @@
+// Copyright 2021 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.no_op;
+
+import "go.chromium.org/luci/buildbucket/proto/common.proto";
+
+message InputProperties {
+  // Text to emit in the build summary.
+  string summary_markdown = 1;
+
+  // Status that the build should exit with. Default is SUCCESS.
+  buildbucket.v2.Status build_status = 2;
+}

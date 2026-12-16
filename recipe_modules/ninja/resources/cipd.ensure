@@ -1,0 +1,17 @@
+# Copyright 2023 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+# Syntax: https://godoc.org/go.chromium.org/luci/cipd/client/cipd/ensure
+
+$VerifiedPlatform linux-amd64
+$VerifiedPlatform linux-arm64
+$VerifiedPlatform mac-amd64
+$VerifiedPlatform mac-arm64
+$VerifiedPlatform windows-amd64
+
+$ResolvedVersions cipd.resolved
+
+$ParanoidMode CheckPresence
+
+fuchsia/third_party/ninja/${platform} git_revision:dff096acae2ae991d7eba324983c9455fe68dd87

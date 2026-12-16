@@ -1,0 +1,29 @@
+// Copyright 2026 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.dev_prod_safety;
+
+message InputProperties {
+  // Significance threshold for Benjamini-Hochberg FDR (default 0.05).
+  double alpha = 1;
+
+  // Dry run mode, for the CQ tryjob: do not write to BigQuery, and show
+  // anomalies as a warning instead of failing the build.
+  bool dry_run = 2;
+
+  // Destination BigQuery project for anomaly upload. Required unless dry_run.
+  string dest_bigquery_project = 3;
+
+  // Destination BigQuery dataset for anomaly upload. Required unless dry_run.
+  string dest_bigquery_dataset = 4;
+
+  // Destination BigQuery table for anomaly upload. Required unless dry_run.
+  string dest_bigquery_table = 5;
+
+  // Size of the telemetry window, in hours (default 72). A larger window
+  // gives more statistical power, but it clears a fixed failure later.
+  int32 lookback_hours = 6;
+}

@@ -1,0 +1,35 @@
+// Copyright 2025 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+syntax = "proto3";
+
+package recipe_modules.fuchsia.bisector;
+
+message Commit {
+  // Full git commit hash.
+  string hash = 1;
+  // Author email address.
+  string author = 2;
+  // First line of the commit message.
+  string first_line = 3;
+}
+
+message InputProperties {
+  // Set to true to expose to recipes that they are being launched by this module.
+  bool enabled = 1;
+
+  // Full details about the commit the bisector is using to trigger the build:
+  // the repository URL, the branch name (without "refs/heads/"), and the
+  // commit hash.
+  string remote = 2;
+  string branch = 3;
+  string commit = 4;
+
+  // If this bisector-triggered build fails, then one of these commits is likely
+  // responsible for the original failure.
+  repeated Commit failing_blamelist = 5;
+
+  // If this bisector-triggered build passes, then one of these commits is likely
+  // responsible for the original failure.
+  repeated Commit passing_blamelist = 6;
+}

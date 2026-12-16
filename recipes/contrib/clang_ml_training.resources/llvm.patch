@@ -1,0 +1,12 @@
+diff --git a/clang/cmake/caches/Fuchsia-stage2.cmake b/clang/cmake/caches/Fuchsia-stage2.cmake
+index 3d4d71a680d9..95068a2fa947 100644
+--- a/clang/cmake/caches/Fuchsia-stage2.cmake
++++ b/clang/cmake/caches/Fuchsia-stage2.cmake
+@@ -459,7 +459,6 @@ set(LLVM_TOOLCHAIN_TOOLS
+   llvm-libtool-darwin
+   llvm-lipo
+   llvm-ml
+-  llvm-mt
+   llvm-nm
+   llvm-objcopy
+   llvm-objdump

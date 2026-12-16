@@ -1,0 +1,20 @@
+// Copyright 2020 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.buildbucket_trigger;
+
+message InputProperties {
+  // List of builders to trigger. Builders are in the same project and bucket
+  // as the current build.
+  repeated string builders = 1;
+
+  // Delay in seconds between requests when waiting for the builds to end.
+  // Defaults to 60 if unset.
+  int32 interval = 2;
+
+  // Time in seconds to wait for the builds to end. Defaults to 3600 if unset.
+  int32 timeout = 3;
+}

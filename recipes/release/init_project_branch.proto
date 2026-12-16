@@ -1,0 +1,31 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.release.init_project_branch;
+
+message InputProperties {
+  // Name of branch to create. Must start with "releases/". The branch must
+  // already exist in the integration repo at `remote`; its HEAD is checked out
+  // to determine the revision of each project to branch from.
+  string target_branch = 1;
+
+  // Enable dry run mode: do not modify anything remotely.
+  bool dryrun = 2;
+
+  // Integration repo remote to check out. May be an sso:// URL.
+  string remote = 3;
+
+  // Remote integration manifest name.
+  string manifest = 4;
+
+  // Integration project name.
+  string project = 5;
+
+  // Jiri names of projects for which the branch should be created. Each
+  // branch is created at the project's revision pinned in the integration
+  // checkout of `target_branch`.
+  repeated string projects = 6;
+}

@@ -1,0 +1,31 @@
+[
+  {
+    "cmd": [],
+    "name": "wrapped step",
+    "~followup_annotations": [
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "check for correlated failures",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@num_autocorrelator_findings@0@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "check for correlated failures.check try",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@no triggering gerrit_changes, skipping checks@@@"
+    ]
+  },
+  {
+    "failure": {
+      "failure": {},
+      "humanReason": "Step('wrapped step') (retcode: 0)"
+    },
+    "name": "$result"
+  }
+]

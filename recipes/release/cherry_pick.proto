@@ -1,0 +1,89 @@
+// Copyright 2020 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.release.cherry_pick;
+
+message InputProperties {
+  message ChangeInfo {
+    // Revision to cherry-pick.
+    string revision = 1;
+
+    // Change-Id to cherry-pick.
+    // The corresponding change's latest patchset must match `revision`.
+    string change_id = 2;
+
+    // Change URL. Ignored if set: the recipe overwrites it with a URL computed
+    // from the Gerrit host, `target_project`, and `change_id`.
+    string change_url = 3;
+  }
+
+  // One or more changes to cherry-pick. Required.
+  repeated ChangeInfo changes = 1;
+
+  // Target project to apply cherry-pick(s). Required. If no jiri project with
+  // this name and `target_remote` exists in the checkout, falls back to the
+  // single jiri project whose remote matches `target_remote`, if exactly one
+  // exists.
+  string target_project = 2;
+
+  // Target project's remote, as an https:// URL. Required.
+  // Used to disambiguate projects with the same name. Also used to select an
+  // integration repo from `integration_repo_options`.
+  string target_remote = 3;
+
+  // Name of branch to cherry-pick to. Required. Must be of the form
+  // "releases/<name>" (no further slashes) and must already exist in the
+  // integration repo.
+  string target_branch = 4;
+
+  // Enable dryrun mode: git pushes are run as dry runs and downstream builds
+  // are not looked up.
+  bool dryrun = 5;
+
+  message IntegrationRepo {
+    // Use this integration repository if the target branch matches this regex.
+    // ^ and $ are implicit.
+    string target_branch_regex = 1;
+
+    // Remote integration manifest repository.
+    string remote = 2;
+
+    // Remote integration manifest name.
+    string manifest = 3;
+
+    // Integration project name.
+    string project = 4;
+
+    // The increment to be added to a new candidate version.
+    // {major}.{date}.{release}.{candidate}.
+    // The new candidate is the smallest multiple of this value greater than
+    // the current candidate. Defaults to 1 if unset.
+    int32 candidate_version_increment = 5;
+  }
+
+  // List of potential integration repositories into which commits should be
+  // cherry-picked. The first candidate whose `target_branch_regex` matches the
+  // top-level `target_branch` property, or whose `remote` matches the
+  // top-level `target_remote` property, will be used as the integration repo
+  // in which to cherry-pick the commit. The recipe fails if none match.
+  repeated IntegrationRepo integration_repo_options = 6;
+
+  // Fully-qualified names of downstream builders to display links to, for
+  // builds at the new release revision. Ignored in dryrun mode.
+  repeated string downstream_builders = 7;
+
+  // Gitiles hostnames (e.g. "fuchsia.googlesource.com") whose repositories are
+  // world-public. Pin-update commits for changes from hosts not in this list
+  // are redacted unless the parent repository's host is in `internal_hosts`.
+  // Redaction is disabled when both `public_hosts` and `internal_hosts` are
+  // empty.
+  repeated string public_hosts = 8;
+
+  // Gitiles hostnames whose repositories are internal-only and may receive
+  // unredacted pin-update commit messages regardless of the cherry-picked
+  // change's source host.
+  repeated string internal_hosts = 9;
+}

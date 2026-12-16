@@ -1,0 +1,106 @@
+// Copyright 2023 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.android_artifact_downloader;
+
+// Represents a single artifact file.
+message FileSpec {
+  // The destination at which to install the file in the CIPD package. If unset,
+  // will default to the relative path in the build directory.
+  string destination = 1;
+
+  // Whether the file should be ensured as executable.
+  bool executable = 2;
+}
+
+// Represents an archive of artifacts, or a subset of them.
+message ArchiveSpec {
+  // An optional list of globs to specify a filtered set of paths within the
+  // archive.
+  repeated string files = 1;
+
+  // The path in the archive relative to which the specified files should be
+  // installed in the CIPD package.
+  string root = 2;
+}
+
+// Not an artifact per se, but a specification of a relevant source file to
+// include in the CIPD package. The primary example of this is a LICENSE file.
+// This message specifies a project and it is at the revision of that project
+// associated with the build where the source file will be located.
+message SourceSpec {
+  // The Android project in which to find the source.
+  string project = 1;
+
+  // The destination at which to install the file in the CIPD package. If unset,
+  // will default to the relative path in the repo.
+  string destination = 2;
+}
+
+// Creates a new artifact based on the provided contents.
+//
+// This can be used to generate metadata files e.g. README or LICENSE if there
+// is none available from Android build artifacts or source. Prefer to use one
+// of the other specs to copy existing files from Android whenever possible.
+message ContentsSpec {
+  // The destination at which to install the file in the CIPD package.
+  string destination = 1;
+
+  // The string contents to put in the file.
+  string contents = 2;
+}
+
+// Specifications of which artifacts to download and any transformations.
+message AndroidBuildArtifactSpec {
+  // The target to download the artifact from. Must be unset for `contents`
+  // artifacts.
+  string target = 1;
+
+  // The filepath for the artifact. If the artifact includes the bid this can
+  // be represented as {bid} and will be replaced at target resolution. In the
+  // case of a source artifact, this path is not one in the target artifact
+  // directory but rather the associated git repository. Must be unset for
+  // `contents` artifacts.
+  string file_path = 2;
+
+  // Which CIPD path to upload this artifact to.
+  string cipd_path = 3;
+
+  // The specified artifact.
+  oneof artifact {
+    FileSpec file = 4;
+    ArchiveSpec archive = 5;
+    SourceSpec source = 6;
+    ContentsSpec contents = 7;
+  }
+}
+
+message InputProperties {
+  // The Android branch to download the artifacts from.
+  string git_branch = 1;
+
+  // An array of specifications designating which artifacts to fetch, bundle
+  // and upload to CIPD.
+  repeated AndroidBuildArtifactSpec artifact_specs = 2;
+
+  // If dry_run is enabled, the recipe will force a build (skipping the check
+  // for existing CIPD packages) and upload the packages to CAS instead of CIPD.
+  // Version history is not reported and artifact registration is only
+  // preflighted.
+  bool dry_run = 3;
+
+  // A patch version to add to the `bid` tag of uploaded CIPD packages, in the
+  // form `bid:<patch_version>@<bid>`. If unset or 0, the tag is just
+  // `bid:<bid>`. This version should be incremented whenever making a change to
+  // the `artifact_specs` that should take effect even when the published
+  // artifacts haven't changed.
+  int64 patch_version = 4;
+
+  // If provided, the recipe pulls artifacts from this specific build ID rather
+  // than finding the latest build. The given build ID must contain all
+  // requested `artifact_specs`.
+  int64 build_id = 5;
+}

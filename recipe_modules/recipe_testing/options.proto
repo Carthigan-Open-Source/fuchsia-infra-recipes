@@ -1,0 +1,76 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipe_modules.fuchsia.recipe_testing;
+
+message Project {
+  // Name of the project, e.g., "fuchsia".
+  string name = 1;
+
+  // Include tryjobs with result_visibility COMMENT_LEVEL_RESTRICTED.
+  bool include_restricted = 2;
+
+  // Include tryjobs with any result_visibility other than
+  // COMMENT_LEVEL_RESTRICTED (including unset).
+  bool include_unrestricted = 3;
+
+  // Name of the CQ file. Defaults to "commit-queue.cfg".
+  string cq_config_name = 4;
+
+  // Buckets to exclude from recipe testing. Uses glob-style matching against
+  // the bucket name only (e.g. "try"), not "project/bucket".
+  repeated string excluded_buckets = 5;
+
+  // Builders to exclude from recipe testing. Uses glob-style matching against
+  // the builder name only, not "project/bucket/builder".
+  repeated string excluded_builders = 6;
+
+  // Include tryjobs where the first location filter is not an exclude rule.
+  bool include_path_filtered = 7;
+
+  // Repositories whose presubmit builders should be included. If empty, all
+  // repositories with entries in the CQ config (see `cq_config_name`) will be
+  // considered.
+  //
+  // This is useful for including only repositories considered to be critical
+  // and excluding tryjobs for other repositories that might be less
+  // well-maintained and more likely to cause false rejections.
+  //
+  // Example value: "https://fuchsia.googlesource.com/foo".
+  repeated string included_repos = 8;
+}
+
+message Options {
+  // List of projects to use when searching for tryjobs.
+  repeated Project projects = 1;
+
+  // Launch tryjobs through Buildbucket API instead of led. Tryjobs will be
+  // buildbucket builds either way, this only affects how they're launched.
+  bool use_buildbucket = 2;
+
+  // A single builder to trigger if the "recipes.py" recipe is affected but no
+  // builders are affected, to guarantee that we exercise the full recipe
+  // testing codepath to catch any issues that affect the "recipes.py" recipe
+  // itself. Must be an absolute builder name (in "project/bucket/builder"
+  // form). Required in that case; the build fails an assertion if it's unset.
+  string self_test_builder = 3;
+
+  // If this build is being triggered from a change to this recipe, we need to
+  // explicitly pass a CL. The most recent passing run of the recipes tryjob
+  // could take anywhere from about three to 200 minutes, and the unit-test-only
+  // version does not test much of what this recipe actually does. In that case
+  // we should use a recipe that is used by a slightly more interesting builder.
+  //
+  // Must be a Gerrit CL URL. It's passed to led builds whose recipe is
+  // "recipes".
+  //
+  // Note that this is required if `use_buildbucket` is False and must be unset
+  // if `use_buildbucket` is True (enforced by an assertion). If using
+  // Buildbucket then the top-level recipe testing build can safely be assumed
+  // to already be using the CL under test and so the recipe testing codepath is
+  // being exercised with no need to launch a subbuild.
+  string self_test_cl = 4;
+}

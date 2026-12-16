@@ -1,0 +1,70 @@
+// Copyright 2020 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.release.update_petal;
+
+message InputProperties {
+  // Revision to update to.
+  // Must be paired with `target_project`.
+  // Cannot be used with `version`, `packages`, and `lockfiles`.
+  string revision = 1;
+
+  // Target project to update.
+  // Must be paired with `revision`.
+  // Cannot be used with `version`, `packages`, and `lockfiles`.
+  string target_project = 2;
+
+  // Target project manifest to update.
+  // Can be optionally used to specify an exact manifest if `target_project` is
+  // marked as an optional project and thus not visible to Jiri by default.
+  // If unset, the manifest is determined by querying Jiri for
+  // `target_project`. Only used if `target_project` is set.
+  string target_manifest = 3;
+
+  // CIPD package version to update to.
+  // Must be combined with `packages` and `lockfiles`.
+  // Cannot be used with `revision` and `target_project`.
+  string version = 4;
+
+  // CIPD packages to update.
+  // Must be combined with `version` and `lockfiles`.
+  // Cannot be used with `revision` and `target_project`.
+  repeated string packages = 5;
+
+  // Lockfiles to update in ${manifest}=${lockfile} format. Paths are relative
+  // to the root of `roll_project`.
+  // Must be combined with `version` and `packages`.
+  // Cannot be used with `revision` and `target_project`.
+  repeated string lockfiles = 6;
+
+  // Name of branch to update. Must start with "releases/" and must already
+  // exist in `remote`. The CL is uploaded against this branch of
+  // `roll_project`.
+  string target_branch = 7;
+
+  // Enable dryrun mode: make the local edits but do not upload a CL.
+  bool dryrun = 8;
+
+  // Integration project name.
+  string project = 9;
+
+  // Remote integration manifest name.
+  string manifest = 10;
+
+  // Remote integration manifest repository.
+  string remote = 11;
+
+  // Bug to reference in commit message. Required.
+  string bug = 12;
+
+  // Reviewer email to assign to the generated CL. The CL is never submitted
+  // automatically.
+  string reviewer = 13;
+
+  // The project to roll the target project/packages into if different from the
+  // integration project. Defaults to `project`.
+  string roll_project = 14;
+}

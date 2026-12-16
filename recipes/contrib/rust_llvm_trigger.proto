@@ -1,0 +1,72 @@
+// Copyright 2025 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.rust_llvm_trigger;
+
+enum BuildSetMode {
+  // Use the LLVM repo and revision as the triggered builds' gitiles commit.
+  LLVM = 0;
+  // Use the Rust repo and revision as the triggered builds' gitiles commit.
+  RUST = 1;
+}
+
+message InputProperties {
+  // List of rust toolchain builders to query. Only used if `rust_revision` is
+  // unset; the newest commit that is green on all of them is used.
+  repeated string input_rust_builders = 1;
+
+  // Build bucket of the input rust builders.
+  string input_rust_builder_bucket = 2;
+
+  // How many days back to look when searching for green input builds and
+  // already-scheduled triggered builds. Defaults to 1 if unset.
+  int32 start_time_delta_days = 3;
+
+  // List of LLVM Toolchain builders to query. Only used if `llvm_revision` is
+  // unset; the newest commit that is green on all of them is used.
+  repeated string input_llvm_builders = 4;
+
+  // Build bucket of the input clang builders.
+  string input_llvm_builder_bucket = 5;
+
+  // Names of the builders to trigger. Builds are skipped if one of these
+  // builders already ran with the same rust and LLVM revisions within
+  // `start_time_delta_days`.
+  repeated string triggers = 6;
+
+  // Bucket for builders to trigger.
+  string bucket = 7;
+
+  // URL for RUST git repo. Passed to triggered builds as the `remote`
+  // property.
+  string rust_repo = 8;
+
+  // URL for LLVM git repo. Passed to triggered builds as the
+  // `llvm_repository` property. If unset, the host and project of this
+  // build's input gitiles commit are used for querying LLVM history and for
+  // the buildset tag.
+  string llvm_repo = 9;
+
+  // LLVM revision to use. If unset, the newest commit that is green on all
+  // `input_llvm_builders` is used. If "integration", the revision of the
+  // clang CIPD package's "integration" ref is used.
+  string llvm_revision = 10;
+
+  // Interval in seconds between polls while waiting for triggered builds.
+  int32 interval_secs = 11;
+
+  // Time in seconds to wait for the triggered builds to end.
+  int32 timeout_secs = 12;
+
+  // Rust revision to use. If unset, the newest commit that is green on all
+  // `input_rust_builders` is used. If "integration", the revision of the
+  // rust CIPD package's "integration" ref is used.
+  string rust_revision = 13;
+
+  // Determine which gitiles commit and buildset to
+  // send to triggered builder.
+  BuildSetMode build_set_mode = 14;
+}

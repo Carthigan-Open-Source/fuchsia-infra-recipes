@@ -1,0 +1,57 @@
+// Copyright 2021 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.clang_ml_training;
+
+enum TrainingMode {
+  // Reinforcement learning (PPO), starting from the warmstart model.
+  RL = 0;
+  // Evolution strategies (blackbox learner).
+  ES = 1;
+}
+
+message InputProperties {
+  // Manifest project name.
+  string project = 1;
+
+  // Jiri manifest to use.
+  string manifest = 2;
+
+  // Manifest project remote.
+  string remote = 3;
+
+  // Project revision. If unset, defaults to the head of
+  // refs/heads/releases/canary on `remote`.
+  string revision = 4;
+
+  // Mapping from target arch to fint parameter file path, relative to the
+  // checkout root. The arch name is used as the build directory name
+  // (out/<arch>) and corpus subdirectory. Used to build the training corpus
+  // (unless `cas_corpus` is set) and to build Fuchsia for evaluation (unless
+  // `skip_evaluation` is set).
+  map<string, string> fint_params_paths = 5;
+
+  // Number of training iterations. In RL mode this sets
+  // train_eval.num_policy_iterations (trainer default if unset); in ES mode
+  // this sets BlackboxLearnerConfig.total_steps (defaults to 100 if unset).
+  int32 num_iterations = 6;
+
+  // CAS digest of an existing corpus. If set, the corpus is downloaded
+  // instead of being built from Fuchsia.
+  string cas_corpus = 7;
+
+  // Skip rebuilding LLVM with the trained AOT inliner model and building
+  // Fuchsia with it after training. The trained policy is still evaluated on
+  // the corpus.
+  bool skip_evaluation = 8;
+
+  // LLVM revision to build Clang from. If unset, uses the revision of the
+  // Clang prebuilt pinned in the Fuchsia checkout.
+  string clang_revision = 9;
+
+  // Training mode to train the inliner model. Defaults to RL.
+  TrainingMode training_mode = 10;
+}

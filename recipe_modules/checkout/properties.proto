@@ -1,0 +1,85 @@
+// Copyright 2021 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+syntax = "proto3";
+
+package recipe_modules.fuchsia.checkout;
+
+import "go.chromium.org/luci/buildbucket/proto/common.proto";
+
+message InputProperties {
+  // Gitiles commit to checkout. This will replace the gitiles_commit in
+  // `api.buildbucket.build.input`. Ignored unless `host` is set.
+  //
+  // This will be set in the case that the build input commit is tracking a
+  // different repo than the one we want to checkout (as in the fuchsia builds
+  // launched by the toolchain recipes).
+  buildbucket.v2.GitilesCommit gitiles_commit = 1;
+
+  // Whether to respect a Gitiles commit when set alongside a Gerrit change.
+  //
+  // When the build input has a Gerrit change, the base manifest revision is
+  // resolved to the head of the change's target branch whenever this is unset
+  // or the build input has no Gitiles commit (with an ID). Either way, a
+  // Gitiles commit in the manifest repo takes precedence over that resolved
+  // revision. So this only matters when the Gitiles commit is in a different
+  // repo, in which case setting it makes the base manifest revision fall back
+  // to the head of the default branch instead of the change's target branch.
+  bool respect_gitiles_commit_with_gerrit_change = 2;
+
+  // Whether to cherry-pick patches.
+  //
+  // By default (when this property is false), applying a Git commit from a
+  // Gerrit CL to a checkout will be done using "git rebase". When this
+  // property is true, this will instead be done using "git cherry-pick".
+  //
+  // Enabling this flag is useful for applying a commit onto an older
+  // revision. Rebasing does not work for the use case of applying a commit
+  // based on a newer revision R2 to an older revision R1, because it would
+  // also apply all the commits from R1 to R2 and hence reset the checkout to
+  // be based on revision R2. See https://fxbug.dev/87199 for more context.
+  //
+  // When a CL sits atop unsubmitted parent CLs in Gerrit, cherry-picking
+  // applies those unsubmitted parents in bottom-up order before the CL itself.
+  // Parents that have already been submitted are not applied, even if they are
+  // newer than the checked-out revision.
+  bool cherry_pick_patches = 3;
+
+  // A custom prebuilt to download into
+  // `<checkout>/prebuilt/third_party/<name>/custom` after the checkout is
+  // populated. If neither cas_digest nor cipd_version is set, nothing is
+  // downloaded.
+  message CustomCheckout {
+    // CAS digest (used in production).
+    //
+    // Overrides cipd_version. We must allow supplying both so that the
+    // toolchain canary builder can pull the latest CIPD package by default, but
+    // a CAS package on builds triggered by the toolchain build itself. There
+    // is no way for a triggered build to "unset" a field set on the builder.
+    string cas_digest = 1;
+
+    // CAS instance corresponding to the CAS digest. Only used if cas_digest is
+    // set. If unset, the default CAS instance is used.
+    string cas_instance = 2;
+
+    // CIPD version string of the `fuchsia/<package>/${platform}` CIPD package
+    // (e.g. `fuchsia/third_party/clang/${platform}`). Ignored if cas_digest is
+    // set.
+    string cipd_version = 3;
+  }
+
+  // clang toolchain used to build fuchsia.
+  CustomCheckout clang_toolchain = 4;
+
+  // gcc toolchain used to build fuchsia.
+  CustomCheckout gcc_toolchain = 5;
+
+  // QEMU used to test fuchsia.
+  CustomCheckout qemu = 6;
+
+  // rustc toolchain used to build fuchsia.
+  CustomCheckout rust_toolchain = 7;
+
+  // PGO profile used to build fuchsia.
+  CustomCheckout pgo_profile = 8;
+}

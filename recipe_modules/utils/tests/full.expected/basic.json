@@ -1,0 +1,27 @@
+[
+  {
+    "cmd": [],
+    "name": "step to retry"
+  },
+  {
+    "cmd": [],
+    "name": "step to retry (2)"
+  },
+  {
+    "cmd": [],
+    "name": "failing step to retry",
+    "~followup_annotations": [
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "failing step to retry (2)",
+    "~followup_annotations": [
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "name": "$result"
+  }
+]

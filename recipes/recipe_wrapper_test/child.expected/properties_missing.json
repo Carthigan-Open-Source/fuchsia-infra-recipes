@@ -1,0 +1,9 @@
+[
+  {
+    "failure": {
+      "failure": {},
+      "humanReason": "checks failed: recipe_wrapper didn't forward the expected properties"
+    },
+    "name": "$result"
+  }
+]

@@ -1,0 +1,26 @@
+// Copyright 2026 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipe_modules.fuchsia.linux_sdk;
+
+// Module input properties for `linux_sdk`.
+//
+// Only applies on Linux hosts; on non-Linux hosts `linux_sdk` is a no-op.
+// When set, these properties override the sysroot for every `linux_sdk` user
+// in the build (including recipe modules such as `go`).
+//
+// `cipd_package` and `cipd_version` must either both be set or both be left
+// unset. Leaving both unset uses the default pinned sysroot in
+// `resources/cipd.ensure`; setting only one fails the build.
+message InputProperties {
+  // CIPD package to install the Linux sysroot from (e.g.
+  // "fuchsia/third_party/sysroot/bionic"). Must be set together with
+  // `cipd_version`.
+  string cipd_package = 1;
+  // CIPD version (tag, ref, or instance ID) of `cipd_package` to install
+  // (e.g. "git_revision:..."). Must be set together with `cipd_package`.
+  string cipd_version = 2;
+}

@@ -1,0 +1,27 @@
+// Copyright 2021 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.jq;
+
+message InputProperties {
+  // If set, don't publish jq to CIPD after building; upload the install
+  // directory to CAS instead. Also skips the check for an existing up-to-date
+  // CIPD package.
+  bool dry_run = 1;
+
+  // Minimum age (in days) a commit must bake before building and publishing.
+  // Serves as a supply-chain security buffer for third-party code. Can be set
+  // to 0 via Buildbucket or Led property overrides for urgent CVE mitigations.
+  // If 0 or unset, no baking delay is applied: the checked-out HEAD is built
+  // and uploaded unconditionally, without checking CIPD for an existing
+  // package.
+  int32 min_baking_delay_days = 2;
+
+  // Forces compilation and upload even if a CIPD package matching the search tag
+  // (typically git_revision) is already registered. Only has an effect when
+  // min_baking_delay_days > 0, since the up-to-date check is skipped otherwise.
+  bool force_build = 3;
+}

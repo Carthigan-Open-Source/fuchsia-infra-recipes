@@ -1,0 +1,124 @@
+// Copyright 2023 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.clang_toolchain;
+
+import "google/protobuf/struct.proto";
+
+// LTO mode for the (second stage) toolchain build.
+enum LTOMode {
+  // LTO disabled.
+  FALSE = 0;
+  // Full LTO.
+  FULL = 1;
+  // ThinLTO.
+  THIN = 2;
+}
+
+message InputProperties {
+  // Git repository URL. Defaults to
+  // "https://llvm.googlesource.com/llvm-project".
+  string remote = 1;
+
+  // Git revision to check out if the build has no input gitiles commit.
+  // Defaults to "refs/heads/main".
+  string revision = 2;
+
+  // CIPD platform for the target (e.g. "linux-amd64"). Defaults to the host
+  // platform. If it differs from the host platform, the toolchain is
+  // cross-compiled.
+  string platform = 3;
+
+  // Do a 2-stage build. On builds that aren't cross-compiled, on linux-amd64
+  // and mac-arm64 hosts, this also enables PGO.
+  bool do_2stage = 4;
+
+  // LTO mode.
+  LTOMode lto_mode = 5;
+
+  // Enable LLD linker (LLVM_ENABLE_LLD) for the (second stage) build.
+  bool enable_lld = 6;
+
+  // Does not control whether RBE is used; the build always uses RBE if it is
+  // supported on the bot. If true, suppresses triggering `builders` and
+  // `tot_builders`.
+  bool use_rbe = 7;
+
+  // Enable assertions.
+  bool enable_assertions = 8;
+
+  // Enable backtraces.
+  bool enable_backtraces = 9;
+
+  // Upload package to CIPD as fuchsia/third_party/clang/<platform>. Only
+  // happens if the build and tests succeed.
+  bool upload_package = 10;
+
+  // GCS Bucket for uploading build log, traces, and crash reproducers.
+  // Defaults to "fuchsia-artifacts".
+  string artifact_gcs_bucket = 11;
+
+  // Mapping from target platform name to list of builders to trigger to build
+  // Fuchsia at refs/heads/releases/canary with the new toolchain (Format:
+  // '<project>/<trigger name>'). Ignored if `use_rbe` is set or the target
+  // platform is linux-arm64 or windows-amd64.
+  map<string, google.protobuf.ListValue> builders = 12;
+
+  // Mapping from target platform name to list of builders to trigger that
+  // build tip of tree Fuchsia (refs/heads/main), in the same format and under
+  // the same conditions as `builders`.
+  map<string, google.protobuf.ListValue> tot_builders = 13;
+
+  // List of revisions to revert before building Clang.
+  repeated string reverts = 14;
+
+  // Enable LLDB build. Unused.
+  bool enable_lldb = 15;
+
+  // Mapping from platform name to list of LLDB builders to trigger. Only used
+  // for builds that aren't cross-compiled. Builders are scheduled in the
+  // current build's bucket (with any ".shadow" suffix removed).
+  map<string, google.protobuf.ListValue> lldb_builders = 16;
+
+  // Mapping from platform name to list of Rust toolchain builders to trigger.
+  // Only used for builds that aren't cross-compiled. Builders are scheduled in
+  // the same bucket as `lldb_builders`.
+  map<string, google.protobuf.ListValue> rust_builders = 17;
+
+  // CAS digest for the ml_inliner model. If set, overrides the model fetched
+  // from CIPD.
+  string ml_inliner_cas_digest = 18;
+
+  // If nonempty, value for LLVM_USE_SANITIZER.
+  string use_sanitizer = 19;
+
+  // Mapping from target platform name to list of toolchain builder names to
+  // schedule after a successful toolchain build.
+  map<string, google.protobuf.ListValue> next_stage_toolchain_builders = 20;
+
+  // Builders bucket of the toolchain builders to trigger. If empty, the
+  // current build's bucket is used.
+  string next_stage_toolchain_builders_bucket = 21;
+
+  // Minimum age (in days) a commit must bake before building and publishing.
+  // Serves as a supply-chain security buffer for third-party code. Can be set
+  // to 0 via Buildbucket or Led property overrides for urgent CVE mitigations.
+  // Currently unused by the recipe.
+  int32 min_baking_delay_days = 22;
+
+  // Forces compilation and upload even if a CIPD package matching the search tag
+  // (typically git_revision) is already registered. Currently unused by the
+  // recipe.
+  bool force_build = 23;
+
+  // If set, keep going after a build failure: pass `-k0` to the (first stage)
+  // ninja build so that everything not depending on the failed target is still
+  // built, and run the tests even if the build failed. Install, upload and
+  // triggering of downstream builders are still skipped if the build failed,
+  // and the build still fails with the build step's failure (the step that
+  // failed first) even if the tests fail too.
+  bool continue_after_failure = 24;
+}

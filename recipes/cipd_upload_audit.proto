@@ -1,0 +1,15 @@
+// Copyright 2026 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.cipd_upload_audit;
+
+import "recipe_modules/fuchsia/cipd_upload_audit/options.proto";
+
+message InputProperties {
+  // Which CIPD prefixes to audit, passed straight to the cipd_upload_audit
+  // recipe module. Required: the build fails if `prefixes` is empty.
+  recipe_modules.fuchsia.cipd_upload_audit.Options cipd_upload_audit_options = 1;
+}

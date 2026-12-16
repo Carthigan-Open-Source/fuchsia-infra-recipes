@@ -1,0 +1,36 @@
+// Copyright 2026 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.bad_devices;
+
+message InputProperties {
+  // Deprecated: use dest_bigquery_project instead. Still used as the
+  // destination project if dest_bigquery_project is unset.
+  string bigquery_project = 1 [deprecated = true];
+
+  // Telemetry lookback window in days (default 30).
+  int32 lookback_days = 2;
+
+  // Dry run mode: skip uploading detected anomalies to BigQuery.
+  bool dry_run = 3;
+
+  // Significance threshold for Benjamini-Hochberg FDR (default 0.05).
+  float alpha = 4;
+
+  // Destination BigQuery dataset for anomaly upload (optional). Anomalies are
+  // uploaded only if the destination project, dataset, and table are all set,
+  // dry_run is false, and at least one anomaly was detected.
+  string dest_bigquery_dataset = 5;
+
+  // Destination BigQuery table for anomaly upload (optional). See
+  // dest_bigquery_dataset.
+  string dest_bigquery_table = 6;
+
+  // Destination BigQuery project for anomaly upload (optional). Falls back to
+  // bigquery_project if unset. See dest_bigquery_dataset. Queries always run
+  // in the fuchsia-infra project regardless of this value.
+  string dest_bigquery_project = 7;
+}

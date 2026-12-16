@@ -1,0 +1,35 @@
+// Copyright 2023 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipe_modules.fuchsia.validate_lucicfg;
+
+message Options {
+  // Starlark file paths to validate, relative to the checkout root. Required.
+  repeated string starlark_paths = 1;
+
+  // CIPD ensure file containing the pinned lucicfg tool version, relative to
+  // the root of the remote repository. The ensure file must install lucicfg at
+  // the root of the CIPD directory. If unset, a default lucicfg version pinned
+  // in the recipe module is used.
+  string lucicfg_ensure_file = 2;
+
+  // Relative directory within the checkout containing generated files for all
+  // projects, with one subdirectory per LUCI project. If unset, the config
+  // deployment race condition check is skipped. The check is also skipped
+  // when not running on the "main" branch.
+  string generated_dir = 3;
+
+  // Wrapper script to generate configs instead of using `lucicfg generate
+  // <file>`. Only used in error messages.
+  string generate_script = 4;
+
+  // Maximum total number of attempts (including the first) for the race
+  // condition check. Default: 20.
+  int64 max_attempts = 5;
+
+  // Seconds to wait between race condition check attempts. Default: 60.
+  int64 retry_sleep_secs = 6;
+}

@@ -1,0 +1,101 @@
+// Copyright 2021 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.fuchsia_cipd_roller;
+
+import "google/protobuf/struct.proto";
+import "infra/test_multiplier.proto";
+import "recipe_modules/fuchsia/auto_roller/options.proto";
+
+message InputProperties {
+  // Jiri remote manifest project.
+  string project = 1;
+
+  // Jiri manifest to checkout.
+  string checkout_manifest = 2;
+
+  // Remote manifest repository.
+  string remote = 3;
+
+  // The ref of the remote manifest repository to roll into. If empty,
+  // defaults to main. Also used as `roll_options.upstream_ref` if that is
+  // unset.
+  string remote_ref = 4;
+
+  // Mapping from manifest path (relative to `manifest_project`) to list of
+  // packages that are pinned in that manifest and should be rolled. Package
+  // names may contain CIPD platform variables (e.g. `${platform}`), which are
+  // expanded using the platforms specified in the manifest.
+  map<string, google.protobuf.ListValue> packages_by_manifest = 5;
+
+  // The subset of packages that must have `ref` set on the version being
+  // rolled to. Must be a subset of the packages in `packages_by_manifest`.
+  repeated string packages_requiring_ref = 6;
+
+  // Jiri attribute to match debug symbol packages. Only used if
+  // `preroll_debug_symbol_gcs_buckets` is set. Defaults to "debug-symbols".
+  string debug_symbol_attribute = 7;
+
+  // GCS buckets to upload debug symbols to prior to starting roll.
+  repeated string preroll_debug_symbol_gcs_buckets = 8;
+
+  // GCS buckets to upload debug symbols to after a successful roll. If
+  // specified, preroll_debug_symbol_gcs_buckets is required.
+  repeated string postroll_debug_symbol_gcs_buckets = 9;
+
+  // The list of lockfiles to update in "${manifest}=${lockfile}" format.
+  repeated string lockfiles = 10;
+
+  // Line of text to divide the commit header and body from the footers.
+  string commit_divider = 11;
+
+  // A CIPD tag name common to all packages in `packages_by_manifest` from
+  // which a common version can be extracted. Defaults to "version".
+  string tag = 12;
+
+  // A common CIPD ref to resolve when rolling a set of packages. Defaults to
+  // "latest".
+  string ref = 13;
+
+  // A list of test multipliers to pass into the roll CL's MULTIPLY footer.
+  repeated infra.test_multiplier.TestMultiplier test_multipliers = 14;
+
+  // The max number of days for the packages in a manifest to be older than.
+  // If set and the roller doesn't find new versions to roll for more than
+  // max_stale_days, the roller will fail. If max_stale_days == 0, the roller
+  // will never fail if it has nothing to roll.
+  int32 max_stale_days = 15;
+
+  // General options for creating the roll CL.
+  recipe_modules.fuchsia.auto_roller.Options roll_options = 16;
+
+  // Extra content to include in the roll commit message, e.g. a link to a
+  // playbook or other type of document.
+  string extra_commit_message_content = 17;
+
+  // The allowlisted service account(s) that may have uploaded the package
+  // versions being rolled. If empty, any service account is allowed (but the
+  // uploader must still be a service account).
+  repeated string allowed_package_uploaders = 18;
+
+  // The name of the Jiri project in the checkout that contains the manifests to
+  // update. Defaults to `project`.
+  string manifest_project = 19;
+
+  // Whether or not to use a blobless partial clone (`--filter=blob:none`) for the checkout.
+  //
+  // Useful for manifest repositories (like integration.git): they have deep commit histories
+  // (hundreds of thousands of roller commits) but very small working trees (a few XML files).
+  // Omitting historical blobs significantly speeds up cold-cache clones while jiri update only
+  // needs to fetch a few tiny manifest blobs on demand during git checkout.
+  //
+  // Not safe for platform repositories (like fuchsia.git): they have massive working trees
+  // with tens of thousands of source files. When jiri update runs `git checkout` in the cache
+  // directory, Git attempts to materialize the full working tree, triggering bulk on-demand blob
+  // fetches. Google's internal Git-on-Borg servers (*.googlesource.com) throttle or shed these
+  // massive batch requests due to per-RPC resource quotas, causing the checkout to fail.
+  bool partial_checkout = 20;
+}

@@ -1,0 +1,57 @@
+// Copyright 2026 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.crubit;
+
+message InputProperties {
+  // URL of the git remote for Crubit to clone and build. Defaults to
+  // https://fuchsia.googlesource.com/third_party/github.com/google/crubit.
+  string remote = 1;
+
+  // Git revision for Crubit, used only if the build has no input commit.
+  // Defaults to "refs/heads/main".
+  string revision = 2;
+
+  // The name of the CIPD package to upload the binaries to. Ignored in dry-run
+  // mode.
+  string cipd_package = 3;
+
+  // If true, upload the build outputs to CAS instead of CIPD.
+  bool dry_run = 4;
+
+  // CIPD version of the Rust host toolchain prebuilts. The package's
+  // `git_revisions` tag determines the LLVM revision to check out and the
+  // version at which the Rust host, rustc-dev, and Rust target packages are
+  // installed. Defaults to "integration".
+  string rust_version = 5;
+
+  // CIPD version of the Clang toolchain prebuilts used to compile LLVM and
+  // Crubit. Defaults to "integration".
+  string llvm_version = 6;
+
+  // URL of the git remote for LLVM to clone and build the Clang libraries from.
+  // Defaults to https://llvm.googlesource.com/llvm-project.
+  string llvm_remote = 7;
+
+  // CAS digest of a Rust toolchain to build against instead of a Rust
+  // toolchain from CIPD. Set by rust_toolchain builders that trigger Crubit
+  // builders before their tests run. Requires rust_revision and
+  // llvm_revision.
+  string rust_cas_digest = 8;
+
+  // CAS instance of rust_cas_digest. Defaults to the current CAS instance.
+  string rust_cas_instance = 9;
+
+  // Git revision of the Rust toolchain to build against. Set by
+  // rust_toolchain builders together with llvm_revision. Without
+  // rust_cas_digest, the Rust toolchain is fetched from CIPD at
+  // "git_revisions:<rust_revision>,<llvm_revision>".
+  string rust_revision = 10;
+
+  // Git revision of LLVM that the Rust toolchain was built with. Must be set
+  // together with rust_revision.
+  string llvm_revision = 11;
+}

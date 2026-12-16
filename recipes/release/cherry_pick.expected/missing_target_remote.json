@@ -1,0 +1,13 @@
+[
+  {
+    "cmd": [],
+    "name": "check inputs"
+  },
+  {
+    "failure": {
+      "failure": {},
+      "humanReason": "`target_remote` must be specified"
+    },
+    "name": "$result"
+  }
+]

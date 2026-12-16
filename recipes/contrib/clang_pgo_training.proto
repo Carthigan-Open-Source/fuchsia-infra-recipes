@@ -1,0 +1,27 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.clang_pgo_training;
+
+message InputProperties {
+  // Manifest project name.
+  string project = 1;
+
+  // Jiri manifest to use.
+  string manifest = 2;
+
+  // Manifest project remote.
+  string remote = 3;
+
+  // Project revision.
+  string revision = 4;
+
+  // Mapping from target arch to fint parameter file path, relative to the
+  // checkout root. Fuchsia is built once per entry with the instrumented
+  // Clang to collect profiles; the arch name is used as the build directory
+  // name (out/<arch>).
+  map<string, string> fint_params_paths = 5;
+}

@@ -1,0 +1,84 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+syntax = "proto3";
+
+package recipe_modules.fuchsia.presubmit_util;
+
+message DownstreamProject {
+  // A human-readable short name for this external presubmit; used for display
+  // purposes in nested LUCI substeps. Defaults to `gerrit_project`, or to the
+  // number of tryjobs if that is also unset.
+  string name = 1;
+
+  // Gerrit (review) hostname to test against, e.g.
+  // "fuchsia-review.googlesource.com". Must be set if and only if
+  // `gerrit_project` is set.
+  string gerrit_host = 2;
+
+  // Gerrit project to test against. Must be set if and only if `gerrit_host`
+  // is set.
+  string gerrit_project = 3;
+
+  // Builder names of tryjobs to orchestrate. If set, these tryjobs are
+  // triggered directly via Buildbucket and collected. If unset, presubmit is
+  // instead triggered on the CL via a Gerrit label and the recipe waits for
+  // its result.
+  repeated string tryjobs = 4;
+
+  // Alternate Gerrit hostname for the Gerrit change passed to triggered
+  // tryjobs, as they may be registered under a different host. Defaults to
+  // `gerrit_host`. Only applies if `tryjobs` is set.
+  string tryjobs_gerrit_host = 5;
+
+  // Create the CL against this ref. Only applies when a CL is created from
+  // file edits (not when using `update_script` or `change_number`).
+  string ref = 6;
+
+  // Gerrit label to check for presubmit status when waiting for presubmit.
+  // Only applies if `tryjobs` is unset. If unset, the cl-util tool's default
+  // is used.
+  string presubmit_status_gerrit_label = 7;
+
+  // Script to run to update the upstream version in the downstream repository,
+  // see go/fuchsiahugger. The path is relative to the root of the downstream
+  // checkout. If set, `gerrit_host` and `gerrit_project` must be set, and a CL
+  // is created from the script's changes.
+  string update_script = 8;
+
+  // Gerrit label that triggers relevant presubmit, set to 1 on the CL.
+  // Defaults to "Commit-Queue". When used with `update_script`, Commit-Queue
+  // is also set to 0 on the created CL.
+  string presubmit_trigger_label = 9;
+
+  // Change number of an existing CL to test instead of creating a new one.
+  // Must be set if and only if `patchset_number` is set. Incompatible with
+  // `update_script` and file edits. The CL is not abandoned afterwards.
+  int32 change_number = 10;
+
+  // Patchset number of an existing CL. Must be set if and only if
+  // `change_number` is set.
+  int32 patchset_number = 11;
+
+  // Whether to include sub-invocations in ResultDB for this project.
+  // It should only be used when the downstream is fuchsia-owned
+  // and has only a few ResultDB results, to avoid mass duplication.
+  // Only applies if `tryjobs` is set.
+  bool include_sub_invs = 12;
+
+  // Labels to set on the created CL.
+  // This can be used to override the default trigger label value.
+  // e.g. {"Commit-Queue": 0} to avoid running presubmits. Ignored if `tryjobs`
+  // is set and `update_script` is unset. If the trigger label is set to 0 and
+  // `tryjobs` is unset, the recipe doesn't wait for presubmit.
+  map<string, int32> labels_to_set = 13;
+}
+
+message Options {
+  // A list of downstream projects specifications to run presubmits against.
+  repeated DownstreamProject downstream_projects = 1;
+
+  // Timeout in seconds for all downstream presubmits to complete, applied in
+  // aggregate across all projects while collecting results.
+  int32 timeout_secs = 2;
+}

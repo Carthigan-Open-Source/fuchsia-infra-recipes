@@ -1,0 +1,22 @@
+// Copyright 2023 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.release.mirror_version;
+
+message InputProperties {
+  // Remote URL of the source repository. It is checked out at HEAD, and its
+  // release tags are used to resolve the release version of the commit named
+  // by the destination commit's GitOrigin-RevId footer.
+  string src_remote = 1;
+
+  // Remote URL of the destination repository. The build input's Gitiles
+  // commit is expected to belong to this repository, and the release version
+  // tag is created on that commit and pushed here.
+  string dest_remote = 2;
+
+  // Whether to dry-run the Git push of the release version tag.
+  bool dry_run = 3;
+}

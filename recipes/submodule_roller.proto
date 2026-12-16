@@ -1,0 +1,32 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.submodule_roller;
+
+import "recipe_modules/fuchsia/auto_roller/options.proto";
+
+message InputProperties {
+  // Remote URL of the superproject repository to checkout. The Gerrit host
+  // used for looking up rolled changes is derived from this URL.
+  string remote = 1;
+
+  // Path of submodule to roll, relative to the root of the checkout.
+  // Required.
+  string submodule_path = 2;
+
+  // General options for creating the roll CL.
+  recipe_modules.fuchsia.auto_roller.Options roll_options = 3;
+
+  // If the build input doesn't specify a gitiles commit in the submodule's
+  // repository, resolve and roll to the head of this ref. E.g.
+  // "refs/heads/main". Required in that case.
+  string default_ref = 4;
+
+  // Whether to add Rolled-Repo and Rolled-Commits footers to the roll CL's
+  // commit message, which allow the roll_comment recipe to comment on the
+  // rolled commits once the roll lands.
+  bool send_comment = 5;
+}

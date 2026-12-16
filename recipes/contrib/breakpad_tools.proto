@@ -1,0 +1,18 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.breakpad_tools;
+
+message InputProperties {
+  // Breakpad Git repository URL. Also recorded as the repository of the
+  // uploaded CIPD package. Defaults to
+  // https://chromium.googlesource.com/breakpad/breakpad if unset.
+  string url = 1;
+
+  // Git ref of the Breakpad repository to build. Its head revision is
+  // resolved and checked out. Defaults to "refs/heads/main" if unset.
+  string ref = 2;
+}

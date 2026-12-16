@@ -1,0 +1,20 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.gerrit_auto_submit;
+
+import "recipe_modules/fuchsia/gerrit_auto_submit/options.proto";
+
+message InputProperties {
+  // Which Gerrit hosts to process and how; passed through to the
+  // gerrit_auto_submit recipe module.
+  recipe_modules.fuchsia.gerrit_auto_submit.Options gerrit_auto_submit_options = 1;
+
+  // If set, find eligible changes but don't modify them: skip setting CQ+2
+  // (including quota takeovers) and skip rebasing changes with merge
+  // conflicts. Attempt counts are still recorded in builder state.
+  bool dry_run = 2;
+}

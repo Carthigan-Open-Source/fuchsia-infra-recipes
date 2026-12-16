@@ -1,0 +1,41 @@
+// Copyright 2021 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.third_party_repo_roller;
+
+// TODO(atyfto): Migrate to roller options.
+message InputProperties {
+  // Jiri remote manifest project.
+  string project = 1;
+
+  // Jiri manifest to use.
+  string manifest = 2;
+
+  // Remote manifest repository.
+  string remote = 3;
+
+  // Path to the manifest to edit relative to $project.
+  string import_in = 4;
+
+  // Name of the <project> to edit in $import_in. Its remote is searched for
+  // tags of the form "v<MAJOR>.<MINOR>.<PATCH>", and the revision of the
+  // greatest baked version is pinned in $import_in and pushed to the
+  // project's main branch.
+  string import_from = 5;
+
+  // Whether to dry-run the auto-roller (CQ+1 and abandon the change). Also
+  // dry-runs the push to $import_from's main branch and skips writing
+  // baking-delay sentinels to GCS.
+  bool dry_run = 6;
+
+  // The owners responsible for watching this roller e.g. username@google.com.
+  repeated string owners = 7;
+
+  // Minimum baking delay in days for the tags. A tag is only rolled once it
+  // has been known to the roller for at least this many days. If 0 (the
+  // default), the greatest tag is rolled immediately.
+  int32 min_baking_delay_days = 8;
+}

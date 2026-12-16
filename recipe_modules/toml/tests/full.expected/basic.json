@@ -1,0 +1,16 @@
+[
+  {
+    "cmd": [
+      "RECIPE_MODULE[fuchsia::toml]/resources/parse_toml.py",
+      "[CLEANUP]/test.toml"
+    ],
+    "name": "read test.toml",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "name": "$result"
+  }
+]

@@ -1,0 +1,74 @@
+// Copyright 2024 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.rust_stage0_trigger;
+
+enum TriggeringMode {
+  // The default behavior. Trigger the stage0 builders
+  // using the stage0 git hash read from the src/stage0 file.
+  // The trigger will not be fired if any of the "triggers" builders
+  // has built the same revision in the last 30 days and all such
+  // builds succeeded. Useful for ci builders.
+  REGULAR_MODE_STOP_IF_ALREADY_SCHEDULED = 0;
+
+  // Trigger the stage0 builders using the stage0 git hash read
+  // from the src/stage0 file. The trigger will not be fired if
+  // the revision already exist in CIPD. Useful for prod builder.
+  REGULAR_MODE_STOP_IF_ALREADY_IN_CIPD = 1;
+
+  // Read src/stage0 file recursively, following the chain of stage0
+  // revisions until reaching a revision whose toolchain can be found in
+  // CIPD, then trigger the stage0 builders on each revision in the chain
+  // that is missing from CIPD, oldest first. If no such revision is found
+  // within 20 levels, the builder will fail.
+  BOOTSTRAP_MODE_FROM_STAGE0_FILE = 2;
+
+  // Trigger the stage0 builders on each revision in bootstrap_chain
+  // (preceded by the stage0 git hash read from the src/stage0 file, if
+  // it is not already in the list), in reverse list order (last element
+  // first), skipping the revisions that already exist in CIPD.
+  BOOTSTRAP_MODE_CHAIN = 3;
+}
+
+message InputProperties {
+  // Git repository URL. Defaults to
+  // https://rust.googlesource.com/rust-lang/rust.
+  string remote = 1;
+
+  // Git revision of `remote` whose src/stage0 file is read. Defaults to
+  // "main".
+  string revision = 2;
+
+  // Names of the stage0 builders to trigger. If any non-Windows build
+  // fails, all of the builders are retried once.
+  repeated string triggers = 3;
+
+  // Bucket for builders to trigger. Defaults to the current build's
+  // bucket. A ".shadow" suffix is stripped.
+  string bucket = 4;
+
+  // Time to wait for the builds to end, in seconds. Defaults to 2 hours.
+  // Applies separately to each batch of triggered builds (including
+  // retries).
+  int32 timeout_secs = 5;
+
+  // Setup the stage0 triggering mode.
+  TriggeringMode triggering_mode = 6;
+
+  // Rust revisions to build, ordered from newest to oldest. Only used
+  // with BOOTSTRAP_MODE_CHAIN.
+  repeated string bootstrap_chain = 7;
+
+  // Builders bucket of the builders to trigger after
+  // builds from "triggers" finished successfully.
+  string next_stage_builders_bucket = 8;
+
+  // Builders to trigger after builds from "triggers"
+  // finished successfully (or if no builds needed to be triggered),
+  // at `remote` and `revision`. Only used if next_stage_builders_bucket
+  // is also set.
+  repeated string next_stage_builders = 9;
+}

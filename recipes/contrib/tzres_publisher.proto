@@ -1,0 +1,31 @@
+// Copyright 2023 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.tzres_publisher;
+
+message InputProperties {
+  // URL of the ICU data repository to check out. The latest tzdata version is
+  // the lexicographically greatest directory name under "tzdata/icunew".
+  // e.g. "sso://fuchsia/third_party/github.com/unicode-org/icu-data"
+  string repo = 1;
+
+  // The name of the CIPD package containing the timezone data. The recipe
+  // checks this package's "latest" ref for a "version:<tzdata version>" tag
+  // and, if it's missing, uploads a new package with that tag.
+  // E.g. "fuchsia/third_party/zoneinfo"
+  string tzdata_cipd_package_name = 2;
+
+  // The ICU data version to copy, i.e. the name of the subdirectory under
+  // "tzdata/icunew/<tzdata version>" containing the .res files.
+  // E.g. "44".
+  string icu_data_version = 3;
+
+  // The version endianness, i.e. the name of the subdirectory under
+  // "tzdata/icunew/<tzdata version>/<icu_data_version>" containing the .res
+  // files.
+  // E.g. "le" (that's lowercase "LE"), practically always.
+  string endianness = 4;
+}

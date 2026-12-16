@@ -1,0 +1,18 @@
+// Copyright 2020 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.roll_comment;
+
+message InputProperties {
+  // Max attempts for posting each Gerrit comment. Defaults to 3 if unset.
+  int32 max_attempts = 1;
+
+  // Only comment on changes from these Gerrit hosts. Entries are normalized,
+  // so "fuchsia", "fuchsia-review.googlesource.com", and
+  // "https://fuchsia-review.googlesource.com" are equivalent. If empty,
+  // changes from all Gerrit hosts are commented on.
+  repeated string gerrit_host_allowlist = 2;
+}

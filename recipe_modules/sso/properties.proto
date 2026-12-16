@@ -1,0 +1,15 @@
+// Copyright 2020 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+syntax = "proto3";
+
+package recipe_modules.fuchsia.sso;
+
+message InputProperties {
+  // Host names for which git insteadof rules (rewriting sso:// to https://)
+  // should be configured when the module is initialized. Do not include
+  // "sso://" or a trailing "/". A short name without a "." (e.g. "fuchsia")
+  // configures both "sso://fuchsia" and "sso://fuchsia.googlesource.com", so
+  // there's no need to list both forms.
+  repeated string hosts_to_configure_insteadof = 1;
+}

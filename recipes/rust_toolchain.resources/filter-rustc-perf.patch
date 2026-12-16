@@ -1,0 +1,12 @@
+diff --git a/src/bootstrap/src/core/build_steps/vendor.rs b/src/bootstrap/src/core/build_steps/vendor.rs
+index a91a729c6ef..7c1062b00b2 100644
+--- a/src/bootstrap/src/core/build_steps/vendor.rs
++++ b/src/bootstrap/src/core/build_steps/vendor.rs
+@@ -28,7 +28,6 @@ pub fn default_paths_to_vendor(builder: &Builder<'_>) -> Vec<(PathBuf, Vec<&'sta
+         ("library/compiler-builtins/Cargo.toml", vec![]),
+         ("src/bootstrap/Cargo.toml", vec![]),
+         ("src/tools/rustbook/Cargo.toml", SUBMODULES_FOR_RUSTBOOK.into()),
+-        ("src/tools/rustc-perf/Cargo.toml", vec!["src/tools/rustc-perf"]),
+         ("src/tools/opt-dist/Cargo.toml", vec![]),
+         ("src/doc/book/packages/trpl/Cargo.toml", vec![]),
+     ]

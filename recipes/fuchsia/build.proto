@@ -1,0 +1,103 @@
+// Copyright 2021 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.fuchsia.build;
+
+import "infra/coverage.proto";
+import "recipes/fuchsia/fuchsia/spec.proto";
+
+message InputProperties {
+  // Parent build's buildbucket or led id. This needs to be a string because led
+  // IDs are not integers. Required if spec.build.run_tests is set.
+  string parent_id = 1;
+
+  // Enable perfcompare mode: Compare performance between the "without CL" and
+  // "with CL" revisions. This involves building and testing both of those
+  // revisions. Only supported for CQ (requires Gerrit changes). Disables
+  // affected tests handling so each test runs a predictable number of times.
+  bool perfcompare = 2;
+
+  // Whether to add Gerrit comments for multipliers when the parent is a led
+  // task (i.e. parent_id is not a buildbucket ID). Has no effect when the
+  // parent is a buildbucket build.
+  bool comment_led = 3;
+
+  // Whether to only run affected tests. Has no effect if the build found no
+  // affected tests.
+  bool affected_tests_only = 4;
+
+  // The type of coverage collection this build should do.
+  infra.coverage.CoverageCollectionType coverage_collection = 5;
+
+  // Message containing most properties that are common to most recipes under
+  // recipes/fuchsia/.
+  // TODO(fxbug.dev/77879): Consider merging required spec fields into the top
+  // level of the properties message. There's nothing special about which fields
+  // are nested in `spec` versus in the top-level properties; the spec field is
+  // a vestige from when specs were checked into git rather than passed as
+  // properties.
+  recipes.fuchsia.fuchsia.spec.Fuchsia spec = 6;
+
+  // The tools to upload to CAS. This is used by the sdk recipe which gets the
+  // CAS digests from an output property and uses them in the package_overrides
+  // it uses for external testing. These tools must be separately configured to
+  // be built in the fint_params.
+  repeated string cas_tools = 7;
+
+  message RefSetting {
+    // Update refs if input release version is reachable on this branch.
+    string branch = 1;
+
+    // Update this CIPD ref.
+    string update_ref = 2;
+  }
+
+  // Branch and ref settings for the CIPD uploads. Only used if
+  // spec.checkout.is_release_version is set. Settings are checked in order and
+  // the first whose branch contains the release version determines the CIPD
+  // ref to update.
+  repeated RefSetting ref_settings = 8;
+
+  // The GCS namespace to upload artifacts to. Defaults to the build ID.
+  string upload_namespace = 9;
+
+  // Use shared cache for all the VMs in the same zone.
+  bool use_shared_cache = 10;
+
+  reserved "use_gce_disks", "use_gcs_buckets";
+
+  // Cache key to use for shared cache lookup and creation. If unset, the cache
+  // is keyed only by builder name.
+  string cache_key = 11;
+
+  // Number of source disks to create for shared cache. Only used by CI builds,
+  // when saving the shared cache after a successful build.
+  int32 shared_cache_source_disks = 12;
+
+  // Number of snapshots per source disk for shared cache. Only used by CI
+  // builds, when saving the shared cache after a successful build.
+  int32 shared_cache_snapshots_per_disk = 13;
+
+  // Whether to report this task and the artifacts it uploads to GCS to the
+  // local BCID provenance server, so that provenance can be generated for them
+  // (see go/bcid-for-luci). Best-effort: a bot without a provenance server
+  // builds and uploads exactly as before.
+  bool bcid_provenance = 14;
+
+  // Seed to use for randomizing the order of tests in shards. Optional.
+  // This is not usually passed in to builds, but it may be passed in to
+  // reproduce a previously-used ordering. If unset, the recipe may choose a
+  // random seed. A value of 0 disables randomization. The seed used is reported
+  // in an output property of the same name.
+  optional int32 random_test_order_in_shards_seed = 15;
+
+  // Seed to use for randomizing the partitioning of tests into shards. Optional.
+  // This is not usually passed in to builds, but it may be passed in to
+  // reproduce a previously-used partitioning. If unset, the recipe may choose a
+  // random seed. A value of 0 disables randomization. The seed used is reported
+  // in an output property of the same name.
+  optional int32 random_shard_partitioning_seed = 16;
+}

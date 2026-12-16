@@ -1,0 +1,24 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.lockfile;
+
+message InputProperties {
+  // Jiri remote manifest project.
+  string project = 1;
+
+  // Jiri manifest to use.
+  string manifest = 2;
+
+  // Remote manifest repository.
+  string remote = 3;
+
+  // Scripts that update lockfiles, as paths relative to the checkout root. Each
+  // script is run from the checkout root with `--jiri <path to jiri>`, and the
+  // build fails if it produces a `git diff` in the git repository containing
+  // the script (the lockfiles must be in the same Jiri project as the script).
+  repeated string lockfile_scripts = 4;
+}

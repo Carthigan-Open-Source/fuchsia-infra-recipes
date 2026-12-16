@@ -1,0 +1,37 @@
+// Copyright 2026 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.lean;
+
+message InputProperties {
+  // URL of the git remote for Lean 4 to clone and build. Defaults to
+  // https://fuchsia.googlesource.com/third_party/github.com/leanprover/lean4.
+  string remote = 1;
+
+  // Git revision for Lean 4, used only if the build has no input commit.
+  // Defaults to "refs/heads/main".
+  string revision = 2;
+
+  // Target platform, as a CIPD-style "<os>-<arch>" string (e.g. "linux-amd64",
+  // "linux-arm64", "mac-amd64", "mac-arm64"). Defaults to the host platform.
+  // If it differs from the host platform, stage0 is built for the host and
+  // stage1 is cross-compiled for the target.
+  string platform = 3;
+
+  // Whether to upload the built package to CIPD.
+  bool upload_package = 4;
+
+  // Whether to run the Lean 4 CTest suite after building (native builds only).
+  bool run_tests = 5;
+
+  // Extra arguments to pass to ctest when run_tests is enabled.
+  repeated string ctest_args = 6;
+
+  // Whether to skip building the nanoda_bin and con-ron kernels. By default,
+  // they are built from the commits pinned in Lean's src/CMakeLists.txt and
+  // installed in bin/ next to leanexport, as in upstream Lean release builds.
+  bool skip_kernels = 7;
+}

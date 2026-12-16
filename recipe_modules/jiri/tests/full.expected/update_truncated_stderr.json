@@ -1,0 +1,290 @@
+[
+  {
+    "cmd": [],
+    "name": "ensure fuchsia/tools/jiri/${platform}"
+  },
+  {
+    "cmd": [],
+    "name": "ensure fuchsia/tools/jiri/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::jiri]/resources/cipd.ensure",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "ensure fuchsia/tools/jiri/${platform}.get packages.read ensure file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/tools/jiri/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure fuchsia/tools/jiri/${platform}.install fuchsia/tools/jiri",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
+    ],
+    "infra_step": true,
+    "name": "ensure fuchsia/tools/jiri/${platform}.install fuchsia/tools/jiri.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
+      "-ensure-file",
+      "fuchsia/tools/jiri/${platform} version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure fuchsia/tools/jiri/${platform}.install fuchsia/tools/jiri.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/tools/jiri/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
+      "-vv",
+      "-time",
+      "-timefile",
+      "/path/to/tmp/",
+      "-j=8",
+      "init",
+      "-analytics-opt=false",
+      "-rewrite-sso-to-https=true",
+      "-cache",
+      "[CACHE]/git",
+      "-fetch-optional=a,b",
+      "-dissociate=true",
+      "-partial=true",
+      "[START_DIR]/dir"
+    ],
+    "name": "jiri init",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/dir/.jiri_root/bin"
+    ],
+    "infra_step": true,
+    "name": "ensure .jiri_root/bin"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "remove",
+      "[START_DIR]/dir/.jiri_root/bin/jiri"
+    ],
+    "infra_step": true,
+    "name": "remove existing .jiri_root/bin/jiri"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
+      "[START_DIR]/dir/.jiri_root/bin/jiri"
+    ],
+    "infra_step": true,
+    "name": "install .jiri_root/bin/jiri"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
+      "-vv",
+      "-time",
+      "-timefile",
+      "/path/to/tmp/",
+      "-j=8",
+      "import",
+      "-name",
+      "manifest",
+      "-overwrite=true",
+      "-revision",
+      "c22471f4e3f842ae18dd9adec82ed9eb78ed1127",
+      "minimal",
+      "https://fuchsia.googlesource.com"
+    ],
+    "name": "jiri import",
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CACHE]/git"
+    ],
+    "infra_step": true,
+    "name": "ensure git cache dir"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[CACHE]/git/.GUARD_FILE"
+    ],
+    "infra_step": true,
+    "name": "write git cache guard file"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/tools/jiri/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/jiri",
+      "-vv",
+      "-time",
+      "-timefile",
+      "/path/to/tmp/",
+      "-j=8",
+      "update",
+      "-autoupdate=false",
+      "-attempts=1",
+      "-gc=true",
+      "-local-manifest=true",
+      "-local-manifest-project=test",
+      "-package-to-skip=a",
+      "-package-to-skip=b",
+      "-override-optional=true",
+      "snapshot"
+    ],
+    "name": "jiri update",
+    "timeout": 600,
+    "~followup_annotations": [
+      "@@@STEP_LOG_END@raw_io.output_text[timing_stats]@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stderr]@line 0@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stderr]@line 1@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stderr]@line 2@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stderr]@line 3@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stderr]@line 4@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stderr]@line 5@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stderr]@line 6@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stderr]@line 7@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stderr]@line 8@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stderr]@line 9@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stderr]@line 10@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stderr]@line 11@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stderr]@line 12@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stderr]@line 13@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stderr]@line 14@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stderr]@line 15@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stderr]@line 16@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stderr]@line 17@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stderr]@line 18@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stderr]@line 19@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stderr]@line 20@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stderr]@line 21@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stderr]@line 22@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stderr]@line 23@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stderr]@line 24@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stderr]@line 25@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stderr]@line 26@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stderr]@line 27@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stderr]@line 28@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stderr]@line 29@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "git cache corrupted; purging"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "move",
+      "[CACHE]/git",
+      "[CLEANUP]/git_cache_cleanup_tmp_1"
+    ],
+    "infra_step": true,
+    "name": "git cache corrupted; purging.move cache dir to cleanup",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "failure": {
+      "failure": {},
+      "humanReason": "Step('jiri update') (retcode: 1):\n\n```\n... [truncated] ...\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\n```"
+    },
+    "name": "$result"
+  }
+]

@@ -1,0 +1,229 @@
+[
+  {
+    "cmd": [
+      "id",
+      "-u"
+    ],
+    "name": "get the current UID",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@UID@@@@",
+      "@@@STEP_LOG_END@UID@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "id",
+      "-g"
+    ],
+    "name": "get the current GID",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@GID@@@@",
+      "@@@STEP_LOG_END@GID@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "/foo"
+    ],
+    "infra_step": true,
+    "name": "host dir"
+  },
+  {
+    "cmd": [
+      "docker",
+      "run",
+      "--user",
+      ":",
+      "--mount",
+      "type=bind,source=/foo,destination=/bar",
+      "--env",
+      "var1=1",
+      "--env",
+      "var2=2",
+      "-w",
+      "/external",
+      "gcr.io/fuchsia-container-registry/testimage",
+      "test",
+      "cmd"
+    ],
+    "name": "docker run"
+  },
+  {
+    "cmd": [
+      "docker",
+      "push",
+      "gcr.io/fuchsia-container-registry/image:2018-11-16-01-25"
+    ],
+    "name": "docker push"
+  },
+  {
+    "cmd": [
+      "docker",
+      "pull",
+      "gcr.io/fuchsia-container-registry/testimage"
+    ],
+    "name": "pull docker image gcr.io/fuchsia-container-registry/testimage"
+  },
+  {
+    "cmd": [
+      "docker",
+      "create",
+      "gcr.io/fuchsia-container-registry/testimage"
+    ],
+    "name": "docker create"
+  },
+  {
+    "cmd": [
+      "docker",
+      "start",
+      "",
+      "--attach"
+    ],
+    "name": "docker start"
+  },
+  {
+    "cmd": [
+      "docker",
+      "exec",
+      "",
+      "--env",
+      "var1=1",
+      "--env",
+      "var2=2",
+      "-w",
+      "/external",
+      "test",
+      "cmd"
+    ],
+    "name": "docker exec"
+  },
+  {
+    "cmd": [
+      "docker",
+      "rm",
+      "-fv",
+      ""
+    ],
+    "name": "remove  container"
+  },
+  {
+    "cmd": [
+      "docker",
+      "pull",
+      "gcr.io/foo-fuchsia/footools"
+    ],
+    "name": "pull docker image gcr.io/foo-fuchsia/footools"
+  },
+  {
+    "cmd": [
+      "docker",
+      "create",
+      "--name",
+      "temp_copy",
+      "gcr.io/foo-fuchsia/footools"
+    ],
+    "name": "docker create (2)"
+  },
+  {
+    "cmd": [],
+    "name": "copy file from container "
+  },
+  {
+    "cmd": [
+      "docker",
+      "cp",
+      ":/opt/foo/bin/setup_cmd",
+      "[CLEANUP]/"
+    ],
+    "name": "copy file from container .copy /opt/foo/bin/setup_cmd",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "rm",
+      "-fv",
+      ""
+    ],
+    "name": "remove  container (2)"
+  },
+  {
+    "cmd": [
+      "docker",
+      "pull",
+      "gcr.io/foo-fuchsia/footools"
+    ],
+    "name": "pull docker image gcr.io/foo-fuchsia/footools (2)"
+  },
+  {
+    "cmd": [
+      "docker",
+      "create",
+      "gcr.io/foo-fuchsia/footools"
+    ],
+    "name": "docker create (3)"
+  },
+  {
+    "cmd": [],
+    "name": "copy file from container  (2)"
+  },
+  {
+    "cmd": [
+      "docker",
+      "cp",
+      ":/opt/foo/bin/auth_server",
+      "./"
+    ],
+    "name": "copy file from container  (2).copy /opt/foo/bin/auth_server",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "docker",
+      "rm",
+      "-fv",
+      ""
+    ],
+    "name": "remove  container (3)"
+  },
+  {
+    "cmd": [
+      "docker",
+      "build",
+      "--file=Dockerfile",
+      "--cache-from=gcr.io/foo-fuchsia/footools",
+      "--tag=gcr.io/foo-fuchsia/footools",
+      "--tag=gcr.io/foo-fuchsia/footools:r1",
+      "--build-arg",
+      "TOOLCHAIN=clang",
+      "[CLEANUP]"
+    ],
+    "cwd": "[CLEANUP]",
+    "name": "docker build gcr.io/foo-fuchsia/footools"
+  },
+  {
+    "cmd": [
+      "docker",
+      "system",
+      "prune",
+      "-f",
+      "-a"
+    ],
+    "name": "docker cleanup"
+  },
+  {
+    "name": "$result"
+  }
+]

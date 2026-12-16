@@ -1,0 +1,17 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.winsdk;
+
+message InputProperties {
+  // If true, run the winsdk packer with --dryrun and skip reading the lockfile
+  // and uploading the package to CIPD.
+  bool dry_run = 1;
+
+  // CIPD package name to upload the packed Windows SDK to. Ignored if `dry_run`
+  // is set.
+  string cipd_path = 2;
+}

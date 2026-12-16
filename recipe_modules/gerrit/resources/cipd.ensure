@@ -1,0 +1,16 @@
+# Copyright 2023 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+# Syntax: https://godoc.org/go.chromium.org/luci/cipd/client/cipd/ensure
+
+$VerifiedPlatform linux-amd64
+$VerifiedPlatform linux-arm64
+$VerifiedPlatform mac-amd64
+$VerifiedPlatform mac-arm64
+
+$ResolvedVersions cipd.resolved
+
+$ParanoidMode CheckPresence
+
+infra/tools/luci/gerrit/${platform} git_revision:01bc27259df3877b748190d413a20b3bed5ad9e0

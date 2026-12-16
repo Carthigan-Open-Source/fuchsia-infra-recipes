@@ -1,0 +1,13 @@
+// Copyright 2023 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.vulkan_sdk;
+
+message InputProperties {
+  // Vulkan SDK version to download from LunarG, e.g. "1.1.92.1". Required.
+  // Also used as the "version" search tag of the uploaded CIPD packages.
+  string version = 1;
+}

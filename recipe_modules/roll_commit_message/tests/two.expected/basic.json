@@ -1,0 +1,47 @@
+[
+  {
+    "cmd": [],
+    "name": "commit message",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@commit message@[roll] Roll short_name_1, short_name_2@@@",
+      "@@@STEP_LOG_LINE@commit message@@@@",
+      "@@@STEP_LOG_LINE@commit message@header_1@@@",
+      "@@@STEP_LOG_LINE@commit message@body_1@@@",
+      "@@@STEP_LOG_LINE@commit message@@@@",
+      "@@@STEP_LOG_LINE@commit message@header_2@@@",
+      "@@@STEP_LOG_LINE@commit message@body_2@@@",
+      "@@@STEP_LOG_LINE@commit message@@@@",
+      "@@@STEP_LOG_LINE@commit message@test comment@@@",
+      "@@@STEP_LOG_LINE@commit message@@@@",
+      "@@@STEP_LOG_LINE@commit message@footer_1@@@",
+      "@@@STEP_LOG_LINE@commit message@footer_2@@@",
+      "@@@STEP_LOG_END@commit message@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "duplicate commit message",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@commit message@[roll] Roll short_name_1, short_name_2@@@",
+      "@@@STEP_LOG_LINE@commit message@@@@",
+      "@@@STEP_LOG_LINE@commit message@header_1@@@",
+      "@@@STEP_LOG_LINE@commit message@body_1@@@",
+      "@@@STEP_LOG_LINE@commit message@@@@",
+      "@@@STEP_LOG_LINE@commit message@header_2@@@",
+      "@@@STEP_LOG_LINE@commit message@body_2@@@",
+      "@@@STEP_LOG_LINE@commit message@@@@",
+      "@@@STEP_LOG_LINE@commit message@header_3@@@",
+      "@@@STEP_LOG_LINE@commit message@body_3@@@",
+      "@@@STEP_LOG_LINE@commit message@@@@",
+      "@@@STEP_LOG_LINE@commit message@test comment@@@",
+      "@@@STEP_LOG_LINE@commit message@@@@",
+      "@@@STEP_LOG_LINE@commit message@footer_1@@@",
+      "@@@STEP_LOG_LINE@commit message@footer_2@@@",
+      "@@@STEP_LOG_LINE@commit message@footer_3@@@",
+      "@@@STEP_LOG_END@commit message@@@"
+    ]
+  },
+  {
+    "name": "$result"
+  }
+]

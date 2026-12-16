@@ -1,0 +1,19 @@
+// Copyright 2023 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.salt_packer;
+
+message InputProperties {
+  // Salt repository to checkout. Every `packer/*.packer.generated.json`
+  // template in the repo is validated and built.
+  string repo = 1;
+
+  // Passed to each Packer build as the `dry_run` variable, which tells the
+  // template to exit early instead of creating a disk image. In this mode, a
+  // build that exits nonzero still counts as a success if its output contains
+  // "Skipping image creation".
+  bool dry_run = 2;
+}

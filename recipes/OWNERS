@@ -1,0 +1,7 @@
+# All globs should use ** to ensure they match resource and expectation file
+# directories as well as recipe and property files.
+per-file bad_devices.**          = felizardo@google.com,mseaborn@google.com,zijunwan@google.com
+per-file dev_prod_safety.**      = felizardo@google.com,mseaborn@google.com,zijunwan@google.com
+per-file git_clone_fuchsia_tester.** = diserovich@google.com,hjfreyer@google.com
+per-file qemu.**              = joshuaseaton@google.com,phosek@google.com
+per-file rust_toolchain.**    = file:/TOOLCHAIN_OWNERS

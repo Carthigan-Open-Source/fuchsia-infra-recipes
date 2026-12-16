@@ -1,0 +1,38 @@
+// Copyright 2023 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.llvm;
+
+message InputProperties {
+  // Git repository URL of the LLVM source. Defaults to
+  // https://llvm.googlesource.com/llvm-project. Ignored (overridden with the
+  // Fuchsia LLVM fork) when the target platform is Fuchsia.
+  string remote = 1;
+
+  // CIPD platform for the target (e.g. "linux-amd64", "fuchsia-arm64").
+  // Defaults to the host platform.
+  string platform = 2;
+
+  // CIPD version of the fuchsia/third_party/clang toolchain package used to
+  // build LLVM. Defaults to a pinned git_revision.
+  string version = 3;
+
+  // LLVM components to distribute (LLVM_DISTRIBUTION_COMPONENTS). Defaults to
+  // a built-in list of the components needed by zxdb and Mesa.
+  repeated string components = 4;
+
+  // Upload the built package to CIPD as fuchsia/third_party/llvm/<platform>.
+  bool upload_package = 5;
+
+  // Git ref or revision to check out if the Buildbucket input doesn't specify
+  // a commit for `remote`. Defaults to the main branch. Ignored (overridden
+  // with a pinned revision) when the target platform is Fuchsia.
+  string revision = 6;
+
+  // Don't fail the build if the unit tests fail. Unit tests only run when the
+  // target platform is Fuchsia.
+  bool ignore_test_failure = 7;
+}

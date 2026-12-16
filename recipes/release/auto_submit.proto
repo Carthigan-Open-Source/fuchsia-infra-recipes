@@ -1,0 +1,23 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.release.auto_submit;
+
+message InputProperties {
+  // Gerrit review hosts to query for changes with Release-Approval that are
+  // eligible for auto-submit, e.g. "fuchsia-review.googlesource.com". The
+  // git remote of each change is derived by removing "-review" from the host.
+  repeated string gerrit_hosts = 1;
+
+  // Name of the builder (in the current project and bucket) used to offload
+  // submission. It's scheduled once per eligible change, sequentially, with
+  // cherry_pick recipe properties.
+  string submission_builder = 2;
+
+  // Passed through to `submission_builder` as the cherry_pick `dryrun`
+  // property.
+  bool dry_run = 3;
+}

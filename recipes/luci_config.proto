@@ -1,0 +1,19 @@
+// Copyright 2021 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.luci_config;
+
+import "recipe_modules/fuchsia/validate_lucicfg/options.proto";
+
+message InputProperties {
+  // Options passed to the validate_lucicfg module, which runs the validation
+  // against the root of the checked-out `remote` repository.
+  recipe_modules.fuchsia.validate_lucicfg.Options validate_lucicfg_options = 1;
+
+  // Remote repository containing the LUCI config files to validate. sso://
+  // URLs are converted to https:// before checkout.
+  string remote = 2;
+}

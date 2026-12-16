@@ -1,0 +1,34 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.tools;
+
+import "google/protobuf/struct.proto";
+
+message InputProperties {
+  // Remote repository of first-party Go tools. Must not contain "third_party"
+  // or "3pp".
+  string remote = 1;
+
+  // Mapping from tool name to binary name. A tool's name is the last element
+  // of its main package's import path, ignoring any "cmd" element. Tools not
+  // in the map use the tool name as the binary name. Only used if `publish`
+  // is set.
+  map<string, string> output_name_map = 2;
+
+  // Mapping from tool name to a list of extra [GOOS, GOARCH] pairs to build
+  // for, in addition to the default linux/darwin amd64/arm64 platforms, e.g.
+  // {"gndoc": [["windows", "amd64"]]}. Only used if `publish` is set.
+  map<string, google.protobuf.ListValue> extra_arch_map = 3;
+
+  // Whether to build and upload the tools to CIPD. If unset, the recipe only
+  // builds and tests the Go packages.
+  bool publish = 4;
+
+  // CIPD prefix under which packages should be published, as
+  // "<cipd_root>/<tool>/<platform>". Required if `publish` is set.
+  string cipd_root = 5;
+}

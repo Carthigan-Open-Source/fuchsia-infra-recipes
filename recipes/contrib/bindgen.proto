@@ -1,0 +1,43 @@
+// Copyright 2026 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.bindgen;
+
+message InputProperties {
+  // URL of the git remote for bindgen to clone and build. Defaults to
+  // https://fuchsia.googlesource.com/third_party/github.com/rust-lang/rust-bindgen.
+  string remote = 1;
+
+  // Git revision of bindgen to check out, unless the build's Buildbucket input
+  // commit or change is for the bindgen remote. Defaults to "refs/heads/main".
+  string revision = 2;
+
+  // The name of the CIPD package to upload the binary to. Only used if
+  // dry_run is false.
+  string cipd_package = 3;
+
+  // If true, upload the built binary to CAS instead of to CIPD.
+  bool dry_run = 4;
+
+  // CIPD version of the Rust toolchain prebuilts used to build bindgen.
+  // Defaults to "integration".
+  string rust_version = 5;
+
+  // CIPD version of the Clang toolchain prebuilts used to build LLVM and
+  // bindgen. If llvm_revision is unset, the LLVM revision is taken from this
+  // package's "git_revision" tag. Defaults to "integration".
+  string llvm_version = 6;
+
+  // URL of the git remote for LLVM to clone and build. Defaults to
+  // https://llvm.googlesource.com/llvm-project.
+  string llvm_remote = 7;
+
+  // Git revision of LLVM to check out and build libclang from, unless the
+  // build's Buildbucket input commit or change is for the LLVM remote. If
+  // unset, uses the "git_revision" tag of the Clang CIPD package at
+  // llvm_version.
+  string llvm_revision = 8;
+}

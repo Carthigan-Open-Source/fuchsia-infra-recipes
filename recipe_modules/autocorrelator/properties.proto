@@ -1,0 +1,17 @@
+// Copyright 2021 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipe_modules.fuchsia.autocorrelator;
+
+message InputProperties {
+  // CI bucket to run failure correlation against, in the current build's
+  // project. If unset, the CI check is skipped (the try check still runs).
+  string ci_bucket = 1;
+
+  // CI builder name to run failure correlation against. Only used if
+  // `ci_bucket` is set. Defaults to the current build's builder name.
+  string ci_builder = 2;
+}

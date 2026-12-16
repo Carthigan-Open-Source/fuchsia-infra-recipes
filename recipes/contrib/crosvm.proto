@@ -1,0 +1,27 @@
+// Copyright 2024 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.crosvm;
+
+message InputProperties {
+  // Whether to upload crosvm to CIPD.
+  bool upload_package = 1;
+
+  // Minimum age (in days) a commit must bake before building and publishing.
+  // Serves as a supply-chain security buffer for third-party code. If unset or
+  // 0, baking is disabled and the checked-out revision (crosvm main by
+  // default) is always built, with no CIPD up-to-date check; 0 can be set via
+  // Buildbucket or Led property overrides for urgent CVE mitigations. If
+  // positive and no commit is old enough yet, the build exits successfully
+  // without building.
+  int32 min_baking_delay_days = 2;
+
+  // Forces compilation and upload even if a CIPD package matching the search tag
+  // (typically git_revision) is already registered. Only meaningful when
+  // min_baking_delay_days is positive, since the up-to-date check is skipped
+  // otherwise (and also on tryjobs/led runs or when upload_package is false).
+  bool force_build = 3;
+}

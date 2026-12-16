@@ -1,0 +1,24 @@
+[
+  {
+    "cmd": [
+      "RECIPE_MODULE[fuchsia::yaml]/resources/parse_yaml.py",
+      "[CLEANUP]/test.yaml"
+    ],
+    "name": "read test.yaml",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "RECIPE_MODULE[fuchsia::yaml]/resources/write_yaml.py",
+      "[CLEANUP]/test.yaml",
+      "{\"testdata\": [\"value1\", \"value2\"]}"
+    ],
+    "name": "write test.yaml"
+  },
+  {
+    "name": "$result"
+  }
+]

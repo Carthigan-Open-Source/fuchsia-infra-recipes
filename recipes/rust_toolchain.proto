@@ -1,0 +1,107 @@
+// Copyright 2023 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.rust_toolchain;
+
+import "google/protobuf/struct.proto";
+
+enum BuildType {
+  Regular = 0;
+  Stage0 = 1;
+}
+
+message InputProperties {
+  // Rust git repository URL.
+  string remote = 1;
+
+  // Which product to build: "rust" or "rust_newllvm". Used as the product
+  // component of uploaded CIPD package names. Defaults to "rust" if unset.
+  // "rust_newllvm" builds against LLVM's refs/heads/main instead of the LLVM
+  // submodule pinned in the Rust repo.
+  string product = 2;
+
+  // Which channel to build; usually "nightly" or "beta". If unset, read from
+  // src/ci/channel in the Rust checkout.
+  string channel = 3;
+
+  // LLVM git repository URL. If product=rust_newllvm, LLVM main is checked
+  // out from this repository (defaults to llvm.googlesource.com if unset).
+  // Otherwise, used together with llvm_revision; if both are set, the LLVM
+  // submodule is replaced with that revision from this repository.
+  string llvm_repository = 4;
+
+  reserved "llvm_ref";
+
+  // Ref to check out if the build has no input commit/change.
+  string default_ref = 5;
+
+  // Mapping from platform name to list of builders to trigger (Format:
+  // '<project>/<trigger name>'). The keys are ignored; builders from all
+  // entries are triggered with the built toolchain. Not used if local is set.
+  map<string, google.protobuf.ListValue> builders = 6;
+
+  // The Rust test suites to run for each Fuchsia target. Test failures only
+  // fail the build if the tests actually run on target (see run_on_target).
+  repeated string test_suites = 7;
+
+  // Whether to run tests on an emulated Fuchsia instance. Only applies to the
+  // Fuchsia target whose architecture matches the host; other targets'
+  // tests are compiled but not run.
+  bool run_on_target = 8;
+
+  // Whether the recipe is running in a local context. If set, skips the CAS
+  // upload, triggering builders, and uploading to CIPD.
+  bool local = 9;
+
+  // Whether to upload the build results (and PGO profiles, if enable_pgo is
+  // set) to CIPD. Ignored if local is set.
+  bool upload_to_cipd = 10;
+
+  // Whether to download an upstream stage0 compiler for bootstrapping. Always
+  // treated as true on Windows.
+  bool use_upstream_stage0 = 11;
+
+  // Don't fail the whole recipe if a cipd package that it attempts to upload
+  // already exists
+  bool ignore_existing_package = 12;
+
+  // The LLVM revision. If llvm_repository is also set, the LLVM submodule is
+  // replaced with this revision. Ignored if product=rust_newllvm. Also
+  // selects the clang version fetched from CIPD if use_prod_clang is set.
+  string llvm_revision = 13;
+
+  // The build type of the toolchain. Affects how toolchain packages are
+  // tagged: Stage0 builds add a rust_stage0_toolchain_revision tag.
+  BuildType build_type = 14;
+
+  // Whether to optimize rustc with PGO. Ignored on Mac and Windows hosts.
+  bool enable_pgo = 15;
+
+  // Whether to use llvm_revision instead of "integration" when fetching clang
+  // from CIPD. Has no effect unless llvm_revision is set.
+  bool use_prod_clang = 16;
+
+  // If set, the uploaded CIPD packages get this ref instead of the default
+  // ("latest" for refs/heads/main, "latest_<branch>" for
+  // refs/heads/upstream/<branch>).
+  string cipd_ref_override = 17;
+
+  // Allow fallback to use the integration Rust toolchain as stage0 if the
+  // stage0 toolchain cannot be found in CIPD. If set, the recipe also doesn't
+  // wait for the stage0 toolchain to appear in CIPD before falling back.
+  bool allow_fallback_stage0_to_integration = 18;
+
+  // Whether to enable LLVM assertions.
+  bool llvm_assertions = 19;
+
+  // List of next-stage toolchain builders (e.g. Crubit) to trigger. They are
+  // triggered right after the CAS upload (before the tests run) and consume
+  // the toolchain from CAS.
+  repeated string next_stage_toolchain_builders = 20;
+
+  // Builders bucket of the next-stage toolchain builders to trigger.
+  string next_stage_toolchain_builders_bucket = 21;
+}

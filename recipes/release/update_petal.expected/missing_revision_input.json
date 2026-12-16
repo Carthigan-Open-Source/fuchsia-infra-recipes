@@ -1,0 +1,25 @@
+[
+  {
+    "cmd": [],
+    "name": "check inputs",
+    "~followup_annotations": [
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "check inputs.invalid project input",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@`revision` and `project` must be specified together@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "failure": {
+      "failure": {},
+      "humanReason": "Step('check inputs.invalid project input') (retcode: 0)"
+    },
+    "name": "$result"
+  }
+]

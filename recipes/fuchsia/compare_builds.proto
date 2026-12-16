@@ -1,0 +1,25 @@
+// Copyright 2024 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.fuchsia.compare_builds;
+
+message InputProperties {
+  // The name of the manifest to import from the integration repository.
+  string manifest = 1;
+
+  // The remote integration manifest repository.
+  string remote = 2;
+
+  // Path in the checkout to the fint parameter file used for the first build.
+  string fint_params_path = 3;
+
+  // Path in the checkout to the fint parameter file used for the second build,
+  // whose outputs are compared against those of the first build.
+  string fint_params_path_2 = 4;
+
+  // The per-build timeout in seconds. Defaults to 120 minutes if unset.
+  int32 build_timeout_secs = 5;
+}

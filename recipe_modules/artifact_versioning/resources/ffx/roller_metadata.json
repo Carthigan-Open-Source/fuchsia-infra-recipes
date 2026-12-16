@@ -1,0 +1,5 @@
+{
+  "ref": "latest",
+  "tag": "git_revision",
+  "do_not_autoroll": true
+}

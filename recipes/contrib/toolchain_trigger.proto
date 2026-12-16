@@ -1,0 +1,40 @@
+// Copyright 2020 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.toolchain_trigger;
+
+message InputProperties {
+  // List of toolchain builders to trigger. The recipe waits for these builds
+  // to complete and fails if any of them fail.
+  repeated string builders = 1;
+
+  // List of toolchain builders to trigger without waiting for their results.
+  repeated string nonblocking_builders = 2;
+
+  // Names of scheduler jobs (in the current project) to trigger once all
+  // `builders` have succeeded.
+  repeated string triggers = 3;
+
+  // Bucket for `builders` and `nonblocking_builders`. Builders are always
+  // scheduled in the current build's project.
+  string bucket = 4;
+
+  // Delay in seconds between requests when waiting for `builders`. Defaults to
+  // 60 if unset.
+  int32 interval = 5;
+
+  // Time in seconds to wait for `builders` to end. Defaults to 3600 if unset.
+  int32 timeout = 6;
+
+  // Whether to require every build in `builders` to set a `git_revision`
+  // output property, all with the same value. If set, that revision is passed
+  // to `triggers` as the `version` property ("git_revision:<revision>").
+  bool enforce_output = 7;
+
+  // CIPD version of the toolchain package. If set, it's passed as the
+  // `version` property to `builders` and `nonblocking_builders`.
+  string version = 8;
+}

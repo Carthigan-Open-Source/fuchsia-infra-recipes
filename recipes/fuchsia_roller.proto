@@ -1,0 +1,102 @@
+// Copyright 2020 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.fuchsia_roller;
+
+import "recipe_modules/fuchsia/auto_roller/options.proto";
+
+message InputProperties {
+  // Jiri remote manifest project.
+  string project = 1;
+
+  // Jiri manifest to use.
+  string manifest = 2;
+
+  // Remote manifest repository.
+  string remote = 3;
+
+  // The ref of the remote manifest repository to roll into. If empty,
+  // defaults to main. If set and `roll_options.upstream_ref` is unset, it's
+  // also used as `roll_options.upstream_ref`.
+  string remote_ref = 4;
+
+  // The default ref of the repos_to_roll to resolve and get the revision to
+  // roll to if no revision or ref is specified in the build input.
+  // E.g. "refs/heads/main". Applies to all repos_to_roll, and is also passed
+  // (minus any "refs/heads/" prefix) as the branch to the roll resolver.
+  string default_ref = 5;
+
+  // Repository corresponds to a <project> or <import> in a Jiri manifest that
+  // will be rolled.
+  message Repository {
+    // The Jiri name of the repo.
+    string name = 1;
+    // Jiri manifest element type, either "project" or "import". Required;
+    // there is no default.
+    string element_type = 2;
+    // The path to the manifest where the repo is pinned.
+    string manifest = 3;
+    // Unused. The top-level `default_ref` is used for all repos instead.
+    string default_ref = 4;
+    // Whether to also update the corresponding git submodule. Matched by remote
+    // and manifest path for "project" elements, or by unique remote for
+    // "import" elements.
+    bool update_submodule = 5;
+    // Whether or not to use the commit_divider for rolls of this repo. This is
+    // false by default and repos must explicitly set this to true to use the
+    // commit_divider.
+    bool use_commit_divider = 6;
+    // Whether to redact rolled commit subjects, bodies, Gerrit links, and
+    // internal footers from roll commit messages that include this repo (e.g.
+    // when rolling a private repo into a public repo).
+    bool redact_commit_messages = 7;
+  }
+
+  repeated Repository repos_to_roll = 6;
+
+  // Line of text to divide the commit header and body from the footers. Only
+  // used for repos with `use_commit_divider` set.
+  string commit_divider = 7;
+
+  // Whether to comment on the rolled commits once roll is complete.
+  bool send_comment = 8;
+
+  // General options for creating the roll CL.
+  recipe_modules.fuchsia.auto_roller.Options roll_options = 9;
+
+  // The name of the Jiri project in the checkout that contains the manifests to
+  // update. Defaults to `project`.
+  string manifest_project = 10;
+
+  // Whether or not to use a blobless partial clone (`--filter=blob:none`) for
+  // the checkout.
+  //
+  // This is useful for manifest repositories (like integration.git) that have
+  // deep commit histories (hundreds of thousands of roller commits) but very
+  // small working trees (a few XML files). Omitting historical blobs
+  // significantly speeds up cold-cache clones while jiri update only needs to
+  // fetch a few tiny manifest blobs on demand during git checkout.
+  //
+  // It's not safe for large source repositories (like fuchsia.git): they have
+  // massive working trees with tens of thousands of source files. When jiri
+  // runs `git checkout` in the cache directory, Git attempts to materialize the
+  // full working tree, triggering bulk on-demand blob fetches. Git-on-Borg
+  // throttles or sheds these massive batch requests due to per-RPC resource
+  // quotas, causing the checkout to fail.
+  bool partial_checkout = 11;
+
+  // Minimum number of days that commits must have been present in the remote
+  // branch before they are eligible to be rolled. Defaults to 0 (disabled).
+  // This is configured globally for all repositories rolled by this builder
+  // to ensure multi-repo rolls remain synchronized.
+  //
+  // Emergency Override: To bypass this delay for urgent CVEs or critical
+  // hotfixes without submitting a config CL, either:
+  // * Trigger a build with an explicit input commit (`gitiles_commit`), which
+  //   automatically bypasses timestamp checks, OR
+  // * Set temporary build property `-p min_baking_delay_days=0` via bb/LUCI UI.
+  int64 min_baking_delay_days = 12;
+}

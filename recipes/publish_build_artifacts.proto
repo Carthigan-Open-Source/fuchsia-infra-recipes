@@ -1,0 +1,69 @@
+// Copyright 2021 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.publish_build_artifacts;
+
+message InputProperties {
+  // Jiri manifest to use.
+  string manifest = 1;
+
+  // Remote manifest repository.
+  string remote = 2;
+
+  // A path within the checkout to a fint parameters file.
+  string fint_params_path = 3;
+
+  // Jiri <package> attribute values indicating additional packages to fetch
+  // from the input manifest. By default, packages with attribute tags are
+  // skipped unless one or more of the attribute values are specified here.
+  repeated string checkout_attributes = 4;
+
+  // Whether to run builds in a nsjail sandbox.
+  bool enable_build_sandboxing = 5;
+
+  message Tool {
+    // Name of the tool as it appears in tool_paths.json.
+    string name = 1;
+
+    // OS of the tool to build, if cross-compiling. Defaults to the current OS.
+    string os = 2;
+
+    // If set, upload the tool to this CIPD package. Must end with
+    // "/${platform}".
+    string cipd_package = 3;
+
+    // If set, upload the tool to this GCS bucket. Must be set if and only if
+    // `gcs_path` is set.
+    string gcs_bucket = 4;
+
+    // Path within `gcs_bucket` to upload the tool to. Must be set if and only
+    // if `gcs_bucket` is set.
+    string gcs_path = 5;
+  }
+
+  // Tools from the build to publish to CIPD and/or GCS.
+  repeated Tool tools = 6;
+
+  // If specified, uploads all package archives provided by the package_archives
+  // build API module to CIPD.
+  // This is the destination CIPD package path, which is a string template
+  // interpolated[1] with the dictionary provided by package_archives build
+  // API module.
+  //
+  // [1]: https://docs.python.org/3/library/string.html#template-strings
+  string package_archive_cipd_path = 7;
+
+  // If specified, uploads all build artifacts listed exported_files
+  // build API module to CIPD.
+  // This is the root destination CIPD package path; each file is uploaded to
+  // the package "<root_build_artifacts_cipd_path>/<file name>".
+  string root_build_artifacts_cipd_path = 8;
+
+  // If false, don't actually upload artifacts to CIPD or GCS. Instead, upload
+  // them to CAS and set the `cas_digests` output property, a mapping from
+  // each intended destination to its CAS digest.
+  bool publish = 9;
+}

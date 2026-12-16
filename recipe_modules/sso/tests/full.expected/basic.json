@@ -1,0 +1,149 @@
+[
+  {
+    "cmd": [],
+    "name": "sso"
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--global",
+      "--add",
+      "url.https://fuchsia.googlesource.com/a.insteadof",
+      "sso://fuchsia.googlesource.com"
+    ],
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
+    },
+    "name": "sso.git insteadof sso://fuchsia.googlesource.com",
+    "timeout": 1200.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--global",
+      "--add",
+      "url.https://fuchsia.googlesource.com/a.insteadof",
+      "sso://fuchsia"
+    ],
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
+    },
+    "name": "sso.git insteadof sso://fuchsia",
+    "timeout": 1200.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "steps"
+  },
+  {
+    "cmd": [
+      "git",
+      "config",
+      "--global",
+      "--add",
+      "url.https://purple.googlesource.com/a.insteadof",
+      "sso://purple"
+    ],
+    "env": {
+      "GIT_ADVICE": "0",
+      "GIT_CONFIG_COUNT": "4",
+      "GIT_CONFIG_KEY_0": "fetch.unpackLimit",
+      "GIT_CONFIG_KEY_1": "gc.auto",
+      "GIT_CONFIG_KEY_2": "gc.autoDetach",
+      "GIT_CONFIG_KEY_3": "gc.autoPackLimit",
+      "GIT_CONFIG_VALUE_0": "1",
+      "GIT_CONFIG_VALUE_1": "0",
+      "GIT_CONFIG_VALUE_2": "0",
+      "GIT_CONFIG_VALUE_3": "0"
+    },
+    "name": "steps.git insteadof sso://purple",
+    "timeout": 1200.0,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "steps.sso to https",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@sso@sso://fuchsia/fuchsia.git@@@",
+      "@@@STEP_LOG_END@sso@@@",
+      "@@@STEP_LOG_LINE@https@https://fuchsia.googlesource.com/fuchsia.git@@@",
+      "@@@STEP_LOG_END@https@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "steps.sso to https (2)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@sso@sso://fuchsia.googlesource.com/fuchsia.git@@@",
+      "@@@STEP_LOG_END@sso@@@",
+      "@@@STEP_LOG_LINE@https@https://fuchsia.googlesource.com/fuchsia.git@@@",
+      "@@@STEP_LOG_END@https@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "steps.sso to https (3)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@sso@sso://fuchsia.git.corp.google.com/fuchsia.git@@@",
+      "@@@STEP_LOG_END@sso@@@",
+      "@@@STEP_LOG_LINE@https@https://fuchsia.googlesource.com/fuchsia.git@@@",
+      "@@@STEP_LOG_END@https@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "steps.sso to https (4)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@sso@https://fuchsia.git.corp.google.com/fuchsia.git@@@",
+      "@@@STEP_LOG_END@sso@@@",
+      "@@@STEP_LOG_LINE@https@https://fuchsia.googlesource.com/fuchsia.git@@@",
+      "@@@STEP_LOG_END@https@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "steps.sso to https (5)",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@sso@https://fuchsia/fuchsia@@@",
+      "@@@STEP_LOG_END@sso@@@",
+      "@@@STEP_LOG_LINE@https@https://fuchsia/fuchsia@@@",
+      "@@@STEP_LOG_END@https@@@"
+    ]
+  },
+  {
+    "name": "$result"
+  }
+]

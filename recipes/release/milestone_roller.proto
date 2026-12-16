@@ -1,0 +1,46 @@
+// Copyright 2021 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.release.milestone_roller;
+
+import "recipe_modules/fuchsia/auto_roller/options.proto";
+
+message InputProperties {
+  // Jiri remote manifest project. This is also the repository whose MILESTONE
+  // file and release branches are read and updated, and where the roll CL is
+  // created.
+  string project = 1;
+
+  // Jiri manifest to use.
+  string manifest = 2;
+
+  // Remote integration manifest repository.
+  string remote = 3;
+
+  // General options for creating the roll CL.
+  recipe_modules.fuchsia.auto_roller.Options roll_options = 4;
+
+  // Path, relative to the project checkout, to a JSON file enumerating
+  // milestone branches. If the current milestone's branch is not already
+  // listed, it is appended and the branch presubmit and config generator
+  // scripts are run. If unset, none of this is done.
+  string milestone_branches_path = 5;
+
+  // Path, relative to the project checkout, to a script which generates
+  // configurations. Only run if milestone_branches_path is set and the
+  // current milestone branch was newly added to it. A failure of this script
+  // is surfaced on the step but the roll CL is still uploaded.
+  string config_generator_path = 6;
+
+  // Path, relative to the project checkout, to a script that generates
+  // presubmit for a milestone branch; it's passed the branch name as its only
+  // argument. Only run if milestone_branches_path is set and the current
+  // milestone branch was newly added to it.
+  string branch_presubmit_script_path = 7;
+
+  // Prefix for branches e.g. "f" which precedes the milestone number.
+  string branch_prefix = 8;
+}

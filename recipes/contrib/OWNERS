@@ -1,0 +1,31 @@
+# All globs should use ** to ensure they match resource and expectation file
+# directories as well as recipe and property files.
+per-file arm_trusted_firmware_qemu_bios.** = joshuaseaton@google.com,mcgrathr@google.com
+per-file bindgen.**                        = file:/TOOLCHAIN_OWNERS
+per-file breakpad_tools.**                 = frousseau@google.com,pankhurst@google.com
+per-file clang.**                          = file:/TOOLCHAIN_OWNERS
+per-file clang22_toolchain.**              = file:/TOOLCHAIN_OWNERS
+per-file clang23_toolchain.**              = file:/TOOLCHAIN_OWNERS
+per-file clang_ml_training.**              = file:/TOOLCHAIN_OWNERS
+per-file clang_runtimes.**                 = file:/TOOLCHAIN_OWNERS
+per-file clang_toolchain.**                = file:/TOOLCHAIN_OWNERS
+per-file clang_trigger.**                  = file:/TOOLCHAIN_OWNERS
+per-file cmake.**                          = file:/TOOLCHAIN_OWNERS
+per-file crosvm.**                         = joshuaseaton@google.com,tkilbourn@google.com
+per-file crubit.**                         = file:/TOOLCHAIN_OWNERS
+per-file edk2.**                           = joshuaseaton@google.com,mcgrathr@google.com
+per-file ffmpeg.**                         = file:/TOOLCHAIN_OWNERS
+per-file firebase_docs.**                  = jayzhuang@google.com,dkoloski@google.com
+per-file gnu_build_tools.**                = file:/TOOLCHAIN_OWNERS
+per-file lean.**                           = file:/TOOLCHAIN_OWNERS
+per-file linux_sysroot.**                  = file:/TOOLCHAIN_OWNERS
+per-file lldb.**                           = file:/TOOLCHAIN_OWNERS
+per-file llvm.**                           = file:/TOOLCHAIN_OWNERS
+per-file llvm_test_suite.**                = file:/TOOLCHAIN_OWNERS
+per-file mingw.**                          = file:/TOOLCHAIN_OWNERS
+per-file toolchain_trigger.**              = file:/TOOLCHAIN_OWNERS
+per-file toolchain_cipd_ref_tagger.**      = file:/TOOLCHAIN_OWNERS
+per-file rust_stage0_trigger.**            = file:/TOOLCHAIN_OWNERS
+per-file rust_llvm_trigger.**              = file:/TOOLCHAIN_OWNERS
+# All salt-related recipes are owned by the infra foundation team.
+per-file salt_**                           = felizardo@google.com,rahulbn@google.com

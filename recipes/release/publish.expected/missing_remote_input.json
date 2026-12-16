@@ -1,0 +1,25 @@
+[
+  {
+    "cmd": [],
+    "name": "check inputs",
+    "~followup_annotations": [
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "check inputs.missing remote input",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@`remote` must be specified if `lkg_builders` or `target_branch` is@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "failure": {
+      "failure": {},
+      "humanReason": "Step('check inputs.missing remote input') (retcode: 0)"
+    },
+    "name": "$result"
+  }
+]

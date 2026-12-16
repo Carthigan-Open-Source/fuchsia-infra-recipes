@@ -1,0 +1,26 @@
+// Copyright 2023 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipe_modules.fuchsia.macos_sdk;
+
+message InputProperties {
+  // Path to an existing XCode.app bundle. If set, XCode is not installed and
+  // this path is passed to `xcode-select` instead. If unset, XCode is
+  // installed via mac_toolchain into the "macos_sdk" named cache.
+  string sdk_dir = 1;
+  // XCode build version to install (e.g. "16f6"); lowercased before use.
+  // Versions refer to this package:
+  // https://chrome-infra-packages.appspot.com/p/infra_internal/ios/xcode/mac/+/
+  // Check minimum MacOS version here:
+  // https://en.wikipedia.org/wiki/Xcode#Version_comparison_table
+  // If unset, a default is chosen based on the bot's macOS version.
+  string version = 2;
+  // CIPD package of the mac_toolchain tool used to install XCode. Defaults to
+  // "infra/tools/mac_toolchain/${platform}".
+  string cipd_package = 3;
+  // CIPD version of the mac_toolchain tool. Defaults to a pinned git_revision.
+  string cipd_version = 4;
+}

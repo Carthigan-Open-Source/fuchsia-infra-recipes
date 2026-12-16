@@ -1,0 +1,37 @@
+[
+  {
+    "cmd": [
+      "RECIPE_MODULE[fuchsia::tree_status]/resources/tree_status.py",
+      "--tree-name",
+      "fuchsia",
+      "get"
+    ],
+    "name": "get current tree status",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@CLOSED@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"createTime\": \"2020-12-01T23:07:11.234Z\",@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"generalState\": \"CLOSED\",@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"message\": \"Tree is CLOSED\",@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"name\": \"trees/fuchsia/status/12345\"@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_LINK@fuchsia@https://ci.chromium.org/ui/labs/tree-status/fuchsia@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "RECIPE_MODULE[fuchsia::tree_status]/resources/tree_status.py",
+      "--tree-name",
+      "fuchsia",
+      "set",
+      "Tree is closed.",
+      "--state",
+      "CLOSED"
+    ],
+    "name": "update tree status"
+  },
+  {
+    "name": "$result"
+  }
+]

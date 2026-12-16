@@ -1,0 +1,23 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.gerrit_nudge;
+
+message InputProperties {
+  // Required. Gerrit host to run against.
+  string gerrit_host = 1;
+
+  // Specific project to run fx lsc presubmit for, if relevant. If set, it's
+  // appended to the suggested command in the posted message
+  // (`fx lsc presubmit <lsc_project>`); if unset, the command has no project
+  // argument.
+  string lsc_project = 2;
+
+  // Required. Gerrit query to determine eligible changes. It's combined with
+  // `is:open -is:wip -age:1h`, so only open, non-WIP changes updated in the
+  // last hour are considered.
+  string query = 3;
+}

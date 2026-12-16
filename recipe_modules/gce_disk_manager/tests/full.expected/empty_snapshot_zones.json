@@ -1,0 +1,495 @@
+[
+  {
+    "cmd": [],
+    "name": "test mount shared cache",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@cache_status@\"cold_mount\"@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "test mount shared cache.ensure fuchsia/infra/gce_disk_manager/${platform}",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "test mount shared cache.ensure fuchsia/infra/gce_disk_manager/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::gce_disk_manager]/resources/cipd.ensure",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "test mount shared cache.ensure fuchsia/infra/gce_disk_manager/${platform}.get packages.read ensure file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@fuchsia/infra/gce_disk_manager/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "test mount shared cache.ensure fuchsia/infra/gce_disk_manager/${platform}.install fuchsia/infra/gce_disk_manager",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
+    ],
+    "infra_step": true,
+    "name": "test mount shared cache.ensure fuchsia/infra/gce_disk_manager/${platform}.install fuchsia/infra/gce_disk_manager.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
+      "-ensure-file",
+      "fuchsia/infra/gce_disk_manager/${platform} version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "test mount shared cache.ensure fuchsia/infra/gce_disk_manager/${platform}.install fuchsia/infra/gce_disk_manager.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@3@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/infra/gce_disk_manager/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "cleanup"
+    ],
+    "infra_step": true,
+    "name": "test mount shared cache.cleanup leftover shared cache",
+    "timeout": 60,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "/mnt/shared-cache/cache"
+    ],
+    "infra_step": true,
+    "name": "test mount shared cache.create shared cache directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "mount-cache",
+      "--builder-name",
+      "fake.x64-asan-subbuild",
+      "--max-retained-generations",
+      "1"
+    ],
+    "infra_step": true,
+    "name": "test mount shared cache.mount cache directory",
+    "timeout": 600,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "test mount shared cache.warm up RAM for checkout step",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "test save cache entry"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "create-cache-entry",
+      "--builder-name",
+      "fake.x64-asan-subbuild",
+      "--snapshots-per-disk",
+      "6",
+      "--source-disks",
+      "2"
+    ],
+    "infra_step": true,
+    "name": "test save cache entry.create cache entry",
+    "timeout": 450,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "delete-old-cache-entries",
+      "--builder-name",
+      "fake.x64-asan-subbuild",
+      "--max-retained-generations",
+      "1"
+    ],
+    "infra_step": true,
+    "name": "test save cache entry.delete old cache entries",
+    "timeout": 30,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "create-cache-entry",
+      "--builder-name",
+      "fake.x64-asan-subbuild",
+      "--snapshots-per-disk",
+      "6",
+      "--source-disks",
+      "2"
+    ],
+    "infra_step": true,
+    "name": "test create cache entry",
+    "timeout": 450
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "create-cache-entry",
+      "--builder-name",
+      "fake.x64-asan-subbuild",
+      "--snapshots-per-disk",
+      "1",
+      "--source-disks",
+      "1"
+    ],
+    "infra_step": true,
+    "name": "test create cache entry with count and source disks",
+    "timeout": 450
+  },
+  {
+    "cmd": [],
+    "name": "test save cache entry ci only"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "create-cache-entry",
+      "--builder-name",
+      "fake.x64-asan-subbuild",
+      "--snapshots-per-disk",
+      "1",
+      "--source-disks",
+      "1"
+    ],
+    "infra_step": true,
+    "name": "test save cache entry ci only.create cache entry",
+    "timeout": 450,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "delete-old-cache-entries",
+      "--builder-name",
+      "fake.x64-asan-subbuild",
+      "--max-retained-generations",
+      "1"
+    ],
+    "infra_step": true,
+    "name": "test save cache entry ci only.delete old cache entries",
+    "timeout": 30,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "cleanup"
+    ],
+    "infra_step": true,
+    "name": "test cleanup shared cache",
+    "timeout": 60
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "cleanup",
+      "--disk-name",
+      "test-disk"
+    ],
+    "infra_step": true,
+    "name": "test cleanup shared cache with disk name",
+    "timeout": 60
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "delete-old-cache-entries",
+      "--projects",
+      "project-a,project-b",
+      "--zones",
+      "zone-a,zone-b",
+      "--max-retained-generations",
+      "1"
+    ],
+    "infra_step": true,
+    "name": "test delete old cache entries",
+    "timeout": 30
+  },
+  {
+    "cmd": [],
+    "name": "test mount shared cache with key",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@cache_status@\"cold_mount\"@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "cleanup"
+    ],
+    "infra_step": true,
+    "name": "test mount shared cache with key.cleanup leftover shared cache",
+    "timeout": 60,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "/mnt/shared-cache/cache"
+    ],
+    "infra_step": true,
+    "name": "test mount shared cache with key.create shared cache directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "mount-cache",
+      "--builder-name",
+      "fake.x64-asan-subbuild",
+      "--cache-key",
+      "board=x64/product=core/variants=asan",
+      "--max-retained-generations",
+      "1"
+    ],
+    "infra_step": true,
+    "name": "test mount shared cache with key.mount cache directory",
+    "timeout": 600,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "test mount shared cache with key.warm up RAM for checkout step",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "test save cache entry with key"
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "create-cache-entry",
+      "--builder-name",
+      "fake.x64-asan-subbuild",
+      "--snapshots-per-disk",
+      "6",
+      "--source-disks",
+      "2",
+      "--cache-key",
+      "board=x64/product=core/variants=asan"
+    ],
+    "infra_step": true,
+    "name": "test save cache entry with key.create cache entry",
+    "timeout": 450,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "delete-old-cache-entries",
+      "--builder-name",
+      "fake.x64-asan-subbuild",
+      "--cache-key",
+      "board=x64/product=core/variants=asan",
+      "--max-retained-generations",
+      "1"
+    ],
+    "infra_step": true,
+    "name": "test save cache entry with key.delete old cache entries",
+    "timeout": 30,
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "delete-old-cache-entries",
+      "--builder-name",
+      "fake-builder",
+      "--cache-key",
+      "board=x64/product=core/variants=asan",
+      "--max-retained-generations",
+      "1"
+    ],
+    "infra_step": true,
+    "name": "test delete old cache entries for builder and key",
+    "timeout": 30
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "get-valid-snapshot-zones",
+      "--builder-name",
+      "fake-builder",
+      "-log-level",
+      "info",
+      "--cache-key",
+      "board=x64/product=core/variants=asan"
+    ],
+    "infra_step": true,
+    "name": "test get valid snapshot zones with key",
+    "timeout": 60,
+    "~followup_annotations": [
+      "@@@STEP_TEXT@Valid zones: us-central1-b@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text[stdout]@us-central1-b@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stdout]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "delete-old-cache-entries",
+      "--max-retained-generations",
+      "1"
+    ],
+    "infra_step": true,
+    "name": "test delete old cache entries default",
+    "timeout": 30
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "delete-old-cache-entries",
+      "--builder-name",
+      "fake-builder",
+      "--max-retained-generations",
+      "1"
+    ],
+    "infra_step": true,
+    "name": "test delete old cache entries for builder",
+    "timeout": 30
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "get-valid-snapshot-zones",
+      "--builder-name",
+      "fake-builder",
+      "-log-level",
+      "info",
+      "--zones",
+      "us-central1-a,us-central1-b,us-central1-c,us-east1-b,us-east1-c,us-east1-d"
+    ],
+    "infra_step": true,
+    "name": "test get valid snapshot zones",
+    "timeout": 60,
+    "~followup_annotations": [
+      "@@@STEP_TEXT@No valid snapshot zones found@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stdout]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text[stderr]@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
+      "sweep-orphaned-cache-disks",
+      "-log-level",
+      "info",
+      "--projects",
+      "project-a,project-b",
+      "--zones",
+      "zone-a,zone-b",
+      "--orphan-grace-period",
+      "1h"
+    ],
+    "infra_step": true,
+    "name": "test sweep orphaned cache disks",
+    "timeout": 300
+  },
+  {
+    "name": "$result"
+  }
+]

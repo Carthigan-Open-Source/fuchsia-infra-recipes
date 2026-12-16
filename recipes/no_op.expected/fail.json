@@ -1,0 +1,9 @@
+[
+  {
+    "failure": {
+      "failure": {},
+      "humanReason": "This is a no-op"
+    },
+    "name": "$result"
+  }
+]

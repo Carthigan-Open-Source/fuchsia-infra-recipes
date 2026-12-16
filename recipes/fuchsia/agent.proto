@@ -1,0 +1,32 @@
+// Copyright 2026 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.fuchsia.agent;
+
+message InputProperties {
+  // Jiri manifest to use.
+  string manifest = 1;
+
+  // Remote manifest repository.
+  string remote = 2;
+
+  // Jiri <package> attribute values indicating additional packages to fetch
+  // from the input manifest. By default, packages with attribute tags are
+  // skipped unless one or more of the attribute values are specified here.
+  repeated string checkout_attributes = 3;
+
+  // Path of the script to run, relative to the checkout root. It runs from the
+  // checkout root, wrapped with ResultDB.
+  string script = 4;
+
+  // Model name to evaluate (e.g. "gemini-3.5-flash"). If set, passed to the
+  // script as `--model`.
+  string model = 5;
+
+  // Evaluation tags filter (e.g. "self-test"). If set, passed to the script as
+  // `--tags`.
+  string tags = 6;
+}

@@ -1,0 +1,155 @@
+[
+  {
+    "cmd": [
+      "rdb",
+      "stream",
+      "--",
+      "[CLEANUP]/checkout_tmp_1/shac",
+      "check",
+      "--json-output",
+      "/path/to/tmp/json",
+      "--var",
+      "baz=quux",
+      "--var",
+      "foo=bar",
+      "--all"
+    ],
+    "cwd": "[CLEANUP]/checkout_tmp_1",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "shac check",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@Run `shac check --all` to reproduce locally.@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "report shac findings"
+  },
+  {
+    "cmd": [
+      "[CLEANUP]/checkout_tmp_1/shac",
+      "test",
+      "--quiet",
+      "--json-output",
+      "/path/to/tmp/json",
+      "--var",
+      "foo=bar"
+    ],
+    "cwd": "[CLEANUP]/checkout_tmp_1",
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "shac test",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@Run `shac test` to reproduce locally.@@@",
+      "@@@STEP_LOG_LINE@json.output@[@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"file\": \"foo_test.star\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"test_foo\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"status\": \"PASS\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  },@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"error\": \"assertion failed\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"file\": \"bar_test.star\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"test_bar0\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"status\": \"FAIL\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  },@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"error\": \"assertion failed\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"file\": \"bar_test.star\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"test_bar1\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"status\": \"FAIL\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  },@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"error\": \"assertion failed\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"file\": \"bar_test.star\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"test_bar2\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"status\": \"FAIL\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  },@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"error\": \"assertion failed\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"file\": \"bar_test.star\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"test_bar3\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"status\": \"FAIL\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  },@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"error\": \"assertion failed\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"file\": \"bar_test.star\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"test_bar4\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"status\": \"FAIL\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  },@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"error\": \"assertion failed\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"file\": \"bar_test.star\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"test_bar5\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"status\": \"FAIL\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  },@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"error\": \"assertion failed\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"file\": \"bar_test.star\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"test_bar6\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"status\": \"FAIL\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  },@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"error\": \"assertion failed\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"file\": \"bar_test.star\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"test_bar7\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"status\": \"FAIL\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  },@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"error\": \"assertion failed\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"file\": \"bar_test.star\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"test_bar8\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"status\": \"FAIL\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  },@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"error\": \"assertion failed\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"file\": \"bar_test.star\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"test_bar9\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"status\": \"FAIL\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  },@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"error\": \"assertion failed\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"file\": \"bar_test.star\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"test_bar10\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"status\": \"FAIL\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  },@@@",
+      "@@@STEP_LOG_LINE@json.output@  {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"error\": \"assertion failed\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"file\": \"bar_test.star\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"name\": \"test_bar11\",@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"status\": \"FAIL\"@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@]@@@",
+      "@@@STEP_LOG_END@json.output@@@",
+      "@@@STEP_FAILURE@@@"
+    ]
+  },
+  {
+    "failure": {
+      "failure": {},
+      "humanReason": "12 shac tests failed:\n\n- bar_test.star:test_bar0: assertion failed\n- bar_test.star:test_bar1: assertion failed\n- bar_test.star:test_bar2: assertion failed\n- bar_test.star:test_bar3: assertion failed\n- bar_test.star:test_bar4: assertion failed\n- bar_test.star:test_bar5: assertion failed\n- bar_test.star:test_bar6: assertion failed\n- bar_test.star:test_bar7: assertion failed\n- bar_test.star:test_bar8: assertion failed\n- bar_test.star:test_bar9: assertion failed\n- (2 more)\n"
+    },
+    "name": "$result"
+  }
+]

@@ -1,0 +1,47 @@
+// Copyright 2023 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.cipd_json_roller;
+
+import "recipe_modules/fuchsia/auto_roller/options.proto";
+
+message InputProperties {
+  // Remote URL of the repository containing the ensure files to roll.
+  string remote = 1;
+
+  // Message to use for the commit created. The recipe appends a list of the
+  // updated packages, and additional footers may be appended when creating the
+  // roll CL. Required.
+  string commit_message = 2;
+
+  // Globs (relative to the checkout directory) matching ensure files that
+  // should be rolled. Each matched ensure file is only rolled if a
+  // roller_metadata.json file in the same directory specifies the ref and tag
+  // to roll to and does not set do_not_autoroll.
+  repeated string ensure_file_globs = 3;
+
+  message Command {
+    // Path to the executable to run, relative to the checkout root.
+    string path = 1;
+    // Arguments to pass to the executable.
+    repeated string args = 2;
+  }
+
+  // Optional commands to run after the pins have been updated but before
+  // committing the changes. The commands can make changes to other files that
+  // will then be included in the commit. Run even if no pins were updated.
+  repeated Command postprocess_commands = 4;
+
+  // General options for creating the roll CL.
+  recipe_modules.fuchsia.auto_roller.Options roll_options = 5;
+
+  // Service account emails allowed to have uploaded the package versions being
+  // rolled to. The roll fails if an updated package's new version was uploaded
+  // by any other account. If empty, any service account
+  // (*.gserviceaccount.com) is allowed, but non-service-account uploaders still
+  // cause a failure.
+  repeated string allowed_package_uploaders = 6;
+}

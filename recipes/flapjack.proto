@@ -1,0 +1,33 @@
+// Copyright 2026 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.flapjack;
+
+message InputProperties {
+  // Jiri manifest to use. Defaults to "flower".
+  string manifest = 1;
+
+  // Remote manifest repository. Defaults to
+  // "https://fuchsia.googlesource.com/integration".
+  string remote = 2;
+
+  // Optional CIPD version (ref, tag, or instance ID) of the Flapjack package.
+  // Defaults to "dogfood".
+  string flapjack_version = 3;
+
+  // GCP project ID for Gemini API. Defaults to
+  // "fuchsia-flapjack-vuln-scanning".
+  string gcp_project = 4;
+
+  // Codebase config name (default "rvos/fuchsia").
+  string config_name = 5;
+
+  // If true, check out only the repository under review with plain git
+  // (derived from the triggering Gerrit change) instead of a jiri checkout of
+  // `manifest`/`remote`. Use this for standalone repositories that are not in
+  // a jiri manifest, such as infra/infra.
+  bool use_git_checkout = 6;
+}

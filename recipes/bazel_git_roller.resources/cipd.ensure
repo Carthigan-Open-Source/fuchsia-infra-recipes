@@ -1,0 +1,17 @@
+# Copyright 2026 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+# Syntax: https://godoc.org/go.chromium.org/luci/cipd/client/cipd/ensure
+
+$VerifiedPlatform linux-amd64
+
+$ResolvedVersions cipd.resolved
+
+$ParanoidMode CheckPresence
+
+# TODO(https://fxbug.dev/592303612): Keep the Bazel version in sync with
+# fuchsia.git's `manifests/prebuilts` pin so `bazel vendor` output matches what
+# developers get running the script locally.
+fuchsia/third_party/3pp/bazel/${platform} version:2@8.9.0.9
+fuchsia/third_party/3pp/buildozer/${platform} version:2@v8.0.2.1

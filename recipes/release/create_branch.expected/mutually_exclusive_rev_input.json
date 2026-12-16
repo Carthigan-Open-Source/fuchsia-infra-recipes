@@ -1,0 +1,13 @@
+[
+  {
+    "cmd": [],
+    "name": "check inputs"
+  },
+  {
+    "failure": {
+      "failure": {},
+      "humanReason": "must specify exactly one of `revision` or `lkg_builders`"
+    },
+    "name": "$result"
+  }
+]

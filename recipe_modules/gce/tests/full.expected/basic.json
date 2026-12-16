@@ -1,0 +1,280 @@
+[
+  {
+    "cmd": [
+      "[START_DIR]/host_x64/make-fuchsia-vol",
+      "[START_DIR]/obj/products/core/product_bundle.x64/disk.raw",
+      "--arch",
+      "x64",
+      "--fuchsia-build-dir",
+      "[START_DIR]",
+      "--product-bundle",
+      "[START_DIR]/obj/products/core/product_bundle.x64",
+      "--resize",
+      "12000000000"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": ":"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "create UEFI disk image"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[\n  {\n    \"name\": \"unbuilt.x64\",\n    \"path\": \"obj/products/unbuilt/product_bundle.x64\",\n    \"uefi_disk_path\": \"obj/products/unbuilt/product_bundle.x64/disk.raw\"\n  },\n  {\n    \"name\": \"core.x64\",\n    \"path\": \"obj/products/core/product_bundle.x64\",\n    \"uefi_disk_path\": \"obj/products/core/product_bundle.x64/disk.raw\"\n  }\n]",
+      "[START_DIR]/product_bundles.json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": ":"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "update product_bundles.json with uefi_disk_path",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@product_bundles.json@[@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@  {@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@    \"name\": \"unbuilt.x64\",@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@    \"path\": \"obj/products/unbuilt/product_bundle.x64\",@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@    \"uefi_disk_path\": \"obj/products/unbuilt/product_bundle.x64/disk.raw\"@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@  },@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@  {@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@    \"name\": \"core.x64\",@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@    \"path\": \"obj/products/core/product_bundle.x64\",@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@    \"uefi_disk_path\": \"obj/products/core/product_bundle.x64/disk.raw\"@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@  }@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@]@@@",
+      "@@@STEP_LOG_END@product_bundles.json@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/host_x64/make-fuchsia-vol",
+      "[START_DIR]/obj/products/core/product_bundle.x64/disk.raw",
+      "--arch",
+      "x64",
+      "--fuchsia-build-dir",
+      "[START_DIR]",
+      "--product-bundle",
+      "[START_DIR]/obj/products/core/product_bundle.x64",
+      "--resize",
+      "12000000000"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": ":"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "create UEFI disk image (2)"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[\n  {\n    \"name\": \"unbuilt.x64\",\n    \"path\": \"obj/products/unbuilt/product_bundle.x64\",\n    \"uefi_disk_path\": \"obj/products/unbuilt/product_bundle.x64/disk.raw\"\n  },\n  {\n    \"name\": \"core.x64\",\n    \"path\": \"obj/products/core/product_bundle.x64\",\n    \"uefi_disk_path\": \"obj/products/core/product_bundle.x64/disk.raw\"\n  }\n]",
+      "[START_DIR]/product_bundles.json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": ":"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "update product_bundles.json with uefi_disk_path (2)",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@product_bundles.json@[@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@  {@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@    \"name\": \"unbuilt.x64\",@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@    \"path\": \"obj/products/unbuilt/product_bundle.x64\",@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@    \"uefi_disk_path\": \"obj/products/unbuilt/product_bundle.x64/disk.raw\"@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@  },@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@  {@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@    \"name\": \"core.x64\",@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@    \"path\": \"obj/products/core/product_bundle.x64\",@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@    \"uefi_disk_path\": \"obj/products/core/product_bundle.x64/disk.raw\"@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@  }@@@",
+      "@@@STEP_LOG_LINE@product_bundles.json@]@@@",
+      "@@@STEP_LOG_END@product_bundles.json@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "install fuchsia/gce_mediator/client/gcem_client"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]/cipd_tool/fuchsia/gce_mediator/client/gcem_client/b13d7fdc641403117f73093d2fbdafc041b6ec44bef7e846cdb555e65973343a"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": ":"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "install fuchsia/gce_mediator/client/gcem_client.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd",
+      "ensure",
+      "-root",
+      "[START_DIR]/cipd_tool/fuchsia/gce_mediator/client/gcem_client/b13d7fdc641403117f73093d2fbdafc041b6ec44bef7e846cdb555e65973343a",
+      "-ensure-file",
+      "fuchsia/gce_mediator/client/gcem_client g3-revision:gce-mediator-client_20261030_RC00",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": ":"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "install fuchsia/gce_mediator/client/gcem_client.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-g3-revision:gce-\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"fuchsia/gce_mediator/client/gcem_client\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]/cipd_tool/fuchsia/gce_mediator/client/gcem_client/b13d7fdc641403117f73093d2fbdafc041b6ec44bef7e846cdb555e65973343a/gcem_client",
+      "create-image",
+      "-host",
+      "http://gce-endpoint",
+      "-project",
+      "cloud-project",
+      "-swarming-host",
+      "chrome-swarming",
+      "-build-id",
+      "50a0cbcff444d810",
+      "-gcs-path",
+      "https://storage.googleapis.com/fuchsia-artifacts/builds/123456789/product_bundles/core.x64/disk.tar.gz",
+      "-arch",
+      "x64"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": ":"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "create GCE image",
+    "timeout": 300
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]/resources/fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "[\n  {\n    \"build_id\": \"50a0cbcff444d810\",\n    \"cloud_project\": \"cloud-project\",\n    \"machine_shape\": \"n2-standard-4\",\n    \"mediator_url\": \"http://gce-endpoint\",\n    \"swarming_server\": \"chrome-swarming\",\n    \"type\": \"gce\"\n  }\n]",
+      "[CLEANUP]/tmp_tmp_1/gce.json"
+    ],
+    "infra_step": true,
+    "luci_context": {
+      "realm": {
+        "name": ":"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "write gce config",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@gce.json@[@@@",
+      "@@@STEP_LOG_LINE@gce.json@  {@@@",
+      "@@@STEP_LOG_LINE@gce.json@    \"build_id\": \"50a0cbcff444d810\",@@@",
+      "@@@STEP_LOG_LINE@gce.json@    \"cloud_project\": \"cloud-project\",@@@",
+      "@@@STEP_LOG_LINE@gce.json@    \"machine_shape\": \"n2-standard-4\",@@@",
+      "@@@STEP_LOG_LINE@gce.json@    \"mediator_url\": \"http://gce-endpoint\",@@@",
+      "@@@STEP_LOG_LINE@gce.json@    \"swarming_server\": \"chrome-swarming\",@@@",
+      "@@@STEP_LOG_LINE@gce.json@    \"type\": \"gce\"@@@",
+      "@@@STEP_LOG_LINE@gce.json@  }@@@",
+      "@@@STEP_LOG_LINE@gce.json@]@@@",
+      "@@@STEP_LOG_END@gce.json@@@"
+    ]
+  },
+  {
+    "name": "$result"
+  }
+]

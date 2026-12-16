@@ -1,0 +1,50 @@
+// Copyright 2025 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.hardware_validator;
+
+import "google/protobuf/duration.proto";
+
+message InputProperties {
+  // The device type to run validation on.
+  string device_type = 1;
+
+  // The pool to get devices from.
+  string pool = 2;
+
+  // The min free capacity needed to run the test, as a fractional percentage
+  // between 0 and 1. The fraction of idle bots must be strictly greater than
+  // this value; otherwise, if there is previous bot data, the build carries
+  // that data forward and exits without testing.
+  double min_capacity = 3;
+
+  // Type of test to run. "memtest" boots the memtest assets on the bot; any
+  // other value is passed to the hardware_validator tool as `-mode=<value>`.
+  // Also used to name the Swarming task ("<value>_validation") and the
+  // per-bot last-tested key ("<value>_date") in the stored bot data.
+  string validation_type = 4;
+
+  // The max number of idle bots to consider for testing per build. Bots that
+  // are considered but were tested within `test_interval` still count toward
+  // this limit. If 0, there is no limit. Only applies when there is previous
+  // bot data; otherwise a single task is triggered on any matching bot.
+  int32 max_bot_count = 5;
+
+  // The time to live for obsolete bot data in CAS. A bot's data is removed
+  // once it hasn't appeared in the list returned by list_bots for this long.
+  // Only whole seconds are used.
+  google.protobuf.Duration old_bot_ttl = 6;
+
+  // The minimum time since a bot's last validation before it is tested
+  // again. Only whole seconds are used.
+  google.protobuf.Duration test_interval = 7;
+
+  // Component to file bugs under. Unused.
+  int32 component_id = 8;
+
+  // The service account to run the validation Swarming tasks as.
+  string service_account = 9;
+}

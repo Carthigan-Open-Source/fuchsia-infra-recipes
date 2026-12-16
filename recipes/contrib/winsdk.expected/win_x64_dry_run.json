@@ -1,0 +1,235 @@
+[
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[CLEANUP]\\windsdk_docker_tmp_1"
+    ],
+    "infra_step": true,
+    "name": "ensure working directory"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE[fuchsia::contrib/winsdk].resources\\Dockerfile",
+      "[CLEANUP]\\windsdk_docker_tmp_1\\Dockerfile"
+    ],
+    "infra_step": true,
+    "name": "copy dockerfile"
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE[fuchsia::contrib/winsdk].resources\\Install.cmd",
+      "[CLEANUP]\\windsdk_docker_tmp_1\\Install.cmd"
+    ],
+    "infra_step": true,
+    "name": "copy install.cmd"
+  },
+  {
+    "cmd": [
+      "cipd.bat",
+      "ensure",
+      "-root",
+      "[CLEANUP]\\windsdk_docker_tmp_1",
+      "-ensure-file",
+      "infra/3pp/tools/go/windows-amd64 latest",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-latest----------\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/3pp/tools/go/windows-amd64\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure infra/tools/luci/gitiles/${platform}"
+  },
+  {
+    "cmd": [],
+    "name": "ensure infra/tools/luci/gitiles/${platform}.get packages",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "RECIPE_MODULE[fuchsia::gitiles]\\resources\\cipd.ensure",
+      "/path/to/tmp/"
+    ],
+    "infra_step": true,
+    "name": "ensure infra/tools/luci/gitiles/${platform}.get packages.read ensure file",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@cipd.ensure@infra/tools/luci/gitiles/${platform} version:pinned-version@@@",
+      "@@@STEP_LOG_END@cipd.ensure@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "ensure infra/tools/luci/gitiles/${platform}.install infra/tools/luci/gitiles",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@1@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "ensure-directory",
+      "--mode",
+      "0o777",
+      "[START_DIR]\\cipd_tool\\infra\\tools\\luci\\gitiles\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07"
+    ],
+    "infra_step": true,
+    "name": "ensure infra/tools/luci/gitiles/${platform}.install infra/tools/luci/gitiles.ensure package directory",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "cipd.bat",
+      "ensure",
+      "-root",
+      "[START_DIR]\\cipd_tool\\infra\\tools\\luci\\gitiles\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07",
+      "-ensure-file",
+      "infra/tools/luci/gitiles/${platform} version:pinned-version",
+      "-max-threads",
+      "0",
+      "-json-output",
+      "/path/to/tmp/json"
+    ],
+    "infra_step": true,
+    "name": "ensure infra/tools/luci/gitiles/${platform}.install infra/tools/luci/gitiles.ensure_installed",
+    "~followup_annotations": [
+      "@@@STEP_NEST_LEVEL@2@@@",
+      "@@@STEP_LOG_LINE@json.output@{@@@",
+      "@@@STEP_LOG_LINE@json.output@  \"result\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@    \"\": [@@@",
+      "@@@STEP_LOG_LINE@json.output@      {@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"instance_id\": \"resolved-instance_id-of-version:pinned-v\",@@@",
+      "@@@STEP_LOG_LINE@json.output@        \"package\": \"infra/tools/luci/gitiles/resolved-platform\"@@@",
+      "@@@STEP_LOG_LINE@json.output@      }@@@",
+      "@@@STEP_LOG_LINE@json.output@    ]@@@",
+      "@@@STEP_LOG_LINE@json.output@  }@@@",
+      "@@@STEP_LOG_LINE@json.output@}@@@",
+      "@@@STEP_LOG_END@json.output@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "[START_DIR]\\cipd_tool\\infra\\tools\\luci\\gitiles\\0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07\\gitiles",
+      "download-file",
+      "https://fuchsia.googlesource.com/fuchsia",
+      "refs/heads/main",
+      "tools/winsdk/winsdk.go"
+    ],
+    "infra_step": true,
+    "name": "fetch winsdk script",
+    "timeout": 300.0
+  },
+  {
+    "cmd": [
+      "vpython3",
+      "-u",
+      "RECIPE_MODULE[recipe_engine::file]\\resources\\fileutil.py",
+      "--json-output",
+      "/path/to/tmp/json",
+      "copy",
+      "",
+      "[CLEANUP]\\windsdk_docker_tmp_1\\winsdk.go"
+    ],
+    "infra_step": true,
+    "name": "write winsdk script file"
+  },
+  {
+    "cmd": [
+      "[CLEANUP]\\windsdk_docker_tmp_1\\bin\\go.exe",
+      "build",
+      "-o",
+      "[CLEANUP]\\windsdk_docker_tmp_1\\winsdk.exe",
+      "[CLEANUP]\\windsdk_docker_tmp_1\\winsdk.go"
+    ],
+    "name": "build winsdk script"
+  },
+  {
+    "cmd": [
+      "docker",
+      "build",
+      "--file=[CLEANUP]\\windsdk_docker_tmp_1\\Dockerfile",
+      "-m",
+      "2GB",
+      "--tag=vs2022",
+      "[CLEANUP]\\windsdk_docker_tmp_1"
+    ],
+    "cwd": "[CLEANUP]\\windsdk_docker_tmp_1",
+    "name": "docker build vs2022"
+  },
+  {
+    "cmd": [
+      "docker",
+      "run",
+      "--mount",
+      "type=bind,source=[CLEANUP]\\windsdk_docker_tmp_1,destination=C:\\TEMP\\winsdk",
+      "vs2022:latest",
+      "C:\\TEMP\\winsdk\\winsdk.exe",
+      "--dryrun"
+    ],
+    "cwd": "[CLEANUP]\\windsdk_docker_tmp_1",
+    "name": "pack winsdk"
+  },
+  {
+    "cmd": [
+      "docker",
+      "system",
+      "prune",
+      "-f",
+      "-a"
+    ],
+    "cwd": "[CLEANUP]\\windsdk_docker_tmp_1",
+    "name": "docker cleanup"
+  },
+  {
+    "name": "$result"
+  }
+]

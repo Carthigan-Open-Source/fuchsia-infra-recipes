@@ -1,0 +1,34 @@
+// Copyright 2025 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.toolchain_cipd_ref_tagger;
+
+message InputProperties {
+  // Name of the (typically dry-run) roller builder whose recent builds are
+  // searched for a candidate CIPD version.
+  string roller_name = 1;
+
+  // Buildbucket bucket of the roller builder.
+  string roller_bucket = 2;
+
+  // Name of the output property on the roller's builds that holds the CIPD
+  // version to tag. The most recent build (of the last 20, within the last 21
+  // days) that sets this property is used. If no such build is found, no refs
+  // are set.
+  string output_property_name = 3;
+
+  // CIPD package names to set the refs on.
+  repeated string packages = 4;
+
+  // Refs to set on the CIPD packages. Defaults to ["nightly"] if unset.
+  repeated string refs = 5;
+
+  // Whether to execute this method in dry_run mode.
+  // When dry_run is enabled, the builder will attempt
+  // reading the CIPD revision from the roller but will not
+  // tag the refs.
+  bool dry_run = 6;
+}

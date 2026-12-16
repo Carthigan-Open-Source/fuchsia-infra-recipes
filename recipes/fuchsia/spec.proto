@@ -1,0 +1,244 @@
+// Copyright 2019 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.fuchsia.spec; // `from PB.recipes.fuchsia.fuchsia.spec import Fuchsia`
+
+option go_package = "recipes";
+
+// Fuchsia fully describes how to execute a Fuchsia CI/CQ task. It defines the
+// schema used by the properties that are consumed by the fuchsia recipes.
+//
+// WARNING: This message's schema is used for deserializing jsonpb properties.
+// Many of the backwards-compatibility guarantees provided by protobufs only
+// apply when using binary encoding, not when using JSON.  For example, renaming
+// a field or marking a field as "reserved" in this message will break
+// deserialization of any JSON protos that have that field set. Be very careful
+// when making changes to fields in this message.
+message Fuchsia {
+  // (required) How to obtain the Fuchsia build inputs. See Checkout docs.
+  Checkout checkout = 1;
+
+  // (required) How to build Fuchsia. See Build docs.
+  Build build = 2;
+
+  // How to test Fuchsia. See Test docs.
+  Test test = 3;
+
+  // The GCS bucket to upload build artifacts to.
+  string artifact_gcs_bucket = 4;
+
+  // The CIPD package path to release the platform artifacts specified in the
+  // `platform_artifacts.json` build API module.
+  // No upload will happen if this is empty.
+  string platform_artifacts_cipd_path = 5;
+
+  // The CIPD package base prefix to release all boards specified in the
+  // `boards.json` build API module. No upload will happen if this is empty.
+  string board_cipd_prefix = 6;
+
+  // The CIPD package base prefix to release all partition configs specified in
+  // the `partitions.json` build API module.
+  // No upload will happen if this is empty.
+  string partitions_cipd_prefix = 7;
+
+  // The CIPD package base prefix to release all board input bundle sets
+  // specified in the `board_input_bundle_sets.json` build API module. No upload
+  // will happen if this is empty.
+  string board_input_bundle_set_cipd_prefix = 8;
+
+  // The CIPD package base prefix to release all product input bundles
+  // specified in the `product_input_bundles.json` build API module. No upload
+  // will happen if this is empty.
+  string product_input_bundle_cipd_prefix = 9;
+
+  // The CIPD package base prefix to release all products specified in the
+  // `products.json` build API module. No upload will happen if this is empty.
+  string product_cipd_prefix = 10;
+
+  // Describes how to fetch the Fuchsia build inputs.
+  message Checkout {
+    // Jiri <package> attribute values indicating additional packages to fetch
+    // from the input manifest. By default, packages with attribute tags are
+    // skipped unless one or more of the attribute values are specified here.
+    repeated string attributes = 1;
+
+    // The name of the integration project.
+    string project = 2;
+
+    // The name of the manifest to import from the integration repository.
+    string manifest = 3;
+
+    // The remote integration manifest repository.
+    string remote = 4;
+
+    // Whether or not checkout is a release version.
+    bool is_release_version = 5;
+
+    // Whether to ignore patch failures resulting from the affected project not
+    // existing in the checkout. This is generally not desirable since such a
+    // failure often indicates a configuration bug that should be fixed, but if
+    // such a failure it happens in a subbuild that's using a different checkout
+    // from the parent, it may be safe to ignore.
+    bool allow_skipping_patch = 6;
+
+    // Whether to not rebase the patch on top of HEAD. This is useful for
+    // coverage builders which would want to collect data based on the line
+    // numbers of the uploaded patchset as is instead of having it rebased on
+    // top of HEAD which could change the line numbers and make the coverage
+    // data not align.
+    bool do_not_rebase_patch = 7;
+
+    // How long to wait until timing out the checkout.
+    int32 timeout_secs = 8;
+  }
+
+  // Describes how to build Fuchsia.
+  message Build {
+    // The path within the checkout to a textproto file containing build
+    // parameters to pass to fint.
+    string fint_params_path = 1;
+
+    // Whether to run any tests.
+    bool run_tests = 2;
+
+    // Whether build is an SDK subbuild.
+    bool sdk_subbuild = 3;
+
+    // Whether to sign the artifacts.
+    bool sign_artifacts = 4;
+
+    // How long to wait until timing out `fint build`.
+    int32 timeout_secs = 5;
+
+    // Whether to perform an incremental build.
+    // TODO(olivernewman): This field no longer affects the behavior of the
+    // `build` recipe module, only the `checkout` recipe module. Replace it with
+    // an appropriately named `Checkout` field.
+    bool incremental = 6;
+
+    // CI bucket of the builder to use for size diffing. This field controls
+    // whether a size diff will be computed.
+    string size_diff_ci_bucket = 7;
+
+    // CI builder name of the builder to use for size diffing. This can be set
+    // to override the default of using the current builder's name.
+    string size_diff_ci_builder = 8;
+
+    // The review label to use for size creep exemption. This field controls
+    // whether size creep budgets are enforced.
+    string size_creep_label = 9;
+
+    // The CIPD package to which assembly inputs should be uploaded. No upload
+    // will happen if this is empty.
+    string assembly_artifacts_cipd_package = 10;
+
+    // Whether to send binary size report to Gerrit and BigQuery.
+    bool report_binary_sizes = 11;
+
+    // Whether to enforce size budgets.
+    bool check_size_budgets = 12;
+
+    // Whether to run builds in a sandbox.
+    bool enable_sandboxing = 13;
+
+    // The name of the bazel sdk to use.
+    string bazel_sdk_name = 14;
+  }
+
+  // Describes how to test Fuchsia.
+  message Test {
+    // The path within the checkout to a textproto file containing parameters to
+    // pass to testsharder.
+    string testsharder_params_path = 1;
+
+    // How long to wait for Swarming to find a bot on which to test
+    int32 swarming_expiration_timeout_secs = 2;
+
+    // How long to wait (in seconds) before killing the test
+    // swarming task if there's no output being produced
+    int32 swarming_io_timeout_secs = 3;
+
+    // How long to wait until sending SIGKILL to a killed Swarming task,
+    // allowing the task to perform clean-up operations.
+    int32 swarming_grace_period_secs = 4;
+
+    // How long to wait after timeout_secs to allow botanist to handle the
+    // timeout itself.
+    int32 botanist_grace_period_secs = 5;
+
+    // Maximum number of attempts to make for each individual test.
+    // 1 means that tests will not be retried if they fail.
+    //
+    // If this protobuf field is 0 (the default for this field), the recipe
+    // will use a non-zero default for the maximum number of attempts.
+    // If retry_task_on_test_failure is true, this will be the number of retries
+    // per task. Otherwise, it will be the number of test retries within a task.
+    int32 max_attempts = 6;
+
+    // A default service account to attach to test tasks; used for shards that
+    // do not specify one themselves.
+    string default_service_account = 7;
+
+    // These two fields specify the names the builder should use when
+    // uploading performance test results to the Catapult performance
+    // dashboard. If these are absent, the builder should not upload
+    // results to Catapult.
+    //
+    // These correspond to the "masters" and "bots" fields described here:
+    // https://fuchsia.googlesource.com/fuchsia/+/main/src/testing/catapult_converter/README.md
+    // https://chromium.googlesource.com/catapult/+/main/docs/how-to-write-metrics.md
+    string catapult_dashboard_master = 8;
+    string catapult_dashboard_bot = 9;
+
+    // Maximum number of attempts for running unaffected tests within a
+    // Swarming task (shard). A value of 0 is treated as 1. If there are no
+    // affected tests, this value is ignored.
+    //
+    // Setting this to 0 or 1 disables retries within tasks, but retries of
+    // whole tasks may still be enabled via retry_task_on_test_failure.
+    int32 max_attempts_per_test = 10;
+
+    // Whether to enable task-level retries for test failures.
+    bool retry_task_on_test_failure = 11;
+
+    // Describes how to interact with the GCE Mediator to test Fuchsia on GCE.
+    message GCEMediator {
+      // URL of the GCE Mediator endpoint.
+      string endpoint = 1;
+      // Cloud project to create Fuchsia VMs in.
+      string cloud_project = 2;
+      // TODO(https://fxbug.dev/82640): Move this to test specs.
+      string machine_shape = 3;
+    }
+    GCEMediator gce_mediator = 12;
+
+    // Whether to upload GCE images and run tests on GCE (by default, any shards
+    // with device_type=GCE will be skipped).
+    // TODO(https://fxbug.dev/9127): Remove when it's the default.
+    bool test_on_gce = 13;
+
+    // Whether to skip running unaffected tests.
+    bool skip_unaffected_tests = 14;
+
+    // Whether to enable sandboxing for host tests.
+    bool enable_sandboxing = 15;
+
+    // The product bundle to run tests against instead of the default
+    // product.board.
+    string product_bundle_override = 16;
+
+    // Whether to allow a build to have no tests to run. If true and there are
+    // no tests to run, the build still runs but testing is skipped and the
+    // build passes instead of failing.
+    bool allow_no_tests = 17;
+
+    // Whether to enable multi-device builder support for performance
+    // testing. If true, this tells the perf_publish library to encode
+    // device type names into the "test_suite" fields in *.fuchsiaperf.json
+    // files.
+    bool perf_publish_multi_device_builder = 18;
+  }
+}

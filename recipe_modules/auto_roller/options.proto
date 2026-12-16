@@ -1,0 +1,148 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+syntax = "proto3";
+
+package recipe_modules.fuchsia.auto_roller;
+
+import "google/protobuf/struct.proto";
+
+message Options {
+  // Remote project URL to which changes should be sent for review, e.g.
+  // "fuchsia.googlesource.com/foo".
+  string remote = 1;
+
+  // Whether to execute this method in dry_run mode (upload the changes and do a
+  // CQ dry run, but don't submit). The CL is abandoned once the dry run
+  // completes. Always forced on for shadowed (led) builds and for dev/try
+  // builders.
+  bool dry_run = 2;
+
+  // Whether to commit untracked files in addition to modified already-tracked
+  // files.
+  bool commit_untracked = 3;
+
+  // Whether to create a Gerrit Change ID for the roll that is unique to this
+  // build. Default behavior is to calculate a change ID based on the contents
+  // of the change's git diff (along with the builder name, whether the build
+  // was launched by led, and the task service account), so that an identical
+  // previous roll CL can be found and reused. Always forced on if
+  // force_submit is set.
+  bool create_unique_change_id = 4;
+
+  // One of "NONE", "OWNER", "OWNER_REVIEWERS", "ALL" specifying whom to send
+  // roll CL notifications to.
+  string cl_notify_option = 5;
+
+  // Whether to force-submit the CL, bypassing CQ entirely (so changes will land
+  // even if the tree is closed).  This is useful when rolling changes that have
+  // already been validated well enough that it's considered safe to roll them
+  // without further checks. In dry-run mode the CL is abandoned instead of
+  // submitted. Mutually exclusive with no_tryjobs, include_tryjobs, and
+  // nonblocking_tryjobs.
+  bool force_submit = 6;
+
+  // Whether CQ should skip running tryjobs on the CL (adds a "No-Try: true"
+  // footer). This is useful for rolling changes that are known to be no-ops
+  // but for which the tree status should still be respected to avoid
+  // launching unnecessary CI builds during tree closures.
+  bool no_tryjobs = 7;
+
+  // Vote Bot-Commit+1 on the roll CL. Ignored in dry-run mode.
+  bool bot_commit = 8;
+
+  // The git ref to roll changes into.
+  // Default: "main".
+  string upstream_ref = 9;
+
+  // Labels to set on created CL. These override the default labels
+  // (Commit-Queue+1 in dry-run mode or Commit-Queue+2 otherwise, unless
+  // force_submit is set, plus Bot-Commit+1 if bot_commit is set). A value of 0
+  // removes the label entirely; in particular {"Commit-Queue": 0} disables CQ,
+  // which allows for integration with projects not using CQ. Code-Review and
+  // Bot-Commit are never set in dry-run mode. Setting {"Commit-Queue": 1}
+  // outside of dry-run mode waits for a CQ dry run to pass and then has the
+  // roller submit the CL itself.
+  map<string, int32> labels_to_set = 10;
+
+  // Non-CQ/CR labels to wait on before submitting.
+  repeated string labels_to_wait_on = 11;
+
+  // List of emails to CC on the roll CL.
+  repeated string cc_emails = 12;
+
+  // Like cc_emails, but only gets CCd on roll failures.
+  repeated string cc_on_failure_emails = 13;
+
+  // Emails of the human owners of the auto-roller that's creating this change.
+  // If set, the emails will be included in a commit message footer for
+  // informational purposes.
+  repeated string roller_owners = 14;
+
+  // Map of bucket to list of extra tryjob builder names to include, added to
+  // the CL via a "Cq-Include-Trybots" footer. If CQ is disabled (via
+  // {"Commit-Queue": 0} in labels_to_set), the roller also triggers these
+  // tryjobs itself and waits for them; in that case a bucket of the form
+  // "luci.<project>.<bucket>" may be used to specify a different project.
+  // Mutually exclusive with force_submit.
+  map<string, google.protobuf.ListValue> include_tryjobs = 15;
+
+  // Whether to add 'GitWatcher: ignore' to the footer of the roll commit
+  // message.
+  bool add_gitwatcher_ignore = 16;
+
+  // List of emails to set as reviewers on the roll CL. If set (and
+  // force_submit is not), the CL is left for manual review: the roller does
+  // not wait for CQ and does not submit or abandon the CL.
+  repeated string reviewer_emails = 17;
+
+  // Seconds to wait between each check of whether presubmit has completed.
+  // Default: 300 (5 minutes).
+  int32 poll_interval_secs = 18;
+
+  // Treat "recommended" votes on labels_to_wait_on as "approved" votes.
+  bool permit_recommended = 19;
+
+  // Wait for CL to be merged without considering the state of any Gerrit labels. May
+  // be used for submission processes which do not involve Gerrit labels.
+  bool wait_for_merge = 20;
+
+  // The push options to add to the `git push` command when uploading the roll
+  // CL.
+  repeated string push_options = 21;
+
+  // The timeout to set on the `git push` step for uploading the CL to Gerrit,
+  // which may need to be raised for rollers that often create very large CLs
+  // (e.g., CLs that update many large binaries)
+  //
+  // It defaults to a relatively low number (3 minutes) if unset.
+  int32 push_timeout_secs = 22;
+
+  // Add hashtags to the roll change.
+  repeated string hashtags = 23;
+
+  // Wait for the change to be submittable even if the roller doesn't know why it's
+  // not submittable. This is designed for changes in topics.
+  bool wait_for_submittable = 24;
+
+  // Whether to include sub-invocations of tryjobs in the ResultDB invocation
+  // of the current build.
+  // This should only be used when the downstream is fuchsia-owned
+  // and has only a few ResultDB results, to avoid mass duplication.
+  bool include_sub_invs = 25;
+
+  // In dry-run mode, rerun CQ even if we've already run CQ on this exact
+  // change, rather than reusing the previous dry run's result. Always forced
+  // on for shadowed (led) builds and for dev/try builders.
+  bool rerun_cq_on_dry_run = 26;
+
+  // Footers to include at the bottom of the commit message.
+  repeated string include_commit_footers = 27;
+
+  // Map of bucket to list of extra tryjob builder names to trigger directly
+  // via Buildbucket without blocking roll submission. A bucket of the form
+  // "luci.<project>.<bucket>" may be used to specify a different project.
+  // Ignored in dry-run mode, when no_tryjobs is set, and when reusing an
+  // existing CL. Mutually exclusive with force_submit.
+  map<string, google.protobuf.ListValue> nonblocking_tryjobs = 28;
+}

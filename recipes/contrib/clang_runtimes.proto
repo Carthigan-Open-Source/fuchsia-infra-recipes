@@ -1,0 +1,35 @@
+// Copyright 2024 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.clang_runtimes;
+
+message InputProperties {
+  // Git repository. Defaults to
+  // https://llvm.googlesource.com/llvm-project.
+  string remote = 1;
+
+  // Git revision. Defaults to refs/heads/main.
+  string revision = 2;
+
+  // CIPD platform for the target. Defaults to the host platform.
+  string platform = 3;
+
+  // Target triples to build builtins and runtimes for, e.g.
+  // "aarch64-unknown-fuchsia". Each target is uploaded to CAS separately.
+  repeated string targets = 4;
+
+  // CAS digest of a prebuilt Clang toolchain build directory, which is
+  // downloaded and used to compile the runtimes.
+  string cas_digest = 5;
+
+  // Also build the Fuchsia multilib runtime variants (e.g. asan, noexcept,
+  // hwasan). Only applies to Fuchsia targets.
+  bool enable_fuchsia_multilib = 6;
+
+  // Upload each target's runtimes to CIPD as
+  // fuchsia/third_party/clang/target/<triple>.
+  bool upload_package = 7;
+}

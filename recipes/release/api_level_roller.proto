@@ -1,0 +1,41 @@
+// Copyright 2023 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.release.api_level_roller;
+
+import "recipe_modules/fuchsia/auto_roller/options.proto";
+
+message InputProperties {
+  // Jiri remote manifest project. This is also the project whose checkout is
+  // modified and rolled; all paths below are relative to its root.
+  string project = 1;
+
+  // Jiri manifest to use.
+  string manifest = 2;
+
+  // Remote integration manifest repository.
+  string remote = 3;
+
+  // General options for creating the roll CL.
+  recipe_modules.fuchsia.auto_roller.Options roll_options = 4;
+
+  // Path, relative to the project root, of the platform version JSON file.
+  // It is overwritten with the contents of fuchsia.git's
+  // sdk/version_history.json.
+  string platform_version_path = 5;
+
+  // Path, relative to the project root, to script which generates
+  // configurations. Run with no arguments.
+  string config_generator_path = 6;
+
+  // Path, relative to the project root, to script to generate CTF manifests.
+  // Run with `--no-dry-run`.
+  string ctf_manifest_generator_path = 7;
+
+  // Path, relative to the project root, to script that updates prebuilt
+  // lockfiles. Run from the project root with `--jiri <path to jiri>`.
+  string update_lockfiles_path = 8;
+}

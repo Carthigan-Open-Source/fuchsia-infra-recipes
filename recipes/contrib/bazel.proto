@@ -1,0 +1,40 @@
+// Copyright 2026 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.contrib.bazel;
+
+message InputProperties {
+  // Target platform, e.g. "linux-amd64" (must match host; cross-compilation is
+  // not supported). If unset, defaults to the host platform. Only linux-amd64
+  // hosts are supported.
+  string platform = 1;
+
+  // Minimum age (in days) a commit must bake before building and publishing.
+  // Serves as a supply-chain security buffer for third-party code. Can be set
+  // to 0 via Buildbucket or Led property overrides for urgent CVE mitigations.
+  // If 0 (the default), the triggering revision is built directly, with no
+  // baking delay and no check for an existing up-to-date CIPD package.
+  int32 min_baking_delay_days = 2;
+
+  // Forces compilation even if a CIPD package matching the git_revision search
+  // tag is already registered. Only has an effect when min_baking_delay_days
+  // is > 0 (otherwise the up-to-date check is skipped anyway). Does not
+  // force an upload; that is controlled by upload_to_cipd.
+  bool force_build = 3;
+
+  // Whether to upload the build results to CIPD. If false, the up-to-date
+  // check against CIPD is also skipped.
+  bool upload_to_cipd = 4;
+
+  // Optional path to the boot Bazel binary used to bootstrap the build. If
+  // unset, uses the boot Bazel from the pinned CIPD package.
+  string boot_bazel = 5;
+
+  // Git ref of the Bazel repository to check out if the Buildbucket input
+  // doesn't specify a commit or change for it. Defaults to
+  // "refs/heads/upstream/release-8.9.0".
+  string ref = 6;
+}

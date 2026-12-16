@@ -1,0 +1,57 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.fuchsia.coverage;
+
+import "google/protobuf/struct.proto";
+
+message InputProperties {
+  // Jiri manifest to use.
+  string manifest = 1;
+
+  // Remote manifest repository.
+  string remote = 2;
+
+  // Path to a fint params file.
+  string fint_params_path = 3;
+
+  // GCS bucket to upload the coverage report to. Also used to look up debug
+  // symbols.
+  string artifact_gcs_bucket = 4;
+
+  // The map of builders to process coverage on and the file extensions (e.g.
+  // ".cc", ".rs") they collect coverage for. On tryjobs, only builders whose
+  // extensions match a file changed in the CL are launched (unless
+  // collect_absolute or is_ctf_coverage is set). Builders whose list contains
+  // ".rs" are processed as Rust coverage; all others as Clang coverage.
+  map<string, google.protobuf.ListValue> coverage_builders = 5;
+
+  // Whether to only run affected tests. Passed through to the launched
+  // coverage builders.
+  bool affected_tests_only = 6;
+
+  // A list of child build ids to process coverage on instead of launching new
+  // coverage builders.
+  repeated string child_build_ids = 7;
+
+  // Whether to launch all coverage_builders and collect the absolute coverage
+  // report regardless of changed filetype. If set, launched builders use full
+  // instead of selective instrumentation and the report is not restricted to
+  // the changed files.
+  bool collect_absolute = 8;
+
+  // Whether to use the authenticated URL for viewing the HTML report in GCS.
+  // If set, binaries are also prefetched into a local .build-id directory
+  // instead of using debuginfod and the symbol server, as needed for internal
+  // builders.
+  bool use_authenticated_url = 9;
+
+  // Whether to collect CTF coverage. If set, all coverage_builders are
+  // launched, coverage is restricted to the SDK source set list, CTF FIDL API
+  // mapping and PlaSA artifacts are uploaded with the report, and the report
+  // is not uploaded to the Chromium coverage service.
+  bool is_ctf_coverage = 10;
+}

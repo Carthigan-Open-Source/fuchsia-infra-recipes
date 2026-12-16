@@ -1,0 +1,51 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.tricium.tricium;
+
+message InputProperties {
+  // Jiri manifest to use. Only used if `fint_params_path` is set.
+  string manifest = 1;
+
+  // If `fint_params_path` is set, the remote of the Jiri manifest project.
+  // Otherwise, the git repository to check out and analyze directly.
+  string remote = 2;
+
+  // Names of analyzers (as defined by the tricium_analyze recipe module) to
+  // run.
+  repeated string analyses = 3;
+
+  // Names of 'legacy' analyzers to run from the recipe engine's tricium recipe
+  // module.
+  repeated string luci_analyzers = 4;
+
+  message CIPDPackage {
+    // Name of this CIPD package.
+    string name = 1;
+
+    // CIPD package version.
+    string version = 2;
+
+    // Language subdirectory (e.g. clang) in which to put the package.
+    // The Tricium modules assume a Fuchsia prebuilts-like layout.
+    string subdir = 3;
+  }
+
+  // CIPD packages containing necessary binaries. Only used if
+  // `fint_params_path` is unset. If set, the go and gofmt binaries used by
+  // the analyzers are taken from `go/<platform>/bin/` within the installed
+  // packages.
+  repeated CIPDPackage cipd_packages = 5;
+
+  // Path to a fint params file. If set, the recipe does a full Fuchsia
+  // checkout (using `manifest` and `remote`) and build before analyzing. If
+  // unset, the recipe just checks out `remote` with git and no build is done.
+  string fint_params_path = 6;
+
+  // Whether or not to use an incremental checkout cache and build
+  // incrementally. Only used if `fint_params_path` is set.
+  bool incremental_build = 7;
+}

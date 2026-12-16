@@ -1,0 +1,8 @@
+[
+  {
+    "failure": {
+      "humanReason": "This recipe only works on windows"
+    },
+    "name": "$result"
+  }
+]

@@ -1,0 +1,44 @@
+// Copyright 2025 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipe_modules.fuchsia.bisector;
+
+message Options {
+  // Buckets to include in bisection. Uses glob-style matching. Defaults to
+  // ["*.ci", "ci"] only if `included_buckets`, `excluded_buckets`, and
+  // `consoles` are all unset; if only `excluded_buckets` is set, no buckets
+  // are included. Mutually exclusive with `consoles`.
+  repeated string included_buckets = 1;
+
+  // Buckets to exclude from bisection. Uses glob-style matching. Overrides
+  // included_buckets. Mutually exclusive with `consoles`.
+  repeated string excluded_buckets = 2;
+
+  // Don't launch any builds; just report which builds would be launched.
+  // Always treated as true in dev and try builds.
+  bool dry_run = 3;
+
+  // Number of past builds to check for each builder. Defaults to 15.
+  int32 num_builds = 4;
+
+  // Maximum age of builds to check, in days. Defaults to seven days.
+  int32 max_age_days = 5;
+
+  // Maximum number of bisector-created builds scheduled or running at any
+  // given time, across all builders. 0 (the default) means no limit.
+  int32 max_triggered_builds = 6;
+
+  // Consoles to look for builders to bisect. Does NOT use glob-style matching.
+  // The console names must be exact matches. Mutually exclusive with
+  // `included_buckets` and `excluded_buckets`.
+  repeated string consoles = 7;
+
+  // The number of failed builds to trigger a bisection. 0 (the default) and 1
+  // are effectively the same, only requiring one failed build, but a value of 2
+  // or more will require failed builds on that many commits since the newest
+  // passing commit before bisecting.
+  int32 failed_builds_threshold = 8;
+}

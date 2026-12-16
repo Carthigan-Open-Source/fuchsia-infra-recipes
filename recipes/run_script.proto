@@ -1,0 +1,90 @@
+// Copyright 2021 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.run_script;
+
+import "recipe_modules/fuchsia/auto_roller/options.proto";
+
+message InputProperties {
+  // Remote URL of repository to checkout.
+  string remote = 1;
+
+  // If set, check out this manifest from the remote using Jiri. Ignored if
+  // `checkout_with_repo` is set.
+  string jiri_manifest = 2;
+
+  // The Jiri project name for repo containing the manifest.
+  string jiri_project = 3;
+
+  // Whether to checkout `remote` with the repo tool. Takes precedence over
+  // `jiri_manifest`.
+  bool checkout_with_repo = 4;
+
+  // Ref to checkout as fallback if build input does not match remote. Not
+  // supported for Jiri checkouts.
+  string fallback_ref = 5;
+
+  // Set tags on CIPD package(s) based on a repo snapshot of the checkout
+  // (requires `checkout_with_repo`). If false, packages are tagged with the
+  // input gitiles commit as `git_revision`. Only applies to scripts with
+  // `upload_to_cipd` set.
+  bool set_repo_tags = 6;
+
+  // Whether to attempt a roll after the scripts update the checkout. Scripts
+  // may write a commit message for the roll to the file at the path given by
+  // the COMMIT_MESSAGE_FILE environment variable; if it's missing or empty, a
+  // default commit message listing the scripts is used.
+  bool attempt_roll = 7;
+
+  // General options for creating the roll CL.
+  recipe_modules.fuchsia.auto_roller.Options roll_options = 8;
+
+  // If `attempt_roll` is true, `roll_dir` overrides the directory in which
+  // changes will be committed. This is useful if the script is expected to
+  // modify a Jiri subproject or git submodule. Relative to the checkout root.
+  string roll_dir = 9;
+
+  // Whether to expect JSON-style CIPD .yaml manifest (a JSON list of objects
+  // with a "path" and optional "refs" and "tags") instead of the deprecated
+  // newline-separated list of .yaml paths. TODO(atyfto): Remove this option
+  // after transitioning all users to JSON-style.
+  bool use_json_cipd_yaml_manifest = 10;
+
+  // Scripts to run, sequentially in the order listed, from the checkout root.
+  repeated ScriptConfig script_configs = 11;
+
+  // A path within a Fuchsia checkout to a fint parameters file. If set, Fuchsia
+  // is built with these parameters before the scripts run. Only used in
+  // conjunction with a jiri_manifest.
+  string fint_params_path = 12;
+
+  // Whether to do a shallow checkout, useful for optimizing checkout times in
+  // repositories with very large histories. Doesn't support Jiri-based or
+  // repo-based checkouts.
+  bool shallow_checkout = 13;
+
+  // Extra test names to pass to every script for downstream testing, as a
+  // comma-separated `--extra-tests` flag.
+  repeated string extra_downstream_tests = 14;
+}
+
+message ScriptConfig {
+  // Path relative to root of checkout of the script to run.
+  string script = 1;
+
+  // Additional arguments to pass to script.
+  repeated string script_args = 2;
+
+  // Whether to upload package(s) to CIPD based on the .yaml(s) emitted by the
+  // script. If set, the script is passed `--cipd-yaml-manifest <path>` and
+  // must write a manifest of .yaml paths (relative to the checkout root) to
+  // that path. Packages get the "latest" ref. Only allowed in CI builds.
+  bool upload_to_cipd = 3;
+
+  // Optional timeout for running the script, in seconds. If unset and
+  // `attempt_roll` is true, defaults to 90 minutes.
+  int32 timeout_secs = 4;
+}

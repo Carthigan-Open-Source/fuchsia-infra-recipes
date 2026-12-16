@@ -1,0 +1,12 @@
+[
+  {
+    "cmd": [],
+    "name": "get builders to launch",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@no builders specified@@@"
+    ]
+  },
+  {
+    "name": "$result"
+  }
+]

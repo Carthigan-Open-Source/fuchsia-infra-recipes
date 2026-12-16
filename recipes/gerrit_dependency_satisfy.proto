@@ -1,0 +1,19 @@
+// Copyright 2025 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.gerrit_dependency_satisfy;
+
+import "recipe_modules/fuchsia/gerrit_dependency_satisfy/options.proto";
+
+message InputProperties {
+  // Options passed through to the gerrit_dependency_satisfy recipe module.
+  recipe_modules.fuchsia.gerrit_dependency_satisfy.Options gerrit_dependency_satisfy_options = 1;
+
+  // If set, check dependencies without modifying any CLs (e.g. don't set the
+  // Dependencies-Satisfied or Commit-Queue labels or post comments). Also
+  // skips the sleep between polling iterations.
+  bool dry_run = 2;
+}

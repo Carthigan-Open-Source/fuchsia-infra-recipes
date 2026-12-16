@@ -1,0 +1,20 @@
+// Copyright 2026 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.sweep_orphaned_cache_disks;
+
+message InputProperties {
+  // GCP projects to sweep for orphaned cache disks. If empty, the tool's
+  // default projects will be used.
+  repeated string projects = 1;
+
+  // GCP zones to sweep. If empty, the tool's default zones will be used.
+  repeated string zones = 2;
+
+  // Grace period before a detached cache disk is considered orphaned (e.g. "2h").
+  // If empty, the tool's default grace period (2h) will be used.
+  string orphan_grace_period = 3;
+}

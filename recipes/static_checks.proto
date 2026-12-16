@@ -1,0 +1,37 @@
+// Copyright 2021 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.static_checks;
+
+message InputProperties {
+  // Whether to build incrementally using cached artifacts from previous builds.
+  bool incremental_build = 1;
+
+  // Path to the fint params textproto file.
+  string fint_params_path = 2;
+
+  // Manifest file to use for jiri checkout.
+  string manifest = 3;
+
+  // Remote url to use for jiri checkout.
+  string remote = 4;
+
+  // Paths, relative to the checkout root, of other projects within the
+  // checkout that contain shac.star files to run. shac checks are always run
+  // in the checkout root in addition to these directories.
+  repeated string additional_shac_project_dirs = 5;
+
+  // Whether to disable rebasing the patch on HEAD during checkout.
+  bool do_not_rebase_patch = 6;
+
+  // Whether to run shac checks only on affected files instead of all files.
+  bool affected_files_only = 7;
+
+  // Whether to emit shac findings as Gerrit comments. Comments are only
+  // emitted for the project directory matching the triggering change's Gerrit
+  // project (the checkout root for the "fuchsia" project).
+  bool emit_gerrit_comments = 8;
+}

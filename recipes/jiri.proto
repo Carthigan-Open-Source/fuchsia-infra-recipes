@@ -1,0 +1,15 @@
+// Copyright 2021 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.jiri;
+
+message InputProperties {
+  // Remote repository.
+  string remote = 1;
+
+  // Whether to publish Jiri binaries to CIPD and GCS.
+  bool publish = 2;
+}
