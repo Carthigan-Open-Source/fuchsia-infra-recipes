@@ -19,7 +19,8 @@ from RECIPE_MODULES.fuchsia import (
     auto_roller as auto_roller_module,
     git_checkout as git_checkout_module,
 )
-from RECIPE_MODULES.recipe_engine import raw_io as raw_io_module
+from RECIPE_MODULES.fuchsia.auto_roller.api import CQ_SERVICE_ACCOUNT_DOMAIN
+from RECIPE_MODULES.recipe_engine import raw_io as raw_io_module, time as time_module
 
 
 @dataclass
@@ -32,6 +33,7 @@ class DEPS(recipe_api.RecipeScriptApi):
 class TEST_DEPS(recipe_test_api.RecipeTestApi):
     auto_roller: auto_roller_module.TEST_API
     raw_io: raw_io_module.TEST_API
+    time: time_module.TEST_API
 
 
 INLINE_PROPERTIES_PROTO = """
@@ -162,5 +164,191 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.step_data("cc", times_out_after=60 * 60)
         + api.post_check(post_process.StepException, "cc")
         + api.auto_roller.abandoned_because("presubmit failed")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Verify that a plain CQ roll with a multi-hour execution_timeout fails fast
+    # when CQ/CV never picks up the CL (no CQ tryjobs and no CV start message on
+    # the current patchset — ignoring stale start messages from earlier
+    # patchsets, start-like text from non-CQ authors, and non-start messages
+    # from CQ). With `time.step(500)`, iteration 1 is at 1500s (< 1800s) and
+    # continues polling, while iteration 2 reaches 3000s (>= 1800s) and triggers
+    # `CQ_START_TIMEOUT`.
+    non_matching_messages = [
+        {
+            "_revision_number": 2,
+            "message": "Patch Set 2:\n\nCV is trying the patch.",
+            "author": {"email": f"cv@{CQ_SERVICE_ACCOUNT_DOMAIN}"},
+        },
+        {
+            "_revision_number": 3,
+            "message": "Patch Set 3:\n\nCV is trying the patch.",
+            "author": {"email": "roller@fuchsia-infra.iam.gserviceaccount.com"},
+        },
+        {
+            "_revision_number": 3,
+            "message": "Patch Set 3:\n\nCQ status update.",
+            "author": {"email": f"cv@{CQ_SERVICE_ACCOUNT_DOMAIN}"},
+        },
+    ]
+    yield (
+        api.auto_roller.test(
+            "cq_start_timeout",
+            status="FAILURE",
+            execution_timeout=22 * 3600,
+        )
+        + api.time.step(500)
+        + api.auto_roller.properties()
+        + api.auto_roller.timeout(messages=non_matching_messages, iteration=0)
+        + api.auto_roller.timeout(messages=non_matching_messages, iteration=1)
+        + api.auto_roller.timeout(messages=non_matching_messages, iteration=2)
+        + api.post_check(post_process.MustRun, "check for completion.check if done (2)")
+        + api.post_check(
+            post_process.DoesNotRun, "check for completion.check if done (3)"
+        )
+        + api.post_check(post_process.MustRun, "remove Commit-Queue label")
+        + api.auto_roller.abandoned_because("CQ did not start")
+        + api.auto_roller.summary(r"CQ did not start")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    cq_start_step = auto_roller_module.API.CQ_START_TIMEOUT.total_seconds()
+
+    # Once any CQ Buildbucket tryjob is observed — including a SCHEDULED build
+    # with an unset `start_time` at a realistic wall-clock timestamp (>24h past
+    # epoch) — CQ-start stall detection does not fire even past CQ_START_TIMEOUT.
+    scheduled_without_start_time = api.auto_roller.scheduled_build()
+    scheduled_without_start_time.ClearField("start_time")
+    yield (
+        api.auto_roller.test(
+            "cq_started_by_scheduled_tryjob_does_not_stall_timeout",
+            execution_timeout=72 * 3600,
+        )
+        + api.time.seed(48 * 3600)
+        + api.time.step(cq_start_step)
+        + api.auto_roller.properties()
+        + api.auto_roller.timeout(iteration=0)
+        + api.auto_roller.builds(scheduled_without_start_time, iteration=0)
+        + api.auto_roller.timeout(iteration=1)
+        + api.auto_roller.success(iteration=2)
+        + api.post_check(post_process.MustRun, "check for completion.check if done (2)")
+        + api.auto_roller.summary(r"^Roll succeeded\.")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Once a CV start message is posted on the current patchset, CQ-start stall
+    # detection does not fire even if no Buildbucket tryjobs are visible yet.
+    yield (
+        api.auto_roller.test(
+            "cq_started_by_message_does_not_stall_timeout",
+            execution_timeout=22 * 3600,
+        )
+        + api.time.step(cq_start_step)
+        + api.auto_roller.properties()
+        + api.auto_roller.timeout(
+            messages=[
+                {
+                    "_revision_number": 3,
+                    "message": "Patch Set 3:\n\nCV is trying the patch.",
+                    "author": {"email": f"cv@{CQ_SERVICE_ACCOUNT_DOMAIN}"},
+                },
+            ],
+            iteration=0,
+        )
+        + api.auto_roller.timeout(iteration=1)
+        + api.auto_roller.success(iteration=2)
+        + api.post_check(post_process.MustRun, "check for completion.check if done (2)")
+        + api.auto_roller.summary(r"^Roll succeeded\.")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Rollers with `no_tryjobs=True` skip CQ-start stall detection (e.g. waiting
+    # on a closed tree without running tryjobs).
+    yield (
+        api.auto_roller.test(
+            "no_tryjobs_skips_cq_start_timeout",
+            execution_timeout=22 * 3600,
+        )
+        + api.time.step(cq_start_step)
+        + api.auto_roller.properties(no_tryjobs=True)
+        + api.auto_roller.timeout(iteration=0)
+        + api.auto_roller.timeout(iteration=1)
+        + api.auto_roller.success(iteration=2)
+        + api.post_check(post_process.MustRun, "check for completion.check if done (2)")
+        + api.auto_roller.summary(r"^Roll succeeded\.")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Rollers waiting on non-CQ labels skip CQ-start stall detection.
+    yield (
+        api.auto_roller.test(
+            "labels_to_wait_on_skips_cq_start_timeout",
+            execution_timeout=22 * 3600,
+        )
+        + api.time.step(cq_start_step)
+        + api.auto_roller.properties(labels_to_wait_on=["Verified"])
+        + api.auto_roller.timeout(labels={"Verified": {}}, iteration=0)
+        + api.auto_roller.timeout(labels={"Verified": {}}, iteration=1)
+        + api.auto_roller.success(iteration=2)
+        + api.post_check(post_process.MustRun, "check for completion.check if done (2)")
+        + api.auto_roller.summary(r"^Roll succeeded\.")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Rollers waiting for external merge skip CQ-start stall detection.
+    yield (
+        api.auto_roller.test(
+            "wait_for_merge_skips_cq_start_timeout",
+            execution_timeout=22 * 3600,
+        )
+        + api.time.step(cq_start_step)
+        + api.auto_roller.properties(wait_for_merge=True)
+        + api.auto_roller.timeout(iteration=0)
+        + api.auto_roller.timeout(iteration=1)
+        + api.auto_roller.success(iteration=2)
+        + api.post_check(post_process.MustRun, "check for completion.check if done (2)")
+        + api.auto_roller.summary(r"^Roll succeeded\.")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Rollers waiting for cross-CL submittability skip CQ-start stall detection.
+    yield (
+        api.auto_roller.test(
+            "wait_for_submittable_skips_cq_start_timeout",
+            execution_timeout=22 * 3600,
+        )
+        + api.time.step(cq_start_step)
+        + api.auto_roller.properties(wait_for_submittable=True)
+        + api.auto_roller.timeout(submittable=False, iteration=0)
+        + api.auto_roller.timeout(submittable=False, iteration=1)
+        + api.auto_roller.success(iteration=2)
+        + api.post_check(post_process.MustRun, "check for completion.check if done (2)")
+        + api.auto_roller.summary(r"^Roll succeeded\.")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # If a dry run hits MISSING_CQ_COMMENT on the iteration where
+    # CQ_START_TIMEOUT is reached, take the one-time grace poll for the CQ
+    # result comment instead of failing with CQ_START_TIMEOUT.
+    yield (
+        api.auto_roller.test(
+            "missing_cq_comment_grace_poll_at_cq_start_timeout",
+            execution_timeout=22 * 3600,
+        )
+        + api.time.step(cq_start_step)
+        + api.auto_roller.properties(dry_run=True)
+        + api.auto_roller.timeout(
+            labels={"Commit-Queue": {"all": [{"value": 1}]}},
+            iteration=0,
+        )
+        + api.auto_roller.timeout(
+            labels={"Commit-Queue": {}},
+            messages=[],
+            iteration=1,
+        )
+        + api.auto_roller.dry_run_success(iteration=2)
+        + api.post_check(post_process.MustRun, "check for completion.check if done (2)")
+        + api.auto_roller.abandoned_because("dry run passed")
+        + api.auto_roller.summary(r"^Dry run succeeded\.")
         + api.post_process(post_process.DropExpectation)
     )

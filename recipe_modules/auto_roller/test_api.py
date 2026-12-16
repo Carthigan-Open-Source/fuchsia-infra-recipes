@@ -156,6 +156,8 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
             "labels": kwargs.pop("labels", _CQ_FULL_RUN),
             "submittable": kwargs.pop("submittable", True),
         }
+        if (messages := kwargs.pop("messages", None)) is not None:
+            output["messages"] = messages
         return self.check_done_step_data(output, *args, **kwargs)
 
     def abandoned(self, *args: Any, **kwargs: Any) -> recipe_test_api.TestData:
