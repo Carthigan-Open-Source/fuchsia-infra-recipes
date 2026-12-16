@@ -27,6 +27,7 @@ reports the results.
 
 from __future__ import annotations
 
+import contextlib
 import datetime
 import json
 import re
@@ -130,6 +131,7 @@ class DEPS(recipe_api.RecipeScriptApi):
     recipe_testing: recipe_testing_module.API
     reported_step: reported_step_module.API
     resultdb: resultdb_module.API
+    runtime: runtime_module.API
     step: step_module.API
     subbuild: subbuild_module.API
     swarming: swarming_module.API
@@ -710,6 +712,7 @@ def run_build_steps(
         # We only care about these fields for the subbuild's top-level
         # "build" step, but unfortunately there's no way to create a
         # field mask that selects only steps with a certain name.
+        "status_details",
         "steps.*.name",
         "steps.*.summary_markdown",
         "steps.*.logs.*.name",
@@ -729,23 +732,38 @@ def run_build_steps(
         build_url = f"https://ci.chromium.org/b/{int(child_build_id)}"
         presentation.links[builder_name] = build_url
     else:
-        builds = api.subbuild.launch(
-            [builder_name],
-            presentation,
-            extra_properties=child_input_properties,
-            experiments=api.buildbucket.build.input.experiments,
-        )
-        build_id = builds[builder_name].build_id
-        build_url = builds[builder_name].url
-        if not api.led.launched_by_led:
-            # Consumed by the performance test culprit finder
-            # (http://go/tq-culprit-finder).
-            presentation.properties["child_build_id"] = str(build_id)
-        builds = api.subbuild.collect([build_id], extra_fields=extra_fields)
-        subbuild_result = builds[build_id]
-        output_build = subbuild_result.build_proto
-        if subbuild_result.bot_died_pre_bbagent:
-            presentation.properties["subbuild_bot_died_pre_bbagent"] = True
+        for attempt in range(2):
+            ctx = (
+                contextlib.nullcontext(presentation)
+                if attempt == 0
+                else api.step.nest("retry subbuild on infra failure")
+            )
+            with ctx as attempt_presentation:
+                builds = api.subbuild.launch(
+                    [builder_name],
+                    attempt_presentation,
+                    extra_properties=child_input_properties,
+                    experiments=api.buildbucket.build.input.experiments,
+                )
+                build_id = builds[builder_name].build_id
+                build_url = builds[builder_name].url
+                if attempt > 0:
+                    presentation.links[f"{builder_name} (retry)"] = build_url
+                if not api.led.launched_by_led:
+                    # Consumed by the performance test culprit finder
+                    # (http://go/tq-culprit-finder).
+                    presentation.properties["child_build_id"] = str(build_id)
+                builds = api.subbuild.collect([build_id], extra_fields=extra_fields)
+                subbuild_result = builds[build_id]
+                output_build = subbuild_result.build_proto
+                if subbuild_result.bot_died_pre_bbagent:
+                    presentation.properties["subbuild_bot_died_pre_bbagent"] = True
+                if (
+                    output_build.status != common_pb2.INFRA_FAILURE
+                    or api.runtime.in_global_shutdown
+                    or output_build.status_details.HasField("timeout")
+                ):
+                    break
 
     # Copy various output properties from the child build to the parent so that
     # tools don't need to look up the child build in order to get these values.
@@ -2769,6 +2787,35 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         api.buildbucket_util.test("build_infra_failure", status="INFRA_FAILURE")
         + properties(artifact_gcs_bucket="gcs-bucket")
         + api.subbuild.child_build_steps(builds=[infra_failure_child_build])
+        + api.subbuild.child_build_steps(
+            builds=[infra_failure_child_build],
+            launch_step="build.retry subbuild on infra failure",
+            collect_step="build.retry subbuild on infra failure",
+        )
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "build_infra_failure_recovered_on_retry", status="SUCCESS"
+        )
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            run_tests=False,
+            run_fxt_tests=True,
+            tap_projects=["fuchsia.tap"],
+        )
+        + api.subbuild.child_build_steps(builds=[infra_failure_child_build])
+        + api.subbuild.child_build_steps(
+            builds=[child_build],
+            launch_step="build.retry subbuild on infra failure",
+            collect_step="build.retry subbuild on infra failure",
+        )
+        + api.fxt.orchestrate_fxt_tests(guitar_project_request_ids=[])
+        + api.post_process(
+            post_process.MustRun,
+            "build.retry subbuild on infra failure.schedule",
+        )
+        + api.post_process(post_process.DropExpectation)
     )
 
     bot_died_pre_bbagent_child_build = api.subbuild.ci_build_message(
@@ -2783,6 +2830,11 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + properties(artifact_gcs_bucket="gcs-bucket")
         + api.subbuild.child_build_steps(builds=[bot_died_pre_bbagent_child_build])
+        + api.subbuild.child_build_steps(
+            builds=[bot_died_pre_bbagent_child_build],
+            launch_step="build.retry subbuild on infra failure",
+            collect_step="build.retry subbuild on infra failure",
+        )
         + api.post_process(
             post_process.PropertyEquals,
             "subbuild_bot_died_pre_bbagent",
@@ -2808,6 +2860,11 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + properties(artifact_gcs_bucket="gcs-bucket")
         + api.subbuild.child_build_steps(builds=[bot_died_post_bbagent_child_build])
+        + api.subbuild.child_build_steps(
+            builds=[bot_died_post_bbagent_child_build],
+            launch_step="build.retry subbuild on infra failure",
+            collect_step="build.retry subbuild on infra failure",
+        )
         + api.post_process(
             post_process.PropertiesDoNotContain,
             "subbuild_bot_died_pre_bbagent",
