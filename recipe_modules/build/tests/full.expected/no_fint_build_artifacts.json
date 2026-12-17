@@ -6,6 +6,7 @@
       "@@@STEP_LOG_LINE@fint_params@field: \"value\"@@@",
       "@@@STEP_LOG_END@fint_params@@@",
       "@@@STEP_LINK@resultstore invocations@http://go/fxbtx/?q=BUILDBUCKET_ID:8945511751514863184@@@",
+      "@@@SET_BUILD_PROPERTY@build_failed@true@@@",
       "@@@SET_BUILD_PROPERTY@cas_reproxy_log@{\"digest\": \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0\", \"file\": \"reproxy.rrpl\", \"instance\": \"projects/example-cas-server/instances/default_instance\"}@@@",
       "@@@SET_BUILD_PROPERTY@fint_params_path@\"infra/specs/fint-params.textproto\"@@@",
       "@@@SET_BUILD_PROPERTY@ninja_action_metrics@{}@@@",
@@ -1789,7 +1790,6 @@
       "@@@STEP_LOG_LINE@context.textproto@release_version: \"8945511751514863184\"@@@",
       "@@@STEP_LOG_LINE@context.textproto@job_count: 80@@@",
       "@@@STEP_LOG_END@context.textproto@@@",
-      "@@@SET_BUILD_PROPERTY@build_failed@true@@@",
       "@@@STEP_FAILURE@@@"
     ]
   },

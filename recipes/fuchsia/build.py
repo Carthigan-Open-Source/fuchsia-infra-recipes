@@ -268,6 +268,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
                 spec,
                 checkout,
                 bb_input,
+                use_shared_cache=use_shared_cache,
             )
             success = True
             return res
@@ -305,7 +306,10 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
             # failures (StepFailure) as long as checkout succeeded; infra
             # failures, cancellations, and crashes still clear sticky metadata.
             preserve_sticky = success or (
-                api.buildbucket_util.is_tryjob and checkout_succeeded and build_failure
+                api.buildbucket_util.is_tryjob
+                and checkout_succeeded
+                and build_failure
+                and not api.build.cache_corrupted
             )
             if preserve_sticky:
                 try:
@@ -349,6 +353,7 @@ def build(
     spec: Fuchsia,
     checkout: FuchsiaCheckoutResults,
     bb_input: build_pb2.Build.Input,
+    use_shared_cache: bool = False,
 ) -> RawResult | None:
     sdk_id = props.parent_id or str(api.buildbucket.build.id)
     cipd_ref = None
@@ -514,6 +519,7 @@ def build(
                 sdk_id=sdk_id,
                 cipd_ref=cipd_ref,
                 without_cl=False,
+                use_shared_cache=use_shared_cache,
             )
             if res:
                 return res
@@ -586,6 +592,7 @@ def build(
                 sdk_id=sdk_id,
                 cipd_ref=cipd_ref,
                 without_cl=True,
+                use_shared_cache=use_shared_cache,
             )
 
 
@@ -601,6 +608,7 @@ def run_build_steps(
     sdk_id: str,
     cipd_ref: str | None,
     without_cl: bool,
+    use_shared_cache: bool = False,
 ) -> RawResult | None:
     build_results = api.build.with_options(
         checkout,
@@ -612,6 +620,7 @@ def run_build_steps(
         # collecting selective coverage and not when collecting full coverage.
         collect_coverage=props.coverage_collection == CoverageCollectionType.SELECTIVE,
         incremental=spec.build.incremental,
+        use_shared_cache=use_shared_cache,
         sdk_id=sdk_id,
         artifact_gcs_bucket=spec.artifact_gcs_bucket,
         timeout_secs=spec.build.timeout_secs or 90 * 60,
@@ -1694,8 +1703,81 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             use_shared_cache=True,
         )
         + api.step_data("build.ninja", retcode=1)
+        + api.build.fint_build_artifacts(
+            failure_summary="FAILED: foo.o\nerror: compile error"
+        )
         + api.post_process(post_process.MustRun, "record sticky shared cache metadata")
         + api.post_process(post_process.DoesNotRun, "cleanup the shared cache")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        test(
+            "use_shared_cache_tryjob_ninja_cycle_heals_and_preserves_sticky",
+            tryjob=True,
+        )
+        + properties(
+            run_tests=True,
+            incremental=True,
+            use_shared_cache=True,
+        )
+        + api.path.exists(
+            api.path.cast_to_path("/mnt/shared-cache/cache/out/not-default/.ninja_deps")
+        )
+        + api.step_data("build.ninja", retcode=1)
+        + api.build.fint_build_artifacts(
+            failure_summary="ninja: error: dependency cycle: a -> b -> a"
+        )
+        + api.step_data(
+            "build.read fint build artifacts (2)",
+            api.file.read_proto(api.build.fint_build_artifacts_proto()),
+        )
+        + api.build.create_shards()
+        + api.post_process(post_process.MustRun, "build.remove stale .ninja_deps")
+        + api.post_process(
+            post_process.MustRun, "build.ninja (retry without .ninja_deps)"
+        )
+        + api.post_process(post_process.MustRun, "record sticky shared cache metadata")
+        + api.post_process(
+            post_process.DoesNotRun, "build.incremental cache corrupted; purging"
+        )
+        + api.post_process(post_process.DoesNotRun, "cleanup the shared cache")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        test(
+            "use_shared_cache_tryjob_ninja_cycle_persists_clears_sticky",
+            tryjob=True,
+            status="FAILURE",
+        )
+        + properties(
+            run_tests=True,
+            incremental=True,
+            use_shared_cache=True,
+        )
+        + api.path.exists(
+            api.path.cast_to_path("/mnt/shared-cache/cache/out/not-default/.ninja_deps")
+        )
+        + api.step_data("build.ninja", retcode=1)
+        + api.build.fint_build_artifacts(
+            failure_summary="ninja: error: dependency cycle: a -> b -> a"
+        )
+        + api.step_data("build.ninja (retry without .ninja_deps)", retcode=1)
+        + api.step_data(
+            "build.read fint build artifacts (2)",
+            api.file.read_proto(
+                api.build.fint_build_artifacts_proto(
+                    failure_summary="ninja: error: dependency cycle: a -> b -> a"
+                )
+            ),
+        )
+        + api.post_process(post_process.MustRun, "build.remove stale .ninja_deps")
+        + api.post_process(post_process.MustRun, "cleanup the shared cache")
+        + api.post_process(post_process.MustRun, "remove disk sticky metadata")
+        + api.post_process(
+            post_process.DoesNotRun, "record sticky shared cache metadata"
+        )
         + api.post_process(post_process.DropExpectation)
     )
 
