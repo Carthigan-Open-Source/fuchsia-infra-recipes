@@ -43,4 +43,10 @@ message Options {
   // hosts. Once reached, remaining takeover candidates wait for the next
   // iteration. Defaults to 10.
   int32 max_takeovers_per_iteration = 6;
+
+  // Critical builders (in "<project>/<bucket>/<builder>" format) whose
+  // non-reusable tryjobs (via `disable_reuse` or CV `modeAllowlist`) do not
+  // block CQ+2 quota takeovers. Intended only for fast/lightweight builders
+  // such as static-checks that intentionally re-run fresh on FULL_RUN.
+  repeated string reuse_exempt_builders = 7;
 }

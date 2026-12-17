@@ -71,6 +71,7 @@ from RECIPE_MODULES.recipe_engine import (
 # These represent the location of the CAS digest in the output of this
 # recipe when building SDK archives. Must be kept in sync with sdk.py.
 SDK_ARCHIVE_OUTPUT_KEY = "sdk_archive_cas_digest"
+MIN_LOCAL_FALLBACK_FREE_GB: float = 250.0
 BAZEL_SDK_OUTPUT_KEY = "bazel_sdk_cas_digest"
 RULES_FUCHSIA_OUTPUT_KEY = "rules_fuchsia_cas_digest"
 # This represents a map of tool name to CAS digest for the tools provided in the
@@ -211,6 +212,33 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
                     integration_ref=integration_ref,
                 )
             except api.step.StepFailure:
+                use_shared_cache = False
+                path = None
+                try:
+                    api.gce_disk_manager.cleanup_shared_cache(
+                        "cleanup failed shared cache"
+                    )
+                except api.step.StepFailure:
+                    pass
+                if not api.buildbucket_util.is_dev_environment:
+                    free_gb = api.gce_disk_manager.get_local_free_gb()
+                    if free_gb is not None and free_gb < MIN_LOCAL_FALLBACK_FREE_GB:
+                        abort_step = api.step.empty(
+                            "shared cache mount failed, aborting insufficient local disk fallback"
+                        )
+                        abort_step.presentation.properties[
+                            "shared_cache_mount_failed"
+                        ] = True
+                        abort_step.presentation.properties["cache_status"] = (
+                            "fallback_aborted"
+                        )
+                        abort_step.presentation.properties["fallback_reason"] = (
+                            "mount_failure"
+                        )
+                        raise api.step.InfraFailure(
+                            f"Shared cache mount failed and local disk only has {free_gb:.1f} GiB free "
+                            f"(< {MIN_LOCAL_FALLBACK_FREE_GB:.0f} GiB required for clean build fallback)"
+                        )
                 fallback_step = api.step.empty(
                     "shared cache mount failed, falling back to clean local build"
                 )
@@ -221,14 +249,6 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
                 fallback_step.presentation.properties["fallback_reason"] = (
                     "mount_failure"
                 )
-                try:
-                    api.gce_disk_manager.cleanup_shared_cache(
-                        "cleanup failed shared cache"
-                    )
-                except api.step.StepFailure:
-                    pass
-                use_shared_cache = False
-                path = None
 
         try:
             checkout = api.checkout.from_spec(
@@ -1752,6 +1772,95 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + api.post_process(
             post_process.DoesNotRun,
+            "shared cache mount failed, falling back to clean local build",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        test(
+            "use_shared_cache_mount_failure_insufficient_local_disk_infra_failure",
+            tryjob=False,
+            status="INFRA_FAILURE",
+        )
+        + properties(
+            run_tests=True,
+            use_shared_cache=True,
+        )
+        + api.step_data("mount shared cache.mount cache directory", retcode=1)
+        + api.step_data("mount shared cache.mount clean cache directory", retcode=1)
+        + api.step_data(
+            "mount shared cache.mount clean cache directory (retry 1)",
+            retcode=1,
+        )
+        + api.step_data(
+            "mount shared cache.mount clean cache directory (retry 2)",
+            retcode=1,
+        )
+        + api.step_data(
+            "check local disk free space",
+            api.raw_io.stream_output_text(
+                "Filesystem 1024-blocks Used Available Capacity Mounted on\n"
+                "/dev/sda1 104857600 52428800 52428800 50% /\n"
+            ),
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "shared cache mount failed, falling back to clean local build",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "cleanup the shared cache",
+        )
+        + api.post_process(
+            post_process.PropertyEquals,
+            "cache_status",
+            "fallback_aborted",
+        )
+        + api.post_process(
+            post_process.PropertyEquals,
+            "shared_cache_mount_failed",
+            True,
+        )
+        + api.post_process(
+            post_process.PropertyEquals,
+            "disk_cache_architecture",
+            "clean_build",
+        )
+        + api.post_process(
+            post_process.SummaryMarkdownRE,
+            r"Shared cache mount failed and local disk only has 50\.0 GiB free",
+        )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        test(
+            "use_shared_cache_mount_failure_dev_skips_local_disk_check",
+            tryjob=False,
+            bucket="global.dev.ci",
+        )
+        + properties(
+            run_tests=True,
+            use_shared_cache=True,
+        )
+        + api.step_data("mount shared cache.mount cache directory", retcode=1)
+        + api.step_data("mount shared cache.mount clean cache directory", retcode=1)
+        + api.step_data(
+            "mount shared cache.mount clean cache directory (retry 1)",
+            retcode=1,
+        )
+        + api.step_data(
+            "mount shared cache.mount clean cache directory (retry 2)",
+            retcode=1,
+        )
+        + api.build.create_shards()
+        + api.post_process(
+            post_process.DoesNotRun,
+            "check local disk free space",
+        )
+        + api.post_process(
+            post_process.MustRun,
             "shared cache mount failed, falling back to clean local build",
         )
         + api.post_process(post_process.DropExpectation)

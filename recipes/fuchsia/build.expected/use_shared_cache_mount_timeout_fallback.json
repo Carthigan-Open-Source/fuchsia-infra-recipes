@@ -460,15 +460,6 @@
     ]
   },
   {
-    "cmd": [],
-    "name": "shared cache mount failed, falling back to clean local build",
-    "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@cache_status@\"fallback\"@@@",
-      "@@@SET_BUILD_PROPERTY@fallback_reason@\"mount_failure\"@@@",
-      "@@@SET_BUILD_PROPERTY@shared_cache_mount_failed@true@@@"
-    ]
-  },
-  {
     "cmd": [
       "[START_DIR]/cipd_tool/fuchsia/infra/gce_disk_manager/0e548aa33f8113a45a5b3b62201e114e98e63d00f97296912380138f44597b07/gce_disk_manager",
       "cleanup"
@@ -490,6 +481,42 @@
     "timeout": 60,
     "~followup_annotations": [
       "@@@STEP_EXCEPTION@@@"
+    ]
+  },
+  {
+    "cmd": [
+      "df",
+      "-P",
+      "-k",
+      "[START_DIR]"
+    ],
+    "luci_context": {
+      "realm": {
+        "name": "fuchsia:ci"
+      },
+      "resultdb": {
+        "current_invocation": {
+          "name": "invocations/build:8945511751514863184",
+          "update_token": "token"
+        },
+        "hostname": "rdbhost"
+      }
+    },
+    "name": "check local disk free space",
+    "~followup_annotations": [
+      "@@@STEP_TEXT@1000.0 GiB free@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@Filesystem 1024-blocks Used Available Capacity Mounted on@@@",
+      "@@@STEP_LOG_LINE@raw_io.output_text@/dev/sdb 1887436800 838860800 1048576000 45% [START_DIR]@@@",
+      "@@@STEP_LOG_END@raw_io.output_text@@@"
+    ]
+  },
+  {
+    "cmd": [],
+    "name": "shared cache mount failed, falling back to clean local build",
+    "~followup_annotations": [
+      "@@@SET_BUILD_PROPERTY@cache_status@\"fallback\"@@@",
+      "@@@SET_BUILD_PROPERTY@fallback_reason@\"mount_failure\"@@@",
+      "@@@SET_BUILD_PROPERTY@shared_cache_mount_failed@true@@@"
     ]
   },
   {

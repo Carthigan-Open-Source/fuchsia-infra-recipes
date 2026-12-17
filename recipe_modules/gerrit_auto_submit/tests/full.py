@@ -7,7 +7,7 @@ from __future__ import annotations
 import datetime
 import itertools
 import json
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -555,12 +555,15 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     def verified_tryjob_data(
         status: int = run_pb.Run.PENDING,
         mega_cq: bool = False,
+        reuse_exempt_builders: Sequence[str] = (),
         **cv_kwargs: Any,
     ) -> recipe_test_api.TestData:
         # `time.step(0)` freezes the clock so tryjob ages are exact.
         return (
             api.time.step(0)
-            + api.gerrit_auto_submit.options()
+            + api.gerrit_auto_submit.options(
+                reuse_exempt_builders=reuse_exempt_builders,
+            )
             + api.gerrit_auto_submit.changes_query_test_data(
                 user_cq=True,
                 mega_cq=mega_cq,
@@ -3152,7 +3155,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     passed_build_id = 8900000000000000011
     failed_build_id = 8900000000000000012
 
-    def rerun_test(name, **kwargs):
+    def rerun_test(name, reuse_exempt_builders=(), **kwargs):
         """A change whose last full run failed, now queued on the user's quota.
 
         No Presubmit-Verified, but CV has posted its quota notice.
@@ -3161,7 +3164,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         return (
             test(name)
             + api.time.step(0)
-            + gas.options()
+            + gas.options(reuse_exempt_builders=reuse_exempt_builders)
             + gas.changes_query_test_data(user_cq=True, auto_submit=False, **kwargs)
             + gas.changes_submitted_together_test_data()
             + gas.mergeable_test_data()
@@ -4164,5 +4167,288 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.post_process(post_process.MustRun, "cq.3965.unset Fuchsia-Auto-Submit+1")
         + api.post_process(RevisionAbsentFromState, DEFAULT_REVISION)
         + api.post_process(RevisionAbsentFromState, rebased_revision)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    exempt_builder = "project/try/static-checks"
+    non_exempt_builder = "project/try/core"
+    second_build_id = gas.TRYJOB_BUILD_ID + 1
+
+    # A lightweight builder listed in `reuse_exempt_builders` (e.g.
+    # static-checks, which excludes FULL_RUN reuse so CV re-runs it against
+    # HEAD) must not block quota takeovers.
+    yield (
+        test("presubmit_verified_reuse_exempt_mode_allowlist_takes_over")
+        + verified_tryjob_data(
+            reuse_exempt_builders=[exempt_builder],
+            runs=[
+                pending_full_run,
+                run_pb.Run(
+                    status=run_pb.Run.SUCCEEDED,
+                    tryjob_invocations=[
+                        gas.tryjob_invocation(
+                            build_id=gas.TRYJOB_BUILD_ID,
+                            builder=exempt_builder,
+                        )
+                    ],
+                ),
+            ],
+            builds=[
+                gas.buildbucket_build(
+                    gas.TRYJOB_BUILD_ID,
+                    create_time=now - datetime.timedelta(hours=1),
+                    allowed_reuse_modes=["DRY_RUN", "NEW_PATCHSET_RUN"],
+                )
+            ],
+        )
+        + gas.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "waiting on quota with Presubmit-Verified, taking over as bot",
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # An exempt builder that is older than max_age (e.g. reused from an earlier
+    # NEW_PATCHSET_RUN) does not block takeover when non-exempt builders are
+    # fresh, since CV will re-run the exempt builder on FULL_RUN anyway.
+    yield (
+        test("presubmit_verified_reuse_exempt_stale_ignored_when_non_exempt_fresh")
+        + verified_tryjob_data(
+            reuse_exempt_builders=[exempt_builder],
+            runs=[
+                pending_full_run,
+                run_pb.Run(
+                    status=run_pb.Run.SUCCEEDED,
+                    tryjob_invocations=[
+                        gas.tryjob_invocation(
+                            build_id=gas.TRYJOB_BUILD_ID,
+                            builder=exempt_builder,
+                        ),
+                        gas.tryjob_invocation(
+                            build_id=second_build_id,
+                            builder=non_exempt_builder,
+                        ),
+                    ],
+                ),
+            ],
+            builds=[
+                gas.buildbucket_build(
+                    gas.TRYJOB_BUILD_ID,
+                    create_time=now - datetime.timedelta(hours=30),
+                    allowed_reuse_modes=["DRY_RUN", "NEW_PATCHSET_RUN"],
+                ),
+                gas.buildbucket_build(
+                    second_build_id,
+                    create_time=now - datetime.timedelta(hours=1),
+                ),
+            ],
+        )
+        + gas.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "waiting on quota with Presubmit-Verified, taking over as bot",
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Exempting one builder must still block takeover if another non-exempt
+    # tryjob disallows FULL_RUN reuse (e.g. due to exoneration).
+    yield (
+        test("presubmit_verified_reuse_exempt_still_blocks_non_exempt_builder")
+        + verified_tryjob_data(
+            reuse_exempt_builders=[exempt_builder],
+            runs=[
+                pending_full_run,
+                run_pb.Run(
+                    status=run_pb.Run.SUCCEEDED,
+                    tryjob_invocations=[
+                        gas.tryjob_invocation(
+                            build_id=gas.TRYJOB_BUILD_ID,
+                            builder=exempt_builder,
+                        ),
+                        gas.tryjob_invocation(
+                            build_id=second_build_id,
+                            builder=non_exempt_builder,
+                        ),
+                    ],
+                ),
+            ],
+            builds=[
+                gas.buildbucket_build(
+                    gas.TRYJOB_BUILD_ID,
+                    create_time=now - datetime.timedelta(hours=1),
+                    allowed_reuse_modes=["DRY_RUN", "NEW_PATCHSET_RUN"],
+                ),
+                gas.buildbucket_build(
+                    second_build_id,
+                    create_time=now - datetime.timedelta(hours=1),
+                    allowed_reuse_modes=["DRY_RUN", "NEW_PATCHSET_RUN"],
+                ),
+            ],
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "passing CV run has tryjobs CV will not reuse in FULL_RUN, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # An exempt builder with `disable_reuse` set in CQ config also does not
+    # block quota takeovers.
+    yield (
+        test("presubmit_verified_reuse_exempt_disable_reuse_takes_over")
+        + verified_tryjob_data(
+            reuse_exempt_builders=[exempt_builder],
+            runs=[
+                pending_full_run,
+                run_pb.Run(
+                    status=run_pb.Run.SUCCEEDED,
+                    tryjob_invocations=[
+                        gas.tryjob_invocation(
+                            build_id=gas.TRYJOB_BUILD_ID,
+                            builder=exempt_builder,
+                            disable_reuse=True,
+                        )
+                    ],
+                ),
+            ],
+            builds=[
+                gas.buildbucket_build(
+                    gas.TRYJOB_BUILD_ID,
+                    create_time=now - datetime.timedelta(hours=1),
+                )
+            ],
+        )
+        + gas.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "waiting on quota with Presubmit-Verified, taking over as bot",
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Even with `reuse_exempt_builders` set, a non-exempt builder with
+    # `disable_reuse=True` must still block takeover.
+    yield (
+        test("presubmit_verified_reuse_exempt_still_blocks_non_exempt_disable_reuse")
+        + verified_tryjob_data(
+            reuse_exempt_builders=[exempt_builder],
+            runs=[
+                pending_full_run,
+                run_pb.Run(
+                    status=run_pb.Run.SUCCEEDED,
+                    tryjob_invocations=[
+                        gas.tryjob_invocation(
+                            build_id=gas.TRYJOB_BUILD_ID,
+                            builder=exempt_builder,
+                            disable_reuse=True,
+                        ),
+                        gas.tryjob_invocation(
+                            build_id=second_build_id,
+                            builder=non_exempt_builder,
+                            disable_reuse=True,
+                        ),
+                    ],
+                ),
+            ],
+            builds=(),
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "passing CV run has tryjobs CV never reuses, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # In the failed-run rerun recovery path, exempt builders do not block
+    # takeover when their passing or rerun builds exclude FULL_RUN reuse or
+    # have `disable_reuse` set; exempt passed builders are also skipped when
+    # fetching Buildbucket tryjob metadata.
+    exempt_passed_inv = gas.rerun_invocation(
+        builder="passed",
+        status=tryjob_pb.TryjobStatus.SUCCEEDED,
+        build_id=passed_build_id,
+    )
+    exempt_passed_inv.builder_config.disable_reuse = True
+    yield (
+        rerun_test(
+            "rerun_reuse_exempt_allows_non_reusable_passed_and_rerun",
+            reuse_exempt_builders=["project/try/passed", "project/try/linux"],
+        )
+        + cv_runs(
+            [
+                pending_full_run,
+                gas.failed_run(
+                    [
+                        exempt_passed_inv,
+                        gas.rerun_invocation(builder="linux", build_id=failed_build_id),
+                    ]
+                ),
+            ]
+        )
+        + gas.rerun_search(builds=[restricted_rerun_build])
+        + gas.cq_success()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "waiting on quota with failed tryjobs rerun and passed, taking over as bot",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.get tryjobs for 3965")
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Even with `reuse_exempt_builders` set, a non-exempt builder whose rerun
+    # excludes FULL_RUN reuse must still block takeover.
+    yield (
+        rerun_test(
+            "rerun_reuse_exempt_still_blocks_non_exempt_rerun",
+            reuse_exempt_builders=["project/try/passed"],
+        )
+        + cv_runs(one_failed_run())
+        + gas.rerun_search(builds=[restricted_rerun_build])
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "linux passing rerun will not be reused in FULL_RUN, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Even with `reuse_exempt_builders` set, a non-exempt builder with
+    # `disable_reuse=True` in the failed run must still block takeover.
+    non_exempt_disable_reuse_inv = gas.rerun_invocation(
+        builder="linux", build_id=failed_build_id
+    )
+    non_exempt_disable_reuse_inv.builder_config.disable_reuse = True
+    yield (
+        rerun_test(
+            "rerun_reuse_exempt_still_blocks_non_exempt_disable_reuse",
+            reuse_exempt_builders=["project/try/passed"],
+        )
+        + cv_runs(
+            [
+                pending_full_run,
+                gas.failed_run([exempt_passed_inv, non_exempt_disable_reuse_inv]),
+            ]
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "failed CV run has tryjobs CV never reuses, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
         + api.post_process(post_process.DropExpectation)
     )

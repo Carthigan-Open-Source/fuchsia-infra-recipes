@@ -578,16 +578,20 @@ class GCEDiskManager(recipe_api.RecipeApi):
         except recipe_api.StepFailure as f:
             f.result.presentation.status = self.m.step.WARNING
 
-    def _get_shared_cache_free_gb(self) -> float | None:
-        """Returns available GiB on MOUNT_PATH via POSIX df, or None on failure."""
+    def _get_free_gb(
+        self,
+        step_name: str,
+        path: config_types.Path,
+    ) -> float | None:
+        """Returns available GiB at `path` via POSIX df, or None on failure."""
         res = self.m.step(
-            "check shared cache free space",
-            ["df", "-P", "-k", str(self.MOUNT_PATH)],
+            step_name,
+            ["df", "-P", "-k", str(path)],
             ok_ret="any",
             stdout=self.m.raw_io.output_text(add_output_log=True),
             step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
                 "Filesystem 1024-blocks Used Available Capacity Mounted on\n"
-                "/dev/sdb 1887436800 838860800 1048576000 45% /mnt/shared-cache\n"
+                f"/dev/sdb 1887436800 838860800 1048576000 45% {path}\n"
             ),
         )
         try:
@@ -601,6 +605,17 @@ class GCEDiskManager(recipe_api.RecipeApi):
         free_gb = avail_kb / (1024.0 * 1024.0)
         res.presentation.step_text = f"{free_gb:.1f} GiB free"
         return free_gb
+
+    def _get_shared_cache_free_gb(self) -> float | None:
+        """Returns available GiB on MOUNT_PATH via POSIX df, or None on failure."""
+        return self._get_free_gb("check shared cache free space", self.MOUNT_PATH)
+
+    def get_local_free_gb(self, path: config_types.Path | None = None) -> float | None:
+        """Returns available GiB on the local workdir/boot disk, or None on failure."""
+        return self._get_free_gb(
+            "check local disk free space",
+            path or self.m.path.start_dir,
+        )
 
     def record_sticky_metadata(
         self,

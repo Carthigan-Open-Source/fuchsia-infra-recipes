@@ -9,6 +9,7 @@
       "[START_DIR]",
       "--product-bundle",
       "[START_DIR]/obj/products/core/product_bundle.x64",
+      "--no-dup-abr",
       "--resize",
       "12000000000"
     ],
@@ -75,6 +76,7 @@
       "[START_DIR]",
       "--product-bundle",
       "[START_DIR]/obj/products/core/product_bundle.x64",
+      "--no-dup-abr",
       "--resize",
       "12000000000"
     ],
