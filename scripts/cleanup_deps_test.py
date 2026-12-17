@@ -426,8 +426,6 @@ class TestAddMissingDeps(unittest.TestCase):
             analyzed = cleanup_deps.analyze_recipe(recipe_path, "fuchsia")
             analyzed.modules = self.MODULES
             for edit in analyzed.edits:
-                # shac rejects a finding whose end_line precedes its line, so
-                # insertions must not be expressed as an empty range.
                 self.assertGreaterEqual(edit.end_line, edit.start_line)
             analyzed.rewrite()
 
@@ -574,8 +572,88 @@ def RunSteps(api: DEPS):
             updated,
         )
 
+    def test_import_edit_is_pure_insertion(self) -> None:
+        content = """from dataclasses import dataclass
+from recipe_engine.recipe_api import RecipeScriptApi
+
+@dataclass
+class DEPS(RecipeScriptApi):
+    pass
+
+def RunSteps(api: DEPS):
+    api.local.do()
+"""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            recipe_path = os.path.join(tmpdir, "recipe.py")
+            with open(recipe_path, "w") as f:
+                f.write(content)
+
+            analyzed = cleanup_deps.analyze_recipe(recipe_path, "fuchsia")
+            analyzed.modules = self.MODULES
+
+            # Edits are ordered bottom-to-top: DEPS replacement then pure
+            # insertion right after the last import (line 3, col 1..1).
+            self.assertEqual(
+                analyzed.edits,
+                [
+                    cleanup_deps.Edit(
+                        start_line=6,
+                        end_line=6,
+                        replacement="    local: local_module.API\n",
+                    ),
+                    cleanup_deps.Edit(
+                        start_line=3,
+                        end_line=3,
+                        col=1,
+                        end_col=1,
+                        replacement="from RECIPE_MODULES.fuchsia import local as local_module\n",
+                    ),
+                ],
+            )
+            self.assertEqual(analyzed.finding_span, (6, 6))
+
 
 class TestLegacyDeps(unittest.TestCase):
+    def test_legacy_deps_empty_block_adds_dep_as_insertion(self) -> None:
+        content = """DEPS = [
+]
+
+def RunSteps(api):
+    api.used.do_something()
+"""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            recipe_path = os.path.join(tmpdir, "empty_legacy.py")
+            with open(recipe_path, "w") as f:
+                f.write(content)
+
+            analyzed = cleanup_deps.analyze_recipe(recipe_path, "fuchsia")
+            self.assertEqual(
+                analyzed.edits,
+                [
+                    cleanup_deps.Edit(
+                        start_line=2,
+                        end_line=2,
+                        col=1,
+                        end_col=1,
+                        replacement='    "fuchsia/used",\n',
+                    ),
+                ],
+            )
+            self.assertEqual(analyzed.finding_span, (1, 2))
+
+            analyzed.rewrite()
+            with open(recipe_path) as f:
+                self.assertEqual(
+                    f.read(),
+                    """DEPS = [
+    "fuchsia/used",
+]
+
+def RunSteps(api):
+    api.used.do_something()
+""",
+                )
+
     def test_legacy_deps_cleanup_and_add(self) -> None:
         content = """DEPS = [
     "fuchsia/unused",
@@ -808,9 +886,23 @@ def GenTests(api):
         with open(json_out) as f:
             data = json.load(f)
 
-        self.assertEqual(len(data), 1)
-        self.assertEqual(data[0]["path"], os.path.join("recipes", "dirty.py"))
-        self.assertEqual(data[0]["replacement"], "    step: step.API\n")
+        self.assertEqual(
+            data,
+            [
+                {
+                    "path": os.path.join("recipes", "dirty.py"),
+                    "line": 3,
+                    "end_line": 4,
+                    "edits": [
+                        {
+                            "line": 3,
+                            "end_line": 4,
+                            "replacement": "    step: step.API\n",
+                        }
+                    ],
+                }
+            ],
+        )
 
     def test_main_json_output_stdout(self) -> None:
         recipe_path = os.path.join(self.recipes_dir, "dirty.py")
@@ -838,9 +930,95 @@ def GenTests(api):
                         cleanup_deps.main()
 
         data = json.loads(stdout_capture.getvalue())
-        self.assertEqual(len(data), 1)
-        self.assertEqual(data[0]["path"], os.path.join("recipes", "dirty.py"))
-        self.assertEqual(data[0]["replacement"], "    step: step.API\n")
+        self.assertEqual(
+            data,
+            [
+                {
+                    "path": os.path.join("recipes", "dirty.py"),
+                    "line": 3,
+                    "end_line": 4,
+                    "edits": [
+                        {
+                            "line": 3,
+                            "end_line": 4,
+                            "replacement": "    step: step.API\n",
+                        }
+                    ],
+                }
+            ],
+        )
+
+    def test_main_json_output_combines_edits_per_file(self) -> None:
+        step_dir = os.path.join(self.modules_dir, "step")
+        os.makedirs(step_dir)
+        for name in ("__init__.py", "api.py", "test_api.py"):
+            with open(os.path.join(step_dir, name), "w") as f:
+                f.write("")
+
+        recipe_path = os.path.join(self.recipes_dir, "multi.py")
+        with open(recipe_path, "w") as f:
+            f.write("""from dataclasses import dataclass
+from recipe_engine import recipe_api, recipe_test_api
+
+
+@dataclass
+class DEPS(recipe_api.RecipeScriptApi):
+    pass
+
+
+@dataclass
+class TEST_DEPS(recipe_test_api.RecipeTestApi):
+    pass
+
+
+def RunSteps(api: DEPS):
+    api.step("name", ["cmd"])
+
+
+def GenTests(api: TEST_DEPS):
+    yield api.test("basic") + api.step.empty()
+""")
+
+        stdout_capture = io.StringIO()
+        with mock.patch("os.getcwd", return_value=self.cwd):
+            with mock.patch("sys.stdout", stdout_capture):
+                with mock.patch(
+                    "sys.argv",
+                    ["cleanup_deps.py", "--check", "--json-output", "-"],
+                ):
+                    with self.assertRaises(SystemExit):
+                        cleanup_deps.main()
+
+        data = json.loads(stdout_capture.getvalue())
+        self.assertEqual(
+            data,
+            [
+                {
+                    "path": os.path.join("recipes", "multi.py"),
+                    "line": 7,
+                    "end_line": 7,
+                    "edits": [
+                        {
+                            "line": 3,
+                            "col": 1,
+                            "end_line": 3,
+                            "end_col": 1,
+                            "replacement": "from RECIPE_MODULES.fuchsia import step as step_module\n",
+                        },
+                        {
+                            "line": 7,
+                            "end_line": 7,
+                            "replacement": "    step: step_module.API\n",
+                        },
+                        {
+                            "line": 12,
+                            "end_line": 12,
+                            "replacement": "    step: step_module.TEST_API\n",
+                        },
+                    ],
+                }
+            ],
+        )
 
     def test_main_rewrite_and_fix(self) -> None:
         recipe_path = os.path.join(self.recipes_dir, "rewrite.py")
@@ -985,11 +1163,7 @@ class TestRoundTrip(unittest.TestCase):
                 self.assertEqual(f.read(), original, os.path.basename(path))
 
     def test_findings_have_valid_line_ranges(self) -> None:
-        """shac rejects a finding whose end_line precedes its line.
-
-        Insertions are the interesting case, since the natural way to express
-        one is an empty range.
-        """
+        """Each file emits one finding with valid line ranges and pure insertions."""
         self.add_module("recipe_engine", "step")
 
         path = os.path.join(self.recipes_dir, "missing.py")
@@ -1021,10 +1195,28 @@ def RunSteps(api: DEPS):
                         cleanup_deps.main()
 
         findings = json.loads(stdout.getvalue())
-        # Both the added DEPS field and the added import should be reported.
-        self.assertEqual(len(findings), 2)
-        for finding in findings:
-            self.assertGreaterEqual(finding["end_line"], finding["line"], finding)
+        # One finding for the file, containing both the import insertion and
+        # the added DEPS field.
+        self.assertEqual(len(findings), 1)
+        finding = findings[0]
+        self.assertGreaterEqual(finding["end_line"], finding["line"], finding)
+        self.assertEqual(
+            finding["edits"],
+            [
+                {
+                    "line": 6,
+                    "col": 1,
+                    "end_line": 6,
+                    "end_col": 1,
+                    "replacement": "from RECIPE_MODULES.recipe_engine import step as step_module\n",
+                },
+                {
+                    "line": 10,
+                    "end_line": 10,
+                    "replacement": "    step: step_module.API\n",
+                },
+            ],
+        )
 
     def test_synthetic_recipe(self) -> None:
         for name in ("bigquery", "raw_result"):

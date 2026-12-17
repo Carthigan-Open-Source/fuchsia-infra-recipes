@@ -66,6 +66,26 @@ def ruff_format(ctx):
                 replacements = [res.stdout],
             )
 
+def _ruff_byte_col(lines, row, col):
+    """Converts Ruff's 1-based character column to shac's 1-based byte column.
+
+    Args:
+      lines: The lines of the file.
+      row: 1-based line number.
+      col: 1-based character column within that line.
+
+    Returns:
+      The 1-based byte column.
+    """
+    if row < 1 or row > len(lines):
+        return col
+    n = 0
+    for i, cp in enumerate(lines[row - 1].codepoints()):
+        if i >= col - 1:
+            break
+        n += len(cp)
+    return n + 1
+
 def ruff_lint(ctx):
     tools_dir = _install_tools(ctx)
 
@@ -85,28 +105,38 @@ def ruff_lint(ctx):
         ok_retcodes = [0, 1],
     ).wait()
 
+    root = ctx.scm.root + "/"
+    file_lines = {}
     for finding in json.decode(res.stdout):
-        filepath = finding["filename"]
-        if filepath.startswith(ctx.scm.root):
-            filepath = filepath[len(ctx.scm.root) + 1:]
+        filepath = finding["filename"].removeprefix(root)
+        if filepath not in file_lines:
+            file_lines[filepath] = str(ctx.io.read_file(filepath)).split("\n")
+        lines = file_lines[filepath]
 
-        replacements = None
-        if finding.get("fix") and len(finding["fix"].get("edits", [])) == 1:
-            edit = finding["fix"]["edits"][0]
-            start_loc, end_loc = edit["location"], edit["end_location"]
-            replacements = [edit["content"]]
-        else:
-            start_loc, end_loc = finding["location"], finding["end_location"]
+        edits = None
+        fix = finding.get("fix")
+        if fix and fix.get("applicability") == "safe" and fix.get("edits"):
+            edits = [
+                shac.edit(
+                    edit["content"],
+                    line = edit["location"]["row"],
+                    col = _ruff_byte_col(lines, edit["location"]["row"], edit["location"]["column"]),
+                    end_line = edit["end_location"]["row"],
+                    end_col = _ruff_byte_col(lines, edit["end_location"]["row"], edit["end_location"]["column"]),
+                )
+                for edit in fix["edits"]
+            ]
 
+        start_loc, end_loc = finding["location"], finding["end_location"]
         ctx.emit.finding(
             filepath = filepath,
             message = "%s: %s" % (finding["code"], finding["message"]),
             level = "error",
             line = start_loc["row"],
-            col = start_loc["column"],
+            col = _ruff_byte_col(lines, start_loc["row"], start_loc["column"]),
             end_line = end_loc["row"],
-            end_col = end_loc["column"],
-            replacements = replacements,
+            end_col = _ruff_byte_col(lines, end_loc["row"], end_loc["column"]),
+            edits = edits,
         )
 
 def proto_format(ctx):
@@ -207,7 +237,16 @@ def check_deps(ctx):
                 level = "error",
                 line = finding["line"],
                 end_line = finding["end_line"],
-                replacements = [finding["replacement"]],
+                edits = [
+                    shac.edit(
+                        edit["replacement"],
+                        line = edit["line"],
+                        col = edit.get("col"),
+                        end_line = edit["end_line"],
+                        end_col = edit.get("end_col"),
+                    )
+                    for edit in finding["edits"]
+                ],
             )
 
 def recipe_style_guide(ctx):

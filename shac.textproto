@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+min_shac_version: "0.1.75"
+
 # Proto files vendored from upstream should not be analyzed.
 ignore: "/recipe_proto/go.chromium.org/"
 ignore: "/recipe_proto/go.fuchsia.dev/"
