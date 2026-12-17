@@ -2,6 +2,12 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+load(
+    "@generic-checks//copyright.star",
+    _COPYRIGHT_DEFAULT_GLOB = "DEFAULT_GLOB",
+    _copyright = "copyright",
+)
+
 def _get_affected_python_files(ctx):
     return [
         f
@@ -322,11 +328,32 @@ def prohibited_properties(ctx):
                 replacements = [renaming_schema[property_name]],
             )
 
+copyright = _copyright.with_args(
+    allowed_patterns = [
+        # Standard Fuchsia and Chromium BSD headers.
+        (
+            r"(?m)^Copyright \d{4} The (?:Fuchsia|Chromium) Authors\.(?: All rights reserved\.)?\n" +
+            r"Use of this source code is governed by a BSD-style license that can be\n" +
+            r"found in the LICENSE file\.$"
+        ),
+    ],
+    glob = _COPYRIGHT_DEFAULT_GLOB + ["*.proto"],
+    exclude = [
+        # Vendored from recipe_engine.
+        "/recipes.py",
+        # Pre-existing Apache 2.0 headers (repo LICENSE is BSD 3-clause).
+        "/recipe_modules/cipd_util/resources/hardlink.py",
+        "/recipes/contrib/edk2.resources/resize.py",
+        "/recipes/contrib/ninja.py",
+    ],
+)
+
 shac.register_check(shac.check(ruff_format, formatter = True))
 shac.register_check(shac.check(proto_format, formatter = True))
 shac.register_check(shac.check(proto_field_numbering, formatter = True))
 shac.register_check(shac.check(check_deps, formatter = True))
 
+shac.register_check(copyright)
 shac.register_check(prohibited_properties)
 shac.register_check(ruff_lint)
 shac.register_check(recipe_style_guide)

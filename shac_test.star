@@ -4,7 +4,7 @@
 
 """Tests for the checks in //shac.star."""
 
-load("//shac.star", "check_deps", "ruff_lint")
+load("//shac.star", "check_deps", "copyright", "ruff_lint")
 
 def _diag(filepath, code, message, start, end, fix = None):
     """Returns a diagnostic in ruff's JSON output format."""
@@ -384,3 +384,63 @@ def test_check_deps_clean():
     """No findings are emitted when cleanup_deps.py exits 0."""
     res = _run_check_deps({"recipes/foo.py": ""}, [])
     asserts.eq(res.findings, ())
+
+_APACHE_FILE = (
+    "# Copyright 2022 The LUCI Authors. All rights reserved.\n" +
+    "# Use of this source code is governed under the Apache License, Version 2.0\n" +
+    "# that can be found in the LICENSE file.\n\n" +
+    "x = 1\n"
+)
+
+def test_copyright_valid_and_excluded_files():
+    """Configured copyright check accepts BSD headers and skips excluded paths."""
+    res = testing.run(
+        copyright,
+        files = {
+            "recipes/fuchsia.py": (
+                "# Copyright 2026 The Fuchsia Authors. All rights reserved.\n" +
+                "# Use of this source code is governed by a BSD-style license that can be\n" +
+                "# found in the LICENSE file.\n\n" +
+                "x = 1\n"
+            ),
+            "recipes/chromium.py": (
+                "# Copyright 2020 The Chromium Authors.\n" +
+                "# Use of this source code is governed by a BSD-style license that can be\n" +
+                "# found in the LICENSE file.\n\n" +
+                "x = 1\n"
+            ),
+            "recipes/foo.proto": (
+                "// Copyright 2026 The Fuchsia Authors. All rights reserved.\n" +
+                "// Use of this source code is governed by a BSD-style license that can be\n" +
+                "// found in the LICENSE file.\n\n" +
+                'syntax = "proto3";\n'
+            ),
+            "recipes.py": "#!/bin/sh\necho vendored\n",
+            "recipe_modules/cipd_util/resources/hardlink.py": _APACHE_FILE,
+            "recipes/contrib/edk2.resources/resize.py": _APACHE_FILE,
+            "recipes/contrib/ninja.py": _APACHE_FILE,
+        },
+    )
+    asserts.eq(res.findings, ())
+
+def test_copyright_missing_or_disallowed_header():
+    """Configured copyright check flags missing and non-BSD headers."""
+    res = testing.run(
+        copyright,
+        files = {
+            "recipes/missing.py": "x = 1\n",
+            "recipes/missing.proto": 'syntax = "proto3";\n',
+            "recipes/new_apache.py": _APACHE_FILE,
+            # Verify `/recipes.py` exclusion stays anchored to the repo root.
+            "recipes/recipes.py": "x = 1\n",
+        },
+    )
+    asserts.eq(
+        [(f.filepath, f.level) for f in res.findings],
+        [
+            ("recipes/missing.proto", "error"),
+            ("recipes/missing.py", "error"),
+            ("recipes/new_apache.py", "error"),
+            ("recipes/recipes.py", "error"),
+        ],
+    )

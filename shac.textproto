@@ -4,6 +4,14 @@
 
 min_shac_version: "0.1.75"
 
+requirements {
+  direct {
+    url: "fuchsia.googlesource.com/shac-project/generic-checks"
+    alias: "generic-checks"
+    version: "505c1f5e624fc8fcda12b19906feeeefaaa28ba2"
+  }
+}
+
 # Proto files vendored from upstream should not be analyzed.
 ignore: "/recipe_proto/go.chromium.org/"
 ignore: "/recipe_proto/go.fuchsia.dev/"
