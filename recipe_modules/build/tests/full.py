@@ -115,17 +115,21 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
             "GCE_METADATA_HOST": "127.0.0.1:8080",
         }
     ):
-        build_results = api.build.with_options(
-            checkout,
-            fint_params_path="infra/specs/fint-params.textproto",
-            incremental=props.incremental,
-            sdk_id=sdk_id,
-            artifact_gcs_bucket=gcs_bucket,
-            upload_namespace="namespace",
-            product_bundle_override=props.product_bundle_override,
-            testsharder_params_path="infra/specs/params.textproto",
-            skip_build_if_no_tests=True,
-        )
+        try:
+            build_results = api.build.with_options(
+                checkout,
+                fint_params_path="infra/specs/fint-params.textproto",
+                incremental=props.incremental,
+                sdk_id=sdk_id,
+                artifact_gcs_bucket=gcs_bucket,
+                upload_namespace="namespace",
+                product_bundle_override=props.product_bundle_override,
+                testsharder_params_path="infra/specs/params.textproto",
+                skip_build_if_no_tests=True,
+            )
+        finally:
+            # Exercise cache_corrupted property for coverage.
+            _ = api.build.cache_corrupted
     if not build_results:
         assert not api.recipe_testing.enabled
         return
@@ -1029,5 +1033,40 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.post_process(
             post_process.DoesNotRun, "upload artifacts.on priority uploaded"
         )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        test("ninja_dependency_cycle_retry_succeeds")
+        + api.properties(InputProperties(incremental=True))
+        + api.path.exists(
+            api.path.start_dir / "fuchsia" / "out" / "not-default" / ".ninja_deps",
+            api.path.cleanup_dir / "fint_artifacts_tmp_1" / "build_artifacts.json",
+        )
+        + api.step_data("build.ninja", retcode=1)
+        + api.build.fint_build_artifacts(
+            failure_summary="ninja: error: dependency cycle: a -> b -> a"
+        )
+        + api.step_data(
+            "build.read fint build artifacts (2)",
+            api.file.read_proto(api.build.fint_build_artifacts_proto()),
+        )
+        + api.build.create_shards()
+        + api.post_process(post_process.MustRun, "build.remove stale .ninja_deps")
+        + api.post_process(
+            post_process.MustRun, "build.remove stale fint build artifacts"
+        )
+        + api.post_process(
+            post_process.MustRun, "build.ninja (retry without .ninja_deps)"
+        )
+        + api.post_process(post_process.PropertiesDoNotContain, "build_failed")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        test("ninja_error_sets_cache_corrupted", status="FAILURE")
+        + api.properties(InputProperties(incremental=True))
+        + api.step_data("build.ninja", retcode=1)
+        + api.build.fint_build_artifacts(failure_summary="ninja: error: bad depfile")
         + api.post_process(post_process.DropExpectation)
     )

@@ -728,7 +728,9 @@ class CheckoutApi(recipe_api.RecipeApi):
         if not timeout:
             timeout = datetime.timedelta(minutes=45)
 
-        with self._incremental_cache_ctx(use_incremental_cache):
+        with self._incremental_cache_ctx(
+            use_incremental_cache and not use_shared_cache
+        ):
             base_checkout = self.with_options(
                 manifest=manifest,
                 remote=remote,
@@ -769,7 +771,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             pgo_profile_path=self._pgo_profile_path,
             project_base_revisions=base_checkout._project_base_revisions,
             base_manifest_revision=base_checkout._base_manifest_revision,
-            cache_enabled=use_incremental_cache,
+            cache_enabled=use_incremental_cache and not use_shared_cache,
             cache_type=base_checkout.cache_type,
             cache_commit_distance=base_checkout.cache_commit_distance,
             patched_changes=base_checkout._patched_changes,
@@ -1189,7 +1191,7 @@ class CheckoutApi(recipe_api.RecipeApi):
             remote=remote,
             project_base_revisions=project_base_revisions,
             base_manifest_revision=base_manifest_revision,
-            cache_enabled=use_incremental_cache,
+            cache_enabled=use_incremental_cache and not use_shared_cache,
             cache_type=cache_type,
             cache_commit_distance=cache_commit_distance,
             patched_changes=patched_changes,

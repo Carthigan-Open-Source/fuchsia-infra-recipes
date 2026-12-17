@@ -1231,6 +1231,12 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self._emitted_output_properties = False
+        self._cache_corrupted = False
+
+    @property
+    def cache_corrupted(self) -> bool:
+        """Whether the most recent build failed with suspected cache corruption."""
+        return self._cache_corrupted
 
     def with_options(
         self,
@@ -1239,6 +1245,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         build_dir: Path | None = None,
         collect_coverage: bool = False,
         incremental: bool = False,
+        use_shared_cache: bool = False,
         sdk_id: str | None = None,
         clean_check: bool = True,
         run_all_tests: bool = False,
@@ -1270,7 +1277,8 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         Returns:
             A FuchsiaBuildResults, representing the build.
         """
-        if incremental:
+        self._cache_corrupted = False
+        if incremental and not use_shared_cache:
             cache_ctx = self.m.cache.guard("incremental")
         else:
             cache_ctx = contextlib.nullcontext()
@@ -1422,6 +1430,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
                 gn_results=gn_results,
                 presentation=presentation,
                 timeout_secs=timeout_secs,
+                incremental=incremental,
                 use_sandboxing=use_sandboxing,
                 **kwargs,
             )
@@ -1580,6 +1589,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         allow_dirty: bool = False,
         artifact_gcs_bucket: str | None = None,
         upload_namespace: str | None = None,
+        incremental: bool = False,
         use_sandboxing: bool = False,
         product_bundle_override: str | None = None,
         bazel_sdk_name: str | None = None,
@@ -1636,64 +1646,103 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
         # should not be set for `fint set`.
         context.skip_ninja_noop_check = allow_dirty
 
-        output_metadata_path = self.m.path.mkstemp("metadata_json_")
-        log_dir = self.m.path.mkdtemp("main_build_logs")
-
-        main_build_step = self._run_main_build(
-            step_name="ninja",
-            main_build_path=gn_results.tool("main_build"),
-            python_path=gn_results.tool("python3"),
-            static_path=gn_results.fint_params_path,
-            context=context,
-            output_metadata_path=output_metadata_path,
-            log_dir=log_dir,
-            enable_rbe=gn_results.fint_set_artifacts.enable_rbe,
-            enable_resultstore=bool(gn_results.fint_set_artifacts.build_event_service),
-            timeout=timeout_secs,
-            use_sandboxing=use_sandboxing,
-            bpw=bpw,
-        )
-
-        prepared_step = self.m.reported_step.prepare_step("ninja", main_build_step)
-
-        # Artifacts should be produced even if some steps failed, as they contain useful logs.
-        # Check output metadata for custom artifacts path first, falling back to standard.
-        fint_build_artifacts_path = self.m.path.join(
-            context.artifact_dir, FINT_BUILD_ARTIFACTS
-        )
-        metadata = self._read_output_metadata(
-            output_metadata_path, fint_build_artifacts_path
-        )
-
-        if "fint_build_artifacts" in metadata:
-            fint_build_artifacts_path = self.m.path.cast_to_path(
-                metadata["fint_build_artifacts"]
-            )
-
-        try:
-            fint_build_artifacts = self.m.file.read_proto(
-                "read fint build artifacts",
-                fint_build_artifacts_path,
-                fint_build_artifacts_pb2.BuildArtifacts,
-                self.m.proto.JSONPB,
-                test_proto=self.test_api.fint_build_artifacts_proto(
-                    # This isn't super realistic because tests sometimes aren't
-                    # included in the build graph, in which case there would never
-                    # be any affected tests even in CQ with changed files. But it's
-                    # simplest if we just configure the mock affected tests here.
-                    affected_tests=(
-                        ["test1", "test2"] if checkout.changed_files() else []
-                    ),
-                    built_images=[{"name": "foo", "type": "blk", "path": "foo.img"}],
-                    ninjatrace_json_files=["ninjatrace.json"],
-                    buildstats_json_files=["buildstats.json"],
+        def _run_once(
+            step_name: str,
+        ) -> tuple[
+            step_data.StepData,
+            Any,
+            dict[str, Any],
+            fint_build_artifacts_pb2.BuildArtifacts,
+            Any,
+        ]:
+            attempt_metadata_path = self.m.path.mkstemp("metadata_json_")
+            attempt_log_dir = self.m.path.mkdtemp("main_build_logs")
+            step_res = self._run_main_build(
+                step_name=step_name,
+                main_build_path=gn_results.tool("main_build"),
+                python_path=gn_results.tool("python3"),
+                static_path=gn_results.fint_params_path,
+                context=context,
+                output_metadata_path=attempt_metadata_path,
+                log_dir=attempt_log_dir,
+                enable_rbe=gn_results.fint_set_artifacts.enable_rbe,
+                enable_resultstore=bool(
+                    gn_results.fint_set_artifacts.build_event_service
                 ),
+                timeout=timeout_secs,
+                use_sandboxing=use_sandboxing,
+                bpw=bpw,
             )
-        except self.m.file.Error:
-            if not (main_build_step.retcode or main_build_step.exc_result.had_timeout):
-                # If build passed then we must be able to read the artifacts.
-                raise
-            fint_build_artifacts = fint_build_artifacts_pb2.BuildArtifacts()
+            prep = self.m.reported_step.prepare_step("ninja", step_res)
+            # Artifacts should be produced even if some steps failed, as they contain useful logs.
+            # Check output metadata for custom artifacts path first, falling back to standard.
+            artifacts_path = self.m.path.join(
+                context.artifact_dir, FINT_BUILD_ARTIFACTS
+            )
+            meta = self._read_output_metadata(attempt_metadata_path, artifacts_path)
+            if "fint_build_artifacts" in meta:
+                artifacts_path = self.m.path.cast_to_path(meta["fint_build_artifacts"])
+            try:
+                artifacts = self.m.file.read_proto(
+                    "read fint build artifacts",
+                    artifacts_path,
+                    fint_build_artifacts_pb2.BuildArtifacts,
+                    self.m.proto.JSONPB,
+                    test_proto=self.test_api.fint_build_artifacts_proto(
+                        # This isn't super realistic because tests sometimes aren't
+                        # included in the build graph, in which case there would never
+                        # be any affected tests even in CQ with changed files. But it's
+                        # simplest if we just configure the mock affected tests here.
+                        affected_tests=(
+                            ["test1", "test2"] if checkout.changed_files() else []
+                        ),
+                        built_images=[
+                            {"name": "foo", "type": "blk", "path": "foo.img"}
+                        ],
+                        ninjatrace_json_files=["ninjatrace.json"],
+                        buildstats_json_files=["buildstats.json"],
+                    ),
+                )
+            except self.m.file.Error:
+                if not (step_res.retcode or step_res.exc_result.had_timeout):
+                    # If build passed then we must be able to read the artifacts.
+                    raise
+                artifacts = fint_build_artifacts_pb2.BuildArtifacts()
+            return step_res, prep, meta, artifacts, attempt_log_dir
+
+        (
+            main_build_step,
+            prepared_step,
+            metadata,
+            fint_build_artifacts,
+            log_dir,
+        ) = _run_once("ninja")
+        if (
+            incremental
+            and main_build_step.retcode
+            and not main_build_step.exc_result.had_timeout
+            and main_build_step.retcode != EXIT_CODE_TIMEOUT
+            and main_build_step.retcode not in CANCELLATION_EXIT_CODES
+            and "ninja: error: dependency cycle:"
+            in fint_build_artifacts.failure_summary
+        ):
+            ninja_deps_path = gn_results.build_dir / ".ninja_deps"
+            if self.m.path.exists(ninja_deps_path):
+                self.m.file.remove("remove stale .ninja_deps", ninja_deps_path)
+                stale_artifacts_path = self.m.path.join(
+                    context.artifact_dir, FINT_BUILD_ARTIFACTS
+                )
+                if self.m.path.exists(stale_artifacts_path):
+                    self.m.file.remove(
+                        "remove stale fint build artifacts", stale_artifacts_path
+                    )
+                (
+                    main_build_step,
+                    prepared_step,
+                    metadata,
+                    fint_build_artifacts,
+                    log_dir,
+                ) = _run_once("ninja (retry without .ninja_deps)")
 
         # Process RBE diagnostic logs, summary metrics, and CAS upload candidates
         self._process_rbe_metadata(metadata, presentation, log_dir=log_dir)
@@ -1817,6 +1866,23 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
             )
 
         if main_build_step.retcode or had_timeout:
+            presentation.properties[BUILD_FAILED_PROPERTY] = True
+            failure_summary = fint_build_artifacts.failure_summary
+            ninja_corruption_errors = (
+                "ninja: error: dependency cycle:",
+                "ninja: error: loading '.ninja_deps'",
+                "ninja: error: loading '.ninja_log'",
+                "ninja: error: bad depfile",
+            )
+            if (
+                not had_timeout
+                and main_build_step.retcode not in CANCELLATION_EXIT_CODES
+                and (
+                    not failure_summary.strip()
+                    or any(err in failure_summary for err in ninja_corruption_errors)
+                )
+            ):
+                self._cache_corrupted = True
             status_header: str | None = None
             if had_timeout:
                 timeout_string = f"{timeout_secs} seconds"
@@ -2319,23 +2385,19 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
 
         if step.retcode == EXIT_CODE_TIMEOUT:
             step.presentation.status = self.m.step.FAILURE
-            step.presentation.properties[BUILD_FAILED_PROPERTY] = True
             step.presentation.step_text = (
                 f"the build timed out after {timeout}s (interrupted by build_timeout)"
             )
         elif step.exc_result.had_timeout:
             step.presentation.status = self.m.step.FAILURE
-            step.presentation.properties[BUILD_FAILED_PROPERTY] = True
             step.presentation.step_text = f"the build timed out after {sandbox_timeout}s (killed by outer timeout)"
         elif step.retcode in CANCELLATION_EXIT_CODES:
             step.presentation.status = self.m.step.FAILURE
-            step.presentation.properties[BUILD_FAILED_PROPERTY] = True
             step.presentation.step_text = (
                 f"the build was cancelled by external signal (code {step.retcode})"
             )
         elif step.retcode:
             step.presentation.status = self.m.step.FAILURE
-            step.presentation.properties[BUILD_FAILED_PROPERTY] = True
             step.presentation.step_text = "run by `main_build.py`"
         else:
             step.presentation.step_text = "run by `main_build.py`"

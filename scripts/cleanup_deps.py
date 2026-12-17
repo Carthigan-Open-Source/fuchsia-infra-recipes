@@ -29,16 +29,35 @@ from dataclasses import dataclass
 
 @dataclass
 class Edit:
-    """A replacement for a range of lines.
+    """A line-oriented edit to a file.
 
-    The range must cover at least one line, because edits are also reported as
-    shac findings and shac rejects a finding whose end_line precedes its line.
-    To insert, replace an adjacent line with itself plus the new text.
+    Replaces lines `start_line` through `end_line` (1-based, inclusive) with
+    `replacement`. When `col` and `end_col` are both 1 (with
+    `start_line == end_line`), inserts `replacement` immediately before
+    `start_line` without replacing any existing lines.
     """
 
     start_line: int  # 1-based, inclusive
     end_line: int  # 1-based, inclusive
     replacement: str
+    col: int | None = None
+    end_col: int | None = None
+
+    @property
+    def is_insertion(self) -> bool:
+        return self.col == 1 and self.end_col == 1 and self.start_line == self.end_line
+
+    def to_dict(self) -> dict[str, int | str]:
+        d: dict[str, int | str] = {
+            "line": self.start_line,
+            "end_line": self.end_line,
+            "replacement": self.replacement,
+        }
+        if self.col is not None:
+            d["col"] = self.col
+        if self.end_col is not None:
+            d["end_col"] = self.end_col
+        return d
 
 
 @dataclass(frozen=True)
@@ -224,9 +243,7 @@ def main():
     parser.add_argument(
         "--json-output",
         type=str,
-        help=(
-            "Write a JSON list of relative paths of badly formatted files to this file."
-        ),
+        help="Write a JSON list of per-file findings with edits to this file.",
     )
     args = parser.parse_args()
 
@@ -292,16 +309,17 @@ def main():
         _fix_imports_and_format([f.path for f in files_to_fix], cwd)
 
     if args.json_output:
-        j = [
-            {
-                "path": os.path.relpath(f.path, cwd),
-                "replacement": edit.replacement,
-                "line": edit.start_line,
-                "end_line": edit.end_line,
-            }
-            for f in files_to_fix
-            for edit in f.edits
-        ]
+        j = []
+        for f in files_to_fix:
+            line, end_line = f.finding_span
+            j.append(
+                {
+                    "path": os.path.relpath(f.path, cwd),
+                    "line": line,
+                    "end_line": end_line,
+                    "edits": [edit.to_dict() for edit in reversed(f.edits)],
+                }
+            )
         if args.json_output == "-":
             print(json.dumps(j))
         else:
@@ -495,11 +513,6 @@ class FileWithDEPS:
 
         They're inserted as individual statements after the last existing
         import; ruff's isort pass merges them into the right import block.
-
-        An insertion could be expressed as an empty line range, but these
-        edits are also emitted as shac findings, and shac requires that
-        end_line >= line. So they instead replace an existing line with itself
-        plus the new imports.
         """
         additions = "".join(
             f"from RECIPE_MODULES.{repo} import {name} as {name}_module\n"
@@ -507,19 +520,28 @@ class FileWithDEPS:
         )
         if self._last_import_line != -1:
             # Insert immediately after the last import.
+            insert_line = self._last_import_line + 1
             return Edit(
-                start_line=self._last_import_line,
-                end_line=self._last_import_line,
-                replacement=self.original_lines[self._last_import_line - 1] + additions,
+                start_line=insert_line,
+                end_line=insert_line,
+                col=1,
+                end_col=1,
+                replacement=additions,
             )
-        deps = self.dataclass_deps or self.dataclass_test_deps
+        deps = min(
+            (d for d in (self.dataclass_deps, self.dataclass_test_deps) if d),
+            key=lambda d: d.start_lineno,
+            default=None,
+        )
         if not deps:  # pragma: no cover
             return None
         # Insert just above the first DEPS class.
         return Edit(
             start_line=deps.start_lineno,
             end_line=deps.start_lineno,
-            replacement=additions + "\n" + self.original_lines[deps.start_lineno - 1],
+            col=1,
+            end_col=1,
+            replacement=additions + "\n",
         )
 
     @property
@@ -564,17 +586,46 @@ class FileWithDEPS:
                 self._deps_start_line : self._deps_end_line
             ]
             if new_legacy != orig_legacy:
-                edits.append(
-                    Edit(
-                        start_line=self._deps_start_line + 1,
-                        end_line=self._deps_end_line,
-                        replacement="".join(new_legacy),
+                if self._deps_start_line == self._deps_end_line:
+                    # Empty DEPS = [\n]\n block: insert before the closing `]`.
+                    insert_line = self._deps_start_line + 1
+                    edits.append(
+                        Edit(
+                            start_line=insert_line,
+                            end_line=insert_line,
+                            col=1,
+                            end_col=1,
+                            replacement="".join(new_legacy),
+                        )
                     )
-                )
+                else:
+                    edits.append(
+                        Edit(
+                            start_line=self._deps_start_line + 1,
+                            end_line=self._deps_end_line,
+                            replacement="".join(new_legacy),
+                        )
+                    )
 
         # Sort from bottom to top so line numbers of earlier edits stay valid.
         edits.sort(key=lambda e: e.start_line, reverse=True)
         return edits
+
+    @property
+    def finding_span(self) -> tuple[int, int]:
+        """Returns the primary 1-based (line, end_line) span for a shac finding.
+
+        Anchors the finding on the DEPS (or TEST_DEPS) block rather than on an
+        inserted import line.
+        """
+        non_insertion_edits = [e for e in reversed(self.edits) if not e.is_insertion]
+        if non_insertion_edits:
+            first = non_insertion_edits[0]
+            return (first.start_line, first.end_line)
+        if self._deps_start_line != -1:
+            return (self._deps_start_line, self._deps_end_line + 1)
+        first = self.edits[-1]
+        return (first.start_line, first.end_line)
 
     @property
     @functools.lru_cache
@@ -582,9 +633,11 @@ class FileWithDEPS:
         """Returns a list of the lines of the file with formatting applied."""
         lines = self.original_lines[:]
         for edit in self.edits:
-            lines[edit.start_line - 1 : edit.end_line] = edit.replacement.splitlines(
-                keepends=True
-            )
+            new_edit_lines = edit.replacement.splitlines(keepends=True)
+            if edit.is_insertion:
+                lines[edit.start_line - 1 : edit.start_line - 1] = new_edit_lines
+            else:
+                lines[edit.start_line - 1 : edit.end_line] = new_edit_lines
         return lines
 
     @property
