@@ -13,10 +13,16 @@ if TYPE_CHECKING:
     from . import DEPS
 
 
+class GitilesError(recipe_api.InfraFailure):
+    pass
+
+
 class GitilesApi(recipe_api.RecipeApi):
     """Module for polling a Git repository using the Gitiles web interface."""
 
     m: DEPS
+
+    GitilesError = GitilesError
 
     def log(
         self,
@@ -101,10 +107,15 @@ class GitilesApi(recipe_api.RecipeApi):
     def _run(self, step_name: str, cmd: list[str], **kwargs: Any) -> step_data.StepData:
         full_cmd = [self._gitiles_path]
         full_cmd.extend(cmd)
-        return self.m.step(
-            step_name,
-            full_cmd,
-            infra_step=True,
-            timeout=datetime.timedelta(minutes=5),
-            **kwargs,
-        )
+        try:
+            return self.m.step(
+                step_name,
+                full_cmd,
+                infra_step=True,
+                timeout=datetime.timedelta(minutes=5),
+                **kwargs,
+            )
+        except recipe_api.InfraFailure as e:
+            # Raising a different exception type makes it easier to distinguish
+            # gitiles failures from other failures in callers.
+            raise GitilesError(e.name or e.reason, e.result) from e
