@@ -37,6 +37,8 @@ from RECIPE_MODULES.fuchsia.gerrit_dependency_satisfy.api import (
     BAD_DEPENDS_ON_MAYBE_TRANSIENT_TAG,
     BAD_DEPENDS_ON_TAG,
     DEST_SUBMIT_REQUIREMENTS_TAG,
+    DEST_TAKEOVER_CV_EXPIRED_TAG,
+    MERGE_CONFLICT_TAG,
     TRYJOB_REUSE_MODE_RESTRICTED_TAG,
     _takeover_placeholder_rev,
 )
@@ -132,6 +134,18 @@ def query_options_contain(
     cmd = steps[step_name].cmd
     input_json = json.loads(cmd[cmd.index("-input") + 1])
     check(option in input_json["params"]["o"])
+
+
+def check_revision_id(
+    check: Any,
+    steps: dict[str, Any],
+    step_name: str,
+    expected_revision_id: str,
+) -> None:
+    """Checks that a `gerrit` step targets `expected_revision_id`."""
+    cmd = steps[step_name].cmd
+    input_json = json.loads(cmd[cmd.index("-input") + 1])
+    check(input_json["revision_id"] == expected_revision_id)
 
 
 def check_comment(
@@ -3078,7 +3092,6 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         '  name: "fuchsia"\n'
         "  verifiers {\n"
         '    tree_status { tree_name: "fuchsia" }\n'
-        '    tryjob { builders { disable_reuse_footers: "Depends-On" } }\n'
         "  }\n"
         "}\n"
         "config_groups {\n"
@@ -3139,6 +3152,8 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         uploader_email: str = "author@google.com",
         current_revision: str = dest_rev,
         current_revision_number: int = 2,
+        revision_kind: str = "REWORK",
+        extra_revisions: dict[str, Any] | None = None,
         submit_requirements: list[dict[str, Any]] | None = None,
         messages: list[dict[str, Any]] | None = None,
         extra_footers: str = "",
@@ -3159,17 +3174,16 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         }
         if mega_cq:
             labels["Mega-CQ"] = {"approved": {"_account_id": 3873}}
-        revisions: dict[str, Any] = {
-            current_revision: {
-                "_number": current_revision_number,
-                "kind": "REWORK",
-                "ref": f"refs/changes/65/3965/{current_revision_number}",
-                "uploader": {
-                    "_account_id": uploader_id,
-                    "email": uploader_email,
-                },
-                "commit": {"message": message},
-            }
+        revisions: dict[str, Any] = dict(extra_revisions or {})
+        revisions[current_revision] = {
+            "_number": current_revision_number,
+            "kind": revision_kind,
+            "ref": f"refs/changes/65/3965/{current_revision_number}",
+            "uploader": {
+                "_account_id": uploader_id,
+                "email": uploader_email,
+            },
+            "commit": {"message": message},
         }
         if submit_requirements is None:
             submit_requirements = [
@@ -3255,6 +3269,8 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         uploader_email: str = "author@google.com",
         current_revision: str = dest_rev,
         current_revision_number: int = 2,
+        revision_kind: str = "REWORK",
+        extra_revisions: dict[str, Any] | None = None,
         dest_submit_requirements: list[dict[str, Any]] | None = None,
         source_submit_requirements: list[dict[str, Any]] | None = None,
         dest_messages: list[dict[str, Any]] | None = None,
@@ -3265,6 +3281,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         dest_cv_patchset: int = 2,
         dest_cv_mode: str = "DRY_RUN",
         source_cv_mode: str = "DRY_RUN",
+        dest_cv_extra_leading_runs: Iterable[run_pb.Run] = (),
         dest_cv_tryjob_create_time: datetime.datetime = DEFAULT_TRYJOB_CREATE_TIME,
         dest_cv_disable_reuse: bool = False,
         include_tree: bool = True,
@@ -3287,6 +3304,8 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             uploader_email=uploader_email,
             current_revision=current_revision,
             current_revision_number=current_revision_number,
+            revision_kind=revision_kind,
+            extra_revisions=extra_revisions,
             submit_requirements=dest_submit_requirements,
             messages=dest_messages,
             extra_footers=extra_footers,
@@ -3332,6 +3351,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                     "fuchsia~3965",
                     patchset=dest_cv_patchset,
                     mode=dest_cv_mode,
+                    extra_leading_runs=dest_cv_extra_leading_runs,
                     tryjob_create_time=dest_cv_tryjob_create_time,
                     tryjob_disable_reuse=dest_cv_disable_reuse,
                     expect_tryjob_lookup=expect_tryjob_lookup,
@@ -3484,6 +3504,16 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             f"{dest_prefix}.update dest pin.git push",
             f"{dest_prefix}.remove pin checkout",
             f"{dest_prefix}.submit dest change",
+        )
+        + api.post_process(
+            query_options_contain,
+            f"{dest_prefix}.fetch dest change details",
+            "ALL_REVISIONS",
+        )
+        + api.post_process(
+            query_options_contain,
+            f"{dest_prefix}.fetch dest change details",
+            "ALL_COMMITS",
         )
         + api.post_process(
             query_options_contain,
@@ -3704,6 +3734,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                     uploader_email=bot_account,
                     current_revision=takeover_rev,
                     current_revision_number=3,
+                    revision_kind="REWORK",
                     submit_requirements=[
                         {"status": "UNSATISFIED", "name": "Dependencies-Satisfied"},
                         {"status": "UNSATISFIED", "name": "Review-Enforcement"},
@@ -3794,6 +3825,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                     uploader_email=bot_account,
                     current_revision=takeover_rev,
                     current_revision_number=3,
+                    revision_kind="REWORK",
                     submit_requirements=[
                         {"status": "UNSATISFIED", "name": "Dependencies-Satisfied"},
                         {"status": "ERROR", "name": "Code-Owners"},
@@ -3911,6 +3943,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                     uploader_email=bot_account,
                     current_revision=takeover_rev,
                     current_revision_number=3,
+                    revision_kind="REWORK",
                     submit_requirements=[],
                 )
             ),
@@ -3923,6 +3956,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                     uploader_email=bot_account,
                     current_revision=takeover_rev,
                     current_revision_number=3,
+                    revision_kind="REWORK",
                     submit_requirements=[],
                 )
             ),
@@ -3935,6 +3969,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                     uploader_email=bot_account,
                     current_revision=takeover_rev,
                     current_revision_number=3,
+                    revision_kind="REWORK",
                     submit_requirements=[],
                 )
             ),
@@ -4063,6 +4098,29 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             + api.post_process(post_process.DropExpectation)
         )
 
+    # If `attempt_conflict_resolution` auto-rebased `dest` during mergeability
+    # checks, bail immediately rather than reusing stale `dest_change`.
+    yield (
+        api.test("source_dest_atomic_dest_rebased_during_mergeability")
+        + source_dest_base_data(include_cv=False, include_tree=False)
+        + api.step_data(
+            f"{dest_prefix}.verify dest unchanged after mergeability",
+            api.json.output(dest_change_dict(current_revision="rebased-dest-rev")),
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            dest_prefix,
+            "dest change updated during check; retrying",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.checkout dest change",
+            f"{dest_prefix}.submit source change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
     # Pre-pin-push verification retries when a lagging replica still reports
     # the pre-takeover revision right after `takeover_sha` was pushed.
     yield (
@@ -4086,6 +4144,575 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.post_process(post_process.DropExpectation)
     )
 
+    def takeover_dest_extra_revisions(
+        ps2_depends_on: str = f"fuchsia:{source_cid}",
+    ) -> dict[str, Any]:
+        return {
+            dest_rev: {
+                "_number": 2,
+                "kind": "REWORK",
+                "ref": "refs/changes/65/3965/2",
+                "uploader": {"_account_id": 3873, "email": "author@google.com"},
+                "commit": {
+                    "message": (
+                        "Update dest feature\n\n"
+                        "Bug: 123456\n"
+                        f"Depends-on: {ps2_depends_on}\n"
+                        f"Change-Id: {dest_cid}\n"
+                    )
+                },
+            }
+        }
+
+    # Resuming from a bot-uploaded REWORK placeholder takeover patchset once
+    # Review-Enforcement passes: skips redundant takeover, verifies the passing
+    # CV run on the pre-takeover human patchset (PS2), reads old_rev from
+    # HEAD~1, and proceeds to submit source -> update pin -> submit.
+    yield (
+        api.test("source_dest_atomic_resume_takeover_reuses_cv")
+        + source_dest_base_data(
+            uploader_id=1003,
+            uploader_email=bot_account,
+            current_revision=takeover_rev,
+            current_revision_number=3,
+            revision_kind="REWORK",
+            extra_revisions=takeover_dest_extra_revisions(),
+            dest_cv_patchset=2,
+            include_submodule=True,
+        )
+        + api.post_process(
+            post_process.MustRun,
+            f"{dest_prefix}.checkout dest change.checkout dest branch base",
+            f"{dest_prefix}.checkout dest change.read manifest element",
+            f"{dest_prefix}.checkout dest change.restore rebased dest",
+            f"{dest_prefix}.verify dest unchanged before source submit",
+            f"{dest_prefix}.submit source change",
+            f"{dest_prefix}.update dest pin.git push",
+            f"{dest_prefix}.submit dest change",
+        )
+        # Verify mergeability and checkout target the pre-takeover PS2 ref
+        # (not the placeholder PS3 ref that may conflict with regular rolls).
+        + api.post_process(
+            check_revision_id,
+            f"{dest_prefix}.get mergeable",
+            dest_rev,
+        )
+        + api.post_process(
+            post_process.StepCommandContains,
+            f"{dest_prefix}.checkout dest change.checkout.git fetch",
+            ["refs/changes/65/3965/2"],
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.set CQ +1",
+            f"{dest_prefix}.take over dest change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # If someone votes CQ+1 on the bot placeholder takeover patchset (PS3),
+    # that doomed run fails (or is in-flight) and must be ignored when checking
+    # the pre-takeover human patchset's (PS2) passing CV run.
+    yield (
+        api.test("source_dest_atomic_resume_takeover_ignores_placeholder_cq_run")
+        + source_dest_base_data(
+            uploader_id=1003,
+            uploader_email=bot_account,
+            current_revision=takeover_rev,
+            current_revision_number=3,
+            revision_kind="REWORK",
+            extra_revisions=takeover_dest_extra_revisions(),
+            dest_cv_patchset=2,
+            dest_cv_extra_leading_runs=[
+                run_pb.Run(
+                    id="projects/prj/runs/99",
+                    mode="DRY_RUN",
+                    cls=[run_pb.GerritChange(patchset=3)],
+                    status=run_pb.Run.FAILED,
+                    start_time=timestamp_pb2.Timestamp(seconds=4063228300),
+                ),
+            ],
+            include_submodule=True,
+        )
+        + api.post_process(
+            post_process.MustRun,
+            f"{dest_prefix}.submit source change",
+            f"{dest_prefix}.update dest pin.git push",
+            f"{dest_prefix}.submit dest change",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.send takeover CV expired comment",
+            f"{dest_prefix}.set CQ +1",
+            f"{dest_prefix}.take over dest change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # If a human clicks Rebase in the Gerrit UI on a bot placeholder takeover
+    # patchset (PS3 bot REWORK -> PS4 human TRIVIAL_REBASE), `base_ps` is still
+    # the bot's PS3: validate CV against PS2 (ignoring any CQ+1 on PS4), read
+    # old_rev from HEAD~1, and re-run takeover since the current uploader is
+    # now human so Gerrit checks submit requirements under the bot again.
+    yield (
+        api.test("source_dest_atomic_resume_takeover_human_ui_rebase")
+        + source_dest_base_data(
+            uploader_id=3873,
+            uploader_email="author@google.com",
+            current_revision="rebased-takeover-rev",
+            current_revision_number=4,
+            revision_kind="TRIVIAL_REBASE",
+            extra_revisions={
+                **takeover_dest_extra_revisions(),
+                takeover_rev: {
+                    "_number": 3,
+                    "kind": "REWORK",
+                    "ref": "refs/changes/65/3965/3",
+                    "uploader": {"_account_id": 1003, "email": bot_account},
+                    "commit": {
+                        "message": (
+                            "Update dest feature\n\n"
+                            "Bug: 123456\n"
+                            f"Depends-on: fuchsia:{source_cid}\n"
+                            f"Change-Id: {dest_cid}\n"
+                        )
+                    },
+                },
+            },
+            dest_cv_patchset=2,
+            dest_cv_extra_leading_runs=[
+                run_pb.Run(
+                    id="projects/prj/runs/100",
+                    mode="DRY_RUN",
+                    cls=[run_pb.GerritChange(patchset=4)],
+                    status=run_pb.Run.RUNNING,
+                    start_time=timestamp_pb2.Timestamp(seconds=4063228300),
+                ),
+            ],
+            include_submodule=True,
+        )
+        + api.post_process(
+            post_process.MustRun,
+            f"{dest_prefix}.checkout dest change.checkout dest branch base",
+            f"{dest_prefix}.checkout dest change.restore rebased dest",
+            f"{dest_prefix}.take over dest change.git push",
+            f"{dest_prefix}.submit source change",
+            f"{dest_prefix}.update dest pin.git push",
+            f"{dest_prefix}.submit dest change",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.send takeover CV expired comment",
+            f"{dest_prefix}.set CQ +1",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Resuming from a bot takeover when dest's pre-takeover CV is fresh but
+    # source still needs a CQ dry run.
+    yield (
+        api.test("source_dest_atomic_resume_takeover_source_cv_pending")
+        + source_dest_base_data(
+            uploader_id=1003,
+            uploader_email=bot_account,
+            current_revision=takeover_rev,
+            current_revision_number=3,
+            revision_kind="REWORK",
+            extra_revisions=takeover_dest_extra_revisions(),
+            include_cv=False,
+            include_tree=False,
+        )
+        + fetch_cv_run_test_data(
+            "fuchsia", "3965", "fuchsia~3965", patchset=2, mode="DRY_RUN"
+        )
+        + fetch_cv_run_test_data("fuchsia", "13532", "fuchsia~3965", has_runs=False)
+        + api.post_process(
+            set_review_for_change,
+            f"{dest_prefix}.set CQ +1",
+            "third_party/luci-go~13532",
+            labels={"Commit-Queue": 1},
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.take over dest change",
+            f"{dest_prefix}.submit source change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # If the pre-takeover CV run's tryjobs expired (> 24h) while waiting on
+    # a placeholder-pin takeover patchset, do NOT trigger CQ+1 on the
+    # placeholder pin; advise the author to upload a fresh patchset instead.
+    yield (
+        api.test("source_dest_atomic_resume_takeover_expired_cv_comments")
+        + source_dest_base_data(
+            uploader_id=1003,
+            uploader_email=bot_account,
+            current_revision=takeover_rev,
+            current_revision_number=3,
+            revision_kind="REWORK",
+            extra_revisions=takeover_dest_extra_revisions(),
+            include_cv=False,
+            include_tree=False,
+        )
+        + fetch_cv_run_test_data(
+            "fuchsia",
+            "3965",
+            "fuchsia~3965",
+            patchset=2,
+            mode="DRY_RUN",
+            tryjob_create_time=TEST_NOW - datetime.timedelta(hours=25),
+        )
+        + api.post_process(
+            check_comment,
+            f"{dest_prefix}.send takeover CV expired comment",
+            DEST_TAKEOVER_CV_EXPIRED_TAG,
+            "placeholder manifest pin",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.set CQ +1",
+            f"{dest_prefix}.take over dest change",
+            f"{dest_prefix}.submit source change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Mode-restricted tryjobs on pre-takeover CV must not spam
+    # TRYJOB_REUSE_MODE_RESTRICTED_TAG (which would dedup against PS2 while
+    # posting on current PS3).
+    yield (
+        api.test("source_dest_atomic_resume_takeover_mode_restricted_no_spam")
+        + source_dest_base_data(
+            uploader_id=1003,
+            uploader_email=bot_account,
+            current_revision=takeover_rev,
+            current_revision_number=3,
+            revision_kind="REWORK",
+            extra_revisions=takeover_dest_extra_revisions(),
+            include_cv=False,
+            include_tree=False,
+        )
+        + fetch_cv_run_test_data(
+            "fuchsia",
+            "3965",
+            "fuchsia~3965",
+            patchset=2,
+            mode="DRY_RUN",
+            allowed_reuse_modes=["DRY_RUN"],
+        )
+        + api.post_process(
+            post_process.MustRun,
+            f"{dest_prefix}.send takeover CV expired comment",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.send tryjob reuse mode restricted comment",
+            f"{dest_prefix}.submit source change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Transient Buildbucket tryjob lookup failures on pre-takeover CV retry
+    # quietly without falsely posting DEST_TAKEOVER_CV_EXPIRED_TAG.
+    yield (
+        api.test("source_dest_atomic_resume_takeover_tryjob_lookup_error_retries")
+        + source_dest_base_data(
+            uploader_id=1003,
+            uploader_email=bot_account,
+            current_revision=takeover_rev,
+            current_revision_number=3,
+            revision_kind="REWORK",
+            extra_revisions=takeover_dest_extra_revisions(),
+            include_cv=False,
+            include_tree=False,
+        )
+        + fetch_cv_run_test_data(
+            "fuchsia",
+            "3965",
+            "fuchsia~3965",
+            patchset=2,
+            mode="DRY_RUN",
+            tryjob_lookup_error=True,
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.send takeover CV expired comment",
+            f"{dest_prefix}.set CQ +1",
+            f"{dest_prefix}.submit source change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Commit-message edits over a takeover patchset (or missing commit message
+    # metadata) fail closed without reusing the pre-takeover CV run or
+    # triggering CQ+1.
+    yield (
+        api.test("source_dest_atomic_resume_takeover_commit_msg_changed")
+        + source_dest_base_data(
+            uploader_id=3873,
+            uploader_email="author@google.com",
+            current_revision="edited-takeover-rev",
+            current_revision_number=4,
+            revision_kind="NO_CODE_CHANGE",
+            extra_footers="No-Try: true\n",
+            extra_revisions={
+                **takeover_dest_extra_revisions(),
+                takeover_rev: {
+                    "_number": 3,
+                    "kind": "REWORK",
+                    "ref": "refs/changes/65/3965/3",
+                    "uploader": {"_account_id": 1003, "email": bot_account},
+                    "commit": {
+                        "message": (
+                            "Update dest feature\n\n"
+                            "Bug: 123456\n"
+                            f"Depends-on: fuchsia:{source_cid}\n"
+                            f"Change-Id: {dest_cid}\n"
+                        )
+                    },
+                },
+            },
+            include_cv=False,
+            include_tree=False,
+        )
+        + api.post_process(
+            post_process.MustRun,
+            f"{dest_prefix}.send takeover CV expired comment",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.set CQ +1",
+            f"{dest_prefix}.submit source change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("source_dest_atomic_resume_takeover_missing_pre_commit_msg")
+        + source_dest_base_data(
+            uploader_id=1003,
+            uploader_email=bot_account,
+            current_revision=takeover_rev,
+            current_revision_number=3,
+            revision_kind="REWORK",
+            extra_revisions={
+                dest_rev: {
+                    "_number": 2,
+                    "kind": "REWORK",
+                    "ref": "refs/changes/65/3965/2",
+                    "uploader": {"_account_id": 3873, "email": "author@google.com"},
+                }
+            },
+            include_cv=False,
+            include_tree=False,
+        )
+        + api.post_process(
+            post_process.MustRun,
+            f"{dest_prefix}.send takeover CV expired comment",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.submit source change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Pre-takeover human patchset merge conflict posts MERGE_CONFLICT_TAG on
+    # the current patchset; source merge conflict on resume also stops cleanly.
+    yield (
+        api.test("source_dest_atomic_resume_takeover_pre_takeover_conflict")
+        + source_dest_base_data(
+            uploader_id=1003,
+            uploader_email=bot_account,
+            current_revision=takeover_rev,
+            current_revision_number=3,
+            revision_kind="REWORK",
+            extra_revisions=takeover_dest_extra_revisions(),
+            include_cv=False,
+            include_tree=False,
+        )
+        + api.step_data(
+            f"{dest_prefix}.get mergeable",
+            api.json.output({"mergeable": False}),
+        )
+        + api.post_process(
+            check_comment,
+            f"{dest_prefix}.send merge conflict comment",
+            MERGE_CONFLICT_TAG,
+            "Merge conflict detected",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.submit source change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Transient `get mergeable` RPC failures must bail without posting a false
+    # merge-conflict comment to the CL owner.
+    yield (
+        api.test("source_dest_atomic_resume_takeover_mergeable_rpc_fails")
+        + source_dest_base_data(
+            uploader_id=1003,
+            uploader_email=bot_account,
+            current_revision=takeover_rev,
+            current_revision_number=3,
+            revision_kind="REWORK",
+            extra_revisions=takeover_dest_extra_revisions(),
+            include_cv=False,
+            include_tree=False,
+        )
+        + api.step_data(f"{dest_prefix}.get mergeable", retcode=1)
+        + api.step_data(f"{dest_prefix}.get mergeable (2)", retcode=1)
+        + api.step_data(f"{dest_prefix}.get mergeable (3)", retcode=1)
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.send merge conflict comment",
+            f"{dest_prefix}.submit source change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Missing uploader.email on walked pre-takeover patchsets fails closed.
+    yield (
+        api.test("source_dest_atomic_resume_takeover_walkback_missing_uploader")
+        + source_dest_base_data(
+            uploader_id=1003,
+            uploader_email=bot_account,
+            current_revision=takeover_rev,
+            current_revision_number=3,
+            revision_kind="REWORK",
+            extra_revisions={
+                dest_rev: {
+                    "_number": 2,
+                    "kind": "REWORK",
+                    "ref": "refs/changes/65/3965/2",
+                    "uploader": {"_account_id": 3873},
+                    "commit": {
+                        "message": (
+                            "Update dest feature\n\n"
+                            f"Depends-on: fuchsia:{source_cid}\n"
+                            f"Change-Id: {dest_cid}\n"
+                        )
+                    },
+                },
+            },
+            include_cv=False,
+            include_tree=False,
+        )
+        + api.post_process(
+            check_comment,
+            f"{dest_prefix}.send takeover CV expired comment",
+            DEST_TAKEOVER_CV_EXPIRED_TAG,
+            "no longer valid/fresh",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.submit source change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("source_dest_atomic_resume_takeover_source_conflict")
+        + source_dest_base_data(
+            uploader_id=1003,
+            uploader_email=bot_account,
+            current_revision=takeover_rev,
+            current_revision_number=3,
+            revision_kind="REWORK",
+            extra_revisions=takeover_dest_extra_revisions(),
+            include_cv=False,
+            include_tree=False,
+        )
+        + api.step_data(
+            f"{dest_prefix}.get mergeable (2)",
+            api.json.output({"mergeable": False}),
+        )
+        + api.step_data(f"{dest_prefix}.rebase", retcode=1)
+        + api.post_process(
+            check_comment,
+            f"{dest_prefix}.send merge conflict comment",
+            MERGE_CONFLICT_TAG,
+            "Merge conflict detected",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.submit source change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # If all revisions on a bot-uploaded takeover lack a pre-takeover human
+    # patchset (e.g. missing revision metadata), fail closed cleanly.
+    yield (
+        api.test("source_dest_atomic_resume_takeover_no_human_patchset")
+        + source_dest_base_data(
+            uploader_id=1003,
+            uploader_email=bot_account,
+            current_revision=takeover_rev,
+            current_revision_number=1,
+            revision_kind="REWORK",
+            include_cv=False,
+            include_tree=False,
+        )
+        + api.post_process(
+            post_process.MustRun,
+            f"{dest_prefix}.send takeover CV expired comment",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.submit source change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Source manually merged while dest sits on a bot placeholder takeover
+    # patchset: must still update the pin before submitting.
+    yield (
+        api.test("source_dest_atomic_resume_takeover_source_merged")
+        + source_dest_base_data(
+            source_status="MERGED",
+            uploader_id=1003,
+            uploader_email=bot_account,
+            current_revision=takeover_rev,
+            current_revision_number=3,
+            revision_kind="REWORK",
+            extra_revisions=takeover_dest_extra_revisions(),
+            dest_cv_patchset=2,
+            include_submodule=True,
+        )
+        + api.post_process(
+            post_process.MustRun,
+            f"{dest_prefix}.checkout dest change.checkout dest branch base",
+            f"{dest_prefix}.update dest pin.jiri edit",
+            f"{dest_prefix}.update dest pin.git push",
+            f"{dest_prefix}.submit dest change",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.take over dest change",
+            f"{dest_prefix}.submit source change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
     yield (
         api.test("source_dest_atomic_missing_uploader_identity")
         + source_dest_base_data(
@@ -4102,6 +4729,68 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             post_process.DoesNotRun,
             f"{dest_prefix}.take over dest change",
             f"{dest_prefix}.submit source change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # If dest_branch already rolled past the source while the dest is sitting
+    # on a bot placeholder-pin takeover patchset, upload the clean rebased
+    # pre-takeover commit (without the placeholder pin edit) with DS+1 and hand
+    # off to CQ instead of wedging in a repeated checkout loop.
+    yield (
+        api.test("source_dest_atomic_bot_takeover_already_pinned_hands_off")
+        + source_dest_base_data(
+            source_status="MERGED",
+            uploader_id=1003,
+            uploader_email=bot_account,
+            current_revision=takeover_rev,
+            current_revision_number=3,
+            revision_kind="REWORK",
+            extra_revisions=takeover_dest_extra_revisions(),
+            dest_cv_patchset=2,
+            include_pin_read=True,
+            manifest_old_rev=source_rev,
+        )
+        + api.post_process(
+            post_process.MustRun,
+            f"{dest_prefix}.update dest pin.git commit",
+            f"{dest_prefix}.update dest pin.git push",
+            f"{dest_prefix}.pin already up to date; uploaded clean dest for CQ",
+        )
+        + api.post_process(
+            check_commit_message,
+            f"{dest_prefix}.update dest pin.git commit",
+            expect_rolled=False,
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.update dest pin.jiri edit",
+            f"{dest_prefix}.set Dependencies-Satisfied +1",
+            f"{dest_prefix}.submit dest change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("source_dest_atomic_bot_takeover_already_pinned_upload_fails")
+        + source_dest_base_data(
+            source_status="MERGED",
+            uploader_id=1003,
+            uploader_email=bot_account,
+            current_revision=takeover_rev,
+            current_revision_number=3,
+            revision_kind="REWORK",
+            extra_revisions=takeover_dest_extra_revisions(),
+            dest_cv_patchset=2,
+            include_pin_read=True,
+            manifest_old_rev=source_rev,
+        )
+        + api.step_data(f"{dest_prefix}.update dest pin.git push", retcode=1)
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.submit dest change",
         )
         + api.post_process(post_process.StatusSuccess)
         + api.post_process(post_process.DropExpectation)
@@ -4644,6 +5333,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             uploader_id=1003,
             uploader_email=bot_account,
             current_revision=takeover_rev,
+            current_revision_number=3,
+            revision_kind="REWORK",
+            extra_revisions=takeover_dest_extra_revisions(),
+            dest_cv_patchset=2,
             include_submodule=True,
         )
         + api.post_process(
@@ -4691,6 +5384,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             uploader_id=1003,
             uploader_email=bot_account,
             current_revision=takeover_rev,
+            current_revision_number=3,
+            revision_kind="REWORK",
+            extra_revisions=takeover_dest_extra_revisions(),
+            dest_cv_patchset=2,
             include_pin_read=True,
         )
         + api.step_data(
