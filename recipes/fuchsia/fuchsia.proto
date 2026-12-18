@@ -150,4 +150,9 @@ message InputProperties {
   // This is not usually passed in to builds, but it may be passed in to
   // reproduce a previously-used partitioning.
   optional int32 random_shard_partitioning_seed = 24;
+
+  // When true along with use_shared_cache, skip saving new shared cache entries
+  // after a successful CI child build (cold-mount read-only). Passed through to
+  // the child build.
+  bool shared_cache_read_only = 25;
 }

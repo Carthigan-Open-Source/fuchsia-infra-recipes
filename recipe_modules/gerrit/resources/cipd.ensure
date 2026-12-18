@@ -13,4 +13,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-infra/tools/luci/gerrit/${platform} git_revision:edfa0ad4c04a0762610155fe39455b91af37d014
+infra/tools/luci/gerrit/${platform} git_revision:f0291f08d0099d644c36cdf1f4eb62ac5f8d00a0

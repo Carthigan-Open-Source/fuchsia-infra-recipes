@@ -507,6 +507,7 @@ def build_and_run_tests_impl(
             cache_key=props.cache_key,
             shared_cache_source_disks=props.shared_cache_source_disks,
             shared_cache_snapshots_per_disk=props.shared_cache_snapshots_per_disk,
+            shared_cache_read_only=props.shared_cache_read_only,
         )
         child_input_properties_dict = json_format.MessageToDict(
             child_input_properties, preserving_proto_field_name=True
@@ -4221,5 +4222,29 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.subbuild.child_build_steps(builds=[child_build])
         + test_step_data(test_status="EXONERATED", tests=["flaky_test"])
         + expect_cv_reuse_restricted()
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test("use_shared_cache_read_only")
+        + properties(
+            artifact_gcs_bucket="gcs-bucket",
+            mock_generate_filtered_files=True,
+            use_shared_cache=True,
+            shared_cache_read_only=True,
+            cache_key="board=x64/product=core/variants=asan",
+        )
+        + api.subbuild.mock_live_ci_zones(launch_step="build")
+        + api.subbuild.child_build_steps(builds=[child_build])
+        + test_step_data()
+        + api.post_check(
+            lambda check, steps: check(
+                json.loads(steps["build.schedule"].stdin)["requests"][0][
+                    "scheduleBuild"
+                ]["properties"].get("shared_cache_read_only")
+                is True
+            )
+        )
+        + api.post_process(post_process.StatusSuccess)
         + api.post_process(post_process.DropExpectation)
     )

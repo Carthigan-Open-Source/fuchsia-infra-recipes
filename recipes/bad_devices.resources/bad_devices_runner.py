@@ -34,6 +34,10 @@ import numpy as np
 import pandas as pd
 import scipy.stats as stats
 
+# Minimum thresholds to avoid flagging one-off flakes or tiny failure-rate diffs.
+MIN_WINDOW_FAILURES = 2
+MIN_EFFECT_DIFF = 0.05
+
 
 class BetaBinomialBOCD:
     """Bayesian Online Changepoint Detection with a Beta-Binomial conjugate model.
@@ -277,15 +281,27 @@ def _apply_fdr_correction(group_results: list[dict], alpha: float) -> pd.DataFra
     return g_df[g_df["q_value"] <= alpha]
 
 
+def _passes_anomaly_gates(
+    observed_fails: int,
+    observed_rate: float,
+    peer_rate: float,
+) -> bool:
+    """Return True if a bot has enough failures and a large enough rate gap."""
+    return (
+        observed_fails >= MIN_WINDOW_FAILURES
+        and (observed_rate - peer_rate) >= MIN_EFFECT_DIFF
+    )
+
+
 def _find_group_anomalies(row: pd.Series, detected_timestamp: str) -> list[dict]:
     """Run Step 2 standardized Pearson residual checks for one significant group."""
     anomalies = []
     q_val = row["q_value"]
     for bot_id, bot_info in row["bot_stable_data"].items():
         observed_fails = bot_info["failures"]
-        # A bot with no failures in its window cannot fail more often than
-        # its peers.
-        if observed_fails == 0:
+        # A bot with fewer than MIN_WINDOW_FAILURES failures in its window
+        # (including 0-failure bots and single one-off flakes) is not flagged.
+        if observed_fails < MIN_WINDOW_FAILURES:
             continue
 
         peer_passes, peer_fails = same_date_peer_counts(
@@ -295,6 +311,11 @@ def _find_group_anomalies(row: pd.Series, detected_timestamp: str) -> list[dict]
         col_total_fails = observed_fails + peer_fails
         grand_total = row_total + peer_passes + peer_fails
         expected_fails = row_total * col_total_fails / grand_total
+
+        observed_rate = observed_fails / row_total
+        peer_rate = expected_fails / row_total
+        if not _passes_anomaly_gates(observed_fails, observed_rate, peer_rate):
+            continue
 
         residual = compute_pearson_residual(
             observed_fails,
@@ -316,8 +337,8 @@ def _find_group_anomalies(row: pd.Series, detected_timestamp: str) -> list[dict]
                     "test_environment": bot_info["test_environment"],
                     "builder": bot_info["builder"],
                     "project": bot_info["project"],
-                    "observed_rate": observed_fails / row_total,
-                    "peer_rate": expected_fails / row_total,
+                    "observed_rate": observed_rate,
+                    "peer_rate": peer_rate,
                     "statistical_residual": residual,
                     "q_value": q_val,
                     "stable_window_days": bot_info["stable_window_days"],
