@@ -493,6 +493,75 @@ class TestRunPipeline(unittest.TestCase):
         self.assertEqual(anomaly["latest_failed_task_id"], "task-9")
         self.assertEqual(anomaly["latest_failed_build_id"], "build-9")
 
+    def test_passes_anomaly_gates(self) -> None:
+        # 2/2 sudden hard break (100% vs 0.2%) passes.
+        self.assertTrue(
+            bad_devices_runner._passes_anomaly_gates(
+                observed_fails=2,
+                observed_rate=1.0,
+                peer_rate=0.002,
+            )
+        )
+        # Single failure (1/1 or 1/67) is blocked even at 100%.
+        self.assertFalse(
+            bad_devices_runner._passes_anomaly_gates(
+                observed_fails=1,
+                observed_rate=1.0,
+                peer_rate=0.002,
+            )
+        )
+        # Small failure-rate gap (< 5 percentage points, e.g. 2.1% vs 0.1%) is blocked.
+        self.assertFalse(
+            bad_devices_runner._passes_anomaly_gates(
+                observed_fails=2,
+                observed_rate=0.021,
+                peer_rate=0.001,
+            )
+        )
+
+    def test_skips_single_flake_and_small_diff_in_pipeline(self) -> None:
+        """A single flake or <5% failure-rate gap is not flagged by run_pipeline."""
+        records = []
+        for i in range(1, 11):
+            date_str = f"2026-07-{i:02d}"
+            for healthy_bot in ["bot-1", "bot-2", "bot-3"]:
+                records.append(
+                    {
+                        "bot_id": healthy_bot,
+                        "test_id": "test-clean",
+                        "variant_hash": "v1",
+                        "project": "turquoise",
+                        "builder": "ci-builder",
+                        "test_environment": "Iris",
+                        "run_date": date_str,
+                        "passes": 100,
+                        "failures": 0,
+                        "total_tasks": 100,
+                        "latest_failed_task_id": "",
+                        "latest_failed_build_id": "",
+                    }
+                )
+            # 2% failure rate (20 fails / 1000 runs) vs 0.5% pooled rate:
+            # Z > 1.96, but rate diff is 1.5% (< 5%).
+            records.append(
+                {
+                    "bot_id": "bot-low-rate",
+                    "test_id": "test-clean",
+                    "variant_hash": "v1",
+                    "project": "turquoise",
+                    "builder": "ci-builder",
+                    "test_environment": "Iris",
+                    "run_date": date_str,
+                    "passes": 98,
+                    "failures": 2,
+                    "total_tasks": 100,
+                    "latest_failed_task_id": f"task-{i}",
+                    "latest_failed_build_id": f"build-{i}",
+                }
+            )
+        df = pd.DataFrame(records)
+        self.assertEqual(bad_devices_runner.run_pipeline(df, alpha=0.05), [])
+
 
 class TestSummaryFormatting(unittest.TestCase):
     def test_group_by_and_summarize_bots(self) -> None:
