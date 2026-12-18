@@ -334,7 +334,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
                     )
                 except api.step.StepFailure:  # pragma: no cover
                     pass
-            if success:
+            if success and not props.shared_cache_read_only:
                 try:
                     api.gce_disk_manager.save_cache_entry(
                         "save cache entry",
@@ -1690,6 +1690,29 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             use_shared_cache=True,
         )
         + api.step_data("build.ninja", retcode=1)
+    )
+
+    yield (
+        test("use_shared_cache_ci_read_only", tryjob=False)
+        + properties(
+            run_tests=True,
+            use_shared_cache=True,
+            shared_cache_read_only=True,
+            cache_key="board=x64/product=core/variants=asan",
+        )
+        + api.build.create_shards()
+        + api.post_process(
+            post_process.MustRun,
+            "mount shared cache.mount cache directory",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "mount shared cache.check sticky cache reuse",
+            "save cache entry",
+            "record sticky shared cache metadata.write disk metadata",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
     )
 
     yield (

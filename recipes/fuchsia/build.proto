@@ -100,4 +100,15 @@ message InputProperties {
   // random seed. A value of 0 disables randomization. The seed used is reported
   // in an output property of the same name.
   optional int32 random_shard_partitioning_seed = 16;
+
+  // When true along with use_shared_cache, mount existing shared cache
+  // snapshots read-only on CI without saving new cache entries or reusing
+  // sticky disks. Has no effect on tryjobs (which are always read-only) or when
+  // use_shared_cache is false.
+  //
+  // Note: gce_disk_manager's mount-cache currently infers the 48h CI snapshot
+  // max-age limit (and undersized-snapshot filtering) from `-ci-` in the VM
+  // hostname, so if no snapshot was published within 48h, builds fall back to a
+  // clean shared cache disk.
+  bool shared_cache_read_only = 17;
 }
