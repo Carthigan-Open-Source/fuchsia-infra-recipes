@@ -38,6 +38,7 @@ from RECIPE_MODULES.fuchsia.gerrit_dependency_satisfy.api import (
     BAD_DEPENDS_ON_MAYBE_TRANSIENT_TAG,
     BAD_DEPENDS_ON_TAG,
     DEST_HALF_LANDED_TAG,
+    DEST_PIN_HANDED_OFF_TAG,
     DEST_SUBMIT_REQUIREMENTS_TAG,
     DEST_TAKEOVER_CV_EXPIRED_TAG,
     HALF_LANDED_PAIRS_PROPERTY,
@@ -109,8 +110,9 @@ def set_review_for_change(
     *,
     labels: dict[str, int] | None = None,
     revision_id: str | None = None,
+    tag: str | None = None,
 ) -> None:
-    """Checks that a `gerrit set-review` step targets the given change (and labels)."""
+    """Checks that a `gerrit set-review` step targets the given change (and fields)."""
     cmd = steps[step_name].cmd
     input_json = json.loads(cmd[cmd.index("-input") + 1])
     check(input_json["change_id"] == change_id)
@@ -118,6 +120,8 @@ def set_review_for_change(
         check(input_json["input"]["labels"] == labels)
     if revision_id is not None:
         check(input_json["revision_id"] == revision_id)
+    if tag is not None:
+        check(input_json["input"].get("tag") == tag)
 
 
 def submit_for_change(
@@ -3195,6 +3199,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 {"status": "UNSATISFIED", "name": "Dependencies-Satisfied"},
                 {"status": "SATISFIED", "name": "Review-Enforcement"},
             ]
+        if messages is None:
+            messages = [
+                {"_revision_number": n} for n in range(1, current_revision_number + 1)
+            ]
         return {
             "id": "fuchsia~3965",
             "change_id": dest_cid,
@@ -3208,14 +3216,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "revisions": revisions,
             "labels": labels,
             "submit_requirements": submit_requirements,
-            "messages": (
-                messages
-                if messages is not None
-                else [
-                    {"_revision_number": n}
-                    for n in range(1, current_revision_number + 1)
-                ]
-            ),
+            "messages": messages,
         }
 
     def source_change_dict(
@@ -3708,7 +3709,15 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.post_process(
             post_process.MustRun,
             f"{dest_prefix}.update dest pin.git push",
+            f"{dest_prefix}.mark dest pin handed off to CQ",
             f"{dest_prefix}.intermediate source commits found, handing off to CQ",
+        )
+        + api.post_process(
+            set_review_for_change,
+            f"{dest_prefix}.mark dest pin handed off to CQ",
+            "fuchsia~3965",
+            revision_id=f"pin-{source_rev[:8]}",
+            tag=DEST_PIN_HANDED_OFF_TAG,
         )
         + api.post_process(
             post_process.StepCommandContains,
@@ -4797,9 +4806,120 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             DEST_HALF_LANDED_TAG,
             "merge conflict on dest change",
         )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.send merge conflict comment",
+        )
         + api.post_process(post_process.StatusSuccess)
         + api.post_process(post_process.DropExpectation)
     )
+
+    # Resuming a bot pin patchset handed off to CQ (`DEST_PIN_HANDED_OFF_TAG`,
+    # even after a trivial rebase/edit cleared DS+1): restores DS+1 pinned to
+    # `current_revision` and hands back to CQ without re-amending or
+    # direct-submitting.
+    yield (
+        api.test("source_dest_atomic_resume_handed_off_patchset")
+        + source_dest_base_data(
+            source_status="MERGED",
+            uploader_id=3873,
+            uploader_email="author@google.com",
+            current_revision="rebased-cq-pin-rev",
+            current_revision_number=4,
+            revision_kind="NO_CODE_CHANGE",
+            extra_revisions={
+                **takeover_dest_extra_revisions(),
+                "pin-rev": {
+                    "_number": 3,
+                    "kind": "REWORK",
+                    "ref": "refs/changes/65/3965/3",
+                    "uploader": {"_account_id": 1003, "email": bot_account},
+                    "commit": {
+                        "message": (
+                            "Update dest feature\n\n"
+                            "Bug: 123456\n"
+                            f"Depends-on: fuchsia:{source_cid}\n"
+                            f"Change-Id: {dest_cid}\n"
+                        )
+                    },
+                },
+            },
+            dest_messages=[
+                {
+                    "_revision_number": 3,
+                    "tag": DEST_PIN_HANDED_OFF_TAG,
+                    "author": {"email": bot_account},
+                },
+                {"_revision_number": 4},
+            ],
+            include_cv=False,
+            include_tree=False,
+        )
+        + api.post_process(
+            set_review_for_change,
+            f"{dest_prefix}.set Dependencies-Satisfied +1",
+            "fuchsia~3965",
+            labels={"Dependencies-Satisfied": 1},
+            revision_id="rebased-cq-pin-rev",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.fetch turquoise CV status for fuchsia-review.googlesource.com/3965",
+            f"{dest_prefix}.checkout dest change",
+            f"{dest_prefix}.update dest pin",
+            f"{dest_prefix}.submit dest change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # A non-bot commenter spoofing `DEST_PIN_HANDED_OFF_TAG` (directly or via
+    # `on_behalf_of` where `author` is the bot but `real_author` is the
+    # attacker) on a bot placeholder takeover patchset must NOT skip CV or pin
+    # updates.
+    for case_name, spoof_msg in [
+        (
+            "author",
+            {
+                "_revision_number": 3,
+                "tag": DEST_PIN_HANDED_OFF_TAG,
+                "author": {"email": "attacker@example.com"},
+            },
+        ),
+        (
+            "real_author_impersonation",
+            {
+                "_revision_number": 3,
+                "tag": DEST_PIN_HANDED_OFF_TAG,
+                "author": {"email": bot_account},
+                "real_author": {"email": "attacker@example.com"},
+            },
+        ),
+    ]:
+        yield (
+            api.test(f"source_dest_atomic_spoofed_handed_off_tag_{case_name}")
+            + source_dest_base_data(
+                source_status="MERGED",
+                uploader_id=1003,
+                uploader_email=bot_account,
+                current_revision=takeover_rev,
+                current_revision_number=3,
+                revision_kind="REWORK",
+                extra_revisions=takeover_dest_extra_revisions(),
+                dest_messages=[spoof_msg],
+                dest_cv_patchset=2,
+                include_submodule=True,
+            )
+            + api.post_process(
+                post_process.MustRun,
+                f"{dest_prefix}.fetch turquoise CV status for fuchsia-review.googlesource.com/3965",
+                f"{dest_prefix}.checkout dest change",
+                f"{dest_prefix}.update dest pin.git push",
+                f"{dest_prefix}.submit dest change",
+            )
+            + api.post_process(post_process.StatusSuccess)
+            + api.post_process(post_process.DropExpectation)
+        )
 
     # Source already merged and bot-uploaded dest now has unsatisfied submit
     # requirements: post one-time alert comment on dest and record output
@@ -4878,6 +4998,51 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.post_process(
             post_process.DoesNotRun,
             f"{dest_prefix}.send dest half-landed comment",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("source_dest_atomic_half_landed_bot_dest_merge_conflict")
+        + source_dest_base_data(
+            source_status="MERGED",
+            uploader_id=1003,
+            uploader_email=bot_account,
+            current_revision="pin-rev",
+            current_revision_number=3,
+            dest_messages=[
+                {
+                    "_revision_number": 3,
+                    "tag": DEST_PIN_HANDED_OFF_TAG,
+                    "author": {"email": bot_account},
+                },
+            ],
+            include_cv=False,
+            include_tree=False,
+        )
+        + mergeable_test_data("fuchsia~3965", False, gerrit_host="fuchsia")
+        + api.step_data(f"{dest_prefix}.rebase", retcode=1)
+        + api.step_data(
+            f"{dest_prefix}.fetch dest details for half-landed check",
+            api.json.output(
+                dest_change_dict(
+                    uploader_id=1003,
+                    uploader_email=bot_account,
+                    current_revision="pin-rev",
+                    current_revision_number=3,
+                )
+            ),
+        )
+        + api.post_process(
+            check_comment,
+            f"{dest_prefix}.send dest half-landed comment",
+            DEST_HALF_LANDED_TAG,
+            "merge conflict on dest change",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.send merge conflict comment",
         )
         + api.post_process(post_process.StatusSuccess)
         + api.post_process(post_process.DropExpectation)
@@ -5004,8 +5169,8 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     # If dest_branch already rolled past the source while the dest is sitting
     # on a bot placeholder-pin takeover patchset, upload the clean rebased
-    # pre-takeover commit (without the placeholder pin edit) with DS+1 and hand
-    # off to CQ instead of wedging in a repeated checkout loop.
+    # pre-takeover commit (without the placeholder pin edit) with DS+1, tag it
+    # for CQ handoff, and hand off to CQ instead of wedging or failing.
     yield (
         api.test("source_dest_atomic_bot_takeover_already_pinned_hands_off")
         + source_dest_base_data(
@@ -5024,12 +5189,26 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             post_process.MustRun,
             f"{dest_prefix}.update dest pin.git commit",
             f"{dest_prefix}.update dest pin.git push",
+            f"{dest_prefix}.mark dest pin handed off to CQ",
             f"{dest_prefix}.pin already up to date; uploaded clean dest for CQ",
         )
         + api.post_process(
             check_commit_message,
             f"{dest_prefix}.update dest pin.git commit",
             expect_rolled=False,
+        )
+        + api.post_process(
+            set_review_for_change,
+            f"{dest_prefix}.mark dest pin handed off to CQ",
+            "fuchsia~3965",
+            revision_id="pin-clean",
+            tag=DEST_PIN_HANDED_OFF_TAG,
+        )
+        + api.post_process(
+            check_comment,
+            f"{dest_prefix}.mark dest pin handed off to CQ",
+            DEST_PIN_HANDED_OFF_TAG,
+            "Manifest pin is already up to date; uploaded clean patchset",
         )
         + api.post_process(
             post_process.DoesNotRun,
@@ -5341,6 +5520,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             f"{dest_prefix}.unset Dependencies-Satisfied",
             "third_party/luci-go~13532",
             labels={"Dependencies-Satisfied": 0},
+            revision_id=source_rev,
         )
         + api.post_process(
             post_process.StepTextEquals,
@@ -5556,6 +5736,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.post_process(post_process.DropExpectation)
     )
 
+    # Post-push direct submit retries NoteDb lag (3 attempts); if all attempts
+    # fail, leave Dependencies-Satisfied+1 set and tag the pin patchset as
+    # handed off so auto-submit/CQ takes over immediately.
     yield (
         api.test("source_dest_atomic_dest_submit_fails")
         + source_dest_base_data(
@@ -5566,6 +5749,8 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             ),
         )
         + api.step_data(f"{dest_prefix}.submit dest change", retcode=1)
+        + api.step_data(f"{dest_prefix}.submit dest change (2)", retcode=1)
+        + api.step_data(f"{dest_prefix}.submit dest change (3)", retcode=1)
         + api.post_process(
             check_commit_message,
             f"{dest_prefix}.update dest pin.git commit",
@@ -5573,19 +5758,16 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + api.post_process(
             set_review_for_change,
-            f"{dest_prefix}.unset Dependencies-Satisfied",
+            f"{dest_prefix}.mark dest pin handed off to CQ",
             "fuchsia~3965",
-            labels={"Dependencies-Satisfied": 0},
+            revision_id=f"pin-{source_rev[:8]}",
+            tag=DEST_PIN_HANDED_OFF_TAG,
         )
         + api.post_process(
-            post_process.MustRun,
-            f"{dest_prefix}.fetch dest details before half-landed alert",
-        )
-        + api.post_process(
-            check_comment,
+            post_process.DoesNotRun,
+            f"{dest_prefix}.unset Dependencies-Satisfied",
             f"{dest_prefix}.send dest half-landed comment",
-            DEST_HALF_LANDED_TAG,
-            "failed to submit fuchsia-review.googlesource.com/3965",
+            "record half-landed source-dest pairs",
         )
         + api.post_process(
             post_process.StepTextEquals,
@@ -6089,7 +6271,15 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.post_process(
             post_process.MustRun,
             f"{dest_prefix}.update dest pin.git push",
+            f"{dest_prefix}.mark dest pin handed off to CQ",
             f"{dest_prefix}.intermediate source commits found, handing off to CQ",
+        )
+        + api.post_process(
+            set_review_for_change,
+            f"{dest_prefix}.mark dest pin handed off to CQ",
+            "fuchsia~3965",
+            revision_id=f"pin-{source_rev[:8]}",
+            tag=DEST_PIN_HANDED_OFF_TAG,
         )
         + api.post_process(
             check_commit_message,
@@ -6166,6 +6356,65 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.post_process(post_process.DropExpectation)
     )
 
+    # CQ-handoff tagging retries NoteDb lag (max_attempts=3) and remains
+    # non-fatal if all retries fail because DS+1 was already pushed.
+    yield (
+        api.test("source_dest_atomic_handoff_tag_retries_and_survives_failure")
+        + source_dest_base_data(include_submodule=True)
+        + api.gitiles.log(
+            f"{dest_prefix}.check source commit ahead of pin",
+            "intermediate",
+            n=2,
+        )
+        + api.step_data(f"{dest_prefix}.mark dest pin handed off to CQ", retcode=1)
+        + api.step_data(f"{dest_prefix}.mark dest pin handed off to CQ (2)", retcode=1)
+        + api.step_data(f"{dest_prefix}.mark dest pin handed off to CQ (3)", retcode=1)
+        + api.post_process(
+            post_process.MustRun,
+            f"{dest_prefix}.mark dest pin handed off to CQ (3)",
+            f"{dest_prefix}.intermediate source commits found, handing off to CQ",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Search-index lag reporting source as NEW when dest already carries a
+    # bot-authored pin recovery tag must retry instead of misclassifying dest
+    # as a placeholder takeover.
+    yield (
+        api.test("source_dest_atomic_source_lag_with_bot_pin_tag_retries")
+        + source_dest_base_data(
+            source_status="NEW",
+            uploader_id=1003,
+            uploader_email=bot_account,
+            current_revision=takeover_rev,
+            current_revision_number=3,
+            revision_kind="REWORK",
+            dest_messages=[
+                {
+                    "_revision_number": 3,
+                    "tag": DEST_PIN_HANDED_OFF_TAG,
+                    "author": {"email": bot_account},
+                },
+            ],
+            include_cv=False,
+            include_tree=False,
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            dest_prefix,
+            "source merge not yet visible in search index; retrying",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.send takeover CV expired comment",
+            f"{dest_prefix}.send merge conflict comment",
+            f"{dest_prefix}.submit source change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
     # Dry run when source is already merged and pre-takeover CV is missing/expired
     # must log the half-landed comment in dry-run mode and report the pair in
     # output properties and summary markdown without failing the build.
@@ -6215,6 +6464,54 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.post_process(
             post_process.SummaryMarkdownRE,
             r"Half-landed source-dest pairs \(dry run\):",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Failing to restore DS+1 (e.g. HTTP 409) on HANDED_OFF or already_pinned
+    # aborts cleanly without submitting or clearing alerts.
+    yield (
+        api.test("source_dest_atomic_handed_off_restore_ds_fails")
+        + source_dest_base_data(
+            source_status="MERGED",
+            uploader_id=1003,
+            uploader_email=bot_account,
+            current_revision=takeover_rev,
+            current_revision_number=3,
+            revision_kind="REWORK",
+            dest_messages=[
+                {
+                    "_revision_number": 3,
+                    "tag": DEST_PIN_HANDED_OFF_TAG,
+                    "author": {"email": bot_account},
+                },
+            ],
+            include_cv=False,
+            include_tree=False,
+        )
+        + api.step_data(f"{dest_prefix}.set Dependencies-Satisfied +1", retcode=1)
+        + api.post_process(
+            post_process.StepTextEquals,
+            dest_prefix,
+            "failed to restore DS+1 on fuchsia-review.googlesource.com/3965",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("source_dest_atomic_already_pinned_set_ds_fails")
+        + source_dest_base_data(
+            source_status="MERGED",
+            include_pin_read=True,
+            manifest_old_rev=source_rev,
+        )
+        + api.step_data(f"{dest_prefix}.set Dependencies-Satisfied +1", retcode=1)
+        + api.post_process(
+            post_process.StepTextEquals,
+            dest_prefix,
+            "failed to set DS+1 on fuchsia-review.googlesource.com/3965",
         )
         + api.post_process(post_process.StatusSuccess)
         + api.post_process(post_process.DropExpectation)
@@ -6534,23 +6831,22 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.post_process(post_process.DropExpectation)
     )
 
-    # If dest was concurrently abandoned when direct submit failed, do not post
-    # a half-landed comment or fail the build.
+    # If dest was concurrently abandoned when direct submit failed, do not tag
+    # it as handed off or post a half-landed comment.
     yield (
         api.test("source_dest_atomic_dest_submit_fails_concurrently_abandoned")
         + source_dest_base_data(include_submodule=True)
         + api.step_data(f"{dest_prefix}.submit dest change", retcode=1)
+        + api.step_data(f"{dest_prefix}.submit dest change (2)", retcode=1)
+        + api.step_data(f"{dest_prefix}.submit dest change (3)", retcode=1)
         + api.step_data(
             f"{dest_prefix}.check status after failed submit dest change",
-            api.json.output(dest_change_dict(status="ABANDONED")),
-        )
-        + api.step_data(
-            f"{dest_prefix}.fetch dest details before half-landed alert",
             api.json.output(dest_change_dict(status="ABANDONED")),
         )
         + api.post_process(
             post_process.DoesNotRun,
             f"{dest_prefix}.unset Dependencies-Satisfied",
+            f"{dest_prefix}.mark dest pin handed off to CQ",
             f"{dest_prefix}.send dest half-landed comment",
             "record half-landed source-dest pairs",
         )
@@ -6709,3 +7005,247 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             + api.post_process(post_process.StatusSuccess)
             + api.post_process(post_process.DropExpectation)
         )
+
+    # Human pre-pinned base PS2 (when source already merged, skipping takeover)
+    # followed by a bot `NO_CODE_CHANGE` pin PS3 tagged `DEST_PIN_HANDED_OFF_TAG`
+    # still enters HANDED_OFF recovery and restores DS+1 for CQ.
+    pin_rolled_footers = (
+        "Rolled-Repo: https://fuchsia.googlesource.com/third_party/luci-go\n"
+        f"Rolled-Commits: {old_pin_rev[:14]}..{source_rev[:14]}\n"
+    )
+    yield (
+        api.test("source_dest_atomic_resume_human_pre_pinned_bot_trivial_pin")
+        + source_dest_base_data(
+            source_status="MERGED",
+            uploader_id=1003,
+            uploader_email=bot_account,
+            current_revision="bot-trivial-pin-rev",
+            current_revision_number=3,
+            revision_kind="NO_CODE_CHANGE",
+            extra_footers=pin_rolled_footers,
+            extra_revisions=takeover_dest_extra_revisions(),
+            dest_messages=[
+                {
+                    "_revision_number": 3,
+                    "tag": DEST_PIN_HANDED_OFF_TAG,
+                    "author": {"email": bot_account},
+                },
+            ],
+            include_cv=False,
+            include_tree=False,
+        )
+        + api.post_process(
+            set_review_for_change,
+            f"{dest_prefix}.set Dependencies-Satisfied +1",
+            "fuchsia~3965",
+            labels={"Dependencies-Satisfied": 1},
+            revision_id="bot-trivial-pin-rev",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.checkout dest change",
+            f"{dest_prefix}.update dest pin",
+            f"{dest_prefix}.submit dest change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # `_submit_source_and_fetch_sha` aborts cleanly if setting DS+1 on source
+    # fails (e.g. HTTP 409 from concurrent upload) without calling submit.
+    yield (
+        api.test("source_dest_atomic_source_set_ds_fails")
+        + source_dest_base_data(include_pin_read=True)
+        + api.step_data(f"{dest_prefix}.set Dependencies-Satisfied +1", retcode=1)
+        + api.post_process(
+            post_process.StepTextEquals,
+            dest_prefix,
+            "failed to set DS+1 on fuchsia-review.googlesource.com/13532",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.submit source change",
+            f"{dest_prefix}.update dest pin",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # If a concurrent newer patchset is uploaded on dest during post-push direct
+    # submit, abort without tagging the superseded pin patchset as handed off.
+    superseded_dest = dest_change_dict(
+        uploader_id=3873,
+        uploader_email="author@google.com",
+        current_revision="newer-human-rev",
+        current_revision_number=4,
+        revision_kind="REWORK",
+        extra_revisions={
+            f"pin-{source_rev[:8]}": {
+                "_number": 3,
+                "kind": "REWORK",
+                "ref": "refs/changes/65/3965/3",
+                "uploader": {"_account_id": 1003, "email": bot_account},
+            },
+        },
+    )
+    yield (
+        api.test("source_dest_atomic_dest_submit_fails_concurrent_upload")
+        + source_dest_base_data(include_submodule=True)
+        + api.step_data(f"{dest_prefix}.submit dest change", retcode=1)
+        + api.step_data(f"{dest_prefix}.submit dest change (2)", retcode=1)
+        + api.step_data(f"{dest_prefix}.submit dest change (3)", retcode=1)
+        + api.step_data(
+            f"{dest_prefix}.check status after failed submit dest change",
+            api.json.output(superseded_dest),
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.unset Dependencies-Satisfied",
+            f"{dest_prefix}.mark dest pin handed off to CQ",
+            f"{dest_prefix}.send dest half-landed comment",
+            "record half-landed source-dest pairs",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # If NoteDb lag hides ABANDONED or a concurrent source upload on the first
+    # status check so `_unset_dependency_satisfied` fails (e.g. HTTP 409), the
+    # recheck absorbs the failure instead of aborting the entire polling build.
+    superseded_source = {
+        **source_change_dict(current_revision="newer-source-rev"),
+        "revisions": {
+            source_rev: {"_number": 2},
+            "newer-source-rev": {"_number": 3},
+        },
+    }
+    for case_name, rechecked_source in [
+        ("abandoned_lag", source_change_dict(status="ABANDONED")),
+        ("superseded_lag", superseded_source),
+    ]:
+        yield (
+            api.test(f"source_dest_atomic_source_submit_unset_recheck_{case_name}")
+            + source_dest_base_data(include_pin_read=True)
+            + api.step_data(f"{dest_prefix}.submit source change", retcode=1)
+            + api.step_data(f"{dest_prefix}.unset Dependencies-Satisfied", retcode=1)
+            + api.step_data(
+                f"{dest_prefix}.unset Dependencies-Satisfied (2)", retcode=1
+            )
+            + api.step_data(
+                f"{dest_prefix}.unset Dependencies-Satisfied (3)", retcode=1
+            )
+            + api.step_data(
+                f"{dest_prefix}.recheck status after failed unset on submit source change",
+                api.json.output(rechecked_source),
+            )
+            + api.post_process(
+                post_process.DoesNotRun,
+                f"{dest_prefix}.update dest pin",
+                f"{dest_prefix}.submit dest change",
+            )
+            + api.post_process(post_process.StatusSuccess)
+            + api.post_process(post_process.DropExpectation)
+        )
+
+    # If a concurrent upload superseded the source CL while keeping DS+1 (e.g.
+    # across a trivial rebase), clear DS+1 on the refreshed current revision
+    # rather than the superseded one.
+    superseded_source_with_ds = {
+        **superseded_source,
+        "labels": {
+            **superseded_source["labels"],
+            "Dependencies-Satisfied": {"approved": {"_account_id": 1003}},
+        },
+    }
+    yield (
+        api.test("source_dest_atomic_source_submit_superseded_keeps_ds_unsets_current")
+        + source_dest_base_data(include_pin_read=True)
+        + api.step_data(f"{dest_prefix}.submit source change", retcode=1)
+        + api.step_data(
+            f"{dest_prefix}.check status after failed submit source change",
+            api.json.output(superseded_source_with_ds),
+        )
+        + api.post_process(
+            set_review_for_change,
+            f"{dest_prefix}.unset Dependencies-Satisfied",
+            "third_party/luci-go~13532",
+            labels={"Dependencies-Satisfied": 0},
+            revision_id="newer-source-rev",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.update dest pin",
+            f"{dest_prefix}.submit dest change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Transient `get mergeable` RPC failures on `HANDED_OFF` dest patchsets
+    # must bail without posting conflict or half-landed comments.
+    yield (
+        api.test("source_dest_atomic_half_landed_bot_dest_mergeable_rpc_fails")
+        + source_dest_base_data(
+            source_status="MERGED",
+            uploader_id=1003,
+            uploader_email=bot_account,
+            current_revision="pin-rev",
+            current_revision_number=3,
+            dest_messages=[
+                {
+                    "_revision_number": 3,
+                    "tag": DEST_PIN_HANDED_OFF_TAG,
+                    "author": {"email": bot_account},
+                },
+            ],
+            include_cv=False,
+            include_tree=False,
+        )
+        + api.step_data(f"{dest_prefix}.get mergeable", retcode=1)
+        + api.step_data(f"{dest_prefix}.get mergeable (2)", retcode=1)
+        + api.step_data(f"{dest_prefix}.get mergeable (3)", retcode=1)
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.rebase",
+            f"{dest_prefix}.send merge conflict comment",
+            f"{dest_prefix}.send dest half-landed comment",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # When a `HANDED_OFF` dest patchset reports a merge conflict that
+    # auto-rebase resolves cleanly, return and re-evaluate on the next poll
+    # without alerting or restoring DS+1 on the stale revision.
+    yield (
+        api.test("source_dest_atomic_half_landed_bot_dest_conflict_rebased")
+        + source_dest_base_data(
+            source_status="MERGED",
+            uploader_id=1003,
+            uploader_email=bot_account,
+            current_revision="pin-rev",
+            current_revision_number=3,
+            dest_messages=[
+                {
+                    "_revision_number": 3,
+                    "tag": DEST_PIN_HANDED_OFF_TAG,
+                    "author": {"email": bot_account},
+                },
+            ],
+            include_cv=False,
+            include_tree=False,
+        )
+        + mergeable_test_data("fuchsia~3965", False, gerrit_host="fuchsia")
+        + api.post_process(
+            post_process.MustRun,
+            f"{dest_prefix}.rebase",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.send merge conflict comment",
+            f"{dest_prefix}.send dest half-landed comment",
+            f"{dest_prefix}.set Dependencies-Satisfied +1",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
