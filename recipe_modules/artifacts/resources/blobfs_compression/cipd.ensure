@@ -10,4 +10,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-fuchsia/tools/blobfs-compression/${platform} git_revision:f6f4436cebd3fe74077b0314a6cb3e2542b133c1
+fuchsia/tools/blobfs-compression/${platform} git_revision:6ef0a00ec005c0847aef15e51ce535d21bafe543
