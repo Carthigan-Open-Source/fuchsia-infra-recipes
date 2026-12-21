@@ -245,10 +245,14 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
             )
             options.extend(api.toolchain.httplib_deps_flags(cpp_httplib_install_dir))
 
-            opencsd_install_dir = host_dep_libs.opencsd.build(
-                host_triple,
-            )
-            options.extend(api.toolchain.opencsd_deps_flags(opencsd_install_dir))
+            # TODO(https://fxbug.dev/599411072): Re-enable OpenCSD on Windows
+            # once upstream OpenCSD fixes token pasting in
+            # trc_pkt_proc_etmv3.cpp.
+            if not target_platform.is_win:
+                opencsd_install_dir = host_dep_libs.opencsd.build(
+                    host_triple,
+                )
+                options.extend(api.toolchain.opencsd_deps_flags(opencsd_install_dir))
 
         if enable_ml_inliner:
             tensorflow_path = (
