@@ -20,6 +20,7 @@ from PB.go.chromium.org.luci.cv.api.v0 import (
     run as run_pb,
     service_runs as service_runs_pb,
 )
+from PB.recipe_engine import result as result_pb2
 from PB.recipe_modules.fuchsia.gerrit_dependency_satisfy import options as gds_options
 from PB.recipe_modules.fuchsia.gerrit_dependency_satisfy.tests.full import (
     InputProperties,
@@ -36,8 +37,10 @@ from RECIPE_MODULES.fuchsia import (
 from RECIPE_MODULES.fuchsia.gerrit_dependency_satisfy.api import (
     BAD_DEPENDS_ON_MAYBE_TRANSIENT_TAG,
     BAD_DEPENDS_ON_TAG,
+    DEST_HALF_LANDED_TAG,
     DEST_SUBMIT_REQUIREMENTS_TAG,
     DEST_TAKEOVER_CV_EXPIRED_TAG,
+    HALF_LANDED_PAIRS_PROPERTY,
     MERGE_CONFLICT_TAG,
     TRYJOB_REUSE_MODE_RESTRICTED_TAG,
     _takeover_placeholder_rev,
@@ -49,6 +52,7 @@ from RECIPE_MODULES.recipe_engine import (
     properties as properties_module,
     proto as proto_module,
     raw_io as raw_io_module,
+    time as time_module,
 )
 
 
@@ -69,6 +73,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
     properties: properties_module.TEST_API
     proto: proto_module.TEST_API
     raw_io: raw_io_module.TEST_API
+    time: time_module.TEST_API
     tree_status: tree_status_module.TEST_API
 
 
@@ -89,8 +94,8 @@ TEST_NOW = datetime.datetime(2012, 5, 14, 12, 53, 20)
 DEFAULT_TRYJOB_CREATE_TIME = TEST_NOW - datetime.timedelta(hours=1)
 
 
-def RunSteps(api: DEPS, props: InputProperties) -> None:
-    api.gerrit_dependency_satisfy(
+def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
+    return api.gerrit_dependency_satisfy(
         opts=props.gerrit_dependency_satisfy_options,
         dry_run=props.dry_run,
     )
@@ -1924,7 +1929,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     # A host that can't be queried is skipped, and other hosts are still
     # processed.
     yield (
-        api.test("inaccessible_host_skipped")
+        api.test("inaccessible_host_skipped", status="INFRA_FAILURE")
         + options()
         + api.step_data("fuchsia.get changes", retcode=2)
         + change_query_test_data("other", depends_on=["Iabcdef"])
@@ -1948,7 +1953,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     # The host is then skipped for the rest of the iteration without querying
     # it again.
     yield (
-        api.test("inaccessible_dependency_host_skipped")
+        api.test("inaccessible_dependency_host_skipped", status="INFRA_FAILURE")
         + options()
         + change_query_test_data("fuchsia", depends_on=["other:I12345"])
         + api.step_data(
@@ -4713,6 +4718,269 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.post_process(post_process.DropExpectation)
     )
 
+    # Source already merged while dest sits on a bot placeholder takeover
+    # whose pre-takeover CV is missing or expired (or hits a merge conflict):
+    # posts half-landed alert without failing the build.
+    yield (
+        api.test("source_dest_atomic_half_landed_takeover_cv_missing")
+        + source_dest_base_data(
+            source_status="MERGED",
+            uploader_id=1003,
+            uploader_email=bot_account,
+            current_revision=takeover_rev,
+            current_revision_number=3,
+            revision_kind="REWORK",
+            include_cv=False,
+            include_tree=False,
+        )
+        + api.post_process(
+            check_comment,
+            f"{dest_prefix}.send dest half-landed comment",
+            DEST_HALF_LANDED_TAG,
+            "already merged",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("source_dest_atomic_half_landed_takeover_cv_expired")
+        + source_dest_base_data(
+            source_status="MERGED",
+            uploader_id=1003,
+            uploader_email=bot_account,
+            current_revision=takeover_rev,
+            current_revision_number=3,
+            revision_kind="REWORK",
+            extra_revisions=takeover_dest_extra_revisions(),
+            include_cv=False,
+            include_tree=False,
+        )
+        + fetch_cv_run_test_data(
+            "fuchsia",
+            "3965",
+            "fuchsia~3965",
+            patchset=2,
+            mode="DRY_RUN",
+            tryjob_create_time=TEST_NOW - datetime.timedelta(hours=25),
+        )
+        + api.post_process(
+            check_comment,
+            f"{dest_prefix}.send dest half-landed comment",
+            DEST_HALF_LANDED_TAG,
+            "already merged",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("source_dest_atomic_half_landed_placeholder_merge_conflict")
+        + source_dest_base_data(
+            source_status="MERGED",
+            uploader_id=1003,
+            uploader_email=bot_account,
+            current_revision=takeover_rev,
+            current_revision_number=3,
+            revision_kind="REWORK",
+            extra_revisions=takeover_dest_extra_revisions(),
+            include_cv=False,
+            include_tree=False,
+        )
+        + api.step_data(
+            f"{dest_prefix}.get mergeable",
+            api.json.output({"mergeable": False}),
+        )
+        + api.post_process(
+            check_comment,
+            f"{dest_prefix}.send dest half-landed comment",
+            DEST_HALF_LANDED_TAG,
+            "merge conflict on dest change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Source already merged and bot-uploaded dest now has unsatisfied submit
+    # requirements: post one-time alert comment on dest and record output
+    # properties and summary markdown without failing the build.
+    yield (
+        api.test("source_dest_atomic_half_landed_bot_dest_not_ready")
+        + source_dest_base_data(
+            source_status="MERGED",
+            uploader_id=1003,
+            uploader_email=bot_account,
+            current_revision="pin-rev",
+            current_revision_number=3,
+            dest_submit_requirements=[
+                {"status": "UNSATISFIED", "name": "Dependencies-Satisfied"},
+                {"status": "UNSATISFIED", "name": "Code-Review"},
+            ],
+            include_dest_details=False,
+            include_cv=False,
+            include_tree=False,
+        )
+        + api.step_data(
+            f"{dest_prefix}.fetch dest details for half-landed check",
+            api.json.output(
+                dest_change_dict(
+                    uploader_id=1003,
+                    uploader_email=bot_account,
+                    current_revision="pin-rev",
+                    current_revision_number=3,
+                    submit_requirements=[
+                        {"status": "UNSATISFIED", "name": "Dependencies-Satisfied"},
+                        {"status": "UNSATISFIED", "name": "Code-Review"},
+                    ],
+                )
+            ),
+        )
+        + api.post_process(
+            check_comment,
+            f"{dest_prefix}.send dest half-landed comment",
+            DEST_HALF_LANDED_TAG,
+            "unsatisfied submit requirements: Code-Review",
+        )
+        + api.post_process(
+            post_process.PropertyEquals,
+            HALF_LANDED_PAIRS_PROPERTY,
+            [
+                {
+                    "dest_url": "https://fuchsia-review.googlesource.com/c/fuchsia/+/3965",
+                    "source_url": "https://fuchsia-review.googlesource.com/c/third_party/luci-go/+/13532",
+                    "reason": "unsatisfied submit requirements: Code-Review",
+                }
+            ],
+        )
+        + api.post_process(
+            post_process.SummaryMarkdownRE,
+            "Failed to finish source-dest atomic submission",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Source manually merged while dest is still on a human patchset and not
+    # ready: must NOT alert or fail the build.
+    yield (
+        api.test("source_dest_atomic_source_merged_human_dest_not_ready")
+        + source_dest_base_data(
+            source_status="MERGED",
+            dest_auto_submit=False,
+            include_dest_details=False,
+            include_cv=False,
+            include_tree=False,
+        )
+        + api.step_data(
+            f"{dest_prefix}.fetch dest details for half-landed check",
+            api.json.output(dest_change_dict(auto_submit=False)),
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.send dest half-landed comment",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # `_alert_if_bot_dest_half_landed` must NOT alert or fail the build when
+    # NoteDb shows the dest was concurrently merged, abandoned, updated to a
+    # new revision, or had a transient detail fetch failure.
+    for case_name, detailed_override in [
+        (
+            "merged",
+            dest_change_dict(
+                status="MERGED",
+                uploader_id=1003,
+                uploader_email=bot_account,
+                current_revision="pin-rev",
+                current_revision_number=3,
+            ),
+        ),
+        (
+            "abandoned",
+            dest_change_dict(
+                status="ABANDONED",
+                uploader_id=1003,
+                uploader_email=bot_account,
+                current_revision="pin-rev",
+                current_revision_number=3,
+            ),
+        ),
+        (
+            "updated_rev",
+            dest_change_dict(
+                uploader_id=1003,
+                uploader_email=bot_account,
+                current_revision="newer-rev",
+                current_revision_number=4,
+            ),
+        ),
+    ]:
+        yield (
+            api.test(f"source_dest_atomic_half_landed_guard_{case_name}")
+            + source_dest_base_data(
+                source_status="MERGED",
+                uploader_id=1003,
+                uploader_email=bot_account,
+                current_revision="pin-rev",
+                current_revision_number=3,
+                dest_submit_requirements=[
+                    {"status": "UNSATISFIED", "name": "Dependencies-Satisfied"},
+                    {"status": "UNSATISFIED", "name": "Code-Review"},
+                ],
+                include_dest_details=False,
+                include_cv=False,
+                include_tree=False,
+            )
+            + api.step_data(
+                f"{dest_prefix}.fetch dest details for half-landed check",
+                api.json.output(detailed_override),
+            )
+            + api.post_process(
+                post_process.DoesNotRun,
+                f"{dest_prefix}.send dest half-landed comment",
+            )
+            + api.post_process(post_process.StatusSuccess)
+            + api.post_process(post_process.DropExpectation)
+        )
+
+    yield (
+        api.test("source_dest_atomic_half_landed_guard_fetch_fails")
+        + source_dest_base_data(
+            source_status="MERGED",
+            uploader_id=1003,
+            uploader_email=bot_account,
+            current_revision="pin-rev",
+            current_revision_number=3,
+            dest_submit_requirements=[
+                {"status": "UNSATISFIED", "name": "Dependencies-Satisfied"},
+                {"status": "UNSATISFIED", "name": "Code-Review"},
+            ],
+            include_dest_details=False,
+            include_cv=False,
+            include_tree=False,
+        )
+        + api.step_data(
+            f"{dest_prefix}.fetch dest details for half-landed check",
+            retcode=1,
+        )
+        + api.step_data(
+            f"{dest_prefix}.fetch dest details for half-landed check (2)",
+            retcode=1,
+        )
+        + api.step_data(
+            f"{dest_prefix}.fetch dest details for half-landed check (3)",
+            retcode=1,
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.send dest half-landed comment",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
     yield (
         api.test("source_dest_atomic_missing_uploader_identity")
         + source_dest_base_data(
@@ -4788,6 +5056,12 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             manifest_old_rev=source_rev,
         )
         + api.step_data(f"{dest_prefix}.update dest pin.git push", retcode=1)
+        + api.post_process(
+            check_comment,
+            f"{dest_prefix}.send dest half-landed comment",
+            DEST_HALF_LANDED_TAG,
+            "failed to update pin on fuchsia-review.googlesource.com/3965",
+        )
         + api.post_process(
             post_process.DoesNotRun,
             f"{dest_prefix}.submit dest change",
@@ -5033,7 +5307,26 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + api.post_process(
             post_process.DoesNotRun,
+            f"{dest_prefix}.send dest half-landed comment",
+            f"{dest_prefix}.take over dest change",
             f"{dest_prefix}.submit source change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.test("source_dest_atomic_half_landed_checkout_fails")
+        + source_dest_base_data(source_status="MERGED")
+        + api.step_data(
+            f"{dest_prefix}.checkout dest change.jiri init",
+            retcode=1,
+        )
+        + api.post_process(
+            check_comment,
+            f"{dest_prefix}.send dest half-landed comment",
+            DEST_HALF_LANDED_TAG,
+            "failed to check out fuchsia-review.googlesource.com/3965",
         )
         + api.post_process(post_process.StatusSuccess)
         + api.post_process(post_process.DropExpectation)
@@ -5092,6 +5385,12 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.step_data(
             f"{dest_prefix}.fetch merged source change (3)",
             api.json.output(source_change_dict(status="NEW")),
+        )
+        + api.post_process(
+            check_comment,
+            f"{dest_prefix}.send dest half-landed comment",
+            DEST_HALF_LANDED_TAG,
+            "source change merge not yet visible",
         )
         + api.post_process(
             post_process.StepTextEquals,
@@ -5154,8 +5453,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 f"{dest_prefix}.check source commit ahead of pin (3)", retcode=1
             )
             + api.post_process(
-                post_process.StepTextEquals,
-                dest_prefix,
+                check_comment,
+                f"{dest_prefix}.send dest half-landed comment",
+                DEST_HALF_LANDED_TAG,
                 "failed to check pin history for fuchsia-review.googlesource.com/3965",
             )
             + api.post_process(
@@ -5234,6 +5534,12 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             expect_rolled=False,
         )
         + api.post_process(
+            check_comment,
+            f"{dest_prefix}.send dest half-landed comment",
+            DEST_HALF_LANDED_TAG,
+            "failed to update pin on fuchsia-review.googlesource.com/3965",
+        )
+        + api.post_process(
             post_process.MustRun,
             f"{dest_prefix}.remove pin checkout",
         )
@@ -5270,6 +5576,16 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             f"{dest_prefix}.unset Dependencies-Satisfied",
             "fuchsia~3965",
             labels={"Dependencies-Satisfied": 0},
+        )
+        + api.post_process(
+            post_process.MustRun,
+            f"{dest_prefix}.fetch dest details before half-landed alert",
+        )
+        + api.post_process(
+            check_comment,
+            f"{dest_prefix}.send dest half-landed comment",
+            DEST_HALF_LANDED_TAG,
+            "failed to submit fuchsia-review.googlesource.com/3965",
         )
         + api.post_process(
             post_process.StepTextEquals,
@@ -5443,9 +5759,87 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "dest change updated during check; retrying",
         )
         + api.post_process(
+            check_comment,
+            f"{dest_prefix}.send dest half-landed comment",
+            DEST_HALF_LANDED_TAG,
+            "dest change updated during check; retrying",
+        )
+        + api.post_process(
             post_process.DoesNotRun,
             f"{dest_prefix}.update dest pin.git push",
             f"{dest_prefix}.submit dest change",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Concurrently merged or abandoned dest before pin push must not receive a
+    # half-landed comment or be recorded as a half-landed pair.
+    yield (
+        api.test("source_dest_atomic_dest_abandoned_before_pin_push")
+        + source_dest_base_data(include_submodule=True)
+        + api.step_data(
+            f"{dest_prefix}.update dest pin.verify dest unchanged before pin push",
+            api.json.output(dest_change_dict(status="ABANDONED")),
+        )
+        + api.step_data(
+            f"{dest_prefix}.fetch dest details before half-landed alert",
+            api.json.output(dest_change_dict(status="ABANDONED")),
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.update dest pin.git push",
+            f"{dest_prefix}.submit dest change",
+            f"{dest_prefix}.send dest half-landed comment",
+            "record half-landed source-dest pairs",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # When pin push aborts on a concurrent upload whose new patchset already
+    # carries `DEST_HALF_LANDED_TAG`, comment deduplication uses the refreshed
+    # dest details rather than the stale pre-takeover revision.
+    yield (
+        api.test("source_dest_atomic_dest_updated_before_pin_push_dedups_refreshed")
+        + source_dest_base_data(include_submodule=True)
+        + api.step_data(
+            f"{dest_prefix}.update dest pin.verify dest unchanged before pin push",
+            api.json.output(
+                dest_change_dict(
+                    current_revision="concurrent-rev",
+                    current_revision_number=4,
+                )
+            ),
+        )
+        + api.step_data(
+            f"{dest_prefix}.fetch dest details before half-landed alert",
+            api.json.output(
+                dest_change_dict(
+                    current_revision="concurrent-rev",
+                    current_revision_number=4,
+                    messages=[
+                        {"_revision_number": 4, "tag": DEST_HALF_LANDED_TAG},
+                    ],
+                )
+            ),
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.update dest pin.git push",
+            f"{dest_prefix}.submit dest change",
+            f"{dest_prefix}.send dest half-landed comment",
+        )
+        + api.post_process(
+            post_process.PropertyEquals,
+            HALF_LANDED_PAIRS_PROPERTY,
+            [
+                {
+                    "dest_url": "https://fuchsia-review.googlesource.com/c/fuchsia/+/3965",
+                    "source_url": "https://fuchsia-review.googlesource.com/c/third_party/luci-go/+/13532",
+                    "reason": "dest change updated during check; retrying",
+                }
+            ],
         )
         + api.post_process(post_process.StatusSuccess)
         + api.post_process(post_process.DropExpectation)
@@ -5771,3 +6165,547 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.post_process(post_process.StatusSuccess)
         + api.post_process(post_process.DropExpectation)
     )
+
+    # Dry run when source is already merged and pre-takeover CV is missing/expired
+    # must log the half-landed comment in dry-run mode and report the pair in
+    # output properties and summary markdown without failing the build.
+    yield (
+        api.test("source_dest_atomic_takeover_cv_expired_source_merged_dry_run")
+        + source_dest_base_data(
+            dry_run=True,
+            source_status="MERGED",
+            uploader_id=1003,
+            uploader_email=bot_account,
+            current_revision=takeover_rev,
+            current_revision_number=3,
+            revision_kind="REWORK",
+            extra_revisions=takeover_dest_extra_revisions(),
+            dest_cv_patchset=1,
+            include_tree=False,
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            dest_prefix,
+            "pre-takeover CV run missing or expired while waiting on bot "
+            "takeover patchset",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            f"{dest_prefix}.send dest half-landed comment",
+            "record half-landed source-dest pairs",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.send takeover CV expired comment",
+        )
+        + api.post_process(
+            post_process.PropertyEquals,
+            HALF_LANDED_PAIRS_PROPERTY,
+            [
+                {
+                    "dest_url": "https://fuchsia-review.googlesource.com/c/fuchsia/+/3965",
+                    "source_url": "https://fuchsia-review.googlesource.com/c/third_party/luci-go/+/13532",
+                    "reason": (
+                        "pre-takeover CV run missing or expired while "
+                        "waiting on bot takeover patchset"
+                    ),
+                }
+            ],
+        )
+        + api.post_process(
+            post_process.SummaryMarkdownRE,
+            r"Half-landed source-dest pairs \(dry run\):",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # In a multi-iteration build, a half-landed failure recorded in iteration 0
+    # is pruned before exiting if the dest CL merged externally before the
+    # build finished.
+    iter0_dest = "0.fuchsia.change fuchsia~3965"
+    yield (
+        api.test("source_dest_atomic_multi_iteration_prunes_merged_failure")
+        + api.buildbucket.raw_swarming_build_message(
+            task_service_account=bot_account,
+        )
+        + source_dest_options(repeat_duration_seconds=30)
+        + api.time.step(16)
+        + api.step_data(
+            "0.fuchsia.get changes",
+            api.json.output(
+                [
+                    dest_change_dict(
+                        uploader_id=1003,
+                        uploader_email=bot_account,
+                        current_revision=takeover_rev,
+                        current_revision_number=3,
+                        revision_kind="REWORK",
+                        submit_requirements=[
+                            {
+                                "status": "UNSATISFIED",
+                                "name": "Dependencies-Satisfied",
+                            },
+                            {"status": "UNSATISFIED", "name": "Review-Enforcement"},
+                        ],
+                    )
+                ]
+            ),
+        )
+        + api.step_data(
+            f"{iter0_dest}.get dependency status for fuchsia:{source_cid}",
+            api.json.output([source_change_dict(status="MERGED")]),
+        )
+        + api.step_data(
+            f"{iter0_dest}.fetch dest details for half-landed check",
+            api.json.output(
+                dest_change_dict(
+                    uploader_id=1003,
+                    uploader_email=bot_account,
+                    current_revision=takeover_rev,
+                    current_revision_number=3,
+                    revision_kind="REWORK",
+                    submit_requirements=[
+                        {"status": "UNSATISFIED", "name": "Dependencies-Satisfied"},
+                        {"status": "UNSATISFIED", "name": "Review-Enforcement"},
+                    ],
+                )
+            ),
+        )
+        + api.step_data("1.fuchsia.get changes", api.json.output([]))
+        + api.step_data(
+            "recheck half-landed dest 3965",
+            api.json.output(dest_change_dict(status="MERGED")),
+        )
+        + api.post_process(
+            post_process.MustRun,
+            f"{iter0_dest}.send dest half-landed comment",
+            "recheck half-landed dest 3965",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "record half-landed source-dest pairs",
+        )
+        + api.post_process(
+            post_process.PropertiesDoNotContain,
+            HALF_LANDED_PAIRS_PROPERTY,
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Transient `get mergeable` RPC failures on a bot placeholder patchset with
+    # `source_merged=True` must retry without posting a false merge-conflict
+    # half-landed alert or failing the build.
+    yield (
+        api.test("source_dest_atomic_half_landed_placeholder_mergeable_rpc_fails")
+        + source_dest_base_data(
+            source_status="MERGED",
+            uploader_id=1003,
+            uploader_email=bot_account,
+            current_revision=takeover_rev,
+            current_revision_number=3,
+            revision_kind="REWORK",
+            extra_revisions=takeover_dest_extra_revisions(),
+            include_cv=False,
+            include_tree=False,
+        )
+        + api.step_data(f"{dest_prefix}.get mergeable", retcode=1)
+        + api.step_data(f"{dest_prefix}.get mergeable (2)", retcode=1)
+        + api.step_data(f"{dest_prefix}.get mergeable (3)", retcode=1)
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.send merge conflict comment",
+            f"{dest_prefix}.send dest half-landed comment",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # `_alert_if_bot_dest_half_landed` must ignore search-index lag when NoteDb
+    # already shows `Dependencies-Satisfied+1` approved.
+    ds_approved_dest = dest_change_dict(
+        uploader_id=1003,
+        uploader_email=bot_account,
+        current_revision=takeover_rev,
+        current_revision_number=3,
+        revision_kind="REWORK",
+        submit_requirements=[
+            {"status": "SATISFIED", "name": "Dependencies-Satisfied"},
+            {"status": "UNSATISFIED", "name": "Review-Enforcement"},
+        ],
+    )
+    ds_approved_dest["labels"]["Dependencies-Satisfied"] = {
+        "approved": {"_account_id": 1003}
+    }
+    yield (
+        api.test("source_dest_atomic_half_landed_guard_ds_already_approved")
+        + source_dest_base_data(
+            source_status="MERGED",
+            uploader_id=1003,
+            uploader_email=bot_account,
+            current_revision=takeover_rev,
+            current_revision_number=3,
+            revision_kind="REWORK",
+            dest_submit_requirements=[
+                {"status": "UNSATISFIED", "name": "Dependencies-Satisfied"},
+                {"status": "UNSATISFIED", "name": "Review-Enforcement"},
+            ],
+            include_dest_details=False,
+            include_cv=False,
+            include_tree=False,
+        )
+        + api.step_data(
+            f"{dest_prefix}.fetch dest details for half-landed check",
+            api.json.output(ds_approved_dest),
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.send dest half-landed comment",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Multi-iteration pruning keeps open failures when recheck still sees
+    # status=NEW, and in-build recovery clears a recorded failure before exit.
+    yield (
+        api.test("source_dest_atomic_multi_iteration_keeps_open_failure")
+        + api.buildbucket.raw_swarming_build_message(
+            task_service_account=bot_account,
+        )
+        + source_dest_options(repeat_duration_seconds=30)
+        + api.time.step(16)
+        + api.step_data(
+            "0.fuchsia.get changes",
+            api.json.output(
+                [
+                    dest_change_dict(
+                        uploader_id=1003,
+                        uploader_email=bot_account,
+                        current_revision=takeover_rev,
+                        current_revision_number=3,
+                        revision_kind="REWORK",
+                        submit_requirements=[
+                            {
+                                "status": "UNSATISFIED",
+                                "name": "Dependencies-Satisfied",
+                            },
+                            {"status": "UNSATISFIED", "name": "Review-Enforcement"},
+                        ],
+                    )
+                ]
+            ),
+        )
+        + api.step_data(
+            f"{iter0_dest}.get dependency status for fuchsia:{source_cid}",
+            api.json.output([source_change_dict(status="MERGED")]),
+        )
+        + api.step_data(
+            f"{iter0_dest}.fetch dest details for half-landed check",
+            api.json.output(
+                dest_change_dict(
+                    uploader_id=1003,
+                    uploader_email=bot_account,
+                    current_revision=takeover_rev,
+                    current_revision_number=3,
+                    revision_kind="REWORK",
+                    submit_requirements=[
+                        {"status": "UNSATISFIED", "name": "Dependencies-Satisfied"},
+                        {"status": "UNSATISFIED", "name": "Review-Enforcement"},
+                    ],
+                )
+            ),
+        )
+        + api.step_data("1.fuchsia.get changes", api.json.output([]))
+        + api.step_data(
+            "recheck half-landed dest 3965",
+            api.json.output(dest_change_dict(status="NEW")),
+        )
+        + api.post_process(
+            post_process.MustRun,
+            "recheck half-landed dest 3965",
+            "record half-landed source-dest pairs",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    iter1_dest = "1.fuchsia.change fuchsia~3965"
+    yield (
+        api.test("source_dest_atomic_multi_iteration_in_build_recovery_clears_failure")
+        + source_dest_base_data(
+            source_status="MERGED",
+            repeat_duration_seconds=20,
+        )
+        + api.step_data(
+            f"{iter0_dest}.checkout dest change.jiri init",
+            retcode=1,
+        )
+        + api.jiri.read_manifest_element(
+            "third_party/luci-go",
+            {
+                "name": "third_party/luci-go",
+                "remote": "https://fuchsia.googlesource.com/third_party/luci-go",
+                "revision": source_rev,
+                "path": "third_party/luci-go",
+            },
+            step_name=f"{iter1_dest}.checkout dest change.read manifest element",
+        )
+        + api.git.list_submodules(
+            f"{iter1_dest}.checkout dest change.list submodules",
+            "submodule.third_party/luci-go.path=third_party/luci-go\n"
+            "submodule.third_party/luci-go.url="
+            "https://fuchsia.googlesource.com/third_party/luci-go\n",
+        )
+        + api.post_process(
+            post_process.MustRun,
+            f"{iter0_dest}.send dest half-landed comment",
+            f"{iter1_dest}.pin already up to date",
+            f"{iter1_dest}.set Dependencies-Satisfied +1",
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            "recheck half-landed dest 3965",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Once `DEST_HALF_LANDED_TAG` was already posted on the current patchset in
+    # a prior build, subsequent builds deduplicate the comment while still
+    # surfacing the pair in output properties and summary markdown.
+    already_alerted_dest = dest_change_dict(
+        uploader_id=1003,
+        uploader_email=bot_account,
+        current_revision="pin-rev",
+        current_revision_number=3,
+        submit_requirements=[
+            {"status": "UNSATISFIED", "name": "Dependencies-Satisfied"},
+            {"status": "UNSATISFIED", "name": "Code-Review"},
+        ],
+        messages=[
+            {"_revision_number": 3, "tag": DEST_HALF_LANDED_TAG},
+        ],
+    )
+    yield (
+        api.test("source_dest_atomic_half_landed_already_alerted_succeeds")
+        + source_dest_base_data(
+            source_status="MERGED",
+            uploader_id=1003,
+            uploader_email=bot_account,
+            current_revision="pin-rev",
+            current_revision_number=3,
+            dest_submit_requirements=[
+                {"status": "UNSATISFIED", "name": "Dependencies-Satisfied"},
+                {"status": "UNSATISFIED", "name": "Code-Review"},
+            ],
+            dest_messages=[
+                {"_revision_number": 3, "tag": DEST_HALF_LANDED_TAG},
+            ],
+            include_dest_details=False,
+            include_cv=False,
+            include_tree=False,
+        )
+        + api.step_data(
+            f"{dest_prefix}.fetch dest details for half-landed check",
+            api.json.output(already_alerted_dest),
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.send dest half-landed comment",
+        )
+        + api.post_process(
+            post_process.PropertyEquals,
+            HALF_LANDED_PAIRS_PROPERTY,
+            [
+                {
+                    "dest_url": "https://fuchsia-review.googlesource.com/c/fuchsia/+/3965",
+                    "source_url": "https://fuchsia-review.googlesource.com/c/third_party/luci-go/+/13532",
+                    "reason": "unsatisfied submit requirements: Code-Review",
+                }
+            ],
+        )
+        + api.post_process(
+            post_process.SummaryMarkdownRE,
+            "Failed to finish source-dest atomic submission",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # If dest was concurrently abandoned when direct submit failed, do not post
+    # a half-landed comment or fail the build.
+    yield (
+        api.test("source_dest_atomic_dest_submit_fails_concurrently_abandoned")
+        + source_dest_base_data(include_submodule=True)
+        + api.step_data(f"{dest_prefix}.submit dest change", retcode=1)
+        + api.step_data(
+            f"{dest_prefix}.check status after failed submit dest change",
+            api.json.output(dest_change_dict(status="ABANDONED")),
+        )
+        + api.step_data(
+            f"{dest_prefix}.fetch dest details before half-landed alert",
+            api.json.output(dest_change_dict(status="ABANDONED")),
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"{dest_prefix}.unset Dependencies-Satisfied",
+            f"{dest_prefix}.send dest half-landed comment",
+            "record half-landed source-dest pairs",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # `_alert_if_bot_dest_half_landed` re-verifies search-index readiness
+    # against NoteDb so WIP / missing auto-submit still alert, live-RPC
+    # unsubmitted parent changes still alert, and stale index lag or
+    # transiently empty SRs do not trigger false alerts.
+    wip_bot_dest = {
+        **dest_change_dict(
+            uploader_id=1003,
+            uploader_email=bot_account,
+            current_revision="pin-rev",
+            current_revision_number=3,
+        ),
+        "work_in_progress": True,
+    }
+    yield (
+        api.test("source_dest_atomic_half_landed_bot_dest_wip")
+        + source_dest_base_data(
+            source_status="MERGED",
+            uploader_id=1003,
+            uploader_email=bot_account,
+            current_revision="pin-rev",
+            current_revision_number=3,
+            include_dest_details=False,
+            include_cv=False,
+            include_tree=False,
+        )
+        + api.step_data("fuchsia.get changes", api.json.output([wip_bot_dest]))
+        + api.step_data(
+            f"{dest_prefix}.fetch dest details for half-landed check",
+            api.json.output(wip_bot_dest),
+        )
+        + api.post_process(
+            check_comment,
+            f"{dest_prefix}.send dest half-landed comment",
+            DEST_HALF_LANDED_TAG,
+            "work in progress",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    no_autosubmit_bot_dest = dest_change_dict(
+        auto_submit=False,
+        uploader_id=1003,
+        uploader_email=bot_account,
+        current_revision="pin-rev",
+        current_revision_number=3,
+    )
+    yield (
+        api.test("source_dest_atomic_half_landed_bot_dest_missing_auto_submit")
+        + source_dest_base_data(
+            source_status="MERGED",
+            dest_auto_submit=False,
+            uploader_id=1003,
+            uploader_email=bot_account,
+            current_revision="pin-rev",
+            current_revision_number=3,
+            include_dest_details=False,
+            include_cv=False,
+            include_tree=False,
+        )
+        + api.step_data(
+            f"{dest_prefix}.fetch dest details for half-landed check",
+            api.json.output(no_autosubmit_bot_dest),
+        )
+        + api.post_process(
+            check_comment,
+            f"{dest_prefix}.send dest half-landed comment",
+            DEST_HALF_LANDED_TAG,
+            "missing auto-submit",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    ready_bot_dest = dest_change_dict(
+        uploader_id=1003,
+        uploader_email=bot_account,
+        current_revision="pin-rev",
+        current_revision_number=3,
+    )
+    yield (
+        api.test("source_dest_atomic_half_landed_bot_dest_unsubmitted_parent")
+        + source_dest_base_data(
+            source_status="MERGED",
+            uploader_id=1003,
+            uploader_email=bot_account,
+            current_revision="pin-rev",
+            current_revision_number=3,
+            include_dest_details=False,
+            include_cv=False,
+            include_tree=False,
+        )
+        + api.step_data(
+            f"{dest_prefix}.fetch unsubmitted parent changes",
+            api.json.output({"changes": [{"_number": 3964}, {"_number": 3965}]}),
+        )
+        + api.step_data(
+            f"{dest_prefix}.fetch dest details for half-landed check",
+            api.json.output(ready_bot_dest),
+        )
+        + api.post_process(
+            check_comment,
+            f"{dest_prefix}.send dest half-landed comment",
+            DEST_HALF_LANDED_TAG,
+            "found unsubmitted parent changes",
+        )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    for case_name, notedb_dest in [
+        ("stale_index_resolved", ready_bot_dest),
+        (
+            "transient_empty_srs",
+            dest_change_dict(
+                uploader_id=1003,
+                uploader_email=bot_account,
+                current_revision="pin-rev",
+                current_revision_number=3,
+                submit_requirements=[],
+            ),
+        ),
+    ]:
+        yield (
+            api.test(f"source_dest_atomic_half_landed_guard_{case_name}")
+            + source_dest_base_data(
+                source_status="MERGED",
+                uploader_id=1003,
+                uploader_email=bot_account,
+                current_revision="pin-rev",
+                current_revision_number=3,
+                dest_submit_requirements=[
+                    {"status": "UNSATISFIED", "name": "Dependencies-Satisfied"},
+                    {"status": "UNSATISFIED", "name": "Code-Review"},
+                ],
+                include_dest_details=False,
+                include_cv=False,
+                include_tree=False,
+            )
+            + api.step_data(
+                f"{dest_prefix}.fetch dest details for half-landed check",
+                api.json.output(notedb_dest),
+            )
+            + api.post_process(
+                post_process.DoesNotRun,
+                f"{dest_prefix}.send dest half-landed comment",
+                "record half-landed source-dest pairs",
+            )
+            + api.post_process(post_process.StatusSuccess)
+            + api.post_process(post_process.DropExpectation)
+        )

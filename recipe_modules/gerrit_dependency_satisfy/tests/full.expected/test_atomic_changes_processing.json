@@ -658,6 +658,7 @@
     ]
   },
   {
-    "name": "$result"
+    "name": "$result",
+    "summaryMarkdown": "fuchsia-review.googlesource.com\n  https://fuchsia-review.googlesource.com/c/myProject/+/13532\n\nother-review.googlesource.com\n  https://other-review.googlesource.com/c/myProject/+/3965\n"
   }
 ]

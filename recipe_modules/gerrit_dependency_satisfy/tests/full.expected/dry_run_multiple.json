@@ -502,6 +502,7 @@
     ]
   },
   {
-    "name": "$result"
+    "name": "$result",
+    "summaryMarkdown": "other-review.googlesource.com\n  https://other-review.googlesource.com/c/myProject/+/3965\n"
   }
 ]
