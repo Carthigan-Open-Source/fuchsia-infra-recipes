@@ -12,4 +12,4 @@ $ResolvedVersions cipd.resolved
 
 $ParanoidMode CheckPresence
 
-fuchsia/infra/buildsetlookup/${platform} git_revision:81f2fb38a0914b041c3f25d5a2fb9634259d43b7
+fuchsia/infra/buildsetlookup/${platform} git_revision:de5399b007edeb5e9845346ca9d6b8d0e3bbfe99
