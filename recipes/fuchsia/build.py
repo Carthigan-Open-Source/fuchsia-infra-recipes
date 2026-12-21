@@ -305,11 +305,17 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
             # Preserve sticky metadata on tryjobs across normal CL compile/lint
             # failures (StepFailure) as long as checkout succeeded; infra
             # failures, cancellations, and crashes still clear sticky metadata.
-            preserve_sticky = success or (
-                api.buildbucket_util.is_tryjob
-                and checkout_succeeded
-                and build_failure
-                and not api.build.cache_corrupted
+            # Any build that neither preserves a sticky disk nor saves a cache
+            # entry (which unmounts and detaches the disk) falls through to
+            # cleanup.
+            is_tryjob = api.buildbucket_util.is_tryjob
+            preserve_sticky = is_tryjob and (
+                success
+                or (
+                    checkout_succeeded
+                    and build_failure
+                    and not api.build.cache_corrupted
+                )
             )
             if preserve_sticky:
                 try:
@@ -323,18 +329,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
                     )
                 except Exception:  # pragma: no cover
                     pass
-            else:
-                try:
-                    api.gce_disk_manager.clear_sticky_metadata()
-                except Exception:  # pragma: no cover
-                    pass
-                try:
-                    api.gce_disk_manager.cleanup_shared_cache(
-                        "cleanup the shared cache"
-                    )
-                except api.step.StepFailure:  # pragma: no cover
-                    pass
-            if success and not props.shared_cache_read_only:
+            elif not is_tryjob and success and not props.shared_cache_read_only:
                 try:
                     api.gce_disk_manager.save_cache_entry(
                         "save cache entry",
@@ -345,6 +340,14 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
                     )
                 except api.step.StepFailure:  # pragma: no cover
                     pass
+            else:
+                try:
+                    api.gce_disk_manager.clear_sticky_metadata()
+                except Exception:  # pragma: no cover
+                    pass
+                api.gce_disk_manager.cleanup_shared_cache(
+                    "cleanup the shared cache", can_fail=True
+                )
 
 
 def build(
@@ -1704,6 +1707,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.post_process(
             post_process.MustRun,
             "mount shared cache.mount cache directory",
+            "cleanup the shared cache",
         )
         + api.post_process(
             post_process.DoesNotRun,
