@@ -659,7 +659,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         uploader: str | None = None,
         code_review: Mapping[str, int] | None = None,
         nested_dep: bool = False,
-    ) -> recipe_test_api.StepTestData:
+    ) -> recipe_test_api.TestData:
         dep_msg = f"Test message\n\nChange-Id: {dep_change_id}"
         if nested_dep:
             dep_msg = (

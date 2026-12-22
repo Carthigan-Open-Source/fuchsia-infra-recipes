@@ -10,10 +10,12 @@ import datetime
 import functools
 import re
 from collections.abc import Callable, Container, Iterable, Sequence
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 from urllib.parse import urlparse
 
-from recipe_engine import config_types, recipe_api
+from google.protobuf import struct_pb2
+
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
     build as build_pb2,
@@ -25,7 +27,7 @@ from PB.go.chromium.org.luci.resultdb.proto.v1 import (
 )
 from PB.recipe_modules.fuchsia.checkout.properties import InputProperties
 
-if TYPE_CHECKING:
+if TYPE_CHECKING:  # pragma: no cover
     from PB.recipes.fuchsia.fuchsia.spec import Fuchsia
 
     from RECIPE_MODULES.fuchsia.release.api import ReleaseVersion
@@ -110,13 +112,13 @@ class CheckoutResults:
 
     def __init__(
         self,
-        api: recipe_api.RecipeApi,
+        api: DEPS,
         recipe_unit_testing_enabled: bool,
         root_dir: config_types.Path,
-        project: str,
+        project: str | None,
         remote: str,
         base_manifest_revision: str,
-        project_base_revisions: dict[str, str] = None,
+        project_base_revisions: dict[str, str] | None = None,
         cache_enabled: bool = False,
         cache_type: str | None = None,
         cache_commit_distance: int | None = None,
@@ -314,7 +316,7 @@ class CheckoutResults:
                     # instead of overriding this here. This is actually to
                     # configure the package-fetching timeout, which Jiri
                     # computes to be 5x the hook timeout.
-                    hook_timeout_secs=(100 * 60) / 5,
+                    hook_timeout_secs=(100 * 60) // 5,
                 )
 
 
@@ -400,7 +402,7 @@ class FuchsiaCheckoutResults(CheckoutResults):
     def contains_integration_patch(self) -> bool:
         """Returns whether we're testing an integration change."""
         changes = self._api.buildbucket.build.input.gerrit_changes
-        return (
+        return bool(
             changes
             and self._api.checkout.is_integration_project(changes[0].project)
             and self._api.checkout.is_integration_project(self._project)
@@ -564,6 +566,11 @@ class FuchsiaCheckoutResults(CheckoutResults):
                 self._upload_source_manifest(gcs_bucket, namespace=namespace)
 
 
+# Alias so CheckoutApi methods can reference the class in type annotations
+# without colliding with the CheckoutApi.FuchsiaCheckoutResults method.
+_FuchsiaCheckoutResults = FuchsiaCheckoutResults
+
+
 def _nest(func: Callable[..., Any]) -> Callable[..., Any]:
     """Nest function call within "checkout" step.
 
@@ -619,7 +626,7 @@ class CheckoutApi(recipe_api.RecipeApi):
 
     def __init__(self, props: InputProperties, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
-        self._presentation = None
+        self._presentation: recipe_api.StepPresentation | None = None
         self._gitiles_commit = None
 
         if props.gitiles_commit.host:
@@ -643,7 +650,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         self._change_details_cache = {}
         self._patch_gerrit_changes: dict[_PatchKey, _PatchGerritChanges] = {}
 
-    def FuchsiaCheckoutResults(self, **kwargs: Any) -> FuchsiaCheckoutResults:
+    def FuchsiaCheckoutResults(self, **kwargs: Any) -> _FuchsiaCheckoutResults:
         """Return a FuchsiaCheckoutResults object.
 
         Outside this module, should only be used in testing example recipes.
@@ -663,7 +670,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         do_not_rebase_patch: bool = False,
         cache_type: str | None = None,
         **kwargs: Any,
-    ) -> FuchsiaCheckoutResults:
+    ) -> _FuchsiaCheckoutResults:
         """Initialize a Fuchsia checkout according to a checkout spec.
 
         Args:
@@ -699,7 +706,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         timeout: datetime.timedelta | None = None,
         cache_type: str | None = None,
         **kwargs: Any,
-    ) -> FuchsiaCheckoutResults:
+    ) -> _FuchsiaCheckoutResults:
         """Uses Jiri to check out a Fuchsia project.
 
         The root of the checkout is returned via FuchsiaCheckoutResults.root_dir.
@@ -829,7 +836,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         self,
         manifest: str,
         remote: str,
-        path: config_types.Path | None = None,
+        path: config_types.Path,
         project: str | None = None,
         attributes: Sequence[str] = (),
         build_input: build_pb2.Build.Input | None = None,
@@ -884,6 +891,8 @@ class CheckoutApi(recipe_api.RecipeApi):
         """
         assert manifest, "'manifest' must be set"
         assert remote, "'remote' must be set"
+        presentation = self._presentation
+        assert presentation is not None
 
         if path == self.m.path.start_dir:
             # start_dir tends to be a dumping ground, so to keep the checkout
@@ -907,8 +916,11 @@ class CheckoutApi(recipe_api.RecipeApi):
         if (
             not base_manifest_revision
             and "base_manifest_revision" in build_input.properties
+            and build_input.properties["base_manifest_revision"]
         ):
-            base_manifest_revision = build_input.properties["base_manifest_revision"]
+            base_manifest_revision = str(
+                build_input.properties["base_manifest_revision"]
+            )
         has_explicit_base_manifest_revision = bool(base_manifest_revision)
 
         commit = None
@@ -1002,10 +1014,11 @@ class CheckoutApi(recipe_api.RecipeApi):
 
         cached_revision = ""
         if use_incremental_cache or use_shared_cache:
+            assert project is not None
             resolved_revision = self._resolve_cached_revision(project)
             if resolved_revision:
                 cached_revision = resolved_revision
-                self._presentation.step_text = "(cache hit)"
+                presentation.step_text = "(cache hit)"
                 if not cache_type:
                     cache_type = (
                         "local_incremental_hit"
@@ -1013,13 +1026,13 @@ class CheckoutApi(recipe_api.RecipeApi):
                         else "cache_hit"
                     )
             else:
-                self._presentation.step_text = "(cache miss)"
+                presentation.step_text = "(cache miss)"
                 if not cache_type:
                     cache_type = "cache_miss"
 
         # This information is consumed by a variety of incremental builder
         # dashboards.
-        self._presentation.properties[self.CACHED_REVISION_PROPERTY] = cached_revision
+        presentation.properties[self.CACHED_REVISION_PROPERTY] = cached_revision
 
         self.m.jiri.init(
             directory=path,
@@ -1083,11 +1096,9 @@ class CheckoutApi(recipe_api.RecipeApi):
                         pass
 
         if cache_commit_distance is not None:
-            self._presentation.properties["cache_commit_distance"] = (
-                cache_commit_distance
-            )
+            presentation.properties["cache_commit_distance"] = cache_commit_distance
         if cache_type:
-            self._presentation.properties["cache_type"] = cache_type
+            presentation.properties["cache_type"] = cache_type
 
         successful_patches = []
         project_base_revisions = {}
@@ -1098,6 +1109,7 @@ class CheckoutApi(recipe_api.RecipeApi):
         patched_changes_complete = True
 
         for p in patches:
+            assert gerrit_change is not None
             is_triggering_project = p["project"] == gerrit_change.project and (
                 self.m.gerrit.normalize_host(p["host"])
                 == self.m.gerrit.normalize_host(gerrit_change.host)
@@ -1223,7 +1235,7 @@ class CheckoutApi(recipe_api.RecipeApi):
 
         # This information is consumed by `fx sync-to` to reproduce infra
         # checkouts locally.
-        self._presentation.properties[self.CHECKOUT_INFO_PROPERTY] = {
+        presentation.properties[self.CHECKOUT_INFO_PROPERTY] = {
             "manifest_project": project,
             "manifest_remote": remote,
             "manifest": manifest,
@@ -1234,7 +1246,7 @@ class CheckoutApi(recipe_api.RecipeApi):
 
         return checkout
 
-    def is_integration_project(self, project: str) -> bool:
+    def is_integration_project(self, project: str | None) -> bool:
         return project in ("integration", "smart-integration")
 
     def project(
@@ -1335,8 +1347,9 @@ class CheckoutApi(recipe_api.RecipeApi):
         change_branch = change_details["branch"]
         if "recipes_integration_ref_mapping" in build_input.properties:
             ref_mapping = build_input.properties["recipes_integration_ref_mapping"]
+            assert isinstance(ref_mapping, struct_pb2.Struct)
             if f"refs/heads/{change_branch}" in ref_mapping:
-                change_branch = ref_mapping[f"refs/heads/{change_branch}"].replace(
+                change_branch = str(ref_mapping[f"refs/heads/{change_branch}"]).replace(
                     "refs/heads/", ""
                 )
         return change_branch
@@ -1376,9 +1389,9 @@ class CheckoutApi(recipe_api.RecipeApi):
             # Resolve the revision that we patched on top of.
             patch_base_revision = self.m.git.rev_parse(
                 "HEAD",
-                step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
-                    "abc123"
-                ),
+                step_test_data=lambda: cast(
+                    recipe_test_api.RecipeTestApi, self.m.raw_io.test_api
+                ).stream_output_text("abc123"),
             )
 
         if self._cherry_pick_patches:
@@ -1524,6 +1537,7 @@ class CheckoutApi(recipe_api.RecipeApi):
                 change_details["current_revision"]
             ]
         else:
+            current_rev = None
             for rev_info in change_details["revisions"].values():
                 if rev_info["_number"] == patchset:
                     current_rev = rev_info
@@ -1554,7 +1568,9 @@ class CheckoutApi(recipe_api.RecipeApi):
                 ],
                 host=gerrit_host,
                 max_attempts=3,
-                test_data=self.m.json.test_api.output({"changes": []}),
+                test_data=cast(
+                    recipe_test_api.RecipeTestApi, self.m.json.test_api
+                ).output({"changes": []}),
             ).json.output
             # Unsubmitted parent changes that the build can't see can't be
             # identified.
@@ -1628,7 +1644,9 @@ class CheckoutApi(recipe_api.RecipeApi):
                         "DETAILED_ACCOUNTS",
                         "DETAILED_LABELS",
                     ],
-                    test_data=self.m.json.test_api.output(
+                    test_data=cast(
+                        recipe_test_api.RecipeTestApi, self.m.json.test_api
+                    ).output(
                         [
                             {
                                 "_number": 100,
@@ -1802,7 +1820,9 @@ class CheckoutApi(recipe_api.RecipeApi):
                     "ALL_REVISIONS",
                     "ALL_COMMITS",
                 ],
-                test_data=self.m.json.test_api.output(
+                test_data=cast(
+                    recipe_test_api.RecipeTestApi, self.m.json.test_api
+                ).output(
                     {
                         "_number": 100,
                         "branch": "main",
