@@ -94,6 +94,9 @@ PROPERTIES = InputProperties
 # Cap concurrent CIPD/CAS uploads to avoid rate-limiting.
 MAX_CONCURRENT_UPLOADS = 5
 
+# Cap concurrent archive extractions to avoid saturating disk I/O.
+MAX_CONCURRENT_EXTRACTS = 5
+
 # Reusable test data for an Android project name
 TEST_PROJECT = "myproject"
 
@@ -376,8 +379,78 @@ def apply_transformations(
     # We maintain a map of project name to Project object. These can be parsed
     # for any target.
     projects: dict[str, Project] = {}
+    artifact_list = list(artifacts)
     with api.step.nest("apply transformations to downloaded files"):
-        for artifact in artifacts:
+        archive_items: list[
+            tuple[int, AndroidBuildArtifactSpec, str, config_types.Path]
+        ] = []
+        for idx, artifact in enumerate(artifact_list):
+            if artifact.HasField("archive"):
+                fp = artifact.file_path.replace("{bid}", str(bid))
+                file_src = download_root / artifact.target / fp
+                archive_items.append((idx, artifact, fp, file_src))
+
+        # Pre-extract archive specs concurrently into isolated temp dirs before
+        # moving files into package dirs in spec order, preserving overwrite
+        # ordering when multiple specs share a cipd_path.
+        extracted_by_idx: dict[int, config_types.Path] = {}
+        if archive_items:
+            extract_sem = api.futures.make_bounded_semaphore(MAX_CONCURRENT_EXTRACTS)
+            aborted = False
+
+            def extract_one(
+                idx: int,
+                artifact: AndroidBuildArtifactSpec,
+                fp: str,
+                file_src: config_types.Path,
+            ) -> None:
+                nonlocal aborted
+                with extract_sem:
+                    if aborted:
+                        return
+                    try:
+                        ext_root = api.path.mkdtemp(f"{artifact.target}_{fp}")
+                        # Nest under target/filepath when multiple archives
+                        # extract concurrently so interleaved steps stay
+                        # identifiable without changing single-archive steps.
+                        nest: contextlib.AbstractContextManager[Any] = (
+                            api.step.nest(f"{artifact.target}/{fp}")
+                            if len(archive_items) > 1
+                            else contextlib.nullcontext()
+                        )
+                        with nest:
+                            api.archive.extract(
+                                f"extract {fp}",
+                                archive_file=file_src,
+                                output=ext_root,
+                                include_files=artifact.archive.files,
+                            )
+                        if artifact.archive.root:
+                            ext_root = api.path.cast_to_path(
+                                api.path.abspath(ext_root / artifact.archive.root)
+                            )
+                        extracted_by_idx[idx] = ext_root
+                    except BaseException:
+                        aborted = True
+                        raise
+
+            extract_futures = [
+                api.futures.spawn(extract_one, idx, artifact, fp, file_src)
+                for idx, artifact, fp, file_src in archive_items
+            ]
+            try:
+                with cast(
+                    contextlib.AbstractContextManager[Iterator[Any]],
+                    api.futures.iwait(extract_futures),
+                ) as done:
+                    for future in done:
+                        future.result()
+            except BaseException:
+                for pending in extract_futures:
+                    pending.cancel()
+                raise
+
+        for idx, artifact in enumerate(artifact_list):
             # Special handling for `contents` spec which doesn't fetch anything.
             if artifact.HasField("contents"):
                 # `target` and `file_path` fields are meaningless here since
@@ -406,19 +479,7 @@ def apply_transformations(
             file_src = artifact_dir / fp
 
             if artifact.HasField("archive"):
-                ext_root = api.path.mkdtemp(f"{artifact.target}_{fp}")
-
-                api.archive.extract(
-                    f"extract {fp}",
-                    archive_file=file_src,
-                    output=ext_root,
-                    include_files=artifact.archive.files,
-                )
-
-                if artifact.archive.root:
-                    ext_root = api.path.cast_to_path(
-                        api.path.abspath(ext_root / artifact.archive.root)
-                    )
+                ext_root = extracted_by_idx[idx]
 
                 with api.step.nest(
                     f"move contents of {ext_root} to {artifact.cipd_path} package"
@@ -1117,5 +1178,53 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             post_process.DoesNotRun,
             "register artifact versions",
         )
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    many_archive_specs = [
+        {
+            "target": f"build-target-{i}",
+            "cipd_path": f"path/to/pkg{i}",
+            "file_path": f"archive{i}.zip",
+            "archive": {},
+        }
+        for i in range(MAX_CONCURRENT_EXTRACTS + 1)
+    ]
+
+    parallel_extracts_test = (
+        api.buildbucket_util.test("parallel_extracts_over_limit")
+        + properties(artifact_specs=many_archive_specs)
+        + api.step_data(
+            "check if CIPD packages already exist for this bid.cipd search path/to/pkg0 bid:1234567",
+            api.cipd.example_search("path/to/pkg0", []),
+        )
+    )
+    for i in range(MAX_CONCURRENT_EXTRACTS + 1):
+        parallel_extracts_test += api.post_process(
+            post_process.MustRun,
+            f"apply transformations to downloaded files.build-target-{i}/archive{i}.zip.extract archive{i}.zip",
+        )
+        parallel_extracts_test += api.post_process(
+            post_process.MustRun,
+            f"apply transformations to downloaded files.move contents of [CLEANUP]/build-target-{i}_archive{i}.zip_tmp_1 to path/to/pkg{i} package",
+        )
+    yield parallel_extracts_test + api.post_process(post_process.DropExpectation)
+
+    yield (
+        api.buildbucket_util.test("extract_failure", status="FAILURE")
+        + properties(artifact_specs=many_archive_specs)
+        + api.step_data(
+            "check if CIPD packages already exist for this bid.cipd search path/to/pkg0 bid:1234567",
+            api.cipd.example_search("path/to/pkg0", []),
+        )
+        + api.step_data(
+            "apply transformations to downloaded files.build-target-0/archive0.zip.extract archive0.zip",
+            retcode=1,
+        )
+        + api.post_process(
+            post_process.DoesNotRun,
+            f"apply transformations to downloaded files.build-target-{MAX_CONCURRENT_EXTRACTS}/archive{MAX_CONCURRENT_EXTRACTS}.zip.extract archive{MAX_CONCURRENT_EXTRACTS}.zip",
+        )
+        + api.post_process(post_process.DoesNotRun, "upload packages to cipd")
         + api.post_process(post_process.DropExpectation)
     )
