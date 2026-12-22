@@ -132,6 +132,10 @@ class CQConfigInfo:
 # overridden by `Options.max_takeovers_per_iteration`.
 DEFAULT_MAX_TAKEOVERS_PER_ITERATION = 10
 
+# Default sleep interval between polling iterations when
+# `Options.repeat_duration_seconds` is set.
+DEFAULT_POLL_INTERVAL_SECONDS = 30
+
 
 class PresubmitVerified(enum.Enum):
     NONE = enum.auto()  # no usable vote, or it doesn't apply to the current patchset
@@ -176,6 +180,20 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         # Quota takeovers still allowed in the current iteration (shared across
         # all hosts). Reset by `_one_iteration`.
         self._takeovers_remaining = 0
+        # Ordinary auto-submit votes still allowed in the current iteration
+        # (shared across all hosts), or None when unlimited. Reset by
+        # `_one_iteration`.
+        self._submits_remaining: int | None = None
+        # Round-robin state carried across polling iterations within a build so
+        # `max_submits_per_author_per_round` stays fair even when
+        # `max_submits_per_iteration` is small. Keyed by `(gerrit_host, author)`
+        # because Gerrit `_account_id` values are scoped per host.
+        # `_author_last_served` tracks the monotonic sequence of each author's
+        # most recently completed turn, and `_author_turn_submits` tracks
+        # partial-turn progress.
+        self._author_last_served: dict[tuple[str, int | None], int] = {}
+        self._author_turn_submits: dict[tuple[str, int | None], int] = {}
+        self._round_robin_seq = 0
         self._cq_config_cache: dict[CQConfigKey, CQConfigInfo] = {}
         # Changes whose CQ config lookup failed or matched no group, along with
         # their change numbers.
@@ -210,6 +228,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         change: Change,
         vote: dict,
         label: str,
+        value: int = 1,
     ) -> tuple[dict, int] | None:
         """Returns the message recording `vote` on `label`, and its patchset.
 
@@ -218,15 +237,15 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         models only the account fields and `value`, so `date` is dropped
         before the recipe ever sees it. Messages survive that round trip.
 
-        The match is anchored to Gerrit's own "Patch Set N: <label>+1" vote
-        notification, and confined to that first line. Gerrit posts two other
-        kinds of notice that also contain "<label>+1" but are not votes:
-        "Outdated Votes" when a new patchset invalidates a vote, and "Copied
-        Votes" when a new patchset satisfies the label's copy condition. Both
-        list the label below a blank line and report the newest patchset, so
-        a bare substring search would date a vote to a patchset it was never
-        cast on. Confining the match to the first line also stops text quoted
-        in a reply body from counting as a vote.
+        The match is anchored to Gerrit's own "Patch Set N: <label>+<value>"
+        vote notification, and confined to that first line. Gerrit posts two
+        other kinds of notice that also contain "<label>+<value>" but are not
+        votes: "Outdated Votes" when a new patchset invalidates a vote, and
+        "Copied Votes" when a new patchset satisfies the label's copy
+        condition. Both list the label below a blank line and report the newest
+        patchset, so a bare substring search would date a vote to a patchset it
+        was never cast on. Confining the match to the first line also stops text
+        quoted in a reply body from counting as a vote.
 
         Skipping Gerrit vote-outdate or "Copied Votes" notices is safe because
         invalidated votes are dropped to 0 by Gerrit and won't match the
@@ -242,7 +261,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         says nothing about the shorter one.
         """
         vote_message = re.compile(
-            rf"^Patch Set (\d+):.*(?<![-\w]){re.escape(label)}\+1"
+            rf"^Patch Set (\d+):.*(?<![-\w]){re.escape(label)}\+{value}(?!\d)"
         )
         voter_account_id = vote.get("_account_id")
         for msg in reversed(change.get("messages", [])):
@@ -1454,6 +1473,127 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
 
         return cache[tree_name]
 
+    def _label_approved_time(
+        self, change: Change, label: str, value: int = 1
+    ) -> datetime.datetime | None:
+        vote = change.get("labels", {}).get(label, {}).get("approved")
+        if not vote:
+            return None
+        found = self._label_vote_message(change, vote, label, value=value)
+        if found is None:
+            return None
+        return self._parse_gerrit_timestamp(found[0].get("date", ""))
+
+    def _change_author(self, change: Change, auto_submit_label: str) -> int | None:
+        return change.get("owner", {}).get("_account_id") or self._auto_submit_approver(
+            change, auto_submit_label
+        )
+
+    def _ready_time(self, change: Change, auto_submit_label: str) -> datetime.datetime:
+        # `_label_vote_message` matches `^Patch Set N:` messages; votes applied
+        # at push time (`Uploaded patch set N: ...`) are not matched and fall
+        # back to the other label's timestamp or `change["updated"]`.
+        times = [
+            ts
+            for label, value in ((auto_submit_label, 1), ("Code-Review", 2))
+            if (ts := self._label_approved_time(change, label, value=value)) is not None
+        ]
+        if times:
+            return max(times)
+        return (
+            self._parse_gerrit_timestamp(change.get("updated", ""))
+            or datetime.datetime.min
+        )
+
+    def _order_changes(
+        self,
+        changes: Sequence[Change],
+        gerrit_host: str,
+        auto_submit_label: str,
+        max_per_author_per_round: int,
+        now: datetime.datetime,
+        host_state: state_pb.HostState,
+        max_attempts: int,
+    ) -> list[Change]:
+        # Ordinary auto-submit votes go first so takeovers can't delay them.
+        # Every CQ+2 change here is a takeover candidate, since the
+        # auto-submit query excludes changes that already have a CQ vote.
+        ordinary = [c for c in changes if not self._cq_plus_two_votes(c)]
+        takeovers = [c for c in changes if self._cq_plus_two_votes(c)]
+        if max_per_author_per_round <= 0:
+            return ordinary + takeovers
+
+        # Keep changes that cannot be submitted right now (in retry backoff,
+        # maxed out on attempts, or already known to have merge conflicts) out
+        # of the round-robin turns so they cannot consume an author's slot
+        # ahead of healthy CLs.
+        ready_ordinary = []
+        deferred_ordinary = []
+        for change in ordinary:
+            rev = change["current_revision"]
+            if self._mergeability_cache.get(rev) is False:
+                deferred_ordinary.append(change)
+                continue
+            if rev in host_state.change_states:
+                cs = host_state.change_states[rev]
+                if cs.submit_attempts >= max_attempts or self._in_backoff(now, cs):
+                    deferred_ordinary.append(change)
+                    continue
+            ready_ordinary.append(change)
+
+        ready_ordinary.sort(
+            key=lambda c: (self._ready_time(c, auto_submit_label), c["_number"])
+        )
+        by_author: dict[tuple[str, int | None], collections.deque[Change]] = (
+            collections.defaultdict(collections.deque)
+        )
+        for change in ready_ordinary:
+            author_key = (gerrit_host, self._change_author(change, auto_submit_label))
+            by_author[author_key].append(change)
+        # Rotate authors across iterations by sorting on the sequence of their
+        # last completed turn (0 for authors not yet served), breaking ties by
+        # their oldest ready change (preserved by `by_author` insertion order).
+        authors = sorted(
+            by_author.keys(),
+            key=lambda a: self._author_last_served.get(a, 0),
+        )
+        ordered = []
+        queues = [
+            (
+                by_author[a],
+                max_per_author_per_round - self._author_turn_submits.get(a, 0),
+            )
+            for a in authors
+        ]
+        while queues:
+            next_queues = []
+            for queue, turn_quota in queues:
+                for _ in range(max(turn_quota, 1)):
+                    if queue:
+                        ordered.append(queue.popleft())
+                if queue:
+                    next_queues.append((queue, max_per_author_per_round))
+            queues = next_queues
+        return ordered + deferred_ordinary + takeovers
+
+    def _record_author_submit(
+        self,
+        gerrit_host: str,
+        change: Change,
+        auto_submit_label: str,
+        max_per_author_per_round: int,
+    ) -> None:
+        if max_per_author_per_round <= 0:
+            return
+        author_key = (gerrit_host, self._change_author(change, auto_submit_label))
+        submits = self._author_turn_submits.get(author_key, 0) + 1
+        if submits >= max_per_author_per_round:
+            self._round_robin_seq += 1
+            self._author_last_served[author_key] = self._round_robin_seq
+            self._author_turn_submits[author_key] = 0
+        else:
+            self._author_turn_submits[author_key] = submits
+
     def submit(
         self,
         project: str,
@@ -1468,12 +1608,18 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         dry_run: bool,
         presubmit_verified_label: str,
         reuse_exempt_builders: frozenset[str] = frozenset(),
+        max_submits_per_author_per_round: int = 0,
     ) -> list[Change]:
         submitted_changes = []
-        # Ordinary auto-submit votes go first so takeovers can't delay them.
-        # Every CQ+2 change here is a takeover candidate, since the
-        # auto-submit query excludes changes that already have a CQ vote.
-        changes = sorted(changes, key=lambda c: bool(self._cq_plus_two_votes(c)))
+        changes = self._order_changes(
+            changes,
+            gerrit_host=gerrit_host,
+            auto_submit_label=auto_submit_label,
+            max_per_author_per_round=max_submits_per_author_per_round,
+            now=now,
+            host_state=host_state,
+            max_attempts=max_attempts,
+        )
         for change in changes:
             with self.m.step.nest(str(change["_number"])) as presentation:
                 current_rev = change["current_revision"]
@@ -1487,6 +1633,16 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                 if has_cq and self._takeovers_remaining <= 0:
                     presentation.step_text = (
                         "takeover limit for this iteration reached, skipping"
+                    )
+                    continue
+
+                if (
+                    not has_cq
+                    and self._submits_remaining is not None
+                    and self._submits_remaining <= 0
+                ):
+                    presentation.step_text = (
+                        "submit limit for this iteration reached, skipping"
                     )
                     continue
 
@@ -1717,6 +1873,15 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                 change_state.last_action_time.FromDatetime(now)
                 if not voted:
                     continue
+                if not bypass_quota:
+                    if self._submits_remaining is not None:
+                        self._submits_remaining -= 1
+                    self._record_author_submit(
+                        gerrit_host,
+                        change,
+                        auto_submit_label,
+                        max_submits_per_author_per_round,
+                    )
                 submitted_changes.append(change)
 
         # State is keyed by revision so that a new patchset uploaded by the
@@ -1751,6 +1916,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         tree_status_cache: TreeStatusCache,
         presubmit_verified_label: str,
         reuse_exempt_builders: frozenset[str] = frozenset(),
+        max_submits_per_author_per_round: int = 0,
     ) -> list[Change]:
         now = self.m.time.utcnow()
         changes = None
@@ -1780,6 +1946,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                     dry_run=dry_run,
                     presubmit_verified_label=presubmit_verified_label,
                     reuse_exempt_builders=reuse_exempt_builders,
+                    max_submits_per_author_per_round=max_submits_per_author_per_round,
                 )
                 # Drop all state for changes that are no longer eligible
                 # (e.g. because they've been submitted).
@@ -1840,11 +2007,19 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                                 self._get_change_url(host, change)
                             )
 
-                if not opts.repeat_duration_seconds or self.m.time.time() > finish_time:
+                interval = (
+                    opts.poll_interval_seconds
+                    if opts.poll_interval_seconds > 0
+                    else DEFAULT_POLL_INTERVAL_SECONDS
+                )
+                if (
+                    not opts.repeat_duration_seconds
+                    or self.m.time.time() + interval > finish_time
+                ):
                     break
                 # Sleep between iterations to avoid overwhelming Gerrit with
                 # requests.
-                self.m.time.sleep(30)
+                self.m.time.sleep(interval)
         finally:
             self.m.builder_state.save(
                 json_format.MessageToDict(state, preserving_proto_field_name=True)
@@ -1870,7 +2045,16 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         self.m.random.shuffle(host_configs)
 
         self._takeovers_remaining = (
-            opts.max_takeovers_per_iteration or DEFAULT_MAX_TAKEOVERS_PER_ITERATION
+            0
+            if opts.disable_quota_takeover
+            else (
+                opts.max_takeovers_per_iteration or DEFAULT_MAX_TAKEOVERS_PER_ITERATION
+            )
+        )
+        self._submits_remaining = (
+            opts.max_submits_per_iteration
+            if opts.max_submits_per_iteration > 0
+            else None
         )
 
         reuse_exempt_builders = frozenset(opts.reuse_exempt_builders)
@@ -1880,7 +2064,9 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             gerrit_host = host_config.gerrit_host or "fuchsia-review.googlesource.com"
             auto_submit_label = host_config.auto_submit_label or "Fuchsia-Auto-Submit"
             presubmit_verified_label = (
-                host_config.presubmit_verified_label or "Presubmit-Verified"
+                ""
+                if opts.disable_quota_takeover
+                else (host_config.presubmit_verified_label or "Presubmit-Verified")
             )
 
             if len(opts.host_configs) == 1:
@@ -1906,6 +2092,9 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                     tree_status_cache=tree_status_cache,
                     presubmit_verified_label=presubmit_verified_label,
                     reuse_exempt_builders=reuse_exempt_builders,
+                    max_submits_per_author_per_round=(
+                        opts.max_submits_per_author_per_round
+                    ),
                 )
                 submitted_changes.extend((gerrit_host, c) for c in changes)
 
