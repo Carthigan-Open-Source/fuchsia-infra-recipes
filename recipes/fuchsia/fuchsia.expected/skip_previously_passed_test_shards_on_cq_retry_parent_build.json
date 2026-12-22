@@ -404,7 +404,7 @@
       }
     },
     "name": "run tests reusing previous child build.collect.wait",
-    "timeout": 86400.0,
+    "timeout": 86400,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -686,7 +686,7 @@
       }
     },
     "name": "build and run tests with latest source code.build.collect.wait",
-    "timeout": 86400.0,
+    "timeout": 86400,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
