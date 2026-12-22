@@ -7,7 +7,6 @@ from __future__ import annotations
 
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
-from typing import Any
 
 from recipe_engine import config_types, post_process, recipe_api, recipe_test_api
 
@@ -104,6 +103,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
     )
     if not result.should_build:
         return
+    assert result.commit is not None
     revision = result.commit
     triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform]
 
@@ -143,12 +143,12 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
 
     bin_dir = cipd_dir / "bin"
     env = {
-        "CC": bin_dir / "clang",
-        "CXX": bin_dir / "clang++",
-        "AR": bin_dir / "llvm-ar",
-        "LD": bin_dir / "ld.lld",
-        "RANLIB": bin_dir / "llvm-ranlib",
-        "OBJCOPY": bin_dir / "llvm-objcopy",
+        "CC": str(bin_dir / "clang"),
+        "CXX": str(bin_dir / "clang++"),
+        "AR": str(bin_dir / "llvm-ar"),
+        "LD": str(bin_dir / "ld.lld"),
+        "RANLIB": str(bin_dir / "llvm-ranlib"),
+        "OBJCOPY": str(bin_dir / "llvm-objcopy"),
     }
 
     with api.step.nest("libcap"):
@@ -199,15 +199,15 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         {
             # We built libminijail ourselves and are supplying it via pkgconfig.
             "MINIJAIL_DO_NOT_BUILD": "1",
-            "PKG_CONFIG_PATH": pkg_dir,
-            "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": 0,
-            "PKG_CONFIG_ALLOW_SYSTEM_LIBS": 0,
-            "PKG_CONFIG_LIBDIR": pkg_dir / "lib" / "pkgconfig",
+            "PKG_CONFIG_PATH": str(pkg_dir),
+            "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+            "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
+            "PKG_CONFIG_LIBDIR": str(pkg_dir / "lib" / "pkgconfig"),
             # Nice to have in the event of a build-time panic.
             "RUST_BACKTRACE": "full",
             # For any build scripts that do their own compilation.
-            "CC": str(env["CC"]) + f" {sysroot_flag}",
-            "CXX": str(env["CXX"]) + f" {sysroot_flag}",
+            "CC": f"{env['CC']} {sysroot_flag}",
+            "CXX": f"{env['CXX']} {sysroot_flag}",
         },
     )
 
@@ -273,21 +273,21 @@ def build_libminijail(
     root: config_types.Path,
     sysroot: config_types.Path,
     pkg_dir: config_types.Path,
-    env: dict[str, Any],
+    env: Mapping[str, str],
 ) -> None:
     out_dir = root / "out"
-    env = env.copy()
-    env.update(
+    env_copy = dict(env)
+    env_copy.update(
         {
             # Build libminijail.pic.a and libminijail.pie.a.
             "BUILD_STATIC_LIBS": "yes",
             "CPPFLAGS": f"--sysroot={sysroot} -I{pkg_dir}/include -Wno-single-bit-bitfield-constant-conversion",
             # libminijail depends on libcap.
             "LDFLAGS": f"--sysroot={sysroot} -L{pkg_dir}/lib",
-            "OUT": out_dir,
+            "OUT": str(out_dir),
         },
     )
-    with api.context(env=env):
+    with api.context(env=env_copy):
         api.make(root, step_name="build")
 
     with api.step.nest("pkgconfig installation"):
