@@ -10925,8 +10925,8 @@
     "name": "clang.collect results.json",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/llvm_build/[START_DIR]/llvm_build/r.j@@@",
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/llvm_build/[START_DIR]/llvm_build/test/r.j@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/llvm_build/r.j@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/llvm_build/test/r.j@@@",
       "@@@STEP_LOG_END@glob@@@"
     ]
   },
@@ -10942,8 +10942,8 @@
       "--",
       "python3",
       "RECIPE_MODULE[fuchsia::resultdb_util]/resources/resultdb.py",
-      "--json=[START_DIR]/llvm_build/[START_DIR]/llvm_build/r.j",
-      "--json=[START_DIR]/llvm_build/[START_DIR]/llvm_build/test/r.j"
+      "--json=[START_DIR]/llvm_build/r.j",
+      "--json=[START_DIR]/llvm_build/test/r.j"
     ],
     "env": {
       "CLANG_MODULE_CACHE_PATH": ""

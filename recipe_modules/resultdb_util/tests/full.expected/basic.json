@@ -172,8 +172,8 @@
     },
     "name": "collect results.json",
     "~followup_annotations": [
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/[START_DIR]/r.j@@@",
-      "@@@STEP_LOG_LINE@glob@[START_DIR]/[START_DIR]/test/r.j@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/r.j@@@",
+      "@@@STEP_LOG_LINE@glob@[START_DIR]/test/r.j@@@",
       "@@@STEP_LOG_END@glob@@@"
     ]
   },
@@ -189,8 +189,8 @@
       "--",
       "python3",
       "RECIPE_MODULE[fuchsia::resultdb_util]/resources/resultdb.py",
-      "--json=[START_DIR]/[START_DIR]/r.j",
-      "--json=[START_DIR]/[START_DIR]/test/r.j"
+      "--json=[START_DIR]/r.j",
+      "--json=[START_DIR]/test/r.j"
     ],
     "infra_step": true,
     "luci_context": {

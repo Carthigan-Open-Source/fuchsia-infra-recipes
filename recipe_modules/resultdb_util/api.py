@@ -44,8 +44,8 @@ class ResultDBUtilApi(recipe_api.RecipeApi):
             build_dir,
             f"**/{self.resultdb_filename}",
             test_data=[
-                str(build_dir.joinpath(self.resultdb_filename)),
-                str(build_dir.joinpath("test", self.resultdb_filename)),
+                self.resultdb_filename,
+                f"test/{self.resultdb_filename}",
             ],
         )
         if not results_paths:
