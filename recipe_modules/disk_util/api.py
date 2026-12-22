@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from recipe_engine import recipe_api
 from recipe_engine.config_types import Path
@@ -63,7 +63,9 @@ class DiskUtilApi(recipe_api.RecipeApi):
                 ok_ret="any",
                 stdout=self.m.raw_io.output_text(add_output_log=True),
                 stderr=self.m.raw_io.output_text(add_output_log=True),
-                step_test_data=lambda: self.test_api.default_step_test_data(
+                step_test_data=lambda: cast(
+                    "TEST_API", self.test_api
+                ).default_step_test_data(
                     path=str(path),
                     architecture=architecture,
                 ),
@@ -114,6 +116,7 @@ class DiskUtilApi(recipe_api.RecipeApi):
                 )
 
                 if has_fs and has_build_gb:
+                    assert isinstance(fs, dict)
                     build_gb = usage["build_size_gb"]
                     used_gb = (
                         fs.get("used_gb")
@@ -132,6 +135,7 @@ class DiskUtilApi(recipe_api.RecipeApi):
                     )
                     step_result.presentation.step_text = f"{arch_tag}Build: {build_gb:.1f} GB | FS: {used_gb:.1f} GB / {total_gb:.1f} GB ({util_pct:.1f}%)"
                 elif has_fs:
+                    assert isinstance(fs, dict)
                     used_gb = (
                         fs.get("used_gb")
                         if isinstance(fs.get("used_gb"), (int, float))

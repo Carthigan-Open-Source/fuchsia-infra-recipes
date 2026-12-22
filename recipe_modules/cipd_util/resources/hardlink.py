@@ -25,8 +25,8 @@ def main(args: Sequence[str]) -> None:
         help="Simple JSON mapping of a source to a linkname",
         required=True,
     )
-    args = parser.parse_args()
-    with open(args.link_json) as f:
+    parsed_args = parser.parse_args(args)
+    with open(parsed_args.link_json) as f:
         links = json.load(f)
 
     made_dirs = set()

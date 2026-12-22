@@ -38,7 +38,7 @@ class ArtifactVersioningAPI(recipe_api.RecipeApi):
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
 
-        self._preflighted_artifact_name_to_path: dict[str, str] = {}
+        self._preflighted_artifact_name_to_path: dict[str, config_types.Path | str] = {}
 
     def register_version(
         self,

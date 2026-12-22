@@ -4,9 +4,9 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
-from recipe_engine import config_types, recipe_api, step_data
+from recipe_engine import config_types, recipe_api, recipe_test_api, step_data
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
     builder_common as builder_common_pb2,
@@ -175,9 +175,9 @@ class BinarySizeApi(recipe_api.RecipeApi):
             args,
             ok_ret=(0, self.CI_BUILD_NOT_SUCCESSFUL_EXIT_CODE),
             stdout=self.m.raw_io.output_text(),
-            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
-                "test_assembly_manifest_url"
-            ),
+            step_test_data=lambda: cast(
+                recipe_test_api.RecipeTestApi, self.m.raw_io.test_api
+            ).stream_output_text("test_assembly_manifest_url"),
         ).stdout
         if not assembly_manifest_url:  # pragma: no cover
             return
@@ -212,9 +212,9 @@ class BinarySizeApi(recipe_api.RecipeApi):
                 "--base-assembly-manifest",
                 assembly_manifest_url,
             ],
-            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
-                "test product size diff"
-            ),
+            step_test_data=lambda: cast(
+                recipe_test_api.RecipeTestApi, self.m.raw_io.test_api
+            ).stream_output_text("test product size diff"),
         )
 
     @property

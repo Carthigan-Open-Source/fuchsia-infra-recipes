@@ -62,7 +62,7 @@ class CacheApi(recipe_api.RecipeApi):
         if not self.m.path.exists(cache_path):
             self.m.file.ensure_directory(f"ensure {cache} cache dir", cache_path)
         self.m.file.write_raw(
-            name=f"write {cache} cache guard file", dest=guard_file, data=""
+            name=f"write {cache} cache guard file", dest=guard_file, data=b""
         )
         try:
             yield

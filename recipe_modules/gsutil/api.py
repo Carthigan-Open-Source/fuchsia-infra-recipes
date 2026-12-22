@@ -189,13 +189,13 @@ class GSUtilApi(recipe_api.RecipeApi):
         **kwargs: Any,
     ) -> step_data.StepData:
         kwargs["metadata"] = self._add_custom_time(kwargs.pop("metadata", {}))
-        args = ["cp"]
+        args: list[config_types.Path | str] = ["cp"]
         if recursive:
             args.append("-r")
         if no_clobber:
             args.append("-n")
         if gzip_exts:
-            args.extend(["-j"] + gzip_exts)
+            args.extend(["-j", *gzip_exts])
         args.extend([src, f"gs://{bucket}/{dst}"])
         if not recursive or no_clobber:
             # gsutil supports resumable uploads if we run the same command
@@ -226,7 +226,7 @@ class GSUtilApi(recipe_api.RecipeApi):
         **kwargs: Any,
     ) -> step_data.StepData:
         kwargs["metadata"] = self._add_custom_time(kwargs.pop("metadata", {}))
-        args = ["rsync"]
+        args: list[config_types.Path | str] = ["rsync"]
         if recursive:
             args.append("-r")
         if no_clobber:
@@ -234,7 +234,7 @@ class GSUtilApi(recipe_api.RecipeApi):
             # timestamp.
             args.append("-u")
         if gzip_exts:
-            args.extend(["-j"] + gzip_exts)
+            args.extend(["-j", *gzip_exts])
         args.extend([src, f"gs://{bucket}/{dst}"])
         step = self.m.utils.retry(lambda: self._run(*args, **kwargs), max_attempts=3)
         if link_name:
@@ -280,7 +280,7 @@ class GSUtilApi(recipe_api.RecipeApi):
             recursive (bool): bool to indicate to copy recursively.
             dest (str): local file path root to copy to.
         """
-        args = ["cp"]
+        args: list[config_types.Path | str] = ["cp"]
         if recursive:
             args.append("-r")
         args.extend([f"gs://{src_bucket}/{src}", dest])
@@ -298,7 +298,7 @@ class GSUtilApi(recipe_api.RecipeApi):
         assert self._gsutil_tool
         name = kwargs.pop("name", "gsutil " + args[0])
         infra_step = kwargs.pop("infra_step", True)
-        cmd_prefix = [self._gsutil_tool]
+        cmd_prefix: list[config_types.Path | str] = [self._gsutil_tool]
         # Note that metadata arguments have to be passed before the command.
         metadata = kwargs.pop("metadata", [])
         if metadata:

@@ -7,9 +7,9 @@ from __future__ import annotations
 import datetime
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
-from recipe_engine import recipe_api
+from recipe_engine import recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb
 from PB.recipe_engine import result as result_pb
@@ -217,7 +217,9 @@ class CipdUploadAuditApi(recipe_api.RecipeApi):
             ],
             infra_step=True,
             timeout=SCAN_TIMEOUT_SECS,
-            step_test_data=lambda: self.m.json.test_api.output({"prefixes": {}}),
+            step_test_data=lambda: cast(
+                recipe_test_api.RecipeTestApi, self.m.json.test_api
+            ).output({"prefixes": {}}),
         )
         results = (step_result.json.output or {}).get("prefixes") or {}
         # Keep an entry per requested prefix, so a dropped prefix is reported

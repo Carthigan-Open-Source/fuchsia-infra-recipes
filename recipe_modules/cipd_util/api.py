@@ -5,8 +5,8 @@
 # TODO: fxbug.dev/332707272 - Use dict[], list[], |, etc. instead of these.
 from __future__ import annotations
 
-from collections.abc import Sequence
-from typing import TYPE_CHECKING
+from collections.abc import Mapping, Sequence
+from typing import TYPE_CHECKING, cast
 
 from recipe_engine import config_types, recipe_api
 
@@ -48,7 +48,7 @@ class CIPDUtilApi(recipe_api.RecipeApi):
     def is_package_up_to_date(
         self,
         pkg_name: str,
-        search_tag: dict[str, str],
+        search_tag: Mapping[str, str],
         step_name: str = "check package up-to-date",
     ) -> bool:
         """Checks if a CIPD package matching the given search_tag already exists.
@@ -107,7 +107,7 @@ class CIPDUtilApi(recipe_api.RecipeApi):
         repository: str | None = None,
         install_mode: InstallMode | None = "copy",
         refs: Sequence[str] = ("latest",),
-        metadata: list[tuple[str, str] | Metadata] | None = None,
+        metadata: Sequence[tuple[str, str] | Metadata] | None = None,
         add_version_file: bool = True,
         name: str | None = None,
         step_name: str = "cipd",
@@ -251,7 +251,11 @@ class CIPDUtilApi(recipe_api.RecipeApi):
         """
         # Pass in the file module to include all necessary deps for SymlinkTree
         # which HardlinkTree is a child of.
-        return HardlinkTree(root, self.m.file.m, self.resource("hardlink.py"))
+        return HardlinkTree(
+            root,
+            cast(recipe_api.RecipeApi, self.m.file.m),
+            self.resource("hardlink.py"),
+        )
 
     def upload_from_manifest(
         self,
@@ -332,7 +336,7 @@ class CIPDUtilApi(recipe_api.RecipeApi):
         self,
         pkg_names: list[str],
         pkg_version: str,
-        allowed_uploaders: list[str] | None = None,
+        allowed_uploaders: Sequence[str] | None = None,
     ) -> None:
         """Verifies that the specified CIPD package versions were uploaded by an
             allowlisted service account.

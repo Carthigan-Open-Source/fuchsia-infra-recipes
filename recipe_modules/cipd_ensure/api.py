@@ -30,7 +30,7 @@ class CIPDEnsureApi(recipe_api.RecipeApi):
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         self._installed_tools: dict[tuple[str, str], config_types.Path] = {}
-        self._lock: recipe_api.futures.BoundedSemaphore | None = None
+        self._lock: Any = None
 
     def initialize(self) -> None:
         self._lock = self.m.futures.make_bounded_semaphore()
@@ -231,7 +231,7 @@ class CIPDEnsureApi(recipe_api.RecipeApi):
         self,
         ensure_file: config_types.Path,
         package_name: str,
-        executable_path: config_types.Path | None = None,
+        executable_path: str | None = None,
     ) -> config_types.Path:
         """
         Given an ensure file, ensure a tool within the file and return its Path.

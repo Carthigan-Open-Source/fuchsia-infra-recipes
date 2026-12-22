@@ -57,6 +57,7 @@ class ArtifactsApi(recipe_api.RecipeApi):
 
     def debuginfod_url(self) -> str:
         """Returns the URL (str) of the artifact bucket's debuginfod server path."""
+        assert self.gcs_bucket
         return self.m.gsutil.http_url(self.gcs_bucket, "", unauthenticated_url=True)
 
     def build_url(self, host: str | None = None) -> str:
@@ -162,14 +163,14 @@ class ArtifactsApi(recipe_api.RecipeApi):
             step = self.m.step(step_name, cmd, timeout=timeout_secs)
         except self.m.step.StepFailure as e:
             step = self.m.step.active_result
-            if e.exc_result.was_cancelled:
+            if e.was_cancelled:
                 raise
-            if e.exc_result.had_timeout:
+            if e.had_timeout:
                 step.presentation.status = self.m.step.EXCEPTION
                 raise self.m.step.InfraFailure(
                     f"Artifact upload timed out after {int(timeout_secs / 60)} minutes."
                 )
-            if e.exc_result.retcode == TRANSIENT_ERROR_RETCODE:
+            if e.retcode == TRANSIENT_ERROR_RETCODE:
                 step.presentation.status = self.m.step.EXCEPTION
                 raise self.m.step.InfraFailure(
                     f"Transient GCS error during artifact upload. See '{step_name}' stdout for details."
@@ -218,7 +219,7 @@ class ArtifactsApi(recipe_api.RecipeApi):
         try:
             step = self.m.step(step_name, cmd)
         except self.m.step.StepFailure as e:
-            if e.exc_result.was_cancelled:
+            if e.was_cancelled:
                 raise
             self._upload_provenance_ok = False
             step = self.m.step.active_result
@@ -248,7 +249,9 @@ class ArtifactsApi(recipe_api.RecipeApi):
             else it will be relative to the builds/UUID subdirectory.
         """
         self.m.gsutil.download(
-            self.gcs_bucket,
+            # TODO: Assert self.gcs_bucket once recipes/fuchsia/coverage.py
+            # test mocks set artifact_gcs_bucket on subbuilds.
+            str(self.gcs_bucket),
             src if from_root else f"{self.build_path()}/{src}",
             dest,
             name=step_name,

@@ -5,9 +5,9 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
-from recipe_engine import config_types, recipe_api, step_data
+from recipe_engine import config_types, recipe_api, recipe_test_api, step_data
 
 if TYPE_CHECKING:
     from . import DEPS, TEST_API
@@ -57,10 +57,7 @@ class GCloudApi(recipe_api.RecipeApi):
         """
         if self.gcloud_patched or not self._gcloud_executable:
             return
-        gcloud_path = (
-            self.m.path.dirname(self.m.path.dirname(self._gcloud_executable))
-            / "bin/gcloud"
-        )
+        gcloud_path = self._gcloud_executable.parent.parent / "bin/gcloud"
         self.m.file.remove("remove gcloud wrapper", gcloud_path)
         self.m.file.copy(
             "copy patched gcloud",
@@ -98,11 +95,13 @@ class GCloudApi(recipe_api.RecipeApi):
         gcs_url = f"gs://{bucket}/{subpath}"
 
         if test_data is not None:
-            kwargs["step_test_data"] = lambda: self.m.json.test_api.output_stream(
-                test_data
-            )
+            kwargs["step_test_data"] = lambda: cast(
+                recipe_test_api.RecipeTestApi, self.m.json.test_api
+            ).output_stream(test_data)
         elif "step_test_data" not in kwargs:
-            kwargs["step_test_data"] = lambda: self.m.json.test_api.output_stream([])
+            kwargs["step_test_data"] = lambda: cast(
+                recipe_test_api.RecipeTestApi, self.m.json.test_api
+            ).output_stream([])
 
         kwargs.setdefault("infra_step", True)
         step_result = self(
