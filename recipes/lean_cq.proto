@@ -1,0 +1,15 @@
+// Copyright 2026 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package recipes.fuchsia.lean_cq;
+
+message InputProperties {
+  // Manifest file to use for jiri checkout.
+  string manifest = 1;
+
+  // Remote url to use for jiri checkout.
+  string remote = 2;
+}
