@@ -10,11 +10,11 @@ import datetime
 import fnmatch
 import functools
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 from google.protobuf import json_format as jsonpb, timestamp_pb2
 
-from recipe_engine import config_types, recipe_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
     build as build_pb2,
@@ -27,20 +27,22 @@ from PB.recipe_modules.fuchsia.recipe_testing import (
     properties as properties_pb2,
 )
 
+from RECIPE_MODULES.recipe_engine.led import api as led_api
+
 if TYPE_CHECKING:
     from . import DEPS, TEST_API
 
 
 class Build:
-    _api: recipe_api.RecipeApi
+    _api: DEPS
     _name: str
-    _led_data: recipe_api.LedData
+    _led_data: led_api.LedApi.LedResult
 
     def __init__(
         self,
-        api: recipe_api.RecipeApi,
+        api: DEPS,
         name: str,
-        led_data: recipe_api.LedData,
+        led_data: led_api.LedApi.LedResult,
     ) -> None:
         self._api = api
         self._name = name
@@ -71,7 +73,7 @@ class Build:
             args += ["-pa", f"{k}={self._api.json.dumps(v)}"]
         self._led_data = self._led_data.then("edit", *args)
 
-    def launch(self) -> build_pb2.Build:
+    def launch(self) -> led_api.LedApi.LedLaunchData:
         assert self._led_data
         res = self._led_data.then("launch", "-modernize")
         return res.launch_result
@@ -114,18 +116,18 @@ class RecipeTestingApi(recipe_api.RecipeApi):
                 "ls-recipes", recipes_dir, recursive=True
             )
 
-            all_recipes = []
+            all_recipes: list[str] = []
             for recipe_file in recipe_files:
                 path = self.m.path.relpath(
                     self.m.path.realpath(recipe_file), self.m.path.realpath(recipes_dir)
                 )
                 # Files inside folders that end in ".resources" are never recipes.
-                if self.m.path.dirname(path).endswith(".resources"):
+                if str(self.m.path.dirname(path)).endswith(".resources"):
                     continue
 
                 name, ext = self.m.path.splitext(path)
                 if ext == ".py":
-                    all_recipes.append(name)
+                    all_recipes.append(str(name))
 
             parent_step.logs["all recipes"] = all_recipes
 
@@ -138,8 +140,8 @@ class RecipeTestingApi(recipe_api.RecipeApi):
                 # run. It's possible there are JSON files used as data for recipes
                 # instead of as expected test outputs, so determine which files to
                 # ignore very narrowly.
-                return self.m.path.splitext(path)[1] == ".json" and self.m.path.dirname(
-                    path
+                return self.m.path.splitext(path)[1] == ".json" and str(
+                    self.m.path.dirname(path)
                 ).endswith(".expected")
 
             def is_python_test_file(path: str) -> bool:
@@ -278,6 +280,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
             if not cl_id:
                 cl_id = orig_cl.change
                 patchset = orig_cl.patchset
+            assert patchset is not None
             url = f"https://{orig_cl.host}/c/{orig_cl.project}/+/{int(cl_id)}/{int(patchset)}"
             build.include_cl(url)
         build.set_properties(self._tryjob_properties())
@@ -313,7 +316,9 @@ class RecipeTestingApi(recipe_api.RecipeApi):
                 commit_hash,
                 query_params=("CURRENT_REVISION",),
                 host=gerrit_host,
-                test_data=self.m.json.test_api.output(
+                test_data=cast(
+                    recipe_test_api.RecipeTestApi, self.m.json.test_api
+                ).output(
                     {
                         "_number": 12345,
                         "current_revision": "5" * 40,
@@ -345,7 +350,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
         with self.m.context(cwd=recipes_path):
             self.m.step(
                 "lint",
-                cmd=[self.m.context.cwd / "recipes.py"] + args,
+                cmd=[recipes_path / "recipes.py"] + args,
             )
 
     def run_unit_tests(self, recipes_path: config_types.Path) -> None:
@@ -354,7 +359,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
             self.m.step(
                 "test",
                 cmd=[
-                    self.m.context.cwd / "recipes.py",
+                    recipes_path / "recipes.py",
                     "test",
                     "run",
                 ],
@@ -435,6 +440,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
                     if self._is_build_affected(
                         orig_build, affected_recipes, presentation
                     ):
+                        assert orig_build is not None
                         # With recipe versioning, the `recipes` recipe is
                         # already tested in this invocation, so don't schedule
                         # any more `recipes` builds.
@@ -457,6 +463,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
                 for builder in affected_builders:
                     with self.m.step.nest(builder) as build_pres:
                         orig_build = self._get_last_green_build(builder)
+                        assert orig_build is not None
                         build = self._create_led_build(orig_build, opts.self_test_cl)
                         build.include_recipe_bundle(recipes_path)
                         launched = build.launch()
@@ -488,13 +495,13 @@ class RecipeTestingApi(recipe_api.RecipeApi):
             )
             self.m.buildbucket_util.display_builds(
                 "check builds",
-                [b.build_proto for b in results.values()],
+                [cast(build_pb2.Build, b.build_proto) for b in results.values()],
                 raise_on_failure=True,
             )
 
     def _is_build_affected(
         self,
-        orig_build: build_pb2.Build,
+        orig_build: build_pb2.Build | None,
         affected_recipes: set[str],
         presentation: recipe_api.StepPresentation,
     ) -> bool:
@@ -503,7 +510,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
             return False
 
         recipe = orig_build.input.properties["recipe"]
-        assert recipe
+        assert isinstance(recipe, str) and recipe
 
         is_recipe_affected = recipe in affected_recipes
         presentation.step_summary_text = "SELECTED" if is_recipe_affected else "skipped"
@@ -533,9 +540,13 @@ class RecipeTestingApi(recipe_api.RecipeApi):
                         ),
                     ),
                 ),
-                fields=["id"],
+                fields={"id"},
                 step_name="get orchestrators",
-                test_data=[build_pb2.Build(id=881000), build_pb2.Build(id=882000)],
+                # buildbucket.search() mis-annotates test_data as a Callable
+                # even though its implementation iterates over it directly.
+                test_data=cast(
+                    Any, [build_pb2.Build(id=881000), build_pb2.Build(id=882000)]
+                ),
             )
 
             builds = []
@@ -558,9 +569,11 @@ class RecipeTestingApi(recipe_api.RecipeApi):
                             include_experimental=True,
                             status=common_pb2.SUCCESS,
                         ),
-                        fields=["builder"],
+                        fields={"builder"},
                         step_name=f"get green tryjobs ({orchestrator.id})",
-                        test_data=test_builds,
+                        # buildbucket.search() mis-annotates test_data as a
+                        # Callable even though it iterates over it directly.
+                        test_data=cast(Any, test_builds),
                     )
                 )
 
@@ -575,7 +588,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
                         ),
                     ),
                 ),
-                fields=["builder"],
+                fields={"builder"},
                 step_name="get green tryjobs",
             )
 
@@ -606,7 +619,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
             )
         }
 
-    def _all_tryjobs(self, project_config: properties_pb2.ProjectConfig) -> set[str]:
+    def _all_tryjobs(self, project_config: options_pb2.Project) -> set[str]:
         cfg = self.m.luci_config.commit_queue(
             project=project_config.name,
             config_name=project_config.cq_config_name or "commit-queue.cfg",
