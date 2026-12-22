@@ -69,7 +69,8 @@ class Task(swarming_retry_module.API.Task):
         self._next_task_id = int(initial_task_id)
         self.abort_early_if_failed = abort_early
 
-    def launch(self, _: int) -> swarming_retry_api.Attempt:
+    def launch(self, priority_boost_amount: int) -> swarming_retry_api.Attempt:
+        del priority_boost_amount  # Unused.
         kwargs = {
             "task_id": str(self._next_task_id),
         }
@@ -99,7 +100,8 @@ class InternalFailureTask(Task):
 
 
 class RaisingTask(Task):
-    def process_result(self, _: swarming_retry_api.Attempt) -> None:
+    def process_result(self, attempt: swarming_retry_api.Attempt) -> None:
+        del attempt  # Unused.
         self._api.step.empty("failing step", status=self._api.step.FAILURE)
 
 

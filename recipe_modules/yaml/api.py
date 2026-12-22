@@ -4,9 +4,9 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
-from recipe_engine import config_types, recipe_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -20,7 +20,7 @@ class YamlApi(recipe_api.RecipeApi):
     def read_file(
         self,
         name: str,
-        file_path: config_types.Path,
+        file_path: config_types.Path | str,
         test_data: dict[str, Any] | list[Any] | None = None,
     ) -> Any:
         """Parse a yaml file and return its content as a dictionary.
@@ -34,10 +34,14 @@ class YamlApi(recipe_api.RecipeApi):
             name,
             [self.resource("parse_yaml.py"), file_path],
             stdout=self.m.json.output(),
-            step_test_data=lambda: self.m.json.test_api.output_stream(test_data),
+            step_test_data=lambda: cast(
+                recipe_test_api.RecipeTestApi, self.m.json.test_api
+            ).output_stream(test_data),
         ).stdout
 
-    def write_file(self, name: str, file_path: config_types.Path, data: Any) -> None:
+    def write_file(
+        self, name: str, file_path: config_types.Path | str, data: Any
+    ) -> None:
         """Writes the given data dictionary to dest as yaml.
 
         Args:

@@ -7,9 +7,10 @@ from __future__ import annotations
 import collections
 import dataclasses
 import functools
-from typing import TYPE_CHECKING, Any
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Any, cast
 
-from recipe_engine import config_types, recipe_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.common.proto.findings import findings as findings_pb
@@ -111,9 +112,9 @@ class ShacApi(recipe_api.RecipeApi):
                     test_id_prefix=test_id_prefix,
                 ),
                 ok_ret=(0, 1),
-                step_test_data=lambda: self.m.proto.test_api.output(
-                    sarif_pb2.Document()
-                ),
+                step_test_data=lambda: cast(
+                    recipe_test_api.RecipeTestApi, self.m.proto.test_api
+                ).output(sarif_pb2.Document()),
             )
         if show_repro_cmd:
             step.presentation.step_text = (
@@ -221,6 +222,7 @@ class ShacApi(recipe_api.RecipeApi):
                     # so we avoid generating a finding. However, we still append to
                     # `errors_by_check` to ensure the overall step fails.
                     if effective_level == "error":
+                        assert loc is not None and isinstance(commit_hash, str)
                         path_display = f"{COMMIT_MSG_PATH} ({commit_hash[:8]})"
                         line = (
                             f"({loc.region.start_line})"
@@ -317,9 +319,9 @@ class ShacApi(recipe_api.RecipeApi):
 
     def _convert_fixes(
         self,
-        sarif_fixes: list[sarif_pb2.Fix],
+        sarif_fixes: Sequence[sarif_pb2.Fix],
         root: config_types.Path,
-        gerrit_change_ref: findings_pb.Location.GerritChangeReference,
+        gerrit_change_ref: findings_pb.Location.GerritChangeReference | None,
     ) -> list[findings_pb.Fix]:
         fixes = []
         for sarif_fix in sarif_fixes:
@@ -361,7 +363,7 @@ class ShacApi(recipe_api.RecipeApi):
             # must read the whole file to determine what the end line and column
             # should be.
             lines = self._read_file_lines(root, path)
-            region = findings_pb.Location.Range(
+            region = sarif_pb2.Region(
                 start_line=1,
                 start_column=1,
                 end_line=len(lines),
@@ -391,7 +393,7 @@ class ShacApi(recipe_api.RecipeApi):
         )
 
     @functools.lru_cache
-    def _changed_files(self, root: config_types.Path) -> set[config_types.Path]:
+    def _changed_files(self, root: config_types.Path) -> set[str]:
         changes = self.m.buildbucket.build.input.gerrit_changes
         if not self.m.buildbucket_util.is_tryjob or not changes:
             return set()
@@ -435,7 +437,7 @@ class ShacApi(recipe_api.RecipeApi):
             return None
 
         needed_label = result.properties[property_name]
-        if not needed_label:
+        if not isinstance(needed_label, str) or not needed_label:
             return f"Invalid label provided for {property_name}"
 
         change = changes[0]
@@ -498,7 +500,9 @@ class ShacApi(recipe_api.RecipeApi):
                 "shac test",
                 cmd,
                 ok_ret=(0, 1),
-                step_test_data=lambda: self.m.json.test_api.output([]),
+                step_test_data=lambda: cast(
+                    recipe_test_api.RecipeTestApi, self.m.json.test_api
+                ).output([]),
             )
         step.presentation.step_text = "Run `shac test` to reproduce locally."
         if not step.retcode:

@@ -44,8 +44,8 @@ class ResultDBUtilApi(recipe_api.RecipeApi):
             build_dir,
             f"**/{self.resultdb_filename}",
             test_data=[
-                build_dir.joinpath(self.resultdb_filename),
-                build_dir.joinpath("test", self.resultdb_filename),
+                str(build_dir.joinpath(self.resultdb_filename)),
+                str(build_dir.joinpath("test", self.resultdb_filename)),
             ],
         )
         if not results_paths:
@@ -67,6 +67,7 @@ class ResultDBUtilApi(recipe_api.RecipeApi):
             )
         except recipe_api.StepFailure as f:
             step_result = f.result
+            assert step_result is not None
             step_result.presentation.status = self.m.step.WARNING
         if self.m.resultdb.current_invocation:
             inv_id = self.m.resultdb.current_invocation.removeprefix("invocations/")

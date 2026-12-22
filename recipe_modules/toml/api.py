@@ -4,11 +4,13 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 from recipe_engine import config_types, recipe_api
 
-if TYPE_CHECKING:
+if TYPE_CHECKING:  # pragma: no cover
+    from RECIPE_MODULES.recipe_engine import json as json_module
+
     from . import DEPS
 
 
@@ -20,19 +22,21 @@ class TomlApi(recipe_api.RecipeApi):
     def read_file(
         self,
         name: str,
-        file_path: config_types.Path,
+        file_path: config_types.Path | str,
         test_data: dict[str, Any] | list[Any] | None = None,
     ) -> Any:
         """Parse a TOML file and return its content as a dictionary.
 
         Args:
             name (str): The step name to assign.
-            file_path (Path): The path to the TOML file.
+            file_path (Path or str): The path to the TOML file.
             test_data (dict or list): Mock TOML data to return.
         """
         return self.m.step(
             name,
             [self.resource("parse_toml.py"), file_path],
             stdout=self.m.json.output(),
-            step_test_data=lambda: self.m.json.test_api.output_stream(test_data),
+            step_test_data=lambda: cast(
+                "json_module.TEST_API", self.m.json.test_api
+            ).output_stream(test_data),
         ).stdout

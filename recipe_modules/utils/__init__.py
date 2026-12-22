@@ -6,8 +6,7 @@ from __future__ import annotations
 
 import collections
 import datetime
-import functools
-import operator
+import math
 from collections.abc import Iterable
 from dataclasses import dataclass
 
@@ -63,7 +62,7 @@ def pluralize(
 
 
 def product(nums: Iterable[int | float]) -> int | float:
-    return functools.reduce(operator.mul, nums)
+    return math.prod(nums)
 
 
 def nice_duration(duration: int | datetime.timedelta) -> str:

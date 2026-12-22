@@ -188,7 +188,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
             self.SNAPSHOT_NAME,
         ]
 
-        is_emu_type = self.m.emu.is_emulator_type(shard.device_type)
+        is_emu_type = self.m.emu.is_emulator_type(shard.device_type or "")
 
         is_linux = not shard.os or shard.os.lower() == "linux"
         ensure_file = self.m.cipd.EnsureFile()
@@ -433,7 +433,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
     def _test_task_env_vars(
         self,
         build: build_pb2.Build,
-        device_type: str,
+        device_type: str | None,
         catapult_dashboard_master: str,
         catapult_dashboard_bot: str,
         perf_publish_multi_device_builder: bool,
@@ -514,7 +514,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
         if perf_publish_multi_device_builder:
             env_vars["PERF_PUBLISH_MULTI_DEVICE_BUILDER"] = "1"
 
-        main_debuginfod = {"url": self.m.artifacts.debuginfod_url()}
+        main_debuginfod: dict[str, Any] = {"url": self.m.artifacts.debuginfod_url()}
         if is_internal:
             main_debuginfod["require_authentication"] = True
         env_vars.update(
