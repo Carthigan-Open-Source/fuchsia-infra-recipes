@@ -70,6 +70,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
     with api.step.nest("collect builds", status="last") as presentation:
         builds = api.subbuild.collect([build.build_id for build in builds.values()])
         for build in builds.values():
+            assert build.build_proto is not None
             if build.bot_died_pre_bbagent:
                 presentation.properties["subbuild_bot_died_pre_bbagent"] = True
             if build.build_proto.status != common_pb2.SUCCESS:
