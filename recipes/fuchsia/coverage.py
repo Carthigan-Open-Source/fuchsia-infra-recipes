@@ -986,6 +986,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         build_id=8945511751514863184,
         builder="coverage-builder",
         output_props={
+            "artifact_gcs_bucket": "fuchsia-infra-artifacts",
             "test-swarming-task-ids": ["610", "710", "810", "910"],
             "test_orchestration_inputs_digest": "abc",
             "test_category_cas_digest": {
@@ -997,6 +998,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     coverage_led_build = api.subbuild.ci_build_message(
         builder="coverage-builder",
         output_props={
+            "artifact_gcs_bucket": "fuchsia-infra-artifacts",
             "test-swarming-task-ids": ["610", "710", "810", "910"],
             "test_orchestration_inputs_digest": "abc",
         },
@@ -1011,6 +1013,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         build_id=8945511751514863184,
         builder="coverage-rust-builder",
         output_props={
+            "artifact_gcs_bucket": "fuchsia-infra-artifacts",
             "test-swarming-task-ids": ["610", "710", "810", "910"],
             "test_orchestration_inputs_digest": "abc",
         },
@@ -1020,6 +1023,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         build_id=8945511751514863185,
         builder="coverage-builder2",
         output_props={
+            "artifact_gcs_bucket": "fuchsia-infra-artifacts",
             "test_orchestration_inputs_digest": "abc",
         },
         status="SUCCESS",

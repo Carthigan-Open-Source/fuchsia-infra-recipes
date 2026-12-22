@@ -248,10 +248,9 @@ class ArtifactsApi(recipe_api.RecipeApi):
             the GCS bucket (for shared artifacts like blobs and debug binaries),
             else it will be relative to the builds/UUID subdirectory.
         """
+        assert self.gcs_bucket
         self.m.gsutil.download(
-            # TODO: Assert self.gcs_bucket once recipes/fuchsia/coverage.py
-            # test mocks set artifact_gcs_bucket on subbuilds.
-            str(self.gcs_bucket),
+            self.gcs_bucket,
             src if from_root else f"{self.build_path()}/{src}",
             dest,
             name=step_name,
