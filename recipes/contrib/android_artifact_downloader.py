@@ -6,11 +6,12 @@
 
 from __future__ import annotations
 
+import contextlib
 import textwrap
 from collections import defaultdict
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
 from urllib.parse import urlparse
 
 from recipe_engine import config_types, post_process, recipe_api, recipe_test_api
@@ -249,7 +250,10 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
             for pkg, path in pkg_to_path.items()
         ]
         try:
-            with api.futures.iwait(upload_futures) as done:
+            with cast(
+                contextlib.AbstractContextManager[Iterator[Any]],
+                api.futures.iwait(upload_futures),
+            ) as done:
                 for future in done:
                     future.result()
         except BaseException:
@@ -321,7 +325,9 @@ def find_bid(
             f"get latest bid from Android build for {branch}",
             args,
             stdout=api.raw_io.output_text(),
-            step_test_data=lambda: api.raw_io.test_api.stream_output_text("1234567"),
+            step_test_data=lambda: cast(
+                raw_io_module.TEST_API, api.raw_io.test_api
+            ).stream_output_text("1234567"),
         )
         bid = step.stdout.strip()
 
@@ -445,7 +451,7 @@ def apply_transformations(
                     project=project.name,
                     path=fp,
                     ref=project.revision,
-                    test_data=f"file contents of {fp}",
+                    test_data=f"file contents of {fp}".encode(),
                 )
                 file_src = api.path.mkstemp()
                 api.file.write_raw(f"write {fp}", file_src, file_contents)
@@ -501,7 +507,9 @@ def parse_manifest(api: DEPS, manifest: config_types.Path) -> dict[str, Project]
         f"parse manifest: {api.path.basename(manifest)}",
         [api.resource("parse_manifest.py"), "--manifest", manifest],
         stdout=api.json.output(),
-        step_test_data=lambda: api.json.test_api.output_stream(
+        step_test_data=lambda: cast(
+            json_module.TEST_API, api.json.test_api
+        ).output_stream(
             {
                 TEST_PROJECT: {
                     "repository": f"sso://android/{TEST_PROJECT}",
@@ -614,7 +622,7 @@ def report_version_history(
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     def properties(**kwargs: Any) -> recipe_test_api.TestData:
-        defaults = {
+        defaults: dict[str, Any] = {
             "git_branch": "android-branch",
             "artifact_specs": [
                 {
@@ -660,7 +668,8 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 },
             ],
         }
-        return api.properties(InputProperties(**{**defaults, **kwargs}))
+        defaults.update(kwargs)
+        return api.properties(InputProperties(**defaults))
 
     yield (
         api.buildbucket_util.test("basic")
