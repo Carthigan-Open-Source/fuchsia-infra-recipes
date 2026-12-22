@@ -15,9 +15,9 @@ from __future__ import annotations
 import dataclasses
 import re
 from collections.abc import Iterable, Mapping
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
-from recipe_engine import config_types, recipe_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 if TYPE_CHECKING:
     from . import DEPS, TEST_API
@@ -75,7 +75,7 @@ class Shard:
     summary_if_skipped: dict = dataclasses.field(default_factory=dict)
 
     # The CIPD packages to install on the Swarming task that runs this shard.
-    cipd_packages: list[str] = dataclasses.field(default_factory=list)
+    cipd_packages: list[dict[str, str]] = dataclasses.field(default_factory=list)
 
     # The swarming bot dimensions to use for this shard.
     bot_dimensions: dict[str, str] = dataclasses.field(default_factory=dict)
@@ -221,7 +221,7 @@ class TestsharderApi(recipe_api.RecipeApi):
     def execute(
         self,
         step_name: str,
-        testsharder_path: config_types.Path,
+        testsharder_path: config_types.Path | str,
         build_dir: config_types.Path,
         checkout_dir: config_types.Path,
         params_file: config_types.Path,
@@ -298,6 +298,7 @@ class TestsharderApi(recipe_api.RecipeApi):
             logs["test_modifiers.json"] = self.m.json.dumps(input_json, indent=2)
 
         if use_affected_tests:
+            assert affected_tests is not None
             affected_tests_text = "\n".join(affected_tests) + "\n"
             cmd += [
                 "-affected-tests",
@@ -325,11 +326,12 @@ class TestsharderApi(recipe_api.RecipeApi):
             cmd,
             stderr=self.m.raw_io.output_text(add_output_log=True),
             ok_ret="any",
-            step_test_data=lambda: self.m.json.test_api.output(
-                {"longest_shard_duration_secs": 100}, name="testsharder_stats"
-            ),
+            step_test_data=lambda: cast(
+                recipe_test_api.RecipeTestApi, self.m.json.test_api
+            ).output({"longest_shard_duration_secs": 100}, name="testsharder_stats"),
         )
         step.presentation.logs.update(logs)
+        assert step.retcode is not None
         if step.retcode > 0:
             step.presentation.status = self.m.step.FAILURE
             if not step.stderr.strip():  # pragma: no cover

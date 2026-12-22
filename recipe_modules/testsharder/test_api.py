@@ -62,7 +62,7 @@ class TestsharderTestApi(recipe_test_api.RecipeTestApi):
         The format follows the format os testsharder.Shard found here:
         https://fuchsia.googlesource.com/fuchsia/+/main/tools/integration/testsharder/shard.go
         """
-        env = {"dimensions": shard.dimensions}
+        env: dict[str, Any] = {"dimensions": shard.dimensions}
         if shard.service_account:
             env["service_account"] = shard.service_account
         if not shard.expects_ssh:

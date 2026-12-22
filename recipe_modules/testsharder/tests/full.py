@@ -90,7 +90,7 @@ def should_skip_unittests() -> None:
         name="should not skip",
         skippable=False,
         env_name="fuchsia-x64",
-        tests=["test1"],
+        tests=[{"name": "test1"}],
         dimensions={"os": "fuchsia"},
         host_cpu="x64",
     )
@@ -100,7 +100,7 @@ def should_skip_unittests() -> None:
         name="should skip",
         skippable=True,
         env_name="fuchsia-x64",
-        tests=["test1"],
+        tests=[{"name": "test1"}],
         dimensions={"os": "fuchsia"},
         host_cpu="x64",
         summary_if_skipped={
@@ -155,77 +155,75 @@ def multiplier_unittests(api: DEPS) -> None:
     cases = {
         # Friendly format
         "MULTIPLY: testsharder_tests (linux): 123": [
-            TestModifier("testsharder_tests", "linux", 123, 0),
+            TestModifier("testsharder_tests", "linux", 123),
         ],
         # Titlecase "Multiply"
         "Multiply: testsharder_tests (linux): 123": [
-            TestModifier("testsharder_tests", "linux", 123, 0),
+            TestModifier("testsharder_tests", "linux", 123),
         ],
         # No total_runs
         "Multiply: testsharder_tests (linux)": [
-            TestModifier("testsharder_tests", "linux", 0, 0),
+            TestModifier("testsharder_tests", "linux", 0),
         ],
         # No os
         "Multiply: testsharder_tests: 5": [
-            TestModifier("testsharder_tests", "", 5, 0),
+            TestModifier("testsharder_tests", "", 5),
         ],
         # No space between colon and runs
         "Multiply: testsharder_tests:5": [
-            TestModifier("testsharder_tests", "", 5, 0),
+            TestModifier("testsharder_tests", "", 5),
         ],
         # No space between colon and runs with os
         "Multiply: testsharder_tests (linux):5": [
-            TestModifier("testsharder_tests", "linux", 5, 0),
+            TestModifier("testsharder_tests", "linux", 5),
         ],
         # No total_runs or os
-        "Multiply: testsharder_tests": [TestModifier("testsharder_tests", "", 0, 0)],
+        "Multiply: testsharder_tests": [
+            TestModifier("testsharder_tests", "", 0),
+        ],
         # Non-letter characters in name
         "Multiply: fuchsia-pkg://fuchsia.com/tests/foo-test": [
-            TestModifier("fuchsia-pkg://fuchsia.com/tests/foo-test", "", 0, 0),
+            TestModifier("fuchsia-pkg://fuchsia.com/tests/foo-test", "", 0),
         ],
         # Non-letter characters in name with count
         "Multiply: fuchsia-pkg://fuchsia.com/tests/foo-test: 123": [
-            TestModifier("fuchsia-pkg://fuchsia.com/tests/foo-test", "", 123, 0),
+            TestModifier("fuchsia-pkg://fuchsia.com/tests/foo-test", "", 123),
         ],
         # Non-letter characters in name with os and count
         "Multiply: fuchsia-pkg://fuchsia.com/tests/foo-test (linux): 123": [
-            TestModifier("fuchsia-pkg://fuchsia.com/tests/foo-test", "linux", 123, 0),
+            TestModifier("fuchsia-pkg://fuchsia.com/tests/foo-test", "linux", 123),
         ],
         # Multiple tests on one line
         "Multiply: testsharder_tests, other_tests": [
-            TestModifier("testsharder_tests", "", 0, 0),
-            TestModifier("other_tests", "", 0, 0),
+            TestModifier("testsharder_tests", "", 0),
+            TestModifier("other_tests", "", 0),
         ],
         # Multiple tests on one line with fields set and a trailing comma
         "Multiply: testsharder_tests (linux), other_tests: 456,": [
-            TestModifier("testsharder_tests", "linux", 0, 0),
-            TestModifier("other_tests", "", 456, 0),
+            TestModifier("testsharder_tests", "linux", 0),
+            TestModifier("other_tests", "", 456),
         ],
         # Multiple lines
         """
       Multiply: testsharder_tests, foo_tests
       Multiply: other_tests: 123
       """: [
-            TestModifier("testsharder_tests", "", 0, 0),
-            TestModifier("foo_tests", "", 0, 0),
-            TestModifier("other_tests", "", 123, 0),
+            TestModifier("testsharder_tests", "", 0),
+            TestModifier("foo_tests", "", 0),
+            TestModifier("other_tests", "", 123),
         ],
-        # Invalid multiplier
-        "Multiply: (foo), testsharder_tests": api.step.StepFailure,
     }
     for multiply_input, expected_result in cases.items():
-        try:
-            multipliers = api.testsharder.extract_multipliers(multiply_input)
-        except Exception as e:
-            if not issubclass(expected_result, Exception):  # pragma: no cover
-                raise
-            assert isinstance(e, expected_result), (
-                f"bad exception {type(e)}, expected {expected_result}"
-            )
-        else:
-            assert multipliers == expected_result, (
-                f"{multipliers!r} != {expected_result!r}"
-            )
+        multipliers = api.testsharder.extract_multipliers(multiply_input)
+        assert multipliers == expected_result, f"{multipliers!r} != {expected_result!r}"
+
+    # Invalid multiplier
+    try:
+        api.testsharder.extract_multipliers("Multiply: (foo), testsharder_tests")
+    except api.step.StepFailure:
+        pass
+    else:  # pragma: no cover
+        assert False, "expected StepFailure"
 
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
@@ -259,9 +257,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 dimensions=dict(device_type="GCE"),
             ),
         ]
-        properties = {}
+        props = InputProperties()
         if multiply:
-            properties["multiplied_tests"] = ["test1", "test2"]
+            props.multiplied_tests.extend(["test1", "test2"])
             shards += [
                 api.testsharder.shard(
                     name="QEMU - test1",
@@ -285,7 +283,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             )
         return api.testsharder.execute(
             step_name=name, shards=shards, testsharder_stats=stats
-        ) + api.properties(InputProperties(**properties))
+        ) + api.properties(props)
 
     yield (api.test("basic") + shards_data())
 
