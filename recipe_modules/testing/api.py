@@ -9,9 +9,9 @@ import dataclasses
 import hashlib
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
-from recipe_engine import recipe_api, step_data
+from recipe_engine import recipe_api, recipe_test_api, step_data
 from recipe_engine.config_types import Path
 
 from PB.go.chromium.org.luci.resultdb.proto.v1 import common as resultdb_common_pb2
@@ -140,17 +140,17 @@ class FuchsiaTestResults:
     """
 
     from_fuchsia: bool
-    results_dir: Path
-    task_output_dir: Path
+    results_dir: Path | str
+    task_output_dir: Path | str | None
     task_output_link: str
-    controller_logs_link: str
-    swarming_bot_id: str
+    controller_logs_link: str | None
+    swarming_bot_id: str | None
     swarming_task_id: str
     swarming_host: str
     env_name: str
     shard_name: str
-    summary: bytes
-    _api: recipe_api.RecipeApi
+    summary: dict[str, Any]
+    _api: DEPS
     # Files to upload to resultdb as invocation-level artifacts.
     # These should be relative paths to the results_dir.
     resultdb_artifacts: dict[str, None]
@@ -645,6 +645,7 @@ class FuchsiaTestResults:
         The output_path should be a relative path to the results_dir.
         """
         if output_path not in self.outputs:
+            assert isinstance(self.results_dir, Path)
             self.outputs[output_path] = self._api.file.read_text(
                 f"read {output_path}",
                 self.results_dir / output_path,
@@ -717,6 +718,7 @@ class FuchsiaTestResults:
             ) from e
 
     def upload_snapshot(self, gcs_bucket: str) -> None:
+        assert isinstance(self.results_dir, Path)
         snapshot_path = self.results_dir / self._api.testing_requests.SNAPSHOT_NAME
         self._api.path.mock_add_paths(snapshot_path)
         if not self._api.path.exists(snapshot_path):  # pragma: no cover
@@ -749,6 +751,7 @@ class FuchsiaTestResults:
         triage_sources: Sequence[Path],
         triage_sources_root: Path,
     ) -> step_data.StepData | None:
+        assert isinstance(self.results_dir, Path)
         snapshot_zip = self.results_dir / self._api.testing_requests.SNAPSHOT_NAME
         self._api.path.mock_add_paths(snapshot_zip)
         if not self._api.path.exists(snapshot_zip):  # pragma: no cover
@@ -779,9 +782,9 @@ class FuchsiaTestResults:
                     # Write to the results_dir so it gets uploaded to ResultDB.
                     leak_to=self.results_dir / output_file
                 ),
-                step_test_data=lambda: self._api.raw_io.test_api.stream_output_text(
-                    "triage info"
-                ),
+                step_test_data=lambda: cast(
+                    recipe_test_api.RecipeTestApi, self._api.raw_io.test_api
+                ).stream_output_text("triage info"),
             )
 
 
@@ -807,7 +810,7 @@ class Task(swarming_retry_api.TriggeredTask):
         self._gcs_bucket = gcs_bucket
         self._upload_to_catapult = upload_to_catapult
         self._skip_exoneration = skip_exoneration
-        tags = dict(tag.split(":", 1) for tag in request.tags)
+        tags = dict(tag.split(":", 1) for tag in request.tags or ())
         # Task-level retries act as the workload's flake-retry budget when
         # in-task testrunner retries are disabled (whole-shard perf/isolated
         # retries or boot tests).
@@ -847,7 +850,12 @@ class Task(swarming_retry_api.TriggeredTask):
                 controller_id = kvpair["value"][0]
             elif kvpair["key"] == "pool":
                 pools = ",".join(kvpair["value"])
-        if not controller_id or not pools:
+        if (
+            not controller_id
+            or not pools
+            or not result.started_ts
+            or not result.completed_ts
+        ):
             return ""
         start_time = result.started_ts.strftime("%Y-%m-%dT%H:%M:%S.%fZ")
         end_time = result.completed_ts.strftime("%Y-%m-%dT%H:%M:%S.%fZ")
@@ -856,7 +864,11 @@ class Task(swarming_retry_api.TriggeredTask):
     def process_result(self, attempt: swarming_retry_api.Attempt) -> None:
         """Processes the results produced by a test shard."""
         assert attempt.result
+        assert attempt.host is not None
         result = attempt.result
+        assert result.name is not None
+        assert result.output_dir is not None
+        assert result.state is not None
 
         if result.cas_outputs:
             attempt.task_outputs_link = result.cas_outputs.url
@@ -959,7 +971,7 @@ class Task(swarming_retry_api.TriggeredTask):
                 f"copy {log.name}", log.path, test_results_dir / log.name
             )
 
-        tags = dict(tag.split(":", 1) for tag in self._request.tags)
+        tags = dict(tag.split(":", 1) for tag in self._request.tags or ())
         env_name = tags[self._api.testing_requests.TEST_ENVIRONMENT_TAG_NAME]
 
         tefmocheck_cmd.extend(("-outputs-dir", test_results_dir))
@@ -1119,7 +1131,7 @@ class Task(swarming_retry_api.TriggeredTask):
                 attempt.logs[output_name] = test_results.get_output(output_path)
         already_symbolized = {log.name for log in to_process}
         test_logs_to_symbolize: dict[Path, None] = {
-            test_results.results_dir / log: None
+            test_results_dir / log: None
             for log in failure_mode_logs
             if (
                 log not in already_symbolized
@@ -1147,9 +1159,7 @@ class Task(swarming_retry_api.TriggeredTask):
                         # logs (such as the task output file, syslog, or serial
                         # log) which were already symbolized along with other
                         # invocation-level logs.
-                        test_logs_to_symbolize[
-                            test_results.results_dir / output_file
-                        ] = None
+                        test_logs_to_symbolize[test_results_dir / output_file] = None
                     if (
                         is_presented
                         and task_failed_test_count <= MAX_FAILING_TESTS_PER_TASK
@@ -1190,17 +1200,20 @@ class Task(swarming_retry_api.TriggeredTask):
 
     def present_attempt(
         self,
-        _: recipe_api.StepPresentation,
+        task_step_presentation: recipe_api.StepPresentation,
         attempt: swarming_retry_api.Attempt,
         category: str | None = None,
+        **kwargs: Any,
     ) -> None:
         """Present an Attempt when summarizing results at the end of the run.
 
         Args:
+          task_step_presentation (StepPresentation): step presentation for the task
           attempt (Attempt): the Attempt to present
           category (str): the group of tasks ('passes', 'failures', or
             'flakes') that this attempt should be presented under
         """
+        del task_step_presentation, kwargs  # Unused.
         show_failures_in_red = True
 
         # The 'passes' category includes all attempts of all tasks that
@@ -1363,6 +1376,7 @@ class TestingApi(recipe_api.RecipeApi):
             if relative_path.startswith(
                 self.m.testing_requests.TEST_RESULTS_DIR_NAME + "/"
             ):
+                assert task_result.output_dir is not None
                 test_results_path = str(
                     task_result.output_dir.joinpath(
                         self.m.testing_requests.TEST_RESULTS_DIR_NAME
@@ -1777,7 +1791,7 @@ class TestingApi(recipe_api.RecipeApi):
     def passed_test_msg(
         self,
         results: Sequence[FuchsiaTestResults],
-        tasks: Sequence[swarming_retry_api.Task],
+        tasks: Sequence[swarming_retry_api.TaskTracker],
     ) -> str:
         """Returns a summary of passed and flaky tests for a list of FuchsiaTestResults.
 
@@ -2113,6 +2127,7 @@ class TestingApi(recipe_api.RecipeApi):
         for boot_idx, test_results in enumerate(all_results):
             boot_dir = by_boot_dir / f"boot{boot_idx:06}"
             for rel_path in test_results.perf_files:
+                assert isinstance(test_results.results_dir, Path)
                 tree.register_link(
                     test_results.results_dir / rel_path,
                     boot_dir / rel_path,
