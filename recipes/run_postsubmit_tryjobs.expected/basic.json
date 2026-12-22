@@ -308,7 +308,7 @@
       }
     },
     "name": "collect postsubmit builds build_only_canary.wait",
-    "timeout": 86400.0,
+    "timeout": 86400,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]
@@ -608,7 +608,7 @@
       }
     },
     "name": "collect postsubmit builds others.wait",
-    "timeout": 86400.0,
+    "timeout": 86400,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@"
     ]

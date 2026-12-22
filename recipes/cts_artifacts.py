@@ -10,9 +10,9 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.cts_artifacts import InputProperties
 
@@ -85,9 +85,12 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         fint_params_path=props.fint_params_path,
         sdk_id=sdk_id,
     )
+    assert build_results is not None
 
     artifacts_file_path = build_results.ctf_artifacts_file_path
-    artifact_file_directory = api.path.dirname(artifacts_file_path)
+    artifact_file_directory = cast(
+        config_types.Path, api.path.dirname(artifacts_file_path)
+    )
     assert build_results.ctf_artifacts
 
     api.cipd_util.upload_package(

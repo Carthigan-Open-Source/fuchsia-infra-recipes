@@ -89,7 +89,7 @@ def schedule_collect_display(
     )
     collected_builds = api.buildbucket.collect_builds(
         build_ids=[b.id for b in scheduled_builds],
-        timeout=datetime.timedelta(hours=24),
+        timeout=int(datetime.timedelta(hours=24).total_seconds()),
         fields=api.buildbucket.DEFAULT_FIELDS.union({"summary_markdown"}),
         step_name=f"collect postsubmit builds {step_suffix}",
     )

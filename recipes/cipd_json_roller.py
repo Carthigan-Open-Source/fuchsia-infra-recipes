@@ -123,9 +123,11 @@ def roll_ensure_files(
                 presentation.step_text = "autoroll disabled by roller metadata"
                 continue
         with api.step.nest(f"ensure {ensure_file_relpath} is {metadata.ref}"):
-            packages = api.cipd_ensure.get_packages(
-                "get packages",
-                ensure_file,
+            packages = list(
+                api.cipd_ensure.get_packages(
+                    "get packages",
+                    ensure_file,
+                )
             )
             platforms = api.cipd_ensure.get_platforms(
                 "get platforms",

@@ -34,7 +34,7 @@ from __future__ import annotations
 
 from collections.abc import Generator, Iterable, Mapping
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
 
 from google.protobuf import json_format as jsonpb
 
@@ -146,7 +146,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
     if release_version := api.release.ref_to_release_version(
         ref="HEAD", repo_path=checkout_dir
     ):
-        env["RELEASE_VERSION"] = release_version
+        env["RELEASE_VERSION"] = str(release_version)
 
     # We need to tell bazel not to attempt to find a local cc toolchain. If
     # we don't it will try to configure one based off of the local gcc. We
@@ -200,7 +200,9 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
                 "starlark",
             ],
             stdout=api.raw_io.output_text(),
-            step_test_data=lambda: api.raw_io.test_api.stream_output_text(
+            step_test_data=lambda: cast(
+                recipe_test_api.RecipeTestApi, api.raw_io.test_api
+            ).stream_output_text(
                 "builder_manifest.json",
             ),
         )
@@ -315,7 +317,7 @@ def create_task_requests(
         # TODO(fxbug.dev/106189): Pass `include=True` to `wrap()` so it creates
         # a sub-invocation for each task. This will require granting the task
         # service account permission to create new ResultDB invocations.
-        cmd = api.resultdb.wrap(list(test_group.command))
+        cmd = cast(list[str], api.resultdb.wrap(list(test_group.command)))
 
         request = (
             api.swarming.task_request()
@@ -370,7 +372,7 @@ class Task(swarming_retry_api.TriggeredTask):
         attempt: swarming_retry_api.Attempt,
         **kwargs: Any,
     ) -> None:
-        if attempt.result.cas_outputs:
+        if attempt.result is not None and attempt.result.cas_outputs:
             task_step_presentation.links["test artifacts"] = (
                 attempt.result.cas_outputs.url
             )
@@ -392,7 +394,7 @@ def GenTests(api: TEST_DEPS) -> Generator[recipe_test_api.TestData, None, None]:
 
     def cipd_manifest_data(
         files: Mapping[str, str] | None = None,
-    ) -> recipe_test_api.TestData:
+    ) -> recipe_test_api.StepTestData:
         if not files:
             files = {"local/foo/bar": "package/foobar"}
         return api.proto.output(
@@ -538,7 +540,7 @@ def GenTests(api: TEST_DEPS) -> Generator[recipe_test_api.TestData, None, None]:
                             name="group1",
                             command=["run-tests", "--verbose"],
                             exec_dir="path/to/exec/dir",
-                            scheduling_dimensions=[("foo", "bar")],
+                            scheduling_dimensions={"foo": "bar"},
                             # The first file should be ignored since its entire
                             # directory is included.
                             runfiles=["some/runtime/dep", "some/runtime"],
@@ -577,7 +579,7 @@ def GenTests(api: TEST_DEPS) -> Generator[recipe_test_api.TestData, None, None]:
                             name="group1",
                             command=["run-tests", "--verbose"],
                             exec_dir="path/to/exec/dir",
-                            scheduling_dimensions=[("foo", "bar")],
+                            scheduling_dimensions={"foo": "bar"},
                             # The first file should be ignored since its entire
                             # directory is included.
                             runfiles=["some/runtime/dep", "some/runtime"],

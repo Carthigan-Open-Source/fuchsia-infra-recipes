@@ -386,7 +386,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     ) -> recipe_test_api.TestData:
         return api.jiri.read_manifest_element(
             element_name=element_name,
-            test_output=output,
+            test_output=dict(output),
         )
 
     def resolve_roll_data(

@@ -8,7 +8,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.lockfile import InputProperties
 
@@ -71,9 +71,9 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
 
         # Assumes that the lockfile is in the same Jiri project as the lockfile
         # script.
-        with api.context(
-            cwd=api.path.cast_to_path(api.path.dirname(lockfile_script_path))
-        ):
+        lockfile_script_dir = api.path.dirname(lockfile_script_path)
+        assert isinstance(lockfile_script_dir, config_types.Path)
+        with api.context(cwd=lockfile_script_dir):
             diff = api.git.diff().stdout.strip()
 
         if diff:

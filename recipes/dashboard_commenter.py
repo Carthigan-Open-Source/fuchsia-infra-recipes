@@ -61,7 +61,7 @@ def RunSteps(api: DEPS) -> None:
     api.gerrit.set_review(
         "add dashboard link in new comment",
         change_id=gerrit_change.change,
-        revision=gerrit_change.patchset,
+        revision=str(gerrit_change.patchset),
         host=gerrit_change.host,
         message=comment,
         notify="NONE",

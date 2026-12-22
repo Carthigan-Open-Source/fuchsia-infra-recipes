@@ -111,6 +111,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
             fint_params_path=props.fint_params_path,
             incremental=props.incremental_build,
         )
+        assert build_results is not None
         with api.context(cwd=checkout.root_dir):
             check_metadata(api, checkout)
         project_dirs = ["."] + list(props.additional_shac_project_dirs)

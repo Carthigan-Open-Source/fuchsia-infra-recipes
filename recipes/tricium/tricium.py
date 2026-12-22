@@ -8,7 +8,7 @@ from __future__ import annotations
 import functools
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
 
@@ -170,7 +170,10 @@ def filter_by_git_attrs(api: DEPS, paths: Sequence[str]) -> list[str]:
             # Use functools.partial instead of a lambda to avoid Pylint's
             # cell-var-from-loop warning.
             step_test_data=functools.partial(
-                api.raw_io.test_api.stream_output_text, mock_output
+                cast(
+                    recipe_test_api.RecipeTestApi, api.raw_io.test_api
+                ).stream_output_text,
+                mock_output,
             ),
         )
         raw_records = step.stdout.strip("\0").split("\0")
@@ -214,7 +217,7 @@ index e684c1e..a76a10e 100644
         cipd_packages: Sequence[Mapping[str, str]] = (),
         **kwargs: Any,
     ) -> recipe_test_api.TestData:
-        defaults = dict(
+        defaults: dict[str, Any] = dict(
             manifest="flower",
             remote="https://fuchsia.googlesource.com/integration",
         )

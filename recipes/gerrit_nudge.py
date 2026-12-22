@@ -8,7 +8,7 @@ from __future__ import annotations
 import datetime
 from collections.abc import Iterator
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
 
 from recipe_engine import recipe_api, recipe_test_api
 
@@ -117,7 +117,7 @@ def get_eligible_changes_with_messages(
         host=gerrit_host,
         max_attempts=3,
         timeout=datetime.timedelta(seconds=120),
-        test_data=api.json.test_api.output([]),
+        test_data=cast(recipe_test_api.RecipeTestApi, api.json.test_api).output([]),
     ).json.output
 
 

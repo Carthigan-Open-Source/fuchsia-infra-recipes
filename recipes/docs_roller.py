@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
+from typing import cast
 
 from recipe_engine import config_types, recipe_api, recipe_test_api
 
@@ -122,7 +123,9 @@ def gn_args_json(
         # api.json instead of api.raw_io is an easy way to make the JSON
         # contents available in the logs for the step.
         stdout=api.json.output(leak_to=path),
-        step_test_data=lambda: api.json.test_api.output_stream({}),
+        step_test_data=lambda: cast(
+            recipe_test_api.RecipeTestApi, api.json.test_api
+        ).output_stream({}),
     )
     return path
 

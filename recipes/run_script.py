@@ -8,6 +8,7 @@ from __future__ import annotations
 import datetime
 from collections.abc import Iterator
 from dataclasses import dataclass
+from typing import Any
 
 from recipe_engine import config_types, post_process, recipe_api, recipe_test_api
 
@@ -124,7 +125,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
 
     tempdir = api.path.mkdtemp()
     commit_msg_file = tempdir / "commit_message.txt"
-    env = {COMMIT_MESSAGE_FILE_ENV: commit_msg_file}
+    env = {COMMIT_MESSAGE_FILE_ENV: str(commit_msg_file)}
     with api.context(cwd=checkout_dir, env=env):
         script_configs = []
         if props.script_configs:
@@ -163,7 +164,7 @@ def process_script(
     props: InputProperties,
     checkout_dir: config_types.Path,
 ) -> None:
-    cmd = [checkout_dir / script_config.script]
+    cmd: list[str | config_types.Path] = [checkout_dir / script_config.script]
 
     cmd.extend(script_config.script_args)
     if props.extra_downstream_tests:
@@ -173,6 +174,7 @@ def process_script(
         # future we should consider moving this to a separate recipe.
         cmd.extend(["--extra-tests", ",".join(props.extra_downstream_tests)])
 
+    cipd_yaml_manifest: config_types.Path | None = None
     if script_config.upload_to_cipd:
         # Script must emit a newline-separated txt file of CIPD yaml paths,
         # e.g. "/path/to/foo.yaml\n/path/to/bar.yaml" relative to the
@@ -195,7 +197,7 @@ def process_script(
         timeout=script_timeout,
     )
 
-    if script_config.upload_to_cipd:
+    if cipd_yaml_manifest is not None:
         upload_to_cipd(
             api,
             checkout_dir,
@@ -221,6 +223,7 @@ def upload_to_cipd(
         use_json_cipd_yaml_manifest (bool): If True, read the script-generated
           CIPD .yaml manifest as JSON.
     """
+    cipd_yaml_metadata: list[dict[str, Any]]
     if use_json_cipd_yaml_manifest:
         # The modern JSON format is an array of objects each describing a path
         # to a CIPD yaml file and optionally, additional refs and/or tags to

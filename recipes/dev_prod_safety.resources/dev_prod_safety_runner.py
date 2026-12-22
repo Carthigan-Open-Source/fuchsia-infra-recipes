@@ -26,6 +26,7 @@ import html
 import json
 import urllib.parse
 from collections.abc import Callable, Sequence
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -240,7 +241,7 @@ def group_shared_failures(detail: pd.DataFrame, anomalies: list[dict]) -> list[d
         validate="one_to_one",
     )
     by_key = {tuple(a[k] for k in ANOMALY_KEY): a for a in anomalies}
-    groups = []
+    groups: list[dict[str, Any]] = []
     for _, g in rows.groupby(SHARED_FAILURE_KEY, dropna=False, sort=False):
         if len(g) < MIN_SHARED_FAILURE_TESTS:
             continue

@@ -8,7 +8,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
 
 from recipe_engine import config_types, post_process, recipe_api, recipe_test_api
 
@@ -196,7 +196,9 @@ def read_module_pin(
             f"read module pin for {repo_name}",
             [buildozer, "-output_json", "print remote commit", module_target],
             stdout=api.json.output(),
-            step_test_data=lambda: api.json.test_api.output_stream({}),
+            step_test_data=lambda: cast(
+                recipe_test_api.RecipeTestApi, api.json.test_api
+            ).output_stream({}),
         ).stdout
     records = print_output.get("records", ())
     fields = records[0].get("fields", ()) if len(records) == 1 else ()
