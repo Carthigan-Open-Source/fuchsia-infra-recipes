@@ -28,7 +28,7 @@ from PB.recipe_modules.fuchsia.recipe_testing import (
 )
 
 if TYPE_CHECKING:
-    from . import DEPS
+    from . import DEPS, TEST_API
 
 
 class Build:
@@ -86,6 +86,7 @@ class RecipeTestingApi(recipe_api.RecipeApi):
     """API for running tests and processing test results."""
 
     m: DEPS
+    test_api: TEST_API
 
     _recipe_depth: int
     enabled: bool

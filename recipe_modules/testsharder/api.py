@@ -20,7 +20,7 @@ from typing import TYPE_CHECKING, Any
 from recipe_engine import config_types, recipe_api
 
 if TYPE_CHECKING:
-    from . import DEPS
+    from . import DEPS, TEST_API
 
 
 TESTSHARDER_STATS_PROPERTY = "testsharder_stats"
@@ -212,6 +212,7 @@ class TestsharderApi(recipe_api.RecipeApi):
     """
 
     m: DEPS
+    test_api: TEST_API
 
     Shard = Shard
     TestModifier = TestModifier

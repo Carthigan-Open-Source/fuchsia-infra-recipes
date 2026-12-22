@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Any
 from recipe_engine import recipe_api, step_data
 
 if TYPE_CHECKING:
-    from . import DEPS
+    from . import DEPS, TEST_API
 
 
 class GitilesError(recipe_api.InfraFailure):
@@ -21,6 +21,7 @@ class GitilesApi(recipe_api.RecipeApi):
     """Module for polling a Git repository using the Gitiles web interface."""
 
     m: DEPS
+    test_api: TEST_API
 
     GitilesError = GitilesError
 

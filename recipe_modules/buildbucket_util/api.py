@@ -23,7 +23,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
 from RECIPE_MODULES.fuchsia.utils import pluralize
 
 if TYPE_CHECKING:
-    from . import DEPS
+    from . import DEPS, TEST_API
 
 DEFAULT_SEARCH_TIMEOUT = datetime.timedelta(minutes=5)
 
@@ -32,6 +32,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
     """Module for high-level buildbucket utilities specific to Fuchsia infra."""
 
     m: DEPS
+    test_api: TEST_API
 
     # The maximum number of bytes allowed in a Buildbucket build's summary
     # markdown.

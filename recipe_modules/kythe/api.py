@@ -10,13 +10,14 @@ from typing import TYPE_CHECKING, Any
 from recipe_engine import config_types, recipe_api
 
 if TYPE_CHECKING:
-    from . import DEPS
+    from . import DEPS, TEST_API
 
 
 class KytheApi(recipe_api.RecipeApi):
     """KytheApi provides support for extracting and uploading KZIPs using Kythe tools."""
 
     m: DEPS
+    test_api: TEST_API
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)

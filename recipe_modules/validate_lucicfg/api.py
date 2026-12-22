@@ -23,7 +23,7 @@ from RECIPE_MODULES.fuchsia.validate_lucicfg.test_api import (
 )
 
 if TYPE_CHECKING:
-    from . import DEPS
+    from . import DEPS, TEST_API
 
 # lucicfg version used when the `lucicfg_ensure_file` option is not set.
 # TODO(olivernewman): Convert each repository that uses this recipe to declare a
@@ -37,6 +37,7 @@ class ValidateLucicfgApi(recipe_api.RecipeApi):
     """Module for polling, parsing, and validating luci config files."""
 
     m: DEPS
+    test_api: TEST_API
 
     NEW_BUILDERS_IN_CQ_MSG = NEW_BUILDERS_IN_CQ_MSG
     CQ_BUILDERS_DELETED_MSG = CQ_BUILDERS_DELETED_MSG

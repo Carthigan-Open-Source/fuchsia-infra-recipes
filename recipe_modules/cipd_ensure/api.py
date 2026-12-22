@@ -14,13 +14,14 @@ from recipe_engine import config_types, recipe_api
 from PB.infra.roller_metadata import RollerMetadata
 
 if TYPE_CHECKING:
-    from . import DEPS
+    from . import DEPS, TEST_API
 
 
 class CIPDEnsureApi(recipe_api.RecipeApi):
     """APIs for CIPD ensure files."""
 
     m: DEPS
+    test_api: TEST_API
 
     OS_RE = re.compile(r"\${os=?([^}]*)}")
     ARCH_RE = re.compile(r"\${arch=?(.*)}")

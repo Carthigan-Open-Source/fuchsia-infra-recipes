@@ -15,7 +15,7 @@ from recipe_engine import recipe_api
 from RECIPE_MODULES.fuchsia.utils import pluralize
 
 if TYPE_CHECKING:
-    from . import DEPS
+    from . import DEPS, TEST_API
 
 # A newline is required between the divider and the real footers. Otherwise the
 # divider will be in the last paragraph of the commit message, which will break
@@ -63,6 +63,7 @@ class RollCommitMessageApi(recipe_api.RecipeApi):
     """RollCommitMessageApi provides logic for roller recipes."""
 
     m: DEPS
+    test_api: TEST_API
 
     BaseRoll = BaseRoll
 

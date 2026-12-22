@@ -12,13 +12,14 @@ from recipe_engine import config_types, recipe_api, step_data
 from PB.recipe_modules.fuchsia.fxt.options import Options
 
 if TYPE_CHECKING:
-    from . import DEPS
+    from . import DEPS, TEST_API
 
 
 class FxtApi(recipe_api.RecipeApi):
     """APIs for the Fuchsia external tests client."""
 
     m: DEPS
+    test_api: TEST_API
 
     Options = Options
 

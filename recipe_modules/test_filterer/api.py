@@ -17,7 +17,7 @@ from RECIPE_MODULES.fuchsia.testsharder.api import Shard
 from RECIPE_MODULES.recipe_engine.swarming.api import TaskRequest
 
 if TYPE_CHECKING:
-    from . import DEPS
+    from . import DEPS, TEST_API
 
 
 @dataclass
@@ -38,6 +38,7 @@ class TestFiltererApi(recipe_api.RecipeApi):
     """API for interacting with the cmd line tool for presubmit retries."""
 
     m: DEPS
+    test_api: TEST_API
 
     def _convert_task_requests_to_jsonish(
         self, task_requests: Iterable[TaskRequest]

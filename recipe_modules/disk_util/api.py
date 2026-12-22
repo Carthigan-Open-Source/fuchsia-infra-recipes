@@ -10,13 +10,14 @@ from recipe_engine import recipe_api
 from recipe_engine.config_types import Path
 
 if TYPE_CHECKING:
-    from . import DEPS
+    from . import DEPS, TEST_API
 
 
 class DiskUtilApi(recipe_api.RecipeApi):
     """Module for querying and recording disk usage metrics across builds."""
 
     m: DEPS
+    test_api: TEST_API
 
     def record_usage(
         self,

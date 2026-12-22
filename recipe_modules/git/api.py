@@ -18,7 +18,7 @@ from recipe_engine import config_types, recipe_api, recipe_test_api, step_data
 from PB.recipe_modules.fuchsia.git.properties import InputProperties
 
 if TYPE_CHECKING:
-    from . import DEPS
+    from . import DEPS, TEST_API
 
 
 class Author(TypedDict):
@@ -37,6 +37,7 @@ class GitApi(recipe_api.RecipeApi):
     """GitApi provides support for Git."""
 
     m: DEPS
+    test_api: TEST_API
 
     LOCAL_OPERATION_TIMEOUT = datetime.timedelta(minutes=5)
     REMOTE_OPERATION_TIMEOUT = datetime.timedelta(minutes=10)

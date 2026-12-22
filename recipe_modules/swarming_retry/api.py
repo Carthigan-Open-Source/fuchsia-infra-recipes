@@ -19,7 +19,7 @@ from RECIPE_MODULES.fuchsia.utils import pluralize
 from RECIPE_MODULES.recipe_engine.swarming import api as swarming_api
 
 if TYPE_CHECKING:
-    from . import DEPS
+    from . import DEPS, TEST_API
 
 DEFAULT_MAX_ATTEMPTS = 2
 
@@ -433,6 +433,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     """Launch and retry swarming jobs until they pass or we hit max attempts."""
 
     m: DEPS
+    test_api: TEST_API
 
     Task = Task
     TriggeredTask = TriggeredTask

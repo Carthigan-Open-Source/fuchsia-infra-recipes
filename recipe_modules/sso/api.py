@@ -14,13 +14,14 @@ from recipe_engine import recipe_api
 from PB.recipe_modules.fuchsia.sso.properties import InputProperties
 
 if TYPE_CHECKING:
-    from . import DEPS
+    from . import DEPS, TEST_API
 
 
 class SSOApi(recipe_api.RecipeApi):
     """API for SSO utility functions."""
 
     m: DEPS
+    test_api: TEST_API
 
     def __init__(self, props: InputProperties, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)

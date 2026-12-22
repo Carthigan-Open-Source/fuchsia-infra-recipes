@@ -27,7 +27,7 @@ from RECIPE_MODULES.fuchsia.utils import nice_duration, pluralize
 from RECIPE_MODULES.recipe_engine.swarming import api as swarming_api
 
 if TYPE_CHECKING:
-    from . import DEPS
+    from . import DEPS, TEST_API
 
 # Name of the file produced by a testing task that contains results and outputs
 # of the tests that were run.
@@ -1285,6 +1285,7 @@ class TestingApi(recipe_api.RecipeApi):
     """API for running tests and processing test results."""
 
     m: DEPS
+    test_api: TEST_API
 
     FuchsiaTestResults = FuchsiaTestResults
 

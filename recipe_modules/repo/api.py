@@ -10,13 +10,14 @@ from typing import TYPE_CHECKING, Any
 from recipe_engine import config_types, recipe_api, step_data
 
 if TYPE_CHECKING:
-    from . import DEPS
+    from . import DEPS, TEST_API
 
 
 class RepoApi(recipe_api.RecipeApi):
     """APIs for invoking the repo tool."""
 
     m: DEPS
+    test_api: TEST_API
 
     def checkout_from_build_input(
         self,

@@ -24,7 +24,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
 from RECIPE_MODULES.fuchsia.utils import pluralize
 
 if TYPE_CHECKING:
-    from . import DEPS
+    from . import DEPS, TEST_API
 
 # As of 2021-10-19, the `api.buildbucket.collect()` timeout defaults to
 # something too short. We never want subbuild collection to timeout; we'd rather
@@ -94,6 +94,7 @@ class SubbuildApi(recipe_api.RecipeApi):
     """API for launching subbuilds and collecting the results."""
 
     m: DEPS
+    test_api: TEST_API
 
     SubbuildResult = SubbuildResult
 

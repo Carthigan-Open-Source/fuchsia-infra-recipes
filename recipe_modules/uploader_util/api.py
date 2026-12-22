@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, NamedTuple
 from recipe_engine import config_types, recipe_api
 
 if TYPE_CHECKING:
-    from . import DEPS
+    from . import DEPS, TEST_API
 
 
 class UploaderRevisionResult(NamedTuple):
@@ -21,6 +21,7 @@ class UploaderUtilApi(recipe_api.RecipeApi):
     """Utilities for orchestrating CIPD uploader recipes."""
 
     m: DEPS
+    test_api: TEST_API
 
     def prepare_checkout(
         self,

@@ -36,7 +36,7 @@ from RECIPE_MODULES.fuchsia.tree_status import api as tree_status_api
 from RECIPE_MODULES.fuchsia.utils import pluralize
 
 if TYPE_CHECKING:
-    from . import DEPS
+    from . import DEPS, TEST_API
 
 # Timeout for Gerrit API operations.
 GERRIT_TIMEOUT = datetime.timedelta(minutes=2)
@@ -157,6 +157,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
     """
 
     m: DEPS
+    test_api: TEST_API
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)

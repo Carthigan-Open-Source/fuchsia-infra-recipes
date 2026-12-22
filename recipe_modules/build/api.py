@@ -36,7 +36,7 @@ from RECIPE_MODULES.fuchsia.checkout.api import FuchsiaCheckoutResults
 from .orchestration_inputs import TestOrchestrationInputs
 
 if TYPE_CHECKING:
-    from . import DEPS
+    from . import DEPS, TEST_API
 
 # `fint set` and `main_build.py`, respectively, will write these files to the
 # artifact directory specified by the context spec.
@@ -1212,6 +1212,7 @@ class FuchsiaBuildApi(recipe_api.RecipeApi):
     """APIs for building Fuchsia."""
 
     m: DEPS
+    test_api: TEST_API
 
     # Name of the top-level nest step created by `with_options()` that contains
     # all of the other build steps. Can be used by orchestrator recipes to

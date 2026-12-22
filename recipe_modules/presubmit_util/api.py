@@ -19,13 +19,14 @@ from PB.recipe_modules.fuchsia.presubmit_util.options import DownstreamProject, 
 from RECIPE_MODULES.fuchsia.utils import nice_duration, pluralize
 
 if TYPE_CHECKING:
-    from . import DEPS
+    from . import DEPS, TEST_API
 
 
 class PresubmitUtilApi(recipe_api.RecipeApi):
     """APIs for running presubmit tests in external projects."""
 
     m: DEPS
+    test_api: TEST_API
 
     Options = Options
 

@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Any
 from recipe_engine import config_types, recipe_api, step_data
 
 if TYPE_CHECKING:
-    from . import DEPS
+    from . import DEPS, TEST_API
 
 # The format used for the "date" field in HTTP responses from requests to the
 # tree status page.
@@ -60,6 +60,7 @@ class TreeStatus:
 
 class TreeStatusApi(recipe_api.RecipeApi):
     m: DEPS
+    test_api: TEST_API
 
     TreeStatus = TreeStatus
 

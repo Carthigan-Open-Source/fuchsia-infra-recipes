@@ -16,7 +16,7 @@ from PB.recipe_engine import result as result_pb
 from PB.recipe_modules.fuchsia.cipd_upload_audit.options import Options
 
 if TYPE_CHECKING:
-    from . import DEPS
+    from . import DEPS, TEST_API
 
 MAX_AGE_DAYS = 90
 MAX_ERROR_RATIO = 0.1
@@ -132,6 +132,7 @@ class CipdUploadAuditApi(recipe_api.RecipeApi):
     """
 
     m: DEPS
+    test_api: TEST_API
 
     def __call__(self, opts: Options) -> Audit:
         """Scans the configured prefixes and compares with the previous run."""

@@ -21,7 +21,7 @@ if TYPE_CHECKING:
     from RECIPE_MODULES.fuchsia.build import api as build_api
     from RECIPE_MODULES.fuchsia.testsharder import api as testsharder_api
 
-    from . import DEPS
+    from . import DEPS, TEST_API
 
 # The path to the botanist config on the host.
 BOTANIST_DEVICE_CONFIG = "/etc/botanist/config.json"
@@ -39,6 +39,7 @@ class TestingRequestsApi(recipe_api.RecipeApi):
     """APIs for constructing Swarming task requests to test Fuchsia."""
 
     m: DEPS
+    test_api: TEST_API
 
     SNAPSHOT_NAME = "snapshot.zip"
     SERIAL_LOG_DIR = "serial_logs"
