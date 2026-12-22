@@ -15,7 +15,7 @@ class BuildbucketUtilTestApi(recipe_test_api.RecipeTestApi):
     # Exposed for use in examples
     MAX_SUMMARY_SIZE = BuildbucketUtilApi.MAX_SUMMARY_SIZE
 
-    def test(
+    def test(  # pyrefly: ignore[bad-override]
         self,
         name: str,
         *args: Any,

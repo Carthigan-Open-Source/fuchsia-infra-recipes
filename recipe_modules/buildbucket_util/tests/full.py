@@ -155,7 +155,7 @@ def RunSteps(api: DEPS) -> None:
 
     if api.properties.get("test_tryjob_helpers"):
         # Test trigger_tryjobs
-        api.buildbucket_util.trigger_tryjobs(
+        build_ids = api.buildbucket_util.trigger_tryjobs(
             step_name="trigger tryjobs",
             builders=["fuchsia/try/fuchsia-coverage"],
             gerrit_change=common_pb2.GerritChange(
@@ -165,9 +165,10 @@ def RunSteps(api: DEPS) -> None:
                 patchset=3,
             ),
         )
+        assert build_ids == ["123456789"], build_ids
 
         # Test trigger_tryjobs with BuilderID
-        api.buildbucket_util.trigger_tryjobs(
+        build_ids = api.buildbucket_util.trigger_tryjobs(
             step_name="trigger tryjobs with builder id",
             builders=[
                 builder_common_pb2.BuilderID(
@@ -177,12 +178,14 @@ def RunSteps(api: DEPS) -> None:
                 )
             ],
         )
+        assert build_ids == ["123456789"], build_ids
 
         # Test trigger_tryjobs with empty builders
-        api.buildbucket_util.trigger_tryjobs(
+        build_ids = api.buildbucket_util.trigger_tryjobs(
             step_name="trigger tryjobs empty",
             builders=[],
         )
+        assert build_ids == [], build_ids
 
         # Test trigger_tryjobs with invalid builder string
         try:
