@@ -387,7 +387,8 @@ class Task:
         assert attempt.task_ui_link is not None
         name = f"{attempt.name} ({'pass' if attempt.success else 'fail'})"
         task_step_presentation.links[name] = attempt.task_ui_link
-        task_step_presentation.links[str(attempt.bot_id)] = str(attempt.bot_ui_link)
+        if attempt.bot_id and attempt.bot_ui_link:
+            task_step_presentation.links[attempt.bot_id] = attempt.bot_ui_link
 
     @abc.abstractmethod
     def launch(self, priority_boost_amount: int) -> Attempt:
