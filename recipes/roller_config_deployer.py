@@ -10,6 +10,10 @@ from urllib.parse import urlparse
 
 from recipe_engine import recipe_api, recipe_test_api
 
+from PB.go.chromium.org.luci.buildbucket.proto import (
+    build as build_pb2,
+    common as common_pb2,
+)
 from PB.recipe_engine import result as result_pb2
 from PB.recipes.fuchsia.roller_config_deployer import InputProperties
 
@@ -85,6 +89,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
         path_to_roller_config = triggering_repo_dir / "rollers.textproto"
         parsed_url = urlparse(repo)
         host = parsed_url.hostname
+        assert host is not None
         project = parsed_url.path.replace("/", "", 1)
         relative_output_path = repos_json_dict.setdefault(
             repo, api.path.join(host, project.replace("/", "-"), "rollers.json")
@@ -137,14 +142,14 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             api.path.start_dir.joinpath("fuchsia-fuchsia", "rollers.textproto")
         )
         + api.buildbucket.simulated_get(
-            {
-                "input": {
-                    "gitiles_commit": {
-                        "host": "fuchsia.googlesource.com",
-                        "project": "fuchsia",
-                    }
-                }
-            }
+            build_pb2.Build(
+                input=build_pb2.Build.Input(
+                    gitiles_commit=common_pb2.GitilesCommit(
+                        host="fuchsia.googlesource.com",
+                        project="fuchsia",
+                    )
+                )
+            )
         )
     )
 
@@ -157,14 +162,14 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             api.path.start_dir.joinpath("fuchsia-fuchsia", "rollers.textproto")
         )
         + api.buildbucket.simulated_get(
-            {
-                "input": {
-                    "gitiles_commit": {
-                        "host": "fuchsia.googlesource.com",
-                        "project": "fuchsia",
-                    }
-                }
-            }
+            build_pb2.Build(
+                input=build_pb2.Build.Input(
+                    gitiles_commit=common_pb2.GitilesCommit(
+                        host="fuchsia.googlesource.com",
+                        project="fuchsia",
+                    )
+                )
+            )
         )
     )
 
@@ -179,14 +184,14 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + api.auto_roller.success()
         + api.buildbucket.simulated_get(
-            {
-                "input": {
-                    "gitiles_commit": {
-                        "host": "fuchsia.googlesource.com",
-                        "project": "fuchsia",
-                    }
-                }
-            }
+            build_pb2.Build(
+                input=build_pb2.Build.Input(
+                    gitiles_commit=common_pb2.GitilesCommit(
+                        host="fuchsia.googlesource.com",
+                        project="fuchsia",
+                    )
+                )
+            )
         )
     )
 
