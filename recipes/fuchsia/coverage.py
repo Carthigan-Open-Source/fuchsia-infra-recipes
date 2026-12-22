@@ -24,7 +24,7 @@ from __future__ import annotations
 
 from collections.abc import Collection, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
 from urllib.parse import urlparse
 
 from google.protobuf import json_format, struct_pb2
@@ -144,6 +144,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
     # Collect non-fatal errors here to return at the end.
     errors = []
 
+    builder_names: Collection[str] = ()
     if not props.child_build_ids:
         with api.step.nest("get builders to launch") as pres:
             # For CTF coverage, we don't care about the changed files and always
@@ -294,7 +295,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
                 api.artifacts.gcs_bucket = get_output_property(
                     build, "artifact_gcs_bucket"
                 )
-                api.artifacts.namespace = build.id
+                api.artifacts.namespace = str(build.id)
                 api.artifacts.download(
                     "get build-ids.json",
                     "build-ids.json",
@@ -337,6 +338,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
                 for result in results:
                     if not result.success:
                         continue
+                    assert result.name is not None
                     with api.step.nest(
                         f"process result for {api.testing.shard_name_from_task(result.name)}"
                     ):
@@ -427,9 +429,9 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
                     rebased_revision = api.git.rev_parse(
                         "HEAD",
                         step_name="get rebased revision",
-                        step_test_data=lambda: api.raw_io.test_api.stream_output_text(
-                            "rebased123"
-                        ),
+                        step_test_data=lambda: cast(
+                            raw_io_module.TEST_API, api.raw_io.test_api
+                        ).stream_output_text("rebased123"),
                     )
                     change_remote, change_ref = api.gerrit.resolve_change(gerrit_change)
                     api.git.fetch(
@@ -440,9 +442,9 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
                     unrebased_revision = api.git.rev_parse(
                         "FETCH_HEAD",
                         step_name="get unrebased revision",
-                        step_test_data=lambda: api.raw_io.test_api.stream_output_text(
-                            "unrebased456"
-                        ),
+                        step_test_data=lambda: cast(
+                            raw_io_module.TEST_API, api.raw_io.test_api
+                        ).stream_output_text("unrebased456"),
                     )
 
     with api.context(cwd=abs_build_dir):
@@ -576,10 +578,14 @@ def get_builds(
 
 def collect_builds(
     api: DEPS, build_ids: list[str], eager: bool = False
-) -> list[build_pb2.Build | None]:
+) -> list[build_pb2.Build]:
     with api.step.nest("collect builds"):
         builds = api.subbuild.collect(build_ids, eager=eager)
-        return [build.build_proto for build in builds.values()]
+        result: list[build_pb2.Build] = []
+        for build in builds.values():
+            assert build.build_proto is not None
+            result.append(build.build_proto)
+        return result
 
 
 def process_coverage(
@@ -623,6 +629,7 @@ def process_coverage(
             linkname=covargs_inputs_tree.root / f"llvm-profdata-{version}",
         )
 
+    build_id_dir: config_types.Path | None = None
     if use_authenticated_url:
         build_id_dir = api.path.mkdtemp("build-id") / ".build-id"
 
@@ -695,6 +702,7 @@ def process_coverage(
         )
         cmd.extend(["-symbol-server", debug_symbol_url])
     else:
+        assert build_id_dir is not None
         cmd.extend(["-build-id-dir", build_id_dir])
 
     for version_type, summaries in summary_files.items():
@@ -880,7 +888,7 @@ def builders_by_filetype(
         change_id=f"{gerrit_change.project}~{gerrit_change.change}",
         host=gerrit_change.host,
         query_params=["ALL_REVISIONS", "ALL_FILES"],
-        test_data=api.json.test_api.output(
+        test_data=cast(json_module.TEST_API, api.json.test_api).output(
             {
                 "branch": "main",
                 "revisions": {
