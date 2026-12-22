@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
 
@@ -96,7 +96,10 @@ def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
     project_path = checkout.project_path(props.manifest_project or props.project)
 
     with api.step.nest("resolve package platforms"), api.context(cwd=project_path):
-        unresolved_packages_by_manifest = props.packages_by_manifest
+        unresolved_packages_by_manifest: dict[str, list[str]] = {
+            manifest: [str(p) for p in packages]
+            for manifest, packages in props.packages_by_manifest.items()
+        }
         resolved_packages_by_manifest_pkg: dict[tuple[str, str], list[str]] = {}
 
         for manifest, packages in unresolved_packages_by_manifest.items():
@@ -304,9 +307,9 @@ def find_pinned_integration_mismatch(
                 name=f"current version of {pkg}",
                 element_type="package",
                 element_name=pkg,
-                step_test_data=lambda: api.json.test_api.output_stream(
-                    {"version": default_version}
-                ),
+                step_test_data=lambda: cast(
+                    json_module.TEST_API, api.json.test_api
+                ).output_stream({"version": default_version}),
             )
             current_version = element["version"]
             api.step.active_result.presentation.step_text = current_version
@@ -337,9 +340,9 @@ def manifest_up_to_date(api: DEPS, manifest: str, packages: Mapping[str, str]) -
             name=f"current version of {package}",
             element_type="package",
             element_name=package,
-            step_test_data=lambda: api.json.test_api.output_stream(
-                {"version": "git_revision:" + "e" * 40 + "," + "f" * 40}
-            ),
+            step_test_data=lambda: cast(
+                json_module.TEST_API, api.json.test_api
+            ).output_stream({"version": "git_revision:" + "e" * 40 + "," + "f" * 40}),
         )
         current_version = element["version"]
         if current_version != candidate_version:
