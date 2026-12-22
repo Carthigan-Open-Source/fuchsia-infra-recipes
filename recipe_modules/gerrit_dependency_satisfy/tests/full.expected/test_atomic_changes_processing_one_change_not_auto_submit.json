@@ -204,6 +204,7 @@
     "name": "other.change myProject~3965",
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@1@@@",
+      "@@@STEP_TEXT@missing auto-submit@@@",
       "@@@STEP_LINK@CL@https://other-review.googlesource.com/c/myProject/+/3965@@@",
       "@@@STEP_LINK@fuchsia:13532 (circular)@https://fuchsia-review.googlesource.com/c/myProject/+/13532@@@"
     ]

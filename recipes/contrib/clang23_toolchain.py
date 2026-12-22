@@ -375,9 +375,14 @@ def RunSteps(
                 target_triple, zlib_install_dir=zlib_install_dir_target
             )
 
-            opencsd_install_dir = target_dep_libs.opencsd.build(
-                target_triple,
-            )
+            opencsd_install_dir = None
+            # TODO(https://fxbug.dev/599411072): Re-enable OpenCSD on Windows
+            # once upstream OpenCSD fixes token pasting in
+            # trc_pkt_proc_etmv3.cpp.
+            if not target_platform.startswith("windows"):
+                opencsd_install_dir = target_dep_libs.opencsd.build(
+                    target_triple,
+                )
 
             if host_triple != target_triple:
                 host_dep_libs = api.toolchain_3p_libs(
@@ -431,7 +436,8 @@ def RunSteps(
         options.extend(bootstrap_api.curl_deps_flags(curl_install_dir))
         options.extend(bootstrap_api.openssl_deps_flags(boringssl_install_dir))
         options.extend(bootstrap_api.httplib_deps_flags(cpp_httplib_install_dir))
-        options.extend(bootstrap_api.opencsd_deps_flags(opencsd_install_dir))
+        if opencsd_install_dir:
+            options.extend(bootstrap_api.opencsd_deps_flags(opencsd_install_dir))
         options.append("-D{BOOTSTRAP_}CMAKE_FIND_PACKAGE_PREFER_CONFIG=ON")
 
         if not api.platform.is_win and host_triple == target_triple:
