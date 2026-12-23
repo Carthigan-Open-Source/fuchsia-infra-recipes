@@ -314,18 +314,19 @@ def gitiles_commit(remote: str, revision: str) -> common_pb2.GitilesCommit:
 
 
 def parse_gerrit_change(url: str) -> list[common_pb2.GerritChange]:
-    url = urlparse(url)
+    parsed = urlparse(url)
     # Prevent copy-pastes of *.git.corp.google.com URLs.
-    assert url.hostname.endswith(".googlesource.com"), (
-        f"malformed hostname {url.hostname!r}"
+    assert parsed.hostname and parsed.hostname.endswith(".googlesource.com"), (
+        f"malformed hostname {parsed.hostname!r}"
     )
     match = re.match(
-        r"^/c/(?P<project>[\w\-_/]+)/\+/(?P<change>\d+)/(?P<patchset>\d+)$", url.path
+        r"^/c/(?P<project>[\w\-_/]+)/\+/(?P<change>\d+)/(?P<patchset>\d+)$",
+        parsed.path,
     )
     assert match, "invalid change URL"
     return [
         common_pb2.GerritChange(
-            host=url.hostname,
+            host=parsed.hostname,
             project=match.group("project"),
             change=int(match.group("change")),
             patchset=int(match.group("patchset")),

@@ -15,7 +15,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
 from PB.recipe_modules.fuchsia.builder_state.properties import InputProperties
 
 if TYPE_CHECKING:
-    from . import DEPS
+    from . import DEPS, TEST_API
 
 
 class BuilderStateApi(recipe_api.RecipeApi):
@@ -26,6 +26,7 @@ class BuilderStateApi(recipe_api.RecipeApi):
     """
 
     m: DEPS
+    test_api: TEST_API
 
     def __init__(self, props: InputProperties, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)

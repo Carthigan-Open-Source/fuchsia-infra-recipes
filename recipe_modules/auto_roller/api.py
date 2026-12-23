@@ -28,7 +28,7 @@ from PB.recipe_modules.fuchsia.auto_roller.options import Options
 from RECIPE_MODULES.fuchsia.git import api as git_api
 
 if TYPE_CHECKING:
-    from . import DEPS
+    from . import DEPS, TEST_API
 
 DEFAULT_UPSTREAM_REF = "main"
 
@@ -328,6 +328,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
     """API for writing auto-roller recipes."""
 
     m: DEPS
+    test_api: TEST_API
 
     Options = Options
 

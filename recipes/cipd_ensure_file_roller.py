@@ -73,7 +73,11 @@ def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
 
     all_packages = []
     expanded_packages_by_ensure_file: dict[str, list[str]] = {}
-    for ensure_file, packages in props.packages_by_ensure_file.items():
+    packages_by_ensure_file: dict[str, list[str]] = {
+        ensure_file: [str(p) for p in packages]
+        for ensure_file, packages in props.packages_by_ensure_file.items()
+    }
+    for ensure_file, packages in packages_by_ensure_file.items():
         platforms = api.cipd_ensure.get_platforms(
             f"get platforms for {ensure_file}",
             ensure_file=checkout_dir / ensure_file,
@@ -94,7 +98,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
     )
     version = candidate_versions[0]
 
-    for ensure_file, packages in props.packages_by_ensure_file.items():
+    for ensure_file, packages in packages_by_ensure_file.items():
         api.cipd_util.check_uploader(
             expanded_packages_by_ensure_file[ensure_file],
             version,

@@ -49,4 +49,33 @@ message Options {
   // block CQ+2 quota takeovers. Intended only for fast/lightweight builders
   // such as static-checks that intentionally re-run fresh on FULL_RUN.
   repeated string reuse_exempt_builders = 7;
+
+  // If true, skip the Commit-Queue+2 quota-takeover query and only process
+  // changes opted in via `auto_submit_label`. Useful for secondary builders
+  // (e.g. off-peak auto-submit) so they do not race the primary builder on
+  // quota takeovers. Secondary builders should also watch a distinct
+  // `auto_submit_label` so they do not compete with the primary builder over
+  // the same CLs and split retry/backoff state.
+  bool disable_quota_takeover = 8;
+
+  // Maximum number of ordinary auto-submit CQ+2 votes per polling iteration,
+  // across all hosts. Zero (default) means unlimited. Once reached, remaining
+  // eligible changes wait for the next iteration.
+  int32 max_submits_per_iteration = 9;
+
+  // When positive, order ordinary auto-submit changes oldest-ready-first
+  // (based on when Code-Review+2 and `auto_submit_label` were both present)
+  // and round-robin at most this many changes per author per round before
+  // applying `max_submits_per_iteration`. Rotation carries across polling
+  // iterations within a build. This only controls ordering, not a hard
+  // per-author limit: without `max_submits_per_iteration`, all eligible
+  // changes are still submitted. Zero (default) keeps Gerrit's order.
+  int32 max_submits_per_author_per_round = 10;
+
+  // Seconds to sleep between polling iterations when `repeat_duration_seconds`
+  // is set. Defaults to 30. The loop exits early if sleeping another interval
+  // would exceed `repeat_duration_seconds` (so when
+  // `repeat_duration_seconds < poll_interval_seconds`, only one iteration
+  // runs).
+  int32 poll_interval_seconds = 11;
 }

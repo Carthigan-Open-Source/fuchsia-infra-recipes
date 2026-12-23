@@ -13,7 +13,7 @@ import functools
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
 
 from google.protobuf import json_format
 
@@ -87,7 +87,9 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
             for pkg in api.go.list(
                 ["./..."],
                 stdout=api.raw_io.output_text(),
-                step_test_data=lambda: api.raw_io.test_api.stream_output_text(
+                step_test_data=lambda: cast(
+                    recipe_test_api.RecipeTestApi, api.raw_io.test_api
+                ).stream_output_text(
                     "go.fuchsia.dev/tools/cmd/gndoc\n"
                     "go.fuchsia.dev/tools/symbolizer/cmd\n"
                 ),
@@ -97,7 +99,9 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
                     step_name=pkg,
                     stdout=api.raw_io.output_text(name="stdout", add_output_log=True),
                     step_test_data=functools.partial(
-                        api.raw_io.test_api.stream_output_text,
+                        cast(
+                            recipe_test_api.RecipeTestApi, api.raw_io.test_api
+                        ).stream_output_text,
                         f"? {pkg} [no test files]",
                     ),
                 )
@@ -165,7 +169,9 @@ def list_main_packages(api: DEPS, path: str) -> tuple[str, ...]:
             path,
         ],
         stdout=api.raw_io.output_text(),
-        step_test_data=lambda: api.raw_io.test_api.stream_output_text(
+        step_test_data=lambda: cast(
+            recipe_test_api.RecipeTestApi, api.raw_io.test_api
+        ).stream_output_text(
             "go.fuchsia.dev/tools/cmd/gndoc,main\n"
             "go.fuchsia.dev/tools/symbolizer/cmd,main\n"
         ),

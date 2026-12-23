@@ -7,7 +7,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
 from urllib.parse import urlparse
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
@@ -199,6 +199,7 @@ def comment_on_commit(
         step.presentation.step_text = skip_reason
         return
 
+    assert reviewed_on is not None
     change_number = urlparse(reviewed_on).path.split("/")[-1]
     assert change_number.isdigit(), (
         f"Invalid change number in {REVIEWED_ON_FOOTER} URL: {reviewed_on}"
@@ -213,7 +214,7 @@ def comment_on_commit(
         change_number,
         host=gerrit_host,
         message=message,
-        test_data=api.json.test_api.output({}),
+        test_data=cast(recipe_test_api.RecipeTestApi, api.json.test_api).output({}),
         max_attempts=max_attempts,
         tag=tag,
     )
@@ -228,11 +229,12 @@ def from_copybara(api: DEPS, commit_message: str) -> bool:
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     def properties(**kwargs: Any) -> recipe_test_api.TestData:
-        defaults = {
+        defaults: dict[str, Any] = {
             "max_attempts": 3,
             "gerrit_host_allowlist": ["https://foo-review.googlesource.com"],
         }
-        return api.properties(InputProperties(**{**defaults, **kwargs}))
+        defaults.update(kwargs)
+        return api.properties(InputProperties(**defaults))
 
     remote = "https://foo.googlesource.com/bar-project"
     gerrit_project = "https://foo-review.googlesource.com/c/bar-project"

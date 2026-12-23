@@ -23,7 +23,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
 import RECIPE_MODULES.fuchsia.buildbucket_util.api as buildbucket_util
 
 if TYPE_CHECKING:
-    from . import DEPS
+    from . import DEPS, TEST_API
 
 
 @dataclasses.dataclass
@@ -53,6 +53,7 @@ class BuilderStatusApi(recipe_api.RecipeApi):
     """Check the status of builders."""
 
     m: DEPS
+    test_api: TEST_API
 
     BuilderStatus = BuilderStatus
 

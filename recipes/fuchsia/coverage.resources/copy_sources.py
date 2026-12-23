@@ -17,9 +17,9 @@ def main():
 
     # Validate args
     if not opts.source_dir or not opts.dest_dir:
-        parser.exit("must provide both --source_dir and --dest_dir")
+        parser.exit(1, "must provide both --source_dir and --dest_dir\n")
     if not os.path.exists(opts.source_dir):
-        parser.exit("%s does not exist" % opts.source_dir)
+        parser.exit(1, "%s does not exist\n" % opts.source_dir)
 
     if not os.path.exists(opts.dest_dir):
         os.makedirs(opts.dest_dir)

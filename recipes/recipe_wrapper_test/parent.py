@@ -25,7 +25,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
 
 from recipe_engine import recipe_api, recipe_test_api
 
@@ -103,7 +103,9 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
             "recipe_wrapper",
             [recipe_wrapper],
             subbuild,
-            step_test_data=lambda: api.step.test_api.sub_build(
+            step_test_data=lambda: cast(
+                recipe_test_api.RecipeTestApi, api.step.test_api
+            ).sub_build(
                 mock_output_build(output_properties={"output_property": "foo"})
             ),
         ).step.sub_build
@@ -121,6 +123,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
         # an infra failure but processing the child build produced an infra
         # failure, then the version of recipe_wrapper that we're testing is
         # probably buggy.
+        assert e.retcode is not None
         raise api.step.StepFailure(
             f"recipe_wrapper failed to produce a valid output build.proto (retcode {int(e.retcode)})"
         )

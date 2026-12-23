@@ -8,10 +8,10 @@ import collections
 import datetime
 import functools
 from collections import OrderedDict
-from collections.abc import Iterable, Mapping, Sequence
-from typing import TYPE_CHECKING
+from collections.abc import Iterable, Mapping, Sequence, Set
+from typing import TYPE_CHECKING, Any, cast
 
-from recipe_engine import recipe_api
+from recipe_engine import recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
     build as build_pb2,
@@ -23,7 +23,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
 from RECIPE_MODULES.fuchsia.utils import pluralize
 
 if TYPE_CHECKING:
-    from . import DEPS
+    from . import DEPS, TEST_API
 
 DEFAULT_SEARCH_TIMEOUT = datetime.timedelta(minutes=5)
 
@@ -32,6 +32,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
     """Module for high-level buildbucket utilities specific to Fuchsia infra."""
 
     m: DEPS
+    test_api: TEST_API
 
     # The maximum number of bytes allowed in a Buildbucket build's summary
     # markdown.
@@ -93,7 +94,9 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
                     name="get change details",
                     change_id=f"{change.project}~{change.change}",
                     host=change.host,
-                    test_data=self.m.json.test_api.output({"branch": "main"}),
+                    test_data=cast(
+                        recipe_test_api.RecipeTestApi, self.m.json.test_api
+                    ).output({"branch": "main"}),
                 ).json.output["branch"]
                 ref = f"refs/heads/{branch}"
             elif bb_input.gitiles_commit.ref:
@@ -183,7 +186,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
         project: str | None = None,
         bucket: str | None = None,
         builder: str | None = None,
-        fields: Sequence[str] | None = None,
+        fields: Iterable[str] | None = None,
         status: common_pb2.Status | None = None,
         tags: Sequence[tuple[str, str]] = (),
         max_age: datetime.timedelta | None = None,
@@ -224,12 +227,14 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
                 self.m.time.utcnow() - max_age
             )
 
-        fields = fields or self.m.buildbucket.DEFAULT_FIELDS
+        search_fields: Set[str] = (
+            frozenset(fields) if fields else self.m.buildbucket.DEFAULT_FIELDS
+        )
         return self.m.buildbucket.search(
             predicate,
             limit=n,
-            fields=fields,
-            timeout=timeout,
+            fields=search_fields,
+            timeout=cast(int, timeout),
         )
 
     def last_build(
@@ -237,7 +242,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
         project: str | None = None,
         bucket: str | None = None,
         builder: str | None = None,
-        fields: Sequence[str] | None = None,
+        fields: Iterable[str] | None = None,
         status: common_pb2.Status | None = None,
         tags: Sequence[tuple[str, str]] = (),
         max_age: datetime.timedelta | None = None,
@@ -428,7 +433,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
         project: str | None = None,
         bucket: str | None = None,
         builders: Sequence[str] | None = None,
-        max_age: datetime.timedelta | None = datetime.timedelta(days=1),
+        max_age: datetime.timedelta = datetime.timedelta(days=1),
         n: int = 10,
         timeout: datetime.timedelta | int | float = DEFAULT_SEARCH_TIMEOUT,
         step_name: str | None = None,
@@ -452,6 +457,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
         """
         if not step_name:
             step_name = "lookup build history"
+        assert builders is not None
         green_commit_map = None
         with self.m.step.nest(step_name):
             for builder in builders:
@@ -471,7 +477,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
                     predicate=build_predicate,
                     step_name=f"lookup existing builds for {builder}",
                     limit=n,
-                    timeout=timeout,
+                    timeout=cast(int, timeout),
                 )
                 green_commits = OrderedDict()
                 commit_status_map = self._parse_build_commit_ids(builds)
@@ -496,7 +502,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
         bucket: str | None = None,
         builders: Sequence[str] | None = None,
         commits_history: Sequence[str] | None = None,
-        max_age: datetime.timedelta | None = datetime.timedelta(days=1),
+        max_age: datetime.timedelta = datetime.timedelta(days=1),
         n: int = 10,
         timeout: datetime.timedelta | int | float = DEFAULT_SEARCH_TIMEOUT,
         step_name: str | None = None,
@@ -528,6 +534,8 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
 
         if not step_name:
             step_name = "lookup build history"
+        assert builders is not None
+        assert commits_history is not None
         green_commits_map = {}
         with self.m.step.nest(step_name):
             build_predicate_list = []
@@ -549,7 +557,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
                 predicate=build_predicate_list,
                 step_name="lookup existing builds",
                 limit=n,
-                timeout=timeout,
+                timeout=cast(int, timeout),
             )
             commit_status_map = self._parse_build_commit_ids(builds)
             green_commits_map = self._find_green_commits(
@@ -657,7 +665,7 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
         step_name: str,
         builders: Sequence[builder_common_pb2.BuilderID | str],
         gerrit_change: common_pb2.GerritChange | None = None,
-        properties: dict | None = None,
+        properties: Mapping[str, Any] | None = None,
         include_sub_invs: bool = False,
         can_outlive_parent: bool | None = None,
     ) -> list[str]:
@@ -690,15 +698,15 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
                 bucket=bucket,
                 # Emulate "Choose Tryjobs" plugin.
                 gerrit_changes=[gerrit_change] if gerrit_change else [],
-                properties=properties,
+                properties=properties or {},
                 # Use the server-defined settings rather than inheriting the
                 # parent build's settings. The parent build's settings should
                 # not necessarily match the tryjobs' settings, e.g. when
                 # crossing infrastructures.
                 exe_cipd_version=None,
-                experimental=None,
+                experimental=common_pb2.UNSET,
                 inherit_buildsets=False,
-                gitiles_commit=None,
+                gitiles_commit=cast(common_pb2.GitilesCommit, None),
                 priority=None,
                 can_outlive_parent=can_outlive_parent,
             )
@@ -718,12 +726,12 @@ class BuildbucketUtilApi(recipe_api.RecipeApi):
                 # projects.
                 include_sub_invs=include_sub_invs,
             )
-        return [b.id for b in builds]
+        return [str(b.id) for b in builds]
 
     def collect_tryjobs(
         self,
         step_name: str,
-        build_ids: list[str],
+        build_ids: Sequence[int | str],
         gerrit_url: str | None = None,
         tryjobs_type_name: str = "tryjob",
         timeout: int | None = None,

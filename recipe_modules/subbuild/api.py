@@ -8,11 +8,12 @@ import collections
 import dataclasses
 import datetime
 import re
-from typing import TYPE_CHECKING, Any
+from collections.abc import Mapping, Sequence
+from typing import TYPE_CHECKING, Any, cast
 
 from google.protobuf import duration_pb2
 
-from recipe_engine import recipe_api
+from recipe_engine import recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
     build as build_pb2,
@@ -24,7 +25,7 @@ from PB.go.chromium.org.luci.buildbucket.proto import (
 from RECIPE_MODULES.fuchsia.utils import pluralize
 
 if TYPE_CHECKING:
-    from . import DEPS
+    from . import DEPS, TEST_API
 
 # As of 2021-10-19, the `api.buildbucket.collect()` timeout defaults to
 # something too short. We never want subbuild collection to timeout; we'd rather
@@ -94,21 +95,22 @@ class SubbuildApi(recipe_api.RecipeApi):
     """API for launching subbuilds and collecting the results."""
 
     m: DEPS
+    test_api: TEST_API
 
     SubbuildResult = SubbuildResult
 
     def launch(
         self,
-        builder_names: list[str],
+        builder_names: Sequence[str],
         presentation: recipe_api.StepPresentation,
-        extra_properties: dict | None = None,
+        extra_properties: Mapping[str, Any] | None = None,
         set_swarming_parent_run_id: bool = True,
         hide_in_gerrit: bool = True,
         include_sub_invs: bool = True,
-        experiments: list[str] | None = None,
+        experiments: Sequence[str] | None = None,
         can_outlive_parent: bool | None = None,
         as_shadow_if_parent_is_led: bool = True,
-        gerrit_changes: list[common_pb2.GerritChange] | None = None,
+        gerrit_changes: Sequence[common_pb2.GerritChange] | None = None,
         gitiles_commit: common_pb2.GitilesCommit | None = None,
     ) -> dict[str, SubbuildResult]:
         """Launches builds with buildbucket or led.
@@ -157,10 +159,12 @@ class SubbuildApi(recipe_api.RecipeApi):
         if experiments:
             for exp in experiments:
                 enabled_experiments[exp] = True
-        if gerrit_changes is None:
-            gerrit_changes = self.m.buildbucket.INHERIT
-        if gitiles_commit is None:
-            gitiles_commit = self.m.buildbucket.INHERIT
+        req_gerrit_changes = (
+            self.m.buildbucket.INHERIT if gerrit_changes is None else gerrit_changes
+        )
+        req_gitiles_commit = (
+            self.m.buildbucket.INHERIT if gitiles_commit is None else gitiles_commit
+        )
         build_id = int(self.m.buildbucket.build.id or 0)
         build_number = int(self.m.buildbucket.build.number or 0)
         fallback_seq = build_number or (build_id >> 20)
@@ -230,9 +234,11 @@ class SubbuildApi(recipe_api.RecipeApi):
                                     prev_b.input
                                     and "shared_cache_zone" in prev_b.input.properties
                                 ):
-                                    prev_zone = prev_b.input.properties[
+                                    raw_zone = prev_b.input.properties[
                                         "shared_cache_zone"
                                     ]
+                                    assert isinstance(raw_zone, str)
+                                    prev_zone = raw_zone
                                     break
                         except (self.m.step.StepFailure, Exception):
                             pass
@@ -283,8 +289,8 @@ class SubbuildApi(recipe_api.RecipeApi):
                     can_outlive_parent=can_outlive_parent,
                     as_shadow_if_parent_is_led=as_shadow_if_parent_is_led,
                     led_inherit_parent=True,
-                    gerrit_changes=gerrit_changes,
-                    gitiles_commit=gitiles_commit,
+                    gerrit_changes=req_gerrit_changes,
+                    gitiles_commit=req_gitiles_commit,
                 )
             )
 
@@ -299,7 +305,7 @@ class SubbuildApi(recipe_api.RecipeApi):
         for build in scheduled_builds:
             build_url = f"https://ci.chromium.org/b/{build.id}"
             builds[build.builder.builder] = SubbuildResult(
-                builder=build.builder.builder, build_id=build.id, url=build_url
+                builder=build.builder.builder, build_id=str(build.id), url=build_url
             )
             presentation.links[build.builder.builder] = build_url
 
@@ -342,7 +348,9 @@ class SubbuildApi(recipe_api.RecipeApi):
             stdout=self.m.raw_io.output_text(add_output_log=True),
             infra_step=True,
             ok_ret="any",
-            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
+            step_test_data=lambda: cast(
+                recipe_test_api.RecipeTestApi, self.m.raw_io.test_api
+            ).stream_output_text(
                 '{"quotas": [{"metric": "SSD_TOTAL_GB", "limit": 100000.0, "usage": 50000.0}]}'
             ),
         )
@@ -409,7 +417,9 @@ class SubbuildApi(recipe_api.RecipeApi):
             stdout=self.m.json.output(add_json_log="on_failure"),
             infra_step=True,
             timeout=30,
-            step_test_data=lambda: self.m.json.test_api.output_stream(
+            step_test_data=lambda: cast(
+                recipe_test_api.RecipeTestApi, self.m.json.test_api
+            ).output_stream(
                 {
                     "config": {
                         "dimensions": [
@@ -578,7 +588,7 @@ class SubbuildApi(recipe_api.RecipeApi):
 
     def collect(
         self,
-        build_ids: list[str],
+        build_ids: Sequence[str],
         extra_fields: frozenset[str] = frozenset(),
         eager: bool = False,
     ) -> collections.OrderedDict[str, SubbuildResult]:
@@ -601,7 +611,7 @@ class SubbuildApi(recipe_api.RecipeApi):
         builds = self.m.buildbucket.collect_builds(
             [int(build_id) for build_id in build_ids],
             interval=20,  # Lower from default of 60 b/c we're impatient.
-            timeout=COLLECT_TIMEOUT,
+            timeout=int(COLLECT_TIMEOUT.total_seconds()),
             step_name="collect",
             fields=bb_fields,
             eager=eager,
@@ -661,7 +671,7 @@ class SubbuildApi(recipe_api.RecipeApi):
                 build.summary_markdown = f"{build.summary_markdown.strip()} (before bbagent started; 0 steps executed)"
             subbuilds[str(build.id)] = SubbuildResult(
                 builder=build.builder.builder,
-                build_id=build.id,
+                build_id=str(build.id),
                 build_proto=build,
                 bot_died_pre_bbagent=is_pre_bbagent_bot_died,
             )

@@ -18,7 +18,7 @@ from PB.recipe_modules.fuchsia.autocorrelator.properties import InputProperties
 from RECIPE_MODULES.fuchsia.utils import pluralize
 
 if TYPE_CHECKING:
-    from . import DEPS
+    from . import DEPS, TEST_API
 
 AUTOCORRELATOR_MAX_SUMMARY_SIZE = 750
 AUTOCORRELATOR_HEADER = "This failure may be a false rejection."
@@ -29,6 +29,7 @@ class AutocorrelatorApi(recipe_api.RecipeApi):
     """APIs for finding correlations between failures in Fuchsia CI/CQ."""
 
     m: DEPS
+    test_api: TEST_API
 
     AUTOCORRELATOR_HEADER = AUTOCORRELATOR_HEADER
 

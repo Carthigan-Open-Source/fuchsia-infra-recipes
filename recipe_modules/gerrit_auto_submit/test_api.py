@@ -348,6 +348,7 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
         user_cq_value: int = 2,
         mega_cq: bool = False,
         auto_submit: bool = True,
+        auto_submit_label: str = "Fuchsia-Auto-Submit",
         presubmit_verified_label: str = "Presubmit-Verified",
         extra_presubmit_verified_voters: Iterable[Mapping[str, Any]] | None = None,
         cq_setter: Mapping[str, Any] | None = None,
@@ -364,7 +365,7 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
         """
         labels = {}
         if auto_submit:
-            labels["Fuchsia-Auto-Submit"] = {
+            labels[auto_submit_label] = {
                 "approved": {"_account_id": 125215, "email": "labeler@google.com"}
             }
         if user_cq:

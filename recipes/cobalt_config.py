@@ -98,6 +98,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
     build_results = api.build.with_options(
         checkout=checkout, fint_params_path=props.fint_params_path
     )
+    assert build_results is not None
 
     for cobalt_config_project in cobalt_config_projects:
         # Root of the config repo as checked out by the manifest.

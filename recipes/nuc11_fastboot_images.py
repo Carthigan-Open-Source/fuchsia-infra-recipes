@@ -56,6 +56,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
     build_results = api.build.with_options(
         checkout=checkout, fint_params_path=props.fint_params_path
     )
+    assert build_results is not None
 
     fastboot_images_path = build_results.build_dir.joinpath(
         "nuc11_fastboot_images_location.json"

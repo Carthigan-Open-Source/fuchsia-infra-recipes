@@ -494,23 +494,23 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
                 cmake_dir / "bin",
                 make_dir / "bin",
             ]
-            lean_env: dict[str, str | config_types.Path] = {
-                "AR": tools["ar"],
-                "CC": tools["cc"],
-                "CXX": tools["cxx"],
+            lean_env: dict[str, str] = {
+                "AR": str(tools["ar"]),
+                "CC": str(tools["cc"]),
+                "CXX": str(tools["cxx"]),
                 "LAKE_CACHE_DIR": "",
-                "LEAN_AR": tools["ar"],
-                "MAKE": make_bin,
-                "NM": tools["nm"],
-                "PKG_CONFIG": cipd_dir / "bin" / "pkg-config",
+                "LEAN_AR": str(tools["ar"]),
+                "MAKE": str(make_bin),
+                "NM": str(tools["nm"]),
+                "PKG_CONFIG": str(cipd_dir / "bin" / "pkg-config"),
                 "PKG_CONFIG_PATH": (
                     f"{target_deps_dir / 'lib' / 'pkgconfig'}:"
                     f"{target_deps_dir / 'lib64' / 'pkgconfig'}"
                     if not is_cross
                     else ""
                 ),
-                "RANLIB": tools["ranlib"],
-                "STRIP": tools["strip"],
+                "RANLIB": str(tools["ranlib"]),
+                "STRIP": str(tools["strip"]),
             }
 
             with api.context(env=lean_env, env_prefixes={"PATH": path_prefixes}):
@@ -959,16 +959,16 @@ def cargo_build(
     host_platform = api.platform_util.host
     r_triple = rust_target_triple(api, platform)
     host_c_flags = f"--target={host_platform.triple} --sysroot={sysroot}"
-    cargo_env: dict[str, str | config_types.Path] = {
-        "HOST_AR": tools["ar"],
-        "HOST_CC": tools["cc"],
+    cargo_env: dict[str, str] = {
+        "HOST_AR": str(tools["ar"]),
+        "HOST_CC": str(tools["cc"]),
         "HOST_CFLAGS": host_c_flags,
-        "HOST_CXX": tools["cxx"],
+        "HOST_CXX": str(tools["cxx"]),
         "HOST_CXXFLAGS": host_c_flags,
         "PKG_CONFIG_LIBDIR": "",
         "PKG_CONFIG_PATH": "",
-        "RANLIB": tools["ranlib"],
-        "RUSTC": cipd_dir / "bin" / "rustc",
+        "RANLIB": str(tools["ranlib"]),
+        "RUSTC": str(cipd_dir / "bin" / "rustc"),
     }
     for triple, plat in {
         rust_target_triple(api, p): p for p in (host_platform, platform)
@@ -977,10 +977,10 @@ def cargo_build(
         c_flags = f"--target={plat.triple} --sysroot={sysroot}"
         cargo_env.update(
             {
-                f"AR_{u_triple}": tools["ar"],
-                f"CC_{u_triple}": tools["cc"],
+                f"AR_{u_triple}": str(tools["ar"]),
+                f"CC_{u_triple}": str(tools["cc"]),
                 f"CFLAGS_{u_triple}": c_flags,
-                f"CXX_{u_triple}": tools["cxx"],
+                f"CXX_{u_triple}": str(tools["cxx"]),
                 f"CXXFLAGS_{u_triple}": c_flags,
             }
         )
@@ -1055,12 +1055,12 @@ def run_lean_tests(
             lean_build_dir / "stage1" / "lake-githash",
             test_data="deadbeef",
         ).strip()
-        test_env: dict[str, str | config_types.Path] = {
+        test_env: dict[str, str] = {
             "LEAN_GITHASH": lean_githash,
         }
         if api.platform_util.host.is_mac:
             test_env["SDKROOT"] = str(sysroot)
-            test_env["LIBRARY_PATH"] = cipd_dir / "lib"
+            test_env["LIBRARY_PATH"] = str(cipd_dir / "lib")
 
         with api.context(env=test_env):
             # TODO: Move ctest into the api.cmake module.

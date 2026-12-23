@@ -1361,7 +1361,7 @@
       }
     },
     "name": "process builds.collect builds.collect.wait",
-    "timeout": 86400.0,
+    "timeout": 86400,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@3@@@"
     ]
@@ -1427,6 +1427,7 @@
       "@@@STEP_LOG_LINE@json.output@        },@@@",
       "@@@STEP_LOG_LINE@json.output@        \"output\": {@@@",
       "@@@STEP_LOG_LINE@json.output@          \"properties\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"artifact_gcs_bucket\": \"fuchsia-infra-artifacts\",@@@",
       "@@@STEP_LOG_LINE@json.output@            \"test-swarming-task-ids\": [@@@",
       "@@@STEP_LOG_LINE@json.output@              \"610\",@@@",
       "@@@STEP_LOG_LINE@json.output@              \"710\",@@@",
@@ -1474,6 +1475,7 @@
       "@@@STEP_LOG_LINE@json.output@        },@@@",
       "@@@STEP_LOG_LINE@json.output@        \"output\": {@@@",
       "@@@STEP_LOG_LINE@json.output@          \"properties\": {@@@",
+      "@@@STEP_LOG_LINE@json.output@            \"artifact_gcs_bucket\": \"fuchsia-infra-artifacts\",@@@",
       "@@@STEP_LOG_LINE@json.output@            \"test_orchestration_inputs_digest\": \"abc\"@@@",
       "@@@STEP_LOG_LINE@json.output@          }@@@",
       "@@@STEP_LOG_LINE@json.output@        },@@@",
@@ -2212,7 +2214,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "gs://None/builds/8945511751514863185/build-ids.json",
+      "gs://fuchsia-infra-artifacts/builds/8945511751514863185/build-ids.json",
       "[CLEANUP]/tmp_tmp_2"
     ],
     "infra_step": true,
@@ -2299,7 +2301,7 @@
       "-o",
       "GSUtil:software_update_check_period=0",
       "cp",
-      "gs://None/builds/8945511751514863184/build-ids.json",
+      "gs://fuchsia-infra-artifacts/builds/8945511751514863184/build-ids.json",
       "[CLEANUP]/tmp_tmp_3"
     ],
     "infra_step": true,

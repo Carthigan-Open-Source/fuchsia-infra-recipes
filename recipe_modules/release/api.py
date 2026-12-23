@@ -14,7 +14,7 @@ from recipe_engine import config_types, recipe_api
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
 if TYPE_CHECKING:
-    from . import DEPS
+    from . import DEPS, TEST_API
 
 # Regex patterns for each part of a release version.
 MAJOR_PATTERN = r"[0-9]{1,10}"
@@ -111,6 +111,7 @@ class ReleaseApi(recipe_api.RecipeApi):
     generation on a git repository."""
 
     m: DEPS
+    test_api: TEST_API
 
     ReleaseVersion = ReleaseVersion
 

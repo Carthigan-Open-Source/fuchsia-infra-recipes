@@ -7,7 +7,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any
 
-from recipe_engine import recipe_test_api, step_data
+from recipe_engine import recipe_test_api
 
 
 class GCloudTestApi(recipe_test_api.RecipeTestApi):
@@ -20,7 +20,7 @@ class GCloudTestApi(recipe_test_api.RecipeTestApi):
         path: str = "",
         step_name: str | None = None,
         retcode: int = 0,
-    ) -> step_data.StepData:
+    ) -> recipe_test_api.TestData:
         """Mocks gcloud storage ls JSON output."""
         if not step_name:
             if bucket:

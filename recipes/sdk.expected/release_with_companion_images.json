@@ -282,7 +282,7 @@
       }
     },
     "name": "SDK build.collect.wait",
-    "timeout": 86400.0,
+    "timeout": 86400,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]
@@ -608,7 +608,7 @@
       }
     },
     "name": "collect companion image subbuilds.collect.wait",
-    "timeout": 86400.0,
+    "timeout": 86400,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

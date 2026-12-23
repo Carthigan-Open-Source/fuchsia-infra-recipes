@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from recipe_engine import recipe_test_api, step_data
+from recipe_engine import recipe_test_api
 
 
 class DiskUtilTestApi(recipe_test_api.RecipeTestApi):
@@ -98,7 +98,7 @@ class DiskUtilTestApi(recipe_test_api.RecipeTestApi):
         free_gb: float | None = None,
         utilization_percent: float | None = None,
         retcode: int = 0,
-    ) -> step_data.StepData:
+    ) -> recipe_test_api.TestData:
         """Helper to mock disk_util.record_usage step output."""
         result = self.default_usage(
             path=path,

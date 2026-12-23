@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Any
 
 from google.protobuf import json_format
 
-from recipe_engine import recipe_api
+from recipe_engine import config_types, recipe_api
 
 from PB.go.chromium.org.luci.swarming.proto.api_v2 import swarming as swarming_pb2
 
@@ -17,7 +17,7 @@ from RECIPE_MODULES.fuchsia.testsharder.api import Shard
 from RECIPE_MODULES.recipe_engine.swarming.api import TaskRequest
 
 if TYPE_CHECKING:
-    from . import DEPS
+    from . import DEPS, TEST_API
 
 
 @dataclass
@@ -38,6 +38,7 @@ class TestFiltererApi(recipe_api.RecipeApi):
     """API for interacting with the cmd line tool for presubmit retries."""
 
     m: DEPS
+    test_api: TEST_API
 
     def _convert_task_requests_to_jsonish(
         self, task_requests: Iterable[TaskRequest]
@@ -68,7 +69,7 @@ class TestFiltererApi(recipe_api.RecipeApi):
 
     def generate_filtered_files(
         self,
-        test_filterer_path: str,
+        test_filterer_path: config_types.Path | str,
         shards: list[Shard],
         task_requests: list[TaskRequest],
         has_reused_build_artifacts: bool = False,
@@ -80,7 +81,7 @@ class TestFiltererApi(recipe_api.RecipeApi):
     ) -> tuple[list[Shard], list[TaskRequest]]:
         """Generate filtered skipped shards and task requests."""
 
-        cmd = [test_filterer_path]
+        cmd: list[Any] = [test_filterer_path]
         if has_reused_build_artifacts:
             cmd.append("-has_reused_build_artifacts")
         if skip_previously_passed_test_shards:

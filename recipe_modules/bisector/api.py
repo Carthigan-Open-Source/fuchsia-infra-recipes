@@ -98,7 +98,7 @@ from PB.recipe_modules.fuchsia.bisector.options import Options as BisectorOption
 from PB.recipe_modules.fuchsia.bisector.properties import Commit, InputProperties
 
 if TYPE_CHECKING:
-    from . import DEPS
+    from . import DEPS, TEST_API
 
 USER_AGENT_KEY = "user_agent"
 BISECTOR_USER_AGENT = "bisector"
@@ -170,6 +170,7 @@ class TopicCache:
 
 class BisectorApi(recipe_api.RecipeApi):
     m: DEPS
+    test_api: TEST_API
 
     props: InputProperties
 

@@ -69,6 +69,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         fint_params_path=props.fint_params_path,
         use_sandboxing=props.enable_build_sandboxing,
     )
+    assert build_results is not None
 
     cas_digests = {}
 
@@ -135,6 +136,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         for cipd_dest, (filename, filepath) in cipd_dest_to_file.items():
             publish_artifact(
                 api,
+                props.publish,
                 filename,
                 filepath,
                 checkout.root_dir,
@@ -261,7 +263,7 @@ def maybe_upload_gcs(
         f"{name}: both gcs_bucket and gcs_path need to be specified, or neither."
     )
 
-    if not gcs_bucket:
+    if not gcs_bucket or not gcs_path:
         return
 
     if not publish:

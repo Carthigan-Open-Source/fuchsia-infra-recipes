@@ -62,7 +62,7 @@ def RunSteps(api: DEPS, props: ServiceAccountInputProperties) -> None:
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     def props(
         *,
-        allowed_uploader: str = _AUTHORIZED_UPLOADER,
+        allowed_uploader: str | None = _AUTHORIZED_UPLOADER,
         package: str = _PACKAGE,
         empty_packages: bool = False,
     ) -> recipe_test_api.TestData:

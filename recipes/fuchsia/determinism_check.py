@@ -86,6 +86,7 @@ def run_build(
     build_results = api.build.with_options(
         checkout, fint_params_path=props.fint_params_path
     )
+    assert build_results is not None
 
     # Save it to a backup location, so we can rebuild over the original
     # location.

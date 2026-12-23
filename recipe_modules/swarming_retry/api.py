@@ -19,7 +19,7 @@ from RECIPE_MODULES.fuchsia.utils import pluralize
 from RECIPE_MODULES.recipe_engine.swarming import api as swarming_api
 
 if TYPE_CHECKING:
-    from . import DEPS
+    from . import DEPS, TEST_API
 
 DEFAULT_MAX_ATTEMPTS = 2
 
@@ -45,6 +45,7 @@ class Attempt:
     has_flakes: bool = False
     has_infra_failures: bool = False
     exonerated: bool = False
+    test_results: Any = None
     task_outputs_link: str | None = None
     controller_logs_link: str | None = None
     logs: dict[str, str] = dataclasses.field(default_factory=dict)
@@ -69,6 +70,7 @@ class Attempt:
 
     @property
     def name(self) -> str:
+        assert self.index is not None
         return f"attempt {int(self.index)}"
 
     # TODO(mohrr) add hook for pass/fail beyond swarming task level.
@@ -138,6 +140,7 @@ class TaskTracker:
         # "max attempts per successful run needed", so that the same
         # max_attempts value can be used for both perfcompare and regular
         # builders.
+        assert self._task.max_attempts is not None
         attempts_allowed = self._task.max_attempts * self._successes_required
         remaining_needed = self._successes_required - self._successes_got
         remaining_allowed = attempts_allowed - len(self._attempts)
@@ -241,6 +244,7 @@ class TaskTracker:
         non_infra_failures = sum(
             1 for a in self._attempts if not a.success and not a.has_infra_failures
         )
+        assert self._task.max_attempts is not None
         non_infra_failures_needed = (
             self._task.max_attempts if self._task.retry_to_deflake else 1
         )
@@ -260,6 +264,7 @@ class TaskTracker:
         )
 
     def process_result(self, attempt: Attempt, result: swarming_api.TaskResult) -> None:
+        assert result.name is not None
         with self._api.step.nest(_shard_name_from_task(result.name)):
             self._in_progress_attempts.remove(attempt)
             attempt.result = result
@@ -334,7 +339,7 @@ class Task:
         """
         self._api = api
         self.name = name
-        self.max_attempts = None
+        self.max_attempts: int | None = None
         self.abort_early_if_failed = False
         self.retry_to_deflake = False
 
@@ -379,9 +384,11 @@ class Task:
           None
         """
         del kwargs  # Unused.
+        assert attempt.task_ui_link is not None
         name = f"{attempt.name} ({'pass' if attempt.success else 'fail'})"
         task_step_presentation.links[name] = attempt.task_ui_link
-        task_step_presentation.links[attempt.bot_id] = attempt.bot_ui_link
+        if attempt.bot_id and attempt.bot_ui_link:
+            task_step_presentation.links[attempt.bot_id] = attempt.bot_ui_link
 
     @abc.abstractmethod
     def launch(self, priority_boost_amount: int) -> Attempt:
@@ -433,6 +440,7 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
     """Launch and retry swarming jobs until they pass or we hit max attempts."""
 
     m: DEPS
+    test_api: TEST_API
 
     Task = Task
     TriggeredTask = TriggeredTask
@@ -446,9 +454,9 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
         self._task_ids_seen = set()
 
     def run_and_present_tasks(self, tasks: Sequence[Task], **kwargs: Any) -> None:
-        tasks = self.run_tasks(tasks, **kwargs)
-        self.present_tasks(tasks)
-        self.raise_failures(tasks)
+        task_trackers = self.run_tasks(tasks, **kwargs)
+        self.present_tasks(task_trackers)
+        self.raise_failures(task_trackers)
 
     def _is_complete(self, result: swarming_api.TaskResult) -> bool:
         # At the moment results have a bunch of fields set to None if incomplete.
@@ -676,19 +684,19 @@ class RetrySwarmingApi(recipe_api.RecipeApi):
             if not task.max_attempts:
                 task.max_attempts = max_attempts
 
-        tasks = [TaskTracker(self.m, task, run_count) for task in tasks]
+        task_trackers = [TaskTracker(self.m, task, run_count) for task in tasks]
 
         with self.m.step.nest("launch/collect"), self.m.context(infra_steps=True):
             for i in itertools.count(0):
                 with self.m.step.nest(str(i)) as presentation:
                     if not self._launch_and_collect(
-                        tasks=tasks,
+                        tasks=task_trackers,
                         collect_output_dir=collect_output_dir,
                         summary_presentation=presentation,
                     ):
                         break
 
-        return tasks
+        return task_trackers
 
     def present_tasks(self, tasks: Sequence[TaskTracker]) -> None:
         """Present results as steps.

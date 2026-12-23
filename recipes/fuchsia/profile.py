@@ -121,6 +121,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
     profile_file_list = []
     profile_inputs_tree = api.file.symlink_tree(api.path.mkdtemp("profile_inputs"))
     for b in builds:
+        assert b is not None
         task_ids = get_output_property(b, TASK_IDS_PROPERTY)
         if not task_ids:
             continue
@@ -133,6 +134,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         for result in results:
             if not result.success:
                 continue
+            assert result.name is not None
             with api.step.nest(
                 f"process result for {api.testing.shard_name_from_task(result.name)}"
             ):

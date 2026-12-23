@@ -368,7 +368,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     rebased_revision = "27cc4558b5a3d3387dd11ee2df7a117e7e589999"
     yield (
         test("unmergeable_trivial_rebase_carries_over_state")
-        + api.gerrit_auto_submit.options(repeat_duration_seconds=10)
+        + api.gerrit_auto_submit.options(repeat_duration_seconds=40)
         + api.gerrit_auto_submit.changes_query_test_data(iteration=0)
         + api.gerrit_auto_submit.changes_submitted_together_test_data(iteration=0)
         + api.gerrit_auto_submit.mergeable_test_data(iteration=0, mergeable=False)
@@ -394,7 +394,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         test("unmergeable_trivial_rebase_stale_index")
-        + api.gerrit_auto_submit.options(repeat_duration_seconds=10)
+        + api.gerrit_auto_submit.options(repeat_duration_seconds=40)
         + builder_state(previous_state_retryable)
         + api.luci_config.mock_config(
             project="project",
@@ -482,7 +482,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     yield (
         test("multiple_iterations")
-        + api.gerrit_auto_submit.options(repeat_duration_seconds=10)
+        + api.gerrit_auto_submit.options(repeat_duration_seconds=40)
         + api.gerrit_auto_submit.changes_query_test_data(iteration=0)
         + api.gerrit_auto_submit.changes_submitted_together_test_data(iteration=0)
         + api.gerrit_auto_submit.mergeable_test_data(iteration=0)
@@ -2655,15 +2655,17 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         return ts
 
     def state_at(
-        age: datetime.timedelta, **change_state_kwargs: Any
+        age: datetime.timedelta,
+        revision: str = DEFAULT_REVISION,
+        **change_state_kwargs: Any,
     ) -> state_pb.BuilderState:
-        """State for the default revision, one attempt made `age` ago."""
+        """State for `revision`, one attempt made `age` ago."""
         when = now - age
         return state_pb.BuilderState(
             host_states={
                 "fuchsia-review.googlesource.com": state_pb.HostState(
                     change_states={
-                        DEFAULT_REVISION: state_pb.ChangeState(
+                        revision: state_pb.ChangeState(
                             submit_attempts=1,
                             last_action_time=timestamp(when),
                             last_seen_time=timestamp(when),
@@ -3133,7 +3135,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     # iterations, to avoid repeating a slow lookup that's likely to fail again.
     yield (
         test("cq_config_failure_not_retried_for_change")
-        + api.gerrit_auto_submit.options(repeat_duration_seconds=10)
+        + api.gerrit_auto_submit.options(repeat_duration_seconds=40)
         + mock_cq_cfg("0.cq.3965")
         + api.gerrit_auto_submit.changes_query_test_data(
             iteration=0, user_cq=True, auto_submit=False
@@ -3910,7 +3912,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     )
     yield (
         test("presubmit_verified_tryjob_cache_reused_across_iterations")
-        + gas.options(repeat_duration_seconds=10)
+        + gas.options(repeat_duration_seconds=40)
         + gas.changes_query_test_data(
             iteration=0,
             user_cq=True,
@@ -4450,5 +4452,475 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "failed CV run has tryjobs CV never reuses, skipping",
         )
         + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    def QueryEquals(check, step_odict, step_name, expected_q):
+        check(gerrit_input_json(step_odict, step_name)["params"]["q"] == expected_q)
+
+    # Secondary builders (e.g. off-peak auto-submit) can disable the
+    # Commit-Queue+2 quota-takeover query so they only process changes opted in
+    # via `auto_submit_label`.
+    yield (
+        test("disable_quota_takeover_omits_takeover_query")
+        + gas.options(
+            gas.host_config(auto_submit_label="Off-Peak-Auto-Submit"),
+            disable_quota_takeover=True,
+        )
+        + gas.changes_query_test_data(auto_submit_label="Off-Peak-Auto-Submit")
+        + gas.changes_submitted_together_test_data()
+        + gas.mergeable_test_data()
+        + gas.cq_success()
+        + api.post_process(
+            QueryEquals,
+            "get eligible.get changes",
+            (
+                "is:submittable is:open -is:wip "
+                "-(label:Commit-Queue+1 OR label:Commit-Queue+2) "
+                "(label:Off-Peak-Auto-Submit+1 OR "
+                "label:Off-Peak-Auto-Submit=ok) "
+                "-age:10d -has:unresolved"
+            ),
+        )
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Even if a stale Gerrit index returns a Commit-Queue+2 change with a
+    # quota-exhausted notice while `disable_quota_takeover=True`, the builder
+    # must skip it immediately without querying CV or taking over.
+    yield (
+        test("disable_quota_takeover_skips_stale_cq_change")
+        + gas.options(disable_quota_takeover=True)
+        + gas.changes_query_test_data(
+            user_cq=True,
+            auto_submit=False,
+            extra_messages=[gas.quota_notice_message()],
+        )
+        + gas.changes_submitted_together_test_data()
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3965",
+            "takeover limit for this iteration reached, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.get mergeable")
+        + api.post_process(post_process.DoesNotRun, "cq.3965.check CV run for 3965")
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # `max_submits_per_iteration` caps ordinary auto-submit votes per iteration
+    # before making per-change RPCs for remaining changes.
+    yield (
+        test("max_submits_per_iteration_caps_ordinary_submits")
+        + gas.options(max_submits_per_iteration=2)
+        + gas.changes_query_test_data(
+            extra_changes=[
+                second_change(3966, auto_submit=True),
+                second_change(3967, auto_submit=True),
+            ]
+        )
+        + gas.changes_submitted_together_test_data(change_num=3965)
+        + gas.changes_submitted_together_test_data(change_num=3966)
+        + gas.changes_submitted_together_test_data(change_num=3967)
+        + gas.mergeable_test_data(change_num=3965)
+        + gas.mergeable_test_data(change_num=3966)
+        + gas.cq_success(change_num=3965)
+        + gas.cq_success(change_num=3966)
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+        + api.post_process(post_process.MustRun, "cq.3966.set CQ+2")
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3967",
+            "submit limit for this iteration reached, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3967.get mergeable")
+        + api.post_process(post_process.DoesNotRun, "cq.3967.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    def make_author_change(
+        change_num: int,
+        account_id: int,
+        cr_date: str | None,
+        as_date: str | None,
+        updated: str,
+    ) -> dict[str, Any]:
+        c = second_change(change_num, auto_submit=True)
+        c["owner"] = {"_account_id": account_id}
+        c["updated"] = updated
+        c["labels"]["Fuchsia-Auto-Submit"]["approved"]["_account_id"] = account_id
+        msgs = []
+        if as_date is not None:
+            msgs.append(
+                {
+                    "id": f"msg_as_{change_num}",
+                    "author": {"_account_id": account_id},
+                    "date": as_date,
+                    "message": "Patch Set 1: Fuchsia-Auto-Submit+1",
+                    "_revision_number": 1,
+                }
+            )
+        if cr_date is not None:
+            c["labels"]["Code-Review"] = {"approved": {"_account_id": 999}}
+            msgs.append(
+                {
+                    "id": f"msg_cr_{change_num}",
+                    "author": {"_account_id": 999},
+                    "date": cr_date,
+                    "message": "Patch Set 1: Code-Review+2",
+                    "_revision_number": 1,
+                }
+            )
+        c["messages"] = msgs
+        return c
+
+    # With `max_submits_per_author_per_round=2`, eligible changes are sorted
+    # oldest-ready-first (max of Code-Review+2 and auto-submit vote message
+    # timestamps, falling back to `updated`) and interleaved 2 per author per
+    # round.
+    # Input is newest-first: [3968 (Bob 10:15), 3967 (Alice 10:10),
+    # 3966 (Alice 10:05), 3965 (Alice 10:00)].
+    # Round-robin order: [3965, 3966, 3968, 3967]. With cap=3, 3967 waits.
+    alice_1 = make_author_change(
+        3965,
+        100,
+        cr_date="2025-01-01 10:00:00.000000000",
+        as_date="2025-01-01 09:00:00.000000000",
+        updated="2025-01-01 12:00:00.000000000",
+    )
+    alice_2 = make_author_change(
+        3966,
+        100,
+        cr_date="2025-01-01 09:30:00.000000000",
+        as_date="2025-01-01 10:05:00.000000000",
+        updated="2025-01-01 11:00:00.000000000",
+    )
+    alice_3 = make_author_change(
+        3967,
+        100,
+        cr_date="2025-01-01 10:10:00.000000000",
+        as_date="2025-01-01 10:10:00.000000000",
+        updated="2025-01-01 10:10:00.000000000",
+    )
+    bob_1 = make_author_change(
+        3968,
+        200,
+        cr_date=None,
+        as_date=None,
+        updated="2025-01-01 10:15:00.000000000",
+    )
+
+    yield (
+        test("round_robin_two_per_author_oldest_ready_first")
+        + gas.options(
+            max_submits_per_iteration=3,
+            max_submits_per_author_per_round=2,
+        )
+        + api.step_data(
+            "get eligible.get changes",
+            api.json.output([bob_1, alice_3, alice_2, alice_1]),
+        )
+        + gas.changes_submitted_together_test_data(change_num=3965)
+        + gas.changes_submitted_together_test_data(change_num=3966)
+        + gas.changes_submitted_together_test_data(change_num=3967)
+        + gas.changes_submitted_together_test_data(change_num=3968)
+        + gas.mergeable_test_data(change_num=3965)
+        + gas.mergeable_test_data(change_num=3966)
+        + gas.mergeable_test_data(change_num=3968)
+        + gas.cq_success(change_num=3965)
+        + gas.cq_success(change_num=3966)
+        + gas.cq_success(change_num=3968)
+        + api.post_process(
+            StepsInOrder,
+            "cq.3965.set CQ+2",
+            "cq.3966.set CQ+2",
+            "cq.3968.set CQ+2",
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3967",
+            "submit limit for this iteration reached, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3967.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # `poll_interval_seconds` overrides the default 30s sleep between polling
+    # iterations; sleeps > 60s emit an explicit `sleep <secs>` step.
+    yield (
+        test("poll_interval_seconds_custom_sleep")
+        + gas.options(repeat_duration_seconds=310, poll_interval_seconds=300)
+        + gas.changes_query_test_data(iteration=0)
+        + gas.changes_submitted_together_test_data(iteration=0)
+        + gas.mergeable_test_data(iteration=0)
+        + gas.cq_success(iteration=0)
+        + api.step_data("1.get eligible.get changes", api.json.output([]))
+        + api.post_process(post_process.MustRun, "0.cq.3965.set CQ+2")
+        + api.post_process(post_process.MustRun, "sleep 300")
+        + api.post_process(post_process.MustRun, "1.get eligible.get changes")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # If sleeping `poll_interval_seconds` would run past
+    # `repeat_duration_seconds`, stop immediately instead of sleeping past the
+    # deadline and voting in an extra iteration.
+    yield (
+        test("poll_interval_seconds_does_not_overrun_repeat_duration")
+        + gas.options(repeat_duration_seconds=100, poll_interval_seconds=300)
+        + gas.changes_query_test_data(iteration=0)
+        + gas.changes_submitted_together_test_data(iteration=0)
+        + gas.mergeable_test_data(iteration=0)
+        + gas.cq_success(iteration=0)
+        + api.post_process(post_process.MustRun, "0.cq.3965.set CQ+2")
+        + api.post_process(post_process.DoesNotRun, "sleep 300")
+        + api.post_process(post_process.DoesNotRun, "1.get eligible.get changes")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Round-robin rotation carries across polling iterations and the per-
+    # iteration submit cap resets on each iteration. With cap=2 and N=2:
+    # - Iteration 0 serves Alice's two oldest CLs (3965, 3966) and hits cap.
+    # - Iteration 1 resumes after Alice, so Bob (3968) goes before Alice's
+    #   remaining CL (3967).
+    yield (
+        test("round_robin_resumes_across_iterations")
+        + gas.options(
+            repeat_duration_seconds=40,
+            max_submits_per_iteration=2,
+            max_submits_per_author_per_round=2,
+        )
+        + api.step_data(
+            "0.get eligible.get changes",
+            api.json.output([bob_1, alice_3, alice_2, alice_1]),
+        )
+        + gas.changes_submitted_together_test_data(iteration=0, change_num=3965)
+        + gas.changes_submitted_together_test_data(iteration=0, change_num=3966)
+        + gas.changes_submitted_together_test_data(iteration=0, change_num=3967)
+        + gas.changes_submitted_together_test_data(iteration=0, change_num=3968)
+        + gas.mergeable_test_data(iteration=0, change_num=3965)
+        + gas.mergeable_test_data(iteration=0, change_num=3966)
+        + gas.cq_success(iteration=0, change_num=3965)
+        + gas.cq_success(iteration=0, change_num=3966)
+        + api.step_data(
+            "1.get eligible.get changes",
+            api.json.output([bob_1, alice_3]),
+        )
+        + gas.changes_submitted_together_test_data(iteration=1, change_num=3967)
+        + gas.changes_submitted_together_test_data(iteration=1, change_num=3968)
+        + gas.mergeable_test_data(iteration=1, change_num=3968)
+        + gas.mergeable_test_data(iteration=1, change_num=3967)
+        + gas.cq_success(iteration=1, change_num=3968)
+        + gas.cq_success(iteration=1, change_num=3967)
+        + api.post_process(
+            StepsInOrder,
+            "0.cq.3965.set CQ+2",
+            "0.cq.3966.set CQ+2",
+            "1.cq.3968.set CQ+2",
+            "1.cq.3967.set CQ+2",
+        )
+        + api.post_process(post_process.DoesNotRun, "0.cq.3968.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # When `max_submits_per_iteration` cuts off mid-turn (e.g. N=2, cap=1),
+    # partial-turn progress carries across iterations: Alice gets 3965 in iter
+    # 0 and finishes her 2-CL turn with 3966 in iter 1, then iter 2 rotates to
+    # Bob (3968) ahead of Alice's 3967.
+    yield (
+        test("round_robin_partial_turn_resumes_across_iterations")
+        + gas.options(
+            repeat_duration_seconds=50,
+            max_submits_per_iteration=1,
+            max_submits_per_author_per_round=2,
+        )
+        + api.step_data(
+            "0.get eligible.get changes",
+            api.json.output([bob_1, alice_3, alice_2, alice_1]),
+        )
+        + gas.changes_submitted_together_test_data(iteration=0, change_num=3965)
+        + gas.changes_submitted_together_test_data(iteration=0, change_num=3966)
+        + gas.changes_submitted_together_test_data(iteration=0, change_num=3967)
+        + gas.changes_submitted_together_test_data(iteration=0, change_num=3968)
+        + gas.mergeable_test_data(iteration=0, change_num=3965)
+        + gas.cq_success(iteration=0, change_num=3965)
+        + api.step_data(
+            "1.get eligible.get changes",
+            api.json.output([bob_1, alice_3, alice_2]),
+        )
+        + gas.changes_submitted_together_test_data(iteration=1, change_num=3966)
+        + gas.changes_submitted_together_test_data(iteration=1, change_num=3967)
+        + gas.changes_submitted_together_test_data(iteration=1, change_num=3968)
+        + gas.mergeable_test_data(iteration=1, change_num=3966)
+        + gas.cq_success(iteration=1, change_num=3966)
+        + api.step_data(
+            "2.get eligible.get changes",
+            api.json.output([bob_1, alice_3]),
+        )
+        + gas.changes_submitted_together_test_data(iteration=2, change_num=3967)
+        + gas.changes_submitted_together_test_data(iteration=2, change_num=3968)
+        + gas.mergeable_test_data(iteration=2, change_num=3968)
+        + gas.cq_success(iteration=2, change_num=3968)
+        + api.post_process(
+            StepsInOrder,
+            "0.cq.3965.set CQ+2",
+            "1.cq.3966.set CQ+2",
+            "2.cq.3968.set CQ+2",
+        )
+        + api.post_process(post_process.DoesNotRun, "2.cq.3967.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # A second round-robin round submits remaining changes when cap allows, and
+    # changes currently in backoff do not consume an author's round-robin turn
+    # ahead of their healthy CLs.
+    # Here Alice's oldest CL (3965) is in backoff; with N=1 and cap=3, the
+    # healthy order is [3966 (Alice round 1), 3968 (Bob round 1),
+    # 3967 (Alice round 2)], while 3965 is deferred after ready changes.
+    yield (
+        test("round_robin_second_round_submits_and_skips_backoff")
+        + gas.options(
+            max_submits_per_iteration=3,
+            max_submits_per_author_per_round=1,
+        )
+        + builder_state(backoff_state(revision=alice_1["current_revision"]))
+        + api.step_data(
+            "get eligible.get changes",
+            api.json.output([bob_1, alice_3, alice_2, alice_1]),
+        )
+        + gas.changes_submitted_together_test_data(change_num=3965)
+        + gas.changes_submitted_together_test_data(change_num=3966)
+        + gas.changes_submitted_together_test_data(change_num=3967)
+        + gas.changes_submitted_together_test_data(change_num=3968)
+        + gas.mergeable_test_data(change_num=3966)
+        + gas.mergeable_test_data(change_num=3967)
+        + gas.mergeable_test_data(change_num=3968)
+        + gas.cq_success(change_num=3966)
+        + gas.cq_success(change_num=3967)
+        + gas.cq_success(change_num=3968)
+        + api.post_process(
+            StepsInOrder,
+            "cq.3966.set CQ+2",
+            "cq.3968.set CQ+2",
+            "cq.3967.set CQ+2",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3965.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # A CL cached as unmergeable in an earlier iteration is deferred behind the
+    # author's healthy CLs so it cannot keep burning their round-1 turn.
+    yield (
+        test("round_robin_defers_cached_merge_conflict")
+        + gas.options(
+            repeat_duration_seconds=40,
+            max_submits_per_iteration=1,
+            max_submits_per_author_per_round=1,
+        )
+        + api.step_data(
+            "0.get eligible.get changes",
+            api.json.output([alice_1]),
+        )
+        + gas.changes_submitted_together_test_data(iteration=0, change_num=3965)
+        + gas.mergeable_test_data(iteration=0, change_num=3965, mergeable=False)
+        + api.step_data("0.cq.3965.rebase", retcode=1)
+        + api.step_data(
+            "1.get eligible.get changes",
+            api.json.output([alice_2, alice_1]),
+        )
+        + gas.changes_submitted_together_test_data(iteration=1, change_num=3965)
+        + gas.changes_submitted_together_test_data(iteration=1, change_num=3966)
+        + gas.mergeable_test_data(iteration=1, change_num=3966)
+        + gas.cq_success(iteration=1, change_num=3966)
+        + api.post_process(post_process.MustRun, "1.cq.3966.set CQ+2")
+        + api.post_process(
+            post_process.StepTextEquals,
+            "1.cq.3965",
+            "submit limit for this iteration reached, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "1.cq.3965.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # Hitting `max_submits_per_iteration` skips remaining ordinary changes
+    # while still allowing quota-takeover candidates (and takeovers do not
+    # consume `_submits_remaining`).
+    yield (
+        test("max_submits_per_iteration_does_not_block_quota_takeovers")
+        + api.time.step(0)
+        + gas.options(max_submits_per_iteration=1)
+        + gas.changes_query_test_data(
+            extra_changes=[
+                second_change(3966, auto_submit=True),
+                second_change(3967, cq=True),
+            ]
+        )
+        + gas.changes_submitted_together_test_data(change_num=3965)
+        + gas.changes_submitted_together_test_data(change_num=3966)
+        + gas.changes_submitted_together_test_data(change_num=3967)
+        + gas.mergeable_test_data(change_num=3965)
+        + gas.mergeable_test_data(change_num=3967)
+        + gas.cv_search_runs_test_data(
+            change_num=3967,
+            status=run_pb.Run.PENDING,
+        )
+        + gas.cq_success(change_num=3965)
+        + gas.cq_success(change_num=3967)
+        + api.post_process(post_process.MustRun, "cq.3965.set CQ+2")
+        + api.post_process(
+            post_process.StepTextEquals,
+            "cq.3966",
+            "submit limit for this iteration reached, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "cq.3966.set CQ+2")
+        + api.post_process(post_process.MustRun, "cq.3967.set CQ+2")
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    # `max_submits_per_iteration` is shared across all configured hosts.
+    yield (
+        test("max_submits_per_iteration_shared_across_hosts")
+        + gas.options(
+            gas.host_config(gerrit_host="fuchsia-review.googlesource.com"),
+            gas.host_config(gerrit_host="test-review.googlesource.com"),
+            max_submits_per_iteration=2,
+        )
+        + gas.changes_query_test_data(
+            gerrit_host="fuchsia",
+            change_num=3965,
+            extra_changes=[second_change(3966, auto_submit=True)],
+        )
+        + gas.changes_submitted_together_test_data(
+            gerrit_host="fuchsia", change_num=3965
+        )
+        + gas.changes_submitted_together_test_data(
+            gerrit_host="fuchsia", change_num=3966
+        )
+        + gas.mergeable_test_data(gerrit_host="fuchsia", change_num=3965)
+        + gas.mergeable_test_data(gerrit_host="fuchsia", change_num=3966)
+        + gas.cq_success(gerrit_host="fuchsia", change_num=3965)
+        + gas.cq_success(gerrit_host="fuchsia", change_num=3966)
+        + gas.changes_query_test_data(
+            gerrit_host="test",
+            change_num=1234,
+            revision="abcdef",
+            extra_changes=[second_change(1235, auto_submit=True)],
+        )
+        + gas.changes_submitted_together_test_data(gerrit_host="test", change_num=1234)
+        + gas.changes_submitted_together_test_data(gerrit_host="test", change_num=1235)
+        + api.post_process(post_process.MustRun, "fuchsia.cq.3965.set CQ+2")
+        + api.post_process(post_process.MustRun, "fuchsia.cq.3966.set CQ+2")
+        + api.post_process(
+            post_process.StepTextEquals,
+            "test.cq.1234",
+            "submit limit for this iteration reached, skipping",
+        )
+        + api.post_process(
+            post_process.StepTextEquals,
+            "test.cq.1235",
+            "submit limit for this iteration reached, skipping",
+        )
+        + api.post_process(post_process.DoesNotRun, "test.cq.1234.set CQ+2")
+        + api.post_process(post_process.DoesNotRun, "test.cq.1235.set CQ+2")
         + api.post_process(post_process.DropExpectation)
     )

@@ -3,13 +3,13 @@
 # found in the LICENSE file.
 from __future__ import annotations
 
-from recipe_engine import recipe_test_api, step_data
+from recipe_engine import recipe_test_api
 
 
 class TestFiltererTestApi(recipe_test_api.RecipeTestApi):
     def mock_generate_filtered_files(
         self, skipped_shards: list, filtered_task_requests: list, nesting: str = ""
-    ) -> step_data.StepData:
+    ) -> recipe_test_api.TestData:
         prefix = f"{nesting}." if nesting else ""
         step_name = prefix + "check for skippable tests"
         return self.step_data(

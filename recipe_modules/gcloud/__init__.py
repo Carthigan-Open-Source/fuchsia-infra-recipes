@@ -12,7 +12,6 @@ from RECIPE_MODULES.fuchsia import cipd_ensure as cipd_ensure_module
 from RECIPE_MODULES.recipe_engine import (
     file as file_module,
     json as json_module,
-    path as path_module,
     step as step_module,
 )
 
@@ -25,7 +24,6 @@ class DEPS(recipe_api.RecipeScriptApi):
     cipd_ensure: cipd_ensure_module.API
     file: file_module.API
     json: json_module.API
-    path: path_module.API
     step: step_module.API
 
 

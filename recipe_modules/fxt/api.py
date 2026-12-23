@@ -12,13 +12,14 @@ from recipe_engine import config_types, recipe_api, step_data
 from PB.recipe_modules.fuchsia.fxt.options import Options
 
 if TYPE_CHECKING:
-    from . import DEPS
+    from . import DEPS, TEST_API
 
 
 class FxtApi(recipe_api.RecipeApi):
     """APIs for the Fuchsia external tests client."""
 
     m: DEPS
+    test_api: TEST_API
 
     Options = Options
 
@@ -144,7 +145,8 @@ class FxtApi(recipe_api.RecipeApi):
         tap_request_id: str | None = None,
         guitar_project_request_ids: Iterable[str] = (),
         presubmit_token: str = "",
-        options: Options | None = None,
+        *,
+        options: Options,
     ) -> None:
         """Monitor external tests.
 
@@ -197,7 +199,7 @@ class FxtApi(recipe_api.RecipeApi):
     def _run(
         self, step_name: str, args: list[Any], options: Options, **kwargs: Any
     ) -> step_data.StepData:
-        cmd = [self._fxt_client] + args
+        cmd: list[Any] = [self._fxt_client] + args
         if options.use_staging_host:
             cmd.append("-use-staging-host")
         return self.m.step(step_name, cmd, **kwargs)

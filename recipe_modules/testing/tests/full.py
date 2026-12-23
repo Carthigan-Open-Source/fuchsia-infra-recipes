@@ -222,7 +222,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     # For coverage
-    api.testing.task_requests_step_data([api.testing.task_request_jsonish(False)], "")
+    api.testing.task_requests_step_data([api.testing.task_request_jsonish()], "")
 
     # TODO(fxb/9784): during mass clean-up, move into into api.testing.test_api.
     test_task_outputs = [
@@ -241,7 +241,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         iteration = kwargs.pop("iteration", 0)
         assert not kwargs
         results = []
-        step_data = api.step_data(None)
+        step_data = api.empty_test_data()
         for idx, name in enumerate(shard_names):
             results.append(
                 api.swarming.task_result(

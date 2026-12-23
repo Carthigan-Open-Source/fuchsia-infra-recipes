@@ -8,11 +8,11 @@ from __future__ import annotations
 import datetime
 from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
 
 from google.protobuf import struct_pb2
 
-from recipe_engine import post_process, recipe_api, recipe_test_api
+from recipe_engine import config_types, post_process, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import build as build_pb2
 from PB.infra.test_multiplier import TestMultiplier
@@ -111,7 +111,10 @@ def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
     packages_requiring_ref = set(props.packages_requiring_ref)
 
     with api.step.nest("resolve package platforms"), api.context(cwd=project_path):
-        unresolved_packages_by_manifest = props.packages_by_manifest
+        unresolved_packages_by_manifest: dict[str, list[str]] = {
+            manifest: [str(p) for p in packages]
+            for manifest, packages in props.packages_by_manifest.items()
+        }
         packages_by_manifest = {}
 
         for manifest, packages in unresolved_packages_by_manifest.items():
@@ -159,7 +162,9 @@ def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
                     f"packages in manifest {manifest} are stale; nothing to roll for over {props.max_stale_days} days"
                 )
             api.cipd_util.check_uploader(
-                packages_by_manifest[manifest], version, props.allowed_package_uploaders
+                packages_by_manifest[manifest],
+                version,
+                props.allowed_package_uploaders,
             )
             changes = api.jiri.edit_manifest(
                 manifest,
@@ -200,7 +205,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> result_pb2.RawResult | None:
         extra_commit_message_content=props.extra_commit_message_content,
     )
 
-    build_id_dirs = None
+    build_id_dirs: list[config_types.Path] = []
     if props.preroll_debug_symbol_gcs_buckets:
         with (
             api.step.nest("preroll fetch and upload debug symbols"),
@@ -294,9 +299,9 @@ def manifest_up_to_date(
             name=f"current version of {package}",
             element_type="package",
             element_name=package,
-            step_test_data=lambda: api.json.test_api.output_stream(
-                {"version": "version:0"}
-            ),
+            step_test_data=lambda: cast(
+                json_module.TEST_API, api.json.test_api
+            ).output_stream({"version": "version:0"}),
         )
         current_version = element["version"]
         api.step.active_result.presentation.step_text = current_version
@@ -316,9 +321,9 @@ def check_packages_not_stale(
             name=f"current version of {package}",
             element_type="package",
             element_name=package,
-            step_test_data=lambda: api.json.test_api.output_stream(
-                {"version": "version:0"}
-            ),
+            step_test_data=lambda: cast(
+                json_module.TEST_API, api.json.test_api
+            ).output_stream({"version": "version:0"}),
         )
         pkg_desc = api.cipd.describe(package, element["version"])
         if api.time.time() - pkg_desc.registered_ts > max_stale_days * 24 * 60 * 60:
@@ -378,7 +383,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
 
     def properties(dry_run: bool = False, **kwargs: Any) -> recipe_test_api.TestData:
         remote = "https://fuchsia.googlesource.com/integration"
-        props = {
+        props: dict[str, Any] = {
             "project": "integration",
             "checkout_manifest": "minimal",
             "remote": remote,

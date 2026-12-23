@@ -7,7 +7,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from recipe_engine import recipe_test_api, step_data
+from recipe_engine import recipe_test_api
 
 from PB.recipe_modules.fuchsia.cipd_upload_audit.options import Options
 
@@ -71,7 +71,9 @@ class CipdUploadAuditTestApi(recipe_test_api.RecipeTestApi):
             "errors": list(errors),
         }
 
-    def scan(self, prefixes: Mapping[str, Sequence[dict] | dict]) -> step_data.StepData:
+    def scan(
+        self, prefixes: Mapping[str, Sequence[dict] | dict]
+    ) -> recipe_test_api.TestData:
         """Mocks the scan step of an audit.
 
         Each prefix maps to a prefix_result(), or to a plain sequence of uploads

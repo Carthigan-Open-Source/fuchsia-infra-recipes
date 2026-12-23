@@ -21,10 +21,14 @@ def main():
     tree = ElementTree.parse(args.manifest)
     root = tree.getroot()
 
-    repo = root.find("remote").get("fetch")
+    remote = root.find("remote")
+    assert remote is not None
+    repo = remote.get("fetch")
+    assert repo is not None
     revisions = {}
     for project in root.findall("project"):
         name = project.get("name")
+        assert name is not None
         revisions[name] = {
             "revision": project.get("revision"),
             "repository": repo + name,  # repo already contains a trailing slash

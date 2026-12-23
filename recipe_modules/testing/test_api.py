@@ -58,7 +58,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
         collect_iteration: int = 0,
         attempt: int | None = None,
         step_name_prefix: str = "",
-    ) -> recipe_test_api.TestData | None:
+    ) -> recipe_test_api.TestData:
         """Returns mock step data for collecting Swarming test tasks.
 
         Args:
@@ -74,7 +74,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
         Returns:
           RecipeTestApi.step_data for the collect step.
         """
-        step_data = None
+        step_data = self.empty_test_data()
         if iteration >= 0:
             for task in task_results:
                 task["results"]["bot_dimensions"] = [
@@ -92,10 +92,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
                     iteration=iteration,
                     step_name_prefix=step_name_prefix,
                 )
-                if step_data:
-                    step_data += launch_step_data
-                else:
-                    step_data = launch_step_data
+                step_data += launch_step_data
 
         if collect_iteration >= 0:
             collect_step_data = self.m.swarming_retry.collect_data(
@@ -103,10 +100,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
                 iteration=max(collect_iteration, iteration),
                 step_name_prefix=step_name_prefix,
             )
-            if step_data:
-                step_data += collect_step_data
-            else:
-                step_data = collect_step_data
+            step_data += collect_step_data
 
         return step_data
 
@@ -225,7 +219,7 @@ class FuchsiaTestTestApi(recipe_test_api.RecipeTestApi):
                     result = spec.statuses[attempt_index]
                 elif attempt_index + 1 < run_count_per_test:
                     result = spec.initial_status or "FAIL"
-                summary_test = {
+                summary_test: dict[str, Any] = {
                     "name": name,
                     "result": result,
                     "output_files": ["syslog.txt", "stdio.txt", *extra_output_files],

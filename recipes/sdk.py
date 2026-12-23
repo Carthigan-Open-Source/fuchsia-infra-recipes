@@ -59,7 +59,6 @@ from RECIPE_MODULES.fuchsia import (
     subbuild as subbuild_module,
 )
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
-from RECIPE_MODULES.fuchsia.subbuild.api import SubbuildResult
 from RECIPE_MODULES.recipe_engine import (
     archive as archive_module,
     buildbucket as buildbucket_module,
@@ -165,8 +164,10 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         build_id = builds[builder_name].build_id
         builds = api.subbuild.collect([build_id])
         sdk_build = builds[build_id].build_proto
+        assert sdk_build is not None
 
         sdk_id = sdk_build.output.properties["sdk_id"]
+        assert isinstance(sdk_id, str)
 
         props_dict = json_format.MessageToDict(sdk_build.output.properties)
         update_ref = props_dict.get("cipd_ref")
@@ -223,14 +224,18 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
             companion_image_builds = api.subbuild.collect(
                 build_ids=[b.build_id for b in companion_image_builds.values()],
             )
+            companion_build_protos = []
+            for b in companion_image_builds.values():
+                assert b.build_proto is not None
+                companion_build_protos.append(b.build_proto)
             api.buildbucket_util.display_builds(
                 step_name="check companion image subbuilds",
-                builds=[b.build_proto for b in companion_image_builds.values()],
+                builds=companion_build_protos,
                 raise_on_failure=True,
             )
         pbv2_path = run_companion_image_steps(
             api,
-            companion_image_builds,
+            companion_build_protos,
             package_overrides,
             props.product_bundles,
         )
@@ -349,14 +354,14 @@ def run_rules_fuchsia_steps(
 
 def run_companion_image_steps(
     api: DEPS,
-    companion_image_builds: Mapping[str, SubbuildResult],
+    companion_build_protos: Sequence[build_pb2.Build],
     package_overrides: dict[str, str],
     product_bundles: Sequence[str],
 ) -> config_types.Path:
-    for b in companion_image_builds.values():
+    for build_proto in companion_build_protos:
         try:
             cas_digests = api.subbuild.get_property(
-                b.build_proto,
+                build_proto,
                 "cas_digests",
             )
         except api.step.InfraFailure:
@@ -368,8 +373,8 @@ def run_companion_image_steps(
             package_overrides[package] = digest
 
     artifact_gcs_buckets = {
-        api.subbuild.get_property(b.build_proto, "artifact_gcs_bucket")
-        for b in companion_image_builds.values()
+        api.subbuild.get_property(build_proto, "artifact_gcs_bucket")
+        for build_proto in companion_build_protos
     }
     assert len(artifact_gcs_buckets) == 1, artifact_gcs_buckets
     artifact_gcs_bucket = artifact_gcs_buckets.pop()
@@ -377,7 +382,7 @@ def run_companion_image_steps(
     with api.step.nest("resolve PB metadata"):
         pbv2_dir = api.path.mkdtemp("pbv2")
         api.bundle_fetcher.product_list(
-            build_ids=[b.build_id for b in companion_image_builds.values()],
+            build_ids=[b.id for b in companion_build_protos],
             gcs_bucket=artifact_gcs_bucket,
             out_dir=pbv2_dir,
             product_bundles=product_bundles,
@@ -455,7 +460,7 @@ def run_upload_steps(
                     repository=None,
                     refs=cipd_refs,
                     metadata=cipd_metadata,
-                    tags=cipd_metadata,
+                    tags=dict(cipd_metadata),
                     # The default timeout (5 mins) is sometime not sufficient. See
                     # crbug.com/1404130 for more details.
                     verification_timeout="10m",
@@ -463,12 +468,13 @@ def run_upload_steps(
             else:
                 package_overrides[cipd_pkg] = api.cas_util.upload(cipd_staging_dir)
     if bazel_sdk_path:
+        assert rules_fuchsia_path is not None
         cipd_kwargs = {
             "search_tag": {"git_revision": revision},
             "repository": None,
             "refs": cipd_refs,
             "metadata": cipd_metadata,
-            "tags": cipd_metadata,
+            "tags": dict(cipd_metadata),
         }
         with api.step.nest("upload bazel SDK"):
             core_cipd_pkg = f"{props.cipd_root}/sdk/core/fuchsia-bazel-rules/{api.cipd_util.platform_name}"
@@ -526,7 +532,7 @@ def run_upload_steps(
                     repository=None,
                     refs=cipd_refs,
                     metadata=cipd_metadata,
-                    tags=cipd_metadata,
+                    tags=dict(cipd_metadata),
                 )
             else:
                 package_overrides[pbv2_cipd_pkg] = api.cas_util.upload(pbv2_staging_dir)

@@ -36,8 +36,8 @@ BUCKET = "example"
 
 def RunSteps(api: DEPS) -> None:
     api.gsutil.upload_namespaced_file(
-        BUCKET,
         api.path.cleanup_dir / "file",
+        BUCKET,
         api.gsutil.join("path", "to", "file"),
         metadata={
             "Test-Field": "value",

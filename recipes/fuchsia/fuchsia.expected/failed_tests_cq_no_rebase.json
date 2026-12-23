@@ -225,7 +225,7 @@
       }
     },
     "name": "build.collect.wait",
-    "timeout": 86400.0,
+    "timeout": 86400,
     "~followup_annotations": [
       "@@@STEP_NEST_LEVEL@2@@@"
     ]

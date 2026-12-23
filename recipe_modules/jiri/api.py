@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, Any
 from recipe_engine import config_types, recipe_api, step_data
 
 if TYPE_CHECKING:
-    from . import DEPS
+    from . import DEPS, TEST_API
 
 
 @dataclass(frozen=True)
@@ -41,6 +41,7 @@ class JiriApi(recipe_api.RecipeApi):
     """JiriApi provides support for Jiri managed checkouts."""
 
     m: DEPS
+    test_api: TEST_API
 
     ManifestPin = ManifestPin
     Project = Project

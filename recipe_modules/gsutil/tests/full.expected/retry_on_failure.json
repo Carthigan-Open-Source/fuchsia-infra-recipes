@@ -261,8 +261,8 @@
       "GSUtil:software_update_check_period=0",
       "cp",
       "-n",
-      "example",
-      "gs://[CLEANUP]\\file/builds/8945511751514863184/path/to/file"
+      "[CLEANUP]\\file",
+      "gs://example/builds/8945511751514863184/path/to/file"
     ],
     "infra_step": true,
     "luci_context": {
@@ -277,9 +277,9 @@
         "hostname": "rdbhost"
       }
     },
-    "name": "upload path/to/file to [CLEANUP]\\file",
+    "name": "upload path/to/file to example",
     "~followup_annotations": [
-      "@@@STEP_LINK@path/to/file@https://storage.googleapis.com/[CLEANUP]\\file/builds/8945511751514863184/path/to/file@@@"
+      "@@@STEP_LINK@path/to/file@https://storage.googleapis.com/example/builds/8945511751514863184/path/to/file@@@"
     ]
   },
   {
