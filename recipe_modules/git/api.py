@@ -13,7 +13,7 @@ from collections.abc import Callable, Mapping, Sequence
 from typing import TYPE_CHECKING, Any, Literal, TypedDict
 from urllib.parse import urlparse
 
-from recipe_engine import config_types, recipe_api, recipe_test_api, step_data
+from recipe_engine import config_types, recipe_api, recipe_test_api, step_data, util
 
 from PB.recipe_modules.fuchsia.git.properties import InputProperties
 
@@ -92,7 +92,7 @@ class GitApi(recipe_api.RecipeApi):
     def __call__(
         self,
         step_name: str,
-        *args: str,
+        *args: int | str | util.Placeholder | config_types.Path,
         config: dict[str, str] | None = None,
         **kwargs: Any,
     ) -> step_data.StepData:
@@ -129,7 +129,7 @@ class GitApi(recipe_api.RecipeApi):
             )
             for var in variables:
                 log = trace_dir / f"{var}.log"
-                env[var] = log
+                env[var] = str(log)
                 logs.append(log)
 
         config = config or {}
@@ -171,7 +171,7 @@ class GitApi(recipe_api.RecipeApi):
             env[f"GIT_CONFIG_KEY_{i}"] = k
             env[f"GIT_CONFIG_VALUE_{i}"] = v
 
-        cmd = ["git"] + list(args)
+        cmd: list[int | str | util.Placeholder | config_types.Path] = ["git", *args]
 
         # Default timeout for generic git operations.
         kwargs.setdefault("timeout", datetime.timedelta(minutes=20))
@@ -188,7 +188,9 @@ class GitApi(recipe_api.RecipeApi):
                         if self.m.path.isfile(log):
                             self.m.file.read_text(self.m.path.basename(log), log)
 
-    def apply_patchfile(self, patch: str, **kwargs: Any) -> step_data.StepData:
+    def apply_patchfile(
+        self, patch: config_types.Path | str, **kwargs: Any
+    ) -> step_data.StepData:
         """Apply the specified git patch file.
 
         Args:
@@ -304,14 +306,14 @@ class GitApi(recipe_api.RecipeApi):
 
     def fetch(
         self,
-        repository: str = None,
-        refspec: str = None,
+        repository: str | None = None,
+        refspec: str | None = None,
         all_remotes: bool = False,
         prune: bool = False,
         tags: bool = False,
         recurse_submodules: bool | Literal["on-demand"] | None = None,
         depth: int | None = None,
-        filters: bool | str | Sequence[str] = False,
+        filters: bool | str | Sequence[str] | None = False,
         step_name: str = "git fetch",
         unshallow: bool = False,
         force: bool = False,
@@ -375,7 +377,7 @@ class GitApi(recipe_api.RecipeApi):
             args.append("--recurse-submodules=on-demand")  # pragma: no cover
 
         if depth:
-            args.extend(["--depth", depth])
+            args.extend(["--depth", str(depth)])
         if unshallow:
             assert not depth, "cannot fetch with both depth and unshallow"
             args.append("--unshallow")
@@ -401,7 +403,7 @@ class GitApi(recipe_api.RecipeApi):
 
     def rm(
         self,
-        pathspec: str,
+        pathspec: str | config_types.Path,
         recursive: bool = False,
         step_name: str = "git rm",
         **kwargs: Any,
@@ -415,7 +417,7 @@ class GitApi(recipe_api.RecipeApi):
             step_name: Name of the step.
         """
         kwargs.setdefault("timeout", self.LOCAL_OPERATION_TIMEOUT)
-        args = ["rm"]
+        args: list[str | config_types.Path] = ["rm"]
         if recursive:
             args.append("-r")
         args.append(pathspec)
@@ -465,7 +467,7 @@ class GitApi(recipe_api.RecipeApi):
             rev_string,
             timeout=self.LOCAL_OPERATION_TIMEOUT * 2,
             stdout=self.m.raw_io.output_text(),
-            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(test_data),
+            step_test_data=lambda: self._stream_output_text(test_data),
         ).stdout.strip()
 
         return int(num_revisions)
@@ -485,9 +487,7 @@ class GitApi(recipe_api.RecipeApi):
         """
         if not step_test_data:
             mock_hash = hashlib.sha1(hash_input.encode()).hexdigest()
-            step_test_data = lambda: self.m.raw_io.test_api.stream_output_text(
-                mock_hash
-            )
+            step_test_data = lambda: self._stream_output_text(mock_hash)
         return self(
             step_name,
             "hash-object",
@@ -594,7 +594,7 @@ class GitApi(recipe_api.RecipeApi):
         init: bool = True,
         paths: Sequence[str] | None = None,
         remote: bool = False,
-        filters: bool | str | Sequence[str] = False,
+        filters: bool | str | Sequence[str] | None = False,
         fetch: bool = True,
         checkout: bool = False,
         depth: int | None = None,
@@ -631,7 +631,7 @@ class GitApi(recipe_api.RecipeApi):
         if not fetch:
             args.append("--no-fetch")
         if depth:
-            args.extend(["--depth", depth])
+            args.extend(["--depth", str(depth)])
         args.extend(("--jobs", str(min(16, max(2, self.m.platform.cpu_count // 2)))))
         if filters:
             if filters is True:
@@ -650,7 +650,7 @@ class GitApi(recipe_api.RecipeApi):
         message: str | None = None,
         no_edit: bool = False,
         step_name: str = "git commit",
-        files: Sequence[config_types.Path] = (),
+        files: Sequence[str | config_types.Path] = (),
         amend: bool = False,
         allow_empty: bool = False,
         all_tracked: bool = False,
@@ -679,7 +679,7 @@ class GitApi(recipe_api.RecipeApi):
                 the commit.
         """
         assert (message and not no_edit) or (not message and no_edit)
-        cmd = ["commit"]
+        cmd: list[str | config_types.Path] = ["commit"]
         if message:
             cmd += ["-m", message]
         if no_edit:
@@ -718,7 +718,7 @@ class GitApi(recipe_api.RecipeApi):
     def add(
         self,
         step_name: str = "git add",
-        pathspec: str | None = None,
+        pathspec: str | config_types.Path | None = None,
         add_all: bool = False,
         intent_to_add: bool = False,
         only_tracked: bool = False,
@@ -738,7 +738,7 @@ class GitApi(recipe_api.RecipeApi):
             force: Allow adding otherwise ignored files.
             update: Add changes to all known files, ignore untracked files.
         """
-        args = ["add"]
+        args: list[str | config_types.Path] = ["add"]
         if only_tracked:
             assert not add_all, "only_tracked and add_all cannot be set together"
             args.append("--update")
@@ -827,7 +827,7 @@ class GitApi(recipe_api.RecipeApi):
             step_name,
             *args,
             stdout=self.m.raw_io.output_text(),
-            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(test_data),
+            step_test_data=lambda: self._stream_output_text(test_data),
             **kwargs,
         )
 
@@ -860,7 +860,7 @@ class GitApi(recipe_api.RecipeApi):
             step_test_data: Callback returning test data.
         """
         if step_test_data is None:
-            step_test_data = lambda: self.m.raw_io.test_api.stream_output_text(
+            step_test_data = lambda: self._stream_output_text(
                 """
             diff --git a/recipe_modules/fuchsia/api.py b/recipe_modules/fuchsia/api.py
             index 429e4612..83925ff3 100644
@@ -918,7 +918,7 @@ class GitApi(recipe_api.RecipeApi):
             fmt: Format string to pass to '--pretty'.
             test_data: Raw test data.
         """
-        args = ["log", "-n", depth]
+        args = ["log", "-n", str(depth)]
         if fmt:
             args += [f"--pretty={fmt}"]
         # Raise the timeout if it takes more time, very long log requests could
@@ -928,7 +928,7 @@ class GitApi(recipe_api.RecipeApi):
             *args,
             timeout=self.LOCAL_OPERATION_TIMEOUT,
             stdout=self.m.raw_io.output_text(add_output_log=True),
-            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(test_data),
+            step_test_data=lambda: self._stream_output_text(test_data),
             **kwargs,
         )
 
@@ -1096,7 +1096,7 @@ class GitApi(recipe_api.RecipeApi):
             step_name,
             *args,
             stdout=self.m.raw_io.output_text(add_output_log=True),
-            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
+            step_test_data=lambda: self._stream_output_text(
                 "\n".join(raw_test_data),
             ),
             timeout=self.LOCAL_OPERATION_TIMEOUT,
@@ -1143,7 +1143,7 @@ class GitApi(recipe_api.RecipeApi):
         ref: str,
         rebase_merges: bool = False,
         **kwargs: Any,
-    ) -> step_data.StepData:
+    ) -> None:
         """Run rebase with the given arguments.
 
         If a StepFailure occurs, abort the rebase and re-raise the
@@ -1162,11 +1162,11 @@ class GitApi(recipe_api.RecipeApi):
             self("git rebase abort", "rebase", "--abort", ok_ret="any")
             raise self.RebaseError("Failed to rebase")
 
-    def get_hash(self, commit: str = "HEAD", **kwargs: Any) -> step_data.StepData:
+    def get_hash(self, commit: str = "HEAD", **kwargs: Any) -> str:
         """Find and return the hash of the given commit."""
         step_test_data = kwargs.pop(
             "step_test_data",
-            lambda: self.m.raw_io.test_api.stream_output_text("deadbeef"),
+            lambda: self._stream_output_text("deadbeef"),
         )
         return self.rev_parse(commit, step_test_data=step_test_data)
 
@@ -1200,9 +1200,7 @@ class GitApi(recipe_api.RecipeApi):
             tag(s) describing the commit.
         """
         if test_data is None:
-            test_data = lambda: self.m.raw_io.test_api.stream_output_text(
-                "testtag1\ntesttag2"
-            )
+            test_data = lambda: self._stream_output_text("testtag1\ntesttag2")
         cmd = ["describe"]
         if tags is True:
             cmd.append("--tags")
@@ -1221,12 +1219,12 @@ class GitApi(recipe_api.RecipeApi):
             **kwargs,
         )
         # An error will be raised if the commit has no tags to describe it.
-        tags = [] if step.retcode else step.stdout.strip().split("\n")
-        if expected_num is not None and len(tags) != expected_num:
+        matching_tags = [] if step.retcode else step.stdout.strip().split("\n")
+        if expected_num is not None and len(matching_tags) != expected_num:
             raise self.m.step.StepFailure(
-                f"Expected number of matching tags ({expected_num}) does not match actual ({len(tags)})."
+                f"Expected number of matching tags ({expected_num}) does not match actual ({len(matching_tags)})."
             )
-        return tags
+        return matching_tags
 
     def get_remote_url(
         self,
@@ -1236,7 +1234,7 @@ class GitApi(recipe_api.RecipeApi):
     ) -> str:
         """Find and return the URL of given remote."""
         if not step_test_data:
-            step_test_data = lambda: self.m.raw_io.test_api.stream_output_text(
+            step_test_data = lambda: self._stream_output_text(
                 "https://fuchsia.googlesource.com/fuchsia"
             )
         return self.config(
@@ -1260,7 +1258,7 @@ class GitApi(recipe_api.RecipeApi):
         """
         step_test_data = kwargs.pop(
             "step_test_data",
-            lambda: self.m.raw_io.test_api.stream_output_text("1473312770"),
+            lambda: self._stream_output_text("1473312770"),
         )
         args = ["show", commit, "--format=%at", "--no-patch"]
         kwargs.setdefault("timeout", self.LOCAL_OPERATION_TIMEOUT)
@@ -1291,7 +1289,7 @@ class GitApi(recipe_api.RecipeApi):
             # hash for consistency with CIPD tagging and positive baking delays.
             step_test_data = kwargs.pop(
                 "step_test_data",
-                lambda: self.m.raw_io.test_api.stream_output_text("a" * 40),
+                lambda: self._stream_output_text("a" * 40),
             )
             return self.rev_parse(
                 ref,
@@ -1306,9 +1304,7 @@ class GitApi(recipe_api.RecipeApi):
                 "rev-parse",
                 "--is-shallow-repository",
                 stdout=self.m.raw_io.output_text(),
-                step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
-                    "false"
-                ),
+                step_test_data=lambda: self._stream_output_text("false"),
             ).stdout.strip()
             if is_shallow == "true":
                 raise self.m.step.StepFailure(
@@ -1321,7 +1317,7 @@ class GitApi(recipe_api.RecipeApi):
             threshold_ts = int(threshold_dt.timestamp())
             step_test_data = kwargs.pop(
                 "step_test_data",
-                lambda: self.m.raw_io.test_api.stream_output_text("a" * 40),
+                lambda: self._stream_output_text("a" * 40),
             )
             # Query the commit history for the newest commit on ref older than
             # threshold_ts. Return codes 0 and 128 are allowed so that missing refs
@@ -1364,9 +1360,7 @@ class GitApi(recipe_api.RecipeApi):
         """
         step_test_data = kwargs.pop(
             "step_test_data",
-            lambda: self.m.raw_io.test_api.stream_output_text(
-                "global-integration-roller"
-            ),
+            lambda: self._stream_output_text("global-integration-roller"),
         )
         args = [
             "show",
@@ -1398,7 +1392,7 @@ class GitApi(recipe_api.RecipeApi):
         """
         step_test_data = kwargs.pop(
             "step_test_data",
-            lambda: self.m.raw_io.test_api.stream_output_text(
+            lambda: self._stream_output_text(
                 "global-integration-roller@fuchsia.infra.roller.fuchsia-infra.iam.gserviceaccount.com"
             ),
         )
@@ -1434,7 +1428,7 @@ class GitApi(recipe_api.RecipeApi):
         """
         step_test_data = kwargs.pop(
             "step_test_data",
-            lambda: self.m.raw_io.test_api.stream_output_text("[foo] bar\nbaz\n"),
+            lambda: self._stream_output_text("[foo] bar\nbaz\n"),
         )
         args = [
             "show",
@@ -1507,7 +1501,7 @@ class GitApi(recipe_api.RecipeApi):
         step = self(
             step_name,
             *args,
-            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
+            step_test_data=lambda: self._stream_output_text(
                 "".join(f"{f}\x00" for f in test_data)
             ),
             stdout=self.m.raw_io.output_text(),
@@ -1634,7 +1628,7 @@ class GitApi(recipe_api.RecipeApi):
 
     def restore(
         self,
-        pathspec: str,
+        pathspec: str | config_types.Path,
         staged: bool = True,
         step_name: str = "git restore",
     ) -> step_data.StepData:
@@ -1645,7 +1639,7 @@ class GitApi(recipe_api.RecipeApi):
             staged: Whether to restore the index.
             step_name: Name of the step.
         """
-        args = ["restore"]
+        args: list[str | config_types.Path] = ["restore"]
         if staged:
             args.append("--staged")
         args.append(pathspec)
@@ -1668,7 +1662,7 @@ class GitApi(recipe_api.RecipeApi):
             Full name of ref, often including "refs/heads/".
         """
         if not step_test_data:
-            step_test_data = lambda: self.m.raw_io.test_api.stream_output_text(
+            step_test_data = lambda: self._stream_output_text(
                 "ref: refs/heads/main HEAD\nh3ll0 HEAD"
             )
         step = self(
@@ -1709,7 +1703,7 @@ class GitApi(recipe_api.RecipeApi):
             A mapping between branch(es) and their HEAD commit SHA1s.
         """
         if not step_test_data:
-            step_test_data = lambda: self.m.raw_io.test_api.stream_output_text(
+            step_test_data = lambda: self._stream_output_text(
                 f"h3ll0\trefs/heads/{branch}"
                 if branch
                 else "h3ll0\trefs/heads/main\nh3ll01\trefs/heads/custom_branch"
@@ -1781,9 +1775,7 @@ class GitApi(recipe_api.RecipeApi):
             Commit SHA1 if the ref exists, otherwise empty string.
         """
         if not step_test_data:
-            step_test_data = lambda: self.m.raw_io.test_api.stream_output_text(
-                f"h3ll0\t{ref}"
-            )
+            step_test_data = lambda: self._stream_output_text(f"h3ll0\t{ref}")
         step = self(
             step_name,
             "ls-remote",
@@ -1821,9 +1813,7 @@ class GitApi(recipe_api.RecipeApi):
             tag's commit SHA1 if it exists, otherwise empty string.
         """
         if not step_test_data:
-            step_test_data = lambda: self.m.raw_io.test_api.stream_output_text(
-                f"tagcommit  {tag}"
-            )
+            step_test_data = lambda: self._stream_output_text(f"tagcommit  {tag}")
         tag_output = self(
             step_name,
             "ls-remote",
@@ -1838,8 +1828,8 @@ class GitApi(recipe_api.RecipeApi):
         return tag_output.split()[0] if tag_output else tag_output
 
     def read_commit_footer(
-        self, commit_msg: str, footer: str, sep: str = (": ",)
-    ) -> str:
+        self, commit_msg: str, footer: str, sep: str | Sequence[str] = (": ",)
+    ) -> str | None:
         """Given a commit message, parse a footer value from it.
 
         Only the last paragraph of the commit message is considered, for
@@ -1864,17 +1854,16 @@ class GitApi(recipe_api.RecipeApi):
         return values[-1]
 
     def read_commit_footer_multi(
-        self, commit_msg: str, footer: str, sep: str = (": ",)
+        self, commit_msg: str, footer: str, sep: str | Sequence[str] = (": ",)
     ) -> list[str]:
         """Like read_commit_message_footer but respects multiple values.
 
         Footer values are returned in the same order that they appear in the
         commit message.
         """
-        if isinstance(sep, str):
-            sep = [sep]
+        seps: Sequence[str] = [sep] if isinstance(sep, str) else sep
 
-        possible_prefixes = [footer + s for s in sep]
+        possible_prefixes = [footer + s for s in seps]
 
         last_paragraph = commit_msg.rstrip().split("\n\n")[-1].lstrip()
 
@@ -1896,7 +1885,7 @@ class GitApi(recipe_api.RecipeApi):
             "^remote.*",
             step_name="get remotes",
             stdout=self.m.raw_io.output_text(),
-            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
+            step_test_data=lambda: self._stream_output_text(
                 "remote.origin.url https://fuchsia.googlesource.com/fuchsia\n"
                 "remote.origin.url https://fuchsia.googlesource.com/fuchsia\n"
                 "remote.mirror.url https://fuchsia.googlesource.com/mirror\n"
@@ -1910,9 +1899,11 @@ class GitApi(recipe_api.RecipeApi):
                 remotes.append(self.Remote(name=match.group(1), url=match.group(2)))
         return remotes
 
-    def list_submodules(self, test_data: str | None = None) -> dict[str, str]:
+    def list_submodules(
+        self, test_data: str | None = None
+    ) -> dict[str, dict[str, str]]:
         """Parses .gitmodules to return a dict of submodule names to respective url's and paths."""
-        step_test_data = lambda: self.m.raw_io.test_api.stream_output_text(test_data)
+        step_test_data = lambda: self._stream_output_text(test_data)
 
         lines = self.config(
             "--list",
@@ -1923,7 +1914,7 @@ class GitApi(recipe_api.RecipeApi):
             step_test_data=step_test_data,
         ).stdout.splitlines()
 
-        submodule_dict = {}
+        submodule_dict: dict[str, dict[str, str]] = {}
 
         for line in lines:
             line = line.strip()
@@ -1934,3 +1925,7 @@ class GitApi(recipe_api.RecipeApi):
             submodule_info[field_name] = value
 
         return submodule_dict
+
+    def _stream_output_text(self, data: str | None) -> recipe_test_api.StepTestData:
+        assert self.m.raw_io.test_api is not None
+        return self.m.raw_io.test_api.stream_output_text(data)

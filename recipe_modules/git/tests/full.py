@@ -155,7 +155,7 @@ def RunSteps(
         api.git.clean(force=2, recursive=True, ignore_rules=True)
         api.git.submodule_sync(recursive=True)
         api.git.merge("branch", commit=False)
-        api.git.cherry(destination="foo", source="bar", limit=100)
+        api.git.cherry(destination="foo", source="bar", limit="100")
         api.git.cherry(destination="foo", source="bar", verbose=True)
         try:
             api.git.cherry(source="bar", step_name="invalid git cherry")
