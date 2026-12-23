@@ -4,11 +4,13 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 from recipe_engine import config_types, recipe_api, step_data
 
-if TYPE_CHECKING:
+if TYPE_CHECKING:  # pragma: no cover
+    from RECIPE_MODULES.recipe_engine import raw_io as raw_io_module
+
     from . import DEPS
 
 DEFAULT_SNAPSHOTS_PER_DISK: int = 6
@@ -133,7 +135,8 @@ class GCEDiskManager(recipe_api.RecipeApi):
             )
             return res.retcode == 0
         except recipe_api.StepFailure as f:  # pragma: no cover
-            f.result.presentation.status = self.m.step.WARNING
+            if f.result is not None:
+                f.result.presentation.status = self.m.step.WARNING
             return False
         except Exception:  # pragma: no cover
             return False
@@ -145,9 +148,9 @@ class GCEDiskManager(recipe_api.RecipeApi):
             ["get-mounted-disk", "-mount-point", str(self.MOUNT_PATH)],
             stdout=self.m.raw_io.output_text(add_output_log=True),
             ok_ret="any",
-            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
-                "cache-disk-test-1\n"
-            ),
+            step_test_data=lambda: cast(
+                "raw_io_module.TEST_API", self.m.raw_io.test_api
+            ).stream_output_text("cache-disk-test-1\n"),
         )
         if res.retcode != 0 or not res.stdout:
             return None
@@ -167,7 +170,8 @@ class GCEDiskManager(recipe_api.RecipeApi):
             )
             return True
         except recipe_api.StepFailure as f:
-            f.result.presentation.status = self.m.step.WARNING
+            if f.result is not None:
+                f.result.presentation.status = self.m.step.WARNING
             return False
 
     def mount_attached_cache_disk(
@@ -193,7 +197,8 @@ class GCEDiskManager(recipe_api.RecipeApi):
             )
             return True
         except recipe_api.StepFailure as f:
-            f.result.presentation.status = self.m.step.WARNING
+            if f.result is not None:
+                f.result.presentation.status = self.m.step.WARNING
             return False
 
     def _check_commit_distance(
@@ -215,7 +220,8 @@ class GCEDiskManager(recipe_api.RecipeApi):
                 test_data=[{"id": cached_revision}],
             )
         except recipe_api.StepFailure as f:
-            f.result.presentation.status = self.m.step.WARNING
+            if f.result is not None:
+                f.result.presentation.status = self.m.step.WARNING
             return None
         for idx, commit in enumerate(commits):
             if commit.get("id") == cached_revision:
@@ -411,7 +417,7 @@ class GCEDiskManager(recipe_api.RecipeApi):
                 in_progress,
             )
         except recipe_api.StepFailure as f:
-            f.result.presentation.status = self.m.step.WARNING
+            self.m.step.active_result.presentation.status = self.m.step.WARNING
             presentation.status = self.m.step.WARNING
             presentation.step_text = (
                 f"Sticky disk is not writable, falling back to cold mount: {f}"
@@ -465,7 +471,9 @@ class GCEDiskManager(recipe_api.RecipeApi):
                         )
                         metadata = self.m.json.loads(metadata_str)
                     except recipe_api.StepFailure as f:
-                        f.result.presentation.status = self.m.step.WARNING
+                        self.m.step.active_result.presentation.status = (
+                            self.m.step.WARNING
+                        )
                         presentation.status = self.m.step.WARNING
                         presentation.step_text = f"Failed to read sticky metadata: {f}"
                         metadata = None
@@ -509,7 +517,9 @@ class GCEDiskManager(recipe_api.RecipeApi):
                                     in_progress,
                                 )
                             except recipe_api.StepFailure as f:
-                                f.result.presentation.status = self.m.step.WARNING
+                                self.m.step.active_result.presentation.status = (
+                                    self.m.step.WARNING
+                                )
                                 presentation.status = self.m.step.WARNING
                                 presentation.step_text = f"Sticky disk is not writable, falling back to cold mount: {f}"
                                 return False
@@ -576,7 +586,8 @@ class GCEDiskManager(recipe_api.RecipeApi):
         try:
             self._run("manage attached cache disks (LRU)", args)
         except recipe_api.StepFailure as f:
-            f.result.presentation.status = self.m.step.WARNING
+            if f.result is not None:
+                f.result.presentation.status = self.m.step.WARNING
 
     def _get_free_gb(
         self,
@@ -589,7 +600,9 @@ class GCEDiskManager(recipe_api.RecipeApi):
             ["df", "-P", "-k", str(path)],
             ok_ret="any",
             stdout=self.m.raw_io.output_text(add_output_log=True),
-            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
+            step_test_data=lambda: cast(
+                "raw_io_module.TEST_API", self.m.raw_io.test_api
+            ).stream_output_text(
                 "Filesystem 1024-blocks Used Available Capacity Mounted on\n"
                 f"/dev/sdb 1887436800 838860800 1048576000 45% {path}\n"
             ),
@@ -682,7 +695,7 @@ class GCEDiskManager(recipe_api.RecipeApi):
                     ]
                     self._run("update lru disk registry", pool_args)
             except recipe_api.StepFailure as f:
-                f.result.presentation.status = self.m.step.WARNING
+                self.m.step.active_result.presentation.status = self.m.step.WARNING
                 presentation.status = self.m.step.WARNING
                 presentation.step_text = f"Failed to record sticky metadata: {f}"
 
@@ -695,15 +708,15 @@ class GCEDiskManager(recipe_api.RecipeApi):
                 "remove disk sticky metadata",
                 self.sticky_metadata_path,
             )
-        except recipe_api.StepFailure as f:
-            f.result.presentation.status = self.m.step.WARNING
+        except recipe_api.StepFailure:
+            self.m.step.active_result.presentation.status = self.m.step.WARNING
         try:
             self.m.file.rmcontents(
                 "clear swarming shared_cache marker",
                 self.swarming_cache_dir,
             )
-        except recipe_api.StepFailure as f:
-            f.result.presentation.status = self.m.step.WARNING
+        except recipe_api.StepFailure:
+            self.m.step.active_result.presentation.status = self.m.step.WARNING
 
     def mount_shared_cache(
         self,
@@ -767,7 +780,8 @@ class GCEDiskManager(recipe_api.RecipeApi):
             try:
                 self._run("mount cache directory", args, timeout=timeout)
             except recipe_api.StepFailure as f:
-                f.result.presentation.status = self.m.step.WARNING
+                if f.result is not None:
+                    f.result.presentation.status = self.m.step.WARNING
                 # Pass a non-existent cache key ("clean") so mount-cache matches
                 # zero existing snapshots and provisions a blank shared cache disk.
                 self._cache_type = "clean_mount"
@@ -902,7 +916,8 @@ class GCEDiskManager(recipe_api.RecipeApi):
         except recipe_api.StepFailure as f:
             if not can_fail:
                 raise
-            f.result.presentation.status = self.m.step.WARNING
+            if f.result is not None:
+                f.result.presentation.status = self.m.step.WARNING
             return False
 
     def delete_old_cache_entries(
@@ -959,9 +974,9 @@ class GCEDiskManager(recipe_api.RecipeApi):
                 "timeout": timeout,
                 "stdout": self.m.raw_io.output_text(add_output_log=True, name="stdout"),
                 "stderr": self.m.raw_io.output_text(add_output_log=True, name="stderr"),
-                "step_test_data": lambda: self.m.raw_io.test_api.stream_output_text(
-                    "us-central1-b\n", name="stdout"
-                ),
+                "step_test_data": lambda: cast(
+                    "raw_io_module.TEST_API", self.m.raw_io.test_api
+                ).stream_output_text("us-central1-b\n", name="stdout"),
             },
         )
         zones_str = step_result.stdout.strip() if step_result.stdout else ""

@@ -422,7 +422,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + api.step_data(
             "test mount shared cache with key.check sticky cache reuse.read sticky metadata",
-            retcode=1,
+            api.file.errno("EACCES"),
         )
         + api.post_process(
             post_process.StepWarning,
@@ -453,7 +453,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + api.step_data(
             "test mount shared cache with key.check sticky cache reuse.mark sticky disk in progress",
-            retcode=1,
+            api.file.errno("EROFS"),
         )
         + api.post_process(
             post_process.StepWarning,
@@ -495,15 +495,15 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + api.step_data(
             "record sticky shared cache metadata.write disk metadata",
-            retcode=1,
+            api.file.errno("EROFS"),
         )
         + api.step_data(
             "remove disk sticky metadata",
-            retcode=1,
+            api.file.errno("EROFS"),
         )
         + api.step_data(
             "clear swarming shared_cache marker",
-            retcode=1,
+            api.file.errno("EACCES"),
         )
         + api.post_process(
             post_process.StepWarning,
@@ -712,7 +712,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + api.step_data(
             "test mount shared cache with key.check sticky cache reuse.mark sticky disk in progress",
-            retcode=1,
+            api.file.errno("EROFS"),
         )
         + api.post_process(
             post_process.StepWarning,
