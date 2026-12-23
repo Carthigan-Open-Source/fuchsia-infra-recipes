@@ -94,7 +94,6 @@ def RunSteps(api: DEPS) -> None:
     run = run_pb.Run(
         mode="DRY_RUN",
         status=run_pb.Run.SUCCEEDED,
-        cls=[run_pb.GerritChange(patchset=1)],
         tryjob_invocations=[
             tryjob_pb.TryjobInvocation(
                 critical=True,
@@ -109,6 +108,7 @@ def RunSteps(api: DEPS) -> None:
             )
         ],
     )
+    run.cls.append(run_pb.GerritChange(patchset=1))
     reason, _ = api.gerrit_auto_submit.unusable_tryjobs_reason(
         now,
         change,

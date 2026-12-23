@@ -50,7 +50,7 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
         **kwargs: Any,
     ) -> recipe_test_api.TestData:
         if not host_configs:
-            host_configs = [self.host_config()]
+            host_configs = (self.host_config(),)
 
         opts = gas_options.Options(
             host_configs=host_configs,
@@ -199,14 +199,14 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
         run = run_pb.Run(
             status=status,
             mode="FULL_RUN",
-            cls=[
-                run_pb.GerritChange(
-                    host="fuchsia-review.googlesource.com",
-                    change=3965,
-                    patchset=patchset,
-                )
-            ],
             tryjob_invocations=invocations,
+        )
+        run.cls.append(
+            run_pb.GerritChange(
+                host="fuchsia-review.googlesource.com",
+                change=3965,
+                patchset=patchset,
+            )
         )
         run.create_time.FromDatetime(create_time)
         return run
@@ -231,7 +231,7 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
         gerrit_host: str | None = None,
         iteration: int | None = None,
         change_num: int = 3965,
-        status: int = run_pb.Run.PENDING,
+        status: run_pb.Run.Status = run_pb.Run.PENDING,
         has_runs: bool = True,
         verified_run: bool = True,
         tryjob_critical: bool = True,
@@ -363,7 +363,7 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
 
         `extra_changes` are raw change dicts returned after the default one.
         """
-        labels = {}
+        labels: dict[str, dict[str, Any]] = {}
         if auto_submit:
             labels[auto_submit_label] = {
                 "approved": {"_account_id": 125215, "email": "labeler@google.com"}
@@ -373,12 +373,12 @@ class GerritAutoSubmitTestApi(recipe_test_api.RecipeTestApi):
             # maximum vote shows up in `approved` and the per-user votes in
             # `all`. There is no top-level `value` key. DETAILED_ACCOUNTS adds
             # `email` to every account reference.
-            voter = {"_account_id": 63704, "email": "user@google.com"}
+            voter: dict[str, Any] = {"_account_id": 63704, "email": "user@google.com"}
             if cq_setter:
                 voter.update(cq_setter)
-            votes = [{**voter, "value": user_cq_value}]
+            votes: list[dict[str, Any]] = [{**voter, "value": user_cq_value}]
             votes.extend({**extra, "value": 2} for extra in extra_cq_voters or [])
-            cq_label = {
+            cq_label: dict[str, Any] = {
                 "optional": True,
                 "all": votes,
                 "values": {" 0": "Not ready", "+1": "Dry run", "+2": "Commit"},
