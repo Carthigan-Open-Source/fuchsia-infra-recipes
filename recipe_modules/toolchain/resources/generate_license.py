@@ -50,7 +50,7 @@ def main() -> int:
         ) as license_file:
             lines = license_file.readlines()
 
-            ranges = []
+            ranges: list[tuple[int | None, int | None]] = []
             for r in extract_license[1].split(","):
                 s = r.split("-", 1)
                 if len(s) == 1:

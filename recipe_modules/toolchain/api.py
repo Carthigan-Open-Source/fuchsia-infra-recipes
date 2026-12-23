@@ -7,13 +7,13 @@ from __future__ import annotations
 import collections
 import dataclasses
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from functools import cached_property
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
-from google.protobuf import json_format as jsonpb
+from google.protobuf import json_format as jsonpb, struct_pb2
 
-from recipe_engine import config_types, recipe_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
     build as build_pb2,
@@ -160,7 +160,7 @@ class ToolchainApi(recipe_api.RecipeApi):
     def trigger_toolchain_build(
         self,
         toolchain_name: str,
-        builders: Sequence[str],
+        builders: Iterable[str] | struct_pb2.ListValue,
         gitiles_repository: str | None = None,
         gitiles_revision: str | None = None,
         gitiles_ref: str = "refs/heads/main",
@@ -222,8 +222,7 @@ class ToolchainApi(recipe_api.RecipeApi):
         if properties:
             final_properties.update(properties)
 
-        if not bucket:
-            bucket = self.m.buildbucket.INHERIT
+        resolved_bucket = bucket or self.m.buildbucket.INHERIT
 
         # For some reasons, when the buildbucket api is called from a shadow
         # build without gitiles_commit section, by default, it will put a Fuchsia
@@ -249,6 +248,7 @@ class ToolchainApi(recipe_api.RecipeApi):
                 ref="refs/heads/main",
             )
         if use_trigger:
+            assert gitiles_repository is not None
             return self.m.scheduler.emit_trigger(
                 self.m.scheduler.BuildbucketTrigger(
                     properties=final_properties,
@@ -258,22 +258,26 @@ class ToolchainApi(recipe_api.RecipeApi):
                     },
                 ),
                 project=trigger_project,
-                jobs=[f"{bucket}-{builder}" for builder in builders],
+                jobs=[f"{resolved_bucket}-{builder}" for builder in builders],
                 step_name=step_name,
             )
 
         return self.m.buildbucket.schedule(
             [
                 self.m.buildbucket.schedule_request(
-                    builder,
+                    str(builder),
                     properties=final_properties,
                     swarming_parent_run_id=self.m.swarming.task_id,
-                    bucket=bucket,
+                    bucket=resolved_bucket,
                     can_outlive_parent=True,
                     # Led runs will not have correct buildsets.
                     # Constructs a new one from checkout info.
                     inherit_buildsets=False,
-                    gitiles_commit=gitiles_commit,
+                    gitiles_commit=(
+                        gitiles_commit
+                        if gitiles_commit is not None
+                        else self.m.buildbucket.INHERIT
+                    ),
                 )
                 for builder in builders
             ],
@@ -284,7 +288,7 @@ class ToolchainApi(recipe_api.RecipeApi):
     def trigger_next_stage(
         self,
         toolchain_name: str,
-        builders: Sequence[str] | None,
+        builders: Sequence[str] | struct_pb2.ListValue | None,
         bucket: str | None = None,
         properties: Mapping[str, Any] | None = None,
         gitiles_repository: str | None = None,
@@ -356,7 +360,7 @@ class ToolchainApi(recipe_api.RecipeApi):
         gitiles_repository: str,
         gitiles_revision: str,
         checkout_overrides: CheckoutOverrides,
-        builders: Sequence[str],
+        builders: Iterable[str] | struct_pb2.ListValue,
         gitiles_ref: str = "refs/heads/main",
         fuchsia_host: str = "fuchsia.googlesource.com",
         fuchsia_project: str = "integration",
@@ -392,7 +396,7 @@ class ToolchainApi(recipe_api.RecipeApi):
 
         builders_by_project = collections.defaultdict(list)
         for project_builder in builders:
-            project, builder = project_builder.split("/")
+            project, builder = str(project_builder).split("/")
             builders_by_project[project].append(builder)
 
         checkout_properties: dict[str, Any] = {
@@ -879,9 +883,9 @@ class ToolchainApi(recipe_api.RecipeApi):
         result = self.m.python3(
             "which vpython3",
             [self.resource("which.py"), "vpython3"],
-            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
-                "/path/to/vpython3"
-            ),
+            step_test_data=lambda: cast(
+                recipe_test_api.RecipeTestApi, self.m.raw_io.test_api
+            ).stream_output_text("/path/to/vpython3"),
             stdout=self.m.raw_io.output_text(add_output_log=True),
         )
         vpython_path = result.stdout.strip()
