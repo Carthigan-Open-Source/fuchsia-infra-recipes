@@ -87,6 +87,7 @@ PROPERTIES = InputProperties
 def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
     https_remote = api.sso.sso_to_https(props.remote)
     parsed_url = urlparse(https_remote)
+    assert parsed_url.hostname
     project = parsed_url.path.strip("/")
 
     with api.step.nest("determine commit hash") as presentation:

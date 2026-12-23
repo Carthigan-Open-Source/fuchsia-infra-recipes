@@ -20,7 +20,7 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
 from urllib.parse import urlparse
 
 from recipe_engine import config_types, post_process, recipe_api, recipe_test_api
@@ -477,7 +477,7 @@ def get_change_details(api: DEPS, gerrit_host: str, change_id: str) -> dict[str,
         change_id=change_id,
         host=gerrit_host,
         query_params=["CURRENT_REVISION", "MESSAGES"],
-        test_data=api.json.test_api.output(
+        test_data=cast(recipe_test_api.RecipeTestApi, api.json.test_api).output(
             {
                 "id": "myProject~3965",
                 "current_revision": "foo",
@@ -556,7 +556,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 InputProperties.IntegrationRepo(**r) if isinstance(r, dict) else r
                 for r in props["integration_repo_options"]
             ]
-        proto_kwargs = {k: v for k, v in props.items() if v is not None}
+        proto_kwargs: dict[str, Any] = {k: v for k, v in props.items() if v is not None}
         return api.properties(InputProperties(**proto_kwargs))
 
     default_project_pins = api.jiri.project_pins(
