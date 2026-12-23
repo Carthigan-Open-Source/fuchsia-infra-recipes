@@ -131,6 +131,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
     )
     if not result.should_build:
         return
+    assert result.commit is not None
     revision = result.commit
     git_checkout = manifest.directories[str(src_dir)].git_checkout
     git_checkout.repo_url = GIT_URL
@@ -193,6 +194,8 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
             )
 
     use_zlib = api.platform.is_linux or api.platform.is_mac
+    zlib_src_dir: config_types.Path | None = None
+    zlib_static_lib: config_types.Path | None = None
     if use_zlib:
         with api.step.nest("zlib"):
             zlib_src_dir, _ = api.git_checkout(ZLIB_GIT_URL, fallback_ref=ZLIB_REVISION)
@@ -200,8 +203,8 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
                 config = get_build_config(api, cipd_dir, target_platform)
                 triple = f"--target={target_platform.triple}"
                 env = {
-                    "CC": config["cc"],
-                    "CXX": config["cxx"],
+                    "CC": str(config["cc"]),
+                    "CXX": str(config["cxx"]),
                     "AR": f"{cipd_dir.joinpath('bin', 'llvm-ar')}",
                     "CFLAGS": f"{triple} --sysroot={config['sysroot']}",
                 }
@@ -225,6 +228,8 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
                     zlib_static_lib = zlib_src_dir / "libz.a"
 
     use_rpmalloc = api.platform.is_linux or api.platform.is_mac
+    rpmalloc_src_dir: config_types.Path | None = None
+    rpmalloc_static_lib: str | None = None
     if use_rpmalloc:
         with api.step.nest("rpmalloc"):
             rpmalloc_src_dir, _ = api.git_checkout(
@@ -257,8 +262,8 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
                 config = get_build_config(api, cipd_dir, target_platform)
                 triple = f"--target={target_platform.triple}"
                 env = {
-                    "CC": config["cc"],
-                    "CXX": config["cxx"],
+                    "CC": str(config["cc"]),
+                    "CXX": str(config["cxx"]),
                     "AR": f"{cipd_dir.joinpath('bin', 'llvm-ar')}",
                     "CFLAGS": f"{triple} --sysroot={config['sysroot']}",
                 }
@@ -311,6 +316,8 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
     cmake_src_dir = src_dir
 
     if use_rpmalloc:
+        assert rpmalloc_src_dir is not None
+        assert rpmalloc_static_lib is not None
         # Building Ninja with rpmalloc without modifying the upstream project.
         # See https://github.com/ninja-build/ninja/pull/2071
         # In a nutshell, generate a tiny CMakeList.txt file in a different directory
@@ -349,6 +356,8 @@ target_link_libraries(ninja PRIVATE "{cmake_rpmalloc_lib}" -lpthread -ldl)
         options.append("-DCMAKE_CTEST_ARGUMENTS=--verbose")
 
         if use_zlib:
+            assert zlib_src_dir is not None
+            assert zlib_static_lib is not None
             options.extend(
                 [
                     f"-DZLIB_INCLUDE_DIR={zlib_src_dir}",

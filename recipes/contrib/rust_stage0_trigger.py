@@ -297,8 +297,12 @@ def read_stage0_git_revision(api: DEPS, host: str, project: str, revision: str) 
         api.step.empty("present").presentation.logs["stdout"] = stage0_file
         stage0_date_re = re.compile("compiler_date=(.*)")
         stage0_version_re = re.compile("compiler_version=(.*)")
-        stage0_date = stage0_date_re.search(stage0_file).group(1)
-        stage0_version = stage0_version_re.search(stage0_file).group(1)
+        stage0_date_match = stage0_date_re.search(stage0_file)
+        assert stage0_date_match is not None
+        stage0_date = stage0_date_match.group(1)
+        stage0_version_match = stage0_version_re.search(stage0_file)
+        assert stage0_version_match is not None
+        stage0_version = stage0_version_match.group(1)
         api.url.get_file(
             f"https://static.rust-lang.org/dist/{stage0_date}/channel-rust-{stage0_version}.toml",
             "stage0.toml",

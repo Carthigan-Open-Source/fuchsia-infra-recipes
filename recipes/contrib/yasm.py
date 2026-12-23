@@ -108,6 +108,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
     )
     if not result.should_build:
         return
+    assert result.commit is not None
     revision = result.commit
     git_checkout = manifest.directories[relpath(api, src_dir)].git_checkout
     git_checkout.repo_url = GIT_URL

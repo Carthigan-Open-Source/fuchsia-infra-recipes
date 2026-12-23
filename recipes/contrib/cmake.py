@@ -115,6 +115,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
 
     with api.linux_sdk(), api.macos_sdk(), api.windows_sdk():
         options = []
+        target_sysroot: config_types.Path | str | None = None
         if target_platform.is_win:
             options.extend(
                 [
@@ -191,6 +192,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         )
         if not result.should_build:
             return
+        assert result.commit is not None
         revision = result.commit
         git_checkout = manifest.directories[relpath(api, src_dir)].git_checkout
         git_checkout.repo_url = GIT_URL

@@ -229,11 +229,6 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
             else:
                 llvm_src_dir = use_existing_llvm_checkout
 
-            if with_aot_inliner:
-                inliner_model_dir = api.path.start_dir.joinpath(
-                    "inliner_model", "linux-amd64"
-                )
-
             llvm_build_dir = api.path.start_dir / "llvm_build"
             options = [
                 f"-DCMAKE_MAKE_PROGRAM={cipd_dir / 'ninja'}",
@@ -251,6 +246,9 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
             options.extend(api.toolchain.zstd_deps_flags(zstd_install_dir))
 
             if with_aot_inliner:
+                inliner_model_dir = api.path.start_dir.joinpath(
+                    "inliner_model", "linux-amd64"
+                )
                 options.extend(
                     api.toolchain.toolchain_ml_inliner_flags(
                         inliner_model_dir, inliner_model_dir / "tensorflow"
@@ -304,7 +302,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
 
             # Create the Clang toolchain.
             clang_dir = api.path.start_dir / "clang"
-            with api.context(env={"DESTDIR": clang_dir}):
+            with api.context(env={"DESTDIR": str(clang_dir)}):
                 api.ninja(
                     "install",
                     ["install-toolchain-distribution"],
@@ -367,6 +365,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
                         build_dir=checkout.root_dir.joinpath("out", target_arch),
                         clean_check=False,
                     )
+                    assert build_result is not None
 
                     with api.step.nest("check binary sizes") as presentation:
                         presentation.logs["binary sizes JSON output"] = api.json.dumps(
@@ -376,7 +375,9 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
                     # ...and extract IR from the generated object files.
                     with api.context(
                         env={
-                            "PYTHONPATH": llvm_src_dir / "llvm" / "utils" / "mlgo-utils"
+                            "PYTHONPATH": str(
+                                llvm_src_dir / "llvm" / "utils" / "mlgo-utils"
+                            )
                         }
                     ):
                         api.step(
@@ -400,7 +401,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
 
             # Combine IR from both builds into a single training corpus.
             with api.context(
-                env={"PYTHONPATH": llvm_src_dir / "llvm" / "utils" / "mlgo-utils"}
+                env={"PYTHONPATH": str(llvm_src_dir / "llvm" / "utils" / "mlgo-utils")}
             ):
                 api.step(
                     "combine training corpus",
@@ -541,7 +542,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
             policies_dir,
             "best_policy_*_step_*",
             test_data=[
-                policies_dir / "best_policy_0.21223158265447029_step_0",
+                str(policies_dir / "best_policy_0.21223158265447029_step_0"),
             ],
         )
         if not best_policy_paths:
@@ -667,6 +668,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
                             build_dir=checkout.root_dir.joinpath("out", target_arch),
                             clean_check=False,
                         )
+                        assert build_result is not None
 
                         with api.step.nest("check binary sizes") as presentation:
                             presentation.logs["binary sizes JSON output"] = (

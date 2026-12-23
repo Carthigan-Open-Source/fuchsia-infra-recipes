@@ -253,6 +253,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
                 pkgs.add_package("fuchsia/sdk/core/${platform}", "latest", "sdk")
             api.cipd.ensure(cipd_dir, pkgs)
 
+    sdk_version: str | None = None
     if target_platform.is_fuchsia:
         sdk_version = get_fuchsia_sdk_version_from_cipd(
             api, "fuchsia/sdk/core/linux-amd64", "latest"
@@ -268,6 +269,10 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         max_fetch_jobs=8,
     )
 
+    fuchsia_test_dir: config_types.Path | None = None
+    sdk_cmake_generator: config_types.Path | None = None
+    fuchsia_test_runner: config_types.Path | None = None
+    fuchsia_sdk_dir: config_types.Path | None = None
     if target_platform.is_fuchsia:
         # TODO(fxbug.dev/136400): Replace it with Fuchsia SDK module.
         (
@@ -343,6 +348,8 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
 
         # TODO: deduplicate these flags with clang_toolchain recipe.
         if target_platform.is_fuchsia:
+            assert fuchsia_sdk_dir is not None
+            assert sdk_cmake_generator is not None
             with api.step.nest("libzx"):
                 libzx_build_dir = build_sdk_pkgs(
                     api,
@@ -447,6 +454,9 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
             )
 
         if target_platform.is_fuchsia:
+            assert fuchsia_test_dir is not None
+            assert fuchsia_test_runner is not None
+            assert fuchsia_sdk_dir is not None
             with fuchsia_test_context(
                 api,
                 fuchsia_test_dir=fuchsia_test_dir,
@@ -484,6 +494,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
 
     if props.upload_package:
         if target_platform.is_fuchsia:
+            assert sdk_version is not None
             # When building LLVM library for Fuchsia, instead of just
             # tagging the LLVM CIPD package with LLVM revision, we add
             # an additional SDK version string at the back of the LLVM

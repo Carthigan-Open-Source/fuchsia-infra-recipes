@@ -184,9 +184,9 @@ def RunSteps(api: DEPS) -> None:
                     # Every package has access to all packages built before it.
                     env={
                         "PKG_CONFIG_PATH": "",
-                        "PKG_CONFIG_SYSROOT_DIR": cipd_dir / "sysroot",
-                        "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": 1,
-                        "PKG_CONFIG_ALLOW_SYSTEM_LIBS": 1,
+                        "PKG_CONFIG_SYSROOT_DIR": str(cipd_dir / "sysroot"),
+                        "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
+                        "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
                         "PKG_CONFIG_LIBDIR": ":".join(
                             flatten(
                                 [

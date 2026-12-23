@@ -77,6 +77,7 @@ def RunSteps(
             and props.output_property_name in build.output.properties
         ):
             candidate_tag = build.output.properties[props.output_property_name]
+            assert isinstance(candidate_tag, str)
             for package in props.packages:
                 for ref in refs:
                     result = set_ref(
