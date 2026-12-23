@@ -8,17 +8,23 @@ import contextlib
 import datetime
 import json
 import re
-from collections import namedtuple
 from collections.abc import Mapping, Sequence
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, NamedTuple, cast
 from urllib.parse import urlparse
 
-from recipe_engine import recipe_api
+from recipe_engine import recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 
-if TYPE_CHECKING:
+if TYPE_CHECKING:  # pragma: no cover
     from . import DEPS
+
+
+class Submodule(NamedTuple):
+    name: str
+    url: str
+    path: str
+    revision: str
 
 
 class GitCheckoutApi(recipe_api.RecipeApi):
@@ -114,7 +120,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
     def _checkout_gitiles_commit(
         self,
         gitiles_commit: common_pb2.GitilesCommit,
-        path: recipe_api.Path,
+        path: recipe_api.Path | None,
         **kwargs: Any,
     ) -> tuple[recipe_api.Path, str]:
         """Checkout a commit specified by a GitilesCommit."""
@@ -126,7 +132,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
     def _checkout_gerrit_change(
         self,
         gerrit_change: common_pb2.GerritChange,
-        path: recipe_api.Path,
+        path: recipe_api.Path | None,
         **kwargs: Any,
     ) -> tuple[recipe_api.Path, str]:
         """Checkout a CL specified by a GerritChange, rebased onto its target branch."""
@@ -134,7 +140,9 @@ class GitCheckoutApi(recipe_api.RecipeApi):
             name="get change details",
             change_id=f"{gerrit_change.project}~{gerrit_change.change}",
             host=gerrit_change.host,
-            test_data=self.m.json.test_api.output({"branch": "main"}),
+            test_data=cast(recipe_test_api.RecipeTestApi, self.m.json.test_api).output(
+                {"branch": "main"}
+            ),
         ).json.output
         base_ref = f"refs/heads/{change_details['branch']}"
         remote, change_ref = self.m.gerrit.resolve_change(gerrit_change)
@@ -276,6 +284,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                     max_attempts=max_attempts,
                 )
 
+            base_revision: str | None = None
             if rebase_onto_ref:
                 base_fetch_ref = rebase_onto_ref.removeprefix("refs/heads/")
                 with self.m.step.nest(f"fetch {rebase_onto_ref}"):
@@ -283,9 +292,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                     # Capture FETCH_HEAD before the next fetch overwrites it.
                     base_revision = self.m.git.rev_parse(
                         "FETCH_HEAD",
-                        step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
-                            "deadbeef"
-                        ),
+                        step_test_data=lambda: self._stream_output_text("deadbeef"),
                     )
 
             if not ref:
@@ -306,11 +313,11 @@ class GitCheckoutApi(recipe_api.RecipeApi):
             self.m.git.raw_checkout(ref=checkout_ref, force=True, **kwargs)
             step_test_data = kwargs.pop(
                 "step_test_data",
-                lambda: self.m.raw_io.test_api.stream_output_text("deadbeef"),
+                lambda: self._stream_output_text("deadbeef"),
             )
             sha = self.m.git.rev_parse("HEAD", step_test_data=step_test_data)
             self.m.git.clean(force=True, recursive=True, ignore_rules=True, **kwargs)
-            if rebase_onto_ref:
+            if base_revision is not None:
                 self.m.git.rebase(base_revision, rebase_merges=True)
             if submodules:
                 with self.m.step.nest("submodule"):
@@ -354,6 +361,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
         remote = remote or "origin"
 
         o = urlparse(url)
+        assert o.hostname is not None
         dirname = o.hostname + o.path.replace("-", "--").replace("/", "-")
         cache_path = self.m.path.cache_dir.joinpath("git", dirname)
 
@@ -483,15 +491,15 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                         "submodule",
                         "status",
                         stdout=self.m.raw_io.output_text(),
-                        step_test_data=lambda: self.test_api.m.raw_io.stream_output_text(
+                        step_test_data=lambda: self._stream_output_text(
                             "-0000000000000000000000000000000000000000 foo\n"
                             "-1111111111111111111111111111111111111111 bar\n"
                         ),
                     ).stdout.splitlines()
                     submodule_paths = [x.split()[1] for x in submodule_status]
-                for sub in excluded_submodules:
-                    if sub in submodule_paths:
-                        submodule_paths.remove(sub)
+                submodule_paths = [
+                    sub for sub in submodule_paths if sub not in excluded_submodules
+                ]
             self.m.utils.retry(
                 lambda: self.m.git.submodule_update(
                     recursive=recursive,
@@ -510,12 +518,12 @@ class GitCheckoutApi(recipe_api.RecipeApi):
     ) -> str:
         if not insteadof:
             return url  # pragma: no cover
-        for base, instead in reversed(insteadof.items()):
+        for base, instead in reversed(list(insteadof.items())):
             if url.startswith(base):
                 return url.replace(base, instead)
         return url
 
-    def _read_submodule_revision(self, path: recipe_api.Path) -> str:
+    def _read_submodule_revision(self, path: recipe_api.Path | str) -> str:
         ls_tree_output = (
             self.m.git(
                 f"read revision for submodule {path}",
@@ -523,7 +531,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
                 "HEAD",
                 str(path),
                 stdout=self.m.raw_io.output_text(),
-                step_test_data=lambda: self.test_api.m.raw_io.stream_output_text(
+                step_test_data=lambda: self._stream_output_text(
                     "160000 commit a35f4f773118ccfbd8d05102eb12a34097b1ee55  src/doc/nomicon\n",
                 ),
             )
@@ -538,22 +546,13 @@ class GitCheckoutApi(recipe_api.RecipeApi):
             )
         return ls_tree_output[2]
 
-    def _read_submodule_list(self, path: recipe_api.Path) -> list[namedtuple]:
+    def _read_submodule_list(self, path: recipe_api.Path) -> list[Submodule]:
         """Read .gitmodules file and look up the revision of each submodule. Return
         list of namedtuple in format (submodule_relative_path, repo_url, revision).
 
         Args:
             path (Path): Directory the git was cloned into.
         """
-        Submodule = namedtuple(
-            "Submodule",
-            [
-                "name",
-                "url",
-                "path",
-                "revision",
-            ],
-        )
         submodules_info = []
         gitmodules_path = path / ".gitmodules"
         if not self.m.path.exists(gitmodules_path):
@@ -598,3 +597,7 @@ class GitCheckoutApi(recipe_api.RecipeApi):
         self.m.git.config(
             "fetch.uriprotocols", "", step_name="disable packfiles", **kwargs
         )
+
+    def _stream_output_text(self, data: str) -> recipe_test_api.StepTestData:
+        assert self.m.raw_io.test_api is not None
+        return self.m.raw_io.test_api.stream_output_text(data)
