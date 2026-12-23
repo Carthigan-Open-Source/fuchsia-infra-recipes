@@ -8,7 +8,7 @@ from __future__ import annotations
 import contextlib
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
 
 from google.protobuf import json_format
 
@@ -159,6 +159,7 @@ def RunSteps(
                 # "git for windows" package, but they are not in PATH.
                 # Bootstrap git again so these tools can be added to PATH.
                 pkgs.add_package("infra/3pp/tools/git/${platform}", GIT_VERSION)
+            win_sdk_dir: config_types.Path | None = None
             if not api.platform.is_win:
                 # Experimental windows runtime cross compilation under Linux.
                 win_sdk_dir = api.windows_sdk.ensure_sdk()
@@ -308,6 +309,8 @@ def RunSteps(
                 ]
             )
         platform_options_target = platform_options.copy()
+        system_name: str | None = None
+        system_processor: str | None = None
         if host_triple != target_triple:
             # TODO(phosek): Switch to api.platform_util and avoid string split.
             (os, arch) = target_platform.split("-")
@@ -367,6 +370,8 @@ def RunSteps(
                 target_triple, zlib_install_dir=zlib_install_dir_target
             )
 
+            zlib_install_dir_host: config_types.Path | None = None
+            libxml2_install_dir_host: config_types.Path | None = None
             if host_triple != target_triple:
                 host_dep_libs = api.toolchain_3p_libs(
                     toolchain_dir=cipd_dir,
@@ -422,6 +427,7 @@ def RunSteps(
         options.append("-D{BOOTSTRAP_}CMAKE_FIND_PACKAGE_PREFER_CONFIG=ON")
 
         if not api.platform.is_win and host_triple == target_triple:
+            assert win_sdk_dir is not None
             options.extend(
                 [
                     "-DLLVM_WINSYSROOT=%s" % win_sdk_dir,
@@ -448,6 +454,10 @@ def RunSteps(
             )
 
         if host_triple != target_triple:
+            assert system_name is not None
+            assert system_processor is not None
+            assert zlib_install_dir_host is not None
+            assert libxml2_install_dir_host is not None
             arguments.update(
                 {
                     "BOOTSTRAP_": "BOOTSTRAP_",
@@ -555,9 +565,9 @@ def RunSteps(
 
         # Directory name for storing clang reproducers during clang build
         crash_report_dir = build_dir / "clang-crashreports"
-        env = {
+        env: dict[str, str] = {
             "CLANG_MODULE_CACHE_PATH": "",
-            "CLANG_CRASH_DIAGNOSTICS_DIR": crash_report_dir,
+            "CLANG_CRASH_DIAGNOSTICS_DIR": str(crash_report_dir),
         }
 
         options.extend(
@@ -657,7 +667,7 @@ def RunSteps(
                     str(api.buildbucket.build.id),
                 )
 
-            with api.context(env={"DESTDIR": pkg_dir}):
+            with api.context(env={"DESTDIR": str(pkg_dir)}):
                 api.ninja(
                     "install",
                     [
@@ -810,7 +820,7 @@ def RunSteps(
                 "LIT_FILTER_OUT": "|".join(filter_out_regexps),
             }
             if api.platform.is_mac and api.platform.arch == "intel":
-                env["LIT_USE_INTERNAL_SHELL"] = 0
+                env["LIT_USE_INTERNAL_SHELL"] = "0"
             with api.context(env=env):
                 maybe_run_tests("test", projects, ninja_jobs=ninja_jobs)
             # Trigger Rust builders
@@ -973,17 +983,17 @@ def upload_crash_reproducer(
             "find reproducers",
             crashreports_dir,
             "*.sh",
-            test_data=(crashreports_dir / "foo.sh",),
+            test_data=(str(crashreports_dir / "foo.sh"),),
         )
         for reproducer in reproducers:
             base = api.path.splitext(api.path.basename(reproducer))[0]
             files = api.file.glob_paths(
                 f"find {base} files",
                 crashreports_dir,
-                base + ".*",
+                f"{base}.*",
                 test_data=(
-                    crashreports_dir / "foo.sh",
-                    crashreports_dir / "foo.cpp",
+                    str(crashreports_dir / "foo.sh"),
+                    str(crashreports_dir / "foo.cpp"),
                 ),
             )
 
@@ -1023,7 +1033,9 @@ def upload_build_traces(
                 "--pattern",
                 f"**/{NINJA_LOG}",
             ],
-            step_test_data=lambda: api.raw_io.test_api.stream_output_text(test_data),
+            step_test_data=lambda: cast(
+                raw_io_module.TEST_API, api.raw_io.test_api
+            ).stream_output_text(test_data),
             stdout=api.raw_io.output_text(add_output_log=True),
         )
         log_paths = logs.stdout.splitlines()
