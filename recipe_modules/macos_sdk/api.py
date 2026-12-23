@@ -12,9 +12,9 @@ from __future__ import annotations
 import contextlib
 import datetime
 from collections.abc import Iterable, Iterator
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
-from recipe_engine import config_types, recipe_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from PB.recipe_modules.fuchsia.macos_sdk.properties import InputProperties
 
@@ -45,7 +45,7 @@ class MacOSSDKApi(recipe_api.RecipeApi):
     def __init__(self, props: InputProperties, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
 
-        self._sdk_dir = props.sdk_dir
+        self._sdk_dir: str | config_types.Path = props.sdk_dir
         self._sdk_version = props.version
         self._cipd_package = props.cipd_package or MAC_TOOLCHAIN_CIPD_PACKAGE
         self._cipd_version = props.cipd_version or MAC_TOOLCHAIN_CIPD_VERSION
@@ -123,7 +123,9 @@ class MacOSSDKApi(recipe_api.RecipeApi):
                 ["sw_vers", "-productVersion"],
                 stdout=self.m.raw_io.output_text(),
                 step_test_data=(
-                    lambda: self.m.raw_io.test_api.stream_output_text("14.4")
+                    lambda: cast(
+                        recipe_test_api.RecipeTestApi, self.m.raw_io.test_api
+                    ).stream_output_text("14.4")
                 ),
             )
             current_os = self.m.version.parse(find_os.stdout.strip())
@@ -185,6 +187,7 @@ class MacOSSDKApi(recipe_api.RecipeApi):
           Path to the installed XCode bundle.
         """
         assert kind in ("mac", "ios"), "invalid kind"
+        assert self._mac_toolchain is not None
         sdk_dir = directory / "XCode.app"
         self.m.step(
             f"install XCode {version}",
@@ -247,8 +250,8 @@ class MacOSSDKApi(recipe_api.RecipeApi):
                 name="sdk-path",
                 add_output_log=True,
             ),
-            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
-                str(self.m.path.start_dir / "xcode")
-            ),
+            step_test_data=lambda: cast(
+                recipe_test_api.RecipeTestApi, self.m.raw_io.test_api
+            ).stream_output_text(str(self.m.path.start_dir / "xcode")),
         )
         return self.m.path.cast_to_path(step.stdout.strip())

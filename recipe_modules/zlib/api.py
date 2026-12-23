@@ -10,9 +10,9 @@ from typing import TYPE_CHECKING, Any
 
 from recipe_engine import config_types, recipe_api
 
-from RECIPE_MODULES.fuchsia import platform_util as platform_util_module
+if TYPE_CHECKING:  # pragma: no cover
+    from RECIPE_MODULES.fuchsia.platform_util.api import Platform
 
-if TYPE_CHECKING:
     from . import DEPS
 
 
@@ -25,7 +25,7 @@ class ZlibApi(recipe_api.RecipeApi):
 
     def build(
         self,
-        platform: platform_util_module.Platform,
+        platform: Platform,
         cmake_extra_args: Sequence[str] = (),
         **kwargs: Any,
     ) -> config_types.Path | None:
@@ -39,7 +39,7 @@ class ZlibApi(recipe_api.RecipeApi):
         Returns:
             Path: zlib install path.
         """
-        cmake_extra_args = cmake_extra_args or []
+        cmake_extra_args = list(cmake_extra_args)
         if platform.is_linux or platform.is_fuchsia:
             # TODO(fxbug.dev/117101): As of https://reviews.llvm.org/D135402,
             # undefined symbols will be flagged as errors. Namely, gz_intmax is

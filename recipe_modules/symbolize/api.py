@@ -24,10 +24,10 @@ class SymbolizeApi(recipe_api.RecipeApi):
 
     def in_place(
         self,
-        symbolizer_tool: config_types.Path,
+        symbolizer_tool: config_types.Path | str,
         paths: Sequence[config_types.Path],
         name: str = "symbolize logs",
-        build_id_dirs: Sequence[config_types.Path] = (),
+        build_id_dirs: Sequence[config_types.Path | str] = (),
         debug_symbol_url: str | None = None,
     ) -> None:
         """Symbolizes multiple log files on disk in a single step.
@@ -70,8 +70,8 @@ class SymbolizeApi(recipe_api.RecipeApi):
 
     def _make_symbolizer_cmd(
         self,
-        symbolizer_tool: config_types.Path,
-        build_id_dirs: Sequence[config_types.Path] = (),
+        symbolizer_tool: config_types.Path | str,
+        build_id_dirs: Sequence[config_types.Path | str] = (),
         debug_symbol_url: str | None = None,
     ) -> list[config_types.Path | str]:
         assert build_id_dirs or debug_symbol_url, (

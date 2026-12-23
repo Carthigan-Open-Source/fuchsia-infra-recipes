@@ -5,9 +5,9 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
-from recipe_engine import config_types, recipe_api, step_data
+from recipe_engine import config_types, recipe_api, recipe_test_api, step_data
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -36,10 +36,10 @@ class NinjaApi(recipe_api.RecipeApi):
         ninja_status: str = DEFAULT_NINJA_STATUS,
         **kwargs: Any,
     ) -> step_data.StepData:
-        step_test_data = lambda: self.m.raw_io.test_api.output_text(
-            "[1/1](1) CXX a.o\nerror info\n"
-        )
-        cmd = [
+        step_test_data = lambda: cast(
+            recipe_test_api.RecipeTestApi, self.m.raw_io.test_api
+        ).output_text("[1/1](1) CXX a.o\nerror info\n")
+        cmd: list[config_types.Path | str] = [
             self.path,
         ]
         if build_dir:

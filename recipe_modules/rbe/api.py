@@ -543,6 +543,7 @@ exec {wrapped_command} "$@\"
         if not self.m.buildbucket.builder_name:
             return
 
+        assert self._reclient_path
         cmd = [
             self._reclient_path / "logdump",
             "--proxy_log_dir",

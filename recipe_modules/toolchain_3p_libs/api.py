@@ -45,9 +45,9 @@ class Toolchain3PLibs:
         self,
         instance: DEPS,
         toolchain_dir: config_types.Path | None,
-        sysroot_dir: config_types.Path | None,
+        sysroot_dir: config_types.Path | str | None,
         manifest: Manifest | None,
-        compiler_wrapper: config_types.Path | None,
+        compiler_wrapper: config_types.Path | str | None,
         resource_func: Callable[..., config_types.Path],
     ) -> None:
         self._api = instance
@@ -69,7 +69,7 @@ class Toolchain3PLibs:
         return self._toolchain_dir
 
     @cached_property
-    def sysroot_dir(self) -> config_types.Path:
+    def sysroot_dir(self) -> config_types.Path | str:
         if not self._sysroot_dir:
             with self._api.step.nest("ensure sysroot"):
                 cipd_dir = self._api.path.start_dir.joinpath("cipd")
@@ -174,9 +174,9 @@ class Toolchain3PLibsApi(recipe_api.RecipeApi):
     def __call__(
         self,
         toolchain_dir: config_types.Path | None = None,
-        sysroot_dir: config_types.Path | None = None,
+        sysroot_dir: config_types.Path | str | None = None,
         manifest: Manifest | None = None,
-        compiler_wrapper: config_types.Path | None = None,
+        compiler_wrapper: config_types.Path | str | None = None,
     ) -> Toolchain3PLibs:
         return Toolchain3PLibs(
             instance=self.m,

@@ -62,7 +62,7 @@ class CMakeApi(recipe_api.RecipeApi):
             build_dir=build_dir,
             ninja_jobs=ninja_jobs or self.m.platform.cpu_count,
         )
-        with self.m.context(env={"DESTDIR": install_dir} if install_dir else None):
+        with self.m.context(env={"DESTDIR": str(install_dir)} if install_dir else None):
             self.m.ninja(
                 "install",
                 [install_cmd],
@@ -91,7 +91,7 @@ class CMakeApi(recipe_api.RecipeApi):
             build_dir,
         ]
 
-        args = []
+        args: list[str | config_types.Path] = []
         if generator:
             args.extend(["-G", generator])
         if cache:

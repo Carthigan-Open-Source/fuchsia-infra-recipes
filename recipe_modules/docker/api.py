@@ -62,7 +62,7 @@ class DockerApi(recipe_api.RecipeApi):
           * build_args (list(str)) - The list of build args.
           * cache_from (str) - The tag to the cache image. It's optional.
         """
-        args = [
+        args: list[str | config_types.Path] = [
             "build",
             f"--file={dockerfile}",
         ]
@@ -73,6 +73,7 @@ class DockerApi(recipe_api.RecipeApi):
             args.append(f"--tag={tag}")
         for build_arg in build_args:
             args.extend(["--build-arg", build_arg])
+        assert self.m.context.cwd is not None
         args.append(self.m.context.cwd)
         name = tags[0] if tags else dockerfile
         self(*args, step_name=f"docker build {name}")
@@ -142,7 +143,7 @@ class DockerApi(recipe_api.RecipeApi):
           env (dict[str]str) : dict of env variables.
           cwd (str): Path to the working directory for the container.
         """
-        args = ["exec", name]
+        args: list[Any] = ["exec", name]
         if env:
             for k, v in sorted((env or {}).items()):
                 args.extend(["--env", f"{k}={v}"])
@@ -211,7 +212,7 @@ class DockerApi(recipe_api.RecipeApi):
         self,
         image: str,
         cmd_args: Iterable[Any] = (),
-        dir_mapping: Iterable[tuple[config_types.Path, Any]] | None = None,
+        dir_mapping: Iterable[tuple[config_types.Path | str, Any]] | None = None,
         env: Mapping[str, Any] | None = None,
         cwd: str | config_types.Path | None = None,
         **kwargs: Any,
@@ -229,7 +230,7 @@ class DockerApi(recipe_api.RecipeApi):
           env (dict[str]str) : dict of env variables.
           cwd (str): Path to the working directory for the container.
         """
-        args = ["run"]
+        args: list[Any] = ["run"]
 
         # Pass UID/GID to the docker container to ensure container
         # created files are owned by the same user that runs the

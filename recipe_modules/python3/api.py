@@ -33,7 +33,7 @@ class Python3Api(recipe_api.RecipeApi):
             args (seq of string): Positional arguments to python.
             **kwargs (dict): Passed through to api.step().
         """
-        cmd = [self._python3_path]
+        cmd: list[config_types.Path | str] = [self._python3_path]
         cmd.extend(args)
         return self.m.step(name, cmd, **kwargs)
 

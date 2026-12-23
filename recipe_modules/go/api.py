@@ -72,9 +72,9 @@ class GoApi(recipe_api.RecipeApi):
         **kwargs: Any,
     ) -> step_data.StepData:
         env = {
-            "GOROOT": self.go_root,
+            "GOROOT": str(self.go_root),
             # Clang is needed for cgo.
-            "CC": self._clang,
+            "CC": str(self._clang),
             # Force Go to use the installed version instead of trying to
             # download its own version.
             "GOTOOLCHAIN": "local",
@@ -88,7 +88,7 @@ class GoApi(recipe_api.RecipeApi):
             with self.m.context(env=env, env_prefixes={"PATH": [self.go_bin]}):
                 return self.m.step(
                     step_name,
-                    [self.go_bin / "go"] + args,
+                    [self.go_bin / "go", *args],
                     **kwargs,
                 )
 

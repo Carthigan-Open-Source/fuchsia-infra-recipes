@@ -33,7 +33,7 @@ class MakeApi(recipe_api.RecipeApi):
         step_name: str = "make",
         **kwargs: Any,
     ) -> step_data.StepData:
-        cmd = [
+        cmd: list[config_types.Path | str] = [
             self.path / "bin" / "make",
         ]
         cmd.extend(args)
