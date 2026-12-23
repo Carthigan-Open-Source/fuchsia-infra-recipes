@@ -117,6 +117,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
     )
     if not should_build:
         return
+    assert revision is not None
     qemu_version = api.file.read_text(
         "read qemu version", checkout_dir / "VERSION"
     ).strip()
@@ -149,8 +150,8 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         "PKG_CONFIG_PATH": "",
         # TODO: We should be using the following but that breaks the SDL dependency.
         # "PKG_CONFIG_SYSROOT_DIR": platform_sysroot(api, target_platform),
-        "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": 0,
-        "PKG_CONFIG_ALLOW_SYSTEM_LIBS": 0,
+        "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+        "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
         "PKG_CONFIG_LIBDIR": ":".join(
             [
                 str(pkg_dir.joinpath("share", "pkgconfig")),
@@ -364,7 +365,7 @@ def environment(
     cflags: Sequence[str] = (),
     cxxflags: Sequence[str] = (),
     ldflags: Sequence[str] = (),
-) -> dict[str, config_types.Path | str]:
+) -> dict[str, str]:
     sysroot = [f"--sysroot={str(platform_sysroot(api, platform)).replace('%', '%%')}"]
     target = (
         [f"--target={platform.triple}"] if platform.platform != host.platform else []
@@ -380,18 +381,18 @@ def environment(
         if platform.is_linux:
             opt.extend(["-flto", "-fwhole-program-vtables"])
     variables = {
-        "CC": cipd_dir.joinpath("bin", "clang"),
-        "CXX": cipd_dir.joinpath("bin", "clang++"),
-        "LD": cipd_dir.joinpath("bin", "ld.lld"),
+        "CC": str(cipd_dir.joinpath("bin", "clang")),
+        "CXX": str(cipd_dir.joinpath("bin", "clang++")),
+        "LD": str(cipd_dir.joinpath("bin", "ld.lld")),
         "CFLAGS": " ".join(sysroot + target + opt + list(cflags)),
         "CPPFLAGS": " ".join(sysroot + target + opt + list(cflags)),
         "CXXFLAGS": " ".join(sysroot + target + opt + list(cxxflags)),
         "LDFLAGS": " ".join(sysroot + target + opt + list(ldflags)),
-        "AR": cipd_dir.joinpath("bin", "llvm-ar"),
-        "RANLIB": cipd_dir.joinpath("bin", "llvm-ranlib"),
-        "NM": cipd_dir.joinpath("bin", "llvm-nm"),
-        "STRIP": cipd_dir.joinpath("bin", "llvm-strip"),
-        "OBJCOPY": cipd_dir.joinpath("bin", "llvm-objcopy"),
+        "AR": str(cipd_dir.joinpath("bin", "llvm-ar")),
+        "RANLIB": str(cipd_dir.joinpath("bin", "llvm-ranlib")),
+        "NM": str(cipd_dir.joinpath("bin", "llvm-nm")),
+        "STRIP": str(cipd_dir.joinpath("bin", "llvm-strip")),
+        "OBJCOPY": str(cipd_dir.joinpath("bin", "llvm-objcopy")),
         # The context API interprets bare percent signs as formatting
         # directives so they must be escaped.
         "NINJA": str(api.ninja.path).replace("%", "%%"),
@@ -407,7 +408,7 @@ def configure(
     platform: Platform,
     host: Platform,
     optimize: bool,
-    flags: list[str] = (),
+    flags: Sequence[str] = (),
     cflags: Sequence[str] = (),
     cxxflags: Sequence[str] = (),
     ldflags: Sequence[str] = (),
@@ -416,8 +417,9 @@ def configure(
     variables = environment(
         api, cipd_dir, platform, host, optimize, cflags, cxxflags, ldflags
     )
+    configure_flags = list(flags)
     if platform.platform != host.platform:
-        flags.extend(
+        configure_flags.extend(
             [
                 # config.sub used by QEMU doesn't yet recognize arm64-apple-darwin which
                 # is used by Clang, so replace it with aarch64-apple-darwin to make the
@@ -429,7 +431,7 @@ def configure(
     return api.step(
         step_name,
         [src_dir / "configure"]
-        + flags
+        + configure_flags
         + sorted(f"{k}={v}" for k, v in variables.items()),
     )
 
@@ -745,7 +747,7 @@ def build_libffi(
     build_dir = api.path.start_dir / "libffi"
     api.file.ensure_directory("libffi", build_dir)
 
-    with api.context(cwd=src_dir, env={"M4": cipd_dir.joinpath("bin", "m4")}):
+    with api.context(cwd=src_dir, env={"M4": str(cipd_dir.joinpath("bin", "m4"))}):
         api.step("autogen", [src_dir / "autogen.sh"])
     with api.context(cwd=build_dir):
         try:
@@ -1029,11 +1031,11 @@ def build_qemu(
     if target_platform.arch == "amd64":
         opt.append("-mcx16")
     variables = {
-        "AR": cipd_dir.joinpath("bin", "llvm-ar"),
-        "RANLIB": cipd_dir.joinpath("bin", "llvm-ranlib"),
-        "NM": cipd_dir.joinpath("bin", "llvm-nm"),
-        "STRIP": cipd_dir.joinpath("bin", "llvm-strip"),
-        "OBJCOPY": cipd_dir.joinpath("bin", "llvm-objcopy"),
+        "AR": str(cipd_dir.joinpath("bin", "llvm-ar")),
+        "RANLIB": str(cipd_dir.joinpath("bin", "llvm-ranlib")),
+        "NM": str(cipd_dir.joinpath("bin", "llvm-nm")),
+        "STRIP": str(cipd_dir.joinpath("bin", "llvm-strip")),
+        "OBJCOPY": str(cipd_dir.joinpath("bin", "llvm-objcopy")),
         "QEMU_PKG_CONFIG_FLAGS": "--static",
         "CFLAGS": " ".join(sysroot + opt + target + includes),
         "CXXFLAGS": " ".join(sysroot + opt + target + includes),
