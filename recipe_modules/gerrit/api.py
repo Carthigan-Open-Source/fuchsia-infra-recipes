@@ -10,7 +10,7 @@ from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urlparse
 
-from recipe_engine import recipe_api, step_data
+from recipe_engine import recipe_api, recipe_test_api, step_data
 
 from PB.go.chromium.org.luci.buildbucket.proto import common as common_pb2
 from PB.go.chromium.org.luci.common.proto.gerrit import gerrit as gerrit_pb2
@@ -156,7 +156,7 @@ class GerritApi(recipe_api.RecipeApi):
                 specifying whom to send notifications to.
             **kwargs: Passed through to _run().
         """
-        input_json = {"change_id": str(change_id)}
+        input_json: dict[str, Any] = {"change_id": str(change_id)}
         if message:
             input_json["input"] = {"message": message}
         if notify:
@@ -210,7 +210,7 @@ class GerritApi(recipe_api.RecipeApi):
         revision: str = "current",
         notify: str | None = None,
         tag: str | None = None,
-        on_behalf_of: str | None = None,
+        on_behalf_of: str | int | None = None,
         patchset_level_comment: Mapping | None = None,
         robot_comments: Mapping | None = None,
         ignore_automatic_attention_set_rules: bool | None = None,
@@ -251,7 +251,7 @@ class GerritApi(recipe_api.RecipeApi):
                 anybody to the attention set.
             **kwargs: Passed through to _run().
         """
-        input_json = {
+        input_json: dict[str, Any] = {
             "change_id": str(change_id),
             "revision_id": str(revision),
             "input": {},
@@ -408,7 +408,7 @@ class GerritApi(recipe_api.RecipeApi):
         change_id: str | int,
         query_params: Sequence[str] | None = None,
         **kwargs: Any,
-    ) -> ChangeDetails:
+    ) -> step_data.StepData:
         """Returns a JSON dict of details regarding a specific change.
 
         Args:
@@ -422,7 +422,7 @@ class GerritApi(recipe_api.RecipeApi):
         """
         self._validate_change_query_params(query_params)
 
-        input_json = {"change_id": str(change_id)}
+        input_json: dict[str, Any] = {"change_id": str(change_id)}
         if query_params:
             input_json["params"] = {"o": query_params}
         return self._run(
@@ -432,17 +432,17 @@ class GerritApi(recipe_api.RecipeApi):
     def get_commit_message(
         self,
         name: str,
-        change_id: int,
-        test_data: step_data.StepData | None = None,
+        change_id: str | int,
+        test_data: recipe_test_api.StepTestData | None = None,
     ) -> str:
         """Returns the commit message of a change; returns an empty string if a commit message is not found.
 
         Args:
             name (str): The name of the step.
-            change_id (int): A change ID that uniquely defines a change on the
-                host.
-            test_data (step_data.StepData | None): Test data to use for the
-                step.
+            change_id (str | int): A change ID that uniquely defines a change on
+                the host.
+            test_data (recipe_test_api.StepTestData | None): Test data to use
+                for the step.
         """
         details = self.change_details(
             name,
@@ -479,7 +479,7 @@ class GerritApi(recipe_api.RecipeApi):
                 the change.
             **kwargs: Passed through to _run().
         """
-        input_json = {"change_id": str(change_id)}
+        input_json: dict[str, Any] = {"change_id": str(change_id)}
         if message:
             input_json["input"] = {"message": message}
         return self._run(name=name, subcmd="restore", input_json=input_json, **kwargs)
@@ -512,7 +512,7 @@ class GerritApi(recipe_api.RecipeApi):
         """
         self._validate_change_query_params(query_params)
 
-        input_json = {"params": {"q": query_string}}
+        input_json: dict[str, Any] = {"params": {"q": query_string}}
         if query_params:
             input_json["params"]["o"] = query_params
         return self._run(
@@ -569,7 +569,7 @@ class GerritApi(recipe_api.RecipeApi):
             query_params, extra_allowed=["NON_VISIBLE_CHANGES", "TOPIC_CLOSURE"]
         )
 
-        input_json = {"change_id": str(change_id)}
+        input_json: dict[str, Any] = {"change_id": str(change_id)}
         if query_params:
             input_json["params"] = {"o": query_params}
         return self._run(
@@ -673,7 +673,7 @@ class GerritApi(recipe_api.RecipeApi):
         Returns:
           A `step_data.StepData` with the results in its `json.output`.
         """
-        input_json = {"params": {"q": query_string}}
+        input_json: dict[str, Any] = {"params": {"q": query_string}}
         if query_params:
             input_json["params"]["o"] = query_params
         return self._run(
@@ -726,7 +726,7 @@ class GerritApi(recipe_api.RecipeApi):
         subcmd: str,
         input_json: dict,
         host: str | None = None,
-        test_data: step_data.StepData | None = None,
+        test_data: recipe_test_api.StepTestData | None = None,
         max_attempts: int = 1,
         infra_step: bool = True,
         **kwargs: Any,
@@ -769,8 +769,10 @@ class GerritApi(recipe_api.RecipeApi):
 
         kwargs.setdefault("timeout", 10 * 60)
 
+        assert max_attempts >= 1
         sleep = 5
-        for i in range(max_attempts):
+        attempt = 0
+        while True:
             try:
                 # Run the gerrit client command.
                 return self.m.step(
@@ -786,10 +788,11 @@ class GerritApi(recipe_api.RecipeApi):
                 # Most gerrit command failures result in an exit code of 1, but
                 # timeouts have an exit code of -15 because the recipe engine
                 # kills them with SIGTERM which is 15.
-                if step.retcode not in (1, -15) or i == max_attempts - 1:
+                if step.retcode not in (1, -15) or attempt >= max_attempts - 1:
                     raise
                 self.m.time.sleep(sleep)
                 sleep *= 2
+                attempt += 1
             finally:
                 try:
                     step = self.m.step.active_result
@@ -819,7 +822,7 @@ class GerritApi(recipe_api.RecipeApi):
     def _validate_change_query_params(
         self,
         query_params: Sequence[str] | None,
-        extra_allowed: Sequence[str] | None = (),
+        extra_allowed: Sequence[str] = (),
     ) -> None:
         """Check that the change query params are valid.
 
