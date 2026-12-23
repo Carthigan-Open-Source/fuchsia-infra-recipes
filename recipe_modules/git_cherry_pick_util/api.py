@@ -6,9 +6,9 @@ from __future__ import annotations
 
 import dataclasses
 from collections.abc import Callable
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
-from recipe_engine import config_types, recipe_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 if TYPE_CHECKING:  # pragma: no cover
     from . import DEPS
@@ -113,9 +113,9 @@ class GitCherryPickApi(recipe_api.RecipeApi):
                 commit_msg = self.m.git.get_commit_message(
                     step_name=f"get commit message for {commit}",
                     commit=commit,
-                    step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
-                        "mock subject\n\nChange-Id: I123"
-                    ),
+                    step_test_data=lambda: cast(
+                        recipe_test_api.RecipeTestApi, self.m.raw_io.test_api
+                    ).stream_output_text("mock subject\n\nChange-Id: I123"),
                 )
                 commit_info.commit_msg = commit_msg
                 if (

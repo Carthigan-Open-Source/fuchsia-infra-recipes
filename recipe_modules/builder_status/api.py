@@ -28,14 +28,14 @@ if TYPE_CHECKING:
 
 @dataclasses.dataclass
 class BuilderStatus:
-    _api: recipe_api.RecipeApi
+    _api: DEPS
 
     project: str
     bucket: str
     builder: str
 
     exists: bool
-    builds: tuple
+    builds: tuple[build_pb2.Build, ...]
 
     incomplete_included: bool
     canceled_included: bool
@@ -134,15 +134,15 @@ class BuilderStatusApi(recipe_api.RecipeApi):
               requesting status of the current builder.)
         """
         this_builder: builder_common_pb2.BuilderID = self.m.buildbucket.build.builder
-        project: str = project or this_builder.project
-        bucket: str = bucket or this_builder.bucket
-        builder: str = builder or this_builder.builder
+        project = project or this_builder.project
+        bucket = bucket or this_builder.bucket
+        builder = builder or this_builder.builder
 
         exists = True
         if not assume_existence:
             exists = self._does_builder_exist(project, bucket, builder)
 
-        builds: Sequence[build_pb2.Build] = ()
+        builds: tuple[build_pb2.Build, ...] = ()
         if exists:
             status: common_pb2.Status | None = common_pb2.ENDED_MASK
             if include_incomplete:
@@ -155,7 +155,7 @@ class BuilderStatusApi(recipe_api.RecipeApi):
             if not include_canceled:
                 fetch_n = n * 2 + 10
 
-            builds: Sequence[build_pb2.Build] = tuple(
+            builds = tuple(
                 self.m.buildbucket_util.last_n_builds(
                     project=project,
                     bucket=bucket,

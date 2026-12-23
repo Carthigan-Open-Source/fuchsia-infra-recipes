@@ -25,7 +25,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
 
 
 def RunSteps(api: DEPS) -> None:
-    url = api.properties.get("url")
+    url: str = api.properties["url"]
     ref = api.properties.get("ref", None)
     expected = api.properties.get("expected")
 

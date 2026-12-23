@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 from typing import Any
 
@@ -41,8 +42,8 @@ class Roll(roll_commit_message_api.BaseRoll):
         self,
         *,
         force_summary_version: bool = False,  # noqa: ARG002
-        escape_tags: Sequence[str] | None = None,  # noqa: ARG002
-        filter_tags: Sequence[str] | None = None,  # noqa: ARG002
+        escape_tags: Sequence[str | re.Pattern] | None = None,  # noqa: ARG002
+        filter_tags: Sequence[str | re.Pattern] | None = None,  # noqa: ARG002
     ) -> str:
         return self._body
 

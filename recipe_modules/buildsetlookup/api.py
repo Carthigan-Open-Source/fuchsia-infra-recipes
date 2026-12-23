@@ -45,7 +45,7 @@ class BuildSetLookupApi(recipe_api.RecipeApi):
             triggered.
           interval (int): Interval between retries in seconds.
         """
-        step_args = [
+        step_args: list[config_types.Path | str | int] = [
             self._buildsetlookup_client,
             "-builder-id",
             builder,
@@ -56,7 +56,8 @@ class BuildSetLookupApi(recipe_api.RecipeApi):
             step_args.extend(["-build-status", build_status])
 
         with self.m.step.nest(step_name):
-            for attempt in range(retries + 1):
+            attempt = 0
+            while True:
                 step = self.m.step(
                     f"attempt {int(attempt)}",
                     step_args,
@@ -66,6 +67,7 @@ class BuildSetLookupApi(recipe_api.RecipeApi):
                 if step.retcode:
                     if attempt < retries:
                         self.m.time.sleep(interval)
+                        attempt += 1
                         continue
                     else:
                         step.presentation.status = self.m.step.EXCEPTION

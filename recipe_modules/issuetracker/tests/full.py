@@ -24,7 +24,7 @@ def RunSteps(api: DEPS) -> None:
         "A detailed description",
         12345,
     )
-    api.issuetracker.mark_issue_as_fixed("make issue as fixed", "12345678")
+    api.issuetracker.mark_issue_as_fixed("make issue as fixed", 12345678)
 
 
 def GenTests(api: recipe_test_api.RecipeTestApi) -> Iterator[recipe_test_api.TestData]:

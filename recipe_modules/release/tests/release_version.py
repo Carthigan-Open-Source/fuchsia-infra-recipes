@@ -49,7 +49,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
     del api
     version_a = ReleaseVersion(
         major=props.major,
-        date=props.date,
+        date=int(props.date),
         release=props.release,
         candidate=props.candidate,
     )

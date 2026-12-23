@@ -8,7 +8,7 @@ import dataclasses
 import datetime
 import enum
 import re
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 from recipe_engine import config_types, recipe_api, step_data
 
@@ -29,7 +29,7 @@ class State(enum.Enum):
 
 @dataclasses.dataclass
 class TreeStatus:
-    state: str
+    state: State
     date: datetime.datetime
     # Unique ID of this status.
     key: str
@@ -89,7 +89,7 @@ class TreeStatusApi(recipe_api.RecipeApi):
             step_name,
             cmd,
             stdout=self.m.json.output(),
-            step_test_data=lambda: self.test_api.status_step_data(
+            step_test_data=lambda: cast("TEST_API", self.test_api).status_step_data(
                 tree_name=tree_name,
             ),
         )

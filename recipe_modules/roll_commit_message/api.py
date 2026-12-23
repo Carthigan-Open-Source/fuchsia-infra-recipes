@@ -45,8 +45,8 @@ class BaseRoll(abc.ABC):
         self,
         *,
         force_summary_version: bool = False,
-        escape_tags: Sequence[str] | None = None,
-        filter_tags: Sequence[str] | None = None,
+        escape_tags: Sequence[str | re.Pattern] | None = None,
+        filter_tags: Sequence[str | re.Pattern] | None = None,
     ) -> str:
         pass  # pragma: no cover
 

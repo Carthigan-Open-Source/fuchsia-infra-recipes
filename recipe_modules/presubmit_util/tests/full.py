@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
+from typing import Any
 
 from recipe_engine import recipe_api, recipe_test_api
 
@@ -88,7 +89,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         include_sub_invs: bool | None = None,
         labels_to_set: Mapping[str, int] | None = None,
     ) -> DownstreamProject:
-        kwargs = {}
+        kwargs: dict[str, Any] = {}
         if labels_to_set is not None:
             kwargs["labels_to_set"] = labels_to_set
         if presubmit_trigger_label is not None:

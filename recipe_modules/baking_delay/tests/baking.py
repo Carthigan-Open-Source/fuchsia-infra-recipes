@@ -42,7 +42,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
 
 
 def RunSteps(api: DEPS) -> None:
-    repo_url = api.properties.get("repo_url")
+    repo_url: str = api.properties["repo_url"]
     min_baking_delay_days = api.properties.get("min_baking_delay_days", 1)
     readonly = api.properties.get("readonly", None)
     ref = api.properties.get("ref", None)

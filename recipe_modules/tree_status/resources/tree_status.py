@@ -146,7 +146,7 @@ class BadHTTPResponse(Exception):
         self.status = status
 
 
-def make_googleplex_request(url: str, json: dict[str, str]) -> str:
+def make_googleplex_request(url: str, json: dict[str, Any]) -> str:
     tokenResp = requests.get(
         f"http://{os.getenv('GCE_METADATA_HOST')}/computeMetadata/v1/instance/service-accounts/default/token",
         headers={"Metadata-Flavor": "Google"},
@@ -165,7 +165,7 @@ def make_googleplex_request(url: str, json: dict[str, str]) -> str:
         allow_redirects=False,
     )
     if resp.status_code >= 500:
-        raise Exception(f"bad response status {int(resp.status)}: {resp.text}")
+        raise Exception(f"bad response status {resp.status_code}: {resp.text}")
 
     result = resp.text
     if result.startswith(JSON_PREFIX):

@@ -94,10 +94,10 @@ class ReleaseVersion:
         match = re.search(cls.get_regexp(), string)
         assert match, f"{string} is not a valid release version"
         return cls(
-            major=match.group("major"),
-            date=match.group("date"),
-            release=match.group("release"),
-            candidate=match.group("candidate"),
+            major=int(match.group("major")),
+            date=int(match.group("date")),
+            release=int(match.group("release")),
+            candidate=int(match.group("candidate")),
         )
 
     @property
@@ -215,7 +215,7 @@ class ReleaseApi(recipe_api.RecipeApi):
 
         return ReleaseVersion(
             major=self.get_major_number(repo_path),
-            date=date,
+            date=int(date),
             release=release_version_initialization,
             candidate=candidate_version_increment,
         )
@@ -341,7 +341,12 @@ class ReleaseApi(recipe_api.RecipeApi):
             re.MULTILINE,
         )
         return [
-            ReleaseVersion(major=major, date=date, release=release, candidate=candidate)
+            ReleaseVersion(
+                major=int(major),
+                date=int(date),
+                release=int(release),
+                candidate=int(candidate),
+            )
             for major, date, release, candidate in matches
         ]
 

@@ -28,6 +28,9 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
 
 
 def RunSteps(api: DEPS) -> None:
+    assert isinstance(
+        api.roll_commit_message.test_api, roll_commit_message_module.TEST_API
+    )
     roll1 = api.roll_commit_message.test_api.Roll(
         short_name="short_name_1",
         header="header_1",
