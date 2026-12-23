@@ -11,7 +11,7 @@ import json
 from collections import namedtuple
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
 
 from google.protobuf import json_format
 
@@ -316,7 +316,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
             # TODO(fxbug.dev/3043): Eventually use our own hermetic sysroot as for Linux.
             host_sysroot = api.macos_sdk.sysroot
         elif api.platform.is_win:
-            host_sysroot = api.windows_sdk.sdk_dir
+            host_sysroot = cast(config_types.Path, api.windows_sdk.sdk_dir)
         else:  # pragma: no cover
             assert False, "unsupported platform"
 
@@ -412,7 +412,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
                 "--temp-dir",
                 api.path.start_dir,
                 "--override-windows-rc",
-                override_windows_rc,
+                str(override_windows_rc),
             ]
             + ([] if use_upstream_stage0 else ["--stage0", stage0_dir])
             + (["--llvm-is-vanilla"] if used_vanilla_llvm else [])
@@ -446,13 +446,15 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
                 "--temp-dir",
                 api.path.start_dir,
                 "--override-windows-rc",
-                override_windows_rc,
+                str(override_windows_rc),
             ]
             + ([] if use_upstream_stage0 else ["--stage0", stage0_dir])
             + (["--darwin-sysroot", host_sysroot] if api.platform.is_mac else [])
             + (["--win-sysroot", host_sysroot] if api.platform.is_win else []),
             stdout=api.raw_io.output_text(name="environment", add_output_log=True),
-            step_test_data=lambda: api.raw_io.test_api.stream_output_text(
+            step_test_data=lambda: cast(
+                raw_io_module.TEST_API, api.raw_io.test_api
+            ).stream_output_text(
                 "\n".join(
                     [
                         "CARGO_TARGET_AARCH64_UNKNOWN_FUCHSIA_RUSTFLAGS=-Lnative=sdk/arch/arm64/sysroot/lib -Cpanic=abort",
@@ -478,7 +480,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
                     )
 
         env = {
-            "TEST_TOOLCHAIN_TMP_DIR": api.path.mkdtemp(),
+            "TEST_TOOLCHAIN_TMP_DIR": str(api.path.mkdtemp()),
             "CFLAGS": llvm_cflags,
             "CXXFLAGS": llvm_cflags,
             "LDFLAGS": llvm_ldflags,
@@ -784,6 +786,7 @@ def pgo_optimize_rustc(
             # Non-fuchsia targets
             for target in pgo_build.targets:
                 target_info = target_info_map[target]
+                assert target_info is not None
                 linker = target_info.linker
                 sysroot = target_info.sysroot
                 sysroot_target = target_info.lib
@@ -1571,7 +1574,9 @@ def checkout_llvm_impl(
             "remote",
             "remote",
             stdout=api.raw_io.output_text(),
-            step_test_data=lambda: api.raw_io.test_api.stream_output_text("llvm"),
+            step_test_data=lambda: cast(
+                raw_io_module.TEST_API, api.raw_io.test_api
+            ).stream_output_text("llvm"),
         )
         if "llvm" in git_remote_step.stdout.strip():
             api.git("remove remote llvm", "remote", "remove", "llvm")
@@ -1580,7 +1585,9 @@ def checkout_llvm_impl(
         api.git.raw_checkout(step_name="checkout FETCH_HEAD", ref="FETCH_HEAD")
         revision = api.git.rev_parse(
             "HEAD",
-            step_test_data=lambda: api.raw_io.test_api.stream_output_text("deadbeef"),
+            step_test_data=lambda: cast(
+                raw_io_module.TEST_API, api.raw_io.test_api
+            ).stream_output_text("deadbeef"),
         )
         return llvm_repo, revision
 

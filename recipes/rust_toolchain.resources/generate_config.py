@@ -300,7 +300,7 @@ def generate_config_toml(args):
 
 
 def generate_env(args):
-    env = OrderedDict()
+    env: OrderedDict[str, str | int] = OrderedDict()
     env["RUST_BACKTRACE"] = 1
 
     if args.revision:
