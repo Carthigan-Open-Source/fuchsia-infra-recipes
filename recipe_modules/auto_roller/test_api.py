@@ -11,14 +11,14 @@ from typing import Any
 
 from google.protobuf import json_format as jsonpb
 
-from recipe_engine import post_process, recipe_test_api
+from recipe_engine import post_process, post_process_inputs, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
     build as build_pb,
     builds_service as builds_service_pb,
     common as common_pb,
 )
-from PB.recipe_modules.fuchsia.auto_roller.options import Options
+from PB.recipe_modules.fuchsia.auto_roller import options as options_pb2
 
 from RECIPE_MODULES.fuchsia.auto_roller.api import (
     CQ_SERVICE_ACCOUNT_DOMAIN,
@@ -46,8 +46,8 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
     # build without `create_unique_change_id`.
     DEFAULT_CHANGE_ID = "I28135185e8ac8c69d0b894c4be54ddbb0ea69d5c"
 
-    def Options(self, **kwargs: Any) -> Options:
-        return jsonpb.ParseDict(kwargs, Options())
+    def Options(self, **kwargs: Any) -> options_pb2.Options:
+        return jsonpb.ParseDict(kwargs, options_pb2.Options())
 
     def check_done_step_data(
         self,
@@ -226,11 +226,13 @@ class AutoRollerTestApi(recipe_test_api.RecipeTestApi):
             step_name="collect tryjobs.collect",
         )
 
-    def test(self, name: str, **kwargs: Any) -> recipe_test_api.TestData:
+    def test(  # pyrefly: ignore[bad-override]
+        self, name: str, *args: Any, **kwargs: Any
+    ) -> recipe_test_api.TestData:
         """Returns a test case with a short timeout and a seeded clock."""
         kwargs.setdefault("execution_timeout", 100)
         return (
-            self.m.buildbucket_util.test(name, **kwargs)
+            self.m.buildbucket_util.test(name, *args, **kwargs)
             + self.m.time.seed(0)
             + self.m.time.step(1)
         )
@@ -429,4 +431,6 @@ def _change_id_is_not(
     step: str,
     change_id: str,
 ) -> None:
-    check(steps[step].step_text != change_id)
+    step_obj = steps[step]
+    assert isinstance(step_obj, post_process_inputs.Step)
+    check(step_obj.step_text != change_id)
