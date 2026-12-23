@@ -8,7 +8,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-from recipe_engine import config_types, post_process, recipe_api, recipe_test_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 from PB.recipes.fuchsia.contrib.ninja import InputProperties
@@ -18,14 +18,12 @@ from RECIPE_MODULES.fuchsia import (
     cas_util as cas_util_module,
     cipd_util as cipd_util_module,
     cmake as cmake_module,
-    git as git_module,
     git_checkout as git_checkout_module,
     macos_sdk as macos_sdk_module,
     make as make_module,
     ninja as ninja_module,
     platform_util as platform_util_module,
     raw_result as raw_result_module,
-    uploader_util as uploader_util_module,
     windows_sdk as windows_sdk_module,
 )
 from RECIPE_MODULES.fuchsia.platform_util.api import Platform
@@ -62,15 +60,12 @@ class DEPS(recipe_api.RecipeScriptApi):
     proto: proto_module.API
     raw_result: raw_result_module.API
     step: step_module.API
-    uploader_util: uploader_util_module.API
     windows_sdk: windows_sdk_module.API
 
 
 @dataclass
 class TEST_DEPS(recipe_test_api.RecipeTestApi):
     buildbucket_util: buildbucket_util_module.TEST_API
-    cipd: cipd_module.TEST_API
-    git: git_module.TEST_API
     platform: platform_module.TEST_API
     properties: properties_module.TEST_API
 
@@ -120,19 +115,6 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
     src_dir, revision = api.git_checkout(GIT_URL, fallback_ref=GIT_BRANCH)
     package_name = f"fuchsia/third_party/ninja/{target_platform}"
     upload_pkg = api.buildbucket.build.builder.bucket == "prod"
-    result = api.uploader_util.prepare_checkout(
-        pkg_name=package_name,
-        checkout_dir=src_dir,
-        current_revision=revision,
-        ref=GIT_BRANCH,
-        min_baking_delay_days=props.min_baking_delay_days,
-        force_build=props.force_build,
-        upload_package=upload_pkg,
-    )
-    if not result.should_build:
-        return
-    assert result.commit is not None
-    revision = result.commit
     git_checkout = manifest.directories[str(src_dir)].git_checkout
     git_checkout.repo_url = GIT_URL
     git_checkout.revision = revision
@@ -194,8 +176,6 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
             )
 
     use_zlib = api.platform.is_linux or api.platform.is_mac
-    zlib_src_dir: config_types.Path | None = None
-    zlib_static_lib: config_types.Path | None = None
     if use_zlib:
         with api.step.nest("zlib"):
             zlib_src_dir, _ = api.git_checkout(ZLIB_GIT_URL, fallback_ref=ZLIB_REVISION)
@@ -203,8 +183,8 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
                 config = get_build_config(api, cipd_dir, target_platform)
                 triple = f"--target={target_platform.triple}"
                 env = {
-                    "CC": str(config["cc"]),
-                    "CXX": str(config["cxx"]),
+                    "CC": config["cc"],
+                    "CXX": config["cxx"],
                     "AR": f"{cipd_dir.joinpath('bin', 'llvm-ar')}",
                     "CFLAGS": f"{triple} --sysroot={config['sysroot']}",
                 }
@@ -228,8 +208,6 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
                     zlib_static_lib = zlib_src_dir / "libz.a"
 
     use_rpmalloc = api.platform.is_linux or api.platform.is_mac
-    rpmalloc_src_dir: config_types.Path | None = None
-    rpmalloc_static_lib: str | None = None
     if use_rpmalloc:
         with api.step.nest("rpmalloc"):
             rpmalloc_src_dir, _ = api.git_checkout(
@@ -262,8 +240,8 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
                 config = get_build_config(api, cipd_dir, target_platform)
                 triple = f"--target={target_platform.triple}"
                 env = {
-                    "CC": str(config["cc"]),
-                    "CXX": str(config["cxx"]),
+                    "CC": config["cc"],
+                    "CXX": config["cxx"],
                     "AR": f"{cipd_dir.joinpath('bin', 'llvm-ar')}",
                     "CFLAGS": f"{triple} --sysroot={config['sysroot']}",
                 }
@@ -316,8 +294,6 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
     cmake_src_dir = src_dir
 
     if use_rpmalloc:
-        assert rpmalloc_src_dir is not None
-        assert rpmalloc_static_lib is not None
         # Building Ninja with rpmalloc without modifying the upstream project.
         # See https://github.com/ninja-build/ninja/pull/2071
         # In a nutshell, generate a tiny CMakeList.txt file in a different directory
@@ -356,8 +332,6 @@ target_link_libraries(ninja PRIVATE "{cmake_rpmalloc_lib}" -lpthread -ldl)
         options.append("-DCMAKE_CTEST_ARGUMENTS=--verbose")
 
         if use_zlib:
-            assert zlib_src_dir is not None
-            assert zlib_static_lib is not None
             options.extend(
                 [
                     f"-DZLIB_INCLUDE_DIR={zlib_src_dir}",
@@ -485,128 +459,4 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + api.platform.name("mac")
         + api.properties(InputProperties(platform="mac-arm64"))
-    )
-
-    yield (
-        api.buildbucket_util.test(
-            "baking_delay_up_to_date",
-            bucket="prod",
-            git_repo=GIT_URL,
-            revision="a" * 40,
-        )
-        + api.platform.name("linux")
-        + api.properties(InputProperties(min_baking_delay_days=14))
-        + api.git.get_baked_commit(
-            "prepare uploader checkout.get baked commit",
-            "b" * 40,
-        )
-        + api.step_data(
-            f"prepare uploader checkout.check package up-to-date.cipd search fuchsia/third_party/ninja/linux-amd64 git_revision:{'b' * 40}",
-            api.cipd.example_search("fuchsia/third_party/ninja/linux-amd64"),
-        )
-        + api.post_process(
-            post_process.MustRun,
-            "prepare uploader checkout.check package up-to-date",
-        )
-        + api.post_process(post_process.DoesNotRun, "build")
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        api.buildbucket_util.test(
-            "baking_delay_build_needed",
-            bucket="prod",
-            git_repo=GIT_URL,
-            revision="a" * 40,
-        )
-        + api.platform.name("linux")
-        + api.properties(InputProperties(min_baking_delay_days=14))
-        + api.git.get_baked_commit(
-            "prepare uploader checkout.get baked commit",
-            "b" * 40,
-        )
-        + api.post_process(
-            post_process.MustRun,
-            "prepare uploader checkout.checkout baked commit",
-        )
-        + api.post_process(post_process.MustRun, "build")
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        api.buildbucket_util.test(
-            "baking_delay_immature_repo",
-            bucket="prod",
-            git_repo=GIT_URL,
-            revision="a" * 40,
-        )
-        + api.platform.name("linux")
-        + api.properties(InputProperties(min_baking_delay_days=14))
-        + api.git.get_baked_commit(
-            "prepare uploader checkout.get baked commit",
-            "",
-            retcode=128,
-        )
-        + api.post_process(
-            post_process.MustRun,
-            "prepare uploader checkout.no baked commit found; waiting for repository to mature",
-        )
-        + api.post_process(post_process.DoesNotRun, "build")
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        api.buildbucket_util.test(
-            "baking_delay_force_build",
-            bucket="prod",
-            git_repo=GIT_URL,
-            revision="a" * 40,
-        )
-        + api.platform.name("linux")
-        + api.properties(InputProperties(min_baking_delay_days=14, force_build=True))
-        + api.git.get_baked_commit(
-            "prepare uploader checkout.get baked commit",
-            "b" * 40,
-        )
-        + api.post_process(
-            post_process.MustRun,
-            "prepare uploader checkout.checkout baked commit",
-        )
-        + api.post_process(
-            post_process.DoesNotRun,
-            "prepare uploader checkout.check package up-to-date",
-        )
-        + api.post_process(post_process.MustRun, "build")
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        api.buildbucket_util.test(
-            "baking_delay_tryjob",
-            bucket="try",
-            git_repo=GIT_URL,
-            revision="a" * 40,
-            tryjob=True,
-        )
-        + api.platform.name("linux")
-        + api.properties(InputProperties(min_baking_delay_days=14))
-        + api.git.get_baked_commit(
-            "prepare uploader checkout.get baked commit",
-            "b" * 40,
-        )
-        + api.post_process(
-            post_process.MustRun,
-            "prepare uploader checkout.checkout baked commit",
-        )
-        + api.post_process(
-            post_process.DoesNotRun,
-            "prepare uploader checkout.check package up-to-date",
-        )
-        + api.post_process(post_process.MustRun, "build")
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
     )

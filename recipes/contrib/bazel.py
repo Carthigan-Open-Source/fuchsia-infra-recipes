@@ -22,7 +22,6 @@ from RECIPE_MODULES.fuchsia import (
     git_checkout as git_checkout_module,
     platform_util as platform_util_module,
     raw_result as raw_result_module,
-    uploader_util as uploader_util_module,
 )
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.recipe_engine import (
@@ -55,15 +54,12 @@ class DEPS(recipe_api.RecipeScriptApi):
     raw_io: raw_io_module.API
     raw_result: raw_result_module.API
     step: step_module.API
-    uploader_util: uploader_util_module.API
 
 
 @dataclass
 class TEST_DEPS(recipe_test_api.RecipeTestApi):
     buildbucket_util: buildbucket_util_module.TEST_API
-    cipd: cipd_module.TEST_API
     file: file_module.TEST_API
-    git: git_module.TEST_API
     platform: platform_module.TEST_API
     properties: properties_module.TEST_API
     raw_io: raw_io_module.TEST_API
@@ -153,22 +149,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
     # This will allow removing the 3pp recipe in the future when all Fuchsia checkouts
     # use the path below to download their prebuilt Bazel version.
     package_name = f"fuchsia/third_party/bazel/{target_platform}"
-    upload_pkg = props.upload_to_cipd
-    # git_checkout leaves src_dir on a detached HEAD without populating refs/heads/*.
-    result = api.uploader_util.prepare_checkout(
-        pkg_name=package_name,
-        checkout_dir=src_dir,
-        current_revision=initial_revision,
-        ref="HEAD",
-        min_baking_delay_days=props.min_baking_delay_days,
-        force_build=props.force_build,
-        upload_package=upload_pkg,
-    )
-    if not result.should_build:
-        return
-    assert result.commit is not None
-    revision = result.commit
-    was_rewound = revision != initial_revision
+    revision = initial_revision
     git_checkout = manifest.directories[str(src_dir)].git_checkout
     git_checkout.repo_url = BAZEL_GIT_URL
     git_checkout.revision = revision
@@ -177,7 +158,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         api,
         src_dir,
         ref,
-        prefer_ref_over_module_bazel=not was_rewound,
+        prefer_ref_over_module_bazel=True,
     )
     api.step.empty("bazel version", step_text=bazel_version)
 
@@ -288,6 +269,7 @@ def resolve_bazel_version(
             "--points-at",
             "HEAD",
             stdout=api.raw_io.output_text(add_output_log=True),
+            step_test_data=lambda: api.raw_io.test_api.stream_output_text(""),
         ).stdout
     tags = [
         tag
@@ -378,140 +360,6 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.platform.arch("intel")
         + api.platform.bits(64)
         + api.properties(InputProperties(boot_bazel="/path/to/custom/bazel"))
-    )
-
-    yield (
-        api.buildbucket_util.test(
-            "baking_delay_up_to_date",
-            bucket="prod",
-            git_repo=BAZEL_GIT_URL,
-            revision="a" * 40,
-        )
-        + api.platform.name("linux")
-        + api.platform.arch("intel")
-        + api.platform.bits(64)
-        + api.properties(InputProperties(min_baking_delay_days=14, upload_to_cipd=True))
-        + api.git.get_baked_commit(
-            "prepare uploader checkout.get baked commit",
-            "b" * 40,
-        )
-        + api.step_data(
-            f"prepare uploader checkout.check package up-to-date.cipd search fuchsia/third_party/bazel/linux-amd64 git_revision:{'b' * 40}",
-            api.cipd.example_search("fuchsia/third_party/bazel/linux-amd64"),
-        )
-        + api.post_process(
-            post_process.MustRun,
-            "prepare uploader checkout.check package up-to-date",
-        )
-        + api.post_process(post_process.DoesNotRun, "build bazel")
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        api.buildbucket_util.test(
-            "baking_delay_build_needed",
-            bucket="prod",
-            git_repo=BAZEL_GIT_URL,
-            revision="a" * 40,
-        )
-        + api.platform.name("linux")
-        + api.platform.arch("intel")
-        + api.platform.bits(64)
-        + api.properties(InputProperties(min_baking_delay_days=14, upload_to_cipd=True))
-        + api.git.get_baked_commit(
-            "prepare uploader checkout.get baked commit",
-            "b" * 40,
-        )
-        + api.post_process(
-            post_process.MustRun,
-            "prepare uploader checkout.checkout baked commit",
-        )
-        + api.post_process(post_process.MustRun, "build bazel")
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        api.buildbucket_util.test(
-            "baking_delay_immature_repo",
-            bucket="prod",
-            git_repo=BAZEL_GIT_URL,
-            revision="a" * 40,
-        )
-        + api.platform.name("linux")
-        + api.platform.arch("intel")
-        + api.platform.bits(64)
-        + api.properties(InputProperties(min_baking_delay_days=14))
-        + api.git.get_baked_commit(
-            "prepare uploader checkout.get baked commit",
-            "",
-            retcode=128,
-        )
-        + api.post_process(
-            post_process.MustRun,
-            "prepare uploader checkout.no baked commit found; waiting for repository to mature",
-        )
-        + api.post_process(post_process.DoesNotRun, "build bazel")
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        api.buildbucket_util.test(
-            "baking_delay_force_build",
-            bucket="prod",
-            git_repo=BAZEL_GIT_URL,
-            revision="a" * 40,
-        )
-        + api.platform.name("linux")
-        + api.platform.arch("intel")
-        + api.platform.bits(64)
-        + api.properties(InputProperties(min_baking_delay_days=14, force_build=True))
-        + api.git.get_baked_commit(
-            "prepare uploader checkout.get baked commit",
-            "b" * 40,
-        )
-        + api.post_process(
-            post_process.MustRun,
-            "prepare uploader checkout.checkout baked commit",
-        )
-        + api.post_process(
-            post_process.DoesNotRun,
-            "prepare uploader checkout.check package up-to-date",
-        )
-        + api.post_process(post_process.MustRun, "build bazel")
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        api.buildbucket_util.test(
-            "baking_delay_tryjob",
-            bucket="try",
-            git_repo=BAZEL_GIT_URL,
-            revision="a" * 40,
-            tryjob=True,
-        )
-        + api.platform.name("linux")
-        + api.platform.arch("intel")
-        + api.platform.bits(64)
-        + api.properties(InputProperties(min_baking_delay_days=14))
-        + api.git.get_baked_commit(
-            "prepare uploader checkout.get baked commit",
-            "b" * 40,
-        )
-        + api.post_process(
-            post_process.MustRun,
-            "prepare uploader checkout.checkout baked commit",
-        )
-        + api.post_process(
-            post_process.DoesNotRun,
-            "prepare uploader checkout.check package up-to-date",
-        )
-        + api.post_process(post_process.MustRun, "build bazel")
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
     )
 
     yield (
@@ -614,51 +462,6 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             post_process.StepCommandContains,
             "build bazel",
             ["--bazel-version=9.3.3"],
-        )
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        api.buildbucket_util.test(
-            "ref_property_baked_rewind_uses_module_bazel",
-            bucket="prod",
-            generic=True,
-        )
-        + api.platform.name("linux")
-        + api.platform.arch("intel")
-        + api.platform.bits(64)
-        + api.properties(
-            InputProperties(
-                ref="refs/heads/upstream/release-9.2.0",
-                min_baking_delay_days=14,
-                upload_to_cipd=True,
-            )
-        )
-        + api.git.get_baked_commit(
-            "prepare uploader checkout.get baked commit",
-            "b" * 40,
-        )
-        + api.step_data(
-            "read bazel version",
-            api.file.read_text(
-                'module(\n    name = "bazel",\n    version = "9.1.0",\n)\n'
-            ),
-        )
-        + api.post_process(
-            post_process.StepCommandContains,
-            "checkout.git fetch",
-            ["upstream/release-9.2.0"],
-        )
-        + api.post_process(
-            post_process.StepCommandContains,
-            "prepare uploader checkout.get baked commit.git log",
-            ["HEAD"],
-        )
-        + api.post_process(
-            post_process.StepCommandContains,
-            "build bazel",
-            ["--bazel-version=9.1.0"],
         )
         + api.post_process(post_process.StatusSuccess)
         + api.post_process(post_process.DropExpectation)
@@ -808,6 +611,21 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             "build bazel",
             [f"--bazel-version={DEFAULT_BAZEL_VERSION}"],
         )
+        + api.post_process(post_process.StatusSuccess)
+        + api.post_process(post_process.DropExpectation)
+    )
+
+    yield (
+        api.buildbucket_util.test(
+            "upload_to_cipd",
+            bucket="prod",
+            git_repo=BAZEL_GIT_URL,
+            revision="a" * 40,
+        )
+        + api.platform.name("linux")
+        + api.platform.arch("intel")
+        + api.platform.bits(64)
+        + api.properties(InputProperties(upload_to_cipd=True))
         + api.post_process(post_process.StatusSuccess)
         + api.post_process(post_process.DropExpectation)
     )

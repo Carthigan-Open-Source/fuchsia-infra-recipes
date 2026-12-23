@@ -10,16 +10,4 @@ message InputProperties {
   // Target platform, e.g. "mac-arm64". Also determines the CIPD package name
   // suffix. Defaults to the host platform if unset.
   string platform = 1;
-
-  // Minimum age (in days) a commit must bake before building and publishing.
-  // Serves as a supply-chain security buffer for third-party code. Can be set
-  // to 0 via Buildbucket or Led property overrides for urgent CVE mitigations.
-  // If 0 or unset, the checked-out revision is built unconditionally, with no
-  // baking delay and no CIPD up-to-date check.
-  int32 min_baking_delay_days = 2;
-
-  // Forces compilation and upload even if a CIPD package matching the search tag
-  // (typically git_revision) is already registered. Only has an effect when
-  // min_baking_delay_days > 0, since the up-to-date check is skipped otherwise.
-  bool force_build = 3;
 }

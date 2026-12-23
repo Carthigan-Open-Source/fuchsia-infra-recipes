@@ -11,20 +11,4 @@ message InputProperties {
   // Defaults to the host platform if unset. If it differs from the host
   // platform, CMake is cross-compiled for the target.
   string platform = 1;
-
-  // Minimum age (in days) a commit must bake before building and publishing.
-  // If > 0, the newest commit on refs/heads/master at least this old is built
-  // instead of the triggering revision, and the build is skipped if no such
-  // commit exists. If 0 (the default) or negative, the checked-out revision
-  // is built unconditionally, with no baking delay and no CIPD up-to-date
-  // check. Serves as a supply-chain security buffer for third-party code. Can
-  // be set to 0 via Buildbucket or Led property overrides for urgent CVE
-  // mitigations.
-  int32 min_baking_delay_days = 2;
-
-  // Forces compilation and upload even if a CIPD package matching the
-  // git_revision tag is already registered. Only has an effect if
-  // min_baking_delay_days > 0, since the up-to-date check is skipped
-  // otherwise.
-  bool force_build = 3;
 }

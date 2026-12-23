@@ -19,7 +19,6 @@ from RECIPE_MODULES.recipe_engine import (
     platform as platform_module,
     raw_io as raw_io_module,
     step as step_module,
-    time as time_module,
 )
 
 from .api import GitApi as API
@@ -36,7 +35,6 @@ class DEPS(recipe_api.RecipeScriptApi):
     platform: platform_module.API
     raw_io: raw_io_module.API
     step: step_module.API
-    time: time_module.API
 
 
 PROPERTIES = InputProperties

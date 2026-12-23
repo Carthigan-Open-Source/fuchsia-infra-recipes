@@ -10,13 +10,7 @@ from dataclasses import dataclass
 
 from google.protobuf import json_format
 
-from recipe_engine import (
-    config_types,
-    post_process,
-    recipe_api,
-    recipe_test_api,
-    step_data,
-)
+from recipe_engine import config_types, recipe_api, recipe_test_api, step_data
 
 from PB.go.chromium.org.luci.common.proto.srcman.manifest import Manifest
 from PB.recipes.fuchsia.qemu import InputProperties
@@ -34,7 +28,6 @@ from RECIPE_MODULES.fuchsia import (
     raw_result as raw_result_module,
     toolchain as toolchain_module,
     toolchain_3p_libs as toolchain_3p_libs_module,
-    uploader_util as uploader_util_module,
     zlib as zlib_module,
 )
 from RECIPE_MODULES.fuchsia.platform_util.api import Platform
@@ -72,15 +65,12 @@ class DEPS(recipe_api.RecipeScriptApi):
     step: step_module.API
     toolchain: toolchain_module.API
     toolchain_3p_libs: toolchain_3p_libs_module.API
-    uploader_util: uploader_util_module.API
     zlib: zlib_module.API
 
 
 @dataclass
 class TEST_DEPS(recipe_test_api.RecipeTestApi):
-    cipd: cipd_module.TEST_API
     file: file_module.TEST_API
-    git: git_module.TEST_API
     platform: platform_module.TEST_API
     properties: properties_module.TEST_API
 
@@ -106,18 +96,6 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         props.platform or host_platform.platform
     )
     pkg_name = f"fuchsia/third_party/qemu/{target_platform.platform}"
-    should_build, revision = api.uploader_util.prepare_checkout(
-        pkg_name=pkg_name,
-        checkout_dir=checkout_dir,
-        current_revision=revision,
-        ref=ref,
-        min_baking_delay_days=props.min_baking_delay_days,
-        force_build=props.force_build,
-        upload_package=props.prod,
-    )
-    if not should_build:
-        return
-    assert revision is not None
     qemu_version = api.file.read_text(
         "read qemu version", checkout_dir / "VERSION"
     ).strip()
@@ -150,8 +128,8 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         "PKG_CONFIG_PATH": "",
         # TODO: We should be using the following but that breaks the SDL dependency.
         # "PKG_CONFIG_SYSROOT_DIR": platform_sysroot(api, target_platform),
-        "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
-        "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
+        "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": 0,
+        "PKG_CONFIG_ALLOW_SYSTEM_LIBS": 0,
         "PKG_CONFIG_LIBDIR": ":".join(
             [
                 str(pkg_dir.joinpath("share", "pkgconfig")),
@@ -365,7 +343,7 @@ def environment(
     cflags: Sequence[str] = (),
     cxxflags: Sequence[str] = (),
     ldflags: Sequence[str] = (),
-) -> dict[str, str]:
+) -> dict[str, config_types.Path | str]:
     sysroot = [f"--sysroot={str(platform_sysroot(api, platform)).replace('%', '%%')}"]
     target = (
         [f"--target={platform.triple}"] if platform.platform != host.platform else []
@@ -381,18 +359,18 @@ def environment(
         if platform.is_linux:
             opt.extend(["-flto", "-fwhole-program-vtables"])
     variables = {
-        "CC": str(cipd_dir.joinpath("bin", "clang")),
-        "CXX": str(cipd_dir.joinpath("bin", "clang++")),
-        "LD": str(cipd_dir.joinpath("bin", "ld.lld")),
+        "CC": cipd_dir.joinpath("bin", "clang"),
+        "CXX": cipd_dir.joinpath("bin", "clang++"),
+        "LD": cipd_dir.joinpath("bin", "ld.lld"),
         "CFLAGS": " ".join(sysroot + target + opt + list(cflags)),
         "CPPFLAGS": " ".join(sysroot + target + opt + list(cflags)),
         "CXXFLAGS": " ".join(sysroot + target + opt + list(cxxflags)),
         "LDFLAGS": " ".join(sysroot + target + opt + list(ldflags)),
-        "AR": str(cipd_dir.joinpath("bin", "llvm-ar")),
-        "RANLIB": str(cipd_dir.joinpath("bin", "llvm-ranlib")),
-        "NM": str(cipd_dir.joinpath("bin", "llvm-nm")),
-        "STRIP": str(cipd_dir.joinpath("bin", "llvm-strip")),
-        "OBJCOPY": str(cipd_dir.joinpath("bin", "llvm-objcopy")),
+        "AR": cipd_dir.joinpath("bin", "llvm-ar"),
+        "RANLIB": cipd_dir.joinpath("bin", "llvm-ranlib"),
+        "NM": cipd_dir.joinpath("bin", "llvm-nm"),
+        "STRIP": cipd_dir.joinpath("bin", "llvm-strip"),
+        "OBJCOPY": cipd_dir.joinpath("bin", "llvm-objcopy"),
         # The context API interprets bare percent signs as formatting
         # directives so they must be escaped.
         "NINJA": str(api.ninja.path).replace("%", "%%"),
@@ -408,7 +386,7 @@ def configure(
     platform: Platform,
     host: Platform,
     optimize: bool,
-    flags: Sequence[str] = (),
+    flags: list[str] = (),
     cflags: Sequence[str] = (),
     cxxflags: Sequence[str] = (),
     ldflags: Sequence[str] = (),
@@ -417,9 +395,8 @@ def configure(
     variables = environment(
         api, cipd_dir, platform, host, optimize, cflags, cxxflags, ldflags
     )
-    configure_flags = list(flags)
     if platform.platform != host.platform:
-        configure_flags.extend(
+        flags.extend(
             [
                 # config.sub used by QEMU doesn't yet recognize arm64-apple-darwin which
                 # is used by Clang, so replace it with aarch64-apple-darwin to make the
@@ -431,7 +408,7 @@ def configure(
     return api.step(
         step_name,
         [src_dir / "configure"]
-        + configure_flags
+        + flags
         + sorted(f"{k}={v}" for k, v in variables.items()),
     )
 
@@ -747,7 +724,7 @@ def build_libffi(
     build_dir = api.path.start_dir / "libffi"
     api.file.ensure_directory("libffi", build_dir)
 
-    with api.context(cwd=src_dir, env={"M4": str(cipd_dir.joinpath("bin", "m4"))}):
+    with api.context(cwd=src_dir, env={"M4": cipd_dir.joinpath("bin", "m4")}):
         api.step("autogen", [src_dir / "autogen.sh"])
     with api.context(cwd=build_dir):
         try:
@@ -1031,11 +1008,11 @@ def build_qemu(
     if target_platform.arch == "amd64":
         opt.append("-mcx16")
     variables = {
-        "AR": str(cipd_dir.joinpath("bin", "llvm-ar")),
-        "RANLIB": str(cipd_dir.joinpath("bin", "llvm-ranlib")),
-        "NM": str(cipd_dir.joinpath("bin", "llvm-nm")),
-        "STRIP": str(cipd_dir.joinpath("bin", "llvm-strip")),
-        "OBJCOPY": str(cipd_dir.joinpath("bin", "llvm-objcopy")),
+        "AR": cipd_dir.joinpath("bin", "llvm-ar"),
+        "RANLIB": cipd_dir.joinpath("bin", "llvm-ranlib"),
+        "NM": cipd_dir.joinpath("bin", "llvm-nm"),
+        "STRIP": cipd_dir.joinpath("bin", "llvm-strip"),
+        "OBJCOPY": cipd_dir.joinpath("bin", "llvm-objcopy"),
         "QEMU_PKG_CONFIG_FLAGS": "--static",
         "CFLAGS": " ".join(sysroot + opt + target + includes),
         "CXXFLAGS": " ".join(sysroot + opt + target + includes),
@@ -1345,65 +1322,4 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + api.platform.name("linux")
         + properties("linux-arm64", prod=False)
         + api.step_data("read qemu version", api.file.read_text(version))
-    )
-
-    yield (
-        api.test("baking_delay_up_to_date")
-        + api.platform.name("linux")
-        + properties("linux-amd64")
-        + api.properties(InputProperties(min_baking_delay_days=14))
-        + api.git.get_baked_commit(
-            "prepare uploader checkout.get baked commit",
-            "b" * 40,
-        )
-        + api.step_data(
-            "prepare uploader checkout.check package up-to-date.cipd search fuchsia/third_party/qemu/linux-amd64 git_revision:"
-            + "b" * 40,
-            api.cipd.example_search("fuchsia/third_party/qemu/linux-amd64"),
-        )
-        + api.post_process(
-            post_process.MustRun,
-            "prepare uploader checkout.check package up-to-date",
-        )
-        + api.post_process(post_process.DoesNotRun, "read qemu version")
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        api.test("baking_delay_build_needed")
-        + api.platform.name("linux")
-        + properties("linux-amd64")
-        + api.properties(InputProperties(min_baking_delay_days=14))
-        + api.git.get_baked_commit(
-            "prepare uploader checkout.get baked commit",
-            "b" * 40,
-        )
-        + api.step_data("read qemu version", api.file.read_text(version))
-        + api.post_process(
-            post_process.MustRun,
-            "prepare uploader checkout.checkout baked commit",
-        )
-        + api.post_process(post_process.MustRun, "read qemu version")
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        api.test("baking_delay_immature_repo")
-        + api.platform.name("linux")
-        + properties("linux-amd64")
-        + api.properties(InputProperties(min_baking_delay_days=14))
-        + api.git.get_baked_commit(
-            "prepare uploader checkout.get baked commit",
-            "",
-            retcode=128,
-        )
-        + api.post_process(
-            post_process.MustRun,
-            "prepare uploader checkout.no baked commit found; waiting for repository to mature",
-        )
-        + api.post_process(post_process.DoesNotRun, "read qemu version")
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
     )

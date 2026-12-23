@@ -8,12 +8,7 @@ from dataclasses import dataclass
 
 from recipe_engine import recipe_api
 
-from RECIPE_MODULES.fuchsia import (
-    buildbucket_util as buildbucket_util_module,
-    cipd_util as cipd_util_module,
-    git as git_module,
-)
-from RECIPE_MODULES.recipe_engine import context as context_module, step as step_module
+from RECIPE_MODULES.recipe_engine import cipd as cipd_module, step as step_module
 
 from .api import UploaderUtilApi as API
 from .test_api import UploaderUtilTestApi as TEST_API
@@ -21,10 +16,7 @@ from .test_api import UploaderUtilTestApi as TEST_API
 
 @dataclass
 class DEPS(recipe_api.RecipeScriptApi):
-    buildbucket_util: buildbucket_util_module.API
-    cipd_util: cipd_util_module.API
-    context: context_module.API
-    git: git_module.API
+    cipd: cipd_module.API
     step: step_module.API
 
 

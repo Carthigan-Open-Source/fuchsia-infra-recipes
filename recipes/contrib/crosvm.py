@@ -8,7 +8,7 @@ from __future__ import annotations
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 
-from recipe_engine import config_types, post_process, recipe_api, recipe_test_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.contrib.crosvm import InputProperties
 
@@ -20,7 +20,6 @@ from RECIPE_MODULES.fuchsia import (
     make as make_module,
     raw_result as raw_result_module,
     toolchain as toolchain_module,
-    uploader_util as uploader_util_module,
 )
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.recipe_engine import (
@@ -47,13 +46,10 @@ class DEPS(recipe_api.RecipeScriptApi):
     raw_result: raw_result_module.API
     step: step_module.API
     toolchain: toolchain_module.API
-    uploader_util: uploader_util_module.API
 
 
 @dataclass
 class TEST_DEPS(recipe_test_api.RecipeTestApi):
-    cipd: cipd_module.TEST_API
-    git: git_module.TEST_API
     properties: properties_module.TEST_API
 
 
@@ -91,20 +87,6 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
 
     host_platform = api.cipd_util.platform_name
     package_name = f"fuchsia/third_party/crosvm/{host_platform}"
-    result = api.uploader_util.prepare_checkout(
-        pkg_name=package_name,
-        checkout_dir=checkout_dir,
-        current_revision=revision,
-        ref=CROSVM_REF,
-        search_tag_suffix="," + RECIPE_SALT if RECIPE_SALT else "",
-        min_baking_delay_days=props.min_baking_delay_days,
-        force_build=props.force_build,
-        upload_package=props.upload_package,
-    )
-    if not result.should_build:
-        return
-    assert result.commit is not None
-    revision = result.commit
     triple = api.toolchain.PLATFORM_TO_TRIPLE[host_platform]
 
     cipd_dir = api.path.start_dir / "cipd"
@@ -313,73 +295,3 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         api.test("no-upload") + api.properties(InputProperties(upload_package=False))
     )
     yield (api.test("upload") + api.properties(InputProperties(upload_package=True)))
-
-    yield (
-        api.test("baking_delay_up_to_date")
-        + api.properties(InputProperties(min_baking_delay_days=14, upload_package=True))
-        + api.git.get_baked_commit(
-            "prepare uploader checkout.get baked commit",
-            "b" * 40,
-        )
-        + api.step_data(
-            "prepare uploader checkout.check package up-to-date.cipd search fuchsia/third_party/crosvm/linux-amd64 git_revision:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-            api.cipd.example_search("fuchsia/third_party/crosvm/linux-amd64"),
-        )
-        + api.post_process(
-            post_process.MustRun,
-            "prepare uploader checkout.check package up-to-date",
-        )
-        + api.post_process(post_process.DoesNotRun, "ensure packages")
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        api.test("baking_delay_build_needed")
-        + api.properties(InputProperties(min_baking_delay_days=14, upload_package=True))
-        + api.git.get_baked_commit(
-            "prepare uploader checkout.get baked commit",
-            "b" * 40,
-        )
-        + api.post_process(
-            post_process.MustRun,
-            "prepare uploader checkout.checkout baked commit",
-        )
-        + api.post_process(post_process.MustRun, "ensure packages")
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        api.test("baking_delay_immature_repo")
-        + api.properties(InputProperties(min_baking_delay_days=14))
-        + api.git.get_baked_commit(
-            "prepare uploader checkout.get baked commit",
-            "",
-            retcode=128,
-        )
-        + api.post_process(
-            post_process.MustRun,
-            "prepare uploader checkout.no baked commit found; waiting for repository to mature",
-        )
-        + api.post_process(post_process.DoesNotRun, "ensure packages")
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        api.test("baking_delay_no_upload")
-        + api.properties(
-            InputProperties(min_baking_delay_days=14, upload_package=False)
-        )
-        + api.git.get_baked_commit(
-            "prepare uploader checkout.get baked commit",
-            "b" * 40,
-        )
-        + api.post_process(
-            post_process.DoesNotRun,
-            "prepare uploader checkout.check package up-to-date",
-        )
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
-    )
