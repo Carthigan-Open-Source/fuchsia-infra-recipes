@@ -20,7 +20,7 @@ class Finding:
     col: int = 0
     end_line: int = 0
     end_col: int = 0
-    replacements: list = ()
+    replacements: list[str] = dataclasses.field(default_factory=list)
     level: str = "error"
 
 
@@ -86,7 +86,7 @@ def _has_properties_declaration(tree: ast.Module) -> bool:
     return False
 
 
-def check_recipe_function_naming(tree: ast.AST):
+def check_recipe_function_naming(tree: ast.Module):
     for node in tree.body:
         if isinstance(node, ast.FunctionDef) and node.name.startswith("_"):
             # node.col_offset is the column of the "def" keyword, but it's nicer
@@ -105,7 +105,7 @@ def check_recipe_function_naming(tree: ast.AST):
             )
 
 
-def check_recipe_function_ordering(tree: ast.AST):
+def check_recipe_function_ordering(tree: ast.Module):
     function_defs = [node for node in tree.body if isinstance(node, ast.FunctionDef)]
     for index, node in enumerate(function_defs):
         if node.name == "RunSteps" and index != 0:
@@ -182,6 +182,8 @@ def check_test_call_args(tree: ast.AST):
             # assumed to be test data that should instead be passed via
             # summation.
             if call and len(call.args) > 1:
+                assert call.end_lineno is not None
+                assert call.end_col_offset is not None
                 yield Finding(
                     message=(
                         "tests should provide step data via summation instead of "
@@ -226,6 +228,8 @@ def check_test_properties_args(tree: ast.AST) -> Iterator[Finding]:
                 )
             )
             if not is_allowed:
+                assert node.end_lineno is not None
+                assert node.end_col_offset is not None
                 yield Finding(
                     message=(
                         "pass a protobuf message instance positionally to api.properties() "
@@ -241,7 +245,7 @@ def check_test_properties_args(tree: ast.AST) -> Iterator[Finding]:
                 break
 
 
-def check_wrap_run_steps(tree: ast.AST):
+def check_wrap_run_steps(tree: ast.Module):
     """Check that RunSteps is decorated with @wrap_run_steps.
 
     This ensures that every recipe share common same pre- and post-processing

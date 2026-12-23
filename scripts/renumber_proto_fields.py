@@ -15,7 +15,12 @@ from __future__ import annotations
 import argparse
 import re
 
-_ONEOF = object()
+
+class _Oneof:
+    pass
+
+
+_ONEOF = _Oneof()
 
 
 def renumber_fields(lines):
@@ -23,7 +28,7 @@ def renumber_fields(lines):
     newlines = list(lines)
     # levels is a stack that tracks the next field number to use within a given
     # scope.
-    levels = []
+    levels: list[int | _Oneof | None] = []
     for i, line in enumerate(lines):
         stripped = line.split("//")[0].strip()
         if not stripped:
@@ -63,9 +68,10 @@ def renumber_fields(lines):
                 if level != _ONEOF:
                     idx = j
             level = levels[idx]
+            assert isinstance(level, int)
             new = f"{match.group('field')} {level}{match.group('option') or ''};"
             newlines[i] = line.replace(match.group(0), new)
-            levels[idx] += 1
+            levels[idx] = level + 1
 
     return newlines
 
