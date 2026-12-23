@@ -185,9 +185,9 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
     # Raise step failure for tasks that did not succeed
     for task in collected_tasks:
         tested_bot_id = task.bot_id
-        tested_bots.append(tested_bot_id)
         status = ""
         if tested_bot_id is not None:
+            tested_bots.append(tested_bot_id)
             status = tested_bot_id
         step = api.step.empty("check " + status)
         if not task.success:
@@ -215,13 +215,13 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
     if failed_validations:
         error_string = "Validation Failed on: "
         for bot in failed_validations:
-            error_string = error_string + " " + bot
+            error_string = error_string + " " + str(bot)
         raise api.step.StepFailure(error_string)
 
     if failed_infra:
         error_string = "Infra Failure on: "
         for bot in failed_infra:
-            error_string = error_string + " " + bot
+            error_string = error_string + " " + str(bot)
         raise api.step.InfraFailure(error_string)
 
 
@@ -418,10 +418,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             test_interval="604800s",
             service_account="hardware-validator-builder@fuchsia-internal-service-accts.iam.gserviceaccount.com",
         )
-        + api.builder_state(
-            {"cas_digest": "hash"},
-            {},
-        )
+        + api.builder_state({"cas_digest": "hash"})
         + api.time.step(8090000000)
         + api.step_data(
             "read previous bot data",
@@ -463,10 +460,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             test_interval="604800s",
             service_account="hardware-validator-builder@fuchsia-internal-service-accts.iam.gserviceaccount.com",
         )
-        + api.builder_state(
-            {"cas_digest": "hash"},
-            {},
-        )
+        + api.builder_state({"cas_digest": "hash"})
         + api.time.step(8090000000)
         + api.step_data(
             "read previous bot data",
@@ -513,10 +507,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             test_interval="604800s",
             service_account="hardware-validator-builder@fuchsia-internal-service-accts.iam.gserviceaccount.com",
         )
-        + api.builder_state(
-            {"cas_digest": "hash"},
-            {},
-        )
+        + api.builder_state({"cas_digest": "hash"})
         + api.time.seed(1754489298)
         + api.step_data(
             "read previous bot data",
@@ -563,10 +554,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
             test_interval="604800s",
             service_account="hardware-validator-builder@fuchsia-internal-service-accts.iam.gserviceaccount.com",
         )
-        + api.builder_state(
-            {"cas_digest": "hash"},
-            {},
-        )
+        + api.builder_state({"cas_digest": "hash"})
         + api.time.step(8090000000)
         + api.step_data(
             "read previous bot data",
