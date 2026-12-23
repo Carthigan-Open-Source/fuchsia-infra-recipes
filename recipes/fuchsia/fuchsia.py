@@ -31,10 +31,10 @@ import contextlib
 import datetime
 import json
 import re
-from collections.abc import Iterable, Iterator, Mapping, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from contextlib import nullcontext
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
 
 from google.protobuf import json_format, struct_pb2, timestamp_pb2
 
@@ -304,7 +304,7 @@ def get_reusable_child_build_id(api: DEPS) -> tuple[int, int] | tuple[None, None
         ):
             return None, None
         id_of_potential_child_build_to_reuse = int(
-            previous_build.output.properties["child_build_id"]
+            cast(str | int | float, previous_build.output.properties["child_build_id"])
         )
         potential_child_build_to_reuse = api.buildbucket.get(
             id_of_potential_child_build_to_reuse,
@@ -427,6 +427,7 @@ def run_tests_on_previous_child_build_in_subbuild(
         build_id = builds[builder_name].build_id
         builds = api.subbuild.collect([build_id])
         output_build = builds[build_id].build_proto
+        assert output_build is not None
         all_tests_passed = output_build.status == common_pb2.SUCCESS
         if all_tests_passed:
             presentation.step_text = "All tests passed when reusing subbuild"
@@ -550,6 +551,7 @@ def build_and_run_tests_impl(
         if child_props.get(api.build.NO_TESTS_TO_RUN_PROPERTY):
             # The subbuild only sets this property if the builder sets
             # `allow_no_tests`, so there's nothing to test and it's not a failure.
+            assert child_build is not None
             return RawResult(
                 summary_markdown=child_build.summary_markdown,
                 status=common_pb2.SUCCESS,
@@ -587,12 +589,14 @@ def build_and_run_tests_impl(
             # changed above.
             api.artifacts.namespace = orchestrator_id
 
+        orchestration_inputs: TestOrchestrationInputs | None = None
         orchestration_inputs_without_cl = None
         if use_local_build:
             # If using local build, run_tests is expected to be true. If not,
             # the build will fail.
             orchestration_inputs = run_with_prebuilt_artifacts(api, spec, props)
         elif spec.build.run_tests:
+            assert child_build is not None
             (
                 orchestration_inputs,
                 orchestration_inputs_hash,
@@ -620,12 +624,17 @@ def build_and_run_tests_impl(
             status=common_pb2.SUCCESS,
         )
 
+    results_with_cl: list[FuchsiaTestResults] = []
+    tasks_with_cl: list[TaskTracker] = []
     if spec.build.run_tests:
+        assert orchestration_inputs is not None
         default_runs_per_shard = 5 if props.perfcompare else 1
         runs_per_shard = props.runs_per_shard or default_runs_per_shard
         try:
             with api.autocorrelator.context(
-                ci_base_commit=child_props.get(api.checkout.GOT_REVISION_PROPERTY),
+                ci_base_commit=str(
+                    child_props.get(api.checkout.GOT_REVISION_PROPERTY) or ""
+                ),
                 ignore_failed_build=True,
                 ignore_skipped_tests=True,
             ):
@@ -654,6 +663,7 @@ def build_and_run_tests_impl(
             raise exc
 
         if props.perfcompare and not use_local_build:
+            assert orchestration_inputs_without_cl is not None
             with api.step.nest("test without CL"):
                 results_without_cl, _ = run_test_steps(
                     api,
@@ -709,16 +719,18 @@ def run_build_steps(
     base_builder = api.buildbucket.build.builder.builder
     builder_name = f"{base_builder}-subbuild"
 
-    extra_fields = {
-        # We only care about these fields for the subbuild's top-level
-        # "build" step, but unfortunately there's no way to create a
-        # field mask that selects only steps with a certain name.
-        "status_details",
-        "steps.*.name",
-        "steps.*.summary_markdown",
-        "steps.*.logs.*.name",
-        "steps.*.logs.*.view_url",
-    }
+    extra_fields = frozenset(
+        {
+            # We only care about these fields for the subbuild's top-level
+            # "build" step, but unfortunately there's no way to create a
+            # field mask that selects only steps with a certain name.
+            "status_details",
+            "steps.*.name",
+            "steps.*.summary_markdown",
+            "steps.*.logs.*.name",
+            "steps.*.logs.*.view_url",
+        }
+    )
     child_build_to_reuse = None
     if child_build_id:
         child_build_to_reuse = api.buildbucket.get(
@@ -728,6 +740,7 @@ def run_build_steps(
         child_build_to_reuse is not None
         and child_build_to_reuse.status == common_pb2.Status.SUCCESS
     ):
+        assert child_build_id is not None
         presentation.step_text = "Reusing child build instead of triggering"
         output_build = child_build_to_reuse
         build_url = f"https://ci.chromium.org/b/{int(child_build_id)}"
@@ -748,6 +761,7 @@ def run_build_steps(
                 )
                 build_id = builds[builder_name].build_id
                 build_url = builds[builder_name].url
+                assert build_url is not None
                 if attempt > 0:
                     presentation.links[f"{builder_name} (retry)"] = build_url
                 if not api.led.launched_by_led:
@@ -757,6 +771,7 @@ def run_build_steps(
                 builds = api.subbuild.collect([build_id], extra_fields=extra_fields)
                 subbuild_result = builds[build_id]
                 output_build = subbuild_result.build_proto
+                assert output_build is not None
                 if subbuild_result.bot_died_pre_bbagent:
                     presentation.properties["subbuild_bot_died_pre_bbagent"] = True
                 if (
@@ -959,6 +974,7 @@ def run_test_steps(
 
     previous_failed_test_shards = []
     previous_failed_tests = []
+    shards_with_tefmocheck_failures: list[str] = []
     previous_build = None
     if should_skip_passed_test_shards:
         with api.step.nest("get previously failed test shards") as presentation:
@@ -1044,7 +1060,7 @@ def run_test_steps(
     )
 
     # Whether uploading performance results to Catapult (Chromeperf) is enabled.
-    upload_to_catapult = (
+    upload_to_catapult = bool(
         # Normally only CI builds upload to Catapult. For the purpose of
         # testing uploads, we allow uploading from try builds, but only if
         # the uploads have appropriate names, to ensure that try build
@@ -1190,7 +1206,7 @@ def get_exoneration_summary(build: build_pb2.Build) -> dict[str, Any] | None:
     if EXONERATION_SUMMARY_PROPERTY not in build.output.properties:
         return None
     return json_format.MessageToDict(
-        build.output.properties[EXONERATION_SUMMARY_PROPERTY]
+        cast(struct_pb2.Struct, build.output.properties[EXONERATION_SUMMARY_PROPERTY])
     )
 
 
@@ -1206,7 +1222,7 @@ def get_shard_to_failed_tests_map(build: build_pb2.Build) -> dict[str, list[str]
     if SHARD_TO_FAILED_TESTS_PROPERTY not in build.output.properties:
         return {}
     return json_format.MessageToDict(
-        build.output.properties[SHARD_TO_FAILED_TESTS_PROPERTY]
+        cast(struct_pb2.Struct, build.output.properties[SHARD_TO_FAILED_TESTS_PROPERTY])
     )
 
 
@@ -1220,18 +1236,27 @@ def get_failed_tests(shard_to_failed_tests_map: dict[str, list[str]]) -> list[st
 def get_shards_to_rerun(build: build_pb2.Build) -> list[str]:
     if SHARD_TO_FAILED_TESTS_PROPERTY not in build.output.properties:
         return []
-    return list(build.output.properties[SHARD_TO_FAILED_TESTS_PROPERTY].keys())
+    return list(
+        cast(
+            struct_pb2.Struct, build.output.properties[SHARD_TO_FAILED_TESTS_PROPERTY]
+        ).keys()
+    )
 
 
 def get_shards_with_tefmocheck_failures(build: build_pb2.Build) -> list[str]:
     if SHARDS_WITH_TEFMOCHECK_FAILURES_PROPERTY not in build.output.properties:
         return []
-    return list(build.output.properties[SHARDS_WITH_TEFMOCHECK_FAILURES_PROPERTY])
+    return list(
+        cast(
+            Iterable[str],
+            build.output.properties[SHARDS_WITH_TEFMOCHECK_FAILURES_PROPERTY],
+        )
+    )
 
 
 def get_skipped_results_from_skipped_shards(
     api: DEPS,
-    skipped_shards: list[str],
+    skipped_shards: Sequence[Shard],
 ) -> list[FuchsiaTestResults]:
     return api.testing.test_results_from_skipped_shards(skipped_shards)
 
@@ -1372,7 +1397,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         max_attempts: int | None = None,
         retry_task_on_test_failure: bool = False,
         tap_projects: Sequence[str] = (),
-        guitar_config: Mapping[str, Any] | None = None,
+        guitar_config: struct_pb2.Struct | None = None,
         piper_presubmit: bool = False,
         do_not_rebase_patch: bool = False,
         allow_no_tests: bool = False,
@@ -3402,7 +3427,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + properties(
             artifact_gcs_bucket="gcs-bucket",
             mock_generate_filtered_files=True,
-            **{RANDOM_TEST_ORDER_IN_SHARDS_SEED_PROPERTY: 123000},
+            random_test_order_in_shards_seed=123000,
         )
         + api.subbuild.child_build_steps(
             builds=[
@@ -3445,7 +3470,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         + properties(
             artifact_gcs_bucket="gcs-bucket",
             mock_generate_filtered_files=True,
-            **{RANDOM_SHARD_PARTITIONING_SEED_PROPERTY: 123000},
+            random_shard_partitioning_seed=123000,
         )
         + api.subbuild.child_build_steps(
             builds=[
