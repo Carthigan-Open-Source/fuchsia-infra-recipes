@@ -83,13 +83,11 @@ LINUX_SYSROOT_PKG = (
 def RunSteps(api: DEPS, props: InputProperties) -> None:
     cipd_dir = api.path.start_dir / "cipd"
     with api.context(infra_steps=True):
-        to_ensure = list(CIPD_DEPENDENCIES)
-        if api.platform.is_linux:
-            to_ensure.append(LINUX_SYSROOT_PKG)
-
         pkgs = api.cipd.EnsureFile()
-        for pkg in to_ensure:
+        for pkg in CIPD_DEPENDENCIES:
             pkgs.add_package(*pkg)
+        if api.platform.is_linux:
+            pkgs.add_package(*LINUX_SYSROOT_PKG)
         api.cipd.ensure(cipd_dir, pkgs)
 
     src_dir, revision = api.git_checkout(JQ_REPO_URL, recursive=True, submodules=True)
@@ -104,6 +102,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
     )
     if not result.should_build:
         return
+    assert result.commit is not None
     revision = result.commit
 
     install_dir = api.path.start_dir / "install"
@@ -113,7 +112,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
             cwd=src_dir,
             env_prefixes={"PATH": [cipd_dir / "bin"]},
             # TODO(fxbug.dev/58251): remove environment variable when possible.
-            env={"M4": cipd_dir.joinpath("bin", "m4")},
+            env={"M4": str(cipd_dir.joinpath("bin", "m4"))},
         ),
     ):
         api.step(

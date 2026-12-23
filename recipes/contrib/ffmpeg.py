@@ -8,7 +8,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-from recipe_engine import recipe_api, recipe_test_api
+from recipe_engine import post_process, recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.contrib.ffmpeg import InputProperties
 
@@ -51,6 +51,7 @@ class DEPS(recipe_api.RecipeScriptApi):
 @dataclass
 class TEST_DEPS(recipe_test_api.RecipeTestApi):
     buildbucket_util: buildbucket_util_module.TEST_API
+    file: file_module.TEST_API
     properties: properties_module.TEST_API
 
 
@@ -91,6 +92,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
                 artifact_gcs_bucket=props.artifact_gcs_bucket,
                 upload_namespace=api.artifacts.namespace,
             )
+            assert build_results is not None
             if props.artifact_gcs_bucket:
                 build_results.upload_artifacts()
 
@@ -194,9 +196,10 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
                 continue
             relpath = api.path.relpath(srcpath, ffmpeg_secondary_dir)
             dstpath = include_fuchsia_dir / relpath
+            dirname = api.path.dirname(dstpath)
             if dirname not in ensured:
-                dirname = api.path.dirname(dstpath)
                 api.file.ensure_directory(f"ensure {dirname}", dirname)
+                ensured.add(dirname)
             api.file.copy(f"copy {relpath}", srcpath, dstpath)
 
     docs_dir = pkg_dir.joinpath("pkg", "ffmpeg", "docs")
@@ -286,4 +289,31 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     yield (
         api.buildbucket_util.test("cq", tryjob=True, repo="third_party/ffmpeg")
         + properties()
+    )
+    yield (
+        api.buildbucket_util.test("secondary_headers_dedup", repo="third_party/ffmpeg")
+        + properties()
+        + api.step_data(
+            "copy secondary headers.glob src files",
+            api.file.glob_paths(
+                [
+                    "config/default/x64/config.h",
+                    "config/default/x64/avconfig.h",
+                    "config/max/arm64/config.h",
+                ]
+            ),
+        )
+        + api.post_check(
+            post_process.MustRun,
+            "copy secondary headers.ensure [CLEANUP]/ffmpeg_tmp_1/pkg/pkg/ffmpeg/include/fuchsia/config/default/x64",
+            "copy secondary headers.ensure [CLEANUP]/ffmpeg_tmp_1/pkg/pkg/ffmpeg/include/fuchsia/config/max/arm64",
+            "copy secondary headers.copy config/default/x64/config.h",
+            "copy secondary headers.copy config/default/x64/avconfig.h",
+            "copy secondary headers.copy config/max/arm64/config.h",
+        )
+        + api.post_check(
+            post_process.DoesNotRun,
+            "copy secondary headers.ensure [CLEANUP]/ffmpeg_tmp_1/pkg/pkg/ffmpeg/include/fuchsia/config/default/x64 (2)",
+        )
+        + api.post_process(post_process.DropExpectation)
     )

@@ -166,6 +166,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
     )
     if not result.should_build:
         return
+    assert result.commit is not None
     revision = result.commit
     was_rewound = revision != initial_revision
     git_checkout = manifest.directories[str(src_dir)].git_checkout
@@ -287,7 +288,6 @@ def resolve_bazel_version(
             "--points-at",
             "HEAD",
             stdout=api.raw_io.output_text(add_output_log=True),
-            step_test_data=lambda: api.raw_io.test_api.stream_output_text(""),
         ).stdout
     tags = [
         tag

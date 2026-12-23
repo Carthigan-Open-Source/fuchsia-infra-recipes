@@ -142,7 +142,7 @@ def do_packer_builder(
             # By default recipe_engine assigns a `cost` of 500 mCPU per step,
             # this limits our parallelism to 2*NUM_CORES but these steps are
             # simply waiting 99% of the time we can run far more in parallel.
-            cost=None,
+            cost=api.step.ResourceCost(0, 0, 0, 0),
         )
         output = result.stdout
         result.presentation.logs["output"] = output.splitlines()

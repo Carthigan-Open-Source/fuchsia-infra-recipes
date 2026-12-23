@@ -92,6 +92,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         fint_params_path=props.fint_params_path,
         timeout_secs=props.build_timeout_secs or 90 * 60,
     )
+    assert build_results is not None
 
     docs_dir = checkout.root_dir / "firebase"
 
@@ -109,7 +110,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
 
     upload_to_prod = not props.dry_run and props.output_name == "all"
     if upload_to_prod:
-        with api.context(cwd=docs_dir, env={"PATH": cipd_dir / "bin"}):
+        with api.context(cwd=docs_dir, env={"PATH": str(cipd_dir / "bin")}):
             api.step(
                 "firebase deploy",
                 [
@@ -232,8 +233,8 @@ def gen_rustdoc(
     with api.context(
         cwd=build_results.build_dir,
         env={
-            "FUCHSIA_DIR": checkout_root,
-            "FUCHSIA_BUILD_DIR": build_results.build_dir,
+            "FUCHSIA_DIR": str(checkout_root),
+            "FUCHSIA_BUILD_DIR": str(build_results.build_dir),
         },
     ):
         # verify script exits with nonzero return code if it determines that

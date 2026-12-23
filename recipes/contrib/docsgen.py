@@ -74,6 +74,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         fint_params_path=props.fint_params_path,
         incremental=props.incremental_build,
     )
+    assert build_results is not None
 
     with api.step.nest("checkout reference-docs"):
         reference_docs_dir, _ = api.git_checkout(REFERENCE_DOCS_REPOSITORY)
@@ -165,9 +166,7 @@ def gen_doc(
         api.git.add(add_all=True)
         # Only commit and push if there's a diff, otherwise commit fails.
         commit_message = f"[{doc_name}] Update reference docs for {branch_name}"
-        if api.git.diff(
-            ref_base=None, cached=True, exit_code=True, ok_ret="any"
-        ).retcode:
+        if api.git.diff(ref_base="", cached=True, exit_code=True, ok_ret="any").retcode:
             api.git.commit(commit_message)
 
 
