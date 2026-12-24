@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urlparse
 
@@ -25,7 +26,7 @@ class SSOApi(recipe_api.RecipeApi):
 
     def __init__(self, props: InputProperties, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
-        self._hosts_to_configure_insteadof: list[str] = (
+        self._hosts_to_configure_insteadof: Sequence[str] = (
             props.hosts_to_configure_insteadof
         )
         self._initialized: bool = False

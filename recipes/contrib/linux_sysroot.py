@@ -60,6 +60,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
     build_results = api.build.with_options(
         checkout=checkout, fint_params_path=props.fint_params_path
     )
+    assert build_results is not None
 
     lockfile = checkout.root_dir.joinpath(
         "tools", "debroot", "cmd", f"{props.release or 'packages'}.lock"

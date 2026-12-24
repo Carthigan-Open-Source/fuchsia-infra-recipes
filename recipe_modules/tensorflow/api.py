@@ -5,9 +5,9 @@
 from __future__ import annotations
 
 from functools import cached_property, lru_cache
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
-from recipe_engine import config_types, recipe_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -50,7 +50,9 @@ class TensorFlowApi(recipe_api.RecipeApi):
                 self.resource("get_tensorflow.py"),
             ],
             stdout=self.m.raw_io.output_text(add_output_log=True),
-            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
+            step_test_data=lambda: cast(
+                recipe_test_api.RecipeTestApi, self.m.raw_io.test_api
+            ).stream_output_text(
                 str(
                     self._venv_dir.joinpath(
                         "lib", "python3.8", "site-packages", "tensorflow"

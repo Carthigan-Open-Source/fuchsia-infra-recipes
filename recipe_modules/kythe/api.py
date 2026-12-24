@@ -44,6 +44,7 @@ class KytheApi(recipe_api.RecipeApi):
         kzips: Iterable[config_types.Path],
         output_path: config_types.Path,
     ) -> None:
+        assert self.kythe_dir is not None
         self.m.step(
             "make kzip executable",
             ["chmod", "+x", self.kythe_dir.joinpath("tools", "kzip")],
@@ -67,8 +68,9 @@ class KytheApi(recipe_api.RecipeApi):
         build_dir: config_types.Path,
         kzip_dir: config_types.Path,
         corpus: str,
-        vnames_path: config_types.Path | None,
+        vnames_path: config_types.Path | str | None,
     ) -> None:
+        assert self.kythe_dir is not None
         # The version of Kythe we're using was built with glibc versions newer than the one we
         # use at runtime in infra (2.31). The binaries in the kythe version require glibc versions
         # between 2.32 and 2.39. Kythe doesn't currently distribute statically-linked binaries.
@@ -161,9 +163,10 @@ class KytheApi(recipe_api.RecipeApi):
         self,
         kzip_dir: config_types.Path,
         checkout_dir: config_types.Path,
-        vnames_path: config_types.Path | None,
+        vnames_path: config_types.Path | str | None,
         corpus: str,
     ) -> None:
+        assert self.kythe_dir is not None
         self.m.step(
             "make rustproject_extractor executable",
             [
@@ -185,6 +188,7 @@ class KytheApi(recipe_api.RecipeApi):
         )
 
     def _validate(self, kzip_path: config_types.Path) -> None:
+        assert self.kythe_dir is not None
         info = self.m.step(
             "validate kzip",
             [self.kythe_dir.joinpath("tools", "kzip"), "info", "--input", kzip_path],
@@ -207,7 +211,7 @@ class KytheApi(recipe_api.RecipeApi):
         gcs_filename: str,
         langs: Container[str] = ("cxx", "rust"),
         compdb_path: config_types.Path | None = None,
-        vnames_path: config_types.Path | None = None,
+        vnames_path: config_types.Path | str | None = None,
     ) -> None:
         if compdb_path is None:
             compdb_path = build_dir / "compile_commands.json"

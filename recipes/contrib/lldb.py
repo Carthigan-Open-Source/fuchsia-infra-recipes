@@ -210,7 +210,7 @@ def RunSteps(
             )
         env = {
             "CLANG_MODULE_CACHE_PATH": "",
-            "CLANG": arguments["cc"],
+            "CLANG": str(arguments["cc"]),
         }
         compiler_wrapper = None
         if use_rbe:
@@ -246,6 +246,11 @@ def RunSteps(
             )
             options.extend(api.toolchain.openssl_deps_flags(boringssl_install_dir))
 
+            ncurses_install_dir: config_types.Path | None = None
+            libedit_install_dir: config_types.Path | None = None
+            cpython_install_dir: config_types.Path | None = None
+            python_major_minor: str | None = None
+
             if should_build_ncurses:
                 ncurses_install_dir = host_dep_libs.ncurses.build(host_triple)
                 libedit_install_dir = host_dep_libs.libedit.build(
@@ -270,6 +275,8 @@ def RunSteps(
                 )
 
             if should_build_cpython:
+                assert libedit_install_dir is not None
+                assert ncurses_install_dir is not None
                 libffi_install_dir = host_dep_libs.libffi.build(host_triple)
                 cpython_install_dir = host_dep_libs.cpython.build(
                     target_triple=host_triple,
@@ -300,6 +307,7 @@ def RunSteps(
                 python_major_minor = host_dep_libs.cpython.python_major_minor
 
         if should_build_cpython:
+            assert cpython_install_dir is not None
             api.file.copytree(
                 "copy python libraries to build dir",
                 cpython_install_dir,
@@ -316,6 +324,8 @@ def RunSteps(
         python3_rpath = None
         if api.platform.is_mac:
             if should_build_cpython:
+                assert cpython_install_dir is not None
+                assert python_major_minor is not None
                 python3_rpath = "@loader_path/../python3"
                 python3_libraries = (
                     f"{cpython_install_dir}/lib/lib{python_major_minor}.dylib"
@@ -332,6 +342,8 @@ def RunSteps(
                 "-DLLDB_USE_SYSTEM_DEBUGSERVER=ON",
             )
         elif should_build_cpython or should_fetch_cpython:
+            assert cpython_install_dir is not None
+            assert python_major_minor is not None
             python3_rpath = "$ORIGIN/../python3/lib"
             if api.platform.is_win:
                 python3_libraries = f"{cpython_install_dir}/libs/{python_major_minor.replace('.', '')}.lib"
@@ -346,6 +358,8 @@ def RunSteps(
             ]
         )
         if should_build_ncurses:
+            assert ncurses_install_dir is not None
+            assert libedit_install_dir is not None
             options.extend(
                 [
                     "-DLLDB_ENABLE_CURSES=ON",
@@ -380,6 +394,8 @@ def RunSteps(
                 ]
             )
             if should_build_cpython:
+                assert cpython_install_dir is not None
+                assert python_major_minor is not None
                 options.extend(
                     [
                         # This is the path to install the LLDB python packages to relative to the prefix.
@@ -390,6 +406,7 @@ def RunSteps(
                     ]
                 )
             if should_fetch_cpython:
+                assert cpython_install_dir is not None
                 options.extend(
                     [
                         # This is the path to install the LLDB python packages to relative to the prefix.
@@ -478,7 +495,7 @@ def RunSteps(
                 ninja_jobs=ninja_jobs,
                 build_dir=build_dir,
             )
-            env_install["DESTDIR"] = pkg_dir
+            env_install["DESTDIR"] = str(pkg_dir)
             targets = ["install-debugger-distribution"]
             with api.context(env=env_install):
                 api.ninja(
@@ -593,6 +610,7 @@ def RunSteps(
                     ]
                 )
             if should_run_lldb_test or props.enable_lldb_test:
+                assert cpython_install_dir is not None
                 with api.context(
                     env={
                         "LIT_XFAIL": ";".join(xfail_tests),
@@ -674,9 +692,9 @@ def fetch_and_extract_windows_python(
 
 def ensure_llvm_deps_prebuilts(
     api: DEPS,
+    manifest: Manifest,
     fetch_make: bool = False,
     fetch_toolchain: bool = True,
-    manifest: Manifest | None = None,
 ) -> config_types.Path:
     with api.step.nest("ensure packages"):
         cipd_dir = api.path.start_dir.joinpath("cipd")

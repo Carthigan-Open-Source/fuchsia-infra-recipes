@@ -88,6 +88,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
     properties = {}
     if props.enforce_output:
         revision = retrieve_revision(api, build_results)
+        assert revision is not None
         properties = {"version": "git_revision:" + revision}
 
     # Trigger next stage builders
@@ -99,12 +100,13 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
 
 
 def retrieve_revision(api: DEPS, results: Iterable[build_pb2.Build]) -> str | None:
-    revision = None
+    revision: str | None = None
     for result in results:
         output = result.output.properties
         if "git_revision" not in output:
             raise api.step.StepFailure("revision not found in build")
         output_revision = output["git_revision"]
+        assert isinstance(output_revision, str)
         if revision is None:
             revision = output_revision
         elif revision != output_revision:

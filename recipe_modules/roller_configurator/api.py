@@ -20,7 +20,7 @@ class RollerConfiguratorApi(recipe_api.RecipeApi):
     ) -> step_data.StepData:
         """Validate a rollers.textproto file."""
         subcommand = "validate"
-        args = [subcommand]
+        args: list[config_types.Path | str] = [subcommand]
         if path_to_text_proto:
             args.append("--config")
             args.append(path_to_text_proto)
@@ -35,7 +35,7 @@ class RollerConfiguratorApi(recipe_api.RecipeApi):
 
     def resolve(
         self,
-        output_path: config_types.Path,
+        output_path: config_types.Path | str,
         path_to_text_proto: config_types.Path | str | None = None,
     ) -> step_data.StepData:
         """Process a rollers.textproto file.
@@ -44,7 +44,7 @@ class RollerConfiguratorApi(recipe_api.RecipeApi):
         filled in.
         """
         subcommand = "resolve"
-        args = [subcommand]
+        args: list[config_types.Path | str] = [subcommand]
         if path_to_text_proto:
             args.append("--config")
             args.append(path_to_text_proto)

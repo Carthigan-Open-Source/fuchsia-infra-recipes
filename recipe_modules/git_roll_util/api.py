@@ -8,10 +8,10 @@ import dataclasses
 import datetime
 import re
 from collections.abc import Callable, Sequence
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 from urllib.parse import urlparse
 
-from recipe_engine import config_types, recipe_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from RECIPE_MODULES.fuchsia.git import api as git_api
 from RECIPE_MODULES.fuchsia.roll_commit_message import api as roll_commit_message_api
@@ -98,13 +98,13 @@ FILTER_TAGS = [
 
 @dataclasses.dataclass
 class Commit:
-    _api: recipe_api.RecipeApi
+    _api: DEPS
     hash: str
     message: str
     gerrit_host: str | None = None
     project: str | None = None
     number: int | None = None
-    author: git_api.Account | None = None
+    author: git_api.Author | None = None
 
     @property
     def gerrit_url(self) -> str | None:
@@ -143,7 +143,7 @@ def _match_tag(
     tag: re.Pattern | str,
     i: int | None = None,
 ) -> bool:
-    if hasattr(tag, "match"):
+    if isinstance(tag, re.Pattern):
         return bool(tag.match(line[i:]))
     return line.lower().startswith(tag.lower(), i)
 
@@ -167,6 +167,7 @@ def _sanitize_lines(
         # bugs to comment on, so to prevent it from adding comments for rolls
         # of revert/reland CLs, we should also escape >-prefixed tags.
         prefix_match = re.match(r"(> )*", line)
+        assert prefix_match is not None
         tag_start = prefix_match.end()
         if any(_match_tag(line, tag, tag_start) for tag in escape_tags):
             line = prefix_match.group() + "Original-" + line[prefix_match.end() :]
@@ -360,9 +361,9 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
                                 f"change details for {cmt.label}",
                                 commit["id"],
                                 host=gerrit_host,
-                                test_data=self.m.json.test_api.output(
-                                    {"_number": 12345}
-                                ),
+                                test_data=cast(
+                                    recipe_test_api.RecipeTestApi, self.m.json.test_api
+                                ).output({"_number": 12345}),
                                 ok_ret=(0, 1),
                                 max_attempts=2,
                                 timeout=datetime.timedelta(seconds=20),
@@ -384,12 +385,12 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
         self,
         *rolls: roll_commit_message_api.BaseRoll,
         domain_prefix: str | None = None,
-    ) -> git_api.Account | None:
+    ) -> git_api.Author | None:
         # If all the commits being rolled are by a single author, use that author's
         # name for the roll change, except with domain_prefix prepended onto the
         # email domain, so we don't truly attribute the change to the author.
 
-        # Non-standard way of checking if things match because Account objects
+        # Non-standard way of checking if things match because Author objects
         # are not hashable.
 
         # Set domain_prefix to the empty string to disable.
@@ -506,13 +507,13 @@ class GitRepoRollerApi(recipe_api.RecipeApi):
             ref=default_ref,
         )
         if not baked_commit:
-            pres = self.m.step.empty(
+            self.m.step.empty(
                 f"waiting for commits to bake in {repo}",
-                step_text=f"min_baking_delay_days={min_baking_delay_days}",
-            ).presentation
-            pres.step_text += (
-                "<br>To override for urgent CVEs: re-run builder with property"
-                " min_baking_delay_days=0 or specify an explicit input commit."
+                step_text=(
+                    f"min_baking_delay_days={min_baking_delay_days}"
+                    "<br>To override for urgent CVEs: re-run builder with property"
+                    " min_baking_delay_days=0 or specify an explicit input commit."
+                ),
             )
             return old_rev
         return baked_commit

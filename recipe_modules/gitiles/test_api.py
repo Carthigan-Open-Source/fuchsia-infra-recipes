@@ -9,14 +9,16 @@ import re
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from recipe_engine import recipe_test_api, step_data
+from recipe_engine import recipe_test_api
 
 
 class GitilesTestApi(recipe_test_api.RecipeTestApi):
     def hash(self, *bases: str) -> str:
         return hashlib.sha1(":".join(bases).encode()).hexdigest()
 
-    def log(self, step_name: str, *args: Any, **kwargs: Any) -> step_data.StepData:
+    def log(
+        self, step_name: str, *args: Any, **kwargs: Any
+    ) -> recipe_test_api.TestData:
         commits = self.log_data(*args, **kwargs)
         return self.step_data(step_name, self.m.json.output(commits))
 
@@ -81,5 +83,5 @@ class GitilesTestApi(recipe_test_api.RecipeTestApi):
             )
         return commits
 
-    def fetch(self, step_name: str, data: bytes) -> step_data.StepData:
+    def fetch(self, step_name: str, data: bytes) -> recipe_test_api.TestData:
         return self.step_data(step_name, stdout=self.m.raw_io.output(data))

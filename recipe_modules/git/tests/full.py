@@ -19,7 +19,6 @@ from RECIPE_MODULES.recipe_engine import (
     file as file_module,
     path as path_module,
     properties as properties_module,
-    raw_io as raw_io_module,
     step as step_module,
     time as time_module,
 )
@@ -41,8 +40,6 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
     buildbucket: buildbucket_module.TEST_API
     git: git_module.TEST_API
     properties: properties_module.TEST_API
-    raw_io: raw_io_module.TEST_API
-    time: time_module.TEST_API
 
 
 INLINE_PROPERTIES_PROTO = """
@@ -67,14 +64,6 @@ message InputProperties {
     bool test_trace = 7;
 
     bool test_unshallow = 8;
-
-    bool test_get_baked_commit_0_days = 9;
-
-    bool test_get_baked_commit_multiday = 10;
-
-    bool test_get_baked_commit_none = 11;
-
-    bool test_get_baked_commit_shallow = 12;
 }
 """
 
@@ -99,24 +88,6 @@ def RunSteps(
     if props.test_unshallow:
         api.git.fetch(URL, unshallow=True)
         return
-
-    if props.test_get_baked_commit_0_days:
-        commit = api.git.get_baked_commit(min_baking_delay_days=0)
-        api.assertions.assertEqual(commit, "b" * 40)
-        return
-
-    if props.test_get_baked_commit_multiday:
-        commit = api.git.get_baked_commit(min_baking_delay_days=14)
-        api.assertions.assertEqual(commit, "c" * 40)
-        return
-
-    if props.test_get_baked_commit_none:
-        commit = api.git.get_baked_commit(min_baking_delay_days=14)
-        api.assertions.assertIsNone(commit)
-        return
-
-    if props.test_get_baked_commit_shallow:
-        api.git.get_baked_commit(min_baking_delay_days=14)
 
     absolute_path = api.path.start_dir / props.path if props.path else None
 
@@ -155,7 +126,7 @@ def RunSteps(
         api.git.clean(force=2, recursive=True, ignore_rules=True)
         api.git.submodule_sync(recursive=True)
         api.git.merge("branch", commit=False)
-        api.git.cherry(destination="foo", source="bar", limit=100)
+        api.git.cherry(destination="foo", source="bar", limit="100")
         api.git.cherry(destination="foo", source="bar", verbose=True)
         try:
             api.git.cherry(source="bar", step_name="invalid git cherry")
@@ -482,56 +453,3 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     )
 
     yield api.test("unshallow") + api.properties(InputProperties(test_unshallow=True))
-
-    yield (
-        api.test("get_baked_commit_0_days")
-        + api.properties(InputProperties(test_get_baked_commit_0_days=True))
-        + api.git.rev_parse("get baked commit", "b" * 40)
-        + api.post_process(
-            post_process.StepCommandContains,
-            "get baked commit",
-            ["rev-parse"],
-        )
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        api.test("get_baked_commit_multiday")
-        + api.properties(InputProperties(test_get_baked_commit_multiday=True))
-        + api.time.seed(1700000000)
-        + api.git.get_baked_commit("get baked commit", "c" * 40)
-        + api.post_process(
-            post_process.StepCommandContains,
-            "get baked commit.git log",
-            ["--before=1698790401"],
-        )
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        api.test("get_baked_commit_none")
-        + api.properties(InputProperties(test_get_baked_commit_none=True))
-        + api.time.seed(1700000000)
-        + api.git.get_baked_commit("get baked commit", "", retcode=128)
-        + api.post_process(
-            post_process.StepCommandContains,
-            "get baked commit.git log",
-            ["--before=1698790401"],
-        )
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        api.test("get_baked_commit_shallow", status="FAILURE")
-        + api.properties(InputProperties(test_get_baked_commit_shallow=True))
-        + api.step_data(
-            "get baked commit.check shallow repository",
-            stdout=api.raw_io.output_text("true"),
-        )
-        + api.post_process(
-            post_process.SummaryMarkdown,
-            "Cannot calculate baked commit on a shallow repository for 'HEAD'. Shallow clones are disallowed for baked uploader checkouts.",
-        )
-        + api.post_process(post_process.StatusFailure)
-        + api.post_process(post_process.DropExpectation)
-    )

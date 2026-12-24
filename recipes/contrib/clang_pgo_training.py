@@ -229,9 +229,6 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         # Use the just built Clang toolchain to build Fuchsia.
         checkout.clang_toolchain_dir = clang_dir
 
-    # Use the just built Clang toolchain to build Fuchsia.
-    api.build.clang_toolchain_dir = clang_dir
-
     with api.step.nest("profiles"):
         for target_arch, fint_params_path in props.fint_params_paths.items():
             build_dir = checkout.root_dir.joinpath("out", target_arch)

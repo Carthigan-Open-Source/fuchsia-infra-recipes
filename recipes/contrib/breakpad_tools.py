@@ -140,6 +140,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
                 platform=api.platform_util.host,
                 install_dir=api.path.start_dir / "zlib",
             )
+            assert zlib_path is not None
             zlib_include = zlib_path / "usr" / "local" / "include"
             zlib_lib = zlib_path / "usr" / "local" / "lib"
             # We remove the shared libraries because there is no way to not

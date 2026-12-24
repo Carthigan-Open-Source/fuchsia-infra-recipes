@@ -48,17 +48,18 @@ class BuilderStateApi(recipe_api.RecipeApi):
                 builder=self.m.buildbucket.build.builder,
                 status=common_pb2.ENDED_MASK,  # Include only completed builds.
             ),
-            fields=["output.properties"],
+            fields={"output.properties"},
             limit=limit,
             step_name="fetch previous build state",
         )
 
         for run in previous_runs:
             try:
-                previous_state: dict = run.output.properties["state"]
+                previous_state = run.output.properties["state"]
             except ValueError:
                 continue
             if previous_state:
+                assert isinstance(previous_state, str)
                 state = self.m.json.loads(previous_state)
                 break
 

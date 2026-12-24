@@ -36,7 +36,7 @@ class StepInfo:
     def __init__(self, src_path: str):
         self.src_path = src_path.lstrip("/")
         self.step_name = os.path.dirname(src_path.split("/+/u/")[1])
-        self.debug_log = None
+        self.debug_log: str | None = None
 
     def download_log(self):
         self.debug_log = subprocess.check_output(
@@ -48,6 +48,7 @@ class StepInfo:
         mem_inc, mem_net = float(0), float(0)
         top_mem_type, bottom_mem_type = ("", 0), ("", 0)
         obj_inc, obj_net = 0, 0
+        assert self.debug_log is not None
         for line in self.debug_log.split("\n"):
             # Optimization to exit early.
             # This is printed at the end of the memory snapshot.

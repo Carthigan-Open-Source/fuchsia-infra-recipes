@@ -134,6 +134,9 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         else:
             raise api.step.StepFailure("unsupported platform")  # pragma: no cover
 
+        zlib_install_dir: config_types.Path | None = None
+        ffi_install_dir: config_types.Path | None = None
+        ncurses_install_dir: config_types.Path | None = None
         if host_platform.is_mac:
             with api.step.nest("build mac deps"):
                 host_dep_libs = api.toolchain_3p_libs(
@@ -212,11 +215,11 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         api.file.ensure_directory("ensure install directory", install_dir)
 
         cargo_env = {
-            "AR": cipd_dir / "bin" / "llvm-ar",
-            "LIBCLANG_STATIC_PATH": llvm_build_dir / "lib",
-            "LLVM_CONFIG_PATH": llvm_build_dir / "bin" / "llvm-config",
-            "RANLIB": cipd_dir / "bin" / "llvm-ranlib",
-            "RUSTC": cipd_dir / "bin" / "rustc",
+            "AR": str(cipd_dir / "bin" / "llvm-ar"),
+            "LIBCLANG_STATIC_PATH": str(llvm_build_dir / "lib"),
+            "LLVM_CONFIG_PATH": str(llvm_build_dir / "bin" / "llvm-config"),
+            "RANLIB": str(cipd_dir / "bin" / "llvm-ranlib"),
+            "RUSTC": str(cipd_dir / "bin" / "rustc"),
         }
 
         rustflags = [
@@ -231,6 +234,9 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         ]
 
         if host_platform.is_mac:
+            assert zlib_install_dir is not None
+            assert ffi_install_dir is not None
+            assert ncurses_install_dir is not None
             rustflags.extend(
                 [
                     f"-C link-arg={cipd_dir / 'lib' / 'libc++.a'}",

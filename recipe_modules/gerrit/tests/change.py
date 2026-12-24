@@ -6,6 +6,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from dataclasses import dataclass
+from typing import cast
 
 from recipe_engine import post_process, recipe_api, recipe_test_api
 
@@ -32,6 +33,8 @@ def RunSteps(api: DEPS) -> None:
     project = api.gerrit.project_from_remote_url(remote)
     host = api.gerrit.host_from_remote_url(remote)
 
+    json_test_api = cast(recipe_test_api.RecipeTestApi, api.json.test_api)
+
     # 1. Create a change
     change_step = api.gerrit.create_change(
         "create change",
@@ -40,7 +43,7 @@ def RunSteps(api: DEPS) -> None:
         "main",
         host=host,
         topic="some-topic",
-        test_data=api.json.test_api.output({"id": "some/project~12345"}),
+        test_data=json_test_api.output({"id": "some/project~12345"}),
     )
     change_id = change_step.json.output["id"]
     assert change_id == "some/project~12345"
@@ -63,7 +66,7 @@ def RunSteps(api: DEPS) -> None:
     commit_msg = api.gerrit.get_commit_message(
         "get commit message",
         change_id,
-        test_data=api.json.test_api.output(
+        test_data=json_test_api.output(
             {
                 "current_revision": "123456",
                 "revisions": {

@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from contextlib import contextmanager
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TypedDict
 
 from recipe_engine import config_types, recipe_api
 
@@ -26,6 +26,11 @@ WINDOWS_SDK_CIPD_VERSION = (
 )
 
 
+class _SdkEnv(TypedDict):
+    env: dict[str, str]
+    env_prefixes: dict[str, list[str]]
+
+
 class WindowsSDKApi(recipe_api.RecipeApi):
     """API for using Windows SDK distributed via CIPD."""
 
@@ -34,7 +39,7 @@ class WindowsSDKApi(recipe_api.RecipeApi):
     def __init__(self, props: InputProperties, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
 
-        self._sdk_dir = props.sdk_dir
+        self._sdk_dir: config_types.Path | str = props.sdk_dir
         self._cipd_package = props.cipd_package or WINDOWS_SDK_CIPD_PACKAGE
         self._cipd_version = props.cipd_version or WINDOWS_SDK_CIPD_VERSION
 
@@ -60,7 +65,12 @@ class WindowsSDKApi(recipe_api.RecipeApi):
             with self.m.context(infra_steps=True):
                 if not self._sdk_dir:
                     self._sdk_dir = self.ensure_sdk()
-            with self.m.context(**self._sdk_env(self._sdk_dir)):
+            sdk_dir = (
+                self._sdk_dir
+                if isinstance(self._sdk_dir, config_types.Path)
+                else self.m.path.cast_to_path(self._sdk_dir)
+            )
+            with self.m.context(**self._sdk_env(sdk_dir)):
                 yield
         finally:
             if not self.m.runtime.in_global_shutdown:
@@ -83,7 +93,7 @@ class WindowsSDKApi(recipe_api.RecipeApi):
         self.m.cipd.ensure(sdk_dir, pkgs)
         return sdk_dir
 
-    def _sdk_env(self, sdk_dir: config_types.Path) -> dict[str, dict[str, Any]]:
+    def _sdk_env(self, sdk_dir: config_types.Path) -> _SdkEnv:
         """Constructs the environment for the SDK.
 
         Returns environment and environment prefixes.
@@ -91,8 +101,8 @@ class WindowsSDKApi(recipe_api.RecipeApi):
         Args:
           sdk_dir (path): Path to a directory containing the SDK.
         """
-        env = {}
-        env_prefixes = {}
+        env: dict[str, str] = {}
+        env_prefixes: dict[str, list[str]] = {}
 
         # Load .../win_sdk/bin/SetEnv.${arch}.json to extract the required
         # environment. It contains a dict that looks like this:

@@ -307,14 +307,15 @@ def initialize_project_branches(
 
 def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     def properties(**kwargs: Any) -> recipe_test_api.TestData:
-        props = {
+        props: dict[str, Any] = {
             "revision": "foo",
             "project": "integration",
             "manifest": "integration",
             "remote": "sso://fuchsia/integration",
             "target_branch": "releases/newbranch",
         }
-        return api.properties(InputProperties(**{**props, **kwargs}))
+        props.update(kwargs)
+        return api.properties(InputProperties(**props))
 
     empty_output = api.raw_io.stream_output_text("")
     branch_does_not_exist = api.step_data(

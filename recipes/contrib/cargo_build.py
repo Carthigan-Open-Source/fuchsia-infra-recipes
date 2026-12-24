@@ -96,12 +96,12 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
     api.file.ensure_directory("ensure tmp directory", tmp_dir)
 
     additional_env = {
-        "CC": tmp_dir / "cc-wrapper",
-        "CXX": tmp_dir / "cxx-wrapper",
-        "AR": cipd_dir.joinpath("bin", "llvm-ar"),
-        "ASM": tmp_dir / "asm-wrapper",
-        "RANLIB": cipd_dir.joinpath("bin", "llvm-ranlib"),
-        "LD": tmp_dir / "linker-wrapper",
+        "CC": str(tmp_dir / "cc-wrapper"),
+        "CXX": str(tmp_dir / "cxx-wrapper"),
+        "AR": str(cipd_dir.joinpath("bin", "llvm-ar")),
+        "ASM": str(tmp_dir / "asm-wrapper"),
+        "RANLIB": str(cipd_dir.joinpath("bin", "llvm-ranlib")),
+        "LD": str(tmp_dir / "linker-wrapper"),
     }
     with (
         api.step.nest("build"),
@@ -135,10 +135,11 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
                 api.file.chmod(f"make {name} executable", path, "0755")
 
             linker_wrapper_path = tmp_dir / "linker-wrapper"
+            clang_binary = cipd_dir.joinpath("bin", "clang")
             api.file.write_text(
                 "write wrapper linker-wrapper",
                 linker_wrapper_path,
-                f'#!/bin/bash\nexec {binary} --sysroot={sysroot} "$@"',
+                f'#!/bin/bash\nexec {clang_binary} --sysroot={sysroot} "$@"',
             )
             api.file.chmod(
                 "make linker-wrapper executable", linker_wrapper_path, "0755"

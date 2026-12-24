@@ -17,6 +17,10 @@ if TYPE_CHECKING:
     from . import DEPS, TEST_API
 
 
+class CIPDEnsureError(recipe_api.InfraFailure):
+    pass
+
+
 class CIPDEnsureApi(recipe_api.RecipeApi):
     """APIs for CIPD ensure files."""
 
@@ -26,6 +30,8 @@ class CIPDEnsureApi(recipe_api.RecipeApi):
     OS_RE = re.compile(r"\${os=?([^}]*)}")
     ARCH_RE = re.compile(r"\${arch=?(.*)}")
     PLATFORM_RE = re.compile(r"\${platform}")
+
+    CIPDEnsureError = CIPDEnsureError
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
@@ -251,15 +257,21 @@ class CIPDEnsureApi(recipe_api.RecipeApi):
         with self._lock:
             if cache_key not in self._installed_tools:
                 with self.m.step.nest(f"ensure {package_name}"):
-                    packages = self.get_packages(
-                        "get packages",
-                        ensure_file,
-                        test_data=f"{package_name} version:pinned-version",
-                    )
-                    self._installed_tools[cache_key] = self.m.cipd.ensure_tool(
-                        package_name,
-                        packages[package_name],
-                        executable_path=executable_path,
-                    )
+                    try:
+                        packages = self.get_packages(
+                            "get packages",
+                            ensure_file,
+                            test_data=f"{package_name} version:pinned-version",
+                        )
+                        self._installed_tools[cache_key] = self.m.cipd.ensure_tool(
+                            package_name,
+                            packages[package_name],
+                            executable_path=executable_path,
+                        )
+                    except recipe_api.StepFailure as e:
+                        # Raising a different exception type makes it easier to
+                        # distinguish cipd_ensure failures from other failures in
+                        # callers.
+                        raise CIPDEnsureError(e.name or e.reason, e.result) from e
 
         return self._installed_tools[cache_key]

@@ -12,11 +12,11 @@ import enum
 import itertools
 import re
 from collections.abc import Sequence
-from typing import TYPE_CHECKING, Any, TypedDict
+from typing import TYPE_CHECKING, Any, cast
 
 from google.protobuf import json_format
 
-from recipe_engine import recipe_api
+from recipe_engine import recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
     build as build_pb2,
@@ -97,12 +97,7 @@ TRIVIAL_CHANGE_KINDS = frozenset(
 
 
 # The return type of api.gerrit.change.change_details().
-class Change(TypedDict):
-    _number: int
-    id: str
-    project: str
-    branch: str
-    current_revision: str
+Change = dict[str, Any]
 
 
 TreeStatusCache = dict[str, tree_status_api.TreeStatus]
@@ -448,7 +443,9 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             host=gerrit_host,
             max_attempts=3,
             timeout=GERRIT_TIMEOUT,
-            test_data=self.m.json.test_api.output([]),
+            test_data=cast(recipe_test_api.RecipeTestApi, self.m.json.test_api).output(
+                []
+            ),
         )
         changes = query_step.json.output
 
@@ -902,10 +899,15 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
             fields = frozenset({"id", "create_time"})
             if include_output_properties:
                 fields = fields | {"output.properties"}
-            fetched = self.m.buildbucket.get_multi(
-                missing_ids,
-                step_name=f"get tryjobs for {change['_number']}",
-                fields=fields,
+            # Upstream buildbucket.get_multi() is mistyped as returning a
+            # (StepData, dict) tuple, but actually returns dict[int, Build].
+            fetched = cast(
+                dict[int, build_pb2.Build],
+                self.m.buildbucket.get_multi(
+                    missing_ids,
+                    step_name=f"get tryjobs for {change['_number']}",
+                    fields=fields,
+                ),
             )
             for build_id, build in fetched.items():
                 if build.HasField("create_time"):
@@ -1063,6 +1065,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
         patchsets = range(run.cls[0].patchset, self._get_latest_patchset(change) + 1)
         try:
             for builder in builders:
+                assert builder is not None
                 rerun, saw_non_reusable = self._find_passing_rerun(
                     gerrit_host,
                     change,
@@ -1115,6 +1118,7 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
 
     def _is_cq_permission_denied(self, exc: recipe_api.StepFailure) -> bool:
         """Whether a failed `set CQ+2` step failed because the voter lacks CQ+2."""
+        assert exc.result is not None
         message = (exc.result.json.output or {}).get("message", "")
         return CQ_PERMISSION_DENIED_ERROR in message
 
@@ -1294,7 +1298,9 @@ class GerritAutoSubmitApi(recipe_api.RecipeApi):
                 host=gerrit_host,
                 max_attempts=3,
                 timeout=GERRIT_TIMEOUT,
-                test_data=self.m.json.test_api.output({"mergeable": True}),
+                test_data=cast(
+                    recipe_test_api.RecipeTestApi, self.m.json.test_api
+                ).output({"mergeable": True}),
             ).json.output
         except self.m.step.StepFailure:  # pragma: no cover
             # If this query fails we shouldn't fail the entire

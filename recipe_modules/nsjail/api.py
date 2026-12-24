@@ -7,9 +7,9 @@ from __future__ import annotations
 import collections
 import functools
 from collections.abc import Iterable, Mapping, Sequence
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
-from recipe_engine import config_types, recipe_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -31,8 +31,8 @@ class NsjailCmdBuilder:
         self._path_parts = collections.deque()
         self._bin_path = bin_path
         self._dumb_init_path = str(dumb_init_path)
-        self._ro_mounts = [self._dumb_init_path]
-        self._rw_mounts = []
+        self._ro_mounts: list[str | config_types.Path] = [self._dumb_init_path]
+        self._rw_mounts: list[str | config_types.Path] = []
         self._symlinks = {}
         self._env = {}
 
@@ -255,7 +255,7 @@ class NsjailCmdBuilder:
                 self._mount_git_and_exec_path(tool_path)
             else:
                 mounts.append(tool_path)
-                path_additions.add(self._api.path.dirname(tool_path))
+                path_additions.add(str(self._api.path.dirname(tool_path)))
 
         self.add_ro_mounts(mounts)
 
@@ -372,9 +372,9 @@ class NsjailApi(recipe_api.RecipeApi):
                 name,
                 cmd,
                 stdout=self.m.raw_io.output_text(),
-                step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
-                    "\n".join(test_output_lines) + "\n"
-                ),
+                step_test_data=lambda: cast(
+                    recipe_test_api.RecipeTestApi, self.m.raw_io.test_api
+                ).stream_output_text("\n".join(test_output_lines) + "\n"),
             ).stdout.strip()
             self._which_cache[cache_key] = [
                 l
@@ -389,7 +389,7 @@ class NsjailApi(recipe_api.RecipeApi):
             f"git exec-path ({git_path})",
             [git_path, "--exec-path"],
             stdout=self.m.raw_io.output_text(),
-            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
-                "/usr/lib/git-core\n"
-            ),
+            step_test_data=lambda: cast(
+                recipe_test_api.RecipeTestApi, self.m.raw_io.test_api
+            ).stream_output_text("/usr/lib/git-core\n"),
         ).stdout.strip()

@@ -11,7 +11,7 @@ from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from recipe_engine import post_process, recipe_api, recipe_test_api
+from recipe_engine import post_process, post_process_inputs, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
     build as build_pb,
@@ -75,7 +75,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     def bucket_config(
         name: str,
         *builders: bb_pb.BuilderConfig,
-    ) -> list[bb_pb.Bucket]:
+    ) -> bb_pb.Bucket:
         cfg = bb_pb.Bucket(name=name)
         cfg.swarming.builders.extend(builders)
         return cfg
@@ -158,7 +158,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         if prefix:
             step_name = f"{prefix}.buildbucket.search"
 
-        remotes: list[str | None]
+        remotes: Iterator[str | None]
         if isinstance(remote, (str, type(None))):
             remotes = itertools.cycle([remote])
         else:
@@ -869,7 +869,9 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         def attributed(
             check: Callable[..., bool], steps: post_process.StepODict
         ) -> None:
-            builders = steps["abc.ci.foo.props"].output_properties["builders"]
+            step = steps["abc.ci.foo.props"]
+            assert isinstance(step, post_process_inputs.Step)
+            builders = step.output_properties["builders"]
             check(builders["abc.ci"]["foo"]["attributed"] is True)
 
         return api.post_check(

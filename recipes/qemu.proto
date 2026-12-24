@@ -13,8 +13,7 @@ message InputProperties {
   string remote = 1;
 
   // Git ref to checkout if the build input doesn't specify a commit or change
-  // for `remote`. Also the ref searched for baked commits when
-  // `min_baking_delay_days` is set. Defaults to "refs/heads/master".
+  // for `remote`. Defaults to "refs/heads/master".
   string ref = 2;
 
   // CIPD platform for the target (e.g. "linux-amd64"). Determines the CIPD
@@ -30,17 +29,4 @@ message InputProperties {
   // '<project>/<trigger name>'). Builders are triggered only for the entry
   // matching the target platform, regardless of `prod`.
   map<string, google.protobuf.ListValue> builders = 5;
-
-  // Minimum age (in days) a commit must bake before building and publishing.
-  // If > 0, the newest commit on `ref` at least this old is built instead of
-  // the build input, and nothing is built if no such commit exists. If 0 or
-  // unset, no baking delay is applied. Serves as a supply-chain security buffer
-  // for third-party code. Can be set to 0 via Buildbucket or Led property
-  // overrides for urgent CVE mitigations.
-  int32 min_baking_delay_days = 6;
-
-  // Forces compilation and upload even if a CIPD package matching the search
-  // tag (typically git_revision) is already registered. Only has an effect if
-  // `min_baking_delay_days` > 0, since the CIPD check is skipped otherwise.
-  bool force_build = 7;
 }

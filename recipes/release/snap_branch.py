@@ -170,6 +170,8 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
                         ref=f"origin/{props.target_branch}",
                         repo_path=integration_root,
                     )
+                assert rollback_version is not None
+                assert branch_version is not None
                 # Ensure the target revision is a previous candidate version of
                 # target branch's HEAD.
                 if (
@@ -198,6 +200,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
                     candidate_version_increment=candidate_version_increment,
                     repo_path=integration_root,
                 )
+                assert release_version is not None
         else:
             # If there are existing candidates on the target revision, then get
             # the next candidate version.
@@ -217,7 +220,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
             # Otherwise, get the next release version. This means that the
             # target revision has no release history, and is almost certainly
             # from the main branch.
-            if not release_version:
+            else:
                 # Look at origin, since target branch will not have a local copy
                 # at this point.
                 release_version = api.release.get_next_release_version(
@@ -368,7 +371,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
     # cause subsequent retry-snaps using the same `release_version` to fail.
     api.artifact_versioning.register_version(
         repository="fuchsia",
-        previous_version=previous_version and str(previous_version),
+        previous_version=str(previous_version) if previous_version else None,
         version=str(release_version),
         dryrun=props.dryrun,
     )

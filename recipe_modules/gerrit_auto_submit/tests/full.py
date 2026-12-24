@@ -13,7 +13,7 @@ from typing import Any
 
 from google.protobuf import json_format, timestamp_pb2
 
-from recipe_engine import post_process, recipe_api, recipe_test_api
+from recipe_engine import post_process, post_process_inputs, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.cv.api.v0 import run as run_pb, tryjob as tryjob_pb
 from PB.recipe_modules.fuchsia.gerrit_auto_submit import state as state_pb
@@ -74,7 +74,9 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
 
 def gerrit_input_json(steps: post_process.StepODict, step_name: str) -> dict:
     """Returns the JSON payload passed to the `gerrit` tool by a step."""
-    cmd = steps[step_name].cmd
+    step = steps[step_name]
+    assert isinstance(step, post_process_inputs.Step)
+    cmd = step.cmd
     return json.loads(cmd[cmd.index("-input") + 1])
 
 
@@ -119,6 +121,13 @@ def QueryOptionsContain(
 DEFAULT_REVISION = "27cc4558b5a3d3387dd11ee2df7a117e7e581822"
 
 
+def recorded_state(steps: post_process.StepODict) -> dict:
+    """Returns the persisted JSON state from the `record state` step."""
+    step = steps["record state"]
+    assert isinstance(step, post_process_inputs.Step)
+    return json.loads(step.output_properties["state"])
+
+
 def QuotaBypassAttempted(
     check: Callable[..., bool],
     steps: post_process.StepODict,
@@ -130,7 +139,7 @@ def QuotaBypassAttempted(
     The flag is one-shot per revision, so a change that was blocked before
     voting must not have spent it.
     """
-    state = json.loads(steps["record state"].output_properties["state"])
+    state = recorded_state(steps)
     change_state = state["host_states"]["fuchsia-review.googlesource.com"][
         "change_states"
     ][revision]
@@ -148,7 +157,7 @@ def SubmitAttemptsEquals(
     A vote that failed still has to count, otherwise the backoff stays switched
     off and the vote is retried on every iteration.
     """
-    state = json.loads(steps["record state"].output_properties["state"])
+    state = recorded_state(steps)
     change_state = state["host_states"]["fuchsia-review.googlesource.com"][
         "change_states"
     ][revision]
@@ -161,7 +170,7 @@ def RevisionAbsentFromState(
     revision: str,
 ) -> None:
     """Checks that no persisted state entry remains for a revision."""
-    state = json.loads(steps["record state"].output_properties["state"])
+    state = recorded_state(steps)
     change_states = state["host_states"]["fuchsia-review.googlesource.com"].get(
         "change_states", {}
     )
@@ -553,7 +562,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
     pending_full_run = run_pb.Run(status=run_pb.Run.PENDING, mode="FULL_RUN")
 
     def verified_tryjob_data(
-        status: int = run_pb.Run.PENDING,
+        status: run_pb.Run.Status = run_pb.Run.PENDING,
         mega_cq: bool = False,
         reuse_exempt_builders: Sequence[str] = (),
         **cv_kwargs: Any,

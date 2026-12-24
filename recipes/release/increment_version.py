@@ -108,6 +108,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
             repo_path=checkout_root,
             candidate_version_increment=candidate_version_increment,
         )
+        assert release_version is not None
         if api.git.get_remote_tag(url=https_remote, tag=release_version.tag_name):
             api.step.empty(
                 "release version conflict",

@@ -156,6 +156,7 @@ class BakingDelayApi(recipe_api.RecipeApi):
                 stderr=self.m.raw_io.output_text(add_output_log=True),
             )
         except self.m.step.StepFailure as e:
+            assert e.result is not None
             stderr = e.result.stderr or ""
             if self._is_no_matches_error(stderr):
                 step_result = e.result
@@ -222,6 +223,7 @@ class BakingDelayApi(recipe_api.RecipeApi):
                 step_name=f"upload sentinels for {normalized_path}",
             )
         except self.m.step.StepFailure as e:
+            assert e.result is not None
             stderr = e.result.stderr or ""
             if self._is_concurrent_write_error(stderr):
                 step_result = e.result
@@ -364,7 +366,7 @@ class BakingDelayApi(recipe_api.RecipeApi):
         if len(parts) != 3:
             return None
         try:
-            return tuple(int(x) for x in parts)
+            return (int(parts[0]), int(parts[1]), int(parts[2]))
         except ValueError:
             return None
 

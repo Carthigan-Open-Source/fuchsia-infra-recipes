@@ -39,7 +39,6 @@ def RunSteps(api: DEPS) -> None:
     # complete, and this was easy.
     if api.buildbucket_util.is_tryjob:
         api.kythe.kythe_dir = api.path.start_dir / "kythe"
-        api.kythe.kythe_libs_dir = api.path.start_dir / "kythe-libs"
 
     api.kythe.extract_and_upload(
         checkout_dir=api.path.start_dir / "checkout",

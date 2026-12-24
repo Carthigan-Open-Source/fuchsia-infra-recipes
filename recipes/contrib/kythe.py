@@ -69,6 +69,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         # follow what a user would expect to be the default.
         build_dir=checkout.root_dir.joinpath("out", "default"),
     )
+    assert build_results is not None
 
     with api.context(cwd=checkout.root_dir):
         revision = checkout.project("fuchsia")["revision"]

@@ -10,13 +10,16 @@ import itertools
 import re
 from collections.abc import Callable, Container, Iterable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
-from recipe_engine import config_types, recipe_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from PB.go.chromium.org.luci.common.proto.findings import findings as findings_pb
 
-if TYPE_CHECKING:
+if TYPE_CHECKING:  # pragma: no cover
+    from RECIPE_MODULES.fuchsia.build.api import FuchsiaBuildResults
+    from RECIPE_MODULES.fuchsia.checkout.api import CheckoutResults
+
     from . import DEPS
 
 Range = collections.namedtuple("Range", "start end")
@@ -158,11 +161,11 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         }
 
         # The paths to these tools may be set directly by the recipe.
-        self.go = None
-        self.gofmt = None
+        self.go: config_types.Path | str | None = None
+        self.gofmt: config_types.Path | str | None = None
 
-        self.checkout = None
-        self.build_results = None
+        self.checkout: CheckoutResults | None = None
+        self.build_results: FuchsiaBuildResults | None = None
         # Whether to suggest the use of the fx tool.
         # The tool only works properly when run in fuchsia.git or one of its sub-directories.
         self.suggest_fx = False
@@ -262,6 +265,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         contents: str = "",
     ) -> None:
         if not contents:
+            assert self.m.context.cwd is not None
             path = self.m.context.cwd / filename
             if self.m.path.isdir(path):
                 return  # pragma: no cover
@@ -488,11 +492,13 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         self.m.git("reset", "reset", "--hard", "HEAD")
 
     def _GoFmt(self, filename: str) -> None:
+        assert self.gofmt is not None
         with self._diff_format("GoFmt", filename):
             with self.m.step.nest("gofmt"):
                 self.m.step("run", [self.gofmt, "-w", "-s", filename])
 
     def _ClangFormat(self, filename: str) -> None:
+        assert self.build_results is not None
         with (
             self._diff_format(
                 "ClangFormat",
@@ -530,6 +536,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
     def _GoVet(self, filename: str) -> None:
         with self.m.step.nest("go vet") as presentation:
             cwd = self.m.context.cwd
+            assert cwd is not None
             package_dir = cwd.joinpath(self.m.path.dirname(filename))
             package_warnings = self._go_vet_package(package_dir)
             if not package_warnings:
@@ -566,6 +573,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
     def _go_vet_package(
         self, package_dir: config_types.Path
     ) -> list[TriciumAnalyzeApi._GoVetWarning] | None:
+        assert self.go is not None
         with self.m.context(cwd=package_dir):
             step = self.m.step(
                 "run",
@@ -632,6 +640,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
 
     def _ClangTidy(self, filename: str) -> None:
         assert self.checkout
+        assert self.build_results is not None
 
         with self.m.step.nest("clang-tidy"):
             clang_tidy = self.build_results.tool("clang-tidy")
@@ -715,7 +724,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
                                 # is the root of the git repo.
                                 file_path=self.m.path.relpath(
                                     str(err["DiagnosticMessage"]["FilePath"]),
-                                    self.m.path.abspath(self.m.context.cwd),
+                                    self.m.path.abspath(self.checkout.root_dir),
                                 ),
                                 range=findings_pb.Location.Range(
                                     start_line=sline,
@@ -795,7 +804,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
         return all_warnings
 
     def _get_line_from_offset(
-        self, path: config_types.Path, offset: int
+        self, path: config_types.Path | str, offset: int
     ) -> tuple[int, int]:
         """Get the file line and char number from a file offset.
 
@@ -822,7 +831,7 @@ class TriciumAnalyzeApi(recipe_api.RecipeApi):
 
     # Only read a file once even if it has multiple analysis errors.
     @functools.cache
-    def _read_file(self, path: config_types.Path) -> str:
+    def _read_file(self, path: config_types.Path | str) -> str:
         return self.m.file.read_text(
             f"read {path}",
             path,
@@ -947,7 +956,7 @@ newlineoutput""",
             # patchset.
             query_params=["ALL_COMMITS", "ALL_REVISIONS"],
             host=change.host,
-            test_data=self.m.json.test_api.output(
+            test_data=cast(recipe_test_api.RecipeTestApi, self.m.json.test_api).output(
                 {
                     "labels": {},
                     "current_revision": "123abc",

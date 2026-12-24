@@ -285,16 +285,16 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
         cargo_env = {
             "ABSL_INCLUDE_PATH": str(absl_install_dir / "include"),
             "ABSL_LIB_STATIC_PATH": str(absl_install_dir / "lib"),
-            "AR": cipd_dir / "bin" / "llvm-ar",
+            "AR": str(cipd_dir / "bin" / "llvm-ar"),
             "CARGO_ENCODED_RUSTFLAGS": "\x1f".join(rustflags),
-            "CC": cipd_dir / "bin" / "clang",
+            "CC": str(cipd_dir / "bin" / "clang"),
             "CFLAGS": " ".join(cflags),
             "CLANG_INCLUDE_PATH": ",".join(str(p) for p in clang_include_paths),
             "CLANG_LIB_STATIC_PATH": str(llvm_build_dir / "lib"),
-            "CXX": cipd_dir / "bin" / "clang++",
+            "CXX": str(cipd_dir / "bin" / "clang++"),
             "CXXFLAGS": " ".join(cxxflags),
-            "RANLIB": cipd_dir / "bin" / "llvm-ranlib",
-            "RUSTC": cipd_dir / "bin" / "rustc",
+            "RANLIB": str(cipd_dir / "bin" / "llvm-ranlib"),
+            "RUSTC": str(cipd_dir / "bin" / "rustc"),
         }
 
         binaries = ["cc_bindings_from_rs", "rs_bindings_from_cc"]

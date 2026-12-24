@@ -4,9 +4,9 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Iterator, Mapping, Sequence
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
-from recipe_engine import config_types, recipe_api, step_data
+from recipe_engine import config_types, recipe_api, recipe_test_api, step_data
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -183,7 +183,9 @@ class BuildProxyWrapApi(recipe_api.RecipeApi):
                 self.m.json.output(),
             ],
             infra_step=True,
-            step_test_data=lambda: self.m.json.test_api.output(
+            step_test_data=lambda: cast(
+                recipe_test_api.RecipeTestApi, self.m.json.test_api
+            ).output(
                 [
                     {
                         "name": "foo",

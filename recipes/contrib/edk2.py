@@ -193,9 +193,9 @@ def RunSteps(api: DEPS) -> None:
     with api.context(
         env={
             "PKG_CONFIG_PATH": "",
-            "PKG_CONFIG_SYSROOT_DIR": sysroot,
-            "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": 0,
-            "PKG_CONFIG_ALLOW_SYSTEM_LIBS": 0,
+            "PKG_CONFIG_SYSROOT_DIR": str(sysroot),
+            "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "0",
+            "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "0",
             "PKG_CONFIG_LIBDIR": ":".join(
                 [
                     str(pkg_dir.joinpath("share", "pkgconfig")),
@@ -204,7 +204,7 @@ def RunSteps(api: DEPS) -> None:
                 ]
             ),
             # TODO(fxbug.dev/58251): remove environment variable when possible.
-            "M4": bin_dir / "m4",
+            "M4": str(bin_dir / "m4"),
         },
         env_prefixes={"PATH": [bin_dir, pkg_bin_dir]},
     ):
@@ -246,8 +246,8 @@ def RunSteps(api: DEPS) -> None:
     with api.context(
         cwd=checkout_dir,
         env={
-            "WORKSPACE": checkout_dir,
-            "EDK_TOOLS_PATH": base_tools_dir,
+            "WORKSPACE": str(checkout_dir),
+            "EDK_TOOLS_PATH": str(base_tools_dir),
             "PYTHON_COMMAND": "vpython3",
             # Annoyingly, GCC_AARCH64_PREFIX is an environment variable that
             # can be set by the user, but GCC_X64_PREFIX is not and is defined

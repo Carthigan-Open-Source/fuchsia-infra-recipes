@@ -9,7 +9,7 @@ import contextlib
 import json
 from collections.abc import Callable, ItemsView, Iterable, Iterator, Mapping
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
 
 from google.protobuf import json_format
 
@@ -49,6 +49,7 @@ from RECIPE_MODULES.fuchsia import (
     testing_requests as testing_requests_module,
     testsharder as testsharder_module,
 )
+from RECIPE_MODULES.fuchsia.build.api import FuchsiaBuildResults
 from RECIPE_MODULES.fuchsia.checkout.api import FuchsiaCheckoutResults
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.fuchsia.release.api import ReleaseVersion
@@ -168,7 +169,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> RawResult | None:
     bb_input = api.buildbucket.build.input
 
     if spec.build.run_tests and not props.parent_id:
-        raise api.step.empty(
+        api.step.empty(
             "no parent_id",
             step_text="subbuilds can only be triggered by parent builds",
             status=api.step.INFRA_FAILURE,
@@ -459,7 +460,7 @@ def build(
     # the randomization is done in the subbuild.
     with api.step.nest("choose test order randomization seed") as presentation:
         if RANDOM_TEST_ORDER_IN_SHARDS_SEED_PROPERTY in api.properties:
-            seed_value = api.properties.get(RANDOM_TEST_ORDER_IN_SHARDS_SEED_PROPERTY)
+            seed_value = api.properties[RANDOM_TEST_ORDER_IN_SHARDS_SEED_PROPERTY]
         else:
             if api.random.random() < RANDOMIZE_TEST_ORDER_FRACTION:
                 # Keep seeds to within 32 bits because that is more
@@ -483,7 +484,7 @@ def build(
 
     with api.step.nest("choose shard partitioning randomization seed") as presentation:
         if RANDOM_SHARD_PARTITIONING_SEED_PROPERTY in api.properties:
-            seed_value = api.properties.get(RANDOM_SHARD_PARTITIONING_SEED_PROPERTY)
+            seed_value = api.properties[RANDOM_SHARD_PARTITIONING_SEED_PROPERTY]
         else:
             if api.random.random() < RANDOMIZE_SHARD_PARTITIONING_FRACTION:
                 # Keep seeds to within 32 bits because that is more
@@ -921,7 +922,7 @@ def run_build_steps(
         if upload_paths:
             sdk_archive_digest = api.cas_util.upload(
                 # Assumes all SDK archives are in the same directory.
-                api.path.dirname(upload_paths[0]),
+                upload_paths[0].parent,
                 upload_paths,
                 step_name="upload sdk archives to CAS",
             )
@@ -976,7 +977,7 @@ def run_build_steps(
         for tool in props.cas_tools:
             tool_path = build_results.tool(tool)
             tools_cas_digests[tool] = api.cas_util.upload(
-                api.path.dirname(tool_path),
+                tool_path.parent,
                 [tool_path],
                 step_name=f"upload {tool} to CAS",
             )
@@ -1051,7 +1052,7 @@ def run_build_steps(
                 affected_tests=affected_tests,
                 affected_tests_max_attempts=affected_tests_max_attempts,
                 # Only run affected tests when collecting incremental coverage.
-                affected_only=props.affected_tests_only and affected_tests,
+                affected_only=bool(props.affected_tests_only and affected_tests),
                 skip_unaffected_tests=(
                     spec.test.skip_unaffected_tests
                     and use_affected_tests
@@ -1208,7 +1209,7 @@ def early_gce_image_creation(
     props: InputProperties,
     spec: Fuchsia,
     bb_input: build_pb2.Build.Input,
-    build_results: build_module.FuchsiaBuildResults,
+    build_results: FuchsiaBuildResults,
     upload_namespace: str,
     should_report_multipliers: bool,
 ) -> Iterator[
@@ -1328,7 +1329,7 @@ def publish_tree(
         api.cipd_util.upload_package(
             pkg_name=pkg_name,
             pkg_root=root_dir,
-            refs=[cipd_ref] if cipd_ref else None,
+            refs=[cipd_ref] if cipd_ref else [],
             metadata=[("version", str(checkout.release_version))],
             search_tag={
                 "git_revision": checkout.integration_base_revision,
@@ -1382,7 +1383,7 @@ def get_commit_msg(api: DEPS, bb_input: build_pb2.Build.Input) -> str:
         query_params=["ALL_COMMITS", "ALL_REVISIONS"],
         host=gerrit_change.host,
         max_attempts=3,
-        test_data=api.json.test_api.output(
+        test_data=cast(recipe_test_api.RecipeTestApi, api.json.test_api).output(
             {
                 "current_revision": "123abc",
                 "revisions": {
@@ -1429,7 +1430,7 @@ def report_multipliers(
             "get message details",
             host=gerrit_change.host,
             change_id=f"{gerrit_change.project}~{gerrit_change.change}",
-            test_data=api.json.test_api.output(
+            test_data=cast(recipe_test_api.RecipeTestApi, api.json.test_api).output(
                 {
                     "messages": [
                         {
@@ -1471,7 +1472,7 @@ def set_gerrit_comment(
             step_name,
             str(gerrit_change.change),
             message=message,
-            test_data=api.json.test_api.output({}),
+            test_data=cast(recipe_test_api.RecipeTestApi, api.json.test_api).output({}),
             tag=tag,
         )
     except api.step.StepFailure:
@@ -2661,7 +2662,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         # for test order randomization does not affect this test.
         + properties(
             run_tests=True,
-            **{RANDOM_TEST_ORDER_IN_SHARDS_SEED_PROPERTY: 0},
+            random_test_order_in_shards_seed=0,
         )
         + api.build.create_shards()
         # This seed is chosen so that random_shard_partitioning_seed
@@ -2687,7 +2688,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + properties(
             run_tests=True,
-            **{RANDOM_TEST_ORDER_IN_SHARDS_SEED_PROPERTY: 123000},
+            random_test_order_in_shards_seed=123000,
         )
         + api.build.create_shards()
         + api.post_process(
@@ -2709,7 +2710,7 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
         + properties(
             run_tests=True,
-            **{RANDOM_SHARD_PARTITIONING_SEED_PROPERTY: 123000},
+            random_shard_partitioning_seed=123000,
         )
         + api.build.create_shards()
         + api.post_process(

@@ -299,7 +299,7 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
                 build_dir=build_dir,
             )
             # Pack the toolchain distribution
-            with api.context(env={"DESTDIR": pkg_dir}):
+            with api.context(env={"DESTDIR": str(pkg_dir)}):
                 api.ninja(
                     "install",
                     ["install-toolchain-distribution"],
@@ -345,9 +345,10 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
 def ensure_llvm_deps_prebuilts(
     api: DEPS,
     target_platform_cipd: str,
+    *,
+    manifest: Manifest,
     use_breakpad: bool = False,
     enable_ml_inliner: bool = False,
-    manifest: Manifest | None = None,
 ) -> config_types.Path:
     with api.step.nest("ensure packages"):
         cipd_dir = api.path.start_dir.joinpath("cipd")

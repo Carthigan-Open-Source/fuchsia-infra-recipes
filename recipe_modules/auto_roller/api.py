@@ -12,9 +12,17 @@ import itertools
 import re
 import textwrap
 from collections.abc import Callable, Mapping, Sequence
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
-from recipe_engine import config_types, engine_types, recipe_api, step_data
+from google.protobuf import struct_pb2
+
+from recipe_engine import (
+    config_types,
+    engine_types,
+    recipe_api,
+    recipe_test_api,
+    step_data,
+)
 
 from PB.go.chromium.org.luci.buildbucket.proto import (
     build as build_pb,
@@ -126,7 +134,7 @@ EditFunc = Callable[[], tuple[str, git_api.Author | None]]
 
 @dataclasses.dataclass
 class TryjobStatus:
-    api: recipe_api.RecipeApi
+    api: DEPS
     passed: dict[str, build_pb.Build] = dataclasses.field(default_factory=dict)
     failed: dict[str, build_pb.Build] = dataclasses.field(default_factory=dict)
     running: dict[str, build_pb.Build] = dataclasses.field(default_factory=dict)
@@ -134,7 +142,7 @@ class TryjobStatus:
     def _summary(self) -> str:
         def _create_part(
             name: str,
-            builds: Sequence[common_pb.Build],
+            builds: Mapping[str, build_pb.Build],
         ) -> list[str]:
             if not builds:
                 return []
@@ -194,7 +202,7 @@ class TryjobStatus:
 
 @dataclasses.dataclass
 class GerritChange:
-    _api: recipe_api.RecipeApi
+    _api: DEPS
     id: _ChangeId
     upstream_ref: str
     dry_run: bool
@@ -274,6 +282,7 @@ class GerritChange:
         if self.success:
             return
 
+        assert self.presubmit_result is not None
         summary = [
             f"Failed to roll changes: {FAILURE_REASONS[self.presubmit_result]}.",
             f"\n[{GERRIT_LINK_NAME}]({self.url})",
@@ -292,7 +301,7 @@ class GerritChange:
         """
         step = self._api.gerrit.change_details(
             step_name,
-            self.id,
+            str(self.id),
             host=self.host,
             query_params=[
                 "CURRENT_REVISION",
@@ -482,7 +491,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # If not setting Commit-Queue on upload we shouldn't try to clear it
         # in _ensure_abandoned(). By default we set Commit-Queue, so if it's
         # not explicitly mentioned assume we're setting it.
-        clear_commit_queue = opts.labels_to_set.get("Commit-Queue", True)
+        clear_commit_queue = bool(opts.labels_to_set.get("Commit-Queue", True))
 
         if opts.force_submit:
             with self.m.time.timeout(self.POST_PRESUBMIT_TIMEOUT):
@@ -556,7 +565,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 self._collect_tryjobs(
                     change,
                     build_ids,
-                    timeout=self._secs_remaining_in_build(),
+                    timeout=int(self._secs_remaining_in_build()),
                 )
                 change.presubmit_result = PresubmitResult.SUCCESS
             except self.m.step.StepFailure:
@@ -583,7 +592,10 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
                 if not change.success and opts.cc_on_failure_emails:
                     self.m.gerrit.set_review(
-                        "cc", change.id, ccs=opts.cc_on_failure_emails, host=change.host
+                        "cc",
+                        str(change.id),
+                        ccs=opts.cc_on_failure_emails,
+                        host=change.host,
                     )
         finally:
             # Give cleanup/submission its own timeout budget so it still runs
@@ -745,9 +757,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 step_name="check for no-op commit: staged files",
                 cached=True,
                 name_only=True,
-                step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(
-                    "staged-foo.txt\n" + "staged-bar.txt\n"
-                ),
+                step_test_data=lambda: cast(
+                    recipe_test_api.RecipeTestApi, self.m.raw_io.test_api
+                ).stream_output_text("staged-foo.txt\n" + "staged-bar.txt\n"),
             )
             staged_result.presentation.logs["stdout"] = (
                 staged_result.stdout.splitlines()
@@ -762,7 +774,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         opts: Options,
         repo_dir: config_types.Path,
         edits: Sequence[EditFunc],
-    ) -> Sequence[GerritChange]:
+    ) -> list[GerritChange]:
         """Creates a Gerrit change containing modified files under repo_dir.
 
         Returns:
@@ -785,11 +797,10 @@ class AutoRollerApi(recipe_api.RecipeApi):
                     ):
                         continue
 
-                    if opts.commit_untracked:
-                        add_kwargs = dict(add_all=True)
-                    else:
-                        add_kwargs = dict(only_tracked=True)
-                    self.m.git.add(**add_kwargs)
+                    self.m.git.add(
+                        add_all=opts.commit_untracked,
+                        only_tracked=not opts.commit_untracked,
+                    )
 
                     change_id, dupe_details = self._find_usable_change_id(opts)
 
@@ -888,7 +899,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 "Cq-Include-Trybots: "
                 + ";".join(
                     [
-                        f"{bucket}:{','.join(builders)}"
+                        f"{bucket}:{','.join(str(b) for b in builders)}"
                         for bucket, builders in opts.include_tryjobs.items()
                     ]
                 )
@@ -901,7 +912,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
         )
         return footers
 
-    def _find_usable_change_id(self, opts: Options) -> tuple[_ChangeId, ChangeDetails]:
+    def _find_usable_change_id(
+        self, opts: Options
+    ) -> tuple[_ChangeId, ChangeDetails | None]:
         """Finds a Change-Id for the CL that Gerrit will allow.
 
         The Change-Id must *NOT* be the same as the Change-Id of an existing
@@ -956,7 +969,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
                     "DETAILED_ACCOUNTS",
                 ],
                 host=gerrit_host,
-                test_data=self.m.json.test_api.output([]),
+                test_data=cast(
+                    recipe_test_api.RecipeTestApi, self.m.json.test_api
+                ).output([]),
             )
             identical_changes = change_query_step.json.output
             if not identical_changes:
@@ -988,7 +1003,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                 # CQ.
                 restore_step = self.m.gerrit.restore_change(
                     "restore CL from previous roll attempt",
-                    change_id,
+                    str(change_id),
                     host=gerrit_host,
                     message="Retrying presubmits.",
                 )
@@ -1052,7 +1067,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         )
 
         diff_step = self.m.git.diff(
-            ref_base=None,
+            ref_base="",
             # Include no context around the changed lines to make it less likely
             # that two identical patches will have different diff output
             # depending on whether a recent change touching nearby lines is
@@ -1060,7 +1075,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
             unified=0,
             # Assumes we've already staged the changes we're going to commit.
             cached=True,
-            step_test_data=lambda: self.m.raw_io.test_api.stream_output_text(mock_diff),
+            step_test_data=lambda: cast(
+                recipe_test_api.RecipeTestApi, self.m.raw_io.test_api
+            ).stream_output_text(mock_diff),
         )
 
         # git diff output includes a header line for each modified file of the
@@ -1146,7 +1163,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
             step = self.m.git.upload_cl(
                 upstream_ref=opts.upstream_ref,
                 labels=self._compute_labels(opts),
-                cl_notify_option=opts.cl_notify_option,
+                cl_notify_option=cast(
+                    git_api.GitApi.Notify | None, opts.cl_notify_option or None
+                ),
                 cc_emails=opts.cc_emails,
                 reviewer_emails=opts.reviewer_emails,
                 # Gerrit sometimes rejects pushes with spurious "found private
@@ -1231,10 +1250,10 @@ class AutoRollerApi(recipe_api.RecipeApi):
             common_pb.StringPair(key="cq_experimental", value="false"),
         )
 
-        fields = list(self.m.buildbucket.DEFAULT_FIELDS)
-        fields.append("summary_markdown")
+        fields = set(self.m.buildbucket.DEFAULT_FIELDS)
+        fields.add("summary_markdown")
         if opts.include_sub_invs:
-            fields.append("infra.resultdb.invocation")
+            fields.add("infra.resultdb.invocation")
         search_result = self.m.buildbucket.search(predicate=predicate, fields=fields)
 
         DictOfBuildLists = Mapping[str, list[build_pb.Build]]
@@ -1470,7 +1489,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         # status yet.
         return PresubmitResult.MISSING_CQ_COMMENT  # pragma: no cover
 
-    def _secs_remaining_in_build(self, current_time: float | None = None) -> int:
+    def _secs_remaining_in_build(self, current_time: float | None = None) -> float:
         if current_time is None:
             current_time = self.m.time.time()
         elapsed_time = current_time - self.m.buildbucket.build.start_time.seconds
@@ -1564,6 +1583,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
         retrigger_link: bool = False,
     ) -> None:
         if not reason:
+            assert change.presubmit_result is not None
             reason = FAILURE_REASONS[change.presubmit_result]
 
         if (
@@ -1577,7 +1597,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
             # away if and when it's restored by a subsequent roll attempt.
             self.m.gerrit.set_review(
                 "remove Commit-Queue label",
-                change.id,
+                str(change.id),
                 labels={"Commit-Queue": 0},
                 host=change.host,
             )
@@ -1593,7 +1613,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
             step = self.m.gerrit.abandon(
                 "abandon roll",
-                change.id,
+                str(change.id),
                 message=message,
                 host=change.host,
                 notify=notify_option,
@@ -1604,7 +1624,9 @@ class AutoRollerApi(recipe_api.RecipeApi):
 
     def _force_submit(self, change: GerritChange) -> None:
         def submit_func() -> None:
-            self.m.gerrit.submit("force-submit change", change.id, host=change.host)
+            self.m.gerrit.submit(
+                "force-submit change", str(change.id), host=change.host
+            )
 
         # Retry submission in case Gerrit backend replication delays cause 404s.
         self.m.utils.retry(submit_func, max_attempts=5)
@@ -1612,7 +1634,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
     def _trigger_tryjobs(
         self,
         change: GerritChange,
-        tryjobs: Mapping[str, Sequence[str]],
+        tryjobs: Mapping[str, Sequence[str] | struct_pb2.ListValue],
         *,
         step_name: str = "trigger tryjobs",
         include_sub_invs: bool = False,
@@ -1633,7 +1655,7 @@ class AutoRollerApi(recipe_api.RecipeApi):
                     builder_common_pb.BuilderID(
                         project=project,
                         bucket=bucket,
-                        builder=bname,
+                        builder=str(bname),
                     )
                 )
 

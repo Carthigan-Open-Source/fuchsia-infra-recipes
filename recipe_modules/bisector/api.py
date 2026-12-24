@@ -80,7 +80,7 @@ import datetime
 import fnmatch
 import json
 from collections.abc import Sequence
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 from google.protobuf import json_format as jsonpb
 
@@ -207,7 +207,7 @@ class BisectorApi(recipe_api.RecipeApi):
         self,
         bucket_name: str,
         builder: bb_pb.BuilderConfig,
-        repos: dict[Remote, tuple[str, ...]],
+        repos: dict[Remote, list[Commit]],
         topic_cache: TopicCache,
         attempts: dict[Remote, int],
         max_age_days: int,
@@ -332,7 +332,8 @@ class BisectorApi(recipe_api.RecipeApi):
                         treeish=remote.branch,
                         limit=200,
                         test_data=[
-                            {"id": self.test_api.commit40(x)} for x in range(200)
+                            {"id": cast("TEST_API", self.test_api).commit40(x)}
+                            for x in range(200)
                         ],
                     )
 
@@ -520,7 +521,7 @@ class BisectorApi(recipe_api.RecipeApi):
 
     def get_builder_groups_by_consoles(
         self,
-        consoles: list[str],
+        consoles: Sequence[str],
         bb_cfg: bb_pb.BuildbucketCfg,
     ) -> dict[str, list[tuple[str, bb_pb.BuilderConfig]]]:
         builder_groups = {}
@@ -600,7 +601,10 @@ class BisectorApi(recipe_api.RecipeApi):
 
         state = self.m.builder_state.fetch_previous_state()
         state.setdefault("triggered_builds", [])
-        builds = self.m.buildbucket.get_multi(state["triggered_builds"])
+        builds = cast(
+            dict[int, build_pb.Build],
+            self.m.buildbucket.get_multi(state["triggered_builds"]),
+        )
         for bbid, build in builds.items():
             if build.status & common_pb.ENDED_MASK:
                 state["triggered_builds"].remove(bbid)
@@ -621,9 +625,9 @@ class BisectorApi(recipe_api.RecipeApi):
 
         bb_cfg: bb_pb.BuildbucketCfg = self.m.luci_config.buildbucket()
 
-        builds_to_launch: list[tuple[str, str]] = []
+        builds_to_launch: list[Trigger] = []
 
-        repos: dict[Remote, tuple[str, ...]] = {}
+        repos: dict[Remote, list[Commit]] = {}
         topic_cache = TopicCache()
         attempts: dict[Remote, int] = {}
 
@@ -798,8 +802,10 @@ class BisectorApi(recipe_api.RecipeApi):
                         include_sub_invs=False,
                     )
                     if deferred_result.is_ok():
-                        builds: list[build_pb.Build] = deferred_result.result()
-                        for build in builds:
+                        scheduled_builds: list[build_pb.Build] = (
+                            deferred_result.result()
+                        )
+                        for build in scheduled_builds:
                             bucket_builder: str = (
                                 f"{build.builder.bucket}/{build.builder.builder}"
                             )

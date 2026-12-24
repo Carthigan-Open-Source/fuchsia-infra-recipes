@@ -37,7 +37,7 @@ class TEST_DEPS(recipe_test_api.RecipeTestApi):
 def RunSteps(api: DEPS) -> None:
     if api.properties.get("redact"):
         cmt = api.git_roll_util.Commit(
-            _api=api,
+            _api=api.git_roll_util.m,
             hash="2222222222222222",
             message="secret subject\n\nsecret body\nBug: 99999",
         )
@@ -84,6 +84,9 @@ def RunSteps(api: DEPS) -> None:
         extra_commit_message_content="playbook link",
     )
 
+    assert isinstance(
+        api.roll_commit_message.test_api, roll_commit_message_module.TEST_API
+    )
     roll = api.roll_commit_message.test_api.Roll(
         short_name="short_name",
         header="header",

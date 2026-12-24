@@ -5,7 +5,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from recipe_engine import config_types, recipe_api, step_data, util as recipe_util
 
@@ -143,10 +143,13 @@ class PreparedStep:
             )
             return
 
-        cmd = [
+        cmd: list[config_types.Path | recipe_util.Placeholder | str] = [
             "python3",
             self._resultdb_resource,
-            self._api.proto.encode(self._as_test_result(), self._api.proto.JSONPB),
+            cast(
+                str,
+                self._api.proto.encode(self._as_test_result(), self._api.proto.JSONPB),
+            ),
         ]
 
         for name, contents in self._artifacts.items():
@@ -187,32 +190,32 @@ class PreparedStep:
                 failure_reason=self._failure_reason,
             )
 
-        status_map = {
-            self._api.step.EXCEPTION: [
+        status_map: dict[
+            str | None, tuple[TestResult.Status, FailureReason.Kind | None]
+        ] = {
+            self._api.step.EXCEPTION: (
                 TestResult.Status.FAILED,
                 FailureReason.Kind.CRASH,
-            ],
-            self._api.step.INFRA_FAILURE: [
+            ),
+            self._api.step.INFRA_FAILURE: (
                 TestResult.Status.FAILED,
                 FailureReason.Kind.CRASH,
-            ],
-            self._api.step.FAILURE: [
+            ),
+            self._api.step.FAILURE: (
                 TestResult.Status.FAILED,
                 FailureReason.Kind.ORDINARY,
-            ],
-            self._api.step.SUCCESS: [TestResult.Status.PASSED, None],
+            ),
+            self._api.step.SUCCESS: (TestResult.Status.PASSED, None),
             # Note: copying from chromium/recipes-py/recipe_modules/step/api.py
             # Note: although recipes currently have this WARNING status, it's not
             # effectively hooked up to anything in the UI and is treated as SUCCESS.
             # crbug.com/854099
-            self._api.step.WARNING: [TestResult.Status.PASSED, None],
+            self._api.step.WARNING: (TestResult.Status.PASSED, None),
         }
-        status_and_kind = status_map.get(
+        status, failure_reason_kind = status_map.get(
             self._step.presentation.status,
-            [TestResult.Status.FAILED, FailureReason.Kind.ORDINARY],
+            (TestResult.Status.FAILED, FailureReason.Kind.ORDINARY),
         )
-        status = status_and_kind[0]
-        failure_reason_kind = status_and_kind[1]
         failure_reason = (
             FailureReason(kind=failure_reason_kind)
             if failure_reason_kind is not None

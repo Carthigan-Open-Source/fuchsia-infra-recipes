@@ -5,9 +5,9 @@
 from __future__ import annotations
 
 import dataclasses
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
-from recipe_engine import config_types, recipe_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -57,7 +57,9 @@ class IssueTrackerApi(recipe_api.RecipeApi):
             step_name,
             args,
             stdout=self.m.json.output(),
-            step_test_data=lambda: self.m.json.test_api.output_stream({"issueId": 605}),
+            step_test_data=lambda: cast(
+                recipe_test_api.RecipeTestApi, self.m.json.test_api
+            ).output_stream({"issueId": 605}),
         )
         link = f"{self.BUG_LINK_PREFIX}{int(step.stdout['issueId'])}"
         step.presentation.links["issuetracker link"] = link
@@ -80,7 +82,9 @@ class IssueTrackerApi(recipe_api.RecipeApi):
             step_name,
             args,
             stdout=self.m.json.output(),
-            step_test_data=lambda: self.m.json.test_api.output_stream({"issueId": 605}),
+            step_test_data=lambda: cast(
+                recipe_test_api.RecipeTestApi, self.m.json.test_api
+            ).output_stream({"issueId": 605}),
         )
         link = f"{self.BUG_LINK_PREFIX}{int(step.stdout['issueId'])}"
         step.presentation.links["issuetracker link"] = link

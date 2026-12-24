@@ -173,4 +173,5 @@ import importlib.util
 import os
 
 spec = importlib.util.find_spec("tensorflow")
+assert spec is not None and spec.origin is not None
 print(os.path.dirname(spec.origin))

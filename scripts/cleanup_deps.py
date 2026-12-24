@@ -190,6 +190,7 @@ def parse_dataclass_deps(
     is_pass = False
     prev_end = header_end
     for item in node.body:
+        assert item.end_lineno is not None
         item_text = "".join(lines[prev_end : item.end_lineno])
         prev_end = item.end_lineno
         if isinstance(item, ast.AnnAssign) and isinstance(item.target, ast.Name):
@@ -364,9 +365,10 @@ class FileWithDEPS:
             tree = ast.parse(content, filename=self.path)
             for node in tree.body:
                 if isinstance(node, (ast.Import, ast.ImportFrom)):
-                    self._last_import_line = max(
-                        self._last_import_line, node.end_lineno
-                    )
+                    if node.end_lineno is not None:
+                        self._last_import_line = max(
+                            self._last_import_line, node.end_lineno
+                        )
                 elif isinstance(node, ast.ClassDef):
                     if node.name == "DEPS":
                         self.dataclass_deps = parse_dataclass_deps(
@@ -656,7 +658,7 @@ class FileWithDEPS:
             f.writelines(self.new_lines)
 
 
-def _parse(path: str) -> ast.AST:
+def _parse(path: str) -> ast.Module:
     with open(path) as f:
         try:
             # Turn all warnings into errors. (No filtering arguments are supplied
@@ -805,7 +807,7 @@ _IGNORE_ATTRS = frozenset(
 # TODO(olivernewman): Using `ast.dump()` is a hacky way to check for AST
 # equality. Use `ast.unparse()` instead once Python 3.9 is everywhere.
 _API_REFS = [
-    ast.dump(ast.parse(r).body[0].value)
+    ast.dump(ast.parse(r, mode="eval").body)
     for r in ("self.api", "self._api", "self.m", "api", "api.m")
 ]
 

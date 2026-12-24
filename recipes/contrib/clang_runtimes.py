@@ -174,7 +174,7 @@ endif()""",
         )
 
     with api.context(env_prefixes=env_prefixes):
-        arguments = {
+        arguments: dict[str, Any] = {
             "target_triple": target_triple,
             "host_triple": host_triple,
             "target_sysroot": linux_sysroot,
@@ -558,7 +558,7 @@ def build_runtimes(
 
 def ensure_llvm_deps_prebuilts(
     api: DEPS,
-    manifest: Manifest | None = None,
+    manifest: Manifest,
     fetch_integration_toolchain: bool = True,
 ) -> config_types.Path:
     with api.step.nest("ensure packages"):

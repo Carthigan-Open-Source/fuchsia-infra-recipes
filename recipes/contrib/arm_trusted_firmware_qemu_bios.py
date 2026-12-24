@@ -162,7 +162,7 @@ def RunSteps(api: DEPS) -> None:
     with api.step.nest("trusted firmware"):
         with api.context(
             cwd=tf_root,
-            env={"BL31_SOURCES": api.resource("qemu_trng.c")},
+            env={"BL31_SOURCES": str(api.resource("qemu_trng.c"))},
             env_prefixes={"PATH": [bin_dir]},
         ):
             api.step(

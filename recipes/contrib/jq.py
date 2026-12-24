@@ -9,18 +9,16 @@ from __future__ import annotations
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-from recipe_engine import config_types, post_process, recipe_api, recipe_test_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 from PB.recipes.fuchsia.contrib.jq import InputProperties
 
 from RECIPE_MODULES.fuchsia import (
     cas_util as cas_util_module,
     cipd_util as cipd_util_module,
-    git as git_module,
     git_checkout as git_checkout_module,
     macos_sdk as macos_sdk_module,
     raw_result as raw_result_module,
-    uploader_util as uploader_util_module,
 )
 from RECIPE_MODULES.fuchsia.raw_result.api import wrap_run_steps
 from RECIPE_MODULES.recipe_engine import (
@@ -47,13 +45,10 @@ class DEPS(recipe_api.RecipeScriptApi):
     platform: platform_module.API
     raw_result: raw_result_module.API
     step: step_module.API
-    uploader_util: uploader_util_module.API
 
 
 @dataclass
 class TEST_DEPS(recipe_test_api.RecipeTestApi):
-    cipd: cipd_module.TEST_API
-    git: git_module.TEST_API
     platform: platform_module.TEST_API
     properties: properties_module.TEST_API
 
@@ -94,17 +89,6 @@ def RunSteps(api: DEPS, props: InputProperties) -> None:
 
     src_dir, revision = api.git_checkout(JQ_REPO_URL, recursive=True, submodules=True)
     package_name = f"fuchsia/third_party/jq/{api.cipd_util.platform_name}"
-    result = api.uploader_util.prepare_checkout(
-        pkg_name=package_name,
-        checkout_dir=src_dir,
-        current_revision=revision,
-        min_baking_delay_days=props.min_baking_delay_days,
-        force_build=props.force_build,
-        upload_package=not props.dry_run,
-    )
-    if not result.should_build:
-        return
-    revision = result.commit
 
     install_dir = api.path.start_dir / "install"
     with (
@@ -206,102 +190,4 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         api.test("linux_dry_run")
         + api.properties(InputProperties(dry_run=True))
         + api.platform.name("linux")
-    )
-
-    yield (
-        api.test("baking_delay_up_to_date")
-        + api.platform.name("linux")
-        + api.properties(InputProperties(min_baking_delay_days=14))
-        + api.git.get_baked_commit(
-            "prepare uploader checkout.get baked commit",
-            "b" * 40,
-        )
-        + api.step_data(
-            "prepare uploader checkout.check package up-to-date.cipd search fuchsia/third_party/jq/linux-amd64 git_revision:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-            api.cipd.example_search("fuchsia/third_party/jq/linux-amd64"),
-        )
-        + api.post_process(
-            post_process.MustRun,
-            "prepare uploader checkout.check package up-to-date",
-        )
-        + api.post_process(post_process.DoesNotRun, "configure")
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        api.test("baking_delay_build_needed")
-        + api.platform.name("linux")
-        + api.properties(InputProperties(min_baking_delay_days=14))
-        + api.git.get_baked_commit(
-            "prepare uploader checkout.get baked commit",
-            "b" * 40,
-        )
-        + api.post_process(
-            post_process.MustRun,
-            "prepare uploader checkout.checkout baked commit",
-        )
-        + api.post_process(post_process.MustRun, "configure")
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        api.test("baking_delay_immature_repo")
-        + api.platform.name("linux")
-        + api.properties(InputProperties(min_baking_delay_days=14))
-        + api.git.get_baked_commit(
-            "prepare uploader checkout.get baked commit",
-            "",
-            retcode=128,
-        )
-        + api.post_process(
-            post_process.MustRun,
-            "prepare uploader checkout.no baked commit found; waiting for repository to mature",
-        )
-        + api.post_process(post_process.DoesNotRun, "configure")
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        api.test("baking_delay_dry_run")
-        + api.platform.name("linux")
-        + api.properties(InputProperties(min_baking_delay_days=14, dry_run=True))
-        + api.git.get_baked_commit(
-            "prepare uploader checkout.get baked commit",
-            "b" * 40,
-        )
-        + api.post_process(
-            post_process.MustRun,
-            "prepare uploader checkout.checkout baked commit",
-        )
-        + api.post_process(
-            post_process.DoesNotRun,
-            "prepare uploader checkout.check package up-to-date",
-        )
-        + api.post_process(post_process.MustRun, "configure")
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
-    )
-
-    yield (
-        api.test("baking_delay_force_build")
-        + api.platform.name("linux")
-        + api.properties(InputProperties(min_baking_delay_days=14, force_build=True))
-        + api.git.get_baked_commit(
-            "prepare uploader checkout.get baked commit",
-            "b" * 40,
-        )
-        + api.post_process(
-            post_process.MustRun,
-            "prepare uploader checkout.checkout baked commit",
-        )
-        + api.post_process(
-            post_process.DoesNotRun,
-            "prepare uploader checkout.check package up-to-date",
-        )
-        + api.post_process(post_process.MustRun, "configure")
-        + api.post_process(post_process.StatusSuccess)
-        + api.post_process(post_process.DropExpectation)
     )

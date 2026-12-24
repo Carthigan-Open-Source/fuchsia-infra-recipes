@@ -37,7 +37,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         file_edits: list[tuple[str, str]] | None = None,
         package_overrides: Mapping[str, str] | None = None,
         gclient_variables: Mapping[str, Any] | None = None,
-        extra_downstream_tests: list[str] | None = None,
+        extra_downstream_tests: Sequence[str] | None = None,
     ) -> None:
         """Orchestrate a presubmit run in an external project.
 
@@ -222,6 +222,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
                         wait_for_presubmit=False,
                     )
 
+                    assert change is not None
                     details = change.get_details("get change details")
                     change_num = details["_number"]
                     patchset_num = details["current_revision_number"]
@@ -251,7 +252,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         # Trigger downstream builders.
         if downstream_project.tryjobs:
             # Trigger tryjobs directly, skipping presubmit.
-            properties = {}
+            properties: dict[str, Any] = {}
             if gclient_variables:
                 properties["gclient_variables"] = gclient_variables
             if extra_downstream_tests:
@@ -461,7 +462,7 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         downstream_project: DownstreamProject,
         change_num: int | None = None,
         patchset_num: int | None = None,
-        properties: Mapping[str, Any] | None = None,
+        properties: dict[str, Any] | None = None,
         include_sub_invs: bool = False,
     ) -> list[str]:
         """Trigger tryjobs on a Buildbucket-based presubmit.
@@ -517,9 +518,10 @@ class PresubmitUtilApi(recipe_api.RecipeApi):
         if change_num:
             gerrit_url = self._change_url(downstream_project, change_num)
 
+        assert build_ids is not None
         return self.m.buildbucket_util.collect_tryjobs(
             step_name=f"{self._get_name(downstream_project)}: collect tryjobs",
-            build_ids=build_ids,
+            build_ids=list(build_ids),
             gerrit_url=gerrit_url,
             tryjobs_type_name="external tryjob",
             # The timeout is never actually enforced here since we actually

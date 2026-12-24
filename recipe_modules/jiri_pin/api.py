@@ -5,7 +5,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 from recipe_engine import recipe_api
 
@@ -62,9 +62,10 @@ class JiriPinApi(recipe_api.RecipeApi):
             StepFailure: If zero or multiple `.gitmodules` entries match.
         """
         want_remote = self._canonical_url(remote)
+        submodules = cast(dict[str, dict[str, str]], self.m.git.list_submodules())
         matching_submodules = [
             (name, info)
-            for name, info in self.m.git.list_submodules().items()
+            for name, info in submodules.items()
             if self._canonical_url(info["url"]) == want_remote
             and (path is None or info["path"] == path)
         ]

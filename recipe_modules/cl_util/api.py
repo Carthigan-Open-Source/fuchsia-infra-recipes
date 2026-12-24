@@ -4,9 +4,9 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
-from recipe_engine import config_types, recipe_api
+from recipe_engine import config_types, recipe_api, recipe_test_api
 
 if TYPE_CHECKING:
     from . import DEPS
@@ -56,7 +56,9 @@ class ChangeListUtilApi(recipe_api.RecipeApi):
         return self.m.step(
             "fetch required postsubmit builders",
             cmd,
-            step_test_data=lambda: self.m.json.test_api.output(
+            step_test_data=lambda: cast(
+                recipe_test_api.RecipeTestApi, self.m.json.test_api
+            ).output(
                 {
                     "builders": [
                         "project/bucket/foo",

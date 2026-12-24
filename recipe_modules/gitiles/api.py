@@ -5,9 +5,10 @@
 from __future__ import annotations
 
 import datetime
-from typing import TYPE_CHECKING, Any
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Any, cast
 
-from recipe_engine import recipe_api, step_data
+from recipe_engine import recipe_api, recipe_test_api, step_data, util
 
 if TYPE_CHECKING:
     from . import DEPS, TEST_API
@@ -45,7 +46,7 @@ class GitilesApi(recipe_api.RecipeApi):
             test_data (list of dict): result data to use in recipe testing.
             **kwargs: Passed through to self._run().
         """
-        cmd = [
+        cmd: list[str | util.Placeholder] = [
             "log",
             "-json-output",
             self.m.json.output(),
@@ -54,7 +55,9 @@ class GitilesApi(recipe_api.RecipeApi):
             cmd.extend(["-limit", str(limit)])
         cmd.extend([url, treeish])
         if test_data is not None:
-            kwargs["step_test_data"] = lambda: self.m.json.test_api.output(test_data)
+            kwargs["step_test_data"] = lambda: cast(
+                recipe_test_api.RecipeTestApi, self.m.json.test_api
+            ).output(test_data)
         step_name = step_name or f"gitiles log: {treeish}"
         return self._run(step_name, cmd, **kwargs).json.output
 
@@ -87,9 +90,9 @@ class GitilesApi(recipe_api.RecipeApi):
         ]
 
         if test_data:
-            kwargs["step_test_data"] = lambda: self.m.raw_io.test_api.stream_output(
-                test_data
-            )
+            kwargs["step_test_data"] = lambda: cast(
+                recipe_test_api.RecipeTestApi, self.m.raw_io.test_api
+            ).stream_output(test_data)
 
         return self._run(
             kwargs.pop("step_name", "fetch"),
@@ -105,8 +108,13 @@ class GitilesApi(recipe_api.RecipeApi):
             "infra/tools/luci/gitiles/${platform}",
         )
 
-    def _run(self, step_name: str, cmd: list[str], **kwargs: Any) -> step_data.StepData:
-        full_cmd = [self._gitiles_path]
+    def _run(
+        self,
+        step_name: str,
+        cmd: Sequence[str | util.Placeholder | recipe_api.Path],
+        **kwargs: Any,
+    ) -> step_data.StepData:
+        full_cmd: list[str | util.Placeholder | recipe_api.Path] = [self._gitiles_path]
         full_cmd.extend(cmd)
         try:
             return self.m.step(
