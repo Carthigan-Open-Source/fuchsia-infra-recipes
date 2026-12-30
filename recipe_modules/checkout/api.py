@@ -71,6 +71,29 @@ _TRUSTED_DOMAINS = (
 )
 
 
+@dataclasses.dataclass(frozen=True)
+class _PackageOverrideAction:
+    package: str
+    dest_dir: config_types.Path
+    rel_path: str
+    cas_digest: str
+    exclusive_dir: bool
+
+
+def _packages_at_or_under_dest(
+    dest_real: str,
+    packages_by_dest: Mapping[str, set[str]],
+    sep: str,
+) -> set[str]:
+    """Returns all active packages installed at or beneath dest_real."""
+    prefix = f"{dest_real}{sep}"
+    result: set[str] = set()
+    for other_dest, pkgs in packages_by_dest.items():
+        if other_dest == dest_real or other_dest.startswith(prefix):
+            result.update(pkgs)
+    return result
+
+
 def _is_trusted_email(email: str | None) -> bool:
     user, sep, domain = (email or "").rpartition("@")
     return bool(user and sep) and domain.lower() in _TRUSTED_DOMAINS
@@ -302,7 +325,15 @@ class CheckoutResults:
                 package_overrides = self._api.checkout._read_package_overrides(
                     self._root_dir
                 )
+                override_actions: list[_PackageOverrideAction] = []
+                packages_to_skip: list[str] = []
                 if package_overrides:
+                    override_actions, packages_to_skip = (
+                        self._api.checkout._resolve_package_overrides(
+                            self._root_dir, package_overrides
+                        )
+                    )
+                if override_actions:
                     # Fetch non-overridden packages and prune any cached
                     # `.jiri_cache_hash` directories first, then unpack
                     # overrides before running hooks (`-fetch-packages=false`)
@@ -310,16 +341,16 @@ class CheckoutResults:
                     # obsolete-prebuilt GC does not walk or delete them.
                     self._api.jiri.fetch_packages(
                         local_manifest_projects=local_manifest_projects,
-                        packages_to_skip=list(package_overrides.keys()),
+                        packages_to_skip=packages_to_skip,
                         timeout_mins=100,
                     )
-                    self._api.checkout._apply_package_overrides(package_overrides)
+                    self._api.checkout._apply_package_overrides(override_actions)
                 self._api.jiri.run_hooks(
                     # Respect manifests in the project being patched, to ensure
                     # we respect manifest changes even in recursively imported
                     # projects.
                     local_manifest_projects=local_manifest_projects,
-                    fetch_packages=not package_overrides,
+                    fetch_packages=not override_actions,
                     # TODO(olivernewman): Make Jiri have a higher default
                     # instead of overriding this here. This is actually to
                     # configure the package-fetching timeout, which Jiri
@@ -1461,18 +1492,135 @@ class CheckoutApi(recipe_api.RecipeApi):
             )
         return raw_overrides
 
-    def _apply_package_overrides(self, package_overrides: Mapping[str, Any]) -> None:
-        """Unpacks package_overrides.json entries before `jiri run-hooks`."""
-        for package, cas_digest in package_overrides.items():
-            package_entries = self.m.jiri.package([package])
-            # The package may appear more than once across the checkout.
-            for package_entry in package_entries:
-                # Download the CAS tree at the path that the package would be
-                # downloaded to.
-                self.m.cas_util.download(
-                    cas_digest,
-                    package_entry["path"],
+    def _resolve_override_dest_dir(
+        self,
+        checkout_root: config_types.Path,
+        raw_dest: str,
+    ) -> tuple[config_types.Path, str]:
+        """Resolves and confines a Jiri destination path inside checkout_root."""
+        sep = self.m.path.sep
+        root_real = self.m.path.realpath(checkout_root)
+        dest_real = self.m.path.realpath(raw_dest)
+        rel = self.m.path.relpath(dest_real, root_real)
+        if (
+            not rel
+            or rel in (".", "..")
+            or rel.startswith(f"..{sep}")
+            or rel.startswith(sep)
+        ):
+            raise self.m.step.StepFailure(
+                f"package override destination {raw_dest!r} resolves outside "
+                f"checkout root {root_real!r}"
+            )
+        return checkout_root.joinpath(*rel.split(sep)), rel
+
+    def _resolve_package_overrides(
+        self,
+        checkout_root: config_types.Path,
+        package_overrides: Mapping[str, Any],
+    ) -> tuple[list[_PackageOverrideAction], list[str]]:
+        """Resolves manifest destinations and skip sets before fetching."""
+        default_test_data = [
+            {
+                "name": pkg,
+                "path": str(checkout_root.joinpath("prebuilt", "third_party", pkg)),
+                "version": "git_revision:0f3fc5584ab59ed7d53db93f5bd89d61f8fee337",
+                "manifest": str(checkout_root.joinpath(pkg, "manifest")),
+            }
+            for pkg in package_overrides
+        ]
+        all_packages = self.m.jiri.package([], test_data=default_test_data)
+        missing = sorted(
+            set(package_overrides) - {entry["name"] for entry in all_packages}
+        )
+        if missing:
+            raise self.m.step.StepFailure(
+                f"packages in package_overrides.json not found in checkout: {missing}"
+            )
+
+        packages_by_dest: dict[str, set[str]] = {}
+        for entry in all_packages:
+            dest_real = self.m.path.realpath(entry["path"])
+            packages_by_dest.setdefault(dest_real, set()).add(entry["name"])
+
+        overridden_pkgs = set(package_overrides)
+        actions: list[_PackageOverrideAction] = []
+        for entry in all_packages:
+            pkg_name = entry["name"]
+            if pkg_name not in package_overrides:
+                continue
+            dest_dir, rel_path = self._resolve_override_dest_dir(
+                checkout_root, entry["path"]
+            )
+            dest_real = self.m.path.realpath(dest_dir)
+            unoverridden_siblings = (
+                _packages_at_or_under_dest(dest_real, packages_by_dest, self.m.path.sep)
+                - overridden_pkgs
+            )
+            actions.append(
+                _PackageOverrideAction(
+                    package=pkg_name,
+                    dest_dir=dest_dir,
+                    rel_path=rel_path,
+                    cas_digest=package_overrides[pkg_name],
+                    exclusive_dir=not unoverridden_siblings,
                 )
+            )
+        actions.sort(key=lambda a: len(a.rel_path.split(self.m.path.sep)))
+        return actions, sorted(overridden_pkgs)
+
+    def _apply_package_overrides(
+        self, actions: Sequence[_PackageOverrideAction]
+    ) -> None:
+        """Cleans target dirs safely and unpacks overrides before hooks."""
+        dest_counts: dict[str, int] = {}
+        for action in actions:
+            dest_real = self.m.path.realpath(action.dest_dir)
+            dest_counts[dest_real] = dest_counts.get(dest_real, 0) + 1
+        sep = self.m.path.sep
+        cleaned_dirs: set[str] = set()
+        with (
+            self.m.step.nest("apply package overrides"),
+            self.m.context(infra_steps=True),
+        ):
+            for action in actions:
+                dest_real = self.m.path.realpath(action.dest_dir)
+                rel_label = action.rel_path.replace(".", "_")
+                step_label = (
+                    f"override {rel_label}"
+                    if action.exclusive_dir and dest_counts[dest_real] == 1
+                    else f"override {rel_label} {action.package.replace('.', '_')}"
+                )
+                with self.m.step.nest(step_label):
+                    if action.exclusive_dir:
+                        if not any(
+                            dest_real == cleaned
+                            or dest_real.startswith(f"{cleaned}{sep}")
+                            for cleaned in cleaned_dirs
+                        ):
+                            # Remove any existing exclusive directory once so
+                            # cached checkouts do not retain stale files or
+                            # Jiri's `.jiri_cache_hash` stamp without wiping
+                            # earlier overrides sharing or nested under the
+                            # same directory.
+                            cleaned_dirs.add(dest_real)
+                            self.m.file.rmtree(
+                                "remove existing directory", action.dest_dir
+                            )
+                    else:
+                        # Best-effort cleanup: `rmtree` cannot be used on a
+                        # shared directory without deleting un-overridden
+                        # sibling or nested packages, so remove only
+                        # `.jiri_cache_hash`. This ensures the next normal
+                        # build restores pinned CIPD contents, whereas
+                        # consecutive override builds on the same shared
+                        # directory can retain unoverwritten files from an
+                        # earlier override.
+                        self.m.file.remove(
+                            "remove jiri cache hash",
+                            action.dest_dir / ".jiri_cache_hash",
+                        )
+                    self.m.cas_util.download(action.cas_digest, action.dest_dir)
 
     def _recursively_collect_dependencies(
         self,
