@@ -497,12 +497,35 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         )
     )
 
+    def check_override_step_order(check: Any, steps: Mapping[str, Any]) -> None:
+        step_names = list(steps)
+        check(
+            step_names.index("checkout.jiri fetch-packages")
+            < step_names.index("checkout.download")
+            < step_names.index("checkout.jiri run-hooks")
+        )
+
     yield (
         api.buildbucket_util.test("with_package_overrides", tryjob=True)
         + api.step_data(
             "checkout.read package overrides",
-            api.file.read_json({"path/to/package": "abcdef"}),
+            api.file.read_json(
+                {"fuchsia/third_party/clang/${platform}": "a" * 64 + "/123"}
+            ),
         )
+        + api.post_process(
+            post_process.StepCommandContains,
+            "checkout.jiri fetch-packages",
+            ["-package-to-skip=fuchsia/third_party/clang/${platform}"],
+        )
+        + api.post_process(post_process.MustRun, "checkout.download")
+        + api.post_process(
+            post_process.StepCommandContains,
+            "checkout.jiri run-hooks",
+            ["-fetch-packages=false"],
+        )
+        + api.post_check(check_override_step_order)
+        + api.post_process(post_process.DropExpectation)
     )
 
     # We want to be able to run tryjobs on integration CLs to test property

@@ -9,7 +9,7 @@ import dataclasses
 import datetime
 import functools
 import re
-from collections.abc import Callable, Container, Iterable, Sequence
+from collections.abc import Callable, Container, Mapping, Sequence
 from typing import TYPE_CHECKING, Any, cast
 from urllib.parse import urlparse
 
@@ -299,19 +299,27 @@ class CheckoutResults:
             # versions of CIPD packages that were downloaded prior to patching.
             # So it's more efficient to only fetch packages once at the very end.
             if fetch_packages:
-                # Handle package_overrides.json, if present.
-                packages_to_skip = self._api.checkout._apply_package_overrides(
+                package_overrides = self._api.checkout._read_package_overrides(
                     self._root_dir
                 )
+                if package_overrides:
+                    # Fetch non-overridden packages and prune any cached
+                    # `.jiri_cache_hash` directories first, then unpack
+                    # overrides before running hooks (`-fetch-packages=false`)
+                    # so hooks see the overridden prebuilts and Jiri's
+                    # obsolete-prebuilt GC does not walk or delete them.
+                    self._api.jiri.fetch_packages(
+                        local_manifest_projects=local_manifest_projects,
+                        packages_to_skip=list(package_overrides.keys()),
+                        timeout_mins=100,
+                    )
+                    self._api.checkout._apply_package_overrides(package_overrides)
                 self._api.jiri.run_hooks(
                     # Respect manifests in the project being patched, to ensure
                     # we respect manifest changes even in recursively imported
                     # projects.
                     local_manifest_projects=local_manifest_projects,
-                    fetch_packages=True,
-                    # Skip downloading any packages that were already replaced by
-                    # package_overrides.json.
-                    packages_to_skip=packages_to_skip,
+                    fetch_packages=not package_overrides,
                     # TODO(olivernewman): Make Jiri have a higher default
                     # instead of overriding this here. This is actually to
                     # configure the package-fetching timeout, which Jiri
@@ -1432,27 +1440,29 @@ class CheckoutApi(recipe_api.RecipeApi):
             self.m.git.log(depth=10)
         return patch_project_info["name"], patch_base_revision
 
-    def _apply_package_overrides(self, path: config_types.Path) -> Iterable[str]:
-        """Apply one or more package overrides if package_overrides.json is
-        present. package_overrides.json is a map of package to CAS digest pairs.
-
-        Args:
-            path (Path): Checkout root.
-
-        Returns:
-            list(str): List of packages in package_overrides.json.
-        """
+    def _read_package_overrides(self, path: config_types.Path) -> dict[str, Any]:
+        """Reads package_overrides.json from the checkout root if present."""
         package_overrides_path = path / "package_overrides.json"
         self.m.path.mock_add_paths(package_overrides_path)
         if not self.m.path.exists(package_overrides_path):  # pragma: no cover
-            return []
-        package_overrides = (
-            self.m.file.read_json(
-                "read package overrides",
-                package_overrides_path,
-            )
-            or {}
+            return {}
+        raw_overrides = self.m.file.read_json(
+            "read package overrides",
+            package_overrides_path,
         )
+        # `file.read_json` defaults to `""` in recipe tests that do not mock
+        # this step; treat only that test sentinel as absent overrides while
+        # rejecting falsy non-objects (`[]`, `false`, `0`, `null`, `""`) in prod.
+        if raw_overrides == "" and self._test_data.enabled:
+            return {}
+        if not isinstance(raw_overrides, dict):
+            raise self.m.step.StepFailure(
+                "package_overrides.json must contain a JSON object"
+            )
+        return raw_overrides
+
+    def _apply_package_overrides(self, package_overrides: Mapping[str, Any]) -> None:
+        """Unpacks package_overrides.json entries before `jiri run-hooks`."""
         for package, cas_digest in package_overrides.items():
             package_entries = self.m.jiri.package([package])
             # The package may appear more than once across the checkout.
@@ -1463,7 +1473,6 @@ class CheckoutApi(recipe_api.RecipeApi):
                     cas_digest,
                     package_entry["path"],
                 )
-        return package_overrides.keys()
 
     def _recursively_collect_dependencies(
         self,
