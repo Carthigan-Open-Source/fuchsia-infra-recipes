@@ -2,9 +2,9 @@
 # Do not modify manually. All changes will be overwritten.
 
 fuchsia/infra/update_test_durations/linux-amd64
-	git_revision:de5399b007edeb5e9845346ca9d6b8d0e3bbfe99
-	TYHn5gV6mORAbXNCPimMpQEiF9RcrOupiFHbgUwl__0C
+	git_revision:5312d0806b8a536210adfcbaa7d7b2634e597d91
+	mlVQm1EgSutvkDOFp12_hwTAJw9dKmxxbMAOizJwD90C
 
 fuchsia/infra/update_test_durations/mac-amd64
-	git_revision:de5399b007edeb5e9845346ca9d6b8d0e3bbfe99
+	git_revision:5312d0806b8a536210adfcbaa7d7b2634e597d91
 	vpb8Jwghirjf1hKtlGS6WVBpx0QsiqGyLZ4fa8X6YDcC
