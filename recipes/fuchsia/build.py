@@ -89,7 +89,7 @@ RANDOM_SHARD_PARTITIONING_SEED_PROPERTY = "random_shard_partitioning_seed"
 RANDOM_SHARD_PARTITIONING_FRACTION_PROPERTY = "random_shard_partitioning_fraction"
 
 # Fraction of builds for which to enable shard partitioning randomization.
-RANDOMIZE_SHARD_PARTITIONING_FRACTION = 0.01
+RANDOMIZE_SHARD_PARTITIONING_FRACTION = 0.05
 
 
 @dataclass
