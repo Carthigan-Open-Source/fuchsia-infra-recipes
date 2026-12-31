@@ -2,13 +2,13 @@
 # Do not modify manually. All changes will be overwritten.
 
 fuchsia/infra/buildproxywrap/linux-amd64
-	git_revision:de5399b007edeb5e9845346ca9d6b8d0e3bbfe99
-	eJk4aXDagTcw2zGJCRarA1YVYkyIBKWVX-A951PiVVgC
+	git_revision:5312d0806b8a536210adfcbaa7d7b2634e597d91
+	zbnJNfe-o4zCn1hiUT45HBHSBJv_Z4qSxB4s9NVus3QC
 
 fuchsia/infra/buildproxywrap/mac-amd64
-	git_revision:de5399b007edeb5e9845346ca9d6b8d0e3bbfe99
+	git_revision:5312d0806b8a536210adfcbaa7d7b2634e597d91
 	DbibNGmnd8W79RK6g4irGATrJf7uWbN6xficFxfDzo4C
 
 fuchsia/infra/buildproxywrap/mac-arm64
-	git_revision:de5399b007edeb5e9845346ca9d6b8d0e3bbfe99
+	git_revision:5312d0806b8a536210adfcbaa7d7b2634e597d91
 	mmh8m_laec4PFy_rG1ioxKiCEZ0b4sxJpvUN47QSa9UC

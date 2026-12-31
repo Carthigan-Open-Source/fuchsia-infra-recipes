@@ -1842,7 +1842,7 @@
     "cmd": [],
     "name": "choose shard partitioning randomization seed",
     "~followup_annotations": [
-      "@@@SET_BUILD_PROPERTY@random_shard_partitioning_fraction@0.01@@@",
+      "@@@SET_BUILD_PROPERTY@random_shard_partitioning_fraction@0.05@@@",
       "@@@SET_BUILD_PROPERTY@random_shard_partitioning_seed@0@@@"
     ]
   },

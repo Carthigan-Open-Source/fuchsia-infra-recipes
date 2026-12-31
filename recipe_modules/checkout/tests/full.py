@@ -501,7 +501,10 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
         step_names = list(steps)
         check(
             step_names.index("checkout.jiri fetch-packages")
-            < step_names.index("checkout.download")
+            < step_names.index(
+                "checkout.apply package overrides."
+                "override prebuilt/third_party/clang/linux-x64.download"
+            )
             < step_names.index("checkout.jiri run-hooks")
         )
 
@@ -513,12 +516,29 @@ def GenTests(api: TEST_DEPS) -> Iterator[recipe_test_api.TestData]:
                 {"fuchsia/third_party/clang/${platform}": "a" * 64 + "/123"}
             ),
         )
+        + api.step_data(
+            "checkout.jiri package",
+            api.json.output(
+                [
+                    {
+                        "name": "fuchsia/third_party/clang/${platform}",
+                        "path": "[START_DIR]/fuchsia/prebuilt/third_party/clang/linux-x64",
+                        "version": "git_revision:pinned",
+                        "manifest": "[START_DIR]/fuchsia/manifests/toolchain",
+                    }
+                ]
+            ),
+        )
         + api.post_process(
             post_process.StepCommandContains,
             "checkout.jiri fetch-packages",
             ["-package-to-skip=fuchsia/third_party/clang/${platform}"],
         )
-        + api.post_process(post_process.MustRun, "checkout.download")
+        + api.post_process(
+            post_process.MustRun,
+            "checkout.apply package overrides."
+            "override prebuilt/third_party/clang/linux-x64.download",
+        )
         + api.post_process(
             post_process.StepCommandContains,
             "checkout.jiri run-hooks",
